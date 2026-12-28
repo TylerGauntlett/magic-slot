@@ -23,9 +23,11 @@ FLANGE = 20.0             # mm of plate working with a rib [assumed: about a ten
 GAP = B.LOOP_TOP - (B.SHELL + 17.4)       # 0.6 mm: deck underside over the chain, 17.4 mm wide (cad/bought/drag_chain.py, T-0445; was 17.2)
 G = 9.81e-3               # N per gram
 # What stands on each deck: grams, and the bin x0, x1, y0, y1 it presses on. Masses [assumed]: a Pi 4 with its plugs, the
-# valve, the tee with its tube ends, three lever connectors; the sensor board with its cable.
+# valve, the tee with its tube ends, three lever connectors, 2 m of spare
+# motor cable (T-0456); the sensor board with its cable.
 LOADS = {"pi": [(80.0, 17.5, 102.5, 86.0, 126.0), (10.0, 150.0, 175.0, 95.0, 120.0)],
-         "board": [(80.0, 295.0, 335.0, 94.0, 116.0), (20.0, 354.0, 391.0, 92.5, 117.5), (15.0, 238.0, 281.0, 94.0, 118.0)]}
+         "board": [(80.0, 295.0, 335.0, 100.0, 122.0), (20.0, 354.0, 391.0, 98.5, 123.5), (15.0, 238.0, 281.0, 94.0, 118.0),
+                   (50.0, 286.0, 400.0, 84.0, 96.0)]}
 
 
 def element(a, b, t):
