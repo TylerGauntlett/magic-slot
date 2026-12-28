@@ -3,13 +3,13 @@ id: T-0473
 title: Build the print set and the print plan in the release folder (order-point line OP-9)
 lane: cad
 phase: F1
-status: todo
+status: claimed
 priority: 3
 model: opus
 depends_on: [T-0478]
 needs: none
 outputs: [release/print/, cad/, .github/workflows/cad.yml, lanes/cad/findings/T-0473.md]
-claimed_by:
+claimed_by: R-20261228-1924-worker-T-0473
 ---
 
 ## Goal
