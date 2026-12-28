@@ -3,7 +3,7 @@ id: T-0456
 title: Give the motor cables' spare length a drawn place in the bases
 lane: cad
 phase: F1
-status: review
+status: done
 priority: 3
 model: opus
 depends_on: [T-0450]

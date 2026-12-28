@@ -131,3 +131,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0357: the arm's box changes shape when cad draws it, and the nut's barrel then sits in a real hole → see `lanes/mech/findings/T-0357.md`
 - from T-0186: `x-home-switch` is drawn with its lever pressed at home, but nothing on the cart reaches it; → see `lanes/mech/findings/T-0186.md`
 - from T-0292: 30 new pictures are named, `img/A-1.5.png` to `img/A-5.11.png` → see `lanes/docs/findings/T-0292.md`
+- from T-0345: pictures to render: new `A-10.4`, `A-10.6`, `A-10.7`, `A-10.8`, `A-10.10`, `A-10.12`, `A-11.11`, `A-12.7`, `A-12.8`; → see `lanes/docs/findings/T-0345.md`

@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0252: `lanes/mech/section_check.py` part 12 still checks ADR-0016's 800 mm rail, two sockets and a 2 mm cap gap; → see `lanes/cad/findings/T-0252.md`
 - from T-0253: ICD-01 section 5, "The Z home line": far-edge lead-in 4.7, not 3.1 (`bin_shell.ZH_FAR`, derived from your `ZH_RIDE`); → see `lanes/cad/findings/T-0253.md`
 - from T-0254: `section_check.py`'s hinge is now cad's drawn one (1.25 up, 1.162 in); → see `lanes/cad/findings/T-0254.md`
 - from T-0271: T-0290 (the lift nut) must run `python3 demo/cad_sync.py` when it empties `ACCEPTED`, or the demo workflow's `cad-positions` job and `test_cad_conflicts_are_what_the_collision_sweep_finds` fail (a comment above `ACCEPTED` says so). → see `lanes/demo/findings/T-0271.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0442: ADR-0016 Amendment 4 D6 "How it is set" tightens the screws with the key in the gap; → see `lanes/docs/findings/T-0442.md`
 - from T-0489: `section_check.py` line 1256 still quotes `Endstop z`; → see `lanes/app/findings/T-0489.md`
 - from T-0455: moving the bridge in ICD-01 section 5 turns `vision real` red until `synth.StationBridge`'s figures follow; → see `lanes/vision/findings/T-0455.md`
+- from T-0456: `base_layout.py` reads the new `STRAPS`; → see `lanes/cad/findings/T-0456.md`
