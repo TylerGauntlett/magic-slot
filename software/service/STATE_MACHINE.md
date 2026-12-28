@@ -396,7 +396,8 @@ one on the pocket's own level as the hold (T-0447). The planner should also keep
    both best guesses agree), then the step's own order. First step with a match wins:
    1. a card of that printing the catalog has in this pocket → `transfer` if it is the catalog's top card, else `correction`;
    2. a **missing** card of that printing → `correction` from outside;
-   3. a card of that printing the catalog has in another suspect pocket → `correction` from that pocket;
+   3. a card of that printing the catalog has in another suspect pocket → `correction` from that pocket. Not from this re-verify's own
+      hold or spare: what lies there was read already, and a card is read once. A scratch pocket that is neither of the two counts as any other (T-0451);
    4. otherwise a new card → `intake`, reason `found`.
 
    A card a person corrected is also found by what the camera said of it before: in this pocket after step 1, elsewhere after
@@ -412,7 +413,8 @@ one on the pocket's own level as the hold (T-0447). The planner should also keep
    move them back with ordinary `transfer` cycles (two cycles per card). The planner chooses.
 
 Tests: `test_reverify_corrects_a_pocket_and_clears_it`, `test_reverify_finds_strays_and_reports_missing_cards`,
-`test_reverify_by_relocation_leaves_the_cards_in_the_new_pocket`, `test_reverify_survives_a_double_pick_of_its_own`.
+`test_reverify_by_relocation_leaves_the_cards_in_the_new_pocket`, `test_reverify_survives_a_double_pick_of_its_own`,
+`test_a_reverify_does_not_take_a_card_from_its_own_hold`, `test_a_reverify_finds_a_card_the_catalog_has_in_a_doubted_scratch_pocket`.
 
 Cost, at the 12 s per move the twin assumes [assumed] plus about 7 s per card for the station detour
 [derived in ADR-0013 from assumed speeds]: a 60-card pocket takes about 19 minutes by relocation and about 31 with
@@ -485,6 +487,15 @@ its card is lost. A stray read as the old misreading may take the corrected card
 reading fits an old misreading, the job's new cards join the match of the next section: one given to another reading takes that
 reading's identity, and one no reading needs is removed (`remove`, reason `rematch`). Tests: `test_corrections.py`, from
 `test_a_corrected_card_misread_as_before_stays_that_card` on.
+
+**With as many readings as the pocket had cards, a corrected card's place comes first (T-0451).** The card `q`, read `p`, and the card
+`p`, read `q`, lie in one pocket and a person named both. Read the same way again, each reading is the other card's printing now, and
+the two rows changed places in silence (section 9, fifth table). So when nothing is lost or added, an old misreading
+costs less than one step of the stack's order (`KEPT_COST`) at the card's own place. At another place an `exact` reading of it costs what it does
+on a `name_only` card, `PASS_COST`, or the corrected card would take the sure reading of an unsettled one. With another number of readings (a card read as `none`,
+lost or added) the places prove nothing and the order above holds. Tests:
+`test_two_corrected_cards_that_are_each_others_old_misreading_keep_their_places`,
+`test_a_corrected_card_does_not_take_the_sure_reading_of_an_unsettled_card`.
 
 **Matched as a whole at the floor (T-0280).** The two passes still left wrong settles, and silent ones: 1.15 a run at
 50 % wrong best guesses and 3.15 at 100 % in section 9's fourth table, which said nothing was settled wrongly. The
