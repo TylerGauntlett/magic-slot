@@ -54,9 +54,29 @@ def test_a_crash_or_a_failed_check_reddens_the_step_and_keeps_the_report(tmp_pat
     assert "the report" in summary
 
 
-def test_the_camera_step_asks_for_the_check(tmp_path):
-    _, _, args, _ = run_step(tmp_path, "station-camera", 0)
-    assert "real_eval.py camera" in args and "--check" in args.split()
+@pytest.mark.parametrize("job, command", [("real-images", "eval"), ("station-camera", "camera")])
+def test_a_scoring_step_asks_for_the_check(tmp_path, job, command):
+    _, _, args, _ = run_step(tmp_path, job, 0)
+    assert f"real_eval.py {command} " in args and "--check" in args.split()
+
+
+@pytest.mark.parametrize("job", STEPS)
+def test_the_report_is_uploaded_when_the_check_fails(tmp_path, job):
+    _, report = STEPS[job]
+    steps = yaml.safe_load(WORKFLOW.read_text())["jobs"][job]["steps"]
+    upload, = [s for s in steps if s.get("uses", "").startswith("actions/upload-artifact@")]
+    assert upload["if"] == "always()" and report in upload["with"]["path"].split()
+    assert run_step(tmp_path, job, 1)[0] == 1
+    for path in upload["with"]["path"].split():        # every file it names is there although the check failed
+        assert (tmp_path / path).exists(), path
+
+
+def test_the_station_geometry_is_checked():
+    """T-0455: no other workflow runs it. A step of its own, so its exit code is the step's."""
+    steps = yaml.safe_load(WORKFLOW.read_text())["jobs"]["real-images"]["steps"]
+    step, = [s for s in steps if "station_geometry.py" in s.get("run", "")]
+    assert step["run"].strip() == "python3 lanes/vision/station_geometry.py"
+    assert not step.get("continue-on-error") and "if" not in step
 
 
 @pytest.mark.parametrize("sample, lines", [("", "true"), ("true", ""), ("false", "false")])
