@@ -3,7 +3,7 @@ id: T-0440
 title: More of real life in the playground: a power cut, adding a column, and the fault rates as a switch
 lane: demo
 phase: F1
-status: claimed
+status: review
 priority: 3
 model: opus
 depends_on: [T-0479]
@@ -23,11 +23,11 @@ Three things a person at the machine can meet and the playground cannot show yet
 
 ## Acceptance criteria
 
-- [ ] "Pull the plug": the twin loses power, the service starts again on the same folder and twin, and the app shows what the service makes of it (a test files cards across a cut and ends with the catalog matching the twin).
-- [ ] Adding a column through the app's own job, with the person's steps as hands' acts; the picture shows the wall as the twin has it. If the picture cannot draw a fourth column, the finding says so and the task ends at what it can draw.
-- [ ] A switch for the twin's fault rates: none (as now), and the rates the repository states, each named with its evidence tag on the page. No rate is invented here.
-- [ ] `demo/build.py --check` and `pytest demo/tests` pass in the `demo` workflow, the playground's two test files included.
-- [ ] Finding written with Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
+- [x] "Pull the plug": the twin loses power, the service starts again on the same folder and twin, and the app shows what the service makes of it (a test files cards across a cut and ends with the catalog matching the twin).
+- [x] Adding a column through the app's own job, with the person's steps as hands' acts; the picture shows the wall as the twin has it. If the picture cannot draw a fourth column, the finding says so and the task ends at what it can draw.
+- [x] A switch for the twin's fault rates: none (as now), and the rates the repository states, each named with its evidence tag on the page. No rate is invented here.
+- [x] `demo/build.py --check` and `pytest demo/tests` pass in the `demo` workflow, the playground's two test files included.
+- [x] Finding written with Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
 
 ## Out of scope
 
@@ -44,4 +44,4 @@ The built app has no button that starts `add_column` or `empty_column` (`lanes/d
 T-0439 has merged (#673): the playground keeps its machine in the browser. `VM._lay` refuses a kept machine of another width than the twin is made with, so adding a column has to make the twin with the kept `columns`;
 otherwise the first reload after adding one ends at "Start over".
 
-- [ ] After a column was added, a reload comes back on the wider wall (a test).
+- [x] After a column was added, a reload comes back on the wider wall (a test).
