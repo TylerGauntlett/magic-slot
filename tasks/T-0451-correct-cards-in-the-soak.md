@@ -3,7 +3,7 @@ id: T-0451
 title: Correct some cards in the state machine's soak, with a camera that repeats its mistakes
 lane: app
 phase: F1
-status: claimed
+status: review
 priority: 3
 model: opus
 depends_on: [T-0446]
@@ -25,10 +25,10 @@ A test in CI shows over many random runs that a person's corrections hold and th
 
 ## Acceptance criteria
 
-- [ ] The soak can have a person correct a share of the misread cards while the camera repeats its reading of the same card; without corrections its tables are unchanged.
-- [ ] A test of a few seeds, short enough for the workflow `service`, holds: no correction is undone on a card that kept its place, and no card is lost or counted twice outside the cases ICD-05 3.4 calls ambiguous, each counted by its cause.
-- [ ] `STATE_MACHINE.md` section 9 has the table with `[simulated]` figures; a wrong result found on the way is fixed if small, else proposed as a task.
-- [ ] `service` and `sim e2e` pass; finding written with Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
+- [x] The soak can have a person correct a share of the misread cards while the camera repeats its reading of the same card; without corrections its tables are unchanged.
+- [x] A test of a few seeds, short enough for the workflow `service`, holds: no correction is undone on a card that kept its place, and no card is lost or counted twice outside the cases ICD-05 3.4 calls ambiguous, each counted by its cause.
+- [x] `STATE_MACHINE.md` section 9 has the table with `[simulated]` figures; a wrong result found on the way is fixed if small, else proposed as a task.
+- [x] `service` and `sim e2e` pass; finding written with Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
 
 ## Out of scope
 

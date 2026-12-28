@@ -1096,10 +1096,44 @@ service changed in between.
   and the catalog has no way yet to withdraw a card row made in error (a `remove` of it still counts as a card).
   Closing it: let the floor match take new-card readings too, and write off a new card no reading keeps (ICD-05 3.3
   and 3.7: a reason for it, and the ledger counting only cards not removed) (app, proposed in finding T-0280). T-0446 does this where a reading
-  fits a corrected card's old misreading, and nowhere else; the soak corrects no card, so its tables are unchanged.
+  fits a corrected card's old misreading, and nowhere else; these four tables correct no card, so they are unchanged by it.
 - At 0 % the rows are those of the third table except the settles: no wrong guess, so nothing for the floor to move.
   `test_soak_with_wrong_best_guesses_that_are_printings_in_the_wall_keeps_the_ledger` now also asserts `settles > 0`
   and no wrong settle on four seeds at 50 %; seed 3 fails on T-0241's code.
+
+**A person's answers, and a camera that repeats its mistakes (T-0451).** The fourth table's soak at 50 % wrong best guesses, with one sure reading in
+ten naming the other printing too. Once filing ends a person names a share of the stored cards that were misread or not read surely, and the
+camera says of a card it saw before what it said the last time, always or 8 times in 10. Then every card is read again, as above. All
+these rates are [assumed]. Averages a run over 40 seeds. "Listed where another lies": an answered card that the catalog has at the place of a card of
+another printing, in silence. "A second row": cards in the machine whose first row is `missing` or checked out. Both are counted by cause
+(`test_pickplace.judge_answers`), and one with no known cause is wrong.
+[simulated: T-0451 run R-20261228-1213, `python3 software/service/soak_report.py answers --seeds 40 --strict`; the last four rows with `main`'s
+`pickplace.py` at d12ef113] CI runs it on every change of the service (`service`, job `soak (answers)`) and fails on one undone
+answer, one case with no known cause, or a trusted pocket with another number of cards than the catalog has.
+
+| answered by a person | camera repeats itself | cards answered | answers undone | answered card listed where another lies | cards with a second row | cause: read as none | cause: read in a new way | cause: out with another | cause: row lent at the floor | cause: beside a card read as none | cause: check never gone on with | wrong for no known reason |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 50% | 100% | 85.83 | **0.00** | 0.05 | 0.60 | 0.60 | 0.00 | 0.00 | 0.00 | 0.00 | 0.05 | **0.00** |
+| 100% | 100% | 169.82 | **0.00** | 0.05 | 0.60 | 0.60 | 0.00 | 0.00 | 0.00 | 0.00 | 0.05 | **0.00** |
+| 50% | 80% | 85.83 | **0.00** | 0.17 | 3.60 | 1.45 | 2.33 | 0.00 | 0.00 | 0.00 | 0.00 | **0.00** |
+| 100% | 80% | 169.82 | **0.00** | 0.23 | 2.88 | 1.45 | 1.55 | 0.00 | 0.00 | 0.10 | 0.00 | **0.00** |
+| *`main`:* 50% | 100% | 85.83 | 0.00 | 0.50 | 0.62 | 0.60 | 0.00 | 0.00 | 0.03 | 0.00 | 0.05 | 0.45 |
+| *`main`:* 100% | 100% | 169.82 | 0.00 | 2.05 | 0.62 | 0.60 | 0.00 | 0.00 | 0.03 | 0.00 | 0.05 | 2.00 |
+| *`main`:* 50% | 80% | 85.83 | 0.00 | 0.80 | 3.65 | 1.45 | 2.38 | 0.00 | 0.03 | 0.00 | 0.00 | 0.65 |
+| *`main`:* 100% | 80% | 169.82 | 0.00 | 1.75 | 2.90 | 1.45 | 1.70 | 0.00 | 0.03 | 0.10 | 0.00 | 1.38 |
+
+- **No answer is undone, and an answered card that kept its place is found there again**, but for the causes in the table. On `main` two answered cards of one pocket that were each
+  other's old misreading traded places in silence (2.05 cards a run with every card answered). Section 6 says what changed.
+- **What is left, by cause.** A photograph nothing can be read from, or a new mistake: section 6's ambiguous cases, and most of the second
+  rows. *Row lent at the floor*: a `name_only` reading takes an exact card's row, that card's own reading makes a new one, and the floor gives
+  the first its own row back but leaves the new one alone (T-0280's proposal; it needs no corrected card). *Beside a card read as none*: that reading is not kept
+  with the others, so the places of the cards below it are one off (app, proposed in finding T-0451). *Check never gone on with*: a
+  re-verify stopped, and its hold was checked by itself, so the order it had put the cards in, one reading at a time, was taken for the pocket's. *Out
+  with another* did not occur.
+- **Two wrong results had nothing to do with corrections**: a re-verify whose hold was a storage pocket took a row out of that hold for the second card of a double, and
+  one card stayed behind in a trusted pocket (seed 1 at 80 %, with and without answers); and a card carried back from scratch by a double became a new
+  card. Both are closed (section 6, item 2). With them the fourth table has 0.02 to 0.03 fewer second rows a run than `main` (0 %: 4.40 duplicates against 4.42;
+  50 %: 5.35 against 5.38; 100 %: 5.55 against 5.58; 40 seeds) and no wrong settle, as before. The soak's new arguments alone change no table.
 
 ## 10. Limits
 
