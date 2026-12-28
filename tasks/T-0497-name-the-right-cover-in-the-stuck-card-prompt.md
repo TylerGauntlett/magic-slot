@@ -3,13 +3,13 @@ id: T-0497
 title: Name the right cover in the prompts for a stuck and a dropped card
 lane: app
 phase: F1
-status: todo
+status: claimed
 priority: 2
 model: opus
 depends_on: [T-0449]
 needs: none
 outputs: [software/app/web/app.js, software/app/test_app_in_browser.py, release/guide/USER_MANUAL.md, lanes/app/findings/T-0497.md]
-claimed_by:
+claimed_by: R-20261228-1314-worker-T-0497
 ---
 
 ## Goal
