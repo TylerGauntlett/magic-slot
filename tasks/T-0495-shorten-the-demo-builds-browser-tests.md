@@ -3,13 +3,13 @@ id: T-0495
 title: Shorten the walk-through's browser tests, so the demo build job stays clear of its time limit
 lane: demo
 phase: F1
-status: todo
+status: claimed
 priority: 2
 model: opus
 depends_on: [T-0490, T-0440]
 needs: none
 outputs: [.github/workflows/demo.yml, demo/tests/, lanes/demo/findings/T-0495.md]
-claimed_by:
+claimed_by: R-20261228-0834-worker-T-0495
 ---
 
 ## Goal
