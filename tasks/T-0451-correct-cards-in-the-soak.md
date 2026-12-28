@@ -3,13 +3,13 @@ id: T-0451
 title: Correct some cards in the state machine's soak, with a camera that repeats its mistakes
 lane: app
 phase: F1
-status: todo
+status: claimed
 priority: 3
 model: opus
 depends_on: [T-0446]
 needs: none
 outputs: [software/service/test_pickplace.py, software/service/soak_report.py, software/service/STATE_MACHINE.md, lanes/app/findings/T-0451.md]
-claimed_by:
+claimed_by: R-20261228-1213-worker-T-0451
 ---
 
 ## Goal
