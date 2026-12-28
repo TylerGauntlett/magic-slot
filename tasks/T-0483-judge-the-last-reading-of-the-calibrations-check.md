@@ -25,11 +25,11 @@ A calibration no longer accepts a pocket that is still far off after its third m
 
 ## Acceptance criteria
 
-- [ ] After the third reading the job stops when a pocket is farther from the others' fit than one named limit, and names the pocket that is farthest. The limit is chosen from a fresh run of `check_last_reading.py`; the finding gives the sound walls it stops and the worst pocket it still accepts.
-- [ ] ICD-03 section 6 (b) step 5, the docstring of `check` and `test_icd.py` say the same; ICD-03's "ready to freeze" mark is kept or withdrawn in the same pull request, with the reason in its change log.
-- [ ] The person sees which pocket and what to look for, in the words the service already uses for a pocket that stopped the calibration; if new words are needed, ICD-04 and the app have them.
-- [ ] A test plants a lead-in 2 mm off and shows the stop, failing first; a sound wall still calibrates.
-- [ ] `sim twin`, `service` and `sim e2e` pass. Finding with evidence tags, Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
+- [x] After the third reading the job stops when a pocket is farther from the others' fit than one named limit, and names the pocket that is farthest. The limit is chosen from a fresh run of `check_last_reading.py`; the finding gives the sound walls it stops and the worst pocket it still accepts.
+- [x] ICD-03 section 6 (b) step 5, the docstring of `check` and `test_icd.py` say the same; ICD-03's "ready to freeze" mark is kept or withdrawn in the same pull request, with the reason in its change log.
+- [x] The person sees which pocket and what to look for, in the words the service already uses for a pocket that stopped the calibration; if new words are needed, ICD-04 and the app have them.
+- [x] A test plants a lead-in 2 mm off and shows the stop, failing first; a sound wall still calibrates.
+- [x] `sim twin`, `service` and `sim e2e` pass. Finding with evidence tags, Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
 
 ## Out of scope
 
