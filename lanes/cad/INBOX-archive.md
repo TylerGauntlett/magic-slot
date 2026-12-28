@@ -174,3 +174,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0296: T-0310 settles only the order for adding a column. → see `lanes/docs/findings/T-0296.md`
 - from T-0297: the tower socket's rear pad stands 0.5 mm behind the rail, so the rail's tower end is held by nothing until it has moved back that far. → see `lanes/mech/findings/T-0297.md`
 - from T-0304: `assembly.build(columns=n)` is no longer needed for the retriever's sweep. → see `lanes/sim/findings/T-0304.md`
+- from T-0318: T-0319 draws the lift side from the table above. → see `lanes/mech/findings/T-0318.md`

@@ -18,7 +18,7 @@ https://www.mouser.com/datasheet/2/240/Littelfuse_Reed_Sensors_59010_Datasheet.p
 300 mm, 30 AWG PTFE. Read again 2026-12-13 (T-0275): pull-in 10-15 AT for option T, "the bare reed switch AT before
 modification"; no drop-out AT and no release distance anywhere in the 59010's papers [verified:
 https://dtsheet.com/doc/1456652/datasheet, rev. 10/23/15, and https://littelfuse.com/products/sensors/speed-sensors/
-reed-sensors/59010/59010-1-t ("Magnetic Sensitivity (AT) 10 to 15", "Nominal Activate Distance (mm) 4.5"), 2026-12-13]. $9.629 each at 10, 345 in stock [verified: DigiKey 59010-1-T-02-F-ND, 2026-12-10]. Sensing magnet: the covers' own 6 x 3 mm N48 disc (S-041).
+reed-sensors/59010/59010-1-t ("Magnetic Sensitivity (AT) 10 to 15", "Nominal Activate Distance (mm) 4.5"), 2026-12-13]. $9.629 each at 10, 345 in stock [verified: DigiKey 59010-1-T-02-F-ND, 2026-12-10]. Sensing magnet: the covers' own 6 x 3 mm disc (S-041, grade `GRADE`).
 
 Model. A reed closes on the magnetic potential difference between its two ends: the ampere-turns a coil test gives
 it are exactly that. So every magnet is a cylinder of surface charge +-M on its end faces (as lanes/cad/magnet_pull.py),
@@ -100,7 +100,7 @@ W, H, NZ = _B["W"], _B["H"], _B["NZ"]          # 216 a column, 100 level pitch, 
 TOP = NZ * H                                    # 200: top of the top bins = underside of the lids
 GUIDE_Y, RAIL_BACK, RAIL_ZC = _B["GUIDE_Y"], _B["RAIL_BACK"], _B["RAIL_ZC"]   # 229, 239, 190
 RAIL_LIP, KEEPER_CLEAR = _B["RAIL_LIP"], _B["KEEPER_CLEAR"]                  # 1.8 [assumed in bin_shell], 0.1
-MAG_D, MAG_T = _B["MAG_D"], _B["MAG_T"]        # 6 x 3 disc, N48 (S-041) [verified in bin_shell]
+MAG_D, MAG_T = _B["MAG_D"], _B["MAG_T"]        # 6 x 3 disc (S-041) [verified in bin_shell]
 SEAT_REC = round(_B["SEAT_T"] - MAG_T, 3)       # 0.1: a pair's magnet sits this far below its face
 LID_MAG_X, BACK_MAG_X = _B["LID_MAG_X"], _B["BACK_MAG_X"]
 TOWER, SHELL, LID_T = _B["TOWER"], _B["SHELL"], _B["LID_T"]
@@ -112,7 +112,15 @@ BASE_H = _B["BASE_H"]
 CAPS = (50.0, 82.0)          # end cap widths swept: ADR-0016's 50 and ADR-0027 Amendment 1's 82 (bin_shell draws 82,
 CAP = CAPS[1]                # read there through _rack, which needs build123d)
 TRAY_MAG_Z = 47.0            # lanes/mech/section_check.py: the tray pair's axis above the bin's underside
-BR_N48 = 1.40                # T, as ADR-0018's neighbour check (T-0126) [assumed]
+# The magnets' grade, stated once for this file (T-0459). `magnet_grades.py` runs these checks and the hold sums for the other
+# grade; cad's magnet_pull.py and mech's cover_check.py still type N48's remanence themselves.
+GRADE = "N48"                # S-041 as bought
+BR_RANGE = {"N48": (1.37, 1.42),   # T [verified: https://supermagnete.de/eng/data_table.php, 2026-12-28]
+            "N52": (1.42, 1.48)}   # T: lowest [verified: same page, 1.42 to 1.47]; highest [verified:
+                                   # https://www.first4magnets.com/us/neodymium-magnet-information/grades-of-neodymium-magnets, 1.43 to 1.48, 2026-12-28]
+BR_USED = {"N48": 1.40, "N52": 1.48}   # T the checks run at: N48 as ADR-0018's neighbour check (T-0126) [assumed]; N52 at its
+                             # strong end, where a reed opens latest
+BR = BR_USED[GRADE]
 
 # --- the part and its actuator, from the maker ------------------------------------------------------------------
 REED_D, REED_L = 3.0, 9.0    # 59010 body [verified: 59010 datasheet, above]
@@ -196,7 +204,7 @@ def thresholds(span=REED_SPAN):
 
 
 def magnet(c, axis):
-    return (c, axis, MAG_D, MAG_T, BR_N48)
+    return (c, axis, MAG_D, MAG_T, BR)
 
 
 def layout(ncols=3, cap=CAP):
