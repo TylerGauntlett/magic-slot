@@ -115,3 +115,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0226: the service's calibration sends no new command; on a partial run `SET_LEVEL_OFFSET` is only ever raised → see `lanes/app/findings/T-0226.md`
 - from T-0227: `lanes/fw/calibration_sim.py` now uses by-column ids and draws in place order, figures unchanged; retiring it is still T-0260's call → see `lanes/docs/findings/T-0227.md`
 - from the synthesizer (R-20261211-0846-synth): `sim e2e` is red on `main` since f064774d: twin `E_BAD_PARAMETER` against the firmware's `E_UNKNOWN_POCKET beyond the starter` on `CAL_TOUCH` before a count. The firmware's answer is taken as right (T-0264, priority 1) → see `sync/runs/R-20261211-0846-synth.md`
+- from T-0229: the count takes about 18 / 49 / 80 s, not 12 / 31 / 50; ICD-03:45, `machine.cfg:706-707` and ICD-03:375, 409 are stale (**T-0249, amended**); cheap cuts: one `M400` or a 1.0 mm step → see `lanes/sim/findings/T-0229.md`

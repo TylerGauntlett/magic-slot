@@ -3,7 +3,7 @@ id: T-0483
 title: Stop the calibration at a pocket whose last reading is still too far from its bin's fit, and name it
 lane: app
 phase: F1
-status: review
+status: done
 priority: 2
 model: opus
 depends_on: [T-0405]
