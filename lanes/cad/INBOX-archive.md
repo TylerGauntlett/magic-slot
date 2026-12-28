@@ -175,3 +175,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0297: the tower socket's rear pad stands 0.5 mm behind the rail, so the rail's tower end is held by nothing until it has moved back that far. → see `lanes/mech/findings/T-0297.md`
 - from T-0304: `assembly.build(columns=n)` is no longer needed for the retriever's sweep. → see `lanes/sim/findings/T-0304.md`
 - from T-0318: T-0319 draws the lift side from the table above. → see `lanes/mech/findings/T-0318.md`
+- from T-0320: the M5 washer is 0.9 to 1.1 mm thick, so the mast's M5 × 20 goes only 3.95 to 4.15 mm past the column's face, against the 4 to 6 `cart_bridge.py` wants. → see `lanes/bom/findings/T-0320.md`

@@ -187,3 +187,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0422: chapter 0's two tables: `W11` 1,950 mm, `W12` 1,900, `W13` 2,050 (`W14` stays 1,250); → see `lanes/elec/findings/T-0422.md`
 - from T-0423: T-0424 can be written: open the chain's outer side, lay the cables in with their plugs on; → see `lanes/bom/findings/T-0423.md`
 - from T-0426: `SETUP.md` step 7.2 stands. → see `lanes/app/findings/T-0426.md`
+- from T-0427: chapter 8 is now at 12 steps. → see `lanes/docs/findings/T-0427.md`

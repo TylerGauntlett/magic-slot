@@ -3,7 +3,7 @@ id: T-0473
 title: Build the print set and the print plan in the release folder (order-point line OP-9)
 lane: cad
 phase: F1
-status: review
+status: done
 priority: 3
 model: opus
 depends_on: [T-0478]
