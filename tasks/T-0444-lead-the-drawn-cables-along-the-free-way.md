@@ -3,7 +3,7 @@ id: T-0444
 title: Lead the drawn cables along the way over the cart that is free
 lane: demo
 phase: F1
-status: review
+status: done
 priority: 3
 model: opus
 depends_on: [T-0422]

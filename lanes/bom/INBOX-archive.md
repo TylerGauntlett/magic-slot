@@ -111,3 +111,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0192: `lanes/bom/build_bom.py`'s `ADDON_PRINTED` agrees with `assembly.ADDON_KIT` (its 4 `bin_keeper` are cad's 2 + 2). → see `lanes/cad/findings/T-0192.md`
 - from T-0254: the tray nose is three M2 × 8 cup-point grub screws (ISO 4029), not M2 × 6 (`NOSE_BOM` in `cad/assembly.py`). → see `lanes/cad/findings/T-0254.md`
 - from T-0286: the tongue's screws become 2 × M3 × 12 **ISO 4762** (T-0285, in review, registers F-013 as ISO 10642). → see `lanes/mech/findings/T-0286.md`
+- from T-0311: F-006 is used 16 times, not 10 (six deck screws); → see `lanes/cad/findings/T-0311.md`
