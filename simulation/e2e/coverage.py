@@ -313,7 +313,9 @@ def icd_rows() -> dict[str, tuple[str, list]]:
            ("Status read `_CC.wall_columns` (`wall_columns`, T-0235)", any_of("read:wall_columns"),
             "the twin serves it (`Twin.wall_columns`, T-0245): 0 until `MEASURE_WALL` and after any restart, the starter "
             "held till then; `test_a_restarted_firmware_holds_every_move_to_the_starter_until_the_wall_is_counted_again` "
-            "replays the refusal through Klipper; also `simulation/twin/test_wall_count.py`")]
+            "replays the refusal through Klipper; also `simulation/twin/test_wall_count.py`"),
+           ("Status read `track_slips` after a `HOME` (section 4: the stalls of the track motor, T-0390)", any_of("read:track_slips"), ""),
+           ("A stalled track motor, the cart beside its pockets until a `HOME` (section 4, `Twin.stall_track`; T-0420)", any_of("event:track_stall"), "")]
     rows["ICD-03 motion"] = ("Commands, parameters, errors, rules; the commands also go through real Klipper in T-0175's replay.", r3)
     rows["ICD-04 service API"] = ("Not driven through HTTP here, by design (finding T-0154): each row is the service function an endpoint calls. The HTTP "
                                   "server is `software/service/serve.py` (T-0341); its own tests ask it through a socket, on the twin, and "
@@ -339,9 +341,9 @@ def icd_rows() -> dict[str, tuple[str, list]]:
          "served and tested over HTTP: `software/service/test_serve.py`, `test_jobs.py`, `test_attention.py`, `test_catalog_read.py`"),
         ("`GET /events`", lambda f: set(), "served and tested over HTTP: `software/service/test_events.py` (T-0376)"),
         ("`/cards/{card_id}/identity` and `write_off`, `/photos`, `/settings`, the two exports", lambda f: set(),
-         "no service serves them yet; only the document is held to `openapi.yaml` (`software/app/test_icd04_openapi.py`)"),
+         "served and tested over HTTP: `software/service/test_corrections.py`, `test_write_off.py`, `test_photos.py` (T-0441, T-0454)"),
     ])
-    app_writes = {"remove": "the service writes one for a card it never read, once the reject tray was emptied (T-0382)"}
+    app_writes = {"remove": "the service writes one for a card it never read, once the reject tray was emptied (T-0382), and for a write-off (T-0454)"}
     r5 = [(f"Move kind `{k}`", any_of(f"move:{k}"), app_writes.get(k, "")) for k in ("intake", "transfer", "checkout", "remove", "correction")]
     r5 += [(f"Correction reason `{r}`", any_of(f"correction:{r}"), unit_tests(r)) for r in ("double", "dropped", "removed_by_hand", "found", "reverify", "missing")]
     for cause in ("height_mismatch", "jam", "obstructed", "pick_failed", "spread", "fault", "user"):

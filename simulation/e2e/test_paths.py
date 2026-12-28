@@ -290,8 +290,8 @@ def test_a_misplaced_bin_jams_until_its_offset_is_set(columns):
 
 
 def test_home_that_fails_after_the_idle_timeout_faults_and_recovers(columns):
-    """The motors were released on idle; the next job's `HOME` cannot find a switch (Klipper's "No trigger on z after
-    full movement", ICD-03 section 3 b). The service stops in `FAULT` (`home_failed`) before anything moves; a person
+    """The motors were released on idle; the next job's `HOME` cannot find a switch (Klipper's "No trigger on
+    stepper_z after full movement", ICD-03 section 3 b). The service stops in `FAULT` (`home_failed`) before anything moves; a person
     looks, says it is fixed; recovery homes and filing carries on."""
     world = filed_world(columns, 27, QUIET, cards=10)
     world.twin.wait(P.IDLE_TIMEOUT_S + 1.0)
