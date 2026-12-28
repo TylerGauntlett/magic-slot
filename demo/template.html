@@ -748,7 +748,7 @@ function pathGeo(e, d) {
     const at = loopEnds(L, d), n = L.flex_links;
     pts.splice(e.cad.points[0] + 1, 0, ...Array.from({ length: n + 1 }, (_, k) => v3(loopWorld(L, at, loopPoint(L, at, k * L.pitch_mm)))));
   }
-  const curve = new THREE.CatmullRomCurve3(pts, e.closed, "catmullrom", e.kind === "belt" ? 0 : 0.2);
+  const curve = new THREE.CatmullRomCurve3(pts, e.closed, "catmullrom", e.kind === "belt" ? 0 : 0.1);
   return new THREE.TubeGeometry(curve, Math.max(12, pts.length * 10), Math.max(1.2, e.diameter_mm / 2), 6, e.closed);
 }
 for (const e of CP.paths) {
