@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0373: the switch and its wire's end are moved in `demo/components.json`; → see `lanes/mech/findings/T-0373.md`
 - from T-0374: the blueprint shows shaft and screw in one place until T-0365 → see `lanes/mech/findings/T-0374.md`
 - from T-0379: the switch stands on its drawn stem; → see `lanes/cad/findings/T-0379.md`
 - from T-0365: the blueprint has one printed piece fewer and two washers more; → see `lanes/cad/findings/T-0365.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0463: the machine's screen in the playground now has Stop now on Home with no job running, and its Setup has "Calibrate one bin" → see `lanes/app/findings/T-0463.md`
 - from T-0491: the playground's app names what is calibrated ("Calibrating column 2, bottom level"); → see `lanes/app/findings/T-0491.md`
 - from T-0456: `w-motor-coil` is new in `components.json`; → see `lanes/cad/findings/T-0456.md`
+- from T-0458: `lanes/demo/RECORD.md`'s "What it does not show yet" and the counts above it are out of date; → see `lanes/sys/findings/T-0458.md`

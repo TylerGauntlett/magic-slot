@@ -3,7 +3,7 @@ id: T-0458
 title: Settle the sys report's "not yet shown in the blueprint" note against the panel that was built
 lane: sys
 phase: F1
-status: review
+status: done
 priority: 3
 model: opus
 depends_on: []

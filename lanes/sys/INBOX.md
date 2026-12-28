@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0258, T-0260, T-0280: ICD-06 section 5 (T-0294), ICD-03 section 6 (T-0293) and ICD-05 3.3 / 3.4 (T-0291) each changed and each has a follow-up before the freeze; ICD-05's `rematch` is a ninth correction reason → see `sync/runs/R-20261213-1623-synth.md`
 - from T-0261: T-0154 row 6 can close, and so can row 3. → see `lanes/app/findings/T-0261.md`
 - from T-0192: `human/REVIEW.md` OP-3's "not drawn: the add-on column (T-0192)" and the O-5 row of the overrides table can drop T-0192; → see `lanes/cad/findings/T-0192.md`
 - from T-0291: ICD-05's freeze row for T-0291 can close; → see `lanes/app/findings/T-0291.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0451: ICD-05 3.4 gained the rule for a corrected card in its own pocket; → see `lanes/app/findings/T-0451.md`
 - from T-0497: ICD-04 section 2b, `cover` of a `loose_card`, is the back cover; → see `lanes/app/findings/T-0497.md`
 - from T-0456: `check_trigger_paths.py` has two more ALLOWED rows: a cad test calls `cable_runs.py`'s `cut_lengths()`, which opens neither ICD-02 nor `cad_positions.json` → see `lanes/cad/findings/T-0456.md`
+- from T-0458: OP-7 reads met in the script; → see `lanes/sys/findings/T-0458.md`
