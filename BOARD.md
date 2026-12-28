@@ -23,19 +23,11 @@ Gates ticked: G0, G1
 
 ## Ready
 
-- `T-0454` [app] P2 — Build the four routes ICD-04 has and the service has not, and test that every path has one
-- `T-0463` [app] P2 — Say in the app what the wireframes say on faults, the camera's calibration and Stop now
-- `T-0398` [app] P3 — Leave the feed tray's empty bay alone when recovery finds that tray out, and write T-0377's two corrections into ICD-05
-- `T-0404` [sim] P3 — Let the end-to-end person empty a retrieved tray that is not what the catalog says, and cancel lists on the way
-- `T-0405` [fw] P3 — Say in ICD-03 that the wall is calibrated with cards stored, and hold the sentence to the job the twin runs
-- `T-0419` [docs] P3 — Write the steps that fit and set the lift's home switch
-- `T-0420` [sim] P3 — Stall the track at random in the end-to-end suite and say how often a job should send HOME
+- `T-0490` [demo] P2 — Give the demo workflow its own copy of Pyodide, so a pull request is not red for a load from the CDN
+- `T-0492` [sim] P2 — Find why one wall in 300 ends with a missing card that never existed, at a touch noise the design accepts
 - `T-0425` [app] P3 — Check a card nobody asked for out to no deck when a person takes it off the retrieved tray
 - `T-0431` [app] P3 — Tell the person when to feed in the cards taken off a doubted retrieved tray
-- `T-0438` [demo] P3 — Paste a decklist into the playground's binder, so the cards fed are a deck the visitor owns
-- `T-0439` [demo] P3 — Keep a playground session across a reload
 - `T-0440` [demo] P3 — More of real life in the playground: a power cut, adding a column, and the fault rates as a switch
-- `T-0442` [docs] P3 — Write the steps that fit and set the reach's home switch
 - `T-0444` [demo] P3 — Lead the drawn cables along the way over the cart that is free
 - `T-0447` [app] P3 — Dig onto the scratch pocket of the card's own level when one card is brought out or a pocket is set down
 - `T-0449` [docs] P3 — Write the user manual's parts on Review, correcting a card and exporting, and name the app's screens as they are
@@ -56,6 +48,9 @@ Gates ticked: G0, G1
 - `T-0484` [mech] P3 — Give the lever connectors in the bases' combs their real height, standing on end, in the base layout check
 - `T-0485` [qa] P3 — Fetch only the commits the release checks need, so a slow checkout does not cancel a required check
 - `T-0486` [mech] P3 — Hold the track motor's radial load at a jam against what its sheet allows, and say what happens if it is over
+- `T-0487` [app] P3 — Read the source tray's switch before an ordinary cycle touches that tray a second time
+- `T-0488` [qa] P3 — Add a touch at the edge of a pile of cards to B-002, the one thing calibrating with cards stored assumes
+- `T-0494` [fw] P3 — Say whether the track's home switch can be read on a level change, to find a stalled track in seconds, and build it if it can
 
 ## F0
 
@@ -444,14 +439,14 @@ Gates ticked: G0, G1
 | [T-0395](tasks/T-0395-read-the-pis-own-inputs.md) | app | done |  | Write the adapter that reads the Pi's own inputs, the tray switches and the vacuum sensor |
 | [T-0396](tasks/T-0396-write-the-real-camera-adapter.md) | vision | done |  | Write the camera adapter that takes the station's photo on a Pi with Picamera2 |
 | [T-0397](tasks/T-0397-pull-a-tray-under-a-held-card-end-to-end.md) | sim | done |  | Pull a tray out under a held card in the end-to-end suite, and let the twin drop a card into a bay whose tray is out |
-| [T-0398](tasks/T-0398-recover-with-the-feed-tray-out.md) | app | ready |  | Leave the feed tray's empty bay alone when recovery finds that tray out, and write T-0377's two corrections into ICD-05 |
+| [T-0398](tasks/T-0398-recover-with-the-feed-tray-out.md) | app | done |  | Leave the feed tray's empty bay alone when recovery finds that tray out, and write T-0377's two corrections into ICD-05 |
 | [T-0399](tasks/T-0399-write-chapter-3-mounting-the-electronics.md) | docs | done |  | Write chapter 3 of the assembly guide: mount the control board, the Pi, the regulator, the pump and the valve in the bases |
 | [T-0400](tasks/T-0400-answer-the-wiring-questions-the-guide-leaves-open.md) | elec | done |  | Answer the wiring questions the assembly guide leaves open: the switches' bare lugs, the fan leads' plus, the board's power marks and the tray joins |
 | [T-0401](tasks/T-0401-let-the-synthesizer-run-when-reviews-never-stop.md) | sys | done |  | Let the synthesizer run when pull requests never stop waiting for review, and count every pointer row when the calls are rolled |
 | [T-0402](tasks/T-0402-take-an-extra-card-off-the-tray-in-the-next-request.md) | app | done |  | Take an extra card off the retrieved tray in the next request, when a job before it put the card there |
 | [T-0403](tasks/T-0403-do-not-sort-out-a-double-at-filing-that-was-not-one.md) | app | done |  | Do not sort out a double at filing that was not one, so that a touch read one card high cannot put a card in the catalog twice |
-| [T-0404](tasks/T-0404-empty-a-doubted-retrieved-tray-and-cancel-lists-end-to-end.md) | sim | ready |  | Let the end-to-end person empty a retrieved tray that is not what the catalog says, and cancel lists on the way |
-| [T-0405](tasks/T-0405-say-that-calibration-runs-with-cards-stored-in-icd-03.md) | fw | ready |  | Say in ICD-03 that the wall is calibrated with cards stored, and hold the sentence to the job the twin runs |
+| [T-0404](tasks/T-0404-empty-a-doubted-retrieved-tray-and-cancel-lists-end-to-end.md) | sim | done |  | Let the end-to-end person empty a retrieved tray that is not what the catalog says, and cancel lists on the way |
+| [T-0405](tasks/T-0405-say-that-calibration-runs-with-cards-stored-in-icd-03.md) | fw | done |  | Say in ICD-03 that the wall is calibrated with cards stored, and hold the sentence to the job the twin runs |
 | [T-0406](tasks/T-0406-draw-the-two-cable-chains-and-what-holds-their-ends.md) | cad | done |  | Draw the two cable chains as the bought part, with what holds each end, so the wires' way from the cart and the mast to the board is in the blueprint |
 | [T-0407](tasks/T-0407-lay-the-real-clients-wall-out-as-counted.md) | app | done |  | Lay the real client's wall out again when the machine counts a width that is not three columns |
 | [T-0408](tasks/T-0408-draw-the-reach-belts-slots-ribbed-clamp-and-pitch-line.md) | cad | done |  | Draw how the reach belt is tightened and held: the beam's slots, the ribbed clamp and the loop on its pitch line |
@@ -465,8 +460,8 @@ Gates ticked: G0, G1
 | [T-0416](tasks/T-0416-close-the-guides-wiring-openings.md) | docs | done |  | Close the assembly guide's wiring openings: taped lugs, the power terminal's screws, the fan leads' plus, the tray joins and the loop's new lengths |
 | [T-0417](tasks/T-0417-place-the-reachs-home-switch.md) | mech | done |  | Place the reach's home switch and draw its seat |
 | [T-0418](tasks/T-0418-make-the-lifts-home-switch-reachable.md) | cad | done |  | Make the lift's home switch one a person can screw on and set |
-| [T-0419](tasks/T-0419-write-the-lifts-home-switch-steps.md) | docs | ready |  | Write the steps that fit and set the lift's home switch |
-| [T-0420](tasks/T-0420-stall-the-track-at-random-end-to-end.md) | sim | ready |  | Stall the track at random in the end-to-end suite and say how often a job should send HOME |
+| [T-0419](tasks/T-0419-write-the-lifts-home-switch-steps.md) | docs | done |  | Write the steps that fit and set the lift's home switch |
+| [T-0420](tasks/T-0420-stall-the-track-at-random-end-to-end.md) | sim | done |  | Stall the track at random in the end-to-end suite and say how often a job should send HOME |
 | [T-0421](tasks/T-0421-interrupt-a-list-with-two-cards-on-the-cup.md) | sim | done |  | Interrupt a list while two cards are on the cup, and find out why a few one-card interruptions fail |
 | [T-0422](tasks/T-0422-bring-icd-02-to-the-drawn-cable-loops.md) | elec | done |  | Bring the electrical interface and the cable lengths to the two cable loops as drawn |
 | [T-0423](tasks/T-0423-buy-cable-chains-that-open.md) | bom | done |  | Put cable chains that open in the register, one for each loop, with the screws and ties that hold them |
@@ -480,11 +475,11 @@ Gates ticked: G0, G1
 | [T-0431](tasks/T-0431-say-when-to-feed-in-the-cards-off-a-doubted-tray.md) | app | ready |  | Tell the person when to feed in the cards taken off a doubted retrieved tray |
 | [T-0436](tasks/T-0436-real-cards-in-the-playground.md) | demo | done |  | Real cards in the playground: Scryfall's data for the binder and the index, and its pictures loaded by the visitor's browser |
 | [T-0437](tasks/T-0437-start-the-playground-on-a-filled-machine.md) | demo | done |  | Start the playground on a filled machine: a wall of cards built in CI, chosen when the page opens |
-| [T-0438](tasks/T-0438-paste-a-decklist-into-the-playgrounds-binder.md) | demo | ready |  | Paste a decklist into the playground's binder, so the cards fed are a deck the visitor owns |
-| [T-0439](tasks/T-0439-keep-a-playground-session-across-a-reload.md) | demo | ready |  | Keep a playground session across a reload |
+| [T-0438](tasks/T-0438-paste-a-decklist-into-the-playgrounds-binder.md) | demo | done |  | Paste a decklist into the playground's binder, so the cards fed are a deck the visitor owns |
+| [T-0439](tasks/T-0439-keep-a-playground-session-across-a-reload.md) | demo | done |  | Keep a playground session across a reload |
 | [T-0440](tasks/T-0440-more-of-real-life-in-the-playground.md) | demo | ready |  | More of real life in the playground: a power cut, adding a column, and the fault rates as a switch |
 | [T-0441](tasks/T-0441-serve-what-the-apps-screens-ask-for.md) | app | done |  | Serve what the app's screens ask for and cannot get: confirming a review, correcting a card, the two exports |
-| [T-0442](tasks/T-0442-write-the-reachs-home-switch-steps.md) | docs | ready |  | Write the steps that fit and set the reach's home switch |
+| [T-0442](tasks/T-0442-write-the-reachs-home-switch-steps.md) | docs | done |  | Write the steps that fit and set the reach's home switch |
 | [T-0443](tasks/T-0443-hold-the-cables-on-the-cart-and-the-lift.md) | cad | done |  | Hold the cables and the tube between and after the two cable chains |
 | [T-0444](tasks/T-0444-lead-the-drawn-cables-along-the-free-way.md) | demo | ready |  | Lead the drawn cables along the way over the cart that is free |
 | [T-0445](tasks/T-0445-draw-both-cable-chains-as-bought.md) | cad | done |  | Draw both cable chains as bought and raise the mast loop's foot to the bought chain's pitch |
@@ -496,7 +491,7 @@ Gates ticked: G0, G1
 | [T-0451](tasks/T-0451-correct-cards-in-the-soak.md) | app | ready |  | Correct some cards in the state machine's soak, with a camera that repeats its mistakes |
 | [T-0452](tasks/T-0452-read-op-8-as-adr-0023-amendment-1-has-it.md) | qa | done |  | Read OP-8 as ADR-0023 Amendment 1 has it, so the order point can be met |
 | [T-0453](tasks/T-0453-name-the-register-row-of-the-last-small-parts.md) | cad | done |  | Name the register row of the magnets, reeds, shim and pins, and draw the joint contacts, pump feet and polarising film |
-| [T-0454](tasks/T-0454-build-the-four-routes-icd-04-has-and-the-service-has-not.md) | app | ready |  | Build the four routes ICD-04 has and the service has not, and test that every path has one |
+| [T-0454](tasks/T-0454-build-the-four-routes-icd-04-has-and-the-service-has-not.md) | app | done |  | Build the four routes ICD-04 has and the service has not, and test that every path has one |
 | [T-0455](tasks/T-0455-hold-the-real-images-job-to-no-wrong-certain-answer.md) | vision | ready |  | Make the real-images scoring job fail on a certain and wrong answer, as the station-camera job does |
 | [T-0456](tasks/T-0456-give-the-motor-cables-spare-length-a-place.md) | cad | ready |  | Give the motor cables' spare length a drawn place in the bases |
 | [T-0457](tasks/T-0457-make-a-red-scheduled-run-reach-the-next-session.md) | sys | done |  | Make a red scheduled run reach the next session, and say who looks at the first monthly index refresh |
@@ -505,7 +500,7 @@ Gates ticked: G0, G1
 | [T-0460](tasks/T-0460-lead-in-the-lids-at-the-towers-seam.md) | cad | done |  | Lead in the two edges at the lift tower's seam by 2.5 mm over the lift's home line |
 | [T-0461](tasks/T-0461-write-the-boards-firmware-and-start-the-pi-on-the-open-bases.md) | docs | done |  | Move the board's firmware and the Pi's first start into the assembly guide, on the open bases |
 | [T-0462](tasks/T-0462-write-open-column-2-in-the-user-manual.md) | docs | ready |  | Write "Open column 2" in the user manual, and say how a silent controller and an unread sensor are put right |
-| [T-0463](tasks/T-0463-say-in-the-app-what-the-wireframes-say-on-faults-and-the-camera.md) | app | ready |  | Say in the app what the wireframes say on faults, the camera's calibration and Stop now |
+| [T-0463](tasks/T-0463-say-in-the-app-what-the-wireframes-say-on-faults-and-the-camera.md) | app | done |  | Say in the app what the wireframes say on faults, the camera's calibration and Stop now |
 | [T-0464](tasks/T-0464-make-homes-first-raise-safe-where-the-switch-has-nothing-over-it.md) | mech | done |  | Make HOME's first raise safe where the lift's home switch has nothing over it |
 | [T-0465](tasks/T-0465-draw-the-bridge-under-position-7-and-the-seams.md) | cad | done |  | Draw the bridge across position 7's opening and the 1.0 mm lead-ins at the bin seams |
 | [T-0466](tasks/T-0466-give-the-firmware-model-the-places-without-a-ceiling.md) | fw | done |  | Give the firmware's model the places where the lift's switch has nothing over it |
@@ -525,10 +520,18 @@ Gates ticked: G0, G1
 | [T-0480](tasks/T-0480-let-the-motor-check-say-what-the-setup-guide-says.md) | fw | ready |  | Let the motor check say what the setup guide says after the 24 V plug was out, and run the reader's own commands in CI |
 | [T-0481](tasks/T-0481-write-the-bench-page-for-the-first-build.md) | qa | ready |  | Write the bench page for the first build, with a pass mark for everything the design left to the first machine |
 | [T-0482](tasks/T-0482-choose-the-peel-posts-for-the-hang-as-well-as-for-doubles.md) | mech | ready |  | Choose the peel posts' set-back and spacing for how far a held card hangs, as well as for doubles |
-| [T-0483](tasks/T-0483-judge-the-last-reading-of-the-calibrations-check.md) | app | todo | waits on T-0405 | Stop the calibration at a pocket whose last reading is still too far from its bin's fit, and name it |
+| [T-0483](tasks/T-0483-judge-the-last-reading-of-the-calibrations-check.md) | app | done |  | Stop the calibration at a pocket whose last reading is still too far from its bin's fit, and name it |
 | [T-0484](tasks/T-0484-give-the-lever-connectors-their-real-height-in-the-base-layout.md) | mech | ready |  | Give the lever connectors in the bases' combs their real height, standing on end, in the base layout check |
 | [T-0485](tasks/T-0485-fetch-only-the-commits-the-release-checks-need.md) | qa | ready |  | Fetch only the commits the release checks need, so a slow checkout does not cancel a required check |
 | [T-0486](tasks/T-0486-hold-the-track-motors-radial-load-at-a-jam.md) | mech | ready |  | Hold the track motor's radial load at a jam against what its sheet allows, and say what happens if it is over |
+| [T-0487](tasks/T-0487-read-the-source-trays-switch-before-a-cycles-second-touch.md) | app | ready |  | Read the source tray's switch before an ordinary cycle touches that tray a second time |
+| [T-0488](tasks/T-0488-add-a-touch-at-the-edge-of-a-pile-to-b-002.md) | qa | ready |  | Add a touch at the edge of a pile of cards to B-002, the one thing calibrating with cards stored assumes |
+| [T-0489](tasks/T-0489-home-after-a-jam-and-every-fifty-cards.md) | app | done |  | Send HOME after every answered jam, at the start of a job and after every 50 cards |
+| [T-0490](tasks/T-0490-give-the-demo-workflow-its-own-copy-of-pyodide.md) | demo | ready |  | Give the demo workflow its own copy of Pyodide, so a pull request is not red for a load from the CDN |
+| [T-0491](tasks/T-0491-mark-the-service-api-and-the-catalog-schema-ready-to-freeze.md) | app | todo | waits on T-0425 | Mark the service API (ICD-04) and the catalog schema (ICD-05) ready to freeze, and settle the one field proposed before the freeze |
+| [T-0492](tasks/T-0492-find-why-a-wall-ends-with-a-missing-card-that-never-existed.md) | sim | ready |  | Find why one wall in 300 ends with a missing card that never existed, at a touch noise the design accepts |
+| [T-0493](tasks/T-0493-let-the-twins-card-hang-where-it-was-picked.md) | sim | todo | waits on T-0492 | Let the twin's held card hang where it was picked, as the stall study's rule does |
+| [T-0494](tasks/T-0494-read-the-tracks-home-switch-on-a-level-change.md) | fw | ready |  | Say whether the track's home switch can be read on a level change, to find a stalled track in seconds, and build it if it can |
 
 ## F2
 

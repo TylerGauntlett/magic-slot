@@ -231,3 +231,13 @@ Figures live in the files named here; read the file, do not copy from this page.
   cad: 1.1 mm of straight run left at four columns (T-0393). ICD-01 is marked ready. **Cad:** the light strips' leads are soldered, `W09`'s
   lever connectors stand on end (`lever_checks()`), the camera sits on four F-008; S-030 is bench only (T-0478). **Release check:** an
   assumed tag under `release/` says what settles it (`[assumed: what; settled by B-006]`), a bare one fails (`OLD_TAGS` excepted, T-0394).
+- **Settled by the 12 merges of 2026-12-27 evening and 2026-12-28 (detail in each lane's newest RECORD status note):** **Service:** every
+  path of ICD-04 has a route, held to `openapi.yaml` both ways (`photos.py`, `corrections.py` write-off, `preferences.py`; ICD-05 3.14,
+  3.15; T-0454); recovery reads the source tray's switch before a touch (`_recover_steps`, T-0398); a calibration stops at a pocket whose
+  third reading is over `STILL_OFF_MM` (0.8 mm) from its bin's fit (`calibrate.py`, ICD-03 6 (b) step 5, ICD-04 2d; T-0483); `HOME` after
+  an answered jam, before a job's first card and every `pickplace.HOME_EVERY` (50) cards (ICD-03 section 4, `STATE_MACHINE.md` section 15;
+  T-0489). **App:** `LOOK` in `app.js` has every fault cause of ICD-04 2c, held to the wireframes by `test_icd04_openapi.py` (T-0463).
+  **ICD-03:** the wall is calibrated with cards stored, up to a full pocket (6 (b), `test_icd.py`; T-0405). **End-to-end:**
+  `test_cancelled_lists.py` (T-0404), `test_stalled_track.py`, `stall_study.py` by hand (T-0420). **Guide:** both home switches are fitted
+  and set (assembly 0.4, 12.11, 12.12, 14.9 to 14.11, chapter 25; T-0419, T-0442). **Playground:** a pasted decklist (`VM.decklist`,
+  T-0438); the machine kept in the browser (`kept`, `restore`; T-0439).
