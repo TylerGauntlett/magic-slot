@@ -724,12 +724,17 @@ class Machine:
         if self.must_home or not self.twin.homed:
             self._home()
 
+    @property
+    def home_owed(self) -> bool:
+        """The next card's cycle begins with a `HOME` that only looks for a stall (`_owe_home`)."""
+        return self.home_due or self.moved >= HOME_EVERY
+
     def _owe_home(self, kind: str) -> None:
         """Nothing on the cup, a card's cycle about to begin: `HOME` is owed before a job's first card and after every HOME_EVERY cards,
         because nothing else notices a stalled track motor while every card still goes in (section 15, T-0489). Any `HOME` in between
         starts the count afresh. Not for the look that finds the feed tray empty: it stays owed, should a card lie there after all. Nor
         between a card and the sorting out of its double (`resolve`), which goes by heights just touched."""
-        if kind == "resolve" or not (self.home_due or self.moved >= HOME_EVERY):
+        if kind == "resolve" or not self.home_owed:
             return
         if kind == "intake":
             pile = self.expected(self.input)

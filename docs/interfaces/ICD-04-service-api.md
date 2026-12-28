@@ -228,7 +228,7 @@ PocketCal       = {pocket_id, dx?, dy?, top_z?, floor_z?}
   (`software/service/retrieval.py`), so `cards`, `moves` and the copies are those the job starts with. It can be asked for at any time, also
   during a job. `seconds` prices each move from where the head then is and how high both stacks are, with the twin's clock
   (`simulation/twin/movetime.py`): the speeds in `machine.cfg` and the waits in `params.py`, all `[assumed]` until B-002 measures them, no
-  retries, no counting or homing before the first move. So it is `[derived from assumed]`, and the screen should say "about". `unavailable` lists each card that cannot be brought out, with why: `checked_out`, `missing`,
+  retries, no counting; the `HOME` before the first move and after every 50 is in it (T-0489). So it is `[derived from assumed]`, and the screen should say "about". `unavailable` lists each card that cannot be brought out, with why: `checked_out`, `missing`,
   `not_retrievable` (in a suspect pocket; `check_seconds` is what a check would add, 31 s for each card in the pocket
   `[derived from assumed]`; without it, the card lies on the reject tray and is taken from there by hand) or `not_connected` (in an
   `absent` or `uncalibrated` column, ICD-05 3.10: put the column back, or let its check finish). `already_on_tray`:
@@ -429,7 +429,7 @@ for a person ("the lid over column 2, the middle one").
 
 | `kind` | Opened when | `choices` | What the service does with the answer | `detail` |
 | --- | --- | --- | --- | --- |
-| `jam` | `JAMMED`: a card lodged in a pocket mouth; the retriever parks in the tower and holds its motors (ADR-0018) | `pushed_in`, `taken_out` | Waits for the cover loop to close, then **one touch** to check (`STATE_MACHINE.md` section 5); if it disagrees the pocket stays suspect and the job carries on round it. On a tray that was put back since its last touch, the source is touched as well and the cup tries to pick from the tray; a tray still out is refused `409 tray_open` (T-0364) | `{card?}`: the `card_id` that jammed, if catalogued |
+| `jam` | `JAMMED`: a card lodged in a pocket mouth; the retriever parks in the tower and holds its motors (ADR-0018) | `pushed_in`, `taken_out` | Waits for the cover loop to close, then `HOME` (T-0489) and **one touch** to check (`STATE_MACHINE.md` section 5); if it disagrees the pocket stays suspect and the job carries on round it. On a tray that was put back since its last touch, the source is touched as well and the cup tries to pick from the tray; a tray still out is refused `409 tray_open` (T-0364) | `{card?}`: the `card_id` that jammed, if catalogued |
 | `loose_card` | `LOOSE`: the vacuum was lost where no pocket could catch the card; motors released; the card is now missing | `looked` | Waits for the cover loop to close, then `HOME`. **No touch checks this answer**: found or not changes nothing for the service (a found card comes back through the feed tray, ICD-05 3.7) | `{card?, tray?}`: the `card_id` that was carried, if catalogued; `tray`, `retrieved` or `reject`, if it was on its way to that tray, where it most likely lies (T-0364) |
 | `suspect_pocket` | A pocket became suspect (ICD-05 3.6) | `pocket_is_right`, and for a storage or scratch pocket `reverify` | `pocket_is_right` appends `verified` (cause `user`); `reverify` starts a `reverify` job (refused `busy` while a job runs: the item stays open) | `{cause, cards, reverify_seconds?}`; `cause` is `pocket_check_log.cause`: `height_mismatch`, `jam`, `obstructed`, `pick_failed`, `spread`, `fault`, `user`, `wall_changed`, `reverify_stopped`, each with a sentence for the screen |
 | `tray_open` | A tray opened **while a card is held over it** (`STATE_MACHINE.md` section 4, `TRAY_HELD`), on its way there or above it. A tray out between cycles is `state: "tray_open"`, not an item | none: closing the tray answers it | Sets the card down once the tray is seated | `{tray, holding_card}`; `tray` is `retrieved` or `reject`; `holding_card` is always true. No `where` and no `cover` |
@@ -835,3 +835,5 @@ No decision is left open (T-0261). What remains before the owner marks this docu
 - 2026-12-27, T-0454: the last four paths have a route: `GET /photos/{card_id}`, `POST /cards/{card_id}/write_off`, `GET` and `PUT /settings`, so answers
   carry `photo_url` now. Said in 2f: how the photo is cut, what names its file, when a re-verify's photos count, which card has none. No path, field or
   code added.
+- 2026-12-28, T-0489: `Estimate.seconds` and `Job.seconds_left` count the `HOME` the service now sends before a job's first card and after every 50 (2.1), and a
+  `jam`'s answer is followed by `HOME` before the touch that checks it (2b). No path, field, value or code added.

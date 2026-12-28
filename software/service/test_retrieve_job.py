@@ -15,6 +15,7 @@ import catalog
 import catalog_file
 import jobs
 import params as P
+import pickplace
 import retrieval
 from test_attention import agrees, answer, at, closes, one
 from test_jobs import Held, ask, ended, job, refused, start, waiting
@@ -95,7 +96,10 @@ def take(r, n=None):
 
 # ---- the estimate and the job ----------------------------------------------------------------------------------------------------
 
-def test_a_pasted_list_is_estimated_then_brought_out_as_estimated(running):
+@pytest.mark.parametrize("every", (50, 3))
+def test_a_pasted_list_is_estimated_then_brought_out_as_estimated(running, monkeypatch, every):
+    """`every`: cards between two `HOME`s (T-0489). At 3 the job of 8 moves sends three, and the estimate has them all."""
+    monkeypatch.setattr(pickplace, "HOME_EVERY", every)
     r = idle(running)
     a, b, c = pockets(r)[:3]
     vault, _, bolt, _, _ = shelve(r, a, "Lim-Dûl's Vault", "x1", "Lightning Bolt", "x2", "x3")
@@ -107,9 +111,15 @@ def test_a_pasted_list_is_estimated_then_brought_out_as_estimated(running):
     told = estimate(r, decklist=text)
     assert told.items() >= {"cards": 4, "moves": 8, "unavailable": [], "not_owned": [], "already_on_tray": []}.items()
     assert (twin.printings(), twin.clock_s) == before and r.status()["last_job"] is None        # nothing moved, no job
+    homes, real, left = [], twin.home, []
+    r.do(lambda m: (setattr(twin, "home", lambda: (homes.append(m.moved), real())), setattr(m, "hook", lambda at: at == "carrying" and left.append(
+        (r.status()["job"]["seconds_left"], twin.clock_s)))))
     going = start(r, kind="retrieve", decklist=text)
     got = ended(r, going)
     assert (got["state"], got["stopped_because"], got["done"], got["total"]) == ("finished", "delivered", 4, 4) and "message" not in got
+    assert homes[1:] == ([] if every == 50 else [3, 3]) and len(left) == 8
+    late = [seconds - (twin.clock_s - at) for seconds, at in left]     # what is left was said as the card was fetched, a few seconds before `at`
+    assert all(0 < x < 30 for x in late), late
     assert {x["card_id"] for x in got["results"]} == {vault, bolt, bolt2, fire} == set(tray(r)) and outcomes(got) == {"delivered": 4}
     assert len(moves(r, going)) == told["moves"] and "seconds_left" not in got
     assert twin.clock_s - before[1] == pytest.approx(told["seconds"], rel=0.05)

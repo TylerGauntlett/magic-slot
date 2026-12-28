@@ -635,7 +635,7 @@ def _retrieve(m: Machine, job_id: str, request: dict, tidy: bool = False):
         if tidy:                                                 # no new dig: a wanted card that stepped aside goes back to the tray
             bring = {c for c in bring if pic.role[pic.where[c]] == "scratch"}
         elif left is None or not bring <= chosen:                # at the start, and when the plan changed
-            left = retrieval.play(copy.deepcopy(pic), set(bring), at.extra)[1]
+            left = retrieval.play(copy.deepcopy(pic), set(bring), at.extra, None if m.home_due else m.moved)[1]
         chosen |= bring
         move = None if stuck else retrieval.next_move(pic, bring, at.extra)
         if not tidy:
@@ -645,7 +645,7 @@ def _retrieve(m: Machine, job_id: str, request: dict, tidy: bool = False):
             m.checkpoint(at.done, at.done + len(bring))          # raises `Stop("cancelled")` if a person asked for it
         if move is None:
             return None if tidy else _brought(m, job_id, detail, at, stuck)
-        took = retrieval.seconds(pic, move)
+        took = (retrieval.home(pic) if m.home_owed else 0.0) + retrieval.seconds(pic, move)
         try:
             m.transfer(move.src, move.dst, move.reason, job_id)
             stalled.send(True)
