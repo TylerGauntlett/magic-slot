@@ -290,6 +290,53 @@ def test_the_machine_is_kept_over_a_reload_and_start_over_gives_a_new_one(play):
     assert errors == []
 
 
+def test_a_column_goes_on_the_plug_is_pulled_and_the_rates_are_named(play):
+    """T-0440, by the page's own buttons and the app's. The starter grows by the app's "Add a column" and six presses; the picture draws the
+    steps and then the whole wall; the plug is pulled while the machine checks the new column, and after a reload the wall is still three
+    columns wide. The rates offered are named with their evidence, and the one chosen is kept."""
+    page, app, errors = play("", choose="starter")
+    wait(page, "PLAY.keeping && PLAY.keeping.on")
+    at_rest(page)
+    drawn = "(() => { loop(performance.now() + 1e6); return insts.filter(m => ARRIVES.has(m.userData.inst.id) && m.visible).length; })()"
+    assert page.evaluate("[PLAY.start, PLAY.bench.columns, F[F.length - 1].grow]") == ["starter", 2, 0] and page.evaluate(drawn) == 0
+    app.locator('#tabs a[data-tab="more"]').click()
+    app.locator('a[href="#columns"]').click()
+    app.get_by_role("button", name="Add a column").click()
+    app.get_by_role("button", name="Start: park the retriever").click()
+    wait(page, "PLAY.status.job && PLAY.status.job.kind === 'add_column' && PLAY.status.state === 'waiting_for_person'")
+    for n in range(6):
+        assert page.locator("#columnStep").inner_text() == page.evaluate(f"GROW[{n}].title")
+        page.locator("#columnStep").click()
+        wait(page, f"PLAY.bench.column_step === {(n + 1) % 6}")
+        if n == 2:
+            wait(page, "F[F.length - 1].grow === 3")
+            assert page.evaluate(f"{drawn} > 0 && {drawn} < ARRIVES.size")      # part of the column stands there, not all of it
+            page.wait_for_timeout(1200)                          # hands are slower than the service's watch
+    wait(page, "PLAY.bench.columns === 3 && F[F.length - 1].grow == null", timeout=60_000)
+    assert page.evaluate(f"{drawn} === ARRIVES.size") and page.locator("#columnStep").count() == 0
+
+    page.locator("#liveSpeed").select_option("16")               # slow enough to be cut in the middle of checking the column
+    page.get_by_text("More you can do").click()
+    wait(page, "PLAY.status && PLAY.status.job && F[F.length - 1].op === 'cal_touch'", timeout=60_000)
+    page.get_by_role("button", name="Pull the plug, and put it back").click()
+    wait(page, "PLAY.status === null || PLAY.status.state === 'starting'")
+    page.locator("#liveSpeed").select_option("max")
+    ready = "PLAY.status && !PLAY.status.job && PLAY.status.state === 'idle' && PLAY.status.wall.column_states.map(c => c.state).join() === 'ready,ready,ready'"
+    wait(page, ready, timeout=120_000)
+
+    rates = page.locator("#rates")
+    assert "%" not in rates.inner_text()                         # nothing goes wrong by itself until somebody says so
+    rates.locator("select").select_option("bench")
+    wait(page, "PLAY.bench.rates === 'bench'")
+    said = rates.inner_text()                                    # the box is still open after it was redrawn
+    assert "5 % of picks come up empty" in said and "0.05 % of placings" in said and said.count("[assumed") == 3 and "thresholds.md" in said
+    kept(page, lambda k: k["columns"] == 3 and k["rates"] == "bench")
+    again(page)
+    wait(page, ready, timeout=120_000)
+    assert page.evaluate("[PLAY.start, PLAY.bench.columns, PLAY.bench.rates, PLAY.bench.may_grow]") == ["mine", 3, "bench", False]
+    assert page.evaluate(f"{drawn} === ARRIVES.size") and errors == []
+
+
 @pytest.mark.parametrize("broken, says", [
     ("Object.defineProperty(self, 'indexedDB', {value: undefined});", "no storage"),
     ("const put = IDBObjectStore.prototype.put; IDBObjectStore.prototype.put = function (v, k) { const r = put.call(this, v, k); if (k === 'folder') this.transaction.abort(); return r; };",

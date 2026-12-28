@@ -12,15 +12,17 @@ push it in, and work the app, and the machine does what its software decides (AD
 | The picture | The walk-through's own, given frames as the twin takes commands | `demo/template.html`, `play.js` |
 | The app, in the phone | The pages the Pi serves | `software/app/web`; its requests go to the service in the worker |
 | The screen on the tower | The app's Home, drawn from `GET /status` | as in the walk-through (T-0145) |
-| You | Trays, cards, a lid, a stuck or dropped card; arranging what goes wrong next | `vm.py` `person()`: the twin's `pull_tray`, `push_tray`, `load`, `open_cover`, `clear_jam`, `force_next` |
+| You | Trays, cards, a lid, a stuck or dropped card; a column going on; the plug; arranging what goes wrong next, or how often | `vm.py` `person()`: the twin's `pull_tray`, `push_tray`, `load`, `open_cover`, `clear_jam`, `add_column`, `power_loss`, `force_next`, its fault rates |
 | The cards | Real printings: every printing of the three decklists' 216 names (2,970; basic lands from the decks' own sets only), with set and collector number. Their pictures are not here: the visitor's browser loads each from Scryfall when the card is picked | `cards.py`, from the published index (release `index-20261204`, built by `software/recognition/full_index.py` from Scryfall's bulk file); names from `software/planner_sim/decks` |
 
 ## Which machine
 
-The page asks when it opens, while Python loads; `?start=new`, `?start=800` or `?start=2000` answers beforehand, and "More you can
+The page asks when it opens, while Python loads; `?start=new`, `?start=starter`, `?start=800` or `?start=2000` answers beforehand, and "More you can
 do" has the links to switch to another.
 
 - **A new machine**: empty, its camera not calibrated. "A first session" below starts here.
+- **A new machine, one column smaller** (T-0440): the starter, two columns wide, which you can add the third column to. The picture is
+  drawn three columns wide (cad's manifest), so a wall that has three already cannot grow here, though a real one takes four.
 - **800 cards**, **2,000 cards** (T-0437): a wall that already holds a collection, so that pulling a deck means digging. Every card of
   the three decklists is in both; the camera is calibrated. Go straight to step 4.
 
@@ -55,6 +57,18 @@ that gives no storage.
 Things to try: **Stop now** while a card is in the air (it drops; the app asks you to look for it), a tray pulled in
 mid-job, a lid lifted, a pick that misses or takes two cards ("More you can do").
 
+**Add a column** (T-0440). Start with "A new machine, one column smaller". In the app: More, Columns, **Add a column**: the retriever
+drives into the tower and waits. Then the six steps in the left panel, in the order and words of `demo/grow.json`, which also holds the way
+each piece takes in the picture. With the end cap back on, the machine homes, counts three columns, and calibrates and checks the new one.
+
+**Pull the plug** ("More you can do"). The twin loses its power at that moment, whatever it was doing; a card on the cup falls where
+the head was. The service is gone with it: what it had not written is lost, and a new one starts on the same folder, as on the Pi when
+mains comes back. One press cuts the power and gives it back.
+
+**How often things go wrong by themselves** ("More you can do"). None, unless you choose the twin's own rates (`ASSUMED_RATES`) or the most
+the bench may show and still pass (`lanes/qa/thresholds.md`). Both sets are `[assumed]`; the page names each rate and its source
+(`rate_sets()` in `vm.py`). The choice goes with the machine, over a reload too.
+
 ## What is not real
 
 - **Reading the collector line.** The cards are real (ADR-0030 Amendment 1): real names, sets and numbers, read by the
@@ -69,14 +83,15 @@ mid-job, a lid lifted, a pick that misses or takes two cards ("More you can do")
   so, in the build's output and on the page: the 216 names with drawn pictures in a set `PLAY` that is not one, eight of
   them printed a second time with the same art (`PLAY2`) so Review still has something in it. The tests' whole sessions
   run on these. CI sets `PLAY_REAL_REQUIRED=1`: there a build that falls back fails.
-- **Contact physics.** The twin picks, carries and places without fail unless a mishap is arranged; its rates are
-  zero here, as in `serve.py --hardware twin`. Suction, friction, curl and print tolerances are the bench's.
+- **Contact physics.** The twin picks, carries and places without fail unless a mishap is arranged or a set of rates chosen; its
+  rates are zero until then, as in `serve.py --hardware twin`. Suction, friction, curl and print tolerances are the bench's.
 - **Pile heights.** A pile is drawn at its true height plus up to nine cards' thickness, so one card on a floor can be
   seen (`pileMm` in `play.js`).
 - **`/events`.** Its feed needs a thread; the app asks `/status` every second here. On the Pi it reads `/events`.
 - **A browser without JSPI** (the page says so when it finds one): requests are answered between two card cycles, so
   the app hears of a card before the picture shows it, and Stop now takes effect after the card in flight.
-- Not in the playground yet: adding or taking off a column, a power cut by a button. What the service does not answer yet (writing a card off, photos, the screen's dim time) is
+- Not in the playground yet: taking a column off ("Empty a column" in the app moves the cards and then waits for hands that cannot; "Leave it
+  on" ends it), and a fourth column. What the service does not answer yet (writing a card off, photos, the screen's dim time) is
   missing here too.
 
 ## Speed
