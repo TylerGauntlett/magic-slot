@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0295: the end-to-end suite still reads cards through `CameraEye` with no calibration; → see `lanes/app/findings/T-0295.md`
 - from T-0297: `rail_x0` no longer depends on `ENCLOSURE_ENDCAP_MM`, so moving the twin's cap to 82 mm does not shift the rails' datum. → see `lanes/mech/findings/T-0297.md`
 - from T-0298: the twin forgets where the head is when the loop opens (`_open_cover_now` sets `at` to None), though ICD-03 section 4 says the head holds there. → see `lanes/app/findings/T-0298.md`
 - from T-0305: `collide.py` `RUNS_ON` has a `wall_end_lever` entry; → see `lanes/cad/findings/T-0305.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0447: nothing breaks. → see `lanes/app/findings/T-0447.md`
 - from T-0451: a re-verify may now take a card's row from a doubted scratch pocket (`correction`, reason `found`) where it made a new card before; → see `lanes/app/findings/T-0451.md`
 - from T-0455: `params.py`, `movetime.py` and `machine.cfg` now start `vision real`, about 20 min beside the other checks. → see `lanes/vision/findings/T-0455.md`
+- from T-0475: one line of `simulation/blueprint/test_collide.py` is changed here, because `collide` is red without it. → see `lanes/demo/findings/T-0475.md`
