@@ -116,8 +116,10 @@ that is already on disk. The page and the license texts it must carry (Wizards' 
 `play.js` (`p.note.legal`); `lanes/demo/findings/T-0436.md` quotes the rules they answer.
 
 Without those libraries `demo/build.py` builds the walk-through alone and says so; CI sets `PLAY_REQUIRED=1`, which
-fails instead. The browser test loads Pyodide from its CDN as a visitor does, or from `PYODIDE_DIR` (an unpacked
-Pyodide release) where the CDN cannot be reached. `?start=`, `?speed=`, `?pyodide=<folder>` and `?jspi=0` are the page's
+fails instead. The browser tests load Pyodide from the folder `PYODIDE_DIR` names, or without it from its CDN.
+`python3 demo/play/pyodide_copy.py <folder>` makes such a copy of the release named in `worker.mjs`, and CI keeps one: raise the
+version in `worker.mjs` alone and the next run makes a new copy. The `demo cdn` workflow opens the published page every day as a
+visitor does, from the CDN (`visit.py`). `?start=`, `?speed=`, `?pyodide=<folder>` and `?jspi=0` are the page's
 switches (`play.js`, `worker.mjs`).
 
 **If the service changes.** The playground runs whatever `software/service` is at the commit built. It must keep

@@ -2,8 +2,9 @@
 
 One session, by the page's own buttons and the app's: cards picked, set on the feed tray, the camera calibrated, the cards filed,
 one searched for, brought out and taken. It needs what the other browser tests need (`conftest.py`), the playground built
-(`python3 demo/build.py` with `demo/play/requirements.txt` installed), and Pyodide: from its CDN, as a visitor's browser gets it, or
-from a folder named in PYODIDE_DIR (an unpacked Pyodide release with numpy and opencv-python) where the CDN cannot be reached.
+(`python3 demo/build.py` with `demo/play/requirements.txt` installed), and Pyodide: from a copy
+in the folder PYODIDE_DIR names (`python3 demo/play/pyodide_copy.py <folder>` makes one; the `demo` workflow keeps one, T-0490), or,
+without that, from its CDN as a visitor's browser gets it.
 """
 import functools
 import http.server
@@ -19,9 +20,12 @@ import pytest
 
 from conftest import need, preview
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "play"))
+import pyodide_copy  # noqa: E402
+
 DIST = Path(__file__).resolve().parents[1] / "dist"
 PYODIDE_DIR = os.environ.get("PYODIDE_DIR")
-LOAD_MS = 420_000          # Pyodide, numpy and OpenCV are about 27 MB from the CDN; a slow runner has taken minutes for less (T-0307)
+LOAD_MS = 420_000          # without a copy, Pyodide, numpy and OpenCV are about 27 MB from the CDN; a slow runner has taken minutes for less (T-0307)
 
 
 # A filled machine for the whole sessions, made in seconds: 60 cards, two in most pockets (T-0437). The published ones are only started.
@@ -101,6 +105,10 @@ def play(chromium, site):
         wait(page, "window.PLAY && (PLAY.ready || PLAY.dead)", timeout=LOAD_MS)
         dead = page.evaluate("PLAY.dead")
         assert dead is None, f"{dead}\nrequests that failed: {lost[-20:]}\nthe console: {errors[-20:]}"
+        if PYODIDE_DIR:                                          # the copy is of the release visitors get, and the page used it alone
+            assert page.evaluate("PLAY.ready.pyodide") == pyodide_copy.version()
+            assert any("/pyodide/pyodide.asm.wasm" in url for url in requests)
+            assert [url for url in requests if url.startswith(pyodide_copy.address())] == []
         return page, page.frame_locator("#phone"), errors
 
     yield opened

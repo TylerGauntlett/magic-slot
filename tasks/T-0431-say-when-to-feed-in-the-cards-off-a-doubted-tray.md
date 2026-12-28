@@ -3,13 +3,13 @@ id: T-0431
 title: Tell the person when to feed in the cards taken off a doubted retrieved tray
 lane: app
 phase: F1
-status: todo
+status: done
 priority: 3
 model: opus
 depends_on: [T-0421, T-0430]
 needs: none
-outputs: [software/service/attention.py, software/service/test_attention.py, docs/interfaces/ICD-04-service-api.md, lanes/app/findings/T-0431.md]
-claimed_by:
+outputs: [software/service/attention.py, software/service/test_attention.py, software/service/test_reverify_job.py, docs/interfaces/ICD-04-service-api.md, software/app/openapi.yaml, software/app/web/app.js, software/app/wireframes.html, software/app/test_app_in_browser.py, lanes/app/findings/T-0431.md]
+claimed_by: R-20261228-0500-worker-T-0431
 ---
 
 ## Goal

@@ -181,3 +181,5 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0416: T-0414, T-0419, T-0424, T-0363: chapter 15's top segments are steps 15.9 and 15.10; → see `lanes/docs/findings/T-0416.md`
 - from T-0395: the install starts the service and may ask for one restart of the Pi (I2C). → see `lanes/app/findings/T-0395.md`
 - from T-0411: once B-002 step 47 is read, the guide's belt step takes the heard note, with 0.95 to 1.09 times it as the range; → see `lanes/qa/findings/T-0411.md`
+- from T-0415: chapter 15's `OPEN` before step 15.2 and chapter 17's can become steps: "How to thread it" above. → see `lanes/cad/findings/T-0415.md`
+- from T-0418: T-0419 has its steps above; → see `lanes/cad/findings/T-0418.md`
