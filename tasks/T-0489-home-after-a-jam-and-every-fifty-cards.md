@@ -3,7 +3,7 @@ id: T-0489
 title: Send HOME after every answered jam, at the start of a job and after every 50 cards
 lane: app
 phase: F1
-status: review
+status: done
 priority: 2
 model: opus
 depends_on: [T-0420]
