@@ -388,6 +388,45 @@ def test_an_extra_card_of_a_job_that_ended_is_taken_back_by_the_next(running):
     assert {d["name"]: d["cards"] for d in ask(r, "GET", "/decks", schema="DeckList")["decks"]} == {"Burn": 1, "Other": 1}
 
 
+def out(r):
+    """`GET /decks` by name, and the deck each card went out to, by card."""
+    decks = ask(r, "GET", "/decks", schema="DeckList")["decks"]
+    return ({d["name"]: d["cards"] for d in decks},
+            {c["card_id"]: d["name"] for d in decks for c in ask(r, "GET", f"/decks/{d['deck_id'] or 'none'}", schema="Deck")["copies"]})
+
+
+@pytest.mark.parametrize("other", ["x1", "Lightning Bolt/2"])     # the double is another card, or a second copy of the wanted one
+def test_an_extra_card_taken_off_the_tray_goes_out_to_no_deck(running, other):
+    """The person empties the tray before a next retrieval could take it back (T-0425)."""
+    r, (_, extra, bolt) = left_with_an_extra_card(running, "x0", other, "Lightning Bolt", asked=want("Lightning Bolt"), deck_name="Burn")
+    take(r)
+    assert out(r) == ({"Burn": 1, "No deck": 1}, {bolt: "Burn", extra: "No deck"})
+    agrees(r)
+
+
+@pytest.mark.parametrize("deck", ["Other", None])
+def test_an_extra_card_a_later_list_wanted_goes_out_to_that_lists_deck(running, deck):
+    """And to none when that list has no deck: the job that brought it still never asked for it."""
+    r, (shock, bolt) = left_with_an_extra_card(running, "Shock", "Lightning Bolt", asked=want("Lightning Bolt"), deck_name="Burn")
+    as_estimated(r, want("Shock"), **({"deck_name": deck} if deck else {}))
+    as_estimated(r, want("Fire // Ice"), deck_name="Third")       # one that wanted neither changes nothing
+    take(r)
+    assert out(r)[1] == {bolt: "Burn", shock: deck or "No deck"}
+
+
+@pytest.mark.parametrize("count, decks", [(2, {"Burn": 2}), (1, {"Burn": 1, "No deck": 1})])
+def test_a_second_card_that_came_with_the_last_move_is_held_against_the_list(running, count, decks):
+    """The power went before the job could write down its choice again. The log and the list decide, for every card of the pile alike."""
+    r, ids = left_with_an_extra_card(running, "Lightning Bolt/2", "Lightning Bolt", asked=want("Lightning Bolt", count=count), deck_name="Burn")
+
+    def as_a_power_cut_leaves_it(m):
+        m.db.execute("UPDATE service_job SET detail = json_set(detail, '$.chosen', json_array(?))", (ids[1],))
+        m.db.commit()
+    r.do(as_a_power_cut_leaves_it)
+    take(r)
+    assert out(r)[0] == decks and out(r)[1][ids[1]] == "Burn"
+
+
 def test_the_same_request_takes_the_extra_card_back_and_brings_nothing(running):
     r, (_, extra, bolt) = left_with_an_extra_card(running, "x0", "x1", "Lightning Bolt", asked=want("Lightning Bolt"))
     got = as_estimated(r, want("Lightning Bolt"))
