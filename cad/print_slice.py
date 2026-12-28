@@ -86,7 +86,10 @@ def main():
         try:
             got = run(a.slicer, presets, ps.plastic(name), [(stl, 1)], brim=name in ps.BRIM)
             if name in ps.supports()[1]:
-                got["g_auto_support"] = run(a.slicer, presets, ps.plastic(name), [(stl, 1)], brim=name in ps.BRIM, support=True)["g"]
+                try:
+                    got["g_auto_support"] = run(a.slicer, presets, ps.plastic(name), [(stl, 1)], brim=name in ps.BRIM, support=True)["g"]
+                except Exception as exc:      # a 247 mm piece has no room left on the plate once the slicer adds its margin for supports
+                    print("note", name, "not sliced with automatic supports:", str(exc)[-300:], flush=True)
         except Exception as exc:
             bad.append(f"{name}: {exc}")
             print("FAIL", bad[-1], flush=True)

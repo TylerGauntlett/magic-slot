@@ -34,11 +34,11 @@ jobs:
           sudo apt-get update -q >/dev/null
           sudo apt-get install -yq libgl1 libegl1 libglu1-mesa libwebkit2gtk-4.1-0 libgstreamer-plugins-base1.0-0 xvfb >/dev/null
           cd /tmp && chmod +x s.AppImage && ./s.AppImage --appimage-extract >/dev/null
-      - name: A trial on two small pieces first, so a slicer that does not start fails in seconds
+      - name: A trial on three pieces first, so a slicer that does not start fails early
         run: |
           pip install -q -r cad/requirements.txt
           python3 cad/build.py --no-blueprint
-          python3 cad/print_slice.py --slicer /tmp/squashfs-root --only bin_clip bin_board_tray --out /tmp/trial.json
+          python3 cad/print_slice.py --slicer /tmp/squashfs-root --only bin_clip bin_board_tray bin_tower_top --out /tmp/trial.json
       - name: Every piece and every plate
         run: python3 cad/print_slice.py --slicer /tmp/squashfs-root --out sliced.json
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4

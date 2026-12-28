@@ -288,6 +288,23 @@ def totals(man=None, sl=None):
     return mass, time
 
 
+def spools_text(mass, by_id, ref):
+    """Whether the parts list's spools reach, and what the first shell's weight says about it."""
+    short = {}
+    for r in (BLACK, GREY, PETG):
+        kg = (mass[r]["machine"] + mass[r]["bench"]) * float(bom.PRINT_WASTE) / 1000
+        if kg > by_id[r]["qty"]:
+            short[r] = math.ceil(kg) - by_id[r]["qty"]
+    head = "**Weigh plate W1.** " + f"The slicer says {grams(*ref[::2])} g. "
+    if BLACK in short:
+        bare = (mass[BLACK]["machine"] + mass[BLACK]["bench"]) / 1000
+        spare = by_id[BLACK]["qty"] - bare
+        return (f"**The parts list is {short[BLACK]} black spool short by this count**: its {by_id[BLACK]['qty']} spools leave {spare * 1000:,.0f} g for failed prints and purging"
+                f"{', which one failed bin and a few purge lines use up' if 0 < spare < 0.5 else ''}. " + head + "If yours is heavier, order the extra spool at once.")
+    room = by_id[BLACK]["qty"] * 1000 / ((mass[BLACK]["machine"] + mass[BLACK]["bench"]) * float(bom.PRINT_WASTE)) - 1
+    return head + f"The black spools on the list reach while yours is at most {100 * room:.0f} % heavier; over that, order one more before you go on."
+
+
 def render():
     man, sl = manifest(), sliced()
     _, where = supports()
@@ -368,7 +385,7 @@ def render():
     o += ["", f"The tests before the order (T1 and T2) take about {mass[BLACK]['test']:,.0f} g more, from filament you own."
           + (f" Supports add at most {math.ceil(sum(up.values()))} g over all {len(up)} pieces that need them: that is what the slicer lays when it places them by itself, "
              "which is more than the painted faces ask for." if up else ""), "",
-          f"**Weigh plate W1.** The slicer says {grams(*ref[::2])} g. If yours is more than a tenth heavier, the black spools on the list may not reach: order one more before you go on.", "",
+          spools_text(mass, by_id, ref), "",
           "## Every P- number", "",
           "Each number once. The rest of the printed pieces have none.", "",
           "| Number | What | Files | |", "| --- | --- | --- | --- |"]
