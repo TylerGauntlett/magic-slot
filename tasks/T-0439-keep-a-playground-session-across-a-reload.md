@@ -3,7 +3,7 @@ id: T-0439
 title: Keep a playground session across a reload
 lane: demo
 phase: F1
-status: review
+status: done
 priority: 3
 model: opus
 depends_on: [T-0437]
