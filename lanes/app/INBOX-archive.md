@@ -139,3 +139,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0294: section 5's "What the service must do" is the contract for the index and guide task: five duties, the tag worked out from `bulk_file` for `version.index`, a staging folder named none of the install's eight names, and the install's own thre… → see `lanes/vision/findings/T-0294.md`
 - from T-0298: ICD-04's "Open in this draft" still says the cover loop is not in the service model. → see `lanes/app/findings/T-0298.md`
 - from T-0299: after a normal install `~/card-catalog/guide/index.html` exists, so T-0324's help link has pages to serve. → see `lanes/fw/findings/T-0299.md`
+- from T-0313: a service bug that sends `GOTO_POCKET` 7 or 1 now gets `E_UNKNOWN_POCKET` with nothing moved, not "No trigger" at the `TOUCH` and a forced `HOME`. → see `lanes/fw/findings/T-0313.md`
