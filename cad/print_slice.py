@@ -19,9 +19,10 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "cad"))
 MACHINE, PROCESS = "Bambu Lab A1 0.4 nozzle", "0.20mm Standard @BBL A1"
 FILAMENT = {"PLA": "Generic PLA @BBL A1", "PETG": "Generic PETG @BBL A1"}     # not Bambu's own filament, so not its faster preset
+PLATE = "Textured PEI Plate"      # the one the A1 comes with; the command line's own default is a plate that takes no PETG
 KEEP = ("layer_height", "wall_loops", "sparse_infill_density", "top_shell_layers", "top_shell_thickness", "bottom_shell_layers",
         "outer_wall_line_width", "wall_generator", "elefant_foot_compensation", "filament_density", "filament_max_volumetric_speed",
-        "filament_flow_ratio", "curr_bed_type")
+        "filament_flow_ratio")
 
 
 def flatten(folder, name):
@@ -40,7 +41,7 @@ def run(app, presets, plastic, files, brim=False, support=False):
     """Slice `files` = [(stl, count)] on one plate: {'g', 'min', 'plates'}."""
     with tempfile.TemporaryDirectory() as t:
         t = pathlib.Path(t)
-        process = dict(presets["process"], brim_type="outer_only" if brim else "no_brim")
+        process = dict(presets["process"], brim_type="outer_only" if brim else "no_brim", curr_bed_type=PLATE)
         process["enable_support"] = "1" if support else "0"
         if support:
             process["support_type"] = "tree(auto)"
@@ -77,7 +78,7 @@ def main():
     presets = {"machine": flatten(bbl / "machine", MACHINE), "process": flatten(bbl / "process", PROCESS)}
     presets |= {k: flatten(bbl / "filament", v) for k, v in FILAMENT.items()}
     settings = {f"{k}.{x}": v[x] for k, v in presets.items() for x in KEEP if x in v}
-    out = {"slicer": os.environ.get("SLICER_NAME", "Bambu Studio"), "machine": MACHINE, "process": PROCESS, "filament": FILAMENT,
+    out = {"slicer": os.environ.get("SLICER_NAME", "Bambu Studio"), "machine": MACHINE, "process": PROCESS, "filament": FILAMENT, "plate": PLATE,
            "settings": settings, "pieces": {}, "plates": {}}
     bad = []
     for name in a.only or ps.printed():

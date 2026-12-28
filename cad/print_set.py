@@ -75,7 +75,7 @@ STAGES = {
     "B": ("Bench prints, when the order has arrived",
           "B-001 and B-002 run before the wall is printed. What passes here goes into the machine and is not printed again."),
     "W": ("The wall", "After B-001 and B-002 have passed. W1 first: it is the piece the machine has most of, so it shows early whether the grams below are right."),
-    "R": ("What moves, and its mounts", "After B-002: each plate waits for the reading named in \"What waits\"."),
+    "R": ("What moves, and its mounts", "After B-002. R2 and R3 wait for one reading each, named in \"What waits\"."),
 }
 PLATES = [
     Plate("T1", "T", {"bin_base_board": 1}, "B-006 Part A", {}),
@@ -87,7 +87,7 @@ PLATES = [
     Plate("B4", "B", {"pick_head": 1, "pick_head_mount": 2, "pick_head_plunger": 1, "peel_post_1": 2, "peel_post_2": 2, "peel_post_3": 2, "bin_tray": 1},
           "B-002: the head, a second mount plate to pull on, the three pairs of posts, and one tray",
           {"pick_head": 1, "pick_head_mount": 1, "pick_head_plunger": 1, "peel_post_2": 2, "bin_tray": 1}),
-    Plate("B5", "B", {"reach_motor_mount": 1, "mast_loop_foot": 1}, "B-002 step 54"),
+    Plate("B5", "B", {"reach_motor_mount": 1, "mast_loop_foot": 1}, "B-002 step 54: both go into the machine if the cable loop passes there; if not, they are drawn again"),
     Plate("B6", "B", {"bin_cap_base": 1, "bin_reed_holder": 1}, "B-006 Part B: the end cap base and one reed clip"),
     Plate("W1", "W", {"bin_shell": 1}, "**Weigh it** and read \"How much filament\" below"),
     Plate("W2", "W", {"bin_shell": 1}),
@@ -133,7 +133,6 @@ WAITS = [
     (["beam_root"], "B-002 step 49 is inside its limits", "The arm that holds the lift nut is one print with the block"),
     (["cart_bridge"], "B-002 step 45 is inside its limits", "It is drawn for one seller's cart plate"),
     (["peel_post_1", "peel_post_2", "peel_post_3", "pick_head_plunger"], "the posts are chosen again (T-0482)", "The drawn posts may let a held card hang too low"),
-    (["reach_motor_mount", "mast_loop_foot"], "B-002 step 54, before a second one is printed", "B5's two go into the machine if the cable loop passes there"),
 ]
 
 

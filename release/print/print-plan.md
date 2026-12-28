@@ -47,7 +47,7 @@ B-001 and B-002 run before the wall is printed. What passes here goes into the m
 | B2 | 1 × `photo_station_frame` | matte grey PLA, S-081 | ~81 | ? | B-001: the card rest |
 | B3 | 1 × `photo_station_frame_wide` | matte grey PLA, S-081 | ~42 | ? | B-001: the fallback's card rest |
 | B4 | 1 × `pick_head`, 2 × `pick_head_mount`, 1 × `pick_head_plunger` ⏳, 2 × `peel_post_1` ⏳, 2 × `peel_post_2` ⏳, 2 × `peel_post_3` ⏳, 1 × `bin_tray` | black PLA, S-086 | ~45 | ? | B-002: the head, a second mount plate to pull on, the three pairs of posts, and one tray; supports: `pick_head`, `pick_head_plunger` |
-| B5 | 1 × `reach_motor_mount` ⏳, 1 × `mast_loop_foot` ⏳ | black PETG, S-087 | ~5.5 | ? | B-002 step 54 |
+| B5 | 1 × `reach_motor_mount`, 1 × `mast_loop_foot` | black PETG, S-087 | ~5.5 | ? | B-002 step 54: both go into the machine if the cable loop passes there; if not, they are drawn again |
 | B6 | 1 × `bin_cap_base` ⏳, 1 × `bin_reed_holder` | black PLA, S-086 | ~117 | ? | B-006 Part B: the end cap base and one reed clip |
 
 ### The wall
@@ -88,7 +88,7 @@ After B-001 and B-002 have passed. W1 first: it is the piece the machine has mos
 
 ### What moves, and its mounts
 
-After B-002: each plate waits for the reading named in "What waits".
+After B-002. R2 and R3 wait for one reading each, named in "What waits".
 
 4 plates, ? in all.
 
@@ -112,7 +112,6 @@ B-002 also wants one bay of `bin_shell_io` (steps 23 to 25, 31 and 32): cut it o
 | `beam_root` | B-002 step 49 is inside its limits | The arm that holds the lift nut is one print with the block |
 | `cart_bridge` | B-002 step 45 is inside its limits | It is drawn for one seller's cart plate |
 | `peel_post_1`, `peel_post_2`, `peel_post_3`, `pick_head_plunger` | The posts are chosen again (T-0482) | The drawn posts may let a held card hang too low |
-| `reach_motor_mount`, `mast_loop_foot` | B-002 step 54, before a second one is printed | B5's two go into the machine if the cable loop passes there |
 
 The bases, the frames and the struts are drawn again before the one order is placed, so with a print set made after the order only the bench readings are left to wait for.
 
@@ -174,7 +173,7 @@ Every other piece prints bare. Never support the thin springy leaf at a base's r
 | `lens_film_ring` | P-036 | 1 | 1 | S-086 | ~0.3 | ? | 19.6 × 19.6 × 2.8 | B1 | `c1dc7770` |
 | `loop_arm` | P-034 | 1 | 1 | S-087 | ~12 | ? | 47.4 × 87.1 × 17.0 | R4 | `9b042e90` |
 | `mast_cap` | P-027 | 1 | 1 | S-086 | ~2.0 | ? | 16.0 × 25.8 × 20.0 | R1 | `5d14f6f7` |
-| `mast_loop_foot` ⏳ | P-035 | 1 | 1 | S-087 | ~1.9 | ? | 9.5 × 24.6 × 37.0 | B5 | `82033990` |
+| `mast_loop_foot` | P-035 | 1 | 1 | S-087 | ~1.9 | ? | 9.5 × 24.6 × 37.0 | B5 | `82033990` |
 | `peel_post_1` ⏳ | P-004 | — | 2 | S-086 | ~0.2 | ? | 6.0 × 6.0 × 14.0 | B4 | `3f16d326` |
 | `peel_post_2` ⏳ | P-004 | 2 | 2 | S-086 | ~0.2 | ? | 6.0 × 6.0 × 13.0 | B4 | `ae883f26` |
 | `peel_post_3` ⏳ | P-004 | — | 2 | S-086 | ~0.2 | ? | 6.0 × 6.0 × 12.0 | B4 | `fba15ac6` |
@@ -184,7 +183,7 @@ Every other piece prints bare. Never support the thin springy leaf at a base's r
 | `pick_head` | P-003 | 1 | 1 | S-086 | ~2.4 | ? | 39.0 × 39.0 × 11.0 | B4 | `55b6f850` |
 | `pick_head_mount` | P-003 | 1 | 2 | S-086 | ~2.5 | ? | 39.0 × 39.0 × 11.0 | B4 | `55ab4206` |
 | `pick_head_plunger` ⏳ | P-003 | 1 | 1 | S-086 | ~2.4 | ? | 38.2 × 21.7 × 29.3 | B4 | `8300e469` |
-| `reach_motor_mount` ⏳ | P-029 | 1 | 1 | S-087 | ~3.5 | ? | 46.0 × 29.7 × 24.2 | B5 | `d855fe6c` |
+| `reach_motor_mount` | P-029 | 1 | 1 | S-087 | ~3.5 | ? | 46.0 × 29.7 × 24.2 | B5 | `d855fe6c` |
 | `screen_frame` | — | 1 | 1 | S-086 | ~64 | ? | 117.1 × 21.0 × 149.1 | W25 | `39f6c63c` |
 | `track_motor_mount` | — | 1 | 1 | S-086 | ~13 | ? | 74.5 × 51.6 × 62.0 | R1 | `f229aac0` |
 | **In all** | | **85** | **95** | | | | | 39 | |
