@@ -51,4 +51,5 @@ T-0364 (#644) changed two prompts of chapter 8. One more acceptance criterion:
 ## Amendment (R-20261227-1609-reviewer, 2026-12-27)
 
 - [ ] From T-0397 (#659): the manual's steps on a loose card (8.8 to 8.10) look along the pocket walls and the trough. When the prompt names a front tray, they say first: look on top of its cards, then
+- [ ] From T-0404 (#664): the manual says, where it tells about the retrieved tray, that a card laid on that tray while it is out of the machine is not noticed until the tray is emptied, so cards go back in through the feed tray (`Machine._look`, on purpose; `lanes/sim/findings/T-0404.md`).
       pull the tray and look in the bay behind it. A card there may keep the tray from shutting. Use the app's words (T-0463 changes them; whichever task is second brings them together).
