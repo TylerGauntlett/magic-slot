@@ -8,8 +8,11 @@
 //                   { type: "warm", cards }                                  fetch these cards' pictures now (they are in a hand)
 //                   { type: "start", file }                                  which machine to switch on: null, a new one; else the
 //                                                                            address of one the build filled (filled.py). Once, first
+//                   { type: "start", mine: true }                            the one kept in this browser (below), as it was left
 // The worker sends: { type: "progress", text }, { type: "ready", info }, { type: "frame", frame, ms }, { type: "bench", bench },
-//                   { type: "reply", id, … }, { type: "dead", error }
+//                   { type: "reply", id, … }, { type: "dead", error },
+//                   { type: "found", mine }                                  what this browser has kept: null, or { cards, count }; first
+//                   { type: "keeping", on, why }                             whether this machine is being kept
 //
 // Time: the twin charges each command its seconds and returns at once; vm.py then calls `pace(seconds)`. Where the browser can
 // suspend Python in mid-call (JSPI; `can_run_sync`), `pace` waits here for seconds / speed, and requests are answered meanwhile,
@@ -27,6 +30,7 @@ let speed = asSpeed(Q.get("speed")), owed = 0, wake = null, vm = null, py = null
 const have = new Set();                                         // card pictures already in Python's files
 
 async function pace(seconds) {                                  // machine seconds, at whatever the speed is while they pass
+  keep();
   let left = seconds;
   while (left > 1e-6 && Number.isFinite(speed)) {
     const part = Math.min(left, speed * 0.05);
@@ -35,6 +39,70 @@ async function pace(seconds) {                                  // machine secon
   }
   if (!Number.isFinite(speed)) await delay(0);                  // still let a request in
 }
+
+// The machine kept in this browser (T-0439): what a power cut would leave of it (`vm.VM.kept`), written as it goes, because a page
+// that is closed is not asked first. Two values in one IndexedDB store: "standing", where everything is, and "folder", the catalog and
+// the camera's calibration, written only when something was committed. They belong together, so they are always written in one
+// transaction, and only one page at a time writes: the one that holds the lock. Each write that fails ends the keeping, and the
+// page goes on without it.
+const KEEP_MS = 250;                                            // not oftener than this while a job runs; at rest every change is written
+let store = null, mayWrite = null, keeping = false, writing = false, keptAt = 0, first = true;
+const heldElsewhere = "it is open in another tab, which is the one that is kept";
+const opened = new Promise((done, no) => {
+  if (!self.indexedDB) { no(new Error("this browser gives the page no storage")); return; }
+  const r = indexedDB.open("card-catalog-playground", 1);
+  r.onupgradeneeded = () => r.result.createObjectStore("machine");
+  r.onsuccess = () => done(store = r.result);
+  r.onerror = () => no(r.error);
+});
+opened.catch(() => {});
+const locked = new Promise(done => {                            // held until this worker ends; a page being reloaded lets go in a moment
+  if (!navigator.locks) { done(false); return; }
+  navigator.locks.request("card-catalog-playground", { signal: AbortSignal.timeout(3000) }, () => { done(true); return new Promise(() => {}); }).catch(() => done(false));
+});
+async function keptHere() {                                     // [standing, folder], or null
+  await opened;
+  return new Promise((done, no) => {
+    const tx = store.transaction("machine"), s = tx.objectStore("machine"), a = s.get("standing"), b = s.get("folder");
+    tx.oncomplete = () => done(a.result && b.result ? [a.result, b.result] : null);
+    tx.onabort = () => no(tx.error);
+  });
+}
+function stopKeeping(err) {
+  keeping = false;
+  if (first && store) try { store.transaction("machine", "readwrite").objectStore("machine").clear(); } catch { /* it is refused altogether */ }      // the one kept before is not this one
+  post({ type: "keeping", on: false, why: String(err && err.message || err) });
+}
+function keep() {
+  if (!keeping || writing || performance.now() - keptAt < KEEP_MS) return;
+  try {
+    const now = vm.kept();
+    if (!now) return;
+    const [standing, folder] = now.toJs(); now.destroy();
+    const tx = store.transaction("machine", "readwrite"), s = tx.objectStore("machine");
+    writing = true; keptAt = performance.now();
+    s.put(standing, "standing");
+    if (folder) s.put(folder, "folder");
+    tx.oncomplete = () => { writing = false; if (first) { first = false; post({ type: "keeping", on: true }); } };
+    tx.onabort = () => { writing = false; stopKeeping(`the browser refused the space (${tx.error ? tx.error.name : "no reason given"})`); };
+  } catch (err) { stopKeeping(err); }
+}
+async function startKeeping() {
+  try {
+    await opened;
+    if (!await locked) throw new Error(navigator.locks ? heldElsewhere : "this browser cannot say which tab keeps it");
+    keeping = true;
+    keep();
+  } catch (err) { first = false; stopKeeping(err); }            // nothing here is ours to clear
+}
+Promise.race([keptHere().catch(() => null), delay(3000)]).then(k => {        // storage that never answers is no storage
+  let mine = null;
+  if (k) try {
+    const s = JSON.parse(k[0]), all = [...Object.values(s.piles).flat(), ...Object.values(s.lodged).flat(), ...s.held, ...s.lost, ...s.table];
+    mine = { cards: [...new Set(all)], count: all.length };
+  } catch { /* not a machine: as if there were none */ }
+  post({ type: "found", mine });
+});
 
 // Where a card's picture comes from: `cards.json`'s `pictures.normal`, a pattern. For real printings it is Scryfall's file host
 // (demo/play/cards.py PICTURES): the visitor's browser fetches the picture there, cross-origin, and Python reads its pixels; no
@@ -128,10 +196,10 @@ def _picture(card):
 
 machine = vm.VM("/data", "/play", emit=lambda f: js.play_emit(json.dumps(f)), pace=_pace, picture=_picture)
 
-def boot():
+def boot(standing):
     if os.path.exists("/play/filled.zip"):
         with open("/play/filled.zip", "rb") as f:
-            machine.restore(f.read())
+            machine.restore(f.read(), standing or None)
         os.remove("/play/filled.zip")
     machine.boot()
     return json.dumps(machine.bench())
@@ -151,6 +219,9 @@ def person(act, how):
     except vm.Refused as no:
         return json.dumps({"refused": str(no), "bench": machine.bench()})
 
+def kept():
+    return machine.kept()
+
 def decklist(text):
     try:
         return json.dumps(machine.decklist(text))
@@ -161,17 +232,27 @@ def bench():
     return json.dumps(machine.bench())
 `);
   vm = { boot: py.globals.get("boot"), turn: py.globals.get("turn"), http: py.globals.get("http"), person: py.globals.get("person"),
-         bench: py.globals.get("bench"), decklist: py.globals.get("decklist") };
+         bench: py.globals.get("bench"), kept: py.globals.get("kept"),
+         decklist: py.globals.get("decklist") };
   progress("Ready to switch on: choose a machine");
-  const file = await chosen;
-  if (file) {
+  const { file, mine } = await chosen;
+  let standing = "";
+  if (mine) {
+    progress("Fetching your machine, as you left it");
+    const k = await keptHere();
+    if (!k) throw new Error("The machine kept in this browser is gone.");
+    standing = k[0];
+    py.FS.writeFile("/play/filled.zip", k[1]);
+  } else if (file) {
     progress("Fetching the filled machine: its catalog and where its cards lie");
     py.FS.writeFile("/play/filled.zip", await get(file));
   }
-  progress("Switching the machine on: it homes and counts its columns");
-  post({ type: "bench", bench: JSON.parse(await vm.boot.callPromising()) });
+  progress(mine ? "Switching your machine on: it homes, counts its columns and looks for what was in the air"
+    : "Switching the machine on: it homes and counts its columns");
+  post({ type: "bench", bench: JSON.parse(await vm.boot.callPromising(standing)) });
   await settle();
   post({ type: "ready", info: { jspi: py.runPython("JSPI[0]"), pyodide: py.version, python: py.runPython("sys.version.split()[0]") } });
+  startKeeping();
   run();
 }
 
@@ -193,6 +274,7 @@ async function run() {
     }
     await settle();
     post({ type: "bench", bench: JSON.parse(vm.bench()) });
+    keep();
     if (!more) await Promise.race([delay(200), new Promise(r => wake = r)]);
     wake = null;
   }
@@ -202,7 +284,7 @@ self.onmessage = async ev => {
   const m = ev.data;
   try {
     if (m.type === "speed") { speed = asSpeed(m.value); return; }
-    if (m.type === "start") { choose(m.file); return; }
+    if (m.type === "start") { choose(m); return; }
     if (m.type === "warm") { if (py) pictures(m.cards).catch(() => {}); return; }      // cards in a hand: their pictures, before they are set down
     if (!vm) { post({ type: "reply", id: m.id, status: 503, contentType: "application/json", body: new TextEncoder().encode('{"error":"busy","message":"The machine is switching on."}') }); return; }
     if (m.type === "http") {

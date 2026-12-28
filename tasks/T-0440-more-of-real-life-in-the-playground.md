@@ -38,3 +38,10 @@ Created by R-20261224-1913-human-assist (2026-12-24) on Tyler's word in chat ("c
 ## Amendment (R-20261227-0347-reviewer, 2026-12-27)
 
 The built app has no button that starts `add_column` or `empty_column` (`lanes/docs/findings/T-0363.md`). T-0479 (app) adds both, so this task waits on it.
+
+## Amendment (R-20261228-0136-reviewer, 2026-12-28)
+
+T-0439 has merged (#673): the playground keeps its machine in the browser. `VM._lay` refuses a kept machine of another width than the twin is made with, so adding a column has to make the twin with the kept `columns`;
+otherwise the first reload after adding one ends at "Start over".
+
+- [ ] After a column was added, a reload comes back on the wider wall (a test).

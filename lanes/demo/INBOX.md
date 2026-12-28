@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0186: `x-home-switch` is drawn with its lever pressed at home, but nothing on the cart reaches it; → see `lanes/mech/findings/T-0186.md`
 - from T-0292: 30 new pictures are named, `img/A-1.5.png` to `img/A-5.11.png` → see `lanes/docs/findings/T-0292.md`
 - from T-0345: pictures to render: new `A-10.4`, `A-10.6`, `A-10.7`, `A-10.8`, `A-10.10`, `A-10.12`, `A-11.11`, `A-12.7`, `A-12.8`; → see `lanes/docs/findings/T-0345.md`
 - from T-0373: the switch and its wire's end are moved in `demo/components.json`; → see `lanes/mech/findings/T-0373.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0397: in the playground, Stop now over an open tray now lists the card under `loose` and not under `jams`; → see `lanes/sim/findings/T-0397.md`
 - from T-0438: T-0439 (a session kept over a reload) need not keep the paste box; → see `lanes/demo/findings/T-0438.md`
 - from T-0454: the playground's service keeps photos in the browser's memory (tens of KB a card); → see `lanes/app/findings/T-0454.md`
+- from T-0463: the machine's screen in the playground now has Stop now on Home with no job running, and its Setup has "Calibrate one bin" → see `lanes/app/findings/T-0463.md`

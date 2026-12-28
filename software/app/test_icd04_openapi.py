@@ -534,3 +534,63 @@ def test_the_prompt_for_a_failed_home_is_the_same_in_the_document_the_app_and_th
     order = ["lid and take out", "10 cm below the rim", "until the arm stops against the bin", "back a quarter turn", "slide the post", "Put the lid back"]
     at = [app.find(words) for words in order]
     assert -1 not in at and at == sorted(at)
+
+
+HERE = Path(__file__).parent
+
+
+def app_words(name: str) -> dict[str, str]:
+    """`const <name> = { key: "text", … }` of `app.js`; a name for a text defined before it is followed."""
+    app = (HERE / "web/app.js").read_text(encoding="utf-8")
+    body = re.search(rf"^  const {name} = \{{(.*?)\}};", app, re.M | re.S).group(1)
+    named = dict(re.findall(r'^  const ([A-Z_]+) = "([^"]+)";', app, re.M))
+    return {k: text or named[ref] for k, text, ref in re.findall(r'(?:^|[{,\s])(\w+): (?:"([^"]*)"|([A-Z_]+))(?=\s*(?:,|$))', body)}
+
+
+def fault_causes(icd: str) -> dict[str, str]:
+    """ICD-04 2c's table: each cause and its row."""
+    rows = [line for line in section(icd, "### 2c.", "### 2d.").splitlines() if line.startswith("| `") and not line.startswith("| `cause`")]
+    return {re.match(r"\| `(\w+)` \|", row).group(1): row for row in rows}
+
+
+def missing_looks(icd: str) -> set[str]:
+    return {c for c in fault_causes(icd) if not app_words("LOOK").get(c) or not app_words("FAULT").get(c)}
+
+
+def test_every_fault_cause_says_what_happened_and_what_to_look_at(icd_text):
+    """T-0463. A cause added to the document without words in the app fails; so do words the wireframes do not have."""
+    assert len(fault_causes(icd_text)) >= 9 and missing_looks(icd_text) == set()
+    assert set(app_words("LOOK")) == set(app_words("FAULT")) == set(fault_causes(icd_text))
+    added = icd_text.replace("| `stopped` | A person", "| `lamp_failed` | The lamp | Look at it |\n| `stopped` | A person")
+    assert missing_looks(added) == {"lamp_failed"}
+    wireframes = (HERE / "wireframes.html").read_text(encoding="utf-8")
+    assert [c for c, words in app_words("LOOK").items() if words not in wireframes] == []
+
+
+@pytest.mark.parametrize("cause", ["link_lost", "shutdown"])
+def test_a_silent_controller_asks_for_the_24_v_plug_first_and_the_usb_cable_last(icd_text, cause):
+    """T-0300: neither end of the USB cable is in reach by hand, and pulling the 24 V plug drops a held card."""
+    words = app_words("LOOK")[cause]
+    assert f'"{words}"' in fault_causes(icd_text)[cause]
+    order = ["24 V plug is in", "press the button", "If this comes back, pull that plug", "wait ten seconds", "put it back", "drops",
+             "If it still comes back, the USB cable", "under column 2"]
+    at = [words.find(w) for w in order]
+    assert -1 not in at and at == sorted(at) and words.count("USB") == 1
+
+
+def test_every_reason_to_calibrate_the_camera_has_the_wireframes_words(icd_text):
+    """`camera.why` and `camera.changed` (ICD-04 2.1): a value added there without words in the app fails."""
+    shape = re.search(r"^CameraCalibration = \{(.*?)\]\}", icd_text, re.M | re.S).group(1)
+    why, changed = (set(re.findall(r'"(\w+)"', part)) for part in shape.split("changed?"))
+    assert len(why) >= 4 and len(changed) >= 7
+    assert set(app_words("CAMERA")) == why and set(app_words("CHANGED")) == changed
+    wireframes = (HERE / "wireframes.html").read_text(encoding="utf-8")
+    assert [w for w in (*app_words("CAMERA").values(), *app_words("CHANGED").values()) if w.rstrip(".") not in wireframes] == []
+
+
+def test_a_dropped_card_is_looked_for_on_the_tray_and_in_its_bay():
+    """T-0397: a tray that was out as the card fell (Stop now while the card was held over it) leaves it in the bay."""
+    app = (HERE / "web/app.js").read_text(encoding="utf-8")
+    words = re.search(r"to the \$\{tray\} tray\. ([^`]+)`", app).group(1)
+    assert "on top of the cards" in words and "look in its bay" in words
+    assert words in (HERE / "wireframes.html").read_text(encoding="utf-8")
