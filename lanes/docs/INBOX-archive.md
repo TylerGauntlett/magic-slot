@@ -184,3 +184,5 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0415: chapter 15's `OPEN` before step 15.2 and chapter 17's can become steps: "How to thread it" above. → see `lanes/cad/findings/T-0415.md`
 - from T-0418: T-0419 has its steps above; → see `lanes/cad/findings/T-0418.md`
 - from T-0417: a step in chapter 12, after the beam's edge is level with the column: fit the switch with 2 × F-008 from the front and 2 × F-009 in the grooves behind; → see `lanes/mech/findings/T-0417.md`
+- from T-0422: chapter 0's two tables: `W11` 1,950 mm, `W12` 1,900, `W13` 2,050 (`W14` stays 1,250); → see `lanes/elec/findings/T-0422.md`
+- from T-0423: T-0424 can be written: open the chain's outer side, lay the cables in with their plugs on; → see `lanes/bom/findings/T-0423.md`

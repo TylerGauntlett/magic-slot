@@ -2,8 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0422: chapter 0's two tables: `W11` 1,950 mm, `W12` 1,900, `W13` 2,050 (`W14` stays 1,250); → see `lanes/elec/findings/T-0422.md`
-- from T-0423: T-0424 can be written: open the chain's outer side, lay the cables in with their plugs on; → see `lanes/bom/findings/T-0423.md`
 - from T-0426: `SETUP.md` step 7.2 stands. → see `lanes/app/findings/T-0426.md`
 - from T-0427: chapter 8 is now at 12 steps. → see `lanes/docs/findings/T-0427.md`
 - from T-0428: T-0414, T-0419, T-0424, T-0363: the upper level is chapter 16, its top segments steps 16.10 and 16.11, the lift stop 16.5; → see `lanes/docs/findings/T-0428.md`
@@ -62,3 +60,5 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0425: the manual's step on emptying the retrieved tray may say that a card nobody asked for, if one came along, is listed under "No deck" → see `lanes/app/findings/T-0425.md`
 - from T-0431: the manual's open mark "A pocket the machine no longer trusts" can use ICD-04 2b's "When a card may be fed in again"; → see `lanes/app/findings/T-0431.md`
 - from T-0491: the job card and "What it has done" name the camera, the wall or the bin that is calibrated, and the column that is emptied → see `lanes/app/findings/T-0491.md`
+- from T-0497: `USER_MANUAL.md` steps 8.1 and the opening of "A card is loose inside" changed, no step renumbered; → see `lanes/app/findings/T-0497.md`
+- from T-0456: step 17.10 (its `OPEN` closes): wind the three spare lengths together into one flat coil about 11 cm long and 12 mm thick, lay it on the three saddles along the board deck's front edge, behind the control board, and tie it at each: the tie… → see `lanes/cad/findings/T-0456.md`

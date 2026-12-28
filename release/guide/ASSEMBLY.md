@@ -2793,7 +2793,7 @@ The adapter stays unplugged. **Never plug a motor in or out while the board has 
 - **Way round:** About 900 mm of `W03`, 700 mm of `W04` and 350 mm of `W05` are over. Make one flat coil as long as a hand. Lay it on top of the board deck, at its right end.
 - **Do:** Coil the spare length of the three motor cables together, and tie the coil once.
 - **Check:** The coil lies below the bases' rim and does not cover the control board or the pump. Nothing hangs behind the deck or lies in the lane along the front walls.
-- **If not:** If the coil does not stay there: `OPEN`: no place is drawn for it → T-0456
+- **If not:** If the coil does not stay there: `OPEN`: its place on the deck, three saddles behind the control board, is drawn (T-0456) but not in this step yet → T-0503
 
 ### Step 17.11 · Run the cart from one end to the other by hand
 

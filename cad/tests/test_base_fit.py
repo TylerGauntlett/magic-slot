@@ -5,7 +5,9 @@ The layout script is mech's; it is run here, not changed. Seven of the eight bou
 The eighth, the regulator, is the Mean Well DDR-15G-5 ADR-0019 chose after T-0089 sized an unchosen 25 mm box; it is
 checked here against the layout's own keep-outs and every other part's keep-clear box instead.
 """
+import importlib.util
 import json
+import math
 import runpy
 import subprocess
 import sys
@@ -298,6 +300,73 @@ def test_the_straps_lie_inside_the_deck(decks):
         assert B._vol(decks["board"] & strap) < 1e-6
         roof = B.box(x0 - B.W, x1 - B.W, y1 - gw, y1, under + gd, B.DECK_TOP)
         assert B._vol(decks["board"] & roof) == pytest.approx(roof.volume, rel=1e-6)
+
+
+# --- the motor cables' spare length on the board deck (T-0456) ---------------------------------------------------------
+def _coil():
+    """The coil's box in the bin frame."""
+    b = B.coil_box()
+    return (*b[:4], b[4] - B.BASE_H, b[5] - B.BASE_H)
+
+
+def test_the_spare_cables_coil_has_a_place_of_its_own(layout, pieces, decks):
+    """The coil as a box: clear of every part with its plugs and air, the wire lanes, the chain's lanes, the trough and the bins' floor."""
+    coil = _coil()
+    hits = {n: layout["overlap"](coil, c) for n, c in {**layout["clear"], **layout["KEEP"]}.items()}
+    assert "control board" in hits and "pump" in hits and "floor wire lane" in hits and any("loop" in n for n in hits)
+    assert max(hits.values()) == 0.0, {n: v for n, v in hits.items() if v}
+    lo, hi = layout["BASES"]["base 2"]
+    assert lo + B.FIT_RESERVE <= coil[0] and coil[1] <= hi - B.FIT_RESERVE and coil[3] <= B.TROUGH_Y0
+    assert layout["LIMIT_TOP"] - coil[5] >= 5.0                                      # what a thicker cable may still take: wires of 1.8 mm end at base height 65 of 68
+    drawn = B.box(coil[0] - B.W, coil[1] - B.W, coil[2], coil[3], B.coil_box()[4] + 0.01, B.coil_box()[5])
+    for what in (pieces["board"], decks["board"], B.Pos(B.TRAY_RECT[0] - B.W, B.TRAY_RECT[2], B.SHELL) * B.build_board_tray()):
+        assert B._vol(what & drawn) < 1e-3
+
+
+def test_the_coil_holds_the_whole_spare_length():
+    """What is over of the three 2,000 mm cables by `cable_runs.py` (ICD-02 section 4's table), and the box is as high as that length needs."""
+    path = ROOT / "lanes" / "elec" / "scripts" / "cable_runs.py"
+    spec = importlib.util.spec_from_file_location("_t0456_cable_runs", path)
+    runs = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(runs)
+    cut = runs.cut_lengths()
+    assert B.COIL_SPARE == {"W03": 2000 - cut["track motor X"][1], "W04": 2000 - cut["lift motor Z"][1], "W05": 2000 - cut["reach motor Y"][1]}
+    x0, x1, y0, y1, z0, z1 = B.coil_box()
+    wire = sum(B.COIL_SPARE.values()) * B.COIL_WIRES * math.pi / 4 * B.COIL_WIRE ** 2
+    assert wire / ((x1 - x0) * (y1 - y0) * (z1 - z0)) <= B.COIL_FILL
+
+
+def test_the_coils_ties_go_in_from_above_and_hold_it(layout, decks):
+    """Each saddle carries the coil and has an open way for a tie (S-076): down in front, round, up behind, with nothing above either mouth
+    but the open base; deck screwed down, board, pump, valve and tee in place, chain under the deck."""
+    y0, y1, h = B.COIL_SADDLE
+    w, r_in, r_out, straight = B.COIL_TIE
+    top, ym = B.DECK_TOP + h, (y0 + y1) / 2
+    assert w >= 2.4 + 1.0 and r_out - r_in >= 1.1 + 0.5
+    assert ym == pytest.approx(sum(B.COIL_Y) / 2) and len(B.COIL_SADDLES) == 3
+    for xa, xb in B.COIL_SADDLES:
+        assert B.COIL_X[0] <= xa and xb <= B.COIL_X[1]
+        xm, zc, mid = (xa + xb) / 2 - B.W, top - straight, (r_in + r_out) / 2
+        tie = B._cyl_x(ym, zc, xm - 1.2, xm + 1.2, mid + 0.55) - B._cyl_x(ym, zc, xm - 2, xm + 2, mid - 0.55) - B.box(xm - 2, xm + 2, y0, y1, zc, top)
+        for s in (-1, 1):
+            ys = sorted((ym + s * (mid - 0.55), ym + s * (mid + 0.55)))
+            tie += B.box(xm - 1.2, xm + 1.2, *ys, zc, B.BASE_H)                       # and straight up out of the base
+            hits = {n: layout["overlap"]((xm + B.W - 1.2, xm + B.W + 1.2, *ys, top - B.BASE_H, 0.0), b) for n, b in layout["bodies"].items()}
+            assert max(hits.values()) == 0.0, {n: v for n, v in hits.items() if v}
+        assert B._vol(decks["board"] & tie) < 1e-6, f"the saddle at x {xa:g} has no way for its tie"
+        assert tie.bounding_box().min.Z >= B.DECK_TOP                                 # over the plate: the chain under it is not touched
+        core = B.box(xm - 1.2, xm + 1.2, ym - 1, ym + 1, top - 3.0, top)
+        assert B._vol(decks["board"] & core) == pytest.approx(core.volume, rel=1e-6), "nothing for the tie to pull against"
+    ends = [(a - 1.0, b + 1.0) for a, b in B.LOOP_TIES]                               # the chain's ties: their heads stand on the deck, under the coil
+    assert all(xb <= a or b <= xa for xa, xb in B.COIL_SADDLES for a, b in ends) and h >= 5.0 + 2.0
+
+
+def test_nothing_stands_over_the_coil(layout):
+    """Laid in from above: from the coil up to the bins' floor its whole box is free of every part in the bases."""
+    c = _coil()
+    over = (*c[:4], c[4], 0.0)
+    hits = {n: layout["overlap"](over, b) for n, b in {**layout["bodies"], **layout["WIRES"]}.items()}
+    assert max(hits.values()) == 0.0, {n: v for n, v in hits.items() if v}
 
 
 # --- the X home switch's stem and the stop post (T-0379; sized by mech, T-0373) ---------------------------------------

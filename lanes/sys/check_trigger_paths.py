@@ -79,6 +79,10 @@ ALLOWED = {
         "workflow checks the parts. Re-running a 10-minute probe on every part change would test nothing new",
     ("cad.yml", "docs/decisions/ADR-0016-bin-module-mechanics.md"):
         "cad/assembly.py writes this path into the manifest as a source label (`src = ...`); it never opens it",
+    ("cad.yml", "docs/interfaces/ICD-02-electrical.md"):
+        "cad/tests/test_base_fit.py calls only cable_runs.py's cut_lengths(), which does not open it (T-0456, traced); `elec cables` holds the two together",
+    ("cad.yml", "demo/cad_positions.json"):
+        "the same call: cut_lengths() does not open it (T-0456, traced)",
     ("fw-board.yml", "simulation/klipper/facts.sh"):
         "run.sh calls it only after a failure, to print Klipper's facts; `|| true`, so it cannot change the result",
     ("sim-e2e.yml", "simulation/klipper/facts.sh"):

@@ -241,3 +241,15 @@ Figures live in the files named here; read the file, do not copy from this page.
   `test_cancelled_lists.py` (T-0404), `test_stalled_track.py`, `stall_study.py` by hand (T-0420). **Guide:** both home switches are fitted
   and set (assembly 0.4, 12.11, 12.12, 14.9 to 14.11, chapter 25; T-0419, T-0442). **Playground:** a pasted decklist (`VM.decklist`,
   T-0438); the machine kept in the browser (`kept`, `restore`; T-0439).
+- **Settled by the 12 merges of 2026-12-28 (detail in each lane's newest RECORD status note):** **Interfaces:** ICD-04 and ICD-05 marked
+  ready; `Job` carries `what`, `column`, `level`; the `service_…` tables are outside the freeze (ICD-05 section 5; T-0491). **Service:** an
+  unasked card taken off the tray goes out with no deck (`retrieval.not_its_own`, `jobs.deck_of`; T-0425); a doubted tray, pocket or loose
+  card carries `check_first` (ICD-04 2b; T-0431); a one-card move waits in the scratch pocket on its own level (`Machine._scratch_free`,
+  `jobs.holds`; T-0447); a second row is not logged when the camera saw what may be the same card (`_seen_again`, `STATE_MACHINE.md`
+  section 5 rule 6; T-0492); the job `soak (answers)` plays a person's corrections against a camera that repeats itself (section 9, fifth
+  table; T-0451); the `cover` of a `loose_card` is `back`, and `coverStep` in `app.js` names the cover per level (T-0497, C-2340).
+  **Guide:** `test_check_guides.py` holds the manual's `Screen:` lines and tapped buttons to `software/app/web` (T-0449). **Demo:** a new
+  walk-through test takes the fixture `built` from `demo/tests/conftest.py` and never runs `build.py` whole (T-0495); the browser tests use
+  the kept Pyodide (`demo/play/pyodide_copy.py`), and `demo cdn` opens the published page daily (T-0490); seven cable runs in
+  `demo/components.json` follow `cable_runs.py`'s ways within 2.0 mm (`test_components.py`, T-0444); the playground's plug, added column
+  and fault rates (`test_play_vm.py`, T-0440).

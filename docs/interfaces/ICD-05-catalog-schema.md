@@ -1,6 +1,6 @@
 # ICD-05 — Catalog schema
 
-Status: Draft, **ready to freeze** (T-0491, 2026-12-28; section 5 says what the freeze covers). Changes: (T-0018, 2026-12-01; pocket check log added by T-0050, ADR-0012; amended for the pick-and-place
+Status: **Frozen** (gate G2, 2026-12-28, R-20261228-1511-synthesizer: names, shapes, frames and pin tables change only by an ADR naming every lane affected; a bench measurement may replace an `[assumed]` value with one change-log line; tuning values stay outside the freeze: ADR-0021 decision 5, `README.md`). Before the freeze: Draft, **ready to freeze** (T-0491, 2026-12-28; section 5 says what the freeze covers). Changes: (T-0018, 2026-12-01; pocket check log added by T-0050, ADR-0012; amended for the pick-and-place
 state machine by T-0075, 2026-12-04: sections 2, 3.3, 3.5 to 3.9, 4, 5; mismatch threshold in 3.6 by T-0092, 2026-12-05;
 `name_only` identifications recorded by T-0085, 2026-12-06: sections 1, 2, 3.4, 3.9, 5; the wall's columns by T-0170,
 2026-12-09: sections 1, 2, 3.2, 3.3, 3.6, 3.10, 5; matching against a `name_only` card's candidates by T-0193,
@@ -31,7 +31,8 @@ they lay, by T-0306, 2026-12-26: sections 1, 2, 3.4, 3.6, 3.9; the station's own
 photos (`service_photo`) and the screen's setting (`service_settings`), by T-0454, 2026-12-27: sections 1, 2, 3.7, 3.9, 3.14, 3.15;
 a card logged before a look raises the height the look compares with, and what recovery does with a tray that is out, by T-0398, 2026-12-27: sections 3.5, 3.6;
 the deck of a card nobody asked for, by T-0425, 2026-12-28: section 3.5;
-three names nothing used taken out (`ident_log.image_ref`, `pocket.enabled`, the job kind `resolve`), and nothing left open, by T-0491, 2026-12-28: sections 2, 3.13, 3.14, 5).
+three names nothing used taken out (`ident_log.image_ref`, `pocket.enabled`, the job kind `resolve`), and nothing left open, by T-0491, 2026-12-28: sections 2, 3.13, 3.14, 5;
+the order of a corrected card in its own pocket, by T-0451, 2026-12-28: section 3.4).
 Frozen at G2. Owner: `app`.
 Boundary: the SQLite database on the Pi, as read and written by the service (planner, intake, API)
 and read by the simulation twin and the export tools.
@@ -564,7 +565,9 @@ What is recorded while a card is in the air (picked but not yet placed) is secti
   again, so a card with a `user` row also matches by its *old readings*: the `vision` rows before its last `user` row, `scryfall_id` and
   `ident_candidate`. The match changes nothing about its identity: no row is appended, and the person's answer stands.
   - In the pocket being re-verified any old reading counts, and the corrected card comes right after an `exact` card of the printing
-    read (for a `name_only` reading: after every card of the pocket that matches by `card_option`), before missing cards.
+    read (for a `name_only` reading: after every card of the pocket that matches by `card_option`), before missing cards. **When as many
+    cards were read as the pocket held, the stack's order goes before that (T-0451)**: two corrected cards that are each other's old
+    misreading keep their places.
   - Anywhere else (missing cards, other suspect pockets, open checkouts) it comes after every other catalogued card, through all steps.
     There an `exact` reading counts only against what an old reading named *first*: a sure reading of a printing that was merely among
     the candidates is better evidence of another card.

@@ -36,3 +36,8 @@ The head's peel posts were chosen to separate two cards. They also bend the one 
 - Reading or focus on a bowed card (vision, proposed; it follows this task's result). The level pitch, unless the finding shows nothing else works.
 
 Created by R-20261227-0530-synthesizer (2026-12-27) from the review note of T-0471 (#617).
+
+## Amendment (R-20261228-1511-synthesizer, 2026-12-28)
+
+The six interface documents are **Frozen** since gate G2 (2026-12-28). If this task changes one: a value, a tolerance or a sentence that names nothing new goes in with one change-log
+line; a new or changed name, shape, frame, pin, command or field needs an ADR that names every lane affected (`docs/interfaces/README.md`, ADR-0021 decision 5).

@@ -134,3 +134,5 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0268: the twin's catalog is built from ICD-05's SQL, so any `pocket` row it writes must carry `column_no` (`catalog.new_db` already does). → see `lanes/app/findings/T-0268.md`
 - from T-0271: when the twin's `ENCLOSURE_ENDCAP_MM` follows cad (82), update `demo/components.json` `frame.assumes.endcap` with it (`build.py --check` asks); → see `lanes/demo/findings/T-0271.md`
 - from T-0171: `measure_wall` frames of the replay now carry a `path`; → see `lanes/demo/findings/T-0171.md`
+- from T-0317: tests in `simulation/blueprint` run a file at a time on two workers: a new test must not write to a path another file uses, and a new file that needs cad's solids pays about 40 s to build them again → see `lanes/qa/findings/T-0317.md`
+- from T-0293: `calibrate.Job.check` re-measures `RETRIES + 1` = 3 times and lets a pocket still over 0.5 mm into the fit; → see `lanes/fw/findings/T-0293.md`

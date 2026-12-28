@@ -2769,6 +2769,7 @@ class Machine:
         A card a person corrected is also what the camera said of it before (T-0446): in this pocket right after the first
         pass's cards, because it is expected here; anywhere else after every other card."""
         here = "SELECT card_id, position FROM placement WHERE pocket_id = ?"
+        ours = {p for row in self.db.execute("SELECT hold, spare FROM service_reverify") for p in row}   # what lies there was read already
         passes = [(sure, "card_option") for sure in self._passes(printing, candidates)] + [(None, self._said_before(candidates))]
         for n, (sure, of) in enumerate(passes):                   # an exact reading: exact cards of it first (T-0241)
             believed = self._match(ids, here, (origin,), "position DESC", sure, of)
@@ -2782,7 +2783,7 @@ class Machine:
             if card_id is not None:
                 self._move(card_id, "correction", None, dst, "found", job)
                 return card_id, "missing"
-            suspects = [p for p in self.suspect if p not in (origin, dst, *self.scratch)]
+            suspects = [p for p in self.suspect if p not in (origin, dst, *ours)]
             if suspects:                                          # 3. believed to be in another doubtful pocket
                 marks = ",".join("?" * len(suspects))
                 row = self._match(ids, f"SELECT card_id, pocket_id FROM placement WHERE pocket_id IN ({marks})", tuple(suspects),
@@ -2801,8 +2802,11 @@ class Machine:
     # shifts every place below it. A score is at most twice the longest candidate list (under 100); a place under 100
     # (ICD-05 3.2), its square under 10,000. A corrected card read as it was misread before (T-0446) costs a little in its
     # own pocket, less than any lost card, and more than every other catalogued card when it is lost itself; a card this job
-    # made costs most of all. Each is over 100 times the one below, so 100 readings of one never outweigh one of the next.
-    NEW_COST, FAR_COST, PASS_COST, LOST_COST, MISREAD_COST, PLACE_COST = 10 ** 21, 10 ** 18, 10 ** 15, 10 ** 12, 10 ** 9, 100
+    # made costs most of all. With as many readings as the pocket had cards its place there is the better evidence (T-0451):
+    # KEPT_COST, under one step of the stack's order, or two corrected cards that are each other's old misreading trade
+    # places; and an `exact` reading at another place than the corrected card's costs PASS_COST as well, or that card takes the
+    # reading of a `name_only` card it may be. Each of the others is over 100 times the one below, so 100 readings of one never outweigh one of the next.
+    NEW_COST, FAR_COST, PASS_COST, LOST_COST, MISREAD_COST, PLACE_COST, KEPT_COST = 10 ** 21, 10 ** 18, 10 ** 15, 10 ** 12, 10 ** 9, 100, 50
 
     def _rematch(self, start: list[int], job) -> dict[int, int]:
         """The floor of a re-verify (T-0280; ICD-05 3.4; STATE_MACHINE.md section 6). One by one, a `name_only` reading
@@ -2859,6 +2863,7 @@ class Machine:
             """The scores of `r` being corrected card `c`, misread as before (`_said_before` for a lost one)."""
             return [old[c][p] + rank for rank, p in enumerate(r["ids"])
                     if p in old.get(c, ()) and not (c in lost and r["exact"] and old[c][p])]
+        here = self.KEPT_COST if len(every) == len(start) else self.MISREAD_COST   # none lost, none added: the places count (T-0451)
         def cost(r, c, places=True):
             if c in new:
                 return self.NEW_COST
@@ -2868,7 +2873,9 @@ class Machine:
                 extra = 0 if sure or not r["exact"] else self.PASS_COST
             else:                                                 # its own card always can be: a person may have named it since
                 shared = misread(r, c) or ([0] if c == r["card"] else [])
-                extra = self.FAR_COST if c in lost else self.MISREAD_COST
+                extra = self.FAR_COST if c in lost else here
+                if extra == self.KEPT_COST and places and r["exact"] and depth.get(c) != r["place"]:
+                    extra += self.PASS_COST                       # elsewhere in the pile it is no better than a card it may be (T-0451)
             if not shared:
                 return None
             place = (depth[c] - r["place"]) ** 2 if c in depth and places else 0
