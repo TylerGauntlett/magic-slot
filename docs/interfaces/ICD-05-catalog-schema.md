@@ -29,7 +29,8 @@ a stopped re-verify goes on from its readings (`service_reverify_start`, `servic
 they lay, by T-0306, 2026-12-26: sections 1, 2, 3.4, 3.6, 3.9; the station's own offset ends the camera's calibration, by T-0325,
 2026-12-26: section 3.12; a jam cleared on a tray that was put back, by T-0364, 2026-12-27: sections 3.6, 3.8; why a reading is or is not trusted (`ident_log.reason`), by T-0383, 2026-12-27: sections 2, 3.4, 3.9;
 photos (`service_photo`) and the screen's setting (`service_settings`), by T-0454, 2026-12-27: sections 1, 2, 3.7, 3.9, 3.14, 3.15;
-a card logged before a look raises the height the look compares with, and what recovery does with a tray that is out, by T-0398, 2026-12-27: sections 3.5, 3.6). Frozen at G2. Owner: `app`.
+a card logged before a look raises the height the look compares with, and what recovery does with a tray that is out, by T-0398, 2026-12-27: sections 3.5, 3.6;
+the deck of a card nobody asked for, by T-0425, 2026-12-28: section 3.5). Frozen at G2. Owner: `app`.
 Boundary: the SQLite database on the Pi, as read and written by the service (planner, intake, API)
 and read by the simulation twin and the export tools.
 
@@ -621,10 +622,13 @@ What is recorded while a card is in the air (picked but not yet placed) is secti
   Once the tray is in again it is touched; within 0.55 mm of its floor (3.8: a seating may move it by more than a card)
   the cup also tries to pick, and only three tries without a card make it empty. Then every card in the output pocket gets
   a `checkout` row (reason `taken`, the `job_id` of its last move, and the deck of the job that delivered it (not of one that only put it aside and back, T-0402) or, if a later retrieval with a deck
-  found the card there and counted it (`already`, 3.13), of that one), top card first, **in
+  found the card there and counted it (`already`, 3.13), of that one; **no deck for a card that came along unasked**, below), top card first, **in
   the transaction that deletes the look's row**: a power cut leaves all of them or none, and with none the next start looks
   again. A tray found as it was deletes the row and changes nothing. Anything else asks a person (ICD-04 2b,
   `retrieved_tray_not_empty`) and keeps the row until it is settled.
+  **A card that the retrieval's list did not want** (the second card of a double, still there because the job ended before it took it back, or because
+  the tray was emptied first) gets its row with the same `job_id` and `deck_id` NULL (T-0425). If a later retrieval's list wanted it, it goes to that
+  one's deck, and to none if that one has no deck. What the bringing job's list wanted is read from its `chosen` and `already` (3.13) and, for a card that came with its last move, from the list itself; what a later one wanted, from its `already`.
   A card logged onto the tray before the look (one held over it while it was out, or a delivery that recovery finished) raises the row's
   `height_mm` by one card in its own transaction (T-0377); otherwise it would make up for one a person took, and nobody would be asked.
 - **The reject tray is looked at in the same way (T-0382)**, with a row and a question of its own (`reject_tray_not_empty`). Found empty, every card on it
