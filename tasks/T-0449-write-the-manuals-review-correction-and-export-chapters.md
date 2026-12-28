@@ -3,7 +3,7 @@ id: T-0449
 title: Write the user manual's parts on Review, correcting a card and exporting, and name the app's screens as they are
 lane: docs
 phase: F1
-status: claimed
+status: review
 priority: 3
 model: opus
 depends_on: [T-0441]
@@ -25,10 +25,10 @@ The user manual describes Review, corrections and exports as the app does them s
 
 ## Acceptance criteria
 
-- [ ] The three `OPEN` marks are replaced by steps in the manual's own form (Screen, Do, See, If not), each word quoted from the app as it is on `main`
-- [ ] Every "Screen:" line of the manual names a screen `app.js` has; a test in `lanes/docs` holds the manual's screen names to the app's, so a renamed screen turns `guide pages` red
-- [ ] What the app does not serve yet (writing a card off, photos in Review, the screen's dim time) keeps an `OPEN` mark that names its lane
-- [ ] `guide pages` green on the pull request; finding written with Impacts, Proposed next tasks and Judgment calls (do not number calls yourself)
+- [x] The three `OPEN` marks are replaced by steps in the manual's own form (Screen, Do, See, If not), each word quoted from the app as it is on `main`
+- [x] Every "Screen:" line of the manual names a screen `app.js` has; a test in `lanes/docs` holds the manual's screen names to the app's, so a renamed screen turns `guide pages` red
+- [x] What the app does not serve yet (writing a card off, photos in Review, the screen's dim time) keeps an `OPEN` mark that names its lane
+- [x] `guide pages` green on the pull request; finding written with Impacts, Proposed next tasks and Judgment calls (do not number calls yourself)
 
 ## Out of scope
 
@@ -45,11 +45,11 @@ T-0446 is merged (#562): a corrected card stays corrected when its pocket is che
 
 T-0364 (#644) changed two prompts of chapter 8. One more acceptance criterion:
 
-- [ ] "A card is loose inside" says that the prompt may name the retrieved or the reject tray, and to look on that tray first; "A card is stuck in a pocket" says that a tray taken out to reach the card is
+- [x] "A card is loose inside" says that the prompt may name the retrieved or the reject tray, and to look on that tray first; "A card is stuck in a pocket" says that a tray taken out to reach the card is
       pushed in before the answer, because the answer is refused until then (ICD-04 section 2b, `lanes/app/findings/T-0364.md`)
 
 ## Amendment (R-20261227-1609-reviewer, 2026-12-27)
 
-- [ ] From T-0397 (#659): the manual's steps on a loose card (8.8 to 8.10) look along the pocket walls and the trough. When the prompt names a front tray, they say first: look on top of its cards, then
-- [ ] From T-0404 (#664): the manual says, where it tells about the retrieved tray, that a card laid on that tray while it is out of the machine is not noticed until the tray is emptied, so cards go back in through the feed tray (`Machine._look`, on purpose; `lanes/sim/findings/T-0404.md`).
+- [x] From T-0397 (#659): the manual's steps on a loose card (8.8 to 8.10) look along the pocket walls and the trough. When the prompt names a front tray, they say first: look on top of its cards, then
+- [x] From T-0404 (#664): the manual says, where it tells about the retrieved tray, that a card laid on that tray while it is out of the machine is not noticed until the tray is emptied, so cards go back in through the feed tray (`Machine._look`, on purpose; `lanes/sim/findings/T-0404.md`).
       pull the tray and look in the bay behind it. A card there may keep the tray from shutting. Use the app's words (T-0463 changes them; whichever task is second brings them together).

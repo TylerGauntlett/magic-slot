@@ -303,14 +303,15 @@ Below the decks the same screen lists the missing cards: see "A missing card" in
 ## 7. Review: choosing the right version of a card
 <!-- source: software/app/web/app.js, review() and correct(); software/service/catalog_read.py, why() and WORDS; lanes/app/findings/T-0441.md (nothing is ticked by itself: C-1985), T-0383.md (the reasons) -->
 
-Many cards were printed several times with the same picture. The machine can then be certain of a card's name and not of its printing. It files such a card and lists it under **Review**. **You may leave it there:** the card can be brought out by its name.
+Many cards were printed several times with the same picture. The machine can then be certain of a card's name and not
+of its printing. It files such a card and lists it under **Review**. **You may leave it there:** the card can be brought out by its name.
 
 Each card in the list says why the machine asks:
 
 | What it says | What to do |
 | --- | --- |
 | **The name is certain. The printing is one of 4.**, and often why it could not tell them apart | Tap the printing, if you know it |
-| **The machine could not read this card.**, and why | The card is on the reject tray. Read its name there and tap **Say which card it is** |
+| **The machine could not read this card.**, and why | The card is on the reject tray. Pull the tray out, read the card's name, leave the card on the tray and push it in again. Tap **Say which card it is** |
 | **The printing is known. Take the card off the reject tray and feed it in again.** | Do that: there is nothing to pick |
 
 **Nothing is ticked for you.** The printing marked "best guess" is only that. The app does not show the card's picture, so confirm what
@@ -448,7 +449,7 @@ tower. After **Stop now**, or when the machine stopped itself, this prompt comes
 2. If it is not there, look into the bay the tray slides in, under and behind the tray's place. A card there may keep the tray from shutting.
 3. Take the card out and push the tray in. If you found it, go to step 8.12. If not, go on with step 8.8.
 
-### Step 8.8 · Lift off the back cover the prompt names
+### Step 8.8 · Lift off the back cover behind the column the prompt names
 
 - **Screen:** Needs attention
 - **Picture:** none needed
