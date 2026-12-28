@@ -3,7 +3,7 @@ id: T-0481
 title: Write the bench page for the first build, with a pass mark for everything the design left to the first machine
 lane: qa
 phase: F1
-status: claimed
+status: review
 priority: 3
 model: opus
 depends_on: []
