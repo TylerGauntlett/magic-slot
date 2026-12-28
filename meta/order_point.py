@@ -42,6 +42,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "meta"))
 sys.path.insert(0, str(ROOT / "lanes" / "qa"))
+sys.path.insert(0, str(ROOT / "demo"))
 
 MET, NOT, HAND = "met", "not met", "by hand"
 REPO = "TylerGauntlett/magic-slot"
@@ -273,21 +274,22 @@ def op4(asm, register_ids):
     return NOT, "; ".join(why)
 
 
-def op5(path=None):
-    """`stated_twice` must be present and empty: a missing or renamed key is not met (T-0215)."""
-    path = path or ROOT / "demo" / "blueprint.json"
+def op5(components=None, blueprint=None):
+    """No position is typed twice (ADR-0023 Amendment 2, T-0475): `demo/stated_once.py` finds no coordinate beside a cad reference in
+    demo/components.json. A file that is missing or in another form is not met (T-0215)."""
+    files = [components or ROOT / "demo" / "components.json", blueprint or ROOT / "demo" / "blueprint.json"]
     try:
-        doc = json.loads(Path(path).read_text())
-    except (OSError, ValueError) as e:
-        return NOT, f"cannot read {rel(path) if Path(path).is_relative_to(ROOT) else path}: {e}"
-    if not isinstance(doc, dict) or "stated_twice" not in doc:
-        return NOT, "demo/blueprint.json has no `stated_twice` key (renamed or removed: nothing to judge)"
-    twice = doc["stated_twice"]
-    if not isinstance(twice, (dict, list)):
-        return NOT, f"`stated_twice` in demo/blueprint.json is a {type(twice).__name__}, not a table"
-    if not twice:
-        return MET, "stated_twice in demo/blueprint.json is empty"
-    return NOT, f"stated_twice in demo/blueprint.json has {len(twice)} entries ({', '.join(map(str, list(twice)[:5]))} …)"
+        import stated_once
+        comps, same = json.loads(Path(files[0]).read_text()), json.loads(Path(files[1]).read_text())["same_part"]
+        placed = sum(1 for e in comps["components"] + comps["paths"] if (e.get("cad") or {}).get("ref"))
+        twice = stated_once.typed_twice(comps, same)
+    except (OSError, ValueError, KeyError, TypeError, AttributeError, ImportError) as e:
+        return NOT, f"cannot judge demo/components.json and `same_part` in demo/blueprint.json: {type(e).__name__}: {e}"
+    if not placed or not same:
+        return NOT, "no part in demo/components.json takes its place from cad, or `same_part` is empty: nothing to judge"
+    if twice:
+        return NOT, f"{len(twice)} positions typed beside cad's: {'; '.join(twice[:3])}{' …' if len(twice) > 3 else ''}"
+    return MET, f"no position is typed twice: all {placed} parts and runs that cad places take their place from cad"
 
 
 # OP-6 reads these fields of the sweep's own output, `collide.json` (the `collide` artifact of demo's run at the
@@ -614,14 +616,26 @@ def self_test():
                     "parts": {"c": {"kind": "printed", "fidelity": "designed"}}}
     assert op3(printed_only)[0] == MET and op4(printed_only, set())[0] == NOT   # 0 of 0 bought is not met
     assert op3({**asm, "parts": {**asm["parts"], "b": {"kind": "bought", "fidelity": "Designed"}}})[0] == NOT
-    # OP-5: stated_twice missing, not a table, or the file unreadable
+    # OP-5: a coordinate beside a cad reference, a named part without one, or a file that is absent or in another form
     with tempfile.TemporaryDirectory() as d:
-        p = Path(d) / "blueprint.json"
-        for text, want in (('{"stated_twice": {}}', MET), ('{"stated_once": {}}', NOT), ('{"stated_twice": 3}', NOT),
-                           ('{"stated_twice": ["mast"]}', NOT), ('not json', NOT)):
-            p.write_text(text)
-            assert op5(p)[0] == want, text
-        assert op5(Path(d) / "absent.json")[0] == NOT
+        c, b = Path(d) / "components.json", Path(d) / "blueprint.json"
+        part = {"id": "mast-column", "position_mm": None, "cad": {"ref": "envelope:mast"}}
+        run = {"id": "w-loop", "points_mm": [[1, 2, 3], {"at": [0, 0, 0]}, {"at": [1, 0, 0]}], "cad": {"ref": "instance:chain", "points": [1, 2]}}
+        own = {"id": "pump", "position_mm": [1, 2, 3]}
+        good, table = {"components": [part, own], "paths": [run]}, {"same_part": {"mast": ["mast-column"]}}
+        b.write_text(json.dumps(table))
+        for doc, want in ((good, MET),
+                          ({**good, "components": [{**part, "position_mm": [0, 0, 0]}, own]}, NOT),                 # typed beside cad's
+                          ({**good, "paths": [{**run, "cad": {"ref": "instance:chain"}}]}, NOT),                      # point 0 too is in cad's room
+                          ({**good, "components": [{"id": "mast-column", "position_mm": [0, 0, 0]}, own]}, NOT),     # the reference taken off
+                          ({"components": [own], "paths": []}, NOT), ({"components": [part]}, NOT), ([], NOT), ({}, NOT)):
+            c.write_text(json.dumps(doc))
+            assert op5(c, b)[0] == want, doc
+        c.write_text(json.dumps(good))
+        for text in ('{"stated_twice": {}}', '{"same_part": {}}', '{"same_part": 3}', '{"same_part": ["mast"]}', "not json"):
+            b.write_text(text)
+            assert op5(c, b)[0] == NOT, text
+        assert op5(Path(d) / "absent.json", b)[0] == NOT
     # OP-6: judged only from collide.json's four fields; an accepted exception is not a pass
     good = {"drawn_retriever": True, "bought_obstacles": 12, "interferences": [], "accepted": []}
     assert op6(green, good)[0] == MET and op6(None, good)[0] == HAND
