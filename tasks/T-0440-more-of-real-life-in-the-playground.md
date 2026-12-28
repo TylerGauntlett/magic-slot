@@ -3,7 +3,7 @@ id: T-0440
 title: More of real life in the playground: a power cut, adding a column, and the fault rates as a switch
 lane: demo
 phase: F1
-status: review
+status: done
 priority: 3
 model: opus
 depends_on: [T-0479]

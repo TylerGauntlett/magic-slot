@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0271: when the twin's `ENCLOSURE_ENDCAP_MM` follows cad (82), update `demo/components.json` `frame.assumes.endcap` with it (`build.py --check` asks); → see `lanes/demo/findings/T-0271.md`
 - from T-0171: `measure_wall` frames of the replay now carry a `path`; → see `lanes/demo/findings/T-0171.md`
 - from T-0317: tests in `simulation/blueprint` run a file at a time on two workers: a new test must not write to a path another file uses, and a new file that needs cad's solids pays about 40 s to build them again → see `lanes/qa/findings/T-0317.md`
 - from T-0293: `calibrate.Job.check` re-measures `RETRIES + 1` = 3 times and lets a pocket still over 0.5 mm into the fit; → see `lanes/fw/findings/T-0293.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0483: `calibrate.Job.check` can stop a sound wall now. → see `lanes/app/findings/T-0483.md`
 - from T-0489: `stall_study.py` sets the service's own `pickplace.HOME_EVERY`; → see `lanes/app/findings/T-0489.md`
 - from T-0431: `World.repair` already keeps the person's cards until no pocket is in doubt; → see `lanes/app/findings/T-0431.md`
+- from T-0440: `demo/play/vm.py` calls `Twin(params, layout, columns)`, `add_column` and `power_loss`; → see `lanes/demo/findings/T-0440.md`
