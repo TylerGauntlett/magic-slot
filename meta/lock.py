@@ -36,8 +36,9 @@ run carries on from it instead of starting over.
   lock.py adopt <pr> <role> <run-id>      take over an ORPHANED (or STALE) pull request: relabel it, record the
                                           new holder, and carry on from its branch and its run log's Resume block
   lock.py park <pr> <role> <run-id> [why] stop on purpose: label the PR `orphaned` so the next run resumes it now
-  lock.py sweep                           (GitHub Actions, every 30 min) relabel STALE locks `orphaned`; close
-                                          orphans whose task is finished or superseded
+  lock.py sweep                           (GitHub Actions, every few hours: its cron line asks for 30 min, GitHub skips
+                                          most) relabel STALE locks `orphaned`; close orphans whose task is
+                                          finished or superseded
 
 An `orphaned` pull request holds nothing: not its lane, not a worker place, not the synthesizer lock. Its task
 stays busy, so `pick` offers it as a resume (`resume=#N`) instead of a fresh claim, and no other run starts the task

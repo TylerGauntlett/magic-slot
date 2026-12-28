@@ -17,6 +17,8 @@ capacity row compared like with like. Nothing was re-decided: each change carrie
 **Changed 2026-12-25 by T-0200:** the cost restated from the parts register ($1,310.84, was "about $710"), the depth with
 the screen's frame (271 mm, was 254), the load a lid carries (0.45 kg, was 2 kg), where the photo station is, and the count of
 firmware commands dropped (ICD-03 lists them). Nothing was re-decided here either.
+**Changed 2026-12-28 by T-0470:** section 1's "Cost" gives no amounts of its own any more; it says where today's stand and what they
+hold (the filament is priced and in the total now). Nothing was re-decided.
 
 How settled each part is: the **form** (closed, stackable bins with trays) is Tyler's direction (ADR-0015). The
 concept (stacked pockets, one suction picker) was approved at G0 (ADR-0001). Everything else here comes from ADRs
@@ -106,35 +108,28 @@ https://www.magic-sorter.com/the-machine, 2026-12-01]); plan across 12–30 s un
 
 ### Cost
 
-**Buying the first build's parts comes to about $1,311 at the prices read so far.** The one record of prices is the
-parts register, `release/bom/bom.csv`, where every row carries the seller's page and the day its price was read
-(2026-12-04 to 2026-12-24 for the rows below). `python3 lanes/bom/build_bom.py` adds it up; the figures here are its
-output on 2026-12-25, and when they differ from what it prints today, the script is right.
+**What the first build's parts cost today is on the one order's page,
+[`human/orders/order-03-one-order.md`](../human/orders/order-03-one-order.md), under "What it costs".** The line under its table is
+the machine's own total. The amounts are not repeated here, because they change with almost every parts list and a copy falls behind.
+The one record of prices is the parts register, `release/bom/bom.csv`, where every row carries the seller's page and the day its
+price was read. `python3 lanes/bom/build_bom.py` adds it up and writes the page, and the `bom` check fails when the two differ.
 
-| Block | Amount | Tag |
-| --- | --- | --- |
-| Parts the first build needs, 88 rows | $1,304.98 | [derived from the read prices: `release/bom/bom.csv`, `use` = machine, `required` = yes] |
-| A mains cord, needed only if you have none (S-032) | $5.86 | [verified: https://www.mouser.com/c/wire-cable/cable-assemblies/ac-power-cords/?plug=NEMA+5-15P&receptacle=IEC-320-C13&wire+gauge+-+awg=18+AWG, 2026-12-04] |
-| **Parts for the first build, 89 rows** | **$1,310.84** | [derived] sum of the two |
+- **In the machine's total:** every bought part of the finished machine, the printing filament included (the number of spools is
+  `[assumed]` until the print plan, T-0473), and the few things needed only if you have none, such as the mains cord. It counts whole
+  packs and spares, because that is how the parts are sold (50 magnets where 46 are used, ten cover sensors where eight are). Some of
+  these parts serve the bench tests first and go into the machine after.
+- **Priced on the same page, outside the machine's total:** parts and tools only the bench tests use, some of them optional, and the
+  Pi 4, its memory card and its USB-C supply, which Tyler owns.
+- **Outside the total too:** shipping, which the page estimates from its number of sellers, and sales tax.
 
-- **In it:** whole packs and spares, because that is how the parts are sold (50 magnets where 46 are used, ten cover
-  sensors where eight are). Some of these parts serve the bench tests first and go into the machine after.
-- **Left out, with a price:** the Pi 4, its memory card and its USB-C supply, which Tyler owns ($103.45 to buy new), and
-  $213.29 of parts and tools only the bench tests use, $141.70 of it optional
-  [derived from the read prices: `release/bom/bom.csv`, `use` = owned and bench only].
-- **Left out, with no price settled:** the printing filament other than the photo station's grey spool, about 3 kg
-  [assumed: a 0.35 fill, no slicer has run], which is about $69 at the $22.99 a kilogram read on 2026-12-09
-  (`lanes/bom/build_bom.py`, "NOT IN THE TOTAL"); one 1 kg spool of PETG; one cord grommet.
-- **Left out of every figure:** shipping from about 30 sellers, and sales tax.
-
-So this is neither a floor nor a final total: spares and the cord make it a little more than the machine strictly holds,
-and the parts left out make the real bill higher. It has risen with almost every parts list since the first count of
+So the machine's total is neither a floor nor the final bill: spares make it a little more than the machine strictly holds, and
+shipping, tax and the bench-only parts make the real bill higher. It has risen with almost every parts list since the first count of
 about $710 on 2026-12-06. The bom report names $600 as the cost at which it would say so to Tyler
 (`lanes/bom/RECORD.md`); it has said so, and nothing waits on it. For scale: the G0 spec guessed $110–160 from memory
 (`docs/evidence-audit.md`, C-41).
 
-**One more column** adds $62.96 in parts at the one order's prices, or $95.94 bought alone in whole packs, its
-filament included [derived from the read prices and an assumed fill: `lanes/bom/build_bom.py`, "ADD-ON COLUMN KIT"].
+**One more column** has its own cost, at the one order's prices and bought alone in whole packs, its filament included: run
+`python3 lanes/bom/build_bom.py` and read "ADD-ON COLUMN KIT".
 
 ## 2. System diagram
 
