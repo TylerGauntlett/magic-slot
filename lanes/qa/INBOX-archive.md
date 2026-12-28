@@ -226,3 +226,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0416: B-002's parts row names the `USB_PWR` jumper; → see `lanes/docs/findings/T-0416.md`
 - from T-0395: `MISSING_ON_A_PI` is empty, so OP-10 now rests on the three install workflows. → see `lanes/app/findings/T-0395.md`
 - from T-0409: T-0411's pull test can use step 12.3's way of hanging the weight (an eye folded in the belt, held by a small clamp); → see `lanes/docs/findings/T-0409.md`
+- from T-0411: T-0239's line about B-002's supports note (turning `pick_head_mount` over) is done here, because the new print instructions sit in that paragraph → see `lanes/qa/findings/T-0411.md`
