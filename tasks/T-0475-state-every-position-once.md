@@ -3,7 +3,7 @@ id: T-0475
 title: State every position once, so the order point's line OP-5 can be met, or say what the line should read
 lane: demo
 phase: F1
-status: claimed
+status: review
 priority: 3
 model: opus
 depends_on: []
