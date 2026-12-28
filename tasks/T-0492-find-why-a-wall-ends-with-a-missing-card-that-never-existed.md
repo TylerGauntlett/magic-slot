@@ -3,13 +3,13 @@ id: T-0492
 title: Find why one wall in 300 ends with a missing card that never existed, at a touch noise the design accepts
 lane: sim
 phase: F1
-status: todo
+status: claimed
 priority: 2
 model: opus
 depends_on: []
 needs: none
 outputs: [simulation/e2e/, lanes/sim/findings/T-0492.md]
-claimed_by:
+claimed_by: R-20261228-0508-worker-T-0492
 ---
 
 ## Goal
