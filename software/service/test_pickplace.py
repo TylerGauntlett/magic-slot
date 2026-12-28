@@ -532,7 +532,7 @@ def test_rule6_when_nobody_knows_and_the_camera_saw_one_name_twice_no_card_is_ma
         m.intake(A, alt=B)
     else:
         with pytest.raises(Stop):
-            m.reverify(A)
+            m.reverify(A, hold=one, spare=two)
     assert {one, two} <= m.suspect
     m._probe = real
     order = [one, two] if first == "filed on" else [two, one]
