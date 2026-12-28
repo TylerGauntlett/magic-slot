@@ -158,8 +158,9 @@ def test_what_else_refuses_it(running, monkeypatch):
 def test_a_doubted_tray_is_a_persons_to_look_at(running):
     r = ready(running)
     r.do(lambda m: [m._mark(p, "height_mismatch") for p in (m.output, m.reject)])
+    assert [i["detail"].get("tray") for i in listed(r)] == ["retrieved", "reject"]                # T-0431
     for item in listed(r):
-        assert item["choices"] == ["pocket_is_right"] and set(item["detail"]) == {"cause", "cards"}
+        assert item["choices"] == ["pocket_is_right"] and set(item["detail"]) == {"cause", "cards", "tray"}
         assert answer(r, item, "reverify", want=400) == "invalid"
         closes(r, item, "pocket_is_right")
     assert listed(r) == []

@@ -576,3 +576,49 @@ def test_the_machine_s_home_always_offers_stop_now_and_every_fault_says_what_to_
     said.update(cause="sensor_failed", sensor="camera")
     app.see("A sensor could not be read: the camera.")
     app.close()
+
+
+def test_a_doubt_says_when_cards_in_hand_may_be_fed_in(chromium, idle):
+    """T-0431: a doubted tray, a pocket of the wall and a loose card, as the list sends them, in ICD-04 2b's words."""
+    app, items = App(chromium, idle, "doubts"), []
+
+    def item(kind, where, choices, **detail):
+        return {"id": kind + str(where.get("pocket_id", "")), "kind": kind, "opened_at": "2026-12-28T06:00:00+00:00", "choices": choices, "where": where, "detail": detail}
+    app.page.route("**/api/v1/events", lambda route: route.abort())
+    app.page.route("**/api/v1/attention", lambda route: route.fulfill(json={"items": items}))
+
+    def counted(route):
+        got = route.fetch()
+        body = got.json()
+        body["counts"]["attention"] = len(items)
+        route.fulfill(response=got, json=body)
+    app.page.route("**/api/v1/status", counted)
+    tray = item("suspect_pocket", {"pocket_id": 11, "column": 0, "k": 1, "level": 1, "row": 1}, ["pocket_is_right"], cause="fault", cards=1, tray="retrieved", check_first=1)
+    pocket = item("suspect_pocket", {"pocket_id": 19, "column": 1, "k": 0, "level": 1, "row": 0}, ["pocket_is_right", "reverify"], cause="fault", cards=3, reverify_seconds=93)
+    loose = item("loose_card", {"column": 0, "near": True}, ["looked"], tray="retrieved", check_first=1)
+    twice, main = in_the_document("Fed in before that, one could be counted twice."), app.page.locator("#main")
+
+    def show(*now):
+        items[:] = now
+        app.go("attention")
+        app.page.reload()
+    show(tray, pocket)
+    app.titles("Check the retrieved tray", "Pocket not trusted")
+    app.see("The machine lists 1 card on this tray. " + in_the_document("If that is not what lies there, take every card off and push the tray in. Then say it is right."))
+    app.see(in_the_document("Keep the cards you take off until the pocket that is not trusted is checked.") + " " + twice)
+    app.see(in_the_document("If you hold cards that came out of the machine, keep them until this pocket is checked.") + " " + twice)
+    assert main.get_by_role("button", name=in_the_document("The tray is right"), exact=True).count() == 1
+    assert main.get_by_role("button", name="The pocket is right", exact=True).count() == 1
+    app.shot("tray")
+    tray["detail"]["check_first"] = 2
+    show(tray)
+    app.see("Keep the cards you take off until the 2 pockets that are not trusted are checked.")
+    show(loose)
+    app.see(in_the_document("Another card may lie with it. Keep what you find until the pocket that is not trusted is checked, then put it on the feed tray."))
+    app.shot("loose")
+
+    del tray["detail"]["check_first"], loose["detail"]["check_first"]         # nothing else in doubt: nothing to wait for
+    show(tray, loose)
+    app.see(in_the_document("If you find it, put it on the feed tray with your next stack."))
+    assert "until" not in main.inner_text()
+    app.close()
