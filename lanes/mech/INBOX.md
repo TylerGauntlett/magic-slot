@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0288: the bought cart plate is 3 mm and the bridge grips 6 mm. → see `lanes/qa/findings/T-0288.md`
 - from T-0311: the bases' rear pin is at y 106, z 50 (was 112, 45). → see `lanes/cad/findings/T-0311.md`
 - from T-0312: the mast cap's rear prong prints on a support, on the face that slides 0.2 mm above the column slot's floor; → see `lanes/cad/findings/T-0312.md`
 - from T-0296: how square a rail end must be cut is still open in the guide (`OPEN` under "Cut the bought metal") → see `lanes/docs/findings/T-0296.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0462: with column 2 open both posts beside it stand without their struts; → see `lanes/docs/findings/T-0462.md`
 - from T-0470: ADR-0027 section 4 names the track chain's loop as drawn → see `lanes/sys/findings/T-0470.md`
 - from T-0473: when T-0482 settles the posts, take their row out of `WAITS` in `cad/print_set.py` (posts and plunger) and run `--write` → see `lanes/cad/findings/T-0473.md`
+- from T-0477: ADR-0016 Amendment 3 C7 item 8 still says "a drop of thread locker"; → see `lanes/docs/findings/T-0477.md`
