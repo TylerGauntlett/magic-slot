@@ -137,9 +137,12 @@ owner column of `docs/ARCHITECTURE.md` (approved at G0) is unchanged apart from 
 ADR-0022; the four changes are in the ADRs named, and the architecture (v1, T-0066) now shows them.
 **Judgment call?** No longer (J-1 is settled: the architecture caught up).
 
-**Not yet shown in the blueprint.** ADR-0017 says a headline decision is not done until the demo shows it. The demo
-shows the machine and the process; it does not yet show which lane owns which part or number. T-0084 (the blueprint
-panel) adds that and fails the build if a shared number has no single owner.
+**Shown in the blueprint (T-0084; checked by T-0458, 2026-12-28).** The demo's Blueprint button opens one card per
+lane: what it delivers, the parts it owns, and the shared numbers it owns and uses, each with its evidence tag.
+Clicking a part names its owning lane. The demo's build fails when a part or a source of shared numbers has no owner
+lane, or when an interface document and the interfaces index name different owners. Two limits. Ownership is held per
+document, not per number: the build does not notice one number stated by two documents, and of two owners in one index
+row it takes the first. And a printed piece is listed under `cad`, which draws it, also where `mech` decides how it works.
 
 ### 2. The list of interfaces between lanes
 
