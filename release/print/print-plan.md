@@ -21,7 +21,7 @@ On GitHub: **Actions** → **cad** → the newest green run on `main` → **Arti
 
 ## The plates, in order
 
-Grams and times: `[derived: Bambu Studio 02.09.02.65, presets "0.20mm Standard @BBL A1" and "Generic PLA @BBL A1" or "Generic PETG @BBL A1", run by cad/print_slice.py; nothing has been printed]`. Each plate with more than one print was arranged by the slicer without turning anything, and fits. They leave out the supports. A figure with ~ is not a slicer's own: the piece's figure scaled by volume, or a sum over its pieces.
+Grams and times: `[derived: Bambu Studio 02.09.02.65, presets "0.20mm Standard @BBL A1" and "Generic PLA @BBL A1" or "Generic PETG @BBL A1", run by cad/print_slice.py; nothing has been printed]`. Each plate with more than one print was arranged by the slicer without turning anything, and fits. They leave out the supports. A figure with ~ is not a slicer's own: the piece's figure scaled by volume, or a sum over its pieces. At the moment that holds for `peel_post_2`, `peel_post_2_5`, `peel_post_3`.
 
 **⏳** marks a piece that must not be printed for the machine yet: see "What waits".
 
@@ -40,14 +40,14 @@ From filament you own. They answer whether the parts fit, and they are **not** p
 
 B-001 and B-002 run before the wall is printed. What passes here goes into the machine and is not printed again.
 
-6 plates, 18 h 19 in all.
+6 plates, ? in all.
 
 | Plate | Pieces | Filament | g | Time | Note |
 | --- | --- | --- | --- | --- | --- |
 | B1 | 1 × `photo_station`, 1 × `lens_film_cap`, 1 × `lens_film_ring` | black PLA, S-086 | 257 | 7 h 23 | B-001: the stand's box, and the machine's own lens film holder |
 | B2 | 1 × `photo_station_frame` | matte grey PLA, S-081 | 80 | 2 h 23 | B-001: the card rest |
 | B3 | 1 × `photo_station_frame_wide` | matte grey PLA, S-081 | 36 | 1 h 07 | B-001: the fallback's card rest |
-| B4 | 1 × `pick_head`, 2 × `pick_head_mount`, 1 × `pick_head_plunger` ⏳, 2 × `peel_post_1` ⏳, 2 × `peel_post_2` ⏳, 2 × `peel_post_3` ⏳, 1 × `bin_tray` | black PLA, S-086 | 54 | 2 h 20 | B-002: the head, a second mount plate to pull on, the three pairs of posts, and one tray; supports: `pick_head`, `pick_head_plunger` |
+| B4 | 1 × `pick_head`, 2 × `pick_head_mount`, 1 × `pick_head_plunger`, 2 × `peel_post_2`, 2 × `peel_post_2_5`, 2 × `peel_post_3`, 1 × `bin_tray` | black PLA, S-086 | ~54 | ? | B-002: the head, a second mount plate to pull on, the three pairs of posts, and one tray; supports: `pick_head`, `pick_head_plunger` |
 | B5 | 1 × `reach_motor_mount`, 1 × `mast_loop_foot` | black PETG, S-087 | 7.3 | 52 min | B-002 step 54: both go into the machine if the cable loop passes there; if not, they are drawn again |
 | B6 | 1 × `bin_cap_base` ⏳, 1 × `bin_reed_holder` | black PLA, S-086 | 141 | 4 h 13 | B-006 Part B: the end cap base and one reed clip |
 
@@ -112,7 +112,6 @@ B-002 also wants one bay of `bin_shell_io` (steps 23 to 25, 31 and 32): cut it o
 | `bin_shell_cam` | B-001 is read | The strips' and the camera's seats in it are drawn on guessed sizes |
 | `beam_root` | B-002 step 49 is inside its limits | The arm that holds the lift nut is one print with the block |
 | `cart_bridge` | B-002 step 45 is inside its limits | It is drawn for one seller's cart plate |
-| `peel_post_1`, `peel_post_2`, `peel_post_3`, `pick_head_plunger` | The posts are chosen again (T-0482) | The drawn posts may let a held card hang too low |
 
 The bases, the frames and the struts are drawn again before the one order is placed, so with a print set made after the order only the bench readings are left to wait for.
 
@@ -175,15 +174,15 @@ Every other piece prints bare. Never support the thin springy leaf at a base's r
 | `loop_arm` | P-034 | 1 | 1 | S-087 | 9.7 | 34 min | 47.4 × 87.1 × 17.0 | R4 | `9b042e90` |
 | `mast_cap` | P-027 | 1 | 1 | S-086 | 2.2 | 22 min | 16.0 × 25.8 × 20.0 | R1 | `5d14f6f7` |
 | `mast_loop_foot` | P-035 | 1 | 1 | S-087 | 2.7 | 39 min | 9.5 × 24.6 × 37.0 | B5 | `82033990` |
-| `peel_post_1` ⏳ | P-004 | — | 2 | S-086 | 0.4 | 12 min | 6.0 × 6.0 × 14.0 | B4 | `3f16d326` |
-| `peel_post_2` ⏳ | P-004 | 2 | 2 | S-086 | 0.3 | 12 min | 6.0 × 6.0 × 13.0 | B4 | `ae883f26` |
-| `peel_post_3` ⏳ | P-004 | — | 2 | S-086 | 0.3 | 11 min | 6.0 × 6.0 × 12.0 | B4 | `fba15ac6` |
+| `peel_post_2` | P-004 | — | 2 | S-086 | ~0.3 | ~12 min | 8.0 × 6.0 × 13.0 | B4 | `a3100fd8` |
+| `peel_post_2_5` | P-004 | 2 | 2 | S-086 | ~0.2 | ? | 8.0 × 6.0 × 12.5 | B4 | `5ef67c56` |
+| `peel_post_3` | P-004 | — | 2 | S-086 | ~0.3 | ~11 min | 8.0 × 6.0 × 12.0 | B4 | `e79b9fb4` |
 | `photo_station` | P-001 | — | 1 | S-086 | 255 | 7 h 17 | 130.4 × 154.8 × 137.8 | B1 | `74282e13` |
 | `photo_station_frame` | P-001 | — | 1 | S-081 | 80 | 2 h 23 | 134.2 × 158.6 × 44.0 | B2 | `bcbc49ad` |
 | `photo_station_frame_wide` | P-001 | — | 1 | S-081 | 36 | 1 h 07 | 134.2 × 158.6 × 8.2 | B3 | `474bf8f3` |
 | `pick_head` | P-003 | 1 | 1 | S-086 | 4.4 | 23 min | 39.0 × 39.0 × 11.0 | B4 | `55b6f850` |
 | `pick_head_mount` | P-003 | 1 | 2 | S-086 | 3.8 | 22 min | 39.0 × 39.0 × 11.0 | B4 | `55ab4206` |
-| `pick_head_plunger` ⏳ | P-003 | 1 | 1 | S-086 | 3.5 | 30 min | 38.2 × 21.7 × 29.3 | B4 | `8300e469` |
+| `pick_head_plunger` | P-003 | 1 | 1 | S-086 | 3.5 | 30 min | 38.2 × 21.7 × 29.3 | B4 | `8300e469` |
 | `reach_motor_mount` | P-029 | 1 | 1 | S-087 | 4.7 | 35 min | 46.0 × 29.7 × 24.2 | B5 | `d855fe6c` |
 | `screen_frame` | — | 1 | 1 | S-086 | 66 | 2 h 42 | 117.1 × 21.0 × 149.1 | W25 | `39f6c63c` |
 | `track_motor_mount` | — | 1 | 1 | S-086 | 12 | 1 h 03 | 74.5 × 51.6 × 62.0 | R1 | `f229aac0` |
@@ -195,7 +194,7 @@ A piece with no P- number goes by its file name, here and in the assembly guide.
 
 | Spool | Machine, g | Bench only, g | Together, g | With a tenth for failed prints and purging | Spools on the parts list |
 | --- | --- | --- | --- | --- | --- |
-| S-086, black PLA | 4,383 | 260 | 4,643 | 5,108 g: 6 of 1 kg | 5 |
+| S-086, black PLA | 4,383 | 260 | 4,643 | 5,107 g: 6 of 1 kg | 5 |
 | S-081, matte grey PLA | 312 | 116 | 428 | 471 g: 1 of 1 kg | 1 |
 | S-087, black PETG | 81 | 0 | 81 | 89 g: 1 of 1 kg | 1 |
 
@@ -212,7 +211,7 @@ Each number once. The rest of the printed pieces have none.
 | P-001 | Card stand for the recognition bench | `photo_station`, `photo_station_frame`, `photo_station_frame_wide` |  |
 | P-002 | Light diffuser | — | Nothing to print: B-001 takes baking paper or frosted tape |
 | P-003 | Pick head | `pick_head`, `pick_head_mount`, `pick_head_plunger` |  |
-| P-004 | Peel-post inserts | `peel_post_1`, `peel_post_2`, `peel_post_3` |  |
+| P-004 | Peel-post inserts | `peel_post_2`, `peel_post_2_5`, `peel_post_3` |  |
 | P-005 | Test pocket | — | Not drawn yet; for B-002 only |
 | P-006 | Pocket-mouth lip inserts | — | Not drawn yet; for B-002 only |
 | P-007 | Hand handle for the pick head | — | Not drawn yet; for B-002 only |
