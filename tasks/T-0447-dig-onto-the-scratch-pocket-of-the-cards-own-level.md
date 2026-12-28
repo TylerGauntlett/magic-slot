@@ -3,13 +3,13 @@ id: T-0447
 title: Dig onto the scratch pocket of the card's own level when one card is brought out or a pocket is set down
 lane: app
 phase: F1
-status: todo
+status: claimed
 priority: 3
 model: opus
 depends_on: [T-0196]
 needs: none
 outputs: [software/service/pickplace.py, software/service/test_pickplace.py, software/planner_sim/DECKS.md, lanes/app/findings/T-0447.md]
-claimed_by:
+claimed_by: R-20261228-0545-worker-T-0447
 ---
 
 ## Goal
