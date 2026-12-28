@@ -1,0 +1,38 @@
+name: print slice
+# PROBE (T-0473): which slicer runs on a runner, and what its A1 profiles are called. Replaced by the real job below.
+on:
+  pull_request:
+    paths: [".github/workflows/print-slice.yml"]
+permissions:
+  contents: read
+jobs:
+  slice:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Releases
+        run: |
+          for r in bambulab/BambuStudio OrcaSlicer/OrcaSlicer; do
+            echo "== $r"
+            gh api "repos/$r/releases?per_page=4" --jq '.[]|.tag_name as $t|.prerelease as $p|.assets[]|select(.name|test("AppImage"))|[$t,$p,.name,.size,.digest,.browser_download_url]|@tsv' || true
+          done
+      - name: Try each
+        run: |
+          sudo apt-get update -q >/dev/null; sudo apt-get install -yq libfuse2t64 libgl1 libegl1 libglu1-mesa libwebkit2gtk-4.1-0 libgstreamer-plugins-base1.0-0 xvfb >/dev/null 2>&1 || true
+          for r in bambulab/BambuStudio OrcaSlicer/OrcaSlicer; do
+            echo "== $r"
+            url=$(gh api "repos/$r/releases/latest" --jq '[.assets[]|select(.name|test("AppImage"))|select(.name|test("24.?04"))|select(.name|test("aarch64|arm64")|not)][0].browser_download_url')
+            d=/tmp/$(basename $r); mkdir -p $d; cd $d
+            curl -sSL -o s.AppImage "$url"; chmod +x s.AppImage; ls -la; sha256sum s.AppImage
+            ./s.AppImage --appimage-extract >/dev/null 2>&1; ls squashfs-root | head -20
+            ldd squashfs-root/bin/* 2>/dev/null | grep "not found" | sort -u || true
+            (xvfb-run -a squashfs-root/AppRun --help 2>&1 | head -120) || true
+            P=$(find squashfs-root -type d -path '*profiles/BBL' | head -1); echo "$P"
+            ls $P/machine | grep -i "A1 0.4\|A1 mini 0.4" || true
+            ls $P/process | grep "0.20mm.*A1" || true
+            ls $P/filament | grep -i "generic P[LE][AT].*A1\|Bambu P[LE][AT]G\? Basic.*A1" || true
+            cat "$P/machine/Bambu Lab A1 0.4 nozzle.json" | head -80
+            cat "$P/process/0.20mm Standard @BBL A1.json"
+          done
