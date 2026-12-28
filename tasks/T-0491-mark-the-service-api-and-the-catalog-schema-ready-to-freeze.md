@@ -3,13 +3,13 @@ id: T-0491
 title: Mark the service API (ICD-04) and the catalog schema (ICD-05) ready to freeze, and settle the one field proposed before the freeze
 lane: app
 phase: F1
-status: todo
+status: claimed
 priority: 2
 model: opus
 depends_on: [T-0425]
 needs: none
 outputs: [docs/interfaces/ICD-04-service-api.md, docs/interfaces/ICD-05-catalog-schema.md, docs/interfaces/README.md, lanes/app/findings/T-0491.md]
-claimed_by:
+claimed_by: R-20261228-0701-worker-T-0491
 ---
 
 ## Goal
