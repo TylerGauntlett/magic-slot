@@ -176,3 +176,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0402: the manual may say that a card nobody asked for, left on the retrieved tray by a power cut, is put away by the next retrieval → see `lanes/app/findings/T-0402.md`
 - from T-0408: T-0409. → see `lanes/cad/findings/T-0408.md`
 - from T-0407: nothing in the guides changes. → see `lanes/app/findings/T-0407.md`
+- from T-0410: the idlers' spacer is F-028 (steps 9.12, 10.10 and 12.8, and chapter 12's parts line); → see `lanes/bom/findings/T-0410.md`
