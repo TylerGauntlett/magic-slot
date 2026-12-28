@@ -11,7 +11,6 @@ import base64
 import json
 import shutil
 import struct
-import subprocess
 import sys
 from pathlib import Path
 
@@ -20,6 +19,7 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import build  # noqa: E402
+from conftest import walk_through  # noqa: E402
 
 pytestmark = pytest.mark.skipif(not (build.ASSEMBLY_DIR / "assembly.json").exists(),
                                 reason="cad/out/blueprint is not built: run python3 cad/assembly.py")
@@ -173,14 +173,10 @@ def test_the_panel_lists_the_manifests_parts_and_nothing_typed():
     assert panel["undrawn_cad_parts"] == []
 
 
-def test_the_page_draws_every_placed_instance_and_drops_a_deleted_part(tmp_path, open_page):
+def test_the_page_draws_every_placed_instance_and_drops_a_deleted_part(built, tmp_path, open_page):
     """In a browser: one mesh per placed instance, hatched boxes for the parts not designed, the three views, and
     the picture loses a part when the manifest does. An instance whose bought part is drawn from a retriever envelope
     instead (T-0110, `stated_twice`, drawn_by "component") is not drawn by the manifest."""
-
-    def page_for(folder, out):
-        subprocess.run([sys.executable, str(build.ROOT / "demo" / "build.py"), "--blueprint", str(folder), "--out", str(out)], check=True, capture_output=True)
-        return out / "index.html"
 
     def drawn(folder):
         doc = build.assembly(folder, comps=build.components()[0])[0]
@@ -188,7 +184,7 @@ def test_the_page_draws_every_placed_instance_and_drops_a_deleted_part(tmp_path,
         return doc, [i for i in doc["instances"] if i["position_mm"] is not None and i["id"] not in hidden]
 
     doc, placed = drawn(build.ASSEMBLY_DIR)
-    o = open_page(page_for(build.ASSEMBLY_DIR, tmp_path / "full"))
+    o = open_page(built).hold()
     page, errors = o.page, o.errors
     assert errors == []
     assert page.evaluate("insts.map(m => m.userData.inst.id).sort()") == sorted(i["id"] for i in placed)
@@ -261,7 +257,7 @@ def test_the_page_draws_every_placed_instance_and_drops_a_deleted_part(tmp_path,
     out = page.evaluate("""(() => { go(F.length - 1, true); applyPose(to); const t = trays[DATA.stats.output]; return t.mesh.position.z - t.mesh.userData.home.z; })()""")
     assert out == pytest.approx(build.P.TRAY_EJECT_MM)
     less = without(tmp_path, "bin_lid")
-    o2 = open_page(page_for(less, tmp_path / "less"))
+    o2 = open_page(walk_through(less, tmp_path / "less"))
     assert o2.errors == []
     assert o2.page.evaluate("insts.length") == len(drawn(less)[1]) == len(placed) - sum(i["part"] == "bin_lid" for i in placed)
     assert o2.page.evaluate("insts.some(m => m.userData.inst.part == 'bin_lid')") is False

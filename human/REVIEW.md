@@ -369,6 +369,8 @@ is in [`human/calls/CALLS.md`](calls/CALLS.md).
 | **C-2332** | What a reader is told about "Tick the best guess of the others" (T-0449) | Use it only if a wrong printing does not matter to you | Recommend it as the quick way through a long list | One sentence |
 | **C-2333** | When to answer "The pocket is right" (T-0449) | Only after looking into the pocket; "Check it" is called the safe answer | Offer both as equals; the check takes minutes, the other answer none | One table row |
 | **C-2334** | What the test holds (T-0449) | Screen names, and buttons in **Do** lines | Every bold word: stricter, but many are put together by the app as it runs | One pattern in the test |
+| **C-2335** | How to shorten the job (T-0495) | Cut the repeated work, one job | Split the tests over two jobs or processes | One job in `demo.yml` and its name in `meta/PROTOCOL.md`; sessions in the browser would then share a processor |
+| **C-2336** | The job's limit (T-0495) | Left at 35 min | Lower it to about 20, so a hung run stops sooner | One number |
 
 <!-- calls:previous -->
 The run before: C-2256 to C-2301, in [`human/calls/CALLS.md`](calls/CALLS.md).
