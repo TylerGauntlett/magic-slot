@@ -135,3 +135,5 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0279: the twin no longer refuses `goto_pocket(7)` or `goto_pocket(1)`; → see `lanes/sim/findings/T-0279.md`
 - from T-0282: the calibration step takes one empty picture and **five or more** with a card (`recog.CALIBRATION_CARDS`), not three; → see `lanes/vision/findings/T-0282.md`
 - from T-0283: `software/service/STATE_MACHINE.md` section 12 now says 15 mm opens a reed, was 14 (corrected in review, nothing to do) → see `lanes/elec/findings/T-0283.md`
+- from T-0293: after a lost variables file nothing is re-sent, and even a full calibration skips a level whose *dz* equals the record's. → see `lanes/fw/findings/T-0293.md`
+- from T-0294: section 5's "What the service must do" is the contract for the index and guide task: five duties, the tag worked out from `bulk_file` for `version.index`, a staging folder named none of the install's eight names, and the install's own thre… → see `lanes/vision/findings/T-0294.md`

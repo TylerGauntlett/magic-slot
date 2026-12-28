@@ -209,7 +209,7 @@ visual design. Task T-0076; finding <code>lanes/app/findings/T-0076.md</code>.</
   <h3>Two ways to stop</h3>
   <ul>
   <li><b>Stop after this card</b> (<code>POST /jobs/{id}/cancel</code>): the card in the air is set down and a dig in progress is finished or undone. The everyday stop.</li>
-  <li><b>Stop now</b> (<code>POST /stop</code>, the firmware's stop): everything off at once, pump included, so a card being carried drops and becomes a loose-card prompt. It needs a press-and-hold so a brush of the panel cannot trigger it; how long is ICD-04's to say (<code>POST /stop</code>), and the button's label repeats it. On the phone it sits in the ⋯ menu; on the machine it is always on Home.</li>
+  <li><b>Stop now</b> (<code>POST /stop</code>, the firmware's stop): everything off at once, pump included, so a card being carried drops and becomes a loose-card prompt once the stop is answered. It needs a press-and-hold so a brush of the panel cannot trigger it; how long is ICD-04's to say (<code>POST /stop</code>), and the button's label repeats it. On the phone it sits in the ⋯ menu; on the machine it is always on Home, at the bottom edge, whether a job runs or not.</li>
   <li>Neither is a hardware emergency stop and no screen calls it one <span class="tag">[ADR-0025 decision 4]</span>.</li>
   </ul></div>
 </div>
@@ -271,7 +271,7 @@ visual design. Task T-0076; finding <code>lanes/app/findings/T-0076.md</code>.</
     <div class="tabs"><span>Home</span><span class="on">Add</span><span>Search</span><span>Retrieve</span><span>More</span></div>
   </div></div>
   <div class="notes">
-  <p style="margin-top:0">Shown while <code>/status</code> <code>camera.calibrated</code> is false; a start that races it is refused with <code>camera_uncalibrated</code>. The second line follows <code>camera.why</code> (ICD-04 section 2.1). The button is the same for every reason and opens "Calibrate the camera" (section 8).</p>
+  <p style="margin-top:0">Shown while <code>/status</code> <code>camera.calibrated</code> is false; a start that races it is refused with <code>camera_uncalibrated</code>. The second line follows <code>camera.why</code> (ICD-04 section 2.1), and so does Home's card. The button is the same for every reason and opens "Calibrate the camera" (section 8).</p>
   <table class="k">
   <tr><th><code>camera.why</code></th><th>What the screen says</th></tr>
   <tr><td><code>not_taken</code></td><td>The camera has not been calibrated yet.</td></tr>
@@ -584,7 +584,7 @@ visual design. Task T-0076; finding <code>lanes/app/findings/T-0076.md</code>.</
   <div class="notes">
   <ul>
   <li>Export: <code>GET /export/moxfield.csv</code>, <code>/export/decklist.txt</code>, optional <code>?deck_id=</code>; any known header variant accepted (call C-06, ADR-0011).</li>
-  <li>Calibration is <code>POST /jobs {kind:"calibrate", what}</code>, and <code>what</code> is <code>full | bin | camera</code> (ICD-04 section 2.1): the whole wall, one bin, or the camera, one line each. It runs from the phone or the machine, with every cover on and every tray shut.</li>
+  <li>Calibration is <code>POST /jobs {kind:"calibrate", what}</code>, and <code>what</code> is <code>full | bin | camera</code> (ICD-04 section 2.1): the whole wall, one bin, or the camera, one line each. "Calibrate one bin" asks which, one button for each level of each <code>ready</code> column. It runs from the phone or the machine, with every cover on and every tray shut.</li>
   <li>The dim time is the one machine-screen setting: <code>PUT /settings {screen_dim_after_s}</code>, read back in <code>/status</code>. The version line is <code>/status</code> <code>version</code> (service, app, card data).</li>
   </ul></div>
 </div>
@@ -610,7 +610,7 @@ visual design. Task T-0076; finding <code>lanes/app/findings/T-0076.md</code>.</
   <div class="dev phone"><div class="cap">Phone · it ended: done, or not</div><div class="frame">
     <div class="bar">Calibrate the camera <span class="st">Done</span></div>
     <div class="scr">
-      <div class="box g"><b>The camera is calibrated.</b><br><span class="small">Take the five cards off the retrieved tray. To file them, put them on the feed tray and add them.</span></div>
+      <div class="box g"><b>The camera is calibrated.</b><br><span class="small">Take the five cards off the retrieved tray. To file those cards, put them on the feed tray and add them.</span></div>
       <span class="btn">Add cards</span>
       <div class="box b" style="margin-top:14px"><b>The camera was not calibrated.</b><br>The feed tray ran out after 3 of 5 cards: put 5 or more on it and start again.</div>
       <div class="small">An earlier calibration that still worked is kept.</div>
@@ -737,6 +737,14 @@ visual design. Task T-0076; finding <code>lanes/app/findings/T-0076.md</code>.</
       <div class="box"><b>4</b> Put the cover back.</div>
       <span class="btn">I've looked</span>
     </div></div></div>
+  <div class="dev panel"><div class="cap">1, when it was on its way to a tray</div><div class="frame">
+    <div class="bar">Card dropped <span class="st w">Paused</span></div>
+    <div class="scr">
+      <div class="box w"><b>A card was dropped</b> while it was being carried to the retrieved tray.</div>
+      <div class="box">It is most likely lying on top of the cards there. If not, pull that tray out and look in its bay, under and behind where the tray sits.</div>
+      <div class="box">If you find it, put it on the <b>feed tray</b> with your next stack.</div>
+      <span class="btn">I've looked</span>
+    </div></div></div>
   <div class="dev panel"><div class="cap">2 · After "I've looked"</div><div class="frame">
     <div class="bar">Card dropped <span class="st">Homing</span></div>
     <div class="scr">
@@ -748,7 +756,7 @@ visual design. Task T-0076; finding <code>lanes/app/findings/T-0076.md</code>.</
 <div class="notes"><ul>
 <li>Choice <code>looked</code> (ICD-04); then <code>HOME</code> (<code>STATE_MACHINE.md</code> section 5). Found or not changes nothing for the service, so there is one button, not two: a found card is matched to its missing row by the feed tray.</li>
 <li>Where the card dropped is the cycle's last known place from the journal (<code>service_inflight</code>); "near column 4" is the column the head was over, worded as "near" <span class="tag">[assumed: the head's position is known, where the card fell is not]</span>.</li>
-<li>If the card was on its way to the retrieved or the reject tray, the item names it (<code>detail.tray</code>, T-0364) and the prompt says to look on that tray first: when the power goes as the card touches down, it lies there and the service cannot know. A card found there comes off the tray and goes on the feed tray like any other.</li>
+<li>If the card was on its way to the retrieved or the reject tray, the item names it (<code>detail.tray</code>, T-0364) and the prompt says to look on that tray first: when the power goes as the card touches down, it lies there and the service cannot know. When that tray was out as the card fell (Stop now while the machine held the card over it), it lies in the tray's bay instead (T-0397). A card found there comes off the tray and goes on the feed tray like any other.</li>
 <li>The same "Put the cover back first" gate as the jam applies to "I've looked".</li>
 </ul></div>
 
@@ -813,8 +821,8 @@ visual design. Task T-0076; finding <code>lanes/app/findings/T-0076.md</code>.</
     <div class="bar">Card Catalog <span class="st w">Stopped</span></div>
     <div class="scr">
       <div class="box b"><b>Stopped.</b> Everything is off, the suction pump too.<br><span class="small">Adding cards was stopped at 10:58.</span></div>
-      <div class="box w"><b>A card was being carried and has dropped.</b> See "A card fell inside the machine" first.</div>
       <div class="box">When you are ready, the machine finds home and checks the pocket it was working on. Keep the covers on.</div>
+      <div class="box"><b>If a card was being carried</b> it has dropped. The machine asks you to look for it after it has found home.</div>
       <span class="btn">Carry on: find home</span>
       <div class="small">The stopped job does not restart by itself: start it again from Add or Retrieve.</div>
     </div><div class="tabs"><span class="on">Home</span><span>Add</span><span>Search</span><span>Retrieve</span><span>More</span></div></div></div>
@@ -849,9 +857,9 @@ visual design. Task T-0076; finding <code>lanes/app/findings/T-0076.md</code>.</
     <div class="bar">Needs attention <span class="st w">1</span></div>
     <div class="scr">
       <div class="box b"><b>The machine's controller is not answering.</b><br>Nothing will move. Whether the last move finished is not known.</div>
-      <div class="box">Check the USB cable between the Pi and the controller board in the base, and that the 24 V plug is in at the left end of the lift tower.</div>
+      <div class="box">Check that the 24 V plug is in, at the left end of the lift tower, and press the button. If this comes back, pull that plug, wait ten seconds, put it back and press the button again. A card on the cup drops when you pull it. If it still comes back, the USB cable between the Pi and the controller board may be loose. Its end at the board is under column 2, which has to be opened with a hex key: see the user guide.</div>
       <span class="btn">It's answering again: carry on</span>
-      <div class="small">The machine finds home and finishes the move it was making from its record. A held card stays held until then.</div>
+      <div class="small">The machine finds home and finishes the move it was making from its record. A held card stays held until then, unless you pull the 24 V plug.</div>
     </div><div class="tabs"><span class="on">Home</span><span>Add</span><span>Search</span><span>Retrieve</span><span>More</span></div></div></div>
   <div class="dev panel"><div class="cap">Machine · fault: it could not finish the move</div><div class="frame">
     <div class="bar">Needs attention <span class="st w">1</span></div>
@@ -864,10 +872,21 @@ visual design. Task T-0076; finding <code>lanes/app/findings/T-0076.md</code>.</
     </div><div class="tabs"><span class="on">Home</span><span>Add</span><span>Search</span><span>Retrieve</span><span>More</span></div></div></div>
 </div>
 <div class="notes"><ul>
-<li><b>After Stop now</b>: <code>POST /stop</code> leaves <code>state: "fault"</code>, cause <code>stopped</code>, beside a <code>loose_card</code> item if a card was carried; the job ends <code>failed</code>, <code>stopped_because: "stopped"</code> (ICD-04 sections 2c, 2d). The firmware needs a restart after its stop (ICD-03 section 3 c): the service does it on "Carry on" (T-0184 makes the service handle a firmware shutdown).</li>
+<li><b>After Stop now</b>: <code>POST /stop</code> leaves <code>state: "fault"</code>, cause <code>stopped</code>; if a card was carried, its <code>loose_card</code> item comes after the fault is answered, not beside it (T-0184); the job ends <code>failed</code>, <code>stopped_because: "stopped"</code> (ICD-04 sections 2c, 2d). The firmware needs a restart after its stop (ICD-03 section 3 c): the service does it on "Carry on" (T-0184 makes the service handle a firmware shutdown).</li>
 <li><b>Ended jobs</b>: Home keeps the last job's card (<code>last_job</code>, <code>GET /jobs/{id}</code>) until another starts. <code>cancelled</code> reads "stopped", <code>failed</code> reads "ended early" with the <code>stopped_because</code> sentence: <code>wall_full</code>, <code>reject_tray_full</code>, <code>retrieved_tray_full</code>, <code>stopped</code>, <code>fault</code>; <code>unavailable</code> ends <code>finished</code> with a list.</li>
 <li><b>Full</b>: <code>trays[].full</code> greys Start with the reason before anyone presses it; a start that races it gets <code>409 reject_tray_full</code> or <code>wall_full</code>. The wall's capacity by column is T-0170's.</li>
-<li><b>Faults</b> are worded from <code>detail.cause</code>, one frame per cause in the shell (ICD-04 section 2c): <code>home_failed</code> (under Needs attention), <code>switch_failed</code>, <code>link_lost</code> and <code>recovery_failed</code> here; <code>sensor_failed</code> (names the sensor) and <code>stopped</code> follow the same pattern; <code>cancelled</code> is answered by the app itself and never shown.</li>
+<li><b>Faults</b> are worded from <code>detail.cause</code>, one frame per cause in the shell (ICD-04 section 2c): <code>home_failed</code> (under Needs attention), <code>switch_failed</code>, <code>link_lost</code> and <code>recovery_failed</code> here; <code>sensor_failed</code> (names the sensor) and <code>stopped</code> follow the same pattern; <code>cancelled</code> may be answered by the app itself (ICD-04 section 2c); today's app shows it with the words below.</li>
+<li><b>What to look at</b>, for the causes without a frame of their own words. The app shows these texts exactly (<code>test_icd04_openapi.py</code>), with the first line of the service's <code>message</code> above them where there is one:
+<table class="k"><tr><th><code>detail.cause</code></th><th>What the screen says to do</th></tr>
+<tr><td><code>switch_failed</code></td><td>Lift the lift tower's lid. Check that the cup moves up and down freely on its spring and that its wire is plugged in. Put the lid back.</td></tr>
+<tr><td><code>recovery_failed</code></td><td>Lift the tower's lid, look for a card or a cable in the way, and put the lid back. If this comes back, press and hold Stop now (under More), then try again from there: that restarts the controller. A card on the cup drops, and the machine looks for it. If it still comes back, turn the machine off and on.</td></tr>
+<tr><td><code>sensor_failed</code></td><td>Press the button: the machine tries again. If this comes back, a cable may be loose: see the user guide for which plugs can be reached, and pull both plugs of the machine before you reach in.</td></tr>
+<tr><td><code>stopped</code></td><td>Make sure that nobody's hands are in the machine and every cover is on, then press the button: the machine finds home. If a card was being carried it has dropped, and the machine asks you to look for it after that. The stopped job does not start again by itself.</td></tr>
+<tr><td><code>shutdown</code></td><td>Check that the 24 V plug is in, at the left end of the lift tower, and press the button. That restarts the controller, which can take a minute and a half. If this comes back, pull that plug, wait ten seconds, put it back and press the button again. A card that was being carried drops, and the machine looks for it. If it still comes back, the USB cable between the Pi and the controller board may be loose. Its end at the board is under column 2, which has to be opened with a hex key: see the user guide. Only if the words above name a variable file, no plug or cable helps: that file has to be moved on the Pi first.</td></tr>
+<tr><td><code>wall_count</code></td><td>Check that the end cap is on and every column is pushed up against the one before. If you took a column off while the power was off, put it back.</td></tr>
+<tr><td><code>cancelled</code></td><td>Nothing is wrong with the machine: press the button and it goes on.</td></tr>
+<tr><td><code>sensor_failed</code>, the camera, with <code>camera.why</code> <code>picture_size</code></td><td>Its cable is fine: its pictures have changed size. Press the button: a card on the cup goes to the reject tray unread. Then calibrate the camera again.</td></tr>
+</table></li>
 <li><b>Left to the app-shell task, not drawn:</b> <code>invalid</code> (the message under the field, nothing moved) and <code>not_found</code> (a toast, "That card or prompt is no longer there", then the list reloaded) as inline errors on every form; <code>busy</code> already shows as the greyed Start; the <code>sensor_failed</code> frame.</li>
 <li><b>A <code>recovery_failed</code> that comes back</b>: answering sends no restart, because the controller reads as ready; Stop now does (T-0302, ICD-04 section 2c). The text is always there, since the app does not count how often a fault came.</li>
 </ul></div>

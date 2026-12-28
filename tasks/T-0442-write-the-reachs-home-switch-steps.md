@@ -3,13 +3,13 @@ id: T-0442
 title: Write the steps that fit and set the reach's home switch
 lane: docs
 phase: F1
-status: todo
+status: done
 priority: 3
 model: opus
 depends_on: [T-0417]
 needs: none
 outputs: [release/guide/ASSEMBLY.md, lanes/docs/findings/T-0442.md]
-claimed_by:
+claimed_by: R-20261227-2246-worker-T-0442
 ---
 
 ## Goal
@@ -24,11 +24,11 @@ A builder fits the reach's home switch on the root block and sets it on the benc
 
 ## Acceptance criteria
 
-- [ ] The switch is fitted with 2 × F-008 from the front and 2 × F-009 in the grooves behind, its wires soldered and taped first, after the beam's edge is level with the column; each step has its Check and If not.
-- [ ] It is set with the 1.5 mm key as D6 says, with the two checks (pressed on the stop, let go 5 mm forward). The guide says to try the setting again if the beam is squared again later.
-- [ ] The tool table's hex key row and the parts lists name the steps; the counts of F-008 and F-009 agree with `release/bom/bom.csv`.
-- [ ] `check_guides.py`, `release checks` and `guide pages` pass; numbers carry evidence tags.
-- [ ] Finding written with Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
+- [x] The switch is fitted with 2 × F-008 from the front and 2 × F-009 in the grooves behind, its wires soldered and taped first, after the beam's edge is level with the column; each step has its Check and If not.
+- [x] It is set with the 1.5 mm key as D6 says, with the two checks (pressed on the stop, let go 5 mm forward). The guide says to try the setting again if the beam is squared again later.
+- [x] The tool table's hex key row and the parts lists name the steps; the counts of F-008 and F-009 agree with `release/bom/bom.csv`.
+- [x] `check_guides.py`, `release checks` and `guide pages` pass; numbers carry evidence tags.
+- [x] Finding written with Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
 
 ## Out of scope
 
@@ -67,4 +67,4 @@ level chapter 21 (was 20; 20.11 is 21.11)**, and seven steps came in at the head
 From T-0419 (merged, #668; `lanes/docs/findings/T-0419.md`): the lift's switch is picked in step 0.4 (so old 0.4 to 0.11 are **0.5 to 0.12**), fitted on the bare root block in steps 12.11 and 12.12, and set in chapter 25.
 `W11`'s switch is still taped to the beam (step 16.8), and chapter 16's `OPEN` names this task alone. Chapter 14 is at the limit of 12 steps: join a step there or find another place.
 
-- [ ] The lift switch's screws and its front wire, which comes round the ear's front end 1.8 mm behind this switch's web, are still reached and not pinched once this switch and its two wires are in.
+- [x] The lift switch's screws and its front wire, which comes round the ear's front end 1.8 mm behind this switch's web, are still reached and not pinched once this switch and its two wires are in.

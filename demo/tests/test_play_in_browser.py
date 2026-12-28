@@ -7,10 +7,12 @@ from a folder named in PYODIDE_DIR (an unpacked Pyodide release with numpy and o
 """
 import functools
 import http.server
+import json
 import os
 import shutil
 import sys
 import threading
+import time
 from pathlib import Path
 
 import pytest
@@ -85,14 +87,20 @@ def play(chromium, site):
 
     requests = []
     context.on("request", lambda r: requests.append(r.url))
+    lost = []                                                    # why Pyodide did not load is in no message of the page's
+    context.on("requestfailed", lambda r: lost.append(f"{r.url}: {r.failure}"))
+    context.on("response", lambda r: lost.append(f"{r.url}: {r.status}") if r.status >= 400 else None)
 
-    def opened(query="&start=new", at=None, choose=None):
+    def opened(query="&start=new", at=None, choose=None, before=None):
         page.requests = requests
+        if before:
+            before(context)
         page.goto(f"{at or site}/play/?speed=max{'&pyodide=/pyodide/' if PYODIDE_DIR else ''}{query}")
         if choose:
             page.locator(f'#choice button[data-start="{choose}"]').click()
         wait(page, "window.PLAY && (PLAY.ready || PLAY.dead)", timeout=LOAD_MS)
-        assert page.evaluate("PLAY.dead") is None
+        dead = page.evaluate("PLAY.dead")
+        assert dead is None, f"{dead}\nrequests that failed: {lost[-20:]}\nthe console: {errors[-20:]}"
         return page, page.frame_locator("#phone"), errors
 
     yield opened
@@ -205,6 +213,99 @@ def test_a_filled_machine_is_chosen_and_works(play):
     wait(page, "PLAY.status.pockets.suspect === 0 && !PLAY.status.job && PLAY.status.state === 'idle'", timeout=300_000)
     assert page.evaluate("[PLAY.status.counts.stored, PLAY.bench.in_machine, PLAY.status.counts.attention]") == [59, 59, 0]
     assert errors == []
+
+
+KEPT = """() => new Promise((done, no) => { const r = indexedDB.open('card-catalog-playground'); r.onerror = () => no(r.error);
+    r.onsuccess = () => { const g = r.result.transaction('machine').objectStore('machine').get('standing');
+                          g.onsuccess = () => { r.result.close(); done(g.result ? JSON.parse(g.result) : null); }; g.onerror = () => no(g.error); }; })"""
+
+
+def kept(page, what, timeout=60_000):
+    """Wait until what the browser's storage holds makes `what` true of `k`; returns it."""
+    end = time.monotonic() + timeout / 1000
+    while time.monotonic() < end:
+        k = page.evaluate(KEPT)
+        if k and what(k):
+            return k
+        page.wait_for_timeout(50)
+    raise AssertionError(f"never kept so: {json.dumps(k)[:1500]}")
+
+
+def again(page):
+    """The page closed and opened again, at the address it has by now."""
+    page.reload()
+    wait(page, "window.PLAY && (PLAY.ready || PLAY.dead)", timeout=LOAD_MS)
+    assert page.evaluate("PLAY.dead") is None
+
+
+def test_the_machine_is_kept_over_a_reload_and_start_over_gives_a_new_one(play):
+    """T-0439. At rest: the same counts in the app, the same piles in the picture, the tray left out still out. Closed with a card in the
+    air: the service comes back as after a power cut, and no card is gone. A second tab leaves the first one's machine alone."""
+    page, app, errors = play("&start=small")
+    page.on("dialog", lambda d: d.accept())
+    wait(page, "PLAY.keeping && PLAY.keeping.on")
+    assert "start=" not in page.url                              # or the reload would fill a machine anew
+    at_rest(page)
+    tray(page, 0, "Pull out")
+    for i in range(2):
+        page.locator("#binder .cardrow").nth(i).click()
+    page.get_by_role("button", name="Set your 2 on it").click()
+    wait(page, "PLAY.bench.trays.feed.cards.length === 2")
+    kept(page, lambda k: len(k["piles"].get(str(page.evaluate("PLAY.bench.trays.feed.pocket_id")), [])) == 2)
+    look = "JSON.stringify([PLAY.status.counts, PLAY.bench.trays, F[F.length - 1].stacks, PLAY.status.camera.calibrated])"
+    before = page.evaluate(look)
+    again(page)
+    assert page.evaluate("PLAY.start") == "mine" and page.locator("#choice").count() == 0
+    at_rest(page)
+    wait(page, f"{look} === {json.dumps(before)}")
+    assert app.locator("body").inner_text().count("60")          # the app says so too
+
+    other = page.context.new_page()
+    other.goto(page.url)
+    wait(other, "window.PLAY && PLAY.keeping", timeout=LOAD_MS)
+    assert not other.evaluate("PLAY.keeping.on") and "another tab" in other.locator("#kept").inner_text()
+    other.close()
+
+    page.get_by_role("button", name="Take the cards off").click()
+    wait(page, "PLAY.bench.trays.feed.cards.length === 0")
+    tray(page, 0, "Push in")
+    page.locator("#liveSpeed").select_option("1")                # slow enough to be closed in the middle of the carry
+    deep = page.evaluate("Object.values(F[F.length - 1].stacks).find(s => s.length === 1 || s.length === 2).slice(-1)[0]")
+    assert page.evaluate("""id => cardCatalogBridge('/api/v1/jobs', {method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({kind: 'retrieve', wanted: [{scryfall_id: id, count: 1}]})}).then(r => r.status)""", deep) == 201
+    kept(page, lambda k: len(k["held"]) == 1)
+    again(page)
+    assert page.evaluate("PLAY.start") == "mine"
+    wait(page, "PLAY.status && PLAY.status.state !== 'starting'")
+    after = kept(page, lambda k: not k["held"])
+    assert sum(len(c) for part in ("piles", "lodged") for c in after[part].values()) + len(after["lost"]) == 60
+    assert page.evaluate("cardCatalogBridge('/api/v1/attention').then(r => r.json()).then(a => a.items.length)") > 0      # it asks for the card
+    assert after["lost"] or after["lodged"]
+
+    page.locator("#kept").get_by_role("button", name="Start over").click()
+    page.wait_for_url("**start=new**")
+    wait(page, "window.PLAY && PLAY.keeping && PLAY.keeping.on && PLAY.status", timeout=LOAD_MS)
+    assert page.evaluate("[PLAY.start, PLAY.status.counts.stored, PLAY.bench.in_machine, PLAY.status.camera.calibrated]") == ["new", 0, 0, False]
+    assert "start=" not in page.url and kept(page, lambda k: True)["piles"] == {}
+    assert errors == []
+
+
+@pytest.mark.parametrize("broken, says", [
+    ("Object.defineProperty(self, 'indexedDB', {value: undefined});", "no storage"),
+    ("const put = IDBObjectStore.prototype.put; IDBObjectStore.prototype.put = function (v, k) { const r = put.call(this, v, k); if (k === 'folder') this.transaction.abort(); return r; };",
+     "refused the space")], ids=["refused", "full"])
+def test_without_storage_the_page_works_and_says_so(play, broken, says):
+    """T-0439: storage that is refused, and storage that is full."""
+    def worker(route):
+        route.fulfill(content_type="text/javascript", body=broken + (DIST / "play" / "worker.mjs").read_text())
+    page, app, errors = play("&start=small", before=lambda context: context.route("**/worker.mjs*", worker))
+    wait(page, "PLAY.keeping")
+    assert not page.evaluate("PLAY.keeping.on") and says in page.locator("#kept").inner_text()
+    assert "start=small" in page.url                             # a reload fills the same machine again
+    at_rest(page)
+    tray(page, 0, "Pull out")
+    tray(page, 0, "Push in")
+    assert page.evaluate("[PLAY.dead, PLAY.status.counts.stored]") == [None, 60] and errors == []
 
 
 def paste(page, text):

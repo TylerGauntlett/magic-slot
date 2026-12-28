@@ -2,9 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0272: `base_layout.py:198-200` still checks the camera at 150 mm and T-0142's box (**T-0186**, amended) → see `lanes/elec/findings/T-0272.md`
-- from T-0255: `cover_check.py:92` holds 0.45 kg by 0.001 kg (**T-0247**, amended) → see `lanes/mech/findings/T-0255.md`
-- from T-0248: cad drew C7 with three deviations (the shelf strip x −34.5 to −32.5 not drawn, the rib notched, the mast held by 2 × M5 into T-nuts); `BACKSTOP` 0.3 against 0.2 in `section_check.py`; **the cart plate is 3 mm `[verified]` in `demo/components.json` and 6 mm `[assumed]` in cad** (**T-0286**, amended); ICD-01's overhang 62.7 → 64.2 (**T-0287**, amended); the lift nut's room is **T-0290** → see `lanes/cad/findings/T-0248.md`
 - from T-0257: cut tolerances for the rails, the mast and the lift screw are not stated anywhere a builder can use (proposed; mech has five ready) → see `lanes/docs/findings/T-0257.md`
 - from T-0260: on walls built at the assumed errors 57 of 400 levels stand above +0.9 mm; the calibration stops on 12 and 10 of 24 three-column walls with every joint at ±0.45 → see `lanes/fw/findings/T-0260.md`
 - from T-0252: `lanes/mech/section_check.py` part 12 still checks ADR-0016's 800 mm rail, two sockets and a 2 mm cap gap; → see `lanes/cad/findings/T-0252.md`
@@ -63,3 +60,5 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from the synthesizer (R-20261227-0530-synthesizer): **T-0482** (new): the peel posts chosen for the hang of a held card as well as for doubles (T-0471's estimate: 2 to 3 mm of hang against TH-P16's 1.2). ICD-01 section 4 still names the old mark in two places: a criterion of T-0393 → see `lanes/qa/findings/T-0471.md`
 - from T-0478: `base_layout.py` takes the combs' connectors as 8 mm tall; → see `lanes/cad/findings/T-0478.md`
 - from T-0372: **T-0486** (made a task by R-20261227-1757-synthesizer): a row for the track motor's radial load at a jam (24 N at run current) against its own sheet's 21 N at 20 mm of shaft, with the next track task → see `lanes/mech/findings/T-0372.md`
+- from T-0420: how far a jam turns the bridge decides whether the machine can mend itself: at 0.8 mm a third to a half of the assumed walls need a person, at 0.4 mm a tenth. → see `lanes/sim/findings/T-0420.md`
+- from T-0442: ADR-0016 Amendment 4 D6 "How it is set" tightens the screws with the key in the gap; → see `lanes/docs/findings/T-0442.md`

@@ -49,3 +49,8 @@ From T-0419 (merged, #668; `lanes/docs/findings/T-0419.md`, "Impacts" and "Found
 - [ ] A test shows that the front wire of `W12` (up to 1.51 mm) passes round the ear's front end with the reach's switch and its two wires in place (1.8 mm by the figures), or the part gets the room.
 - [ ] The finding says how much of the left column's outer face a ruler can touch beside the switch's cradle: guide step 14.10 lays one along the whole column and ADR-0016's "Square" row counts on 30 mm, the figures give
       about 17 mm. If it is too short, name another face or method for `docs`, and correct the ADR's row.
+
+## Amendment (R-20261227-2339-reviewer, 2026-12-27)
+
+From T-0442 (#675; `lanes/docs/findings/T-0442.md`, Evidence): the ruler on the left column is guide step **14.7** now (was 14.10). The front wire of `W12` fits when its middle lies at most 3 mm over the block's underside (3.0 mm of
+gap there); higher up it is pinched unless it lies hard against the ear. Steps 14.9 and 16.8 say so. That was a one-off CAD run: the test asked for above is still wanted.
