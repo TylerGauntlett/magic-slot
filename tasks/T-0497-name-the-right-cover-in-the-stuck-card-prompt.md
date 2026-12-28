@@ -3,7 +3,7 @@ id: T-0497
 title: Name the right cover in the prompts for a stuck and a dropped card
 lane: app
 phase: F1
-status: review
+status: done
 priority: 2
 model: opus
 depends_on: [T-0449]
