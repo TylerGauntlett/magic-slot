@@ -1,6 +1,6 @@
 # ICD-05 — Catalog schema
 
-Status: **Draft** (T-0018, 2026-12-01; pocket check log added by T-0050, ADR-0012; amended for the pick-and-place
+Status: Draft, **ready to freeze** (T-0491, 2026-12-28; section 5 says what the freeze covers). Changes: (T-0018, 2026-12-01; pocket check log added by T-0050, ADR-0012; amended for the pick-and-place
 state machine by T-0075, 2026-12-04: sections 2, 3.3, 3.5 to 3.9, 4, 5; mismatch threshold in 3.6 by T-0092, 2026-12-05;
 `name_only` identifications recorded by T-0085, 2026-12-06: sections 1, 2, 3.4, 3.9, 5; the wall's columns by T-0170,
 2026-12-09: sections 1, 2, 3.2, 3.3, 3.6, 3.10, 5; matching against a `name_only` card's candidates by T-0193,
@@ -30,7 +30,9 @@ they lay, by T-0306, 2026-12-26: sections 1, 2, 3.4, 3.6, 3.9; the station's own
 2026-12-26: section 3.12; a jam cleared on a tray that was put back, by T-0364, 2026-12-27: sections 3.6, 3.8; why a reading is or is not trusted (`ident_log.reason`), by T-0383, 2026-12-27: sections 2, 3.4, 3.9;
 photos (`service_photo`) and the screen's setting (`service_settings`), by T-0454, 2026-12-27: sections 1, 2, 3.7, 3.9, 3.14, 3.15;
 a card logged before a look raises the height the look compares with, and what recovery does with a tray that is out, by T-0398, 2026-12-27: sections 3.5, 3.6;
-the deck of a card nobody asked for, by T-0425, 2026-12-28: section 3.5). Frozen at G2. Owner: `app`.
+the deck of a card nobody asked for, by T-0425, 2026-12-28: section 3.5;
+three names nothing used taken out (`ident_log.image_ref`, `pocket.enabled`, the job kind `resolve`), and nothing left open, by T-0491, 2026-12-28: sections 2, 3.13, 3.14, 5).
+Frozen at G2. Owner: `app`.
 Boundary: the SQLite database on the Pi, as read and written by the service (planner, intake, API)
 and read by the simulation twin and the export tools.
 
@@ -99,7 +101,6 @@ CREATE TABLE pocket (
   label      TEXT NOT NULL UNIQUE,            -- human name; physical address comes from ICD-01
   role       TEXT NOT NULL CHECK (role IN ('storage','input','output','reject','scratch')),
   capacity   INTEGER NOT NULL CHECK (capacity > 0),
-  enabled    INTEGER NOT NULL DEFAULT 1 CHECK (enabled IN (0,1)),
   column_no  INTEGER NOT NULL CHECK (column_no BETWEEN 0 AND 3)   -- ADR-0027 column, 0 at the tower (ICD-01 section 2;
                                                                   -- T-0268: every row has one)
 );
@@ -832,7 +833,7 @@ the service keeps one row describing the cycle in progress. It is what recovery 
 - `kind` here is the service's cycle kind (`intake`, `transfer`, `reverify`, `resolve`), not `move_log.kind`.
 - A database made before a column was added to this table (`candidates`, T-0085) keeps its old table, since the
   service creates it with `CREATE TABLE IF NOT EXISTS`; at start-up the service adds `candidates` if it is missing
-  (`ALTER TABLE … ADD COLUMN`, T-0193), the only column added since the table was first written. A column added here
+  (`ALTER TABLE … ADD COLUMN`, T-0193). A column added here
   later needs its own line in the service's start-up check (`Machine._migrate`) in the same change (T-0241). `read_reason`, here and in
   `service_reverify_read`, and `ident_log.reason` are added the same way (T-0383), and `photo` in the first two (T-0454).
 
@@ -958,7 +959,7 @@ partial calibration can build on it and the firmware's values are sent again if 
   - Only a calibration of the whole wall clears it, and then `slips` is the number read at the `HOME` that calibration began with, so a stall
     during it is found by the next `HOME`. One bin, or a new column's check, does not.
 - Positions, not bins, as in 3.10: when a middle column is taken and the catalog shifts its cards (`column_shift`),
-  these rows do not move; the shifted pockets are touched by `check_columns`, not calibrated again (open, below).
+  these rows do not move; the shifted pockets are touched by `check_columns`, not calibrated again (section 5).
 
 ### 3.12 The camera's station calibration (`service_station_cal`; T-0295)
 
@@ -1003,6 +1004,7 @@ One row per job started with `POST /jobs`, by the service itself (`check_columns
   catalog made before T-0360 gets the column at the next start.
 - **At most one row is open** (`ended_at` NULL), held by a unique index. A row found open when the service starts is closed
   before anything moves: `fault` if the job was waiting in a fault (`fault_cause`), else `restarted`.
+- A double pick is sorted out inside the job it happens in, as cycles of kind `resolve` (3.9): there is no job of that kind (T-0491).
 - A catalog made before T-0352 gets the table and both indexes at the next start. Its older moves belong to no job. One made before T-0384 has its table made
   again at the next start, every row kept, because its `CHECK` refuses `tidy`.
 
@@ -1109,7 +1111,7 @@ Missing cards (3.7) are left out too, until they are found.
 
 ## 5. What other lanes can rely on, and what may still change
 
-Stable for the rest of F1/F2 unless an ADR says otherwise:
+Rules another lane may build on:
 
 - Log-is-truth: `move_log` and `ident_log` are append-only; `placement` is their replay.
 - `pocket_id` and `card_id` are integers and never reused; `scryfall_id` is the printing key.
@@ -1122,17 +1124,29 @@ Stable for the rest of F1/F2 unless an ADR says otherwise:
 - A card's identity is `exact`, `name_only` (best guess plus `ident_candidate`) or `none` (`card_identity.outcome`,
   3.4); `name_only` cards are in storage and in `review_queue` (T-0085).
 
-Open until G2:
+**What the freeze covers** (T-0491):
 
-- The columns of `service_inflight` and `service_pocket_height`: they are the service's working state and may
-  follow the service design (ICD-03 command names and error codes, a per-tray seated switch) without an ADR.
-  The `cause` vocabulary may grow by amendment of 3.6.
-- ~~Whether `image_ref` captures are kept, and for how long~~: answered by ICD-04 section 2f (T-0261); the file is named in `service_photo`, not there (3.14, T-0454).
-- Full-text search (SQLite FTS5) instead of `LIKE`, if `LIKE` proves slow on the Pi; not measured yet.
-- Pocket address columns, once ICD-01 defines the coordinate system.
-- The four calibration tables (3.11, T-0226): the service's working state; their columns may follow the calibration
-  job (T-0098's `verify` and `restore`, the tray agreement reads) without an ADR. Whether the columns to the right of
-  a middle column taken off should be calibrated again, not only touched: their bins moved one place along the wall
-  and the firmware's offsets are by id.
-- The `column_log` events and `column_state` names (T-0170): they follow the service's handling of ADR-0027 and may
-  change with the first app screen that shows them. `pocket.column_no` is `NOT NULL` since T-0268.
+- **Frozen**: the names, types and `CHECK` vocabularies of every table and view of section 2 whose name does not begin with `service_`. A new `cause`
+  (3.6), column event (3.10) or column is then a change by ADR, like any other name (`docs/interfaces/README.md`).
+- **Not frozen: the `service_…` tables.** They are the service's own memory between two starts; no other lane's part of the machine reads them (the end-to-end
+  suite looks at `service_inflight` to see which phases it reached). The service may add or change a column with a line in this document's
+  Status paragraph and a step in `Machine._migrate`, without an ADR. What they hold reaches the app only through ICD-04, which is frozen.
+- **Tuning values** (0.15, 0.55 and 0.65 mm, the count of tries) stay outside, as in every ICD (ADR-0021 decision 5).
+
+**Nothing is open.** What this list held before, and how it was closed:
+
+- Pocket address columns: none. `column_no` and the formula of 3.2 give the ICD-01 address of every id.
+- `column_log` events and `column_state` names: as they stand. The app shows them since T-0479 (More, Columns).
+- Full-text search in place of `LIKE`: not needed for the freeze. An index beside these tables changes no name of theirs.
+- The columns to the right of a middle column taken off are touched, not calibrated again (3.10, 3.11). Whether they should be is a question of what the
+  service does, not of a name here.
+- Photos: `service_photo` (3.14); how long they are kept is ICD-04 section 2f.
+
+**Kept though nothing reads them today**, each for a reason:
+
+| Name | Why it stays |
+| --- | --- |
+| `printing.set_name`, `lang`, `layout`, `released_at` | Fields of Scryfall's card object, empty while the rows come from the recognition index (3.1). They cost nothing, and a load of the bulk file needs them |
+| `column_log.travel_mm`, `ident_log.ts`, `card.created_at`, `missing.reason`, `column_state.since`, `pocket_state.since` | The record of when and on what evidence. A log is there to be read by a person when something is wrong |
+| `ident_log.confidence` | Measures recognition (3.4). The review queue carries it and the app does not show it |
+| `pocket_check_log.cause` `spread` | The service's model can force a move out of a doubted pocket (3.6), and a test does. No request of ICD-04 asks for it |

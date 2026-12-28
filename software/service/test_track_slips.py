@@ -44,6 +44,7 @@ def test_with_no_job_running_the_service_calibrates_as_a_job_of_its_own(running)
     stall(r)
     got = begun(r, before)
     assert (got["kind"], got["state"], got["done"], got["total"]) == ("calibrate", "finished", got["total"], len(r.hw.motion.pockets))
+    assert got["what"] == "full"
     assert "calibration_lost" not in r.status()["wall"]
     assert ended(r, start(r, kind="intake"))["done"] == 3 and newest(r)["kind"] == "intake"
 

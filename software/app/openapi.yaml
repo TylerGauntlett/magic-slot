@@ -3,7 +3,7 @@
 # The same contract as docs/interfaces/ICD-04-service-api.md, which is the one people read. Edit both together:
 # software/app/test_icd04_openapi.py fails CI when an endpoint, a query parameter, a field, an error code, an
 # endpoint's errors or an enumerated value is in one and not the other, or when one field name has two JSON types.
-# ICD-04 is Draft and names the routes that exist: a name of any other is [assumed] until its route is built.
+# Every path has a route, and the service sends every field of every answer (T-0454, T-0491).
 #
 # Conventions of this file:
 # - Every object of the ICD is a schema under components/schemas with the same name.
