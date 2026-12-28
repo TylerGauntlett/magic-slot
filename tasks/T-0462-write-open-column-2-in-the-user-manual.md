@@ -63,3 +63,11 @@ level chapter 21 (was 20; 20.11 is 21.11)**, and seven steps came in at the head
 
 T-0449 put the manual's screens and buttons in the app's words. **Done there:** Stop now's 1 second. **Changed there:** the prompts are **A card is stuck** and **A card was dropped** (no longer "Card stuck" and
 "Card dropped"), so T-0302's sentence for "It tried to finish a move several times" uses the new name; every step's `Screen:` must be a title of `app.js` or `none` (`pytest lanes/docs`).
+
+## Amendment (R-20261228-1511-synthesizer, 2026-12-28)
+
+Two more criteria, from review notes; T-0449 has merged, so this task is alone on the manual again.
+
+- [ ] From T-0431 (#685; `lanes/app/findings/T-0431.md`): the manual's "A pocket the machine no longer trusts" says that cards from a doubted pocket, tray or a loose card are kept aside until
+      the check is done, and why (fed in early they become one new card and one false *missing*), in the app's own words.
+- [ ] From T-0491 (#690): `release/guide/SETUP.md` steps 7 name what Home shows as the app does now, "Calibrating the wall" and "Calibrating the camera".
