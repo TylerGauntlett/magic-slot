@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0403: single touches no longer make fault 2 of T-0389 likely between 0.030 and 0.050 mm (2 in 25,440 filings at 0.050 mm with 2 % doubles), but TH-H2's condition of three-sample touches there still stands → see `lanes/app/findings/T-0403.md`
 - from T-0406: B-002 should run the mast loop on the lift rig: does it stand, does it rub, do the ties hold → see `lanes/cad/findings/T-0406.md`
 - from T-0408: B-002's prints `pick_head` and `pick_head_mount` changed (the page is `Status: requested`): print both from one build after this merge. → see `lanes/cad/findings/T-0408.md`
 - from T-0412: B-006: `bin_base_board` changed (two floor holes moved, nothing Part A measures); → see `lanes/cad/findings/T-0412.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0489: B-002's row for the held cart decides whether 50 stands: it is one constant, `HOME_EVERY` → see `lanes/app/findings/T-0489.md`
 - from T-0440: the page names TH-P2, TH-P3 and section 1's jam target with their limits (`rate_sets()` in `demo/play/vm.py`); → see `lanes/demo/findings/T-0440.md`
 - from T-0447: `DECKS.md` has new times; → see `lanes/app/findings/T-0447.md`
+- from T-0492: B-002's touch-noise result decides whether the floor's single touch is enough: at 0.050 mm it is behind 9 of the 10 walls that end wrong, at 0.030 mm behind none of 3,000 → see `lanes/sim/findings/T-0492.md`

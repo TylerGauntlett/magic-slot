@@ -510,6 +510,37 @@ def test_rule6_a_first_pocket_that_reads_neither_one_nor_two_leaves_both_in_doub
     m._probe = real
     m.reverify(A); m.reverify(B)
     assert catalog.diff(twin, m.db) == {} and m.suspect == set()
+    assert cards_known(m) == 4 and catalog.lost_diff(twin, m.db) is None, "one card, one row: nothing was lost"
+
+
+@pytest.mark.parametrize("first", ["filed on", "second"])
+@pytest.mark.parametrize("copies", [1, 2])
+@pytest.mark.parametrize("job", ["intake", "reverify"])
+def test_rule6_when_nobody_knows_and_the_camera_saw_one_name_twice_no_card_is_made_up_and_none_stays_unknown(job, copies, first):
+    """T-0492: the height says neither one card nor two, and the camera read what may be the same card again. One row moves on. If
+    there were two copies after all, the check of the pockets finds the other one; a second row for a card that is not
+    there would end in `missing`, as a card the machine lost. In either order of the checks."""
+    cards = ["a", "c", "c"] if copies == 2 else ["a", "x", "c"]
+    twin, m = setup(cards) if job == "intake" else filed(["x", *cards])
+    if job == "reverify":
+        m._mark(A, "user")
+    one, two = (A, B) if job == "intake" else (S1, S2)
+    twin.force_next("double") if copies == 2 else reads_high(twin, m, one)
+    real = m._probe
+    m._probe = lambda pocket: real(pocket) + ((T / 2 if copies == 1 else -T / 2) if pocket == one and m.resolve_base is not None else 0)
+    if job == "intake":
+        m.intake(A, alt=B)
+    else:
+        with pytest.raises(Stop):
+            m.reverify(A, hold=one, spare=two)
+    assert {one, two} <= m.suspect
+    m._probe = real
+    order = [one, two] if first == "filed on" else [two, one]
+    for pocket in ([A] if job == "reverify" else []) + order:
+        m.reverify(pocket, hold=C, spare=LOW)
+    assert catalog.diff(twin, m.db) == {} and m.suspect == set()
+    assert twin.lost == [] and catalog.missing_printings(m.db) == []
+    assert cards_known(m) == (copies if job == "intake" else 4)
 
 
 def test_rule6_two_copies_of_one_card_that_came_together_are_two_cards():
@@ -617,6 +648,7 @@ def test_a_power_cut_while_a_high_reading_is_sorted_out_is_never_silently_wrong(
     for p in sorted(m2.suspect):
         m2.reverify(p, hold=C, spare=LOW)
     assert catalog.diff(twin, m2.db) == {} and m2.suspect == set()
+    assert set(catalog.missing_printings(m2.db)) <= {c.printing for c in twin.lost}, "a card that never existed is not missing (T-0492)"
 
 
 # ---- re-verify ---------------------------------------------------------------------------------------

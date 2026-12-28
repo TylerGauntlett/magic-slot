@@ -7,6 +7,7 @@ checks bite, by breaking a copy of the inventory and expecting each break to be 
 """
 import copy
 import json
+import math
 import re
 import sys
 from pathlib import Path
@@ -180,11 +181,12 @@ def test_the_words_follow_the_register():
     """T-0218: each wire names the row ICD-02 section 8 gives it, the track motor its own page and size, no part says it has
     no register row, and no text names the trays by their old numbers."""
     ids = {e["id"]: e for e in DOC["components"] + DOC["paths"]}
-    assert {i: ids[i]["bom_id"] for i in ("w-24v", "w-lights", "w-x-home", "w-i2c", "w-usb", "w-track-motor")} == \
-        {"w-24v": "S-066", "w-lights": "S-066", "w-x-home": "S-068", "w-i2c": "S-050", "w-usb": "S-059", "w-track-motor": "S-047"}
+    assert {i: ids[i]["bom_id"] for i in ("w-24v", "w-lights", "w-x-home", "w-i2c", "w-usb")} == \
+        {"w-24v": "S-066", "w-lights": "S-066", "w-x-home": "S-068", "w-i2c": "S-050", "w-usb": "S-059"}
+    assert {ids[i]["bom_id"] for i in ("w-track-motor", "w-lift-motor", "w-reach-motor")} == {"S-064"}      # the bought cables, not the motors' own (T-0444)
+    assert {ids[i]["bom_id"] for i in ("w-wall-end", "w-y-home", "w-z-home")} == {"S-068"}
     assert all(e["bom_id"] in BOM for e in ids.values())
-    for i in ("track-motor", "w-track-motor"):
-        assert BOM["S-047"]["url"] in ids[i]["size_tag"], i
+    assert BOM["S-047"]["url"] in ids["track-motor"]["size_tag"]
     assert "42 x 42 x 39 mm" in ids["track-motor"]["size_tag"] and "48 mm" not in ids["track-motor"]["size_tag"]
     text = json.dumps(DOC)
     assert "no bom row" not in text.lower() and "22 AWG hook-up" not in text
@@ -343,6 +345,103 @@ def test_a_loop_takes_its_place_from_cads_room_and_only_its_stated_stretch_must_
     bad = copy.deepcopy(DOC)
     next(e for e in bad["paths"] if e["id"] == "w-loop-beam")["cad"]["points"] = [2, 9]
     assert any("is not a stretch" in p for p in build.place_from_cad(bad, CAD)[0])
+
+
+# ---- the cables on the cart and the lift lie where elec's script leads them (T-0444) ----
+
+WAY_MM = 2.0        # how far the middle of a drawn cable may leave the script's way: half the tube, the room `way_problems()` keeps clear
+
+
+def script_ways():
+    """{run id: (the way in lanes/elec/scripts/cable_runs.py, the axis it rides, the clear room the script holds round it)}, from the mast's X
+    and, on the lift, from the beam's underside. A branch starts where it leaves the way it belongs to."""
+    sys.path.insert(0, str(build.ROOT / "lanes" / "elec" / "scripts"))
+    import cable_runs as C
+    post = len(C.TO_POST) - 1
+    return {
+        "w-way-cart": (C.WAY, "track", C.TUBE_R),
+        "w-track-motor": (C.TO_TRACK_MOTOR[3:], "track", C.TUBE_R),
+        "w-lift-motor": (C.TO_LIFT_MOTOR[5:], "track", C.TUBE_R),
+        "w-wall-end": (C.TO_WALL_END[-2:], "track", C.TUBE_R),
+        "w-way-lift": (C.LIFT_WAY, "lift", C.TUBE_R),
+        "w-reach-motor": (C.TO_REACH_MOTOR[1:], "lift", C.TUBE_R),
+        "w-y-home": (C.TO_Y_HOME[post:] + [C.Y_HOME], "lift", C.PAIR_R),
+        "w-z-home": ([C.TO_HOMES[-1], C.Z_HOME], "lift", C.PAIR_R),
+    }
+
+
+def drawn_line(points, n=24):
+    """The line the page draws through a run's points: three.js's CatmullRomCurve3 ("catmullrom"), at the tension template.html gives it."""
+    text = (build.ROOT / "demo" / "template.html").read_text()
+    t = float(re.search(r'"catmullrom", e\.kind === "belt" \? 0 : ([\d.]+)\)', text).group(1))
+    ends = [[2 * a - b for a, b in zip(points[i], points[j])] for i, j in ((0, 1), (-1, -2))]
+    pts, out = [ends[0], *points, ends[1]], []
+    for a, b, c, d in zip(pts, pts[1:], pts[2:], pts[3:]):
+        for u in (k / n for k in range(n + 1)):
+            h = (2 * u**3 - 3 * u**2 + 1, t * (u**3 - 2 * u**2 + u), 3 * u**2 - 2 * u**3, t * (u**3 - u**2))
+            out.append([h[0] * q + h[1] * (r - p) + h[2] * r + h[3] * (s - q) for p, q, r, s in zip(a, b, c, d)])
+    return out
+
+
+def from_line(p, line):
+    """mm from a point to the nearest place on a line of straight legs."""
+    near = []
+    for a, b in zip(line, line[1:]):
+        leg = [q - r for q, r in zip(b, a)]
+        size = sum(v * v for v in leg)
+        s = min(1.0, max(0.0, sum((x - y) * v for x, y, v in zip(p, a, leg)) / size)) if size else 0.0
+        near.append(math.dist(p, [y + s * v for y, v in zip(a, leg)]))
+    return min(near)
+
+
+def off_the_way(doc):
+    """One line per cable on the cart or the lift that is not where the script leads it, both ways round: no drawn place off the way, and no
+    corner of the way left out."""
+    runs, out = {e["id"]: e for e in doc["paths"]}, []
+    pose = CAD["reference_pose"]["envelope"]
+    for rid, (way, rides, room) in script_ways().items():
+        e = runs[rid]
+        want = [[x + pose["x"], y, z + (pose["b"] if rides == "lift" else 0.0)] for x, y, z in way]
+        if rid == "w-way-lift":
+            want.append(runs["w-loop-beam"]["points_mm"][0])          # it goes on into the beam loop
+        line = drawn_line(e["points_mm"])
+        worst = max([from_line(p, want) for p in line] + [from_line(p, line) for p in want])
+        if worst > WAY_MM:
+            out.append(f"{rid}: {worst:.1f} mm off the way in cable_runs.py")
+        if e["rides"] != rides or e["tail"]:
+            out.append(f"{rid}: does not ride the {rides}")
+        if e["diameter_mm"] / 2 > room:
+            out.append(f"{rid}: thicker than the {2 * room:.0f} mm the script keeps clear")
+    return out
+
+
+def test_the_cables_on_the_cart_follow_elecs_way():
+    assert off_the_way(DOC) == []
+    runs = {e["id"]: e for e in DOC["paths"]}
+    ends = lambda rid: (runs[rid]["points_mm"][0], runs[rid]["points_mm"][-1])      # noqa: E731
+    for a, b in (("w-loop-track", "w-way-cart"), ("w-way-cart", "w-loop-mast"), ("w-loop-mast", "w-way-lift"), ("w-way-lift", "w-loop-beam"),
+                 ("w-y-home", "w-z-home")):
+        at = min(from_line(ends(b)[0], runs[a]["points_mm"]), math.dist(ends(a)[1], ends(b)[0]))
+        assert at < 1.0, f"{b} does not start on {a}: {at:.1f} mm"
+    for branch, way in (("w-track-motor", "w-way-cart"), ("w-lift-motor", "w-way-cart"), ("w-wall-end", "w-way-cart"), ("w-reach-motor", "w-way-lift"),
+                        ("w-y-home", "w-way-lift")):
+        assert from_line(ends(branch)[0], runs[way]["points_mm"]) < 0.01, branch
+
+
+def test_a_cable_led_off_the_way_is_reported():
+    for rid in script_ways():
+        for k in range(3):
+            doc = copy.deepcopy(DOC)
+            for p in next(e for e in doc["paths"] if e["id"] == rid)["points_mm"]:
+                p[k] += WAY_MM + 1.0                                  # the whole run beside its way
+            assert any(p.startswith(rid + ":") for p in off_the_way(doc)), (rid, k)
+    doc = copy.deepcopy(DOC)
+    way = next(e for e in doc["paths"] if e["id"] == "w-way-cart")
+    del way["points_mm"][4:8]                                         # straight on instead of down behind the rail
+    assert any(p.startswith("w-way-cart:") for p in off_the_way(doc))
+    doc = copy.deepcopy(DOC)
+    next(e for e in doc["paths"] if e["id"] == "w-way-cart")["points_mm"][2:] = []     # every place left is on the way, but it stops short
+    assert any(p.startswith("w-way-cart:") for p in off_the_way(doc))
 
 
 def test_an_envelope_cad_registers_as_a_placeholder_does_not_make_a_part_designed():
