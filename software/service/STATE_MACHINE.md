@@ -736,6 +736,8 @@ while a person was needed. The next `retrieve` takes it back before it brings an
 it went for into `service_job.detail` (`chosen`) before every move; a card that came with its very last move is held against its list again. So a card an
 earlier list wanted stays, also when its name is corrected afterwards, and so does an extra card that the new list wants: it is `already_on_tray`. Where
 the cards above it do not fit in scratch, or storage has no room, it stays and the job's `message` says so. While the tray is in doubt nothing is taken from it.
+If a person empties the tray before that, the extra card goes out to no deck, or to the deck of a later list that wanted it (`jobs.deck_of`,
+T-0425). Nobody is told: it is listed under "No deck" (`GET /decks/none`).
 
 Three moves in a row refused with nobody asked end the job (`STALLS`): a pump that has failed would otherwise put every pocket in doubt.
 After a cancel only steps 1 to 3 are made, and of step 2 only for a card that stepped aside (`jobs.TIDY`). Tests: `test_retrieve_job.py`.
