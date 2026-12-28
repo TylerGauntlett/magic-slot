@@ -3,13 +3,13 @@ id: T-0482
 title: Choose the peel posts' set-back and spacing for how far a held card hangs, as well as for doubles
 lane: mech
 phase: F1
-status: todo
+status: claimed
 priority: 3
 model: opus
 depends_on: []
 needs: none
 outputs: [lanes/mech/, cad/parts/, docs/interfaces/ICD-01-mechanical.md, human/bench/B-002-pick-rig.md, lanes/mech/findings/T-0482.md]
-claimed_by:
+claimed_by: R-20261228-2125-worker-T-0482
 ---
 
 ## Goal
