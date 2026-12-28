@@ -121,17 +121,22 @@ def state():
     return info.get("state"), info.get("state_message", "").strip()
 
 
+def first(words):
+    """The line that says why. The rest names Klipper's own commands, which nobody types here; step 4.2 prints it whole."""
+    return words.partition("\n")[0]
+
+
 def ready():
     """Return once the firmware runs. A stopped one, as after the 24 V plug was out, is started again, once."""
     now, words = state()
     if now == "ready":
         return
     if CHECKED.exists():                                 # only at `start`: a service that may drive the machine waits for this firmware
-        raise Stop(f"The firmware is not ready: {words}\nDo step 4.2 of the setup guide, then this step again.")
+        raise Stop(f"The firmware is not ready: {first(words)}\nDo step 4.2 of the setup guide, then this step again.")
     if now == "startup":
         say("The firmware is starting. This takes up to two minutes.")
     else:
-        say(f"The firmware has stopped, as it does when the 24 V plug was out. It says: {words}\nStarting it again. This takes up to two minutes.")
+        say(f"The firmware has stopped, as it does when the 24 V plug was out. It says: {first(words)}\nStarting it again. This takes up to two minutes.")
         if not service("restart", unit="klipper"):
             raise Stop("The firmware could not be started again. What systemctl said is above. Do step 3.5 of the setup guide, then this step again.")
     reset, end = False, time.monotonic() + START_S
@@ -147,7 +152,7 @@ def ready():
                 call("/printer/firmware_restart", {})
         except Stop:                                     # restarting
             pass
-    raise Stop(f"The firmware does not come back. It says: {words}\nLook whether the 24 V plug is in, and type the command again. If that does "
+    raise Stop(f"The firmware does not come back. It says: {first(words)}\nLook whether the 24 V plug is in, and type the command again. If that does "
                "not help, do step 4.2 of the setup guide, then this step again.")
 
 

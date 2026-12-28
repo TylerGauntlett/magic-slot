@@ -220,10 +220,10 @@ def test_after_the_24_v_plug_was_out_it_starts_the_firmware_again_and_goes_on(w)
     (cm.PASSED / "switches").touch()
     rc, out = w.run("track", "", "3")
     assert rc == 1 and cm.PLUG_BACK in out and w.systemctl == [], out
-    w.stand.state, w.stand.words = "shutdown", "Lost communication with MCU 'mcu'"
+    w.stand.state, w.stand.words = "shutdown", "Lost communication with MCU 'mcu'\nOnce the underlying issue is corrected, use the\n\"FIRMWARE_RESTART\" command"
     rc, out = w.run("track", "", "1")
     assert rc == 0 and w.systemctl == ["klipper restart"] and w.stand.resets == 0, out
-    assert out.index("Lost communication") < out.index("The firmware runs.") < out.index("Hands out"), out
+    assert out.index("Lost communication") < out.index("The firmware runs.") < out.index("Hands out") and "FIRMWARE_RESTART" not in out, out
     assert w.run("reach", "", "1")[0] == 0 and w.systemctl == ["klipper restart"]      # it runs: left alone
 
 

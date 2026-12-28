@@ -3,7 +3,7 @@ id: T-0480
 title: Let the motor check say what the setup guide says after the 24 V plug was out, and run the reader's own commands in CI
 lane: fw
 phase: F1
-status: claimed
+status: review
 priority: 3
 model: opus
 depends_on: []
