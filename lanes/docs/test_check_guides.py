@@ -361,6 +361,12 @@ def test_the_setup_guide_runs_every_part_of_the_check_of_the_motors():
         if part in cm.MOTORS:
             label, socket = cm.MOTORS[part][4:6]
             assert f"cable `{label}` belongs in socket {socket}" in step, part
+    # What the script says before each part is the step's own Way round line: when the tower's lid is on, and where things stand (T-0480).
+    for n, part in enumerate([*cm.PARTS, "start"], 8):
+        assert re.findall(r"^- \*\*Way round:\*\* (.+)$", guide.split(f"### Step 4.{n} ·")[1].split("\n### ")[0], re.M) == [cm.BEFORE[part]], part
+    # After the 24 V plug was out: the guide's paragraph promises what the script says and does.
+    promise = "type the command again: it finds the firmware stopped and starts it by itself, which takes up to two minutes."
+    assert promise in " ".join(guide.split()) and promise in cm.PLUG_BACK
     source = Path(cm.__file__).read_text()
     assert "`The Card Catalog service is running`" in guide and "The Card Catalog service is running" in source
 

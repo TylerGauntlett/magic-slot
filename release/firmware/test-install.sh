@@ -7,6 +7,8 @@
 #   4. with Klipper's controller simulated (Klipper's own file-output mode, against the real board's data dictionary,
 #      built here from the installed Klipper tree), HOME and the smoke commands sent through Moonraker's HTTP API run;
 #      host and board report the same pinned version; a refusal comes back through Moonraker with its E_ name
+#   4a. (T-0480) the commands of steps 4.1 to 4.4 of the setup guide, taken out of the guide, run as a reader types them and find
+#      what their Check lines promise
 #   4b. the saved calibration (T-0340; ICD-03 section 2): SET_POCKET_OFFSET and SET_LEVEL_OFFSET sent, save_variables read
 #      back through Moonraker, and again after a firmware restart; then with Klipper's variables file deleted, emptied,
 #      cut short at five places and filled with zero bytes, what Klipper does at start-up, and which restart brings it back;
@@ -14,7 +16,8 @@
 #      whatever happens to that check; the check reads the file as the installed Klipper does (test-check-variables.py)
 #   4c. (T-0448) the check of the motors before the first HOME: check-motors.py runs CHECK_MOTOR through Moonraker, a motor said to
 #      turn the wrong way runs with its direction reversed after the restart it asks for and after install.sh has run again, and
-#      a machine is not counted as checked before every part has passed
+#      a machine is not counted as checked before every part has passed; (T-0480) with the board gone, as with the 24 V plug out,
+#      it says so, and once the board is back it starts Klipper again by itself; install.sh names the check until it is done
 #   5. Moonraker listens on the Pi's own address only, and its update manager is absent; the README's clone works
 #   6. the recognition index (T-0212, T-0256): the pinned pair in ~/card-catalog/index; a wrong checksum (either file)
 #      or format is refused with the index left as it was and nothing left behind; a pin change keeps the old index in
@@ -65,6 +68,7 @@ run_install() {  # run_install [VAR=VALUE...]: install.sh as pi, with those vari
 # said [GREP OPTIONS] PATTERN: the last run_install printed it. No pipe: under pipefail "echo | grep -q" fails when grep
 # leaves at the first match while echo is still writing (T-0340, T-0213).
 said() { grep -q "$@" <<< "$out"; }
+names_check() { said 'done\. Check: .*check-motors\.py switches$'; }  # install.sh's last line sends the reader to the check
 said_second() { grep -q "$@" <<< "$second"; }  # the same of section 2's run
 leftovers() { find "$CC" -maxdepth 1 -name '.*' ! -name .card-data.lock -printf '%f '; }  # the swap's and staging folders, if any
 index_is() {  # index_is DIR NPZ_SHA JSON_SHA
@@ -170,6 +174,22 @@ if wait_for 90 ready; then ok "Klipper ready on the installed printer.cfg with t
 host_ver="$(curl -fsS "$API/printer/info" | jq_py "d['result']['software_version']")"
 echo "host $host_ver, board build $board_ver, pinned $VERSION"
 [ "$host_ver" = "$VERSION" ] && [ "$board_ver" = "$VERSION" ] && ok "host and board report $VERSION" || fail "versions differ"
+
+echo "== 4a. the setup guide's own commands, steps 4.1 to 4.4 (T-0480)"
+guide_step() {  # guide_step N TEXT: the first command under step 4.N's Do line, run as the reader; it must print one line with TEXT
+  local cmd got
+  cmd="$(awk -v n="### Step 4.$1 " 'index($0, "### ") == 1 { on = index($0, n) == 1; go = 0 } on && /^- \*\*Do:/ { go = 1 }
+    on && go && /^        / { sub(/^ +/, ""); print; exit }' "$REPO/release/guide/SETUP.md")"
+  [ -n "$cmd" ] || { fail "step 4.$1: no command found in SETUP.md"; return 0; }
+  got="$(cd "$H" && sudo -u "$U" -H bash -c "$cmd" || true)"
+  echo "    \$ $cmd"; echo "    $got"
+  if [ "$(wc -l <<< "$got")" = 1 ] && grep -qF -- "$2" <<< "$got"; then ok "step 4.$1 prints $2"; else fail "step 4.$1 printed '$got', want $2"; fi
+}
+guide_step 1 "$VERSION"
+guide_step 2 '"ready"'
+guide_step 3 "\"$VERSION\""
+guide_step 4 "\"$VERSION\""
+
 send() { curl -sS -o /tmp/reply.json -w '%{http_code}' -X POST "$API/printer/gcode/script" --data-urlencode "script=$1"; }
 code="$(send HOME)"
 [ "$code" = 200 ] && ok "HOME through Moonraker: HTTP 200" || { fail "HOME: HTTP $code"; cat /tmp/reply.json; }
@@ -390,6 +410,18 @@ check_motors() {  # check_motors PART KEYS: as pi, with those keys typed; sets o
   echo "$out" | sed 's/^/    | /'
 }
 wait_for 60 ready || fail "not ready"
+# The board without its power, and back (T-0480): without the drop-in Klipper looks for a board that is not there.
+no_board=/etc/systemd/system/klipper.service.d/ci-simulated-board.conf
+as_pi "mkdir -p card-catalog/motors-check && touch card-catalog/motors-check/switches"
+mv "$no_board" /tmp/board.conf; systemctl daemon-reload; sv_restart
+check_motors reach '\n1\n'
+[ "$rc" = 1 ] && said 'does not come back' && said '24 V plug' && ! said 'Hands out' && ok "no board: it waits, says so, and moves nothing" || fail "no board: exit $rc"
+gone="$(state)"; echo "Klipper with no board: $gone"
+mv /tmp/board.conf "$no_board"; systemctl daemon-reload; systemctl reset-failed klipper
+starts0="$(starts)"
+check_motors reach '\n1\n'
+[ "$gone" = error ] && [ "$(starts)" -gt "$starts0" ] && [ "$rc" = 0 ] && said 'Starting it again' && said 'PASSED: reach' && ok "the board is back: it starts Klipper again by itself and goes on" || fail "the board is back: exit $rc, Klipper was '$gone'"
+rm -rf "$CC/motors-check"
 is_now="$(dir_pin x)"
 # The simulated board's switches always read open, so the part that waits for a person's hand is the stand-in's; here it counts as passed.
 as_pi "mkdir -p card-catalog/motors-check && touch card-catalog/motors-check/switches"
@@ -401,6 +433,10 @@ check_motors track '\n2\n'
 [ "$rc" = 1 ] && [ "$(dir_pin x)" = "!$is_now" ] && [ "$(dir_pin y)" = Y_DIR ] && ok "a motor that turned the wrong way: Klipper runs with $(dir_pin x)" || fail "exit $rc, dir_pin '$(dir_pin x)', was '$is_now'"
 run_install
 [ -f "$DATA/config/card-catalog-direction-x.cfg" ] && [ "$(dir_pin x)" = "!$is_now" ] && ok "install.sh leaves the direction alone" || fail "the direction is gone after install.sh"
+names_check && ! said 'HOME' && ok "install.sh's last line sends a machine not checked yet to the check, not to HOME" || fail "install.sh's last line (above)"
+as_pi "touch card-catalog/motors-checked"; run_install
+said "done\. Check: Klipper must report $VERSION" && ! names_check && ok "and not a machine that has been checked" || fail "install.sh's last line on a checked machine (above)"
+rm "$CC/motors-checked"
 check_motors start '\n'
 [ "$rc" = 1 ] && said "track, lift" && [ ! -e "$CC/motors-checked" ] && ok "not counted as checked with two parts to go" || fail "start: exit $rc"
 rm -rf "$DATA/config/card-catalog-direction-x.cfg" "$CC/motors-check"

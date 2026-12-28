@@ -32,12 +32,13 @@ class Stand:
     def __init__(self):
         self.down, self.hand, self.scripts = set(), [], []
         self.state, self.cover, self.config = "ready", "RELEASED", None
+        self.words, self.after, self.resets = "why", "ready", 0        # `after`: what a new start of Klipper ends in
         self.pins = {a: a.upper() + "_DIR" for a in "xyz"}
 
     def answer(self, path, data):
         path = urllib.parse.unquote(path)
         if path == "/printer/info":
-            return {"state": self.state, "state_message": "why"}
+            return {"state": self.state, "state_message": self.words}
         if path == "/printer/query_endstops/status":
             if self.hand:
                 self.down = self.hand.pop(0)
@@ -52,6 +53,9 @@ class Stand:
             self.scripts.append(data["script"][0])
             return "ok"
         if path == "/printer/firmware_restart":          # Klipper reads the files again; the last one named wins
+            self.resets += 1
+            if self.state != "ready":
+                self.state = "ready"
             for f in sorted(self.config.glob("card-catalog-direction-*.cfg")):
                 m = re.search(r"^\[stepper_(.)\]\ndir_pin: (\S+)$", f.read_text(), re.M)
                 self.pins[m[1]] = m[2]
@@ -93,9 +97,13 @@ class World:
         self.unit_runs, self.systemctl = False, []
         cm.running = lambda: self.unit_runs
         cm.service = self.service
-        cm.WAIT_S = 180
+        cm.WAIT_S, cm.START_S = 180, 0.3
 
-    def service(self, *words):
+    def service(self, *words, unit="card-catalog"):
+        if unit == "klipper":
+            self.systemctl.append("klipper " + words[0])
+            self.stand.state = self.stand.after
+            return True
         self.systemctl.append(words[0])
         self.unit_runs = {"start": True, "stop": False}.get(words[0], self.unit_runs)
         return True
@@ -195,15 +203,67 @@ def test_a_dead_switch_a_broken_wire_and_two_swapped_plugs_are_told_apart(w):
 
 def test_a_firmware_that_is_not_there_or_not_ready(w):
     cm.CHECKED.touch()
-    w.stand.state = "shutdown"
+    w.stand.state = w.stand.after = "error"                        # the 24 V plug is still out
     rc, out = w.run("switches")
-    assert rc == 1 and "step 4.2" in out and not cm.CHECKED.exists(), out
+    assert rc == 1 and "step 4.2" in out and "24 V plug is in" in out and not cm.CHECKED.exists(), out
+    assert w.systemctl == ["klipper restart"] and w.stand.scripts == [], w.systemctl
     api, cm.API = cm.API, "http://127.0.0.1:9"
     try:
         rc, out = w.run("track")
     finally:
         cm.API = api
     assert rc == 1 and "does not answer" in out and w.stand.scripts == [], out
+
+
+def test_after_the_24_v_plug_was_out_it_starts_the_firmware_again_and_goes_on(w):
+    cm.PASSED.mkdir()
+    (cm.PASSED / "switches").touch()
+    rc, out = w.run("track", "", "3")
+    assert rc == 1 and cm.PLUG_BACK in out and w.systemctl == [], out
+    w.stand.state, w.stand.words = "shutdown", "Lost communication with MCU 'mcu'"
+    rc, out = w.run("track", "", "1")
+    assert rc == 0 and w.systemctl == ["klipper restart"] and w.stand.resets == 0, out
+    assert out.index("Lost communication") < out.index("The firmware runs.") < out.index("Hands out"), out
+    assert w.run("reach", "", "1")[0] == 0 and w.systemctl == ["klipper restart"]      # it runs: left alone
+
+
+def test_a_board_that_kept_its_power_and_shut_down_is_reset_once(w):
+    cm.PASSED.mkdir()
+    (cm.PASSED / "switches").touch()
+    w.stand.state, w.stand.after, w.stand.words = "shutdown", "error", "mcu: Can not update MCU 'mcu' config as it is shutdown"
+    rc, out = w.run("track", "", "1")
+    assert rc == 0 and w.stand.resets == 1 and w.systemctl == ["klipper restart"], out
+
+
+def test_a_firmware_that_is_starting_is_waited_for_and_not_started_again(w):
+    cm.PASSED.mkdir()
+    (cm.PASSED / "switches").touch()
+    w.stand.state = "startup"
+    rc, out = w.run("track")
+    assert rc == 1 and "is starting" in out and "does not come back" in out and w.systemctl == [], out
+    threading.Timer(0.1, lambda: setattr(w.stand, "state", "ready")).start()
+    rc, out = w.run("track", "", "1")
+    assert rc == 0 and w.systemctl == [], out
+
+
+def test_start_leaves_the_firmware_alone_on_a_machine_whose_service_may_run(w):
+    cm.CHECKED.touch()
+    w.stand.state = "shutdown"
+    rc, out = w.run("start")
+    assert rc == 1 and "step 4.2" in out and w.systemctl == [] and cm.CHECKED.exists(), out
+
+
+def test_the_towers_lid_is_named_before_anything_is_asked_for(w):
+    w.stand.hand = list(GOOD)
+    out = w.run("switches")[1]
+    assert out.index(cm.BEFORE["switches"]) < out.index("The track's home switch") and out.index("with the tower's lid on") < out.index("take the lid off."), out
+    assert "lid" not in w.run("start")[1]                          # parts are missing: nothing to close yet
+    w.stand.down = {"track"}
+    for part in ("track", "reach", "lift"):
+        out = w.run(part, *([] if part == "track" else ["", "1"]))[1]
+        assert cm.BEFORE[part] in out, out
+    (cm.PASSED / "track").touch()
+    assert cm.BEFORE["start"] in w.run("start", "")[1]
 
 
 if __name__ == "__main__":
