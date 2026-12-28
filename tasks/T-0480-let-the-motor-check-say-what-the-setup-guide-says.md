@@ -3,13 +3,13 @@ id: T-0480
 title: Let the motor check say what the setup guide says after the 24 V plug was out, and run the reader's own commands in CI
 lane: fw
 phase: F1
-status: todo
+status: claimed
 priority: 3
 model: opus
 depends_on: []
 needs: none
 outputs: [release/firmware/check-motors.py, release/firmware/install.sh, .github/workflows/fw-pi-install.yml, lanes/fw/findings/T-0480.md]
-claimed_by:
+claimed_by: R-20261228-2052-worker-T-0480
 ---
 
 ## Goal
