@@ -3,7 +3,7 @@ id: T-0470
 title: Bring the architecture's parts figures and the lock sweep's stated period up to what is true, and hold the first to the register
 lane: sys
 phase: F1
-status: review
+status: done
 priority: 3
 model: opus
 depends_on: []

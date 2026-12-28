@@ -357,6 +357,8 @@ is in [`human/calls/CALLS.md`](calls/CALLS.md).
 | **C-2360** | How the rail is held with both struts off (T-0462) | A strip of polyimide tape from each post to the lid beside it | A printed clamp, or nothing until `mech` has answered | One step (19.8) and the words that peel it off |
 | **C-2361** | What follows once the column is closed (T-0462) | A full calibration of the wall, as the setup guide asks after a bin was taken off | "Calibrate one bin" twice: a few minutes instead of about ten, but it does not see the rail or the photo station | One paragraph and one table row |
 | **C-2362** | Which way the machine is told of cards that moved (T-0462) | The person marks the pocket on the wall map | Check all twelve pockets every time | One paragraph |
+| **C-2363** | How the architecture gives the machine's cost (T-0470) | It points at the order page and states no amount | The total and row count, with a check in `board` that holds them to the register | One sentence and a small check; every price change would then edit the architecture |
+| **C-2364** | Whether the lock sweep also starts on pushes to `main` (T-0470) | No: only the label is late, and it could cancel pull requests' `run lock` checks | A `push` trigger, in a concurrency group of its own | Two lines in `lock-sweep.yml` |
 
 <!-- calls:previous -->
 The run before: C-2302 to C-2345, in [`human/calls/CALLS.md`](calls/CALLS.md).

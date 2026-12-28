@@ -143,3 +143,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0253: ICD-01 section 5, "The Z home line": far-edge lead-in 4.7, not 3.1 (`bin_shell.ZH_FAR`, derived from your `ZH_RIDE`); → see `lanes/cad/findings/T-0253.md`
 - from T-0254: `section_check.py`'s hinge is now cad's drawn one (1.25 up, 1.162 in); → see `lanes/cad/findings/T-0254.md`
 - from T-0271: T-0290 (the lift nut) must run `python3 demo/cad_sync.py` when it empties `ACCEPTED`, or the demo workflow's `cad-positions` job and `test_cad_conflicts_are_what_the_collision_sweep_finds` fail (a comment above `ACCEPTED` says so). → see `lanes/demo/findings/T-0271.md`
+- from T-0171: lifting the last frame leaves the starter's top rail held by the tower socket and the first frame only, for as long as the bins go in; → see `lanes/demo/findings/T-0171.md`
