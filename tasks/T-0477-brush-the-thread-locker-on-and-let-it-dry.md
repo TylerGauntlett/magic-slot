@@ -3,13 +3,13 @@ id: T-0477
 title: Say in the guide that the thread locker is brushed on and dries before the screw goes in
 lane: docs
 phase: F1
-status: todo
+status: claimed
 priority: 3
 model: opus
 depends_on: [T-0350]
 needs: none
 outputs: [release/guide/ASSEMBLY.md, lanes/docs/findings/T-0477.md]
-claimed_by:
+claimed_by: R-20261228-2045-worker-T-0477
 ---
 
 ## Goal
