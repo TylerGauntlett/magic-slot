@@ -10,6 +10,7 @@ the camera bay below it, neither a pocket.
 import asyncio
 import contextlib
 import json
+import random
 import re
 import sys
 import types
@@ -2067,7 +2068,8 @@ def test_the_mouth_threshold_separates_a_full_pile_from_a_lodged_card_on_trays_t
 
 # ---- everything at once ----------------------------------------------------------------------------------
 
-def soak(seed, cards=300, retrievals=15, noise=0.0, reader=None, wrong=0.0, reread=False, physical=False):
+def soak(seed, cards=300, retrievals=15, noise=0.0, reader=None, wrong=0.0, reread=False, physical=False, sure_wrong=0.0,
+         correct=0.0, repeat=None):
     """As simulation/twin/soak.py, driven by this state machine: a person clears every jam and the planner
     stand-in files only onto pockets that are not suspect. Then every suspect pocket is re-verified.
 
@@ -2087,16 +2089,33 @@ def soak(seed, cards=300, retrievals=15, noise=0.0, reader=None, wrong=0.0, rere
     `exact` when they come back, and an exact card of it may be lost or checked out at the same time.
     `twin.wrong_guesses` counts the `name_only` answers whose best guess was wrong. `m.created_as` (T-0280) is the true
     printing of the physical card each catalog card was made for, read from the twin when the card row is created;
-    `wrong_settles(m)` compares the settles against it."""
+    `wrong_settles(m)` compares the settles against it.
+
+    A person's answers (T-0451), all three on random streams of their own, so that without them nothing changes:
+    `sure_wrong`: the share of `exact` answers that name the other candidate, a mistake no Review entry shows. `correct`: once
+    filing ends a person looks at every stored card that was not read as `exact` and right, and names this share of them
+    (`answer`); `m.answers` is what he said, by catalog card. `repeat`: the chance that a card photographed before is read exactly
+    as it was the last time it could be read; None: every photograph is a fresh draw. `twin.readings` keeps, by the `uid` of the physical card,
+    every reading of it, for `judge_answers`."""
     twin = Twin(params=P.Params(faults=P.ASSUMED_RATES, seed=seed, touch_noise_mm=noise), layout=P.ENCLOSED_LAYOUT)
     if reader is not None:
-        import random  # noqa: PLC0415
         rng, oracle, (p_name, p_none) = random.Random(1000 + seed), twin.visible_printing, reader
         guess = random.Random(2000 + seed)
         twin.wrong_guesses = 0
+        slip, again = random.Random(3000 + seed), random.Random(4000 + seed)
+        twin.readings = {}
         def station():
             seen, draw = oracle(), rng.random()
             twin.last_seen = seen                                 # ground truth for `m.created_as`, never read by the service
+            twin.last_uid = twin.held[0].uid if seen else None
+            said = twin.readings.setdefault(twin.last_uid, [])
+            before = [r for r in said if r["id"]]
+            fresh = answer(seen, draw)
+            if before and repeat is not None and again.random() < repeat:
+                fresh = dict(before[-1])
+            said.append(fresh)
+            return fresh
+        def answer(seen, draw):
             if seen is None or draw < p_none:
                 return {"outcome": "none", "id": None, "candidates": []}
             if draw < p_none + p_name:
@@ -2105,10 +2124,13 @@ def soak(seed, cards=300, retrievals=15, noise=0.0, reader=None, wrong=0.0, rere
                     ids.reverse()                                 # the best guess is the other printing
                     twin.wrong_guesses += 1
                 return {"outcome": "name_only", "id": ids[0], "confidence": 0.5, "candidates": ids}
+            if sure_wrong and slip.random() < sure_wrong:
+                seen = partner(seen) if physical else seen + "-other"
             return {"outcome": "exact", "id": seen, "confidence": 0.9, "candidates": [seen]}
         twin.visible_printing = station
     m = Machine(twin)
     record_creation(twin, m)
+    m.answers = {}
     storage = [p.pocket_id for p in twin.pockets.values() if p.role == "storage"]
 
     def person():
@@ -2138,6 +2160,8 @@ def soak(seed, cards=300, retrievals=15, noise=0.0, reader=None, wrong=0.0, rere
             attempt(lambda: m.intake(*pick_pockets()))
     m.queue_after_filing = Counter(r[0] for r in m.db.execute("SELECT outcome FROM review_queue"))
     m.filed = m.db.execute("SELECT COUNT(*) FROM placement").fetchone()[0]
+    if correct:
+        person_names_cards(m, storage, correct, random.Random(5000 + seed))
     for card_id in range(5, 5 + retrievals * 7, 7):
         attempt(lambda: m.retrieve(card_id))
     wrong_unmarked = set(catalog.diff(twin, m.db)) - m.suspect
@@ -2179,11 +2203,11 @@ def soak(seed, cards=300, retrievals=15, noise=0.0, reader=None, wrong=0.0, rere
             for c in back:
                 m._move(c, "checkout", OUTPUT, None, "taken")
         catalog.rebuild_placement(m.db)
-        returned = [card.printing for card in twin.pockets[OUTPUT].stack]
+        returned = list(twin.pockets[OUTPUT].stack)
         twin.pockets[OUTPUT].stack.clear()
         m.tray_closed(OUTPUT)
         m.tray_opened(INPUT)
-        twin.load(INPUT, returned)
+        twin.pockets[INPUT].stack.extend(returned)                # the same physical cards, so the twin's `uid`s stay (T-0451)
         m.tray_closed(INPUT)
         guard = 0
         while twin.pockets[INPUT].stack and guard < 100:
@@ -2206,13 +2230,29 @@ def record_creation(twin, m) -> None:
     """Keep `m.created_as`: catalog card id to the true printing of the physical card it was made for (T-0280). A card row
     is made in the cycle whose photo the station just took, so the twin's `last_seen` (set by the soak's station, else
     read from the twin's oracle) is that card. Ground truth for the judge only."""
-    m.created_as = {}
+    m.created_as, m.made_for = {}, {}                              # `made_for`: the twin's `uid` of that card (T-0451)
     real = m._new_card
     def new_card(printing, confidence, candidates=None, why=None):
         card_id = real(printing, confidence, candidates, why)
         m.created_as[card_id] = getattr(twin, "last_seen", None)
+        m.made_for[card_id] = getattr(twin, "last_uid", None)
         return card_id
     m._new_card = new_card
+
+
+def person_names_cards(m, storage, share, rng) -> None:
+    """A person names `share` of the stored cards the camera did not read as `exact` and right, each as what it is (the row
+    `corrections.py` writes). `m.answers`: card id to the printing said."""
+    for card_id, printing, outcome in m.db.execute(
+            f"SELECT card_id, scryfall_id, outcome FROM card_identity JOIN placement USING (card_id) "
+            f"WHERE pocket_id IN ({','.join('?' * len(storage))}) ORDER BY card_id", storage).fetchall():
+        true = m.created_as[card_id]
+        if (printing, outcome) != (true, "exact") and rng.random() < share:
+            with m.db:
+                m._printing_row(true)
+                m.db.execute("INSERT INTO ident_log (ts, card_id, scryfall_id, source, printing_sure) VALUES ('t', ?, ?, 'user', 1)",
+                             (card_id, true))
+            m.answers[card_id] = true
 
 
 def _settle_rows(m) -> list:
@@ -6340,7 +6380,6 @@ def test_covers_lifted_at_random_drop_nothing_and_lose_nothing(seed):
 
     Right after the touch that sets a card down too: `RELEASE` still works with a cover off, and lays the card on the pile
     the head rests on (the twin since T-0314)."""
-    import random
     rng = random.Random(seed)
     twin, m, w, feed = by_column(4, [f"c{i}" for i in range(12)])
     pockets = [A, B, FAR, FAR2, LOW, 43]
