@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0190: the track motor's connector face is at y 182.47 over the curb; its cable must route forward clear of the pinion → see `lanes/cad/findings/T-0190.md`
 - from T-0219: the cover prompt lists a joint, the end cap and a broken wire as other causes of an open loop; reorder if the bench shows joints open it often → see `lanes/app/findings/T-0219.md`
 - from T-0227: `lanes/elec/RECORD.md:8` still says "pocket 19 over bay 1"; by column the station is 7. Fix in your next edit (T-0240 or T-0243) → see `lanes/docs/findings/T-0227.md`
 - from T-0217: the camera cable's route is 123 to 137 mm of a 200 mm cable and no longer straight; `pi_reach.py` is stale (**T-0272**, after T-0269 moves the route) → see `lanes/cad/findings/T-0217.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0419: the guides and `check-motors.py` name the lift's socket `ZM`, as printed; ICD-02 section 8 says so since the review, nothing to do. → see `lanes/docs/findings/T-0419.md`
 - from T-0442: `cable_runs.py` `TO_Y_HOME` passes through the switch's wall at (−28.1, 176, b + 2.0). → see `lanes/docs/findings/T-0442.md`
 - from T-0444: a way or a branch that moves in `cable_runs.py` (`WAY`, `LIFT_WAY`, `TO_…`, `Y_HOME`, `Z_HOME`) turns `demo` red until `demo/components.json` follows → see `lanes/demo/findings/T-0444.md`
+- from T-0456: the tee stands at y 111 (was 105); → see `lanes/cad/findings/T-0456.md`

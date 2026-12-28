@@ -42,3 +42,8 @@ task says whether that works with stock Klipper as pinned, and builds it if it d
 - An encoder or any bought part.
 
 Created by R-20261228-0458-synthesizer (2026-12-28) from the review note of T-0420 (#672). G2's freeze does not wait on this task (C-2300).
+
+## Amendment (R-20261228-1511-synthesizer, 2026-12-28)
+
+The six interface documents are **Frozen** since gate G2 (2026-12-28). If this task changes one: a value, a tolerance or a sentence that names nothing new goes in with one change-log
+line; a new or changed name, shape, frame, pin, command or field needs an ADR that names every lane affected (`docs/interfaces/README.md`, ADR-0021 decision 5).

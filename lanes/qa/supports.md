@@ -39,7 +39,7 @@ readings are in, set `BRIDGE_MM` to the bridge reading + 0.5, `REACH_MM` to the 
 | `bin_cap_top` | 82.0 × 247.0 × 101.6 | yes | 400 | 2 | — | — | — | no supports |
 | `bin_clip` | 5.5 × 5.4 × 3.9 | yes | 0 | — | — | — | — | no supports |
 | `bin_cord_bung` | 13.0 × 19.0 × 4.5 | yes | 0 | — | — | — | — | no supports |
-| `bin_deck_board` | 186.0 × 60.0 × 10.0 | yes | 370 | 4 | — | — | — | no supports |
+| `bin_deck_board` | 186.0 × 60.0 × 10.0 | yes | 430 | 4 | — | — | — | no supports |
 | `bin_deck_pi` | 186.0 × 64.0 × 8.0 | yes | 0 | — | — | — | — | no supports |
 | `bin_frame` | 205.0 × 47.0 × 22.0 | yes | 400 | 7 | 2 | — | — | no supports |
 | `bin_keeper` | 12.0 × 10.6 × 3.5 | yes | 0 | — | — | — | — | no supports |

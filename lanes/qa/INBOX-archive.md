@@ -220,3 +220,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0400: B-002 stage 1 could look at the `POWER` marks and try the meter check on the real board → see `lanes/elec/findings/T-0400.md`
 - from T-0390: B-002's proposed row (hold the cart until the motor skips) now also shows the service calibrating, if the service runs → see `lanes/app/findings/T-0390.md`
 - from T-0403: single touches no longer make fault 2 of T-0389 likely between 0.030 and 0.050 mm (2 in 25,440 filings at 0.050 mm with 2 % doubles), but TH-H2's condition of three-sample touches there still stands → see `lanes/app/findings/T-0403.md`
+- from T-0406: B-002 should run the mast loop on the lift rig: does it stand, does it rub, do the ties hold → see `lanes/cad/findings/T-0406.md`
