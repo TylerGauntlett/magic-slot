@@ -80,7 +80,7 @@ Every printed piece of the drawn machine, by the name of its file in `cad/parts/
 | Beam root block | `beam_root` | 1 | 11 | A block with two columns that carries the steel beam, a lip that goes down the lift plate, an arm with a round hole for the lift nut, and a small post with a window for a cable tie |
 | Reach motor mount | `reach_motor_mount` | 1 | 11 | A small plate under the reach motor's face, with a flange that screws to the side of the beam's root block, a thin tongue for a cable chain, and a short tab with two nicks for a cable tie |
 | Pick head cage (P-003) | `pick_head` | 1 | 13 | A small open cage that hangs under the beam |
-| Pick head mount plate (P-003) | `pick_head_mount` | 1 | 14 | A small plate the cage hangs from |
+| Pick head mount plate (P-003) | `pick_head_mount` | 1 | 13 | A small plate the cage hangs from |
 | Pick head plunger (P-003) | `pick_head_plunger` | 1 | 13 | A short tube with two legs; the cup screws into it |
 | Peel post, 2 mm (P-004) | `peel_post_2` | 2 | 13 | A tiny insert, pushed into each of the plunger's legs |
 | **In all** | | **85** | | |
@@ -124,21 +124,21 @@ bars, and the lift screw is cut shorter: see "Cut the bought metal" below.
 | Tool | For | From |
 | --- | --- | --- |
 | A Bambu Lab A1 | Every printed piece | `STYLE.md` |
-| A metric hex key set that includes 0.9, 1.5, 2, 2.5, 3 and 4 mm | The screws, named as their bags are labelled. 0.9 mm: the trays' M2 grub screws (chapter 19). 1.5 mm: M2 screws (chapters 2, 3, 7, 12, 13, 14, 18, 20, 22, 24 and 25), and most likely the pulley's (chapter 11). 2 mm: parting two bases (chapter 2), the pinion's set screw (chapter 3), the coupler's screws (chapters 7 and 15), the reach motor's front screws (chapter 11). 2.5 mm: M3 screws and the M4 button heads (chapters 3, 7, 11, 14 and 15). 3 mm: the cart bridge's M5 button head (chapter 3) and the wheels' axle screws (chapters 3, 8, 11 and 15). 4 mm: the mast's M5 screws (chapter 7) | ADR-0016 Amendment 3 C7 and Amendment 4; findings T-0187, T-0180, T-0328 |
+| A metric hex key set that includes 0.9, 1.5, 2, 2.5, 3 and 4 mm | The screws, named as their bags are labelled. 0.9 mm: the trays' M2 grub screws (chapter 19). 1.5 mm: M2 screws (chapters 2, 3, 7, 12, 13, 14, 18, 20, 22, 24 and 25), and most likely the pulley's (chapter 11); it is also the gauge for the reach's home switch (steps 14.10 and 14.11). 2 mm: parting two bases (chapter 2), the pinion's set screw (chapter 3), the coupler's screws (chapters 7 and 15), the reach motor's front screws (chapter 11). 2.5 mm: M3 screws and the M4 button heads (chapters 3, 7, 11, 14 and 15). 3 mm: the cart bridge's M5 button head (chapter 3) and the wheels' axle screws (chapters 3, 8, 11 and 15). 4 mm: the mast's M5 screws (chapter 7) | ADR-0016 Amendment 3 C7 and Amendment 4; findings T-0187, T-0180, T-0328 |
 | A small Phillips screwdriver | The reach motor mount's four countersunk screws, F-011 and F-017 (chapter 11) | `release/bom/bom.csv`, both rows |
 | Open-ended spanners, 7, 8 and 10 mm | 7 mm: the nuts behind the lift plate. 8 mm: the wheels' lock nuts. 8 or 10 mm, whichever fits yours: the eccentric spacers, sold in two sizes (chapters 8 and 15) | F-025; [verified: https://www.makertechstore.com/products/eccentric-spacer, 2026-12-23] |
-| A small flat screwdriver | The screw terminals of the power jack and of the control board (chapter 5); pressing the belt into its clamp (chapter 14); opening the large cable chain (chapter 17); the regulator's output (chapter 18) | ADR-0019; finding T-0168 |
+| A small flat screwdriver | The screw terminals of the power jack and of the control board (chapter 5); pressing the belt into its clamp (chapter 13); opening the large cable chain (chapter 17); the regulator's output (chapter 18) | ADR-0019; finding T-0168 |
 | Two Torx screwdrivers: one that fits the M3 × 8 thread-forming screws (F-006), with a bare shaft of at least 65 mm, and one that fits the M2.5 × 6 screws (F-012) | F-006: the control board, its tray, the decks (chapter 4), the lift stop (chapters 21 and 25; in chapter 25 the whole screwdriver must be shorter than 200 mm). F-012: the Pi and the vacuum sensor (chapter 4) | `release/bom/bom.csv`, F-006 and F-012; the shaft: finding T-0427 |
 | A soldering iron of at most 30 W with its tip at about 300 °C, and solder; a heat gun for the heat-shrink (S-080), which covers the back sensors' six joints and six at the plugs | Parts' own lugs and leads, which have no plug: about 80 joints, all at the bench before the part goes into the machine, never inside it (the switches' and the light strips' in chapter 0, the cover sensors', their plugs' and the joint contacts' in chapters 1 and 22). The switches set the iron's limit | ADR-0019 section 6; the iron: [verified: https://www.farnell.com/datasheets/659393.pdf, 2026-12-24, page 6]; the heat-shrink: ICD-02 section 6 |
-| A multimeter | The switches' lugs and the height they click at (chapter 0); the check at the power jack, before the control board is connected: +24 V on the red wire, and which screw of the board's power terminal is minus (chapter 5); the first power at the board (chapter 8); the tray switches, while they are set and once more in the wall (chapters 19 and 21); the five-pin lead's first wire (chapter 6); the pick head's switch (chapter 13); that each cover sensor closes and each joint contact carries (chapters 1, 2 and 22); the home switch's click, if you cannot hear it (step 18.9); the four switch pairs from the cart (chapter 17) | ADR-0019 decision 8; finding T-0060 |
+| A multimeter | The switches' lugs and the height they click at (chapter 0); the check at the power jack, before the control board is connected: +24 V on the red wire, and which screw of the board's power terminal is minus (chapter 5); the first power at the board (chapter 8); the tray switches, while they are set and once more in the wall (chapters 19 and 21); the five-pin lead's first wire (chapter 6); the pick head's switch (chapter 13); the reach's home switch (steps 14.10 and 14.11); that each cover sensor closes and each joint contact carries (chapters 1, 2 and 22); the home switch's click, if you cannot hear it (step 18.9); the four switch pairs from the cart (chapter 17) | ADR-0019 decision 8; finding T-0060 |
 | Feeler gauges, 0.15 mm, 0.9 mm and 1.0 mm | 0.15 mm: setting the tray switches (chapter 19). 1.0 and 0.9 mm together: the lift's height while its home switch is set (step 25.4). 1.0 mm alone: the lift's home switch (steps 25.5 and 25.6) and the lift stop (steps 25.10 and 25.11) | ADR-0016 Amendment 4, D3 and D4; findings T-0228 (0.15, was 0.25), T-0418 |
 | A wire stripper | The switches' and the light strips' wires (chapter 0); wire ends for the jack and the lever connectors (chapters 5, 6, 17, 18 and 19); the cover sensors' 28 and 30 AWG wire (chapters 1 and 22) | ADR-0019 section 3; ICD-02 section 6 |
-| Scissors | The wires (chapters 0, 5, 6 and 18); the tape on the switches' lugs (chapter 0); the cable ties (chapters 4, 6, 16, 17 and 21); the air tube (chapter 16); cutting the reach belt (chapter 14); the light strip on its marks (chapter 0), the baking paper and the polarising film (chapter 20); the sensors' wires, tape and heat-shrink (chapters 1 and 22); the tape on the USB plugs (chapter 10); the tape and the two strips for the home switch (chapters 2 and 18); the filament for the trays' wires (chapter 19) and the tape on them (chapters 6, 19 and 21) | ADR-0019 section 4 |
+| Scissors | The wires (chapters 0, 5, 6 and 18); the tape on the switches' lugs (chapter 0); the cable ties (chapters 4, 6, 16, 17 and 21); the air tube (chapter 16); cutting the reach belt (chapter 13); the light strip on its marks (chapter 0), the baking paper and the polarising film (chapter 20); the sensors' wires, tape and heat-shrink (chapters 1 and 22); the tape on the USB plugs (chapter 10); the tape and the two strips for the home switch (chapters 2 and 18); the filament for the trays' wires (chapter 19) and the tape on them (chapters 6, 19 and 21) | ADR-0019 section 4 |
 | A drill, a 2.5 mm bit for metal and an M3 × 0.5 hand tap (S-082, in the parts list) | Two holes in the bought lift plate (chapter 11) | ADR-0016 Amendment 3 C7 item 8 |
-| An M2 × 0.4 tap with a tap wrench, and metal bits of 1.6, 2.4, 3 and 4.5 mm | The thirteen holes in the steel beam, ten of them tapped (chapter 12) | ADR-0016 Amendment 3, findings T-0164, T-0168, T-0408 |
+| An M2 × 0.4 tap with a tap wrench, and metal bits of 1.6, 2.4, 3 and 4.5 mm | The thirteen holes in the steel beam, ten of them tapped (chapter 12); the 1.6 mm bit's smooth end also checks the reach's home switch (step 14.11) | ADR-0016 Amendment 3, findings T-0164, T-0168, T-0408 |
 | A small bench vice | Holding the lift motor's shaft while it is filed and cut (chapter 7); pressing the pin into the mast cap (chapter 15) | ADR-0016 Amendment 3 C8 (T-0374) |
-| A centre punch, a small hammer, two small clamps and some scrap wood | Marking and drilling the beam (chapter 12); tapping the pins in (chapters 11 and 12); one clamp for the belt's pull test (chapter 14) | finding T-0375 |
-| A strong bag and 3 litres of water in bottles, which weigh 3 kg | Testing that the clamp holds the reach belt (chapter 14) | ADR-0016 Amendment 3 C9 |
+| A centre punch, a small hammer, two small clamps and some scrap wood | Marking and drilling the beam (chapter 12); tapping the pins in (chapters 11 and 12); one clamp for the belt's pull test (chapter 13) | finding T-0375 |
+| A strong bag and 3 litres of water in bottles, which weigh 3 kg | Testing that the clamp holds the reach belt (chapter 13) | ADR-0016 Amendment 3 C9 |
 | A phone with a tuner app that shows hertz; without one, a luggage scale that reads 2.5 kg | Tightening the reach belt (chapter 14) | ADR-0016 Amendment 3 C9 |
 | An M5 × 0.8 hand tap (S-075, in the parts list); the M2 tap's wrench turns it and the M3 tap | The M5 threads in the pick head plunger's ports (chapter 13) | finding T-0205 |
 | A fine-tooth hacksaw and a mitre box | Cutting the rails, the mast, the lift screw and the steel beam square ("Cut the bought metal", below); the lift motor's shaft (chapter 7) | finding T-0205 (C-1078) |
@@ -147,7 +147,7 @@ bars, and the lift screw is cut shorter: see "Cut the bought metal" below.
 | Baking paper, one sheet; and a stack of books about 200 mm high | The paper spreads the strips' light (chapter 20). The books hold the camera bin up while its wires are joined (step 18.5) | ICD-06 section 1 (P-002); finding T-0476 |
 | Tin snips | Cutting the shim strip from the roll (S-071) | finding T-0205 |
 | Two sewing needles | Reaching the contacts inside a sensor's plug or socket with the multimeter (chapters 1, 2 and 22) | finding T-0385 |
-| A steel ruler, 300 mm or longer, and a fine marker | Marking the cuts and the lift plate's holes; the straight edge the calipers measure from (steps 2.5 and 3.7); the switches' and power wires (chapters 0, 5 and 18); the camera's cable (chapter 18); the paper and the film (chapter 20); the sensors' wires (chapters 1, 22 and 24); the filament (chapters 17 and 19); the switch wires and the air tube (chapter 16); the room in front of the trays' wires (chapter 21); setting the rail keepers (chapter 23); the reach belt and the beam (chapter 14); where the mast stands while the lift's home switch is set (chapter 25); the marker also numbers the switches (chapter 0) | findings T-0147, T-0205, T-0330 |
+| A steel ruler, 300 mm or longer, and a fine marker | Marking the cuts and the lift plate's holes; the straight edge the calipers measure from (steps 2.5 and 3.7); the switches' and power wires (chapters 0, 5 and 18); the camera's cable (chapter 18); the paper and the film (chapter 20); the sensors' wires (chapters 1, 22 and 24); the filament (chapters 17 and 19); the switch wires and the air tube (chapter 16); the room in front of the trays' wires (chapter 21); setting the rail keepers (chapter 23); the reach belt (chapter 13) and the beam (chapter 14); where the mast stands while the lift's home switch is set (chapter 25); the marker also numbers the switches (chapter 0) | findings T-0147, T-0205, T-0330 |
 | A card strip: 10 mm wide and as long as the card, cut from a Magic card you can spare; and a paper strip: 10 mm wide and 180 mm long, cut from printer paper | Setting the home switch in the lift tower base (steps 18.9 and 18.10). A whole card does not fit there | ICD-01 section 6, X home row; findings T-0373, T-0380 |
 | Two pieces of printer filament, 1.75 mm thick, 600 mm and 300 mm long, cut from any spool | 600 mm: pulling the cart's cables under the two decks (chapter 17). 300 mm: pulling the tray switches' wires through the input/output bin (chapter 19) | findings T-0424, T-0415 |
 | A strip of printer paper, about 15 mm wide and 60 mm long | Setting the screw behind the top guide rail (chapter 24) | finding T-0328 |
@@ -1940,7 +1940,7 @@ both off the printed parts: the compound can crack plastic
 - **Parts:** 2 × flanged bearing (S-053), 1 × shim ring 3 × 5 × 0.5 mm (F-028), retaining compound (S-074)
 - **Tools:** none
 - **Picture:** required (shim ring, bearing with its flange down, bearing with its flange up, on the pin further back) — `img/A-11.12.png`, not rendered yet
-- **Way round:** Only on the pin further back. From below: the shim ring, one bearing with its flange down, one with its flange up. The two flanges make a channel for the belt. One small drop, on the pin only, wiped off below the ring. Leave the front pin bare until step 14.9.
+- **Way round:** Only on the pin further back. From below: the shim ring, one bearing with its flange down, one with its flange up. The two flanges make a channel for the belt. One small drop, on the pin only, wiped off below the ring. Leave the front pin bare until step 14.6.
 - **Do:** On the rear pin, stack the shim ring and the two bearings, with a drop of retaining compound between pin and bearings.
 - **Check:** Both bearings touch each other and spin freely. The upper one is level with the pin's end.
 - **If not:** If a bearing scrapes, measure the ring: it may be 5.1 mm across at most. An M3 washer (F-022) is wrong here: it is 7 mm across and rubs on the bearing's shield, which turns with the outer ring.
@@ -2094,10 +2094,11 @@ Roll the switch's wires into a coil, tape the coil together and lay it at the le
 you tilt the beam, the bearings at the front end do not slide off their pin, and nothing sticks out of the beam's top. On the root block the home switch sits at the low end of its slots.
 
 ## 13. Pick head
-<!-- source: cad/parts/pick_head.py; findings T-0060 (the head, its trip), T-0111 (the fitting); ADR-0002 (one cup, two posts); human/bench/B-002-pick-rig.md step G (setting the trip) -->
+<!-- source: cad/parts/pick_head.py; findings T-0060 (the head, its trip), T-0111 (the fitting); ADR-0002 (one cup, two posts); human/bench/B-002-pick-rig.md step G (setting the trip); the belt (steps 13.10 to 13.12): ADR-0016 Amendment 3 C9, findings T-0408, T-0375 -->
 
 Parts for this chapter: 1 pick head cage, 1 plunger, 2 peel posts, 1 push-in fitting, 1 switch, 2 screws M2 × 10, 2 nuts M2,
-1 suction cup. Tools: M5 tap with the tap wrench, hex key 1.5 mm, calipers, multimeter.
+1 suction cup, 1 pick head mount plate, 1 belt (470 mm of S-070). Tools: M5 tap with the tap wrench, hex key 1.5 mm, calipers, multimeter,
+scissors, steel ruler, fine marker, small flat screwdriver, one small clamp, a strong bag with 3 litres of water in bottles.
 
 The head has a fixed cage and a plunger that slides up in it by 4 mm. The suction cup hangs from the plunger. When the cup
 touches a card the plunger rises, a small ramp on it moves the switch's lever, and the lift stops. Here the *right* side
@@ -2195,27 +2196,10 @@ If you built the pick rig of bench test B-002, this is the same head: take it fr
 - **Check:** Do the check of step 13.8 again: the beep still stops after about 1 mm.
 - **If not:** If it has changed, the switch slid as you tightened: loosen the screws and do step 13.8 again.
 
-**Chapter check.** Push the cup up ten times. The beep stops every time, at about the same height, and comes back every time. Blow into
-the fitting: the air comes out at the cup.
+**The last three steps get the belt ready.** It pulls the head along the beam. The plate that the head will hang from holds both its ends in a
+clamp, and what follows is easiest while the plate is still loose in your hand.
 
-## 14. Reach: belt, beam and head on the lift carriage
-<!-- source: ADR-0016 Amendment 3 C2, C3 (the L-shaped loop) and C6 item 2; C9 (the belt's length, clamp, tension, note and "Order"); C8 (the lift nut, "Order"); findings T-0408 (the beam's screws, the clamp), T-0392 (the cage's screws), T-0410 (the shim ring), T-0060 (the mount plate), T-0357; the order that lets the closed loop go round the right-hand column is finding T-0375's -->
-
-Parts for this chapter: the carriage from chapter 11, the beam from chapter 12, the head from chapter 13, 1 pick head mount plate, 4
-thin nuts M3, 1 nut M2, 1 belt (470 mm of S-070), 8 screws M3 × 10, 2 washers M3, 4 screws M2 × 5, 1 screw M2 × 10, 2 flanged
-bearings, 1 shim ring, retaining compound, 1 plunger spring, 1 lift nut, 1 cable tie, polyimide tape. Tools: scissors, steel ruler, fine
-marker, small flat screwdriver, hex keys 1.5 and 2.5 mm, one small clamp, a strong bag with 3 litres of water in bottles, a phone with a tuner app
-that shows hertz (or a luggage scale and a strip of scrap wood).
-
-The belt is one loop. Both its ends sit in a clamp on the head's mount plate. It runs from the head forward round the bearings at the
-beam's front end, back beside the beam, and round a corner to the motor's pulley. Its teeth are on the **inside** of the loop.
-The block's right-hand column stands inside the loop too, so the loop goes on before the beam does.
-
-**The beam tightens the belt.** It lies loose and right back while the belt goes on, slides forward about a millimetre until the
-belt sounds the right note, and is screwed tight there. A tighter belt sounds higher. The right note is 110 Hz, the A2 of a tuner app,
-and anything from 105 to 120 Hz is good. Too slack, and the belt jumps teeth; too tight, and it bends the motor's shaft and the printed parts.
-
-### Step 14.1 · Cut the belt to 235 teeth
+### Step 13.10 · Cut the belt to 235 teeth
 
 - **Parts:** 1 × belt (S-070)
 - **Tools:** scissors, steel ruler
@@ -2225,106 +2209,162 @@ and anything from 105 to 120 Hz is good. Too slack, and the belt jumps teeth; to
 - **Check:** Laid flat, the piece is 470 mm long, within one millimetre, and both ends are cut square.
 - **If not:** If it is too long, cut one tooth off. If it is too short, cut a new piece: the roll is long enough for ten.
 
-### Step 14.2 · Press both ends of the belt into the plate's clamp
+### Step 13.11 · Press both ends of the belt into the plate's clamp
 
 - **Parts:** 1 × pick head mount plate (`pick_head_mount`, P-003)
 - **Tools:** small flat screwdriver
-- **Picture:** required (the two ends on either side of the clamp's post, three teeth of each in its grooves, the teeth toward the plate's right edge) — `img/A-14.2.png`, not rendered yet
+- **Picture:** required (the two ends on either side of the clamp's post, three teeth of each in its grooves, the teeth toward the plate's right edge) — `img/A-13.11.png`, not rendered yet
 - **Way round:** Plate with its clamp up: the clamp, two thin walls with a slot between them, is at the back right, the round boss at the front left. A small post divides the slot. One belt end comes from the front and one from the back. The belt stands on its edge, its teeth toward the plate's right edge, where the wall has a groove for each tooth.
 - **Do:** Into the slot from above, press the belt's two ends down, one on each side of the post.
 - **Check:** Each end stands against the post, with three teeth in three grooves, and lies on the slot's floor. Belt and plate make one loop with no twist and all teeth inside.
 - **If not:** If an end stands off the post, it sits one groove too far out: lift it out and press it in again. If the loop is twisted, take one end out and turn it over.
 
-### Step 14.3 · Load each end of the belt with 3 kg
+### Step 13.12 · Load each end of the belt with 3 kg
 
 - **Parts:** none
 - **Tools:** fine marker, one small clamp, a strong bag with 3 litres of water in bottles
-- **Picture:** required (the plate held on edge, one strand hanging straight down out of the clamp, folded into an eye with the bag in it) — `img/A-14.3.png`, not rendered yet
+- **Picture:** required (the plate held on edge, one strand hanging straight down out of the clamp, folded into an eye with the bag in it) — `img/A-13.12.png`, not rendered yet
 - **Way round:** Draw a thin line across belt and wall where each end leaves the plate's clamp. About 100 mm from the plate, fold one strand back on itself, teeth into teeth, into an eye as wide as your thumb. Hold the fold with the small clamp and put the bag's handle through the eye. Hold the plate by its flat part, on edge, so that this strand hangs straight down.
 - **Warning:** Keep the bag a hand's width above the floor and your feet out from under it: the belt may slip out at once.
 - **Do:** From each end of the belt in turn, let the bag hang for ten seconds.
 - **Check:** Both lines are still whole: neither end has moved. No wall of the plate's clamp is bent or cracked.
 - **If not:** If an end has moved, look whether its teeth sat in the grooves, press it in again and repeat the test. If it moves again, or a wall has cracked, print a new plate: a belt that slips here lets the head lose its place.
 
-### Step 14.4 · Lay a nut in each of the mount plate's three pockets
+**Chapter check.** Push the cup up ten times. The beep stops every time, at about the same height, and comes back every time. Blow into
+the fitting: the air comes out at the cup. Both ends of the belt sit in the mount plate's clamp, and neither moved under the bag.
+
+## 14. Reach: belt, beam and head on the lift carriage
+<!-- source: ADR-0016 Amendment 3 C2, C3 (the L-shaped loop) and C6 item 2; C9 (the belt's length, clamp, tension, note and "Order"); C8 (the lift nut, "Order"); findings T-0408 (the beam's screws, the clamp), T-0392 (the cage's screws), T-0410 (the shim ring), T-0060 (the mount plate), T-0357; the order that lets the closed loop go round the right-hand column is finding T-0375's; the reach's home switch (steps 14.9 to 14.11): ADR-0016 Amendment 4 D6, finding T-0417, cad/parts/beam_root.py y_home_seat(), y_home_check() -->
+
+Parts for this chapter: the carriage from chapter 11, the beam from chapter 12, the head and the mount plate with its belt from chapter 13, 4
+thin nuts M3, 3 nuts M2, 8 screws M3 × 10, 2 washers M3, 4 screws M2 × 5, 3 screws M2 × 10, 2 flanged
+bearings, 1 shim ring, retaining compound, 1 plunger spring, the switch with the wires `W11` from chapter 0, 1 lift nut, 1 cable tie, polyimide tape. Tools: steel
+ruler, hex keys 1.5 and 2.5 mm, multimeter, the 1.6 mm drill bit, a folded cloth, a phone with a tuner app that shows hertz (or a luggage scale, one small clamp
+and a strip of scrap wood).
+
+The belt is one loop. Both its ends sit in a clamp on the head's mount plate. It runs from the head forward round the bearings at the
+beam's front end, back beside the beam, and round a corner to the motor's pulley. Its teeth are on the **inside** of the loop.
+The block's right-hand column stands inside the loop too, so the loop goes on before the beam does.
+
+**The beam tightens the belt.** It lies loose and right back while the belt goes on, slides forward about a millimetre until the
+belt sounds the right note, and is screwed tight there. A tighter belt sounds higher. The right note is 110 Hz, the A2 of a tuner app,
+and anything from 105 to 120 Hz is good. Too slack, and the belt jumps teeth; too tight, and it bends the motor's shaft and the printed parts.
+
+### Step 14.1 · Lay a nut in each of the mount plate's three pockets
 
 - **Parts:** 2 × thin nut M3 (F-005), 1 × nut M2 (F-009)
 - **Tools:** none
-- **Picture:** required (plate with its clamp up: the two large pockets at the right, the small one at the left) — `img/A-14.4.png`, not rendered yet
+- **Picture:** required (plate with its clamp up: the two large pockets at the right, the small one at the left) — `img/A-14.1.png`, not rendered yet
 - **Way round:** The side with the clamp is up. The two large six-sided pockets are at the right, for the M3 nuts. The small one is at the left, for the M2 nut. Keep the plate level from here on, or put tape over the nuts.
 - **Do:** On the mount plate's upper side, lay one nut into each of the three six-sided pockets.
 - **Check:** No nut stands above the plate's surface, and none can turn.
 - **If not:** If a nut stands proud, clean the pocket.
 
-### Step 14.5 · Lay the belt loop round the right-hand column
+### Step 14.2 · Lay the belt loop round the right-hand column
 
 - **Parts:** 1 × cable tie (S-076), polyimide tape (S-085)
 - **Tools:** none
-- **Picture:** required (seen from above: the column and the rear bearings inside the loop, the bare front pin outside; the open tie in the small post) — `img/A-14.5.png`, not rendered yet
+- **Picture:** required (seen from above: the column and the rear bearings inside the loop, the bare front pin outside; the open tie in the small post) — `img/A-14.2.png`, not rendered yet
 - **Way round:** First hang an open tie in the small post at the block's right-hand edge, because the belt soon runs past both sides of its window: push its end through the window from the front, and bend both ends up in the post's grooves. Tape the two ends together above the post. They wait there until step 16.7. The plate hangs in front of the block, on the loop's left strand, which runs between the two columns. The other strand passes on the right of the right-hand column.
 - **Do:** From above, lower the loop over the right-hand column and the rear pin's bearings.
 - **Check:** Seen from above, the column, the post and the rear bearings are inside the loop. The bare front pin is outside it. The tie stands up out of the loop.
 - **If not:** If the front pin is inside, lift the loop over it.
 
-### Step 14.6 · Screw the beam loosely onto the left-hand column
+### Step 14.3 · Screw the beam loosely onto the left-hand column
 
 - **Parts:** 2 × socket head screw M3 × 10 (F-003), 2 × washer M3 (F-022), 2 × thin nut M3 (F-005)
 - **Tools:** 2.5 mm hex key
-- **Picture:** required (the left column's two nut slots, one in its front face and one in its back; the beam on the columns, the rail underneath, the loop hanging below it) — `img/A-14.6.png`, not rendered yet
+- **Picture:** required (the left column's two nut slots, one in its front face and one in its back; the beam on the columns, the rail underneath, the loop hanging below it) — `img/A-14.3.png`, not rendered yet
 - **Way round:** The nuts go in first, before the beam covers the columns. The left-hand column has two flat slots: one opens at its front, one at its back, toward the lift plate. Push one nut to the end of each, a flat side to the left. The beam comes next: rail underneath, the end with the bearings to the front, its rear end just clear of the rear bearings. A washer goes under each head. The right-hand column only carries the beam and gets no screw.
 - **Do:** From above, drive the two screws through the beam's rear holes into the nuts, and turn each back one turn.
 - **Check:** The beam lies on both columns, with no wire of `W12` under it, and slides a little over a millimetre forward and back. Push it right back, toward the plate, and leave it there. The rear bearings still spin.
 - **If not:** If a screw finds no thread, its nut is not at the slot's end: push it further in with the hex key. If the beam does not slide, a screw is still tight.
 
-### Step 14.7 · Lead the belt round the front bearings and the pulley
+### Step 14.4 · Lead the belt round the front bearings and the pulley
 
 - **Parts:** none
 - **Tools:** none
-- **Picture:** required (the loop from above, past the bare front pin) — `img/A-14.7.png`, not rendered yet
+- **Picture:** required (the loop from above, past the bare front pin) — `img/A-14.4.png`, not rendered yet
 - **Way round:** The belt goes in the channel between each pair of flanges, its teeth on the pulley's. The loop is still loose, because it takes a short cut past the bare front pin.
 - **Do:** From below, lead the loop round the beam's front bearings, and from above round the motor's pulley.
 - **Check:** The belt lies in both channels and is not twisted anywhere. It hangs slack.
 - **If not:** If it is too short to go on, it is caught behind a column or on the front pin.
 
-### Step 14.8 · Screw the mount plate under the carriage
+### Step 14.5 · Screw the mount plate under the carriage
 
 - **Parts:** 4 × socket head screw M2 × 5 (F-007)
 - **Tools:** 1.5 mm hex key
-- **Picture:** required (the plate under the carriage, the clamp in the gap beside the rail) — `img/A-14.8.png`, not rendered yet
+- **Picture:** required (the plate under the carriage, the clamp in the gap beside the rail) — `img/A-14.5.png`, not rendered yet
 - **Way round:** The clamp stands up in the gap at the rail's right. The screws go in from below. The carriage's threads are only 2.5 mm deep: use no longer screw.
 - **Do:** From below, drive the four screws through the plate into the carriage.
 - **Check:** The plate lies flat under the carriage, and the carriage rolls along the rail with it. Take the tape off the rail's ends.
 - **If not:** If the plate stands off, a nut has come out of its pocket, or the belt lies between plate and carriage.
 
-### Step 14.9 · Press two bearings onto the front pin against the belt
+### Step 14.6 · Press two bearings onto the front pin against the belt
 
 - **Parts:** 2 × flanged bearing (S-053), 1 × shim ring 3 × 5 × 0.5 mm (F-028), retaining compound (S-074)
 - **Tools:** none
-- **Picture:** required (the belt's smooth back in the channel of the front pin's bearings) — `img/A-14.9.png`, not rendered yet
+- **Picture:** required (the belt's smooth back in the channel of the front pin's bearings) — `img/A-14.6.png`, not rendered yet
 - **Way round:** The beam must still be right back. The shim ring goes on first, in the same order as in step 11.12. Hold the two bearings together with the belt's smooth back in their channel, start them on the pin's end, and press them down with your thumb.
 - **Do:** On the front pin, press the shim ring and the two bearings down, the belt's back in their channel.
 - **Check:** The belt runs in every channel and is still a little loose. The head's plate moves when you turn the pulley by hand.
 - **If not:** If the bearings do not go on by hand, the beam is not right back, or the belt is caught on an edge. Do not force them: that bends the pin.
 
-### Step 14.10 · Pull the beam forward until the belt sounds right
+### Step 14.7 · Pull the beam forward until the belt sounds right
 
 - **Parts:** none
 - **Tools:** 2.5 mm hex key, steel ruler, a phone with a tuner app that shows hertz (or a luggage scale, one small clamp and a strip of scrap wood)
-- **Picture:** required (from above: the strand to pluck, at the right of the beam; the ruler against the left column's outer face and the beam's edge; the way the beam slides) — `img/A-14.10.png`, not rendered yet
+- **Picture:** required (from above: the strand to pluck, at the right of the beam; the ruler against the left column's outer face and the beam's edge; the way the beam slides) — `img/A-14.7.png`, not rendered yet
 - **Way round:** Tighten the screws until the beam slides only under a firm pull and stays where you leave it. Pull straight forward, a little at a time. After each pull, roll the plate to the front and back, and pluck the strand at the right, outside the beam, sideways in its middle. The plate is not clamped to that one. Hold the phone close to it. Before the last turn of the screws, stand the ruler on edge against the left column's outer face: the beam's long edge must touch it along the whole column. The holes do not set the beam square. Turn the hex key by its short arm, because the nuts sit in plastic. **Without a tuner:** clamp the wood across the top of the beam's front end, hook the scale to it above the bearings, pull straight forward to 2.5 kg, and tighten.
 - **Do:** At its front end, pull the beam forward until the plucked strand sounds 110 Hz, and tighten the two screws.
 - **Check:** Pluck again with the screws tight: 105 to 120 Hz. The beam's edge is level with the column's outer face. The head's plate moves with the pulley, with no jump.
-- **If not:** If the note changed as you tightened, loosen the screws and set it again. If it stays under 105 Hz with the beam as far forward as it goes, the belt is one tooth too long. Tape over the plate's nuts and take the plate off the carriage. Cut one tooth off one end, press it in, test it as in step 14.3, and go on from step 14.8 with the beam right back. If it is over 120 Hz with the beam right back, the belt is one tooth too short: lift the front bearings off before the compound sets, and cut a new belt of 236 teeth.
+- **If not:** If the note changed as you tightened, loosen the screws and set it again. If it stays under 105 Hz with the beam as far forward as it goes, the belt is one tooth too long. Tape over the plate's nuts and take the plate off the carriage. Cut one tooth off one end, press it in, test it as in step 13.12, and go on from step 14.5 with the beam right back. If it is over 120 Hz with the beam right back, the belt is one tooth too short: lift the front bearings off before the compound sets, and cut a new belt of 236 teeth.
 
-### Step 14.11 · Screw the pick head under the mount plate
+### Step 14.8 · Screw the pick head under the mount plate
 
 - **Parts:** 1 × plunger spring (S-016), 2 × socket head screw M3 × 10 (F-003), 1 × socket head screw M2 × 10 (F-008)
 - **Tools:** hex keys 1.5 and 2.5 mm
-- **Picture:** required (the spring in the plunger's tube, its top end under the plate's boss; the three sunk holes in the cage's underside) — `img/A-14.11.png`, not rendered yet
-- **Way round:** Stand the spring in the plunger's narrow tube, at the front left. Its upper end goes into the hole under the plate's boss. The switch is at the back. Lead its two wires, side by side, up through the short slot at the plate's back left. The screws' heads go into the three sunk holes in the cage's underside: the M3 at the right, the M2 at the left. Start all three before you tighten any.
+- **Picture:** required (the spring in the plunger's tube, its top end under the plate's boss; the three sunk holes in the cage's underside) — `img/A-14.8.png`, not rendered yet
+- **Way round:** Stand the spring in the plunger's narrow tube, at the front left. Its upper end goes into the hole under the plate's boss. The switch is at the back. Lead its two wires, side by side, up through the short slot at the plate's back left and straight on up past the beam's left edge: further back they would get under the home switch of step 14.9. The screws' heads go into the three sunk holes in the cage's underside: the M3 at the right, the M2 at the left. Start all three before you tighten any.
 - **Do:** From below, drive the three screws through the cage and the plate into the nuts.
 - **Check:** No gap shows between cage and plate on any side, and no head stands out of its hole. Push the cup up: it moves 4 mm and the spring pushes it back.
 - **If not:** If the cup does not come back, the spring has missed its hole: take the head down and start it again. If a screw finds no thread, its nut has come out of its pocket: take the plate off the carriage and lay it in again.
+
+**Now fit the reach's home switch.** The reach finds its zero by pulling the head back until a low ramp on the head's plate pushes the lever of this
+switch aside. The switch stands on edge in front of a thin upright wall with two level slots, at the left of the beam and just in front of the
+lift's home switch. A small nose on the left-hand column stops the head 1.5 mm behind the zero. The 1.5 mm hex key fits into that gap and is the gauge.
+The way to set the switch and its figures are design values that nobody has tried yet
+`[derived from assumed: ADR-0016 Amendment 4 D6, finding T-0417; settled by the first build]`.
+
+### Step 14.9 · Screw the reach's home switch loosely onto its wall
+
+- **Parts:** 1 × switch with the wires `W11` from chapter 0 (S-015), 2 × socket head screw M2 × 10 (F-008), 2 × nut M2 (F-009)
+- **Tools:** 1.5 mm hex key
+- **Picture:** required (from the front left: the switch on edge in front of the wall, hinge up, lever toward the beam, wires to the left; behind the wall the two level grooves with a nut in each, and the front wire of `W12` low down behind them) — `img/A-14.9.png`, not rendered yet
+- **Way round:** Push the head to the beam's front end. Behind the wall, press the front wire of `W12` down to the ear's foot, below the lower slot. From the left, slide a nut into each of the two level grooves in the wall's back, and hold it at the slot's left end with a fingertip until its screw has caught. The switch goes in front of the wall: hinge up, lever toward the beam, wires to the left. The key comes from the front. Where its short arm meets the beam, take it out and put it in again.
+- **Do:** From the front, drive the two screws through the switch and the wall's slots into the nuts, until it only just slides.
+- **Check:** The switch slides about 3 mm to the left and right and stays where you leave it. Push it fully left. The front wire of `W12` still moves when you pull it lightly, and the lift's switch still slides up and down: push that one fully down again.
+- **If not:** If the wire of `W12` does not move, a screw's end presses on it: turn the screw back, press the wire further down and drive the screw again. If a screw finds no thread, its nut has slid away from it: push it back along the groove with the key's tip.
+
+### Step 14.10 · Slide the switch toward the beam until it clicks
+
+- **Parts:** none
+- **Tools:** 1.5 mm hex key, multimeter, a folded cloth
+- **Picture:** required (from below and behind: the key in the gap between the end of the belt's clamp and the nose, just left of the belt; the arrow of the switch toward the beam) — `img/A-14.10.png`, not rendered yet
+- **Way round:** Lay the carriage on its back on the cloth, so that the beam stands up. The gap is between the rear end of the belt's clamp and the nose on the left-hand column, just left of the belt. Put the key in from the plate's underside, one of its flat sides against the nose. Press the head back onto it with a finger and keep it there. With the meter on the free ends of `W11` you hear the moment: it beeps until the switch clicks.
+- **Do:** With the head pressed onto the key, slide the switch slowly from the left toward the beam until the beep stops.
+- **Check:** Pull the head a little forward and press it back onto the key: the beep comes, and stops again.
+- **If not:** If the switch went too far, slide it fully left and come again. If the beep never stops, look whether the head really rests on the key. If it never beeps, a wire is on the wrong lug: do the check of step 0.5.
+
+### Step 14.11 · Tighten the home switch's two screws
+
+- **Parts:** none
+- **Tools:** 1.5 mm hex key, multimeter, the 1.6 mm drill bit
+- **Picture:** required (the smooth end of the drill bit in the gap where the key was) — `img/A-14.11.png`, not rendered yet
+- **Way round:** Take the key out of the gap: it turns the screws now. Push the head to the front, out of its way, and hold the switch still while you tighten. For the check, the smooth end of the drill bit goes into the gap: it is 0.1 mm thicker than the key. Before each reading, pull the head about 5 mm forward and press it back.
+- **Do:** From the front, tighten the two screws in turn, a little at a time.
+- **Check:** With the head pressed onto the drill bit the meter beeps. Pressed onto the key it is silent, and pressed onto the bare nose it is silent too. Pull the head 5 mm forward: it beeps again.
+- **If not:** If it is silent on the drill bit, the switch stands too close to the beam, and its lever would be pushed too far. If it beeps on the key, the switch stands too far off. Either way, loosen both screws until the switch just slides, and do step 14.10 again.
 
 ### Step 14.12 · Screw the lift nut loosely onto the root block's arm
 
@@ -2337,10 +2377,14 @@ and anything from 105 to 120 Hz is good. Too slack, and the belt jumps teeth; to
 - **If not:** If the nut cannot move, a screw is still tight. It must stay loose until step 15.7, so that it finds its own place on the lift screw.
 
 **Chapter check.** Leave the retaining compound a day. Pluck the strand at the right again: still 105 to 120 Hz. If the note has dropped,
-the beam has crept back or the belt has settled: do step 14.10 again, and listen once more a day later. Hold the carriage by its plate
+the beam has crept back or the belt has settled: do step 14.7 again, and listen once more a day later. Hold the carriage by its plate
 and turn the pulley by hand: the head runs smoothly from the front bearings to the block and back, and passes under the front bearings
-without touching them. The belt stays in its channels, and nothing touches it but the bearings, the pulley and the plate's clamp. Tape the coil of `W12` on top of the
-beam, so that it rides along until chapter 16.
+without touching them. The belt stays in its channels, and nothing touches it but the bearings, the pulley and the plate's clamp.
+
+**Whenever the beam's two screws have been loose, now or later, do the check of step 14.11 again.** The beam may then stand a little further to one side, and the
+head with it. If the check fails, set the switch again from step 14.10.
+
+Roll the wires of `W11` into a coil of their own. Tape it and the coil of `W12` on top of the beam, so that they ride along until chapter 16.
 
 ## 15. Lift: carriage, lift screw and cap on the mast
 <!-- source: ADR-0016 Amendment 3 C7 item 8 (the order on the mast), C8 ("The coupler, the shaft and the lift screw's end", "Order"), Amendment 2 B2 and B5 (the mast cap); findings T-0318, T-0338, T-0357, T-0374, T-0147; piece mast_cap -->
@@ -2475,10 +2519,9 @@ the mast's cap.** Without the rail the cart bridge cannot carry a stalled lift t
 back of the beam. Nothing touches, the belt stays in its channels, and the bearings on the cap spin.
 
 ## 16. The small cable chain; the cables on the lift and over the cart
-<!-- source: ICD-02 section 4 (both loops, the way over the cart, the way on the lift, "What holds it", the lengths); findings T-0406, T-0422, T-0423, T-0445, T-0424 (the order), T-0443 (what holds the cables), T-0450; cad/parts/_loops.py, loop_arm.py, track_motor_mount.py cable_tab(), mast_loop_foot.py, reach_motor_mount.py, beam_root.py cable_post() and corner_slot(); lanes/elec/scripts/cable_runs.py WAY, LIFT_WAY, TO_HOMES -->
+<!-- source: ICD-02 section 4 (both loops, the way over the cart, the way on the lift, "What holds it", the lengths); findings T-0406, T-0422, T-0423, T-0445, T-0424 (the order), T-0443 (what holds the cables), T-0450; cad/parts/_loops.py, loop_arm.py, track_motor_mount.py cable_tab(), mast_loop_foot.py, reach_motor_mount.py, beam_root.py cable_post() and corner_slot(); lanes/elec/scripts/cable_runs.py WAY, LIFT_WAY, TO_HOMES, TO_Y_HOME; finding T-0442 (the three wires at the ear) -->
 
-Parts for this chapter: 1 large cable chain, 1 small cable chain, 1 motor cable, 1 air tube, 11 cable ties, wire labels, polyimide tape, and
-the pair `W11` with its switch from chapter 0. Tools: scissors, steel ruler, calipers.
+Parts for this chapter: 1 large cable chain, 1 small cable chain, 1 motor cable, 1 air tube, 11 cable ties, wire labels, polyimide tape. Tools: scissors, steel ruler, calipers.
 
 **The adapter and the Pi's supply stay unplugged through this chapter and the next.**
 
@@ -2507,7 +2550,7 @@ the cables go this way:
 
 | Stretch | Held by |
 | --- | --- |
-| from the beam's rear end over the belt | one tie on the post of the root block, hung in step 14.5 |
+| from the beam's rear end over the belt | one tie on the post of the root block, hung in step 14.2 |
 | over the reach motor's mount and down **in front of** the small chain | one tie round the mount's tab |
 | the two home switches' wires, from the post to the left | one tie through the slot in the root block's corner |
 | through the small chain | two ties at each end |
@@ -2515,9 +2558,7 @@ the cables go this way:
 | over the loop arm's foot, under the reach motor, and through the slot beside the arm | two ties in the arm's foot, hung in step 7.10 |
 | over the track rail and down to the large chain | two straps round the loop arm |
 
-`W12` is already screwed on at its switch (step 12.12): take its coil off the beam and unroll it.
-
-> OPEN: the steps that fit the switch of `W11`. Until then it is taped to the top of the beam, on the last 120 mm or more of its pair → `docs` (T-0442)
+`W11` and `W12` are already screwed on at their switches (steps 14.9 and 12.12): take their two coils off the beam and unroll them.
 
 ### Step 16.1 · Take the two chains down to 30 and 13 links
 
@@ -2551,7 +2592,7 @@ the cables go this way:
 
 ### Step 16.4 · Press the lift's cables and the tube into the small chain
 
-- **Parts:** the pair `W11` with its switch from chapter 0 (S-015)
+- **Parts:** none
 - **Tools:** steel ruler, calipers
 - **Picture:** required (the chain's outer side with the slits; the tube at one side, the ten wires beside it; what hangs out at the lift end) — `img/A-16.4.png`, not rendered yet
 - **Way round:** The chain starts at the thin tongue at the right of the reach motor, its mouth down. Leave this much free above that end: 450 mm of the tube and of `W13`, measured from the pick head; 400 mm of `W11` and `W12`, from their switches; 90 mm of `W05`, from its motor, round behind it. The tube goes in first, the ten wires after it, side by side and not twisted.
@@ -2574,7 +2615,7 @@ the cables go this way:
 - **Parts:** 1 × cable tie (S-076)
 - **Tools:** scissors
 - **Picture:** required (from the front right: the tube and the wires out of the chain's mouth, round to the front, up in front of the chain, and to the left over the tab; the tie in the tab's two nicks) — `img/A-16.6.png`, not rendered yet
-- **Way round:** The tab is the short ledge at the front right of the mount's plate, in front of the chain. The tube, `W11`, `W12` and `W13` come down out of the chain, make a round bend to the right and forward, go up **in front of** the chain, and turn left over the tab and the plate. Never lead them up behind the motor: the top guide rail comes there. `W12` ends at a switch that is already fixed: lay it along its way first, over the post and behind the beam's rear end as in steps 16.7 and 16.8, and push what is over back into the chain. Push the tie's end down between tab and chain, forward under the tab and up at its front, its head on top.
+- **Way round:** The tab is the short ledge at the front right of the mount's plate, in front of the chain. The tube, `W11`, `W12` and `W13` come down out of the chain, make a round bend to the right and forward, go up **in front of** the chain, and turn left over the tab and the plate. Never lead them up behind the motor: the top guide rail comes there. `W11` and `W12` end at switches that are already fixed: lay them along their way first, over the post and behind the beam's rear end as in steps 16.7 and 16.8, and push what is over back into the chain. Push the tie's end down between tab and chain, forward under the tab and up at its front, its head on top.
 - **Do:** Round the tab, the tube and the six wires, pull the tie tight in the tab's two nicks.
 - **Check:** The tube makes round bends under the chain and up to the tab, with no kink. In front of the tab nothing stands out but the flat strap in its nick. Cut the tail off.
 - **If not:** If the head sits at the front, turn the tie until it is on top: the bins stand 2 mm in front of the tab. If the tube kinks, push a little more of it back out of the chain.
@@ -2584,7 +2625,7 @@ the cables go this way:
 - **Parts:** none
 - **Tools:** scissors
 - **Picture:** required (from above: from the tab to the left, over the belt's front strand, across the post; the tube and `W13` on along the beam, the other four wires behind its end) — `img/A-16.7.png`, not rendered yet
-- **Way round:** The post stands between the belt's two strands, right of the beam, and holds the open tie of step 14.5. From the tab, the tube and the wires go left and up over the belt's front strand onto the post: side by side, the wires two high beside the tube, no higher than the tube. The tube and `W13` go on onto the beam and forward to the head in a loose bow. Set the bow with the head at the front end of the beam before you pull.
+- **Way round:** The post stands between the belt's two strands, right of the beam, and holds the open tie of step 14.2. From the tab, the tube and the wires go left and up over the belt's front strand onto the post: side by side, the wires two high beside the tube, no higher than the tube. The tube and `W13` go on onto the beam and forward to the head in a loose bow. Set the bow with the head at the front end of the beam before you pull.
 - **Do:** On top of the post, close the tie over the tube and the wires and pull it tight.
 - **Check:** The tie's head sits beside the cables, above the belt, not on top of them. Nothing touches the belt when you push the head to the back and to the front, and nothing pulls tight. Cut the tail off.
 - **If not:** If the bow pulls tight, cut this tie and the one at the tab, and give it more from the chain. A new tie goes through the post's window from the front, with the belt pressed aside by a fingertip. If the cables lie on the belt, they hang between tab and post: pull them straight.
@@ -2594,10 +2635,10 @@ the cables go this way:
 - **Parts:** 1 × cable tie (S-076), polyimide tape (S-085)
 - **Tools:** scissors
 - **Picture:** required (from the rear left: the four wires behind the beam's end, over the left-hand column and down onto the block's corner; the tie through the slanted slot, its head at the left) — `img/A-16.8.png`, not rendered yet
-- **Way round:** From the post, `W11` and `W12` go left behind the beam's rear end, over the left-hand column, and down its left side onto the block's top corner. A narrow slanted slot goes through that corner, from the block's left face up to its top. Push the tie's end up through it from the left, and bring it back over the wires. The head stays at the left. From the corner, `W12` goes forward to its switch, one wire to its back end and one along the ear's foot to its front end. Leave both a short bow, so that the switch can slide up 3 mm later.
+- **Way round:** From the post, `W11` and `W12` go left behind the beam's rear end, over the left-hand column, and down its left side onto the block's top corner. A narrow slanted slot goes through that corner, from the block's left face up to its top. Push the tie's end up through it from the left, and bring it back over the wires. The head stays at the left. From the corner, one wire of `W12` goes to the back end of its switch. The other three wires go forward along the foot of the ear, on its left side and below its screws: the second of `W12` round the ear's front end, and both of `W11` on round the left end of the thin wall to their switch. Leave each switch a short bow, so that it can still slide 3 mm.
 - **Do:** Over the four wires at the block's corner, pull the tie tight.
-- **Check:** The four wires lie flat on the corner and touch neither the belt nor the lift screw. The beam's end does not pinch them. The switch of `W12` still slides to the top of its slots: push it down again. Cut the tail off, and tape the switch of `W11` to the top of the beam, clear of the tube's bow.
-- **If not:** If the tie does not go through, clean strings of plastic out of the slot. If a wire lies under the beam's end, lift it out: it goes behind the end, not under it.
+- **Check:** The four wires lie flat on the corner and touch neither the belt nor the lift screw. The beam's end does not pinch them. Beside the ear no wire lies over a screw's head, and none hangs below the block. The switch of `W12` still slides to the top of its slots: push it down again. Cut the tail off, and wrap one turn of tape round the three wires beside the ear.
+- **If not:** If the tie does not go through, clean strings of plastic out of the slot. If a wire lies under the beam's end, lift it out: it goes behind the end, not under it. If a wire covers a screw's head, press the three into a bundle, two below and one above.
 
 ### Step 16.9 · Tie the small chain's other end to the mast loop's foot
 
