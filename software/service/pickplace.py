@@ -234,7 +234,7 @@ CREATE TABLE IF NOT EXISTS service_settings (  -- at most one row: what a person
 CREATE TABLE IF NOT EXISTS service_job (         -- one row per job, running or ended (3.13, T-0352)
   seq             INTEGER PRIMARY KEY AUTOINCREMENT,
   job_id          TEXT NOT NULL UNIQUE,     -- what every log's job_id holds for this job
-  kind            TEXT NOT NULL CHECK (kind IN ('intake','retrieve','calibrate','add_column','check_columns','empty_column','reverify','resolve','tidy')),
+  kind            TEXT NOT NULL CHECK (kind IN ('intake','retrieve','calibrate','add_column','check_columns','empty_column','reverify','tidy')),
   request         TEXT NOT NULL,            -- JSON: ICD-04's JobRequest, as asked
   state           TEXT NOT NULL CHECK (state IN ('running','waiting_for_person','finished','cancelled','failed')),
   started_at      TEXT NOT NULL,
@@ -2429,14 +2429,19 @@ class Machine:
         again. The camera shares none of that. One card cannot be read as two different ones: None. And two cards it cannot
         tell apart must read nearly the whole card higher (COPY_MM), since one card seen twice looks the same."""
         above = at_src - self.resolve_base
+        alike = ctx["scryfall_id"] is None or self._seen_again(ctx)
+        if abs(above) <= MISMATCH_MM:
+            return 1 if alike else None
+        return 2 if T - (COPY_MM if alike else MISMATCH_MM) <= above <= T + MISMATCH_MM else None
+
+    def _seen_again(self, ctx: dict) -> bool:
+        """Did the camera read the card a `resolve` has taken off its pocket as what may be the card logged last on it? The
+        catalog must not have that card's move yet. A card it could not read: False."""
         read = ctx["scryfall_id"] and self._options(ctx["scryfall_id"], ctx.get("candidates"))
         top = self._top(ctx["src"])                              # a person may have corrected it since its photo (T-0446)
         first = {o for (o,) in self.db.execute("SELECT scryfall_id FROM card_option WHERE card_id = ? UNION "
                                                f"SELECT scryfall_id FROM {MISREAD} WHERE card_id = ?", (top, top))}
-        alike = not read or not first.isdisjoint(read)
-        if abs(above) <= MISMATCH_MM:
-            return 1 if alike else None
-        return 2 if T - (COPY_MM if alike else MISMATCH_MM) <= above <= T + MISMATCH_MM else None
+        return bool(read) and not first.isdisjoint(read)
 
     def _set_down_for_count(self, ctx: dict) -> None:
         """A card still held, on its way to a pocket beyond the starter, and the firmware has no count: the cover loop
@@ -2706,9 +2711,10 @@ class Machine:
             elif kind == "transfer":
                 card_id = ctx["card_id"]
                 self._move(card_id, "transfer", src, dst, ctx["reason"], job)
-            elif kind == "resolve" and ctx.get("cards") != 2 and (delta >= 1 or ctx.get("cards") == 1):
+            elif kind == "resolve" and ctx.get("cards") != 2 and (delta >= 1 or ctx.get("cards") == 1 or self._seen_again(ctx)):
                 # There was only the one card (T-0403), or the pair came up together again. Either way the camera saw the
-                # card already logged a second time: move its catalog row, add nothing.
+                # card already logged a second time: move its catalog row, add nothing. So too when nobody knows and the camera
+                # saw what may be the same card (T-0492): a re-verify adds a card it finds, but cannot tell that a row was never one.
                 card_id = self._top(src)
                 self._move(card_id, "transfer", src, dst, "resolve", job)
             elif kind == "intake" or (kind == "resolve" and ctx["origin"] is None) or printing is None:

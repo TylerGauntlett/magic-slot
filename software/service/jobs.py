@@ -932,7 +932,7 @@ def close_left_open(db) -> None:
 
 # ---- reading jobs (ICD-04 2d): any thread, with its own connection ----------------------------------------------------------------
 
-FIELDS = "job_id, kind, state, started_at, ended_at, done, total, stopped_because, fault_cause, message, detail"
+FIELDS = "job_id, kind, state, started_at, ended_at, done, total, stopped_because, fault_cause, message, detail, request"
 
 
 def _results(db, job_id: str, kind: str) -> list[dict]:
@@ -987,7 +987,7 @@ def _placed(pocket: int | None, role: str | None) -> dict:
 
 
 def _view(db, row, m: Machine | None = None) -> dict:
-    job_id, kind, state, started_at, ended_at, done, total, because, cause, message, detail = row
+    job_id, kind, state, started_at, ended_at, done, total, because, cause, message, detail, request = row
     results = _results(db, job_id, kind)
     detail = json.loads(detail or "{}")
     out = {"job_id": job_id, "kind": kind, "state": state, "started_at": started_at,
@@ -996,6 +996,8 @@ def _view(db, row, m: Machine | None = None) -> dict:
                         ("fault_cause", cause if because == "fault" else None)):
         if value is not None:
             out[name] = value
+    asked = json.loads(request)
+    out.update({name: asked[name] for name in ("what", "column", "level") if name in asked})       # what it calibrates or empties (T-0491)
     if kind == "retrieve":
         printing = dict(db.execute("SELECT i.card_id, i.scryfall_id FROM card_identity i JOIN json_each(?) c ON c.value = i.card_id",
                                    (json.dumps(detail.get("already", []) + detail.get("unavailable", [])),)))

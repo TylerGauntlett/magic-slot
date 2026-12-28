@@ -11,6 +11,7 @@ name: guide pages
 # The job `guides' own tests` runs `pytest lanes/docs` (T-0370): the step format's rules, the real guides against them, and
 # the assembly guide's table of printed pieces against the drawn machine, both ways. A pull request that adds, removes or
 # recounts a printed piece turns it red until the table's row is right; that pull request corrects the row itself.
+# They also hold the user manual's screen names and the buttons its steps tap to the app's (software/app/web, T-0449).
 # The build also compares the release versions.env pins with the pages built here and warns, naming what differs (T-0329,
 # lanes/fw/guide_pin.py). Only a warning: a pull request that edits a guide is ahead of every release until it is merged
 # and published. The `order point` workflow runs the same check and OP-10 is not met while the pin is behind.
@@ -26,6 +27,7 @@ on:
       - "release/**"                    # the guides, bom.csv (the parts register) and any file a guide links
       - "demo/guide/**"
       - "lanes/docs/**"                 # the guides' checker and its tests
+      - "software/app/web/**"           # the screens and buttons the user manual names (T-0449)
       - "lanes/fw/*guide_pin.py"         # is the pinned release today's guides? (T-0329)
       - "demo/cad_positions.json"       # the drawn pieces the assembly guide's parts table is held to
       - "cad/manifest.lock.json"        # where that list comes from
@@ -36,6 +38,7 @@ on:
       - "release/**"                    # the guides, bom.csv (the parts register) and any file a guide links
       - "demo/guide/**"
       - "lanes/docs/**"                 # the guides' checker and its tests
+      - "software/app/web/**"           # the screens and buttons the user manual names (T-0449)
       - "lanes/fw/*guide_pin.py"         # is the pinned release today's guides? (T-0329)
       - "demo/cad_positions.json"       # the drawn pieces the assembly guide's parts table is held to
       - "cad/manifest.lock.json"        # where that list comes from

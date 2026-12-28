@@ -181,7 +181,7 @@ def test_a_column_is_added_emptied_and_checked(running):
     waiting(r, emptying)                                          # empty and parked: the column can come off, and may stay on
     ask(r, "POST", f"/jobs/{emptying}/cancel", want=202, headers={})
     got = ended(r, emptying)
-    assert (got["state"], got["done"], got["total"]) == ("cancelled", 3, 3)
+    assert (got["state"], got["done"], got["total"]) == ("cancelled", 3, 3) and about(got) == {"column": columns}
     s = r.status()
     assert s["wall"]["columns"] == columns + 1 and s["wall"]["counted"] and s["counts"]["attention"] == 0 and s["state"] == "idle"
     assert {x["card_id"] for x in got["results"]} == set(cards) and all(x["placed"] == "pocket" for x in got["results"])
@@ -189,11 +189,19 @@ def test_a_column_is_added_emptied_and_checked(running):
     assert ended(r, start(r, kind="check_columns"))["state"] == "finished"
 
 
+def about(job) -> dict:
+    return {name: job[name] for name in ("what", "column", "level") if name in job}
+
+
 def test_the_wall_and_one_bin_are_calibrated(running):
     r = ready(running)
     for request, pockets in (({"what": "bin", "column": 1, "level": 0}, 6), ({"what": "full"}, len(r.hw.motion.pockets))):
         got = ended(r, start(r, kind="calibrate", **request))
         assert (got["state"], got["done"], got["total"]) == ("finished", pockets, pockets), got
+        assert about(got) == request                              # any screen can say what was measured (T-0491)
+    jobs = ask(r, "GET", "/jobs", schema="JobList")["jobs"]
+    assert [about(j) for j in jobs if j["kind"] == "calibrate"][:3] == [{"what": "full"}, {"what": "bin", "column": 1, "level": 0}, {"what": "camera"}]
+    assert about(ended(r, start(r, kind="check_columns"))) == {}
 
 
 def test_a_calibration_that_stops_says_which_pocket(running):

@@ -567,7 +567,7 @@
    ],
    "connects_to": [
     "lift-coupler",
-    "w-loop-track"
+    "w-lift-motor"
    ],
    "source": "docs/decisions/ADR-0016-bin-module-mechanics.md",
    "replaced_by": "T-0068",
@@ -662,7 +662,7 @@
     -90
    ],
    "connects_to": [
-    "w-loop-track",
+    "w-z-home",
     "lift-plate"
    ],
    "source": "cad/parts/beam_root.py z_home_switch() (T-0254)",
@@ -972,7 +972,7 @@
    "connects_to": [
     "reach-pulley",
     "lift-plate",
-    "w-loop-mast"
+    "w-reach-motor"
    ],
    "source": "docs/decisions/ADR-0016-bin-module-mechanics.md",
    "replaced_by": "T-0168",
@@ -1130,7 +1130,7 @@
     0
    ],
    "connects_to": [
-    "w-loop-mast"
+    "w-y-home"
    ],
    "source": "lanes/mech/findings/T-0417.md",
    "replaced_by": null,
@@ -2819,52 +2819,37 @@
   },
   {
    "id": "w-track-motor",
-   "bom_id": "S-047",
-   "name": "Track motor cable",
+   "bom_id": "S-064",
+   "name": "Track motor cable, from the way over the cart",
    "lane": "elec",
    "category": "wiring",
    "kind": "wire",
-   "diameter_mm": 4,
-   "size_tag": "[verified: https://www.omc-stepperonline.com/nema-17-bipolar-45ncm-63-74oz-in-1-5a-42x42x39mm-4-wires-w-1m-cable-connector-17hs15-1504s1, 2026-12-05] the motor comes with a 1 m cable (the page's title; read for lanes/mech/section_check.py)",
+   "diameter_mm": 3,
+   "size_tag": "[assumed] four wires of about 1.5 mm in one 3 mm bundle; the cable is 2 m long (register S-064)",
    "points_mm": [
     [
-     140,
-     90,
-     -50
-    ],
-    [
-     100,
-     125,
-     -63
+     34.0,
+     178.75,
+     -5.5
     ],
     [
      48.85,
-     125,
-     -63
-    ],
-    [
-     48.85,
-     180,
-     -50
-    ],
-    [
-     48.85,
-     182.47,
-     -40
+     181.85,
+     -8.0
     ]
    ],
    "closed": false,
-   "rides": null,
+   "rides": "track",
    "tail": null,
    "connects_to": [
-    "board",
+    "w-way-cart",
     "track-motor"
    ],
    "carries": [],
    "fidelity": "concept",
-   "source": "demo/components.json (placed by T-0103 on judgement)",
-   "replaced_by": "T-0071, T-0087",
-   "note": "Drawn to the motor's front face (its connector faces front, finding T-0179 [assumed]) with the retriever parked in the well; the real cable rides the track loop (ADR-0027 section 4) and moves with the cart (T-0190)."
+   "source": "lanes/elec/scripts/cable_runs.py TO_TRACK_MOTOR (T-0422)",
+   "replaced_by": null,
+   "note": "W03. Leaves the way in front of its motor. The connector on the motor's front face, 5 mm under its top, is [assumed]: cad does not draw it."
   },
   {
    "id": "w-x-home",
@@ -3424,39 +3409,9 @@
      -58.3
     ],
     [
-     24,
+     24.0,
      143.4,
      -58.3
-    ],
-    [
-     27,
-     160,
-     -34
-    ],
-    [
-     21,
-     190,
-     -30
-    ],
-    [
-     21,
-     226,
-     -30
-    ],
-    [
-     39,
-     234,
-     -12
-    ],
-    [
-     60,
-     226,
-     2
-    ],
-    [
-     64,
-     209,
-     20
     ]
    ],
    "closed": false,
@@ -3469,7 +3424,7 @@
     "board",
     "t-tee-loop",
     "cart-plate",
-    "w-loop-mast"
+    "w-way-cart"
    ],
    "carries": [
     "track motor cable",
@@ -3482,15 +3437,192 @@
    "fidelity": "designed",
    "source": "cad/parts/_loops.py",
    "replaced_by": "T-0309 (the feed's way through the bases)",
-   "note": "Points 3 to 4 are the chain's two mouths; between them the bundle bends with cad's links (base_umbilical, T-0406): fixed end at x 416, tied up under the board's deck, moving end under the loop arm on the cart. Points 0 to 3 are the feed from the board, 4 to 10 the way up past the track motor's rear to the mast loop's foot.",
+   "note": "Points 3 to 4 are the chain's two mouths; between them the bundle bends with cad's links (base_umbilical, T-0406): fixed end at x 416, tied up under the board's deck, moving end under the loop arm on the cart. Points 0 to 3 are the feed from the board. What comes out of the moving mouth is `w-way-cart` and its branches (T-0444).",
    "cad": {
     "ref": "instance:base_umbilical",
     "points": [
      3,
      4
     ],
-    "tag": "[assumed] the chain is cad's (T-0406); the feed from the board and the way from the arm to the mast loop's foot are placed here on judgement, clear of the reach motor at its lowest"
+    "tag": "[assumed] the chain is cad's (T-0406); the feed from the board is placed here on judgement"
    }
+  },
+  {
+   "id": "w-way-cart",
+   "bom_id": "S-011",
+   "name": "Vacuum tube over the cart, track loop to mast loop, with the wires tied to it",
+   "lane": "elec",
+   "category": "wiring",
+   "kind": "tube",
+   "diameter_mm": 4,
+   "size_tag": "[verified: https://www.zoro.com/zoro-select-tubing-poly-4mm-od-200-psi-red-pu04mar/i/G0334485/, 2026-12-05] (Zoro Select PU04MAR, register S-011 since T-0136) 4 mm outside diameter; the wires beside and under it are not drawn",
+   "points_mm": [
+    [
+     24.0,
+     143.4,
+     -58.3
+    ],
+    [
+     34.0,
+     143.4,
+     -58.3
+    ],
+    [
+     34.0,
+     143.4,
+     -5.5
+    ],
+    [
+     34.0,
+     178.75,
+     -5.5
+    ],
+    [
+     25.35,
+     178.75,
+     -5.5
+    ],
+    [
+     25.35,
+     178.75,
+     -33.0
+    ],
+    [
+     23.6,
+     178.75,
+     -33.0
+    ],
+    [
+     23.6,
+     235.0,
+     -33.0
+    ],
+    [
+     44.0,
+     235.0,
+     -33.0
+    ],
+    [
+     44.0,
+     235.0,
+     4.0
+    ],
+    [
+     64.0,
+     235.0,
+     4.0
+    ],
+    [
+     64.0,
+     209.0,
+     4.0
+    ],
+    [
+     64.0,
+     209.0,
+     19.3
+    ]
+   ],
+   "closed": false,
+   "rides": "track",
+   "tail": null,
+   "connects_to": [
+    "w-loop-track",
+    "w-loop-mast",
+    "w-track-motor",
+    "w-lift-motor",
+    "w-wall-end"
+   ],
+   "carries": [
+    "track motor cable",
+    "lift motor cable",
+    "reach motor cable",
+    "Y and Z home switch wires",
+    "wall-end switch pair",
+    "cup switch pair",
+    "vacuum tube (S-011)"
+   ],
+   "fidelity": "concept",
+   "source": "lanes/elec/scripts/cable_runs.py WAY (T-0422, T-0443)",
+   "replaced_by": null,
+   "note": "ICD-02 section 4, the way over the cart: up beside the loop arm, over the track rail, down in front of the track motor, along the arm's foot, behind the motor and up into the mast loop's foot. Drawn is the tube's middle line; ICD-02 says where the wires lie round it. The motors' and the wall-end switch's wires are drawn from where they leave it."
+  },
+  {
+   "id": "w-lift-motor",
+   "bom_id": "S-064",
+   "name": "Lift motor cable, from the way over the cart",
+   "lane": "elec",
+   "category": "wiring",
+   "kind": "wire",
+   "diameter_mm": 3,
+   "size_tag": "[assumed] four wires of about 1.5 mm in one 3 mm bundle; the cable is 2 m long (register S-064)",
+   "points_mm": [
+    [
+     25.35,
+     178.75,
+     -33.0
+    ],
+    [
+     25.35,
+     180.3,
+     -40.0
+    ],
+    [
+     -92.65,
+     180.3,
+     -40.0
+    ],
+    [
+     -92.65,
+     194.0,
+     -50.0
+    ]
+   ],
+   "closed": false,
+   "rides": "track",
+   "tail": null,
+   "connects_to": [
+    "w-way-cart",
+    "lift-motor"
+   ],
+   "carries": [],
+   "fidelity": "concept",
+   "source": "lanes/elec/scripts/cable_runs.py TO_LIFT_MOTOR (T-0422)",
+   "replaced_by": null,
+   "note": "W04. Down with the rest behind the track rail, then toward the tower under the cart's rear wheels. The connector's place on the motor's front face is [assumed]: cad does not draw it."
+  },
+  {
+   "id": "w-wall-end",
+   "bom_id": "S-068",
+   "name": "Wall-end switch pair, from the way over the cart",
+   "lane": "elec",
+   "category": "wiring",
+   "kind": "wire",
+   "diameter_mm": 2,
+   "size_tag": "[assumed] a pair of 24 AWG silicone wires, 1.51 mm each (register S-068), drawn as one round run",
+   "points_mm": [
+    [
+     44.0,
+     235.0,
+     -8.4
+    ],
+    [
+     54.3,
+     233.0,
+     -8.4
+    ]
+   ],
+   "closed": false,
+   "rides": "track",
+   "tail": null,
+   "connects_to": [
+    "w-way-cart"
+   ],
+   "carries": [],
+   "fidelity": "concept",
+   "source": "lanes/elec/scripts/cable_runs.py TO_WALL_END (T-0422)",
+   "replaced_by": null,
+   "note": "W14. Leaves the way behind the track motor, between the two ties on the web's tab, to the switch's lugs. The switch itself is cad's `wall_end_switch`."
   },
   {
    "id": "w-loop-mast",
@@ -3508,29 +3640,9 @@
      20
     ],
     [
-     34,
-     209,
+     34.0,
+     209.0,
      51.4
-    ],
-    [
-     34,
-     231,
-     44
-    ],
-    [
-     33,
-     232,
-     90
-    ],
-    [
-     10,
-     212,
-     97
-    ],
-    [
-     -27,
-     193,
-     96
     ]
    ],
    "closed": false,
@@ -3540,10 +3652,8 @@
     "from": 1
    },
    "connects_to": [
-    "w-loop-track",
-    "reach-motor",
-    "y-home-switch",
-    "w-loop-beam"
+    "w-way-cart",
+    "w-way-lift"
    ],
    "carries": [
     "reach motor cable",
@@ -3554,15 +3664,265 @@
    "fidelity": "designed",
    "source": "cad/parts/_loops.py",
    "replaced_by": "T-0406",
-   "note": "Points 0 to 1 are the chain's two mouths; between them the bundle bends with cad's links (mast_umbilical, T-0406): foot on the cart over the track motor, moving end on the reach motor mount's tongue. Points 1 to 5 are the lead behind the reach motor and over the lift to the beam loop. ICD-02's place behind the lift screw is 10 mm deep and takes no chain.",
+   "note": "Points 0 to 1 are the chain's two mouths; between them the bundle bends with cad's links (mast_umbilical, T-0406): foot on the cart over the track motor, moving end on the reach motor mount's tongue. What comes out of the moving mouth is `w-way-lift` and its branches (T-0444). ICD-02's place behind the lift screw is 10 mm deep and takes no chain.",
    "cad": {
     "ref": "instance:mast_umbilical",
     "points": [
      0,
      1
     ],
-    "tag": "[assumed] the chain is cad's (T-0406); the lead from its moving end to the beam loop is placed here on judgement"
+    "tag": "[assumed] the chain is cad's (T-0406)"
    }
+  },
+  {
+   "id": "w-way-lift",
+   "bom_id": "S-011",
+   "name": "Vacuum tube on the lift, mast loop to beam loop, with the wires tied to it",
+   "lane": "elec",
+   "category": "wiring",
+   "kind": "tube",
+   "diameter_mm": 4,
+   "size_tag": "[verified: https://www.zoro.com/zoro-select-tubing-poly-4mm-od-200-psi-red-pu04mar/i/G0334485/, 2026-12-05] (Zoro Select PU04MAR, register S-011 since T-0136) 4 mm outside diameter; the wires beside it are not drawn",
+   "points_mm": [
+    [
+     34.0,
+     209.0,
+     51.4
+    ],
+    [
+     34.0,
+     209.0,
+     41.1
+    ],
+    [
+     51.5,
+     209.0,
+     41.1
+    ],
+    [
+     51.5,
+     198.75,
+     41.1
+    ],
+    [
+     51.5,
+     198.75,
+     79.1
+    ],
+    [
+     8.0,
+     198.75,
+     79.1
+    ],
+    [
+     8.0,
+     198.75,
+     94.6
+    ],
+    [
+     8.0,
+     210.1,
+     94.6
+    ],
+    [
+     -12.25,
+     210.1,
+     94.6
+    ],
+    [
+     -26.5,
+     210.1,
+     94.6
+    ],
+    [
+     -26.5,
+     200.0,
+     96.0
+    ],
+    [
+     -27,
+     193,
+     96
+    ]
+   ],
+   "closed": false,
+   "rides": "lift",
+   "tail": null,
+   "connects_to": [
+    "w-loop-mast",
+    "w-loop-beam",
+    "w-reach-motor",
+    "w-y-home"
+   ],
+   "carries": [
+    "Y and Z home switch wires (to the post)",
+    "cup switch pair",
+    "vacuum tube (S-011)"
+   ],
+   "fidelity": "concept",
+   "source": "lanes/elec/scripts/cable_runs.py LIFT_WAY (T-0443)",
+   "replaced_by": null,
+   "note": "ICD-02 section 4, the way on the lift: out of the chain, up in front of it, over the reach motor's mount and the belt, and onto the beam's flat. It rises in front of the chain because the top guide rail stands behind it when the lift is high. The last point is the beam loop's first."
+  },
+  {
+   "id": "w-reach-motor",
+   "bom_id": "S-064",
+   "name": "Reach motor cable, from the mast loop's mouth",
+   "lane": "elec",
+   "category": "wiring",
+   "kind": "wire",
+   "diameter_mm": 3,
+   "size_tag": "[assumed] four wires of about 1.5 mm in one 3 mm bundle; the cable is 2 m long (register S-064)",
+   "points_mm": [
+    [
+     34.0,
+     209.0,
+     41.1
+    ],
+    [
+     34.0,
+     229.5,
+     41.1
+    ],
+    [
+     11.6,
+     229.5,
+     41.1
+    ],
+    [
+     11.6,
+     229.5,
+     25.1
+    ],
+    [
+     11.6,
+     226.0,
+     25.1
+    ]
+   ],
+   "closed": false,
+   "rides": "lift",
+   "tail": null,
+   "connects_to": [
+    "w-way-lift",
+    "reach-motor"
+   ],
+   "carries": [],
+   "fidelity": "concept",
+   "source": "lanes/elec/scripts/cable_runs.py TO_REACH_MOTOR (T-0443)",
+   "replaced_by": null,
+   "note": "W05. Back under the chain's tongue and behind its motor. The plug's place at the motor's lower end is [assumed]: cad does not draw it."
+  },
+  {
+   "id": "w-y-home",
+   "bom_id": "S-068",
+   "name": "Reach home switch pair, from the post over the belt",
+   "lane": "elec",
+   "category": "wiring",
+   "kind": "wire",
+   "diameter_mm": 2,
+   "size_tag": "[assumed] a pair of 24 AWG silicone wires, 1.51 mm each (register S-068), drawn as one round run",
+   "points_mm": [
+    [
+     -12.25,
+     210.1,
+     94.6
+    ],
+    [
+     -21.0,
+     210.1,
+     93.1
+    ],
+    [
+     -21.0,
+     212.8,
+     93.1
+    ],
+    [
+     -55.2,
+     212.8,
+     93.1
+    ],
+    [
+     -55.2,
+     212.8,
+     83.7
+    ],
+    [
+     -55.2,
+     205.5,
+     83.7
+    ],
+    [
+     -55.2,
+     195.6,
+     85.1
+    ],
+    [
+     -65.1,
+     195.6,
+     85.1
+    ],
+    [
+     -65.1,
+     176.0,
+     85.1
+    ],
+    [
+     -65.95,
+     171.6,
+     91.5
+    ]
+   ],
+   "closed": false,
+   "rides": "lift",
+   "tail": null,
+   "connects_to": [
+    "w-way-lift",
+    "w-z-home",
+    "y-home-switch"
+   ],
+   "carries": [
+    "the lift's home switch pair, as far as the root block's front corner"
+   ],
+   "fidelity": "concept",
+   "source": "lanes/elec/scripts/cable_runs.py TO_HOMES, TO_Y_HOME, Y_HOME (T-0443)",
+   "replaced_by": null,
+   "note": "W11. Behind the beam's flat, through the slot in the root block's corner, round the lift switch's cradle to the lugs. W12 lies beside it to where `w-z-home` starts."
+  },
+  {
+   "id": "w-z-home",
+   "bom_id": "S-068",
+   "name": "Lift home switch pair, the last stretch",
+   "lane": "elec",
+   "category": "wiring",
+   "kind": "wire",
+   "diameter_mm": 2,
+   "size_tag": "[assumed] a pair of 24 AWG silicone wires, 1.51 mm each (register S-068), drawn as one round run",
+   "points_mm": [
+    [
+     -55.2,
+     195.6,
+     85.1
+    ],
+    [
+     -57.8,
+     187.4,
+     88.1
+    ]
+   ],
+   "closed": false,
+   "rides": "lift",
+   "tail": null,
+   "connects_to": [
+    "w-y-home",
+    "z-home-switch"
+   ],
+   "carries": [],
+   "fidelity": "concept",
+   "source": "lanes/elec/scripts/cable_runs.py TO_HOMES, Z_HOME (T-0443)",
+   "replaced_by": null,
+   "note": "W12. Beside W11 until here, then up to the lugs under the lift's home switch."
   },
   {
    "id": "w-loop-beam",
@@ -3602,7 +3962,7 @@
     "from": 2
    },
    "connects_to": [
-    "w-loop-mast",
+    "w-way-lift",
     "cup-fitting",
     "cup-switch"
    ],
@@ -3741,10 +4101,6 @@
   {
    "bom_id": "S-063",
    "reason": "small wiring part: the board's 5-pin pigtail, not drawn (T-0204 added the row)"
-  },
-  {
-   "bom_id": "S-064",
-   "reason": "cable: motor cables, not drawn one by one (T-0204 added the row)"
   },
   {
    "bom_id": "S-065",

@@ -58,3 +58,8 @@ joining the plug is new step 13.7, the back cover is 13.8, the end cap 13.9, the
 
 T-0476 (#637) moved the assembly guide's photo station before the upper level, because the input/output bin closes it from above: **the photo station is chapter 20 (was 21), the upper
 level chapter 21 (was 20; 20.11 is 21.11)**, and seven steps came in at the head of chapter 18, so its steps 18.1 to 18.5 are 18.8 to 18.12. All other chapters keep their numbers. Column 1 holds the camera's cable and the lights' wires (steps 18.4 to 18.7); column 2 does not.
+
+## Amendment (T-0449, 2026-12-28)
+
+T-0449 put the manual's screens and buttons in the app's words. **Done there:** Stop now's 1 second. **Changed there:** the prompts are **A card is stuck** and **A card was dropped** (no longer "Card stuck" and
+"Card dropped"), so T-0302's sentence for "It tried to finish a move several times" uses the new name; every step's `Screen:` must be a title of `app.js` or `none` (`pytest lanes/docs`).
