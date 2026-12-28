@@ -3,13 +3,13 @@ id: T-0458
 title: Settle the sys report's "not yet shown in the blueprint" note against the panel that was built
 lane: sys
 phase: F1
-status: todo
+status: done
 priority: 3
 model: opus
 depends_on: []
 needs: none
 outputs: [lanes/sys/RECORD.md, lanes/sys/findings/T-0458.md]
-claimed_by:
+claimed_by: R-20261228-1354-worker-T-0458
 ---
 
 ## Goal
@@ -25,11 +25,11 @@ claimed_by:
 
 ## Acceptance criteria
 
-- [ ] The finding says, with the file and line that shows it, whether the demo shows which lane owns each part and each shared number, and whether the build fails on a shared number with no single owner.
-- [ ] If it does, the note is removed or reworded so the report states what is shown; if it does not, the note names the open task that will show it, or a new task is proposed.
-- [ ] The finding gives what `order_point.py` prints for OP-7 before and after, and lists anything else OP-7 still lacks (every other lane report read for the same kind of note, Tyler's override tables).
-- [ ] No headline decision of the report changes; `board` passes.
-- [ ] Finding written with Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
+- [x] The finding says, with the file and line that shows it, whether the demo shows which lane owns each part and each shared number, and whether the build fails on a shared number with no single owner.
+- [x] If it does, the note is removed or reworded so the report states what is shown; if it does not, the note names the open task that will show it, or a new task is proposed.
+- [x] The finding gives what `order_point.py` prints for OP-7 before and after, and lists anything else OP-7 still lacks (every other lane report read for the same kind of note, Tyler's override tables).
+- [x] No headline decision of the report changes; `board` passes.
+- [x] Finding written with Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
 
 ## Out of scope
 
