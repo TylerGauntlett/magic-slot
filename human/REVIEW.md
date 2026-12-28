@@ -344,6 +344,10 @@ is in [`human/calls/CALLS.md`](calls/CALLS.md).
 | **C-2307** | How the wrong order is prevented (T-0431) | The screen asks the person to keep the cards until the doubted pockets are checked | Intake matches a card against what a doubted pocket lists: nobody has to wait, but a second copy of a common card would be taken for the listed one, and a pocket then called right would be silently a card short | `_known` and its tests; the words can stay |
 | **C-2308** | How firm the advice is (T-0431) | Advice only: an intake is not refused while a pocket is in doubt | Refuse intake until the check: no false *missing*, but a doubted pocket may stand for weeks and would stop all filing | One refusal in `jobs.py` and a code in ICD-04 |
 | **C-2309** | Where it is said (T-0431) | On the doubted tray, on a loose card while a pocket is in doubt, and on every doubted wall pocket that lists cards, because the tray's item closes while the cards are still in hand | On the tray only, as the task asks: fewer words on the wall pocket's card | A few lines in `app.js` |
+| **C-2310** | How a column can be added when the picture is three wide (T-0440) | A third choice of machine, a two-column starter; at three columns the page says no more can go on | Draw a fourth column by copying the third, which cad's manifest and the collision checks do not have | A wider manifest from cad, then `DRAWN_COLUMNS` |
+| **C-2311** | Pulling the plug (T-0440) | One button cuts the power and gives it back | Two buttons, with the machine dark in between | A flag in `turn()` and a second button |
+| **C-2312** | Who may take the end cap off (T-0440) | Anybody, whenever the retriever is in the tower, as on the real machine; the page tells them to start in the app | Only while the app's job waits for it | One condition in `VM._column` |
+| **C-2313** | Which rates are offered (T-0440) | Both sets the repository states; none stays the default | Only the bench's limits, since the twin's own are made up | One entry in `rate_sets()` |
 
 <!-- calls:previous -->
 The run before: C-2256 to C-2301, in [`human/calls/CALLS.md`](calls/CALLS.md).

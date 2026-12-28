@@ -132,3 +132,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0263: the twin's `travel_path` still tests `ruled` as `x1 != x0` (exact) while the firmware now uses `> 1e-6`. → see `lanes/fw/findings/T-0263.md`
 - from T-0192: the sweep runs at three columns only. → see `lanes/cad/findings/T-0192.md`
 - from T-0268: the twin's catalog is built from ICD-05's SQL, so any `pocket` row it writes must carry `column_no` (`catalog.new_db` already does). → see `lanes/app/findings/T-0268.md`
+- from T-0271: when the twin's `ENCLOSURE_ENDCAP_MM` follows cad (82), update `demo/components.json` `frame.assumes.endcap` with it (`build.py --check` asks); → see `lanes/demo/findings/T-0271.md`

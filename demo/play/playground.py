@@ -71,6 +71,7 @@ def build(out: Path, data: dict, template: str) -> tuple[dict, list[str]]:
     sys.path.insert(0, str(HERE))
     import bundle  # noqa: PLC0415
     import cards  # noqa: PLC0415
+    import vm  # noqa: PLC0415
     out.mkdir(parents=True, exist_ok=True)
     doc = cards.build(out)
     machine = bundle.build()
@@ -84,6 +85,7 @@ def build(out: Path, data: dict, template: str) -> tuple[dict, list[str]]:
         problems.append("demo/template.html has lost the marks the playground is built on (the mode links, the data, </body>)")
     page = dict(data, frames=[first_frame(out)], live=True)
     extra = ('<link rel="stylesheet" href="play.css">\n<script>window.PLAY_CARDS = ' + json.dumps(doc, separators=(",", ":"))
+             + ';</script>\n<script>window.PLAY_RATES = ' + json.dumps(vm.rate_sets(), separators=(",", ":"))
              + ';</script>\n<script>' + MACHINES[0] + "[]" + MACHINES[1] + '\n<script src="play.js"></script>\n</body>')
     html = (template.replace("/*__DATA__*/null", json.dumps(page, separators=(",", ":"))).replace(MODES, MODES_PLAY)
             .replace(GUIDES, GUIDES_PLAY)
