@@ -6,6 +6,7 @@ which the workflow `service` sets in its job `app`.
 """
 import csv
 import os
+import re
 import sys
 from pathlib import Path
 
@@ -580,6 +581,46 @@ def test_the_machine_s_home_always_offers_stop_now_and_every_fault_says_what_to_
     said.clear()
     said.update(cause="sensor_failed", sensor="camera")
     app.see("A sensor could not be read: the camera.")
+    app.close()
+
+
+def test_a_stuck_and_a_dropped_card_name_the_cover_to_open(chromium, idle):
+    """T-0497: the service's own `cover` for each place (`attention.py`), as the list sends it, worded: lid or back cover, columns from 1."""
+    import attention
+    app, items = App(chromium, idle, "covers"), []
+    app.page.route("**/api/v1/events", lambda route: route.abort())
+    app.page.route("**/api/v1/attention", lambda route: route.fulfill(json={"items": items}))
+    app.page.route("**/api/v1/status", lambda route: (lambda got: route.fulfill(
+        response=got, json={**got.json(), "counts": {**got.json()["counts"], "attention": 1}}))(route.fetch()))
+
+    def told(kind, where, shot, **detail):
+        """What the prompt says, with the line that names the place."""
+        items[:] = [attention._item(kind, "2026-12-28T06:00:00+00:00", "2026-12-28T06:00:00+00:00", detail, where=where)]
+        app.go("attention")
+        app.page.reload()
+        app.titles({"jam": "A card is stuck", "loose_card": "A card was dropped"}[kind])
+        app.shot(shot)
+        return " ".join(app.page.locator("#main .card", has_text="A card").first.locator("p").all_inner_texts())
+    lid, back = in_the_document("the lid over column {}"), in_the_document("the back cover behind column {}")
+    top, bottom, tray = (attention.address(p) for p in (19, 13, 11))
+    assert (top["level"], bottom["level"]) == (1, 0) and top["column"] > 0 and bottom["column"] > 0
+
+    said = told("jam", top, "jam-top")
+    assert lid.format(top["column"] + 1) in said and "back cover" not in said, said
+    said = told("jam", bottom, "jam-bottom")
+    assert back.format(bottom["column"] + 1) in said and not re.search(r"\blid\b", said), said
+    said = told("jam", tray, "jam-tray")                          # a tray's pile is on the top level: under the lid
+    assert lid.format(1) in said and "back cover" not in said, said
+    said = told("jam", None, "jam-no-cover")                      # no cover named: none is guessed
+    assert not re.search(r"\blid\b|back cover|column", said) and "Put back every cover you took off" in said, said
+
+    near = {"column": 1, "near": True}
+    said = told("loose_card", near, "loose")
+    assert back.format(2) in said and not re.search(r"\blid\b", said), said
+    said = told("loose_card", near, "loose-tray", tray="retrieved")
+    assert back.format(2) in said and said.index("pull that tray out") < said.index("back cover"), said       # the tray comes first
+    said = told("loose_card", None, "loose-no-cover")
+    assert not re.search(r"\blid\b|column", said), said
     app.close()
 
 

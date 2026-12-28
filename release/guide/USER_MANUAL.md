@@ -371,7 +371,7 @@ An answer that needs the covers on is refused while one is off. The app then say
 that every lid and back cover is down, the end cap is on, and every column is pushed up against the one before, and answer again.
 
 ### A card is stuck in a pocket
-<!-- source: ADR-0018 (top level through the lid, bottom level through the back cover; magnets; nothing moves with a cover off; not unplugged); docs/interfaces/ICD-04-service-api.md section 2b (jam: pushed_in, taken_out; one touch to check; a tray still out is refused); software/app/web/app.js, attn() and where() (the prompt names no cover, and its text says "lid" on both levels); ADR-0025 decision 4 -->
+<!-- source: ADR-0018 (top level through the lid, bottom level through the back cover; magnets; nothing moves with a cover off; not unplugged); docs/interfaces/ICD-04-service-api.md section 2b (jam: pushed_in, taken_out; one touch to check; a tray still out is refused); software/app/web/app.js, attn() and where() (the prompt names the cover the service chose, T-0497); ADR-0025 decision 4 -->
 
 A card has lodged in a pocket's mouth. The machine has parked its retriever in the lift tower and holds it there.
 A card on the **top level** is reached from above, with that column's lid off. A card on the **bottom level** is
@@ -381,9 +381,9 @@ reached from behind, with that column's back cover off. The machine stays plugge
 
 - **Screen:** Needs attention
 - **Picture:** none needed
-- **Do:** On the prompt **A card is stuck**, read the line that names the level, the column and the pocket.
-- **Check:** The line names the top or the bottom level, a column counted from 1 at the lift tower, one of its three pockets, and the front or the back row.
-- **If not:** The text below that line speaks of a lid every time. Go by the level: for **Bottom level** the way in is the back cover, not the lid.
+- **Do:** On the prompt **A card is stuck**, read the line that names the level, the column and the pocket, and the cover named below it.
+- **Check:** The line names the top or the bottom level, a column counted from 1 at the lift tower, one of its three pockets, and the front or the back row. The text below names that column's lid for the top level, its back cover for the bottom level.
+- **If not:** If the prompt names no cover, go by the level: the lid for **Top level**, the back cover for **Bottom level**.
 
 ### Step 8.2 · Lift that column's lid straight up, for a top-level card
 
@@ -436,10 +436,10 @@ reached from behind, with that column's back cover off. The machine stays plugge
 - **If not:** If the app says that a cover is still open, or to shut a tray, do that and answer again. If the touch disagrees, your answer is kept, the pocket is marked not trusted and the job carries on around it; check it later from **Needs attention**. A card you took out goes on the feed tray with your next stack.
 
 ### A card is loose inside
-<!-- source: docs/interfaces/ICD-04-service-api.md section 2b (loose_card: one answer, looked; motors released; where names only the column the head was over, "near"; no touch checks the answer; HOME after it; a found card comes back through the feed tray; tray: on top of its cards, or in its bay, T-0397) and section 2c (after Stop now or a controller shutdown the loose card comes once the fault is answered); ADR-0018 "Reaching a dropped card" (on the pocket walls, in the trough, or at the foot of the tower well; back cover off; the retriever slides by hand); software/app/wireframes.html "Prompt: a card dropped inside" -->
+<!-- source: docs/interfaces/ICD-04-service-api.md section 2b (loose_card: one answer, looked; motors released; where names only the column the head was over, "near"; cover is that column's back cover, T-0497; no touch checks the answer; HOME after it; a found card comes back through the feed tray; tray: on top of its cards, or in its bay, T-0397) and section 2c (after Stop now or a controller shutdown the loose card comes once the fault is answered); ADR-0018 "Reaching a dropped card" (on the pocket walls, in the trough, or at the foot of the tower well; back cover off; the retriever slides by hand); software/app/wireframes.html "Prompt: a card dropped inside" -->
 
 The machine lost its grip on a card where no pocket could catch it. The card is now listed as missing. The machine
-has released the retriever's motors, so it slides along by hand. The prompt **A card was dropped** names the column the card fell near.
+has released the retriever's motors, so it slides along by hand. The prompt **A card was dropped** names the column the card fell near, and its back cover as the one to take off.
 It lies on top of the pocket walls, in the trough along the bottom behind the bases, or at the foot of the lift
 tower. After **Stop now**, or when the machine stopped itself, this prompt comes once you have answered that one.
 

@@ -54,8 +54,9 @@ def address(pocket: int) -> dict:
 
 
 def _cover(where: dict) -> dict:
-    """ADR-0018: the top level is reached through the lid, the bottom one through the back cover."""
-    return {"kind": "back" if where.get("level") == 0 else "lid", "column": where["column"]}
+    """ADR-0018: the top level is reached through the lid, the bottom one through the back cover. A dropped card (no level) is
+    looked for through the back cover: both levels' pocket walls and the trough are in reach from there (T-0497)."""
+    return {"kind": "lid" if where.get("level") == 1 else "back", "column": where["column"]}
 
 
 def _item(kind: str, key: str, opened_at: str, detail: dict, job_id=None, where: dict | None = None) -> dict:

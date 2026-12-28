@@ -424,8 +424,9 @@ bottom, 1 top), `row` (0 rear, 1 front). `cover` is the cover to lift, one lid a
 (ADR-0027, ICD-01 joint frame), **chosen by the service, so the app never computes covers from pocket ids**. Level 1
 is reached through the lid, level 0 through the back cover (ADR-0018). For a `loose_card`, `where` has only a
 `column` and `near: true` (where the card fell is not known): the column the card was going to, or came from if that was not
-decided yet, and `cover` is its lid (T-0359). The app words column numbers from 1
-for a person ("the lid over column 2, the middle one").
+decided yet, and `cover` is its **back cover** (T-0497): from there a hand reaches the pocket walls of both levels and the
+trough (ADR-0018, "Reaching a dropped card"). The app words `cover` with the column counted from 1: "the lid over column {}" or
+"the back cover behind column {}". For an item without `cover` it names no cover.
 
 | `kind` | Opened when | `choices` | What the service does with the answer | `detail` |
 | --- | --- | --- | --- | --- |
@@ -862,3 +863,4 @@ Nothing (T-0491; the row-by-row table is in `lanes/app/findings/T-0491.md`). Eve
   words that ask a person to keep cards in hand until the doubted pockets are checked). One optional field added; no path, value or code.
 - 2026-12-28, T-0491: marked ready to freeze. `Job` gains `what`, `column` and `level`: what a calibration measures, and the column `empty_column` empties (2d).
   Taken out, because nothing ever sent it: the job kind `resolve` (sorting out a double pick is a part of the job it happens in).
+- 2026-12-28, T-0497: `cover` of a `loose_card` is the back cover of its column, no longer the lid (2b), and how the app words `cover`. No path, field or code added.
