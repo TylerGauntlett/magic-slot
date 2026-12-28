@@ -175,3 +175,6 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0406: the steps that lay the chains can be written: loop arm on the track motor mount from above (M3 × 16, nuts from below) before the cart goes in; → see `lanes/cad/findings/T-0406.md`
 - from T-0402: the manual may say that a card nobody asked for, left on the retrieved tray by a power cut, is put away by the next retrieval → see `lanes/app/findings/T-0402.md`
 - from T-0408: T-0409. → see `lanes/cad/findings/T-0408.md`
+- from T-0407: nothing in the guides changes. → see `lanes/app/findings/T-0407.md`
+- from T-0410: the idlers' spacer is F-028 (steps 9.12, 10.10 and 12.8, and chapter 12's parts line); → see `lanes/bom/findings/T-0410.md`
+- from T-0412: guide step 4.4: "Do: lower the tray flat onto the floor in front of the low wall, then drive one M3 × 8 (F-006) down through the raised ring at each end of the board, until the head touches." Drop its warning and its `OPEN`; → see `lanes/cad/findings/T-0412.md`

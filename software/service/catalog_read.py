@@ -12,6 +12,7 @@ from __future__ import annotations
 import re
 
 import attention
+import photos
 from decklist import plain
 from jobs import Refused
 
@@ -97,8 +98,9 @@ def search(db, asked: list[str], limit: list[str] = (), after: list[str] = ()) -
 
 _COPIES = """
 SELECT c.card_id, ci.scryfall_id, CASE WHEN ci.source = 'user' THEN 'user' ELSE COALESCE(ci.outcome, 'none') END,
-       pl.pocket_id, k.role, co.card_id IS NOT NULL, co.deck_id
+       pl.pocket_id, k.role, co.card_id IS NOT NULL, co.deck_id, ph.file
 FROM card c
+LEFT JOIN service_photo ph ON ph.card_id = c.card_id
 LEFT JOIN card_identity ci ON ci.card_id = c.card_id
 LEFT JOIN placement pl     ON pl.card_id = c.card_id
 LEFT JOIN pocket k         ON k.pocket_id = pl.pocket_id
@@ -110,11 +112,10 @@ _TRAY = {"output": "retrieved_tray", "reject": "reject_tray"}
 
 
 def _copies(db, which: str, value) -> list[dict]:
-    """ICD-04 `Copy`s, those in the machine first. `which` is this module's own text, `value` the request's. No `photo_url`: the
-    service keeps no photos yet (ICD-04 2f)."""
+    """ICD-04 `Copy`s, those in the machine first. `which` is this module's own text, `value` the request's."""
     out = []
-    for card, printing, outcome, pocket, role, is_out, deck in db.execute(_COPIES.format(which=which), (value,)):
-        copy = {"card_id": card, "outcome": outcome}
+    for card, printing, outcome, pocket, role, is_out, deck, photo in db.execute(_COPIES.format(which=which), (value,)):
+        copy = {"card_id": card, "outcome": outcome, **photos.url(card, photo)}
         if printing is not None:
             copy["scryfall_id"] = printing
         if pocket is not None:
@@ -228,11 +229,12 @@ def review(db, outcome: list[str], candidates: list[str], limit: list[str] = (),
     count = db.execute("SELECT COUNT(*) FROM review_queue").fetchone()[0]
     matching = db.execute(f"SELECT COUNT(*) {_LANE}", asked).fetchone()[0]
     items = []
-    for card, what, guess, seq, reason in db.execute(
-            f"SELECT q.card_id, q.outcome, q.scryfall_id, q.ident_seq, (SELECT reason FROM ident_log WHERE seq = q.ident_seq) {_LANE} "
+    for card, what, guess, seq, reason, photo in db.execute(
+            f"SELECT q.card_id, q.outcome, q.scryfall_id, q.ident_seq, (SELECT reason FROM ident_log WHERE seq = q.ident_seq), "
+            f"(SELECT file FROM service_photo WHERE card_id = q.card_id) {_LANE} "
             "AND q.card_id > :after ORDER BY q.card_id LIMIT :rows", {**asked, "after": last or 0, "rows": size + 1}).fetchall():
         choices = [p for (p,) in db.execute("SELECT scryfall_id FROM ident_candidate WHERE ident_seq = ? ORDER BY rank", (seq,))]
-        items.append({"card_id": card, "outcome": what, "reason": why(what, len(choices), reason), "candidates": choices,
+        items.append({"card_id": card, "outcome": what, "reason": why(what, len(choices), reason), "candidates": choices, **photos.url(card, photo),
                       **({} if guess is None else {"guess": guess})})
     items, more = _paged(items, size, "card_id")
     return {"count": count, "matching": matching, "items": items,

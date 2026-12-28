@@ -39,6 +39,8 @@ for _part in ("software/service", "simulation/twin", "simulation/camera", "softw
     if str(ROOT / _part) not in sys.path:
         sys.path.insert(0, str(ROOT / _part))
 
+from decklist import Names, Unreadable, read  # noqa: E402
+
 log = logging.getLogger("card-catalog.play")
 
 TRAYS = {"feed": "input", "retrieved": "output", "reject": "reject"}        # ICD-04's tray names to ICD-05's pocket roles
@@ -46,6 +48,9 @@ PERSON_OPS = {"pull": "pull", "push": "close", "put": "load", "take": "take", "o
               "clear_jam": "jam_cleared", "next": "arranged", "power_cut": "power_cut"}
 FAULTS = ("missed", "double", "jam", "blocked", "unseated")            # what `person("next", fault=…)` may ask of the twin
 SAVED_FORMAT = 1                                                      # of `VM.saved`'s file
+LIST_MAX_CHARS = 50_000                                               # [assumed] of a pasted list: a deck with its printings is under 5,000
+LIST_MAX_CARDS = 2_000                                                # [assumed] twenty full trays: more in one list is a slip of the finger
+NOT_HERE = "The binder has no card of this name."                     # the service's reader says "No card has this name.": here it may well be one
 HOST = "localhost"                                                    # a name `api.own_names` knows: the page is the machine's own
 
 
@@ -117,6 +122,7 @@ class VM:
         self.pace = pace or (lambda seconds: None)
         self._picture = picture or (lambda card: (self.cards / "cards" / f"{card}.jpg").read_bytes())
         self._masters: dict = {}
+        self._list = None                                        # `_spelled`
         self.machine = None
         self.jobs = None
         self.error: BaseException | None = None
@@ -485,6 +491,45 @@ class VM:
         else:
             raise Refused(f"Nobody can {act} here.")
         return self.bench()
+
+    # ---- a pasted decklist (T-0438) --------------------------------------------------------------------------------------------
+
+    def _spelled(self) -> tuple[Names, dict[str, tuple[str, str | None]]]:
+        """(what may stand on a line, {it: (the binder's name, the printing it picks or None)}), made once. A printing is one more
+        name, `Sol Ring (CLB) 871`: `decklist.read` tries a line's longest spelling first, so it needs to know nothing of printings.
+        A double-faced card goes by the binder's name, the card data's (`A // B`) and its front's."""
+        if self._list is None:
+            names, printings = {}, {}
+            for c in json.loads((self.cards / "cards.json").read_text())["cards"]:
+                known = self.machine.station.printing(c["id"])
+                whole = known[0] if known else c["name"]
+                for name in dict.fromkeys((c["name"], whole, whole.partition(" // ")[0])):
+                    names.setdefault(name, (c["name"], None))
+                    printings.setdefault(f"{name} ({c['set']}) {c['number']}", (c["name"], c["id"]))
+            meant = {**names, **printings}                       # names first: a front alone must not lead to one printing
+            self._list = Names(meant), meant
+        return self._list
+
+    def decklist(self, text: str) -> dict:
+        """`text` read by the service's own reader against the binder: `cards`, [count, name, printing or None (any: the page's
+        choice)] in the list's order; `unread`, every line that gave no card, `{line, text, why}`. The service refuses a list with
+        one bad line; a visitor's own deck has many cards that are not here, so here the other lines still count."""
+        if len(text) > LIST_MAX_CHARS:
+            raise Refused(f"That is too long for a decklist: {len(text)} characters, and {LIST_MAX_CHARS} is the most read here.")
+        names, meant = self._spelled()
+        lines, unread = text.lstrip("\ufeff").splitlines(), []
+        while True:
+            try:
+                wanted, _ = read("\n".join(lines), names)
+                break
+            except Unreadable as bad:                            # it names at most `LINES_TOLD` lines at a time
+                for b in bad.lines:
+                    lines[b["line"] - 1] = ""
+                    unread.append(dict(b, why=NOT_HERE if b["why"] == "No card has this name." else b["why"]))
+        total = sum(n for _, n in wanted)
+        if total > LIST_MAX_CARDS:
+            raise Refused(f"That list is {total} cards. Take at most {LIST_MAX_CARDS} at a time.")
+        return {"cards": [[n, *meant[said]] for said, n in wanted], "unread": sorted(unread, key=lambda b: b["line"])}
 
     def bench(self) -> dict:
         """What somebody standing at the machine sees: the trays and what lies on them, the covers, the table. Ground truth

@@ -150,6 +150,8 @@ class Person:
         self.w = world
         self.asked: dict[str, int] = {}
         self.takes_s = P.IDLE_TIMEOUT_S + 1.0                     # how long a tray under a held card stays out: past the firmware's idle timeout (T-0397)
+        self.lids: str | None = None                              # how a jammed card is reached (T-0420): "cover": a cover comes off, which makes the service
+                                                                  # `HOME`; "tray": the same, but at a front tray the tray comes out instead; None: neither
         self.in_hand: list[str] = []                              # taken off a wrong retrieved tray, to be fed in again (T-0421)
 
     def _count(self, what: str) -> None:
@@ -161,8 +163,20 @@ class Person:
         for _ in range(10):
             if m.state == "JAMMED":
                 pocket = m._inflight()["at_pocket"]               # the app shows which pocket; the person looks there
+                tray = self.lids == "tray" and pocket in m.trays
+                if tray:
+                    twin.pull_tray(pocket)
+                    m.tray_opened(pocket)
+                elif self.lids:
+                    twin.open_cover()
+                    m.cover_opened()
                 if twin.pockets[pocket].lodged:
                     twin.clear_jam(pocket, "top")
+                while tray and not twin.push_tray(pocket):
+                    pass
+                if self.lids and not tray:
+                    twin.close_cover()
+                    m.cover_closed()
                 self._count("jam")
                 m.jam_cleared("top")
             elif m.state == "LOOSE":
@@ -570,6 +584,22 @@ def cancel_at(world: World, point: str, leg) -> dict:
     return done
 
 
+def track_moves(world: World, at: int | None = None, pole_pairs: int = 1, turn_mm: float = P.BRIDGE_TURN_MM,
+                rightward: bool = False) -> dict:
+    """Counts the track's moves from now on (`seen`) and stalls the motor in number `at`, counted from 0 (`Twin.stall_track`; T-0420),
+    or with `rightward` in the first one to the right from there. No command fails. Once it happened the dict has the `held` cards (a list, maybe empty)."""
+    twin, real, state = world.twin, world.twin._jams, {"seen": 0}
+
+    def jams(direction):
+        if at is not None and state["seen"] >= at and "held" not in state and (direction > 0 or not rightward):
+            twin.stall_track(pole_pairs, turn_mm)
+            state["held"] = list(twin.held)
+        state["seen"] += 1
+        real(direction)
+    twin._jams = jams
+    return state
+
+
 def pick_two_on(world: World, leg) -> list[tuple[int, int]]:
     """The first of a job's moves for which `leg(src, dst)` holds, out of a pocket with two cards or more, picks two (T-0421). Returns
     a list that names the move once it was made."""
@@ -618,5 +648,5 @@ def shut_down_on_the_way(world: World, leg) -> dict:
     return shot
 
 
-__all__ = ["World", "PowerCut", "cancel_at", "cut_power_at", "pick_two_on", "pull_tray_at", "shut_down_on_the_way", "Person", "Verdict", "StandIns", "CameraEye", "THRESHOLD_RATES", "TOUCH_NOISE_MM",
+__all__ = ["World", "PowerCut", "cancel_at", "cut_power_at", "pick_two_on", "pull_tray_at", "shut_down_on_the_way", "track_moves", "Person", "Verdict", "StandIns", "CameraEye", "THRESHOLD_RATES", "TOUCH_NOISE_MM",
            "printings_for", "shutdown_in_transit", "supported_columns", "pickplace", "STREAMS"]
