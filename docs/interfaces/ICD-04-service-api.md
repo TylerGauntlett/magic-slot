@@ -387,7 +387,7 @@ AttentionItem   = {id, kind, opened_at, closed_at?, job_id?, where?: Where, cove
                    detail: AttentionDetail}
 Where           = {pocket_id?, column, k?, level?, row?, near?}
 Cover           = {kind: "lid" | "back", column}
-AttentionDetail = {card?, cause?, cards?, reverify_seconds?, tray?: "feed" | "retrieved" | "reject", holding_card?,
+AttentionDetail = {card?, cause?, cards?, reverify_seconds?, tray?: "feed" | "retrieved" | "reject", check_first?, holding_card?,
                    cards_estimate?, job_id?, opened_at?, steps?: ["cap" | "base" | "bins" | "frame" | "lid"], absent?, column?,
                    ask_which?, card_held?, sensor?: "vacuum" | "camera" | "tray_switch", message?}
 ```
@@ -860,3 +860,5 @@ No decision is left open (T-0261). What remains before the owner marks this docu
   the app's words, and what to look for (2d). No path, field or code added.
 - 2026-12-28, T-0489: `Estimate.seconds` and `Job.seconds_left` count the `HOME` the service now sends before a job's first card and after every 50 (2.1), and a
   `jam`'s answer is followed by `HOME` before the touch that checks it (2b). No path, field, value or code added.
+- 2026-12-28, T-0431: `loose_card`, and `suspect_pocket` of a tray, may carry `detail.check_first`, and `suspect_pocket` of a tray carries `tray` (2b, with the
+  words that ask a person to keep cards in hand until the doubted pockets are checked). One optional field added; no path, value or code.
