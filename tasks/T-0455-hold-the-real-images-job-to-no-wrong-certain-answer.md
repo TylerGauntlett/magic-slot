@@ -3,7 +3,7 @@ id: T-0455
 title: Make the real-images scoring job fail on a certain and wrong answer, as the station-camera job does
 lane: vision
 phase: F1
-status: review
+status: done
 priority: 3
 model: opus
 depends_on: []

@@ -340,6 +340,9 @@ is in [`human/calls/CALLS.md`](calls/CALLS.md).
 
 | # | Call | Chose | Alternative | Cost to switch later |
 | --- | --- | --- | --- | --- |
+| **C-2346** | Which certain answers turn the real-images job red (T-0455) | A wrong printing or a wrong card name, in every scenario, harsh and hash-only included, as the camera job does | Only wrong printings, or only expected conditions, where `thresholds.md` sets its CI mark | A few lines of `eval_faults` |
+| **C-2347** | When "nothing was certain" is a fault (T-0455) | When no scenario had a certain answer | Each scenario on its own: stricter, but a harsher scenario added later may rightly be certain of nothing | One line |
+| **C-2348** | Where the station's geometry is checked (T-0455) | A step of `vision real`, as the task asks, so an edit of ICD-01 or the twin's parameters starts the whole 20 min workflow | A small workflow of its own: under a minute, but one more check to list and read | About 20 lines of workflow and a row in `PROTOCOL.md` |
 
 <!-- calls:previous -->
 The run before: C-2302 to C-2345, in [`human/calls/CALLS.md`](calls/CALLS.md).
