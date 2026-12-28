@@ -358,6 +358,10 @@ is in [`human/calls/CALLS.md`](calls/CALLS.md).
 | **C-2321** | Switching a pocket off by hand (`pocket.enabled`) (T-0491) | Taken out: nothing obeyed it. A pocket nobody trusts can be marked disturbed | Keep the column for a later "do not use this pocket" | An ADR, a column and the planner's rule |
 | **C-2322** | The service's own tables (T-0491) | Outside the freeze: the owner may change them with a line in the document | Freeze them with the rest, an ADR for each new working column | None: one sentence in section 5 |
 | **C-2323** | Empty Scryfall columns (`set_name`, `lang`, `layout`, `released_at`) (T-0491) | Kept | Take them out until something fills them | Low now, an ADR after the freeze |
+| **C-2324** | How the bundle outside the chains is drawn (T-0444) | As the 4 mm tube on its own run, `w-way-cart` and `w-way-lift`; the two loops end at the chains' mouths | One 10 mm bundle through everything, as before: it is wider than the 7.5 mm between the track rail and the track motor | Join the points again in one file; no part changes |
+| **C-2325** | How far a drawn cable may stand from its way (T-0444) | 2.0 mm, the half tube the script keeps clear | 1 mm, which needs extra points at the corners of the lift motor's cable | One number in the test |
+| **C-2326** | Which part the motor cables name (T-0444) | S-064, the bought 2 m cables ICD-02 counts | The motors' own 1 m leads (`w-track-motor` named S-047) | One field in each of three entries |
+| **C-2327** | How settled the new runs are shown (T-0444) | Concept: cad draws no cable | Designed, since the way is held to cad's parts | One word in each entry |
 
 <!-- calls:previous -->
 The run before: C-2256 to C-2301, in [`human/calls/CALLS.md`](calls/CALLS.md).
