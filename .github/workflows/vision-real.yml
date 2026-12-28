@@ -5,6 +5,8 @@ name: vision real
 #   - files come from *.scryfall.io, which Scryfall says has no rate limit; a pause is kept between files anyway
 #   - everything downloaded is cached, so later runs download nothing; bump CACHE_KEY only to change the sample
 #   - no card image leaves the runner: the artifact holds numbers only
+#   - T-0455: green means real-images scored too: `--check` fails it when an answer the pipeline's own rule reports as
+#     certain is wrong, when a scenario has no photos, or when nothing was certain; the report is still kept
 #   - T-0073: the printing rule needs promo, promo_types, variation and set_type, which the v1 sample did not keep.
 #     The "annotate" step reads them from one more copy of Default Cards (the listing request plus the 81 MB file)
 #     and is cached under its own key, so the image cache is not rebuilt
@@ -12,11 +14,15 @@ on:
   pull_request:
     paths: ["software/recognition/**", "simulation/camera/**", "docs/interfaces/ICD-06-vision.md",
             "release/firmware/install.sh", "release/firmware/versions.env", ".github/workflows/vision-index.yml",   # test_icd06.py holds ICD-06 section 5 to these (T-0294)
+            "lanes/vision/station_geometry.py", "cad/parts/pocket_study.py", "docs/interfaces/ICD-01-mechanical.md",   # this line and the next: what station_geometry.py reads (T-0455)
+            "docs/interfaces/ICD-01-wall.json", "simulation/twin/params.py", "simulation/twin/movetime.py", "simulation/klipper/config/machine.cfg",
             ".github/workflows/vision-real.yml"]
   push:
     branches: [main]
     paths: ["software/recognition/**", "simulation/camera/**", "docs/interfaces/ICD-06-vision.md",
             "release/firmware/install.sh", "release/firmware/versions.env", ".github/workflows/vision-index.yml",   # test_icd06.py holds ICD-06 section 5 to these (T-0294)
+            "lanes/vision/station_geometry.py", "cad/parts/pocket_study.py", "docs/interfaces/ICD-01-mechanical.md",   # this line and the next: what station_geometry.py reads (T-0455)
+            "docs/interfaces/ICD-01-wall.json", "simulation/twin/params.py", "simulation/twin/movetime.py", "simulation/klipper/config/machine.cfg",
             ".github/workflows/vision-real.yml"]
   workflow_dispatch:
 permissions:
@@ -47,6 +53,8 @@ jobs:
           pip install -q numpy opencv-python-headless Pillow requests pytest pyyaml   # pyyaml: test_vision_real_workflow.py runs this file's scoring steps
       - name: Unit tests (stand-in cards)
         run: python3 -m pytest software/recognition -q
+      - name: Station geometry (the drawn bridge against ICD-01, and the bar outside the window; T-0455)
+        run: python3 lanes/vision/station_geometry.py
       - name: Restore cached Scryfall sample
         id: cache
         uses: actions/cache/restore@v4
@@ -83,12 +91,13 @@ jobs:
         run: |
           set -o pipefail   # without it a crash in real_eval.py is hidden by tee (T-0221)
           rc=0
-          python3 software/recognition/real_eval.py eval --data "$DATA" --extra "$LINES" | tee results-real.md || rc=$?
+          python3 software/recognition/real_eval.py eval --check --data "$DATA" --extra "$LINES" | tee results-real.md || rc=$?
           cat results-real.md >> "$GITHUB_STEP_SUMMARY"
-          [ "$rc" -eq 0 ] || exit "$rc"
           cp "$DATA/stats.json" stats.json
           cp "$LINES/census.json" census.json
+          [ "$rc" -eq 0 ] || exit "$rc"
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: vision-real-results
           path: |
