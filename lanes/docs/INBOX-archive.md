@@ -180,3 +180,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0412: guide step 4.4: "Do: lower the tray flat onto the floor in front of the low wall, then drive one M3 × 8 (F-006) down through the raised ring at each end of the board, until the head touches." Drop its warning and its `OPEN`; → see `lanes/cad/findings/T-0412.md`
 - from T-0416: T-0414, T-0419, T-0424, T-0363: chapter 15's top segments are steps 15.9 and 15.10; → see `lanes/docs/findings/T-0416.md`
 - from T-0395: the install starts the service and may ask for one restart of the Pi (I2C). → see `lanes/app/findings/T-0395.md`
+- from T-0411: once B-002 step 47 is read, the guide's belt step takes the heard note, with 0.95 to 1.09 times it as the range; → see `lanes/qa/findings/T-0411.md`

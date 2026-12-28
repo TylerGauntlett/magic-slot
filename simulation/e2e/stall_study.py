@@ -6,9 +6,11 @@ buys (T-0420). By hand, not in CI:
 The real service files 100 cards, or brings out a 40-card list, on the twin. In one track move of the job, drawn at random, the motor
 loses 1, 2 or 3 pole pairs (1.25 mm each) and the cart bridge turns by up to 0.8 mm at the front row (`Twin.stall_track`). Nothing
 fails. Counted from there until a `HOME` finds it: cards that went in, cards that lodged in a mouth, cards in no pocket, cards the
-camera could not see. A jam brings a person, who takes a cover off to reach it, which is what makes the service send `HOME`
-today. No other fault runs. A last table has the person draw the tray out instead when the jam is at a front tray: no cover opens, no
-`HOME` comes, and the prompts are counted, as the service is today and with a `HOME` after every answer.
+camera could not see. A jam brings a person, who takes a cover off to reach it. No other fault runs. A last table has the person draw the tray
+out instead when the jam is at a front tray, where no cover opens, and counts the prompts.
+
+Since T-0489 the service itself sends `HOME` at a job's start, after every `pickplace.HOME_EVERY` (50) cards and after every answered jam; this
+sets that constant. "Never" is the service without the first two, as it was. The prompts without the third are in finding T-0420.
 
 Two rules for where a card lands, because the twin has one and the machine will have the other:
 
@@ -27,11 +29,12 @@ from functools import lru_cache
 from itertools import product
 
 from harness import P, World, printings_for, track_moves
+import pickplace  # noqa: E402  the harness puts the service on the path
 
 QUIET = P.FaultRates()
 CARDS, LIST = 100, 40
 STALLS = ((1, 0.0), (1, P.BRIDGE_TURN_MM), (2, P.BRIDGE_TURN_MM), (3, P.BRIDGE_TURN_MM))
-EVERY = (None, 0, 50, 25, 10)            # HOME: only as today; at the job's start; and after every so many cards of it
+EVERY = (None, 0, 50, 25, 10)            # HOME: never by itself; at the job's start; and after every so many cards of it
 WIDTHS = (2, 3, 4)
 KINDS, RULES = ("file", "list"), ("cup", "card")
 
@@ -41,18 +44,12 @@ class Found(BaseException):
 
 
 def home_every(world: World, every: int | None) -> None:
-    """The service owes a `HOME` before the job's first card and after every `every` cards (0: only the first; None: never), but
-    not for the look that finds the feed tray empty."""
-    m, done = world.m, [0]
-    for name in ("intake", "transfer"):
-        def move(*args, _real=getattr(m, name), name_=name, **kwargs):
-            if every is not None and (done[0] == 0 or every and done[0] % every == 0 and
-                                      (name_ == "transfer" or world.twin.pockets[m.input].stack)):
-                m.must_home = True
-            out = _real(*args, **kwargs)
-            done[0] += 1
-            return out
-        setattr(m, name, move)
+    """The service's own rule (`Machine._owe_home`) with another number: `HOME` before the job's first card and after every `every` cards
+    (0: only the first; None: neither)."""
+    pickplace.HOME_EVERY = every or float("inf")
+    world.m.home_due = True                                  # `World.file` runs without the job runner, which sets it
+    if every is None:
+        world.m._owe_home = lambda kind: None
 
 
 def cards_hang_as_picked(twin) -> None:
@@ -79,8 +76,7 @@ def cards_hang_as_picked(twin) -> None:
     twin._rise_takes, twin._landing, twin.card_in_view = rise_takes, less_the_pick(twin._landing), less_the_pick(twin.card_in_view)
 
 
-def job(kind: str, columns: int, seed: int, every: int | None = None, stall=None, rule: str = "cup", lids: str = "cover",
-        home_after_a_jam: bool = False) -> dict:
+def job(kind: str, columns: int, seed: int, every: int | None = None, stall=None, rule: str = "cup", lids: str = "cover") -> dict:
     """One job. `stall`: (pole pairs, turn in mm) in a track move drawn from `seed`; None: no stall, to count moves and time."""
     world = World(faults=QUIET, seed=seed, columns=columns)
     world.person.lids = lids
@@ -92,8 +88,6 @@ def job(kind: str, columns: int, seed: int, every: int | None = None, stall=None
     if rule == "card":
         cards_hang_as_picked(twin)
     home_every(world, every)
-    if home_after_a_jam:
-        world.m.jam_cleared = lambda how, real=world.m.jam_cleared: (setattr(world.m, "must_home", True), real(how))
     t0, homes0 = twin.clock_s, twin.time_by.get("home", 0.0)
     state, seen = track_moves(world, moves, *(stall or ())), {}
     out = {"in": 0, "jam": 0, "unread": 0, "lost": 0, "found": "", "stuck": False, "s": 0.0}
@@ -158,17 +152,17 @@ def unnoticed(pool, seeds: int, kinds=KINDS) -> None:
         for every in (None, *EVERY[2:]):                      # one at the start alone finds no stall of this job
             rows = list(pool.map(_one, [(kind, c, s, every, stall, rule) for c in WIDTHS for s in range(1, seeds + 1)], chunksize=8))
             n = len(rows)
-            print(f"| {kind} | {f'every {every}' if every else 'as today'} | {rule} | {stall[0]}, {stall[1]} | {sum(r['in'] for r in rows) / n:.1f} "
+            print(f"| {kind} | {f'every {every}' if every else 'never'} | {rule} | {stall[0]}, {stall[1]} | {sum(r['in'] for r in rows) / n:.1f} "
                   f"| {max(r['in'] for r in rows)} | {100 * sum(r['jam'] > 0 for r in rows) / n:.0f} % | {sum(r['unread'] for r in rows) / n:.2f} "
                   f"| {sum(r['lost'] for r in rows)} | {100 * sum(bool(r['found']) for r in rows) / n:.0f} % |", flush=True)
 
 
 def at_a_tray(pool, seeds: int) -> None:
-    print("\n| Job | Rule | Stall | After a jam | Runs that jammed | Prompts, mean | Most | Given up after ten in a row |\n| --- | --- | --- | --- | --- | --- | --- | --- |")
-    for kind, rule, stall, fixed in product(KINDS, RULES, STALLS[1:], (False, True)):
-        rows = pool.map(_one, [(kind, c, s, None, stall, rule, "tray", fixed) for c in WIDTHS for s in range(1, seeds + 1)], chunksize=8)
+    print("\n| Job | Rule | Stall | Runs that jammed | Prompts, mean | Most | Given up after ten in a row |\n| --- | --- | --- | --- | --- | --- | --- |")
+    for kind, rule, stall in product(KINDS, RULES, STALLS[1:]):
+        rows = pool.map(_one, [(kind, c, s, None, stall, rule, "tray") for c in WIDTHS for s in range(1, seeds + 1)], chunksize=8)
         rows = [r for r in rows if r["asked"]]
-        print(f"| {kind} | {rule} | {stall[0]}, {stall[1]} | {'HOME' if fixed else 'as today'} | {len(rows)} | {sum(r['asked'] for r in rows) / max(1, len(rows)):.1f} "
+        print(f"| {kind} | {rule} | {stall[0]}, {stall[1]} | {len(rows)} | {sum(r['asked'] for r in rows) / max(1, len(rows)):.1f} "
               f"| {max((r['asked'] for r in rows), default=0)} | {sum(r['stuck'] for r in rows)} |", flush=True)
 
 
