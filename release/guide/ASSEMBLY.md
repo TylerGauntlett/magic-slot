@@ -82,7 +82,7 @@ Every printed piece of the drawn machine, by the name of its file in `cad/parts/
 | Pick head cage (P-003) | `pick_head` | 1 | 13 | A small open cage that hangs under the beam |
 | Pick head mount plate (P-003) | `pick_head_mount` | 1 | 13 | A small plate the cage hangs from |
 | Pick head plunger (P-003) | `pick_head_plunger` | 1 | 13 | A short tube with two legs; the cup screws into it |
-| Peel post, 2 mm (P-004) | `peel_post_2` | 2 | 13 | A tiny insert, pushed into each of the plunger's legs |
+| Peel post, 2.5 mm (P-004) | `peel_post_2_5` | 2 | 13 | A tiny insert, pushed into each of the plunger's legs |
 | **In all** | | **85** | | |
 
 The joint frame is two pieces, screwed together in chapter 22; chapters 23 and 24 handle it as one.
@@ -2128,13 +2128,13 @@ If you built the pick rig of bench test B-002, this is the same head: take it fr
 
 ### Step 13.3 · Push a peel post into each leg of the plunger
 
-- **Parts:** 2 × 2 mm peel post (`peel_post_2`, P-004)
+- **Parts:** 2 × 2.5 mm peel post (`peel_post_2_5`, P-004)
 - **Tools:** none
-- **Picture:** required (the square peg up, the round tip down) — `img/A-13.3.png`, not rendered yet
-- **Way round:** The square peg goes up into the leg, the round tip points down. Use the post that did best in B-002 if it was not the 2 mm one.
+- **Picture:** required (the square peg up, the round tip down and away from the middle) — `img/A-13.3.png`, not rendered yet
+- **Way round:** The square peg goes up into the leg, the round tip points down. The tip stands to one side of the peg: turn that side outward, away from the middle. Use the post that did best in B-002 if it was not the 2.5 mm one.
 - **Do:** From below, push one post into the square hole in each leg until it stops.
-- **Check:** Both tips stand equally far down, and neither post falls out when you shake the plunger.
-- **If not:** If a post is loose, put a drop of instant glue (S-073) on its peg. If it will not go in, scrape the peg's edges.
+- **Check:** Both tips stand equally far down and 34 mm apart, middle to middle. Neither post falls out when you shake the plunger.
+- **If not:** If the tips are closer together, pull the post out and turn it half round. If a post is loose, put a drop of instant glue (S-073) on its peg. If it will not go in, scrape the peg's edges.
 
 ### Step 13.4 · Screw the push-in fitting into the plunger's side
 

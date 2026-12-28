@@ -154,7 +154,7 @@ Picking two cards at once is the main risk. Three defences, in order:
 
 | Defence | What it does | Status |
 | --- | --- | --- |
-| Peel posts on the head | The cup pulls the top card up against two posts, bowing it so a second card peels off | [assumed] to work; B-002 tries three post settings |
+| Peel posts on the head | The cup pulls the top card up against two posts, bowing it so a second card peels off | [assumed] to work; tips 34 mm apart, 2.5 mm behind the cup's lip, chosen so that a flat card's edges also stay clear of the wall tops (T-0482); B-002 tries three set-backs |
 | Lip at the pocket mouth | Holds back a card that follows the first | [assumed]; B-002 tries variants |
 | Stack-height check | The head records the height at which it touches each stack. One card is 0.305 mm [verified, ADR-0003]; a height that disagrees with the catalog marks the pocket suspect | Needs touch repeatability of ±0.10 mm [assumed achievable]; B-002 step 11 measures it |
 
