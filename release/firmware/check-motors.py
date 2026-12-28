@@ -187,7 +187,7 @@ def no_change(name, seen):
         text += (f"Meanwhile this changed: {', '.join(SWITCHES[s][0] for s in sorted(seen))}. If you did not touch that one, two plugs are "
                  "swapped on the control board. ")
     return text + (f"Pull the 24 V plug, and look at the wires labelled {label}: at the control board's socket {socket}, at every "
-                   "connector on their way, and at the switch. {PLUG_BACK}")
+                   f"connector on their way, and at the switch. {PLUG_BACK}")
 
 
 def switches():

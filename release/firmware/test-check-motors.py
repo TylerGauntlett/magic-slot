@@ -189,7 +189,7 @@ def test_the_axis_must_be_off_its_switch_and_the_lift_in_the_tower(w):
 def test_a_dead_switch_a_broken_wire_and_two_swapped_plugs_are_told_apart(w):
     cm.WAIT_S = 0
     rc, out = w.run("switches")
-    assert rc == 1 and "X-STOP" in out and "broken" not in out and "swapped" not in out, out
+    assert rc == 1 and "X-STOP" in out and cm.PLUG_BACK in out and "broken" not in out and "swapped" not in out, out
     w.stand.down = {"track"}
     rc, out = w.run("switches")
     assert rc == 1 and "reads pressed all the time" in out, out
