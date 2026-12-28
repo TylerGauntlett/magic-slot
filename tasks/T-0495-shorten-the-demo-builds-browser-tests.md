@@ -3,7 +3,7 @@ id: T-0495
 title: Shorten the walk-through's browser tests, so the demo build job stays clear of its time limit
 lane: demo
 phase: F1
-status: review
+status: done
 priority: 2
 model: opus
 depends_on: [T-0490, T-0440]
