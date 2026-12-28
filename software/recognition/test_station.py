@@ -172,6 +172,39 @@ def test_the_card_is_found_and_named_with_the_bridge_in_every_picture(station, l
     assert named == 8
 
 
+# ---------------------------------------------------------------- what the card mirrors: the camera's flat cable (T-0474)
+
+FOIL_CABLE = dataclasses.replace(synth.StationMirror(), light=0.11)      # a foil card's share, station_geometry.py `cable()`
+
+
+def test_the_mirrored_cable_shows_on_the_card_only_and_where_it_is_drawn(station):
+    """Same seed, same card, pose and noise: what the comparison of `lanes/vision/cable_sweep.py` stands on."""
+    recs, masters, *_ = station
+    m, dark = FOIL_CABLE, (masters[recs[2]["id"]] * 0.2).astype(np.uint8)
+    (a, empty_a, _), (b, empty_b, _) = (synth.station_photo(dark, np.random.default_rng(5), mirror=x) for x in (None, m))
+    assert (empty_a == empty_b).all()                                        # no card, nothing mirrored
+    x, y = ((np.arange(n) + 0.5 - n / 2) / PX for n in (a.shape[1], a.shape[0]))
+    diff = b.astype(int) - a.astype(int)
+    inside = lambda by: np.outer((y > m.y0_mm - by) & (y < m.y1_mm + by), (x > m.x0_mm - by) & (x < m.x1_mm + by))   # noqa: E731
+    assert diff[inside(-1.5)].mean() > 25
+    assert np.abs(diff[~inside(2.0)]).mean() < 0.5
+
+
+@pytest.mark.parametrize("level", ["expected", "harsh"])
+def test_the_card_is_named_with_the_cable_mirrored_as_a_foil_card_would(station, level):
+    recs, masters, index, *_ = station
+    rng = np.random.default_rng(61)
+    shots = [synth.station_photo(masters[recs[i]["id"]], rng, level=level, mirror=FOIL_CABLE) for i in range(recog.CALIBRATION_CARDS)]
+    cal = recog.calibrate(shots[0][1], [s[0] for s in shots], PX)
+    named = 0
+    for i in range(8):
+        r = recs[(5 * i + 3) % len(recs)]
+        res = index.identify(synth.station_photo(masters[r["id"]], rng, level=level, mirror=FOIL_CABLE)[0], station=cal)
+        assert not (res.confident and res.card_id != r["id"])
+        named += res.outcome != "none" and res.name == r["name"]
+    assert named == 8
+
+
 # ---------------------------------------------------------------- the station's stored offset changes (T-0325)
 
 def _named_after_a_move(station, mm, walls_too, n=12):

@@ -1,6 +1,6 @@
 # B-001: Recognition bench
 
-Requested by: T-0016, brought into line with O-001 and the thresholds by T-0090; TH-R2b's 40-card mark corrected by T-0113; part A brought to the stand as drawn, O-003 and the index's release by T-0161; Part C (the screen running) added by T-0146; steps 7c and 7d and rows A9 to A11 (the walls, the gap and the glare, ICD-06 section 1a) added by T-0208; the film and the meter named by their register rows by T-0234; marks for A9 to A11, step 7e (the machine's own camera program), Part B through a station calibration and step 21 (the camera's cable) by T-0239; the printed holder of the lens's film (P-036) added by T-0472 · Status: requested
+Requested by: T-0016, brought into line with O-001 and the thresholds by T-0090; TH-R2b's 40-card mark corrected by T-0113; part A brought to the stand as drawn, O-003 and the index's release by T-0161; Part C (the screen running) added by T-0146; steps 7c and 7d and rows A9 to A11 (the walls, the gap and the glare, ICD-06 section 1a) added by T-0208; the film and the meter named by their register rows by T-0234; marks for A9 to A11, step 7e (the machine's own camera program), Part B through a station calibration and step 21 (the camera's cable) by T-0239; the printed holder of the lens's film (P-036) added by T-0472; step 7f and row A14 (white paper for the camera's pale cable) added by T-0474 · Status: requested
 
 Stages: Part A (picture quality) waits on order O-003 (its bench subset, marked ⚑ in
 `human/orders/order-03-one-order.md`), on the three printed pieces of the stand, the two small ones that hold the lens's film (P-036) and on the polarising film S-078 (both polarisers are cut from its
@@ -163,6 +163,12 @@ of the card, and nothing in Part B may depend on a card's corners or short ends 
    opening the camera; TH-R4 is read on the other nine.
    A first picture that is **blurred** means the program does not wait long enough for the lens (`LENS_S`, 0.5 s `[assumed]`). The strips are always on
    here, so this step cannot show whether it waits long enough for the **lights** (`LIGHTS_S`, 0.3 s `[assumed]`): B-002 setup M does, if the strips hang on its board.
+   7f. **A pale thing below the card.** In the machine the camera's pale flat cable runs beside the camera, below the lens, where a glossy card mirrors
+   it (ICD-06 section 1a). On this stand it dives through the floor instead, so white paper takes its place. Cut a strip 16 mm wide and 80 mm long, fold 17 mm
+   down at each end, and stand it like a small table beside the camera, on the side its cable leaves by, along the card's long side and not over the
+   lens or its cap. With both filters on, the ring as step 7d left it and the stand covered, take `paper_dark.jpg` with your darkest ordinary card, then
+   `paper_foil.jpg` with the foil card. Take the paper out and take `nopaper_dark.jpg` and `nopaper_foil.jpg`. Give all four the same
+   `--shutter` and `--gain` (step 7c).
 8. **The fallback arrangement** (ADR-0006). Take the two 75 mm strips out of the seats and lay the two 100 mm strips
    on the ledges, 60 mm either side and 40 mm under the card, with the diffuser and no film; lens polariser off.
    Swap `photo_station_frame` for `photo_station_frame_wide`. Same camera. Repeat steps 3 to 7.
@@ -299,6 +305,7 @@ Last, when nothing on this page needs the camera any more, because it folds the 
 | TH-R9 | A11. The polarisers (step 7d). In `crossed.jpg` and in `parallel.jpg`: is there a bright stripe along the card (a strip's mirror image), and how far is it from the card's long centre line, in mm? | none in `crossed.jpg`; in `parallel.jpg` expected about 15 mm either side of the centre line `[derived: ADR-0013 Amendment 1]`; foil: record what you see | |
 | TH-R11 | A12. Step 7e, the machine's camera program: pictures taken, of ten; sharp and light as `film.jpg`; red and blue; gain, colour temperature and exposure it printed | ten of ten; all sharp and evenly lit; red is red and blue is blue; the printed figures record only | |
 | TH-R10 | A13. Step 21, the folded cable: camera found; minutes of video; which way the contacts face at the camera and at the Pi | found, and **10 minutes** without an error; the contacts record only (expected: toward the camera's board; toward the HDMI sockets) | |
+| — | A14. Step 7f: comparing `paper_dark.jpg` with `nopaper_dark.jpg`, and the two foil pictures: is there a pale patch 5 to 14 mm from the card's long centre line, on the paper's side? Can you still read everything printed under it? Attach the four files | expected: hardly visible on the dark card, a faint patch on the foil `[derived from assumed: finding T-0474]`; record only. If print under it cannot be read, the cable gets a black cover |
 | TH-R1a | B. Cards given the **wrong name** with outcome `exact` or `name_only` | 0 of 100 | |
 | TH-R1b | B. Cards with outcome `exact` and the **wrong printing**; the same count among the twins of step 9 | 0 of 100; 0 among the twins | |
 | TH-R2a | B. Cards with outcome `none`; the same count among the 40 ordinary recent cards | ≤ 10 of 100; ≤ 2 of 40 | |
