@@ -3,13 +3,13 @@ id: T-0470
 title: Bring the architecture's parts figures and the lock sweep's stated period up to what is true, and hold the first to the register
 lane: sys
 phase: F1
-status: todo
+status: claimed
 priority: 3
 model: opus
 depends_on: []
 needs: none
 outputs: [docs/ARCHITECTURE.md, .github/workflows/lock-sweep.yml, meta/lock.py, lanes/sys/findings/T-0470.md]
-claimed_by:
+claimed_by: R-20261228-1832-worker-T-0470
 ---
 
 ## Goal
