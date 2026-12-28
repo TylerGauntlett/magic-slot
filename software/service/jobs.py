@@ -800,6 +800,7 @@ class Jobs:
         if not own:                                              # a person is here: the service may calibrate by itself again,
             m.cal_tries = CAL_TRIES if request.get("what") == "full" else 0      # but not after theirs has failed
         self._kept, self._progress, self._request, self._tidying = ("running", None), None, request, False
+        m.home_due = True                                        # before its first card (`Machine._owe_home`, T-0489)
         m._job_id = job_id                                       # what a count or a check between two steps is logged under
         self._run = self._whole(RUN[request["kind"]](m, job_id, request))
         with self._lock:

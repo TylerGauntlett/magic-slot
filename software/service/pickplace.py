@@ -119,6 +119,7 @@ def assign(cost: list[list]) -> list[int]:
 RECOVER_TRIES = 3              # [assumed] motion errors in a row, counting the one that started recovery, before FAULT (T-0141, T-0149)
 SAVED_MM = 0.0005              # T-0323: a saved offset or level nearer than this to the record is the same: both are sent to 0.001 mm
 CAL_TRIES = 2                  # [assumed] T-0390: whole calibrations the service begins by itself, per job, before it waits for a person
+HOME_EVERY = 50                # [assumed] T-0489: cards a job moves between two `HOME`s; finding T-0420 "What it costs, and why 50" (computed on the twin)
 CHECK_TRIES = 2                # [assumed] T-0265: column checks in a row whose calibration stopped before the service stops starting one by itself
 RESTART_POLL_S = 1.0           # [assumed] T-0184: how often the firmware state is read after `firmware_restart`
 RESTART_POLLS = 120            # T-0349: reads before giving up on one start. Klipper looks for its board for 90 s before it says there is none [measured: CI job 158660945731, 91.4 s at most]
@@ -402,6 +403,8 @@ class Machine:
         self.hook = lambda name: None                            # tests interrupt a cycle here (power cut, drop)
         self.floors = motion.FloorTable(twin.pockets.values(), self.trays)   # ICD-03 section 2: Z to height above the floor
         self.must_home = False                                   # a probe error or a not-homed refusal: HOME before anything moves
+        self.home_due = False                                    # a job began and nothing has homed since: HOME before its first card (`jobs.py`, T-0489)
+        self.moved = 0                                           # cards picked since the last HOME (HOME_EVERY)
         self.fault_message: str | None = None                    # in FAULT `shutdown`: Klipper's words for it; `wall_count`: `wall_error` (ICD-04 `fault_message`, T-0349)
         self.fault: str | None = None                            # in FAULT: why (switch_failed, home_failed, recovery_failed, link_lost, sensor_failed, cancelled, shutdown, stopped, wall_count)
         self.stopping = False                                    # a person pressed Stop now (`stop`) and has not yet answered the fault
@@ -647,7 +650,7 @@ class Machine:
             if motion.NO_TRACK_SWITCH in motion.text(err):       # kept now: the machine may be switched off before the next one
                 self._lose_calibration("track_not_found")
             raise motion.HomeFailed(err) from err
-        self.must_home = False
+        self.must_home, self.home_due, self.moved = False, False, 0
         self._read_slips()
 
     # ---- the track motor's stalls (ICD-03 section 4; STATE_MACHINE.md section 15; T-0390) ---------------------------
@@ -720,6 +723,19 @@ class Machine:
         idle, ICD-03 section 4) or the service knows it must (a probe error or a not-homed refusal, T-0109)."""
         if self.must_home or not self.twin.homed:
             self._home()
+
+    def _owe_home(self, kind: str) -> None:
+        """Nothing on the cup, a card's cycle about to begin: `HOME` is owed before a job's first card and after every HOME_EVERY cards,
+        because nothing else notices a stalled track motor while every card still goes in (section 15, T-0489). Any `HOME` in between
+        starts the count afresh. Not for the look that finds the feed tray empty: it stays owed, should a card lie there after all. Nor
+        between a card and the sorting out of its double (`resolve`), which goes by heights just touched."""
+        if kind == "resolve" or not (self.home_due or self.moved >= HOME_EVERY):
+            return
+        if kind == "intake":
+            pile = self.expected(self.input)
+            if pile is not None and pile < T / 2:
+                return
+        self.must_home = True
 
     # ---- startup, trays ----------------------------------------------------------------------------
 
@@ -2088,6 +2104,7 @@ class Machine:
         ctx = dict(kind=kind, card_id=card_id, src=src, dst=dst, origin=origin, reason=reason, job_id=job_id,
                    scryfall_id=None, confidence=None, candidates=None, read_reason=None, photo=None, choose_dst=choose_dst, force=force,
                    snap=snap)                                     # calibrate_camera: takes the picture; never in the journal
+        self._owe_home(kind)
         def cycle(ctx):
             self._pick(ctx)
             return self._deliver(ctx)
@@ -2189,6 +2206,7 @@ class Machine:
             self._go("IDLE", "no_vacuum_final")
             raise Stop("missed", src)
         ctx["src_h0"] = h0
+        self.moved += 1
         self._set_height(src, h0 - T)
         self._journal(phase="carrying")
         self._go("CARRY", "vacuum_ok")
@@ -3244,8 +3262,9 @@ class Machine:
     @passes_cancel_on
     @closes_stopped_reverify
     def jam_cleared(self, how: str) -> None:
-        """A person dealt with the card in a pocket mouth: pushed it onto the stack ("top") or took it away ("out"). One touch checks
-        the answer, or, on a tray that is a new seat, `_check_tray` (T-0364)."""
+        """A person dealt with the card in a pocket mouth: pushed it onto the stack ("top") or took it away ("out"). `HOME`
+        first, wherever the jam was: a stalled track motor may be why it jammed, and then the check would put the card down in the same wrong
+        place (T-0489). Then one touch checks the answer, or, on a tray that is a new seat, `_check_tray` (T-0364)."""
         j = self._inflight()
         if self.state != "JAMMED" or not j:
             raise Stop("busy")
@@ -3275,9 +3294,10 @@ class Machine:
             catalog.rebuild_placement(self.db)
             expect = base if at_dst else j["src_h0"] - T
         self._clear_journal()
+        self.must_home = True
         try:
+            self._ready()
             if not self._count_kept():                            # JAMMED found after a firmware restart (T-0233, T-0235)
-                self._ready()
                 self._wall_before_move()
             if new_seat:
                 right, source_right = self._check_tray(pocket, j, how, at_dst)

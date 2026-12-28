@@ -142,6 +142,21 @@ def test_calibrate_the_camera_then_file_the_feed_tray(running):
         assert ask(r, method, path, want=404, headers={})["error"] == "not_found"
 
 
+def test_a_job_homes_once_before_its_first_card(running):
+    """T-0489: what a stall late in the last job left behind ends here; not again for each card, and not for an empty feed tray."""
+    r = ready(running)
+    sent, real = [], r.hw.motion.home
+
+    def home():
+        sent.append((r.thread.machine._job_id, len(r.hw.motion.pockets[r.thread.machine.input].stack)))
+        real()
+    r.do(lambda m: setattr(r.hw.motion, "home", home))
+    first = start(r, kind="intake")
+    assert ended(r, first)["done"] == 3
+    assert sent == [(first, 3)]
+    assert ended(r, start(r, kind="intake"))["stopped_because"] == "input_empty" and len(sent) == 1
+
+
 def test_a_column_is_added_emptied_and_checked(running):
     r = ready(running)
     twin = r.hw.motion
