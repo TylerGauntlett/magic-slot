@@ -88,7 +88,7 @@ def wall(columns: int, seed: int, noise: float, old: bool = False, tell: bool = 
         return out
     out["wrong"] = len(world.verdict().wrong)
     out["phantom"] = m.db.execute("SELECT COUNT(*) FROM card").fetchone()[0] - cards     # rows for cards nobody fed in
-    out["overlooked"] = m.db.execute("SELECT COUNT(*) FROM missing").fetchone()[0] - len(twin.lost) - out["phantom"]
+    out["overlooked"] = max(0, m.db.execute("SELECT COUNT(*) FROM missing").fetchone()[0] - len(twin.lost) - out["phantom"])
     if tell:
         print("\n".join(text for pocket, text in lines if pocket in doubted))
         print("\nThe catalog's rows from the last card filed on (seq, card, kind, from, to, reason):")
