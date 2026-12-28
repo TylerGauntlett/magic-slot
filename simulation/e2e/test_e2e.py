@@ -413,7 +413,7 @@ def test_a_double_pick_during_a_retrieval_is_recovered(columns, when):
     out = [c.printing for c in world.twin.pockets[world.m.output].stack]
     settled(world)
     assert out == [want]
-    assert not world.twin.pockets[world.m.scratch[0]].stack             # everything dug went home
+    assert not any(world.twin.pockets[p].stack for p in world.m.scratch)   # everything dug went home, from either level (T-0447)
 
 
 def test_a_double_pick_inside_a_reverify_is_followed(columns):

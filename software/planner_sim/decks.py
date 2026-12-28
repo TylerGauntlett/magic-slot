@@ -15,7 +15,7 @@ a real deck pull has to deal with:
 
 Digging: `relocate` (T-0019's recommendation) moves a card in the way once, onto the shortest storage pocket of the
 same level that holds no card still wanted; `restore` parks it on a scratch pocket and puts it back. Scratch roles
-are a parameter: both on the top level (today's `ENCLOSED_ROLES`) or one on each level.
+are a parameter: one on each level (`ENCLOSED_ROLES`, the machine) or both on the top level (as it was before T-0196).
 
 Filing (intake from the feed tray, by way of the station): `top-first` puts a card on the shortest top-level storage
 pocket while one is under FILL_LINE, else on the shortest pocket anywhere (T-0090: 100 cards in 30 min only when the

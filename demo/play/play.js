@@ -48,13 +48,14 @@
   // demo/play/filled.py): asked while Python loads. `?start=<key>` answers beforehand and goes before the one kept, which it replaces;
   // it is how a filled machine is linked to and how "Start over" starts over. It leaves the address once the machine is kept, or the
   // next reload would replace that one too.
-  const MACHINES = [{ key: "new", title: "A new machine", about: "Empty, as built. The camera has to be calibrated once, with five cards." }, ...(window.PLAY_MACHINES || [])];
+  const MACHINES = [{ key: "new", title: "A new machine", about: "Empty, as built. The camera has to be calibrated once, with five cards." },
+    { key: "starter", title: "A new machine, one column smaller", about: "The starter: two columns, empty. You can add the third yourself.", columns: 2 }, ...(window.PLAY_MACHINES || [])];
   const choice = $("div", { id: "choice" }, $("b", {}, "Which machine?"),
     MACHINES.map(m => $("button", { "data-start": m.key, onclick: () => switchOn(m.key) }, $("b", {}, m.title), $("span", {}, m.about))),
     MACHINES.length > 1 ? $("p", { class: "note" }, "The filled ones were filed by the same software when this page was built, one card at a time.") : null);
   function switchOn(key) {
     choice.remove(); window.PLAY.start = key;
-    worker.postMessage(key === "mine" ? { type: "start", mine: true } : { type: "start", file: key === "new" ? null : `filled/${key}.zip` });
+    worker.postMessage(key === "mine" ? { type: "start", mine: true } : { type: "start", ...(m => m.columns || key === "new" ? { file: null, columns: m.columns } : { file: `filled/${key}.zip` })(MACHINES.find(m => m.key === key)) });
   }
   let keeping = null;                                            // null: not known yet; { on, why } from the worker
   const addressOf = key => { const q = new URLSearchParams(location.search); q.delete("start"); if (key) q.set("start", key); return location.pathname + (q.size ? "?" + q : "") + location.hash; };
@@ -112,12 +113,13 @@
   const person = async (act, how) => { const r = await ask({ type: "person", act, how: how || {} }); if (r.refused) say(r.refused); if (r.error) say(r.error); return r; };
   setInterval(async () => {                                      // for the screen on the tower, which shows the app's Home
     if (!ready || dead) return;
-    try { const r = await window.cardCatalogBridge("/api/v1/status"); if (r.ok) { status = await r.json(); drawScreens(F[idx]); } } catch { /* the next second asks again */ }
+    try { const r = await window.cardCatalogBridge("/api/v1/status"); if (r.ok || r.status === 503) { status = r.ok ? await r.json() : null; drawScreens(F[idx]); } } catch { /* the next second asks again */ }
   }, 1000);
 
   // ---- frames: each is the twin's state after one command; the walk-through's `go` moves the picture there ---------------------
   const PERSON = { pull: "you pull the tray out", close: "you push the tray in", load: "you set cards on the tray", take: "you take the cards off the tray",
-                   cover_off: "you lift a lid", cover_on: "you put the lid back", jam_cleared: "you free the stuck card" };
+                   cover_off: "you lift a lid", cover_on: "you put the lid back", jam_cleared: "you free the stuck card", power_cut: "you pull the plug, and put it back" };
+  for (const step of GROW) PERSON[step.op] = OPS[step.op];       // a column going on, as the walk-through's first act draws it (T-0440)
   const STAYS = new Set([...Object.keys(PERSON), "photo", "lights"]);
   // How high a pile is drawn, mm. True above a dozen cards; a small pile gets up to nine cards' thickness more, or one card on a
   // floor could not be seen. (The walk-through draws every card four times as thick, which a hundred cards cannot be.)
@@ -166,11 +168,12 @@
     document.getElementById("machineClock").textContent = `machine time ${mmss(fr.clock)}`;
     if (fr.op === "photo") { const f = document.getElementById("flash"); f.style.opacity = 0.35; setTimeout(() => f.style.opacity = 0, 140); }
     camLight.intensity = fr.lit ? 2.5 : 0; if (cone) cone.material.opacity = fr.lit ? 0.18 : 0;
+    coversBtn.disabled = !COVERS.length || fr.grow != null;      // it shows the covers of the whole wall
     drawScreens(fr);
   };
   const queue = [];
   let until = 0, timer = 0;
-  function onFrame(fr, ms) { queue.push([fr, PERSON[fr.op] ? 250 : ms]); if (!timer) pump(); }     // a hand's move is given a moment to be seen
+  function onFrame(fr, ms) { queue.push([fr, growStep(fr) ? 1400 + 1000 * growStep(fr).moves.length : PERSON[fr.op] ? 250 : ms]); if (!timer) pump(); }     // a hand's move is given a moment to be seen
   function pump() {
     timer = 0;
     if (!queue.length) return;
@@ -191,7 +194,7 @@
     const st = status, j = st && st.job;
     if (!st) return { st: ["Starting", "ok"], job: "Starting up…", prog: null, lines: [], warn: null, now: OPS[fr.op] || fr.op, stored: 0, trays: [] };
     const words = { starting: "Starting", idle: "Idle", running: "Running", waiting_for_person: "Needs you", tray_open: "Tray out", fault: "Stopped" };
-    const kind = { intake: "Adding cards", retrieve: "Retrieving cards", calibrate: "Calibrating", reverify: "Checking a pocket", check_columns: "Checking the columns", tidy: "Putting waiting cards back" };
+    const kind = { intake: "Adding cards", retrieve: "Retrieving cards", calibrate: "Calibrating", reverify: "Checking a pocket", check_columns: "Checking the columns", tidy: "Putting waiting cards back", add_column: "Adding a column", empty_column: "Emptying a column" };
     const outTrays = st.trays.filter(t => !t.seated).map(t => ({ feed: "input", retrieved: "output", reject: "reject" })[t.tray]);
     const warn = st.state === "fault" ? ["The machine stopped itself", st.fault_cause || ""] : st.state === "waiting_for_person" ? ["Needs you", "See Needs attention in the app"] : null;
     return { st: [words[st.state] || st.state, warn ? "warn" : "ok"], job: j ? kind[j.kind] || j.kind : st.state === "starting" ? "Starting up…" : "Ready",
@@ -202,6 +205,7 @@
   // ---- you, at the machine ------------------------------------------------------------------------------------------------------
   const hand = [];                                               // card ids, bottom first
   let mishap = "missed";
+  let moreOpen = false;                                          // "More you can do" as the visitor left it, over a redraw
   let filter = "", note = "", noteTimer = 0;
   function say(text) { note = text; clearTimeout(noteTimer); noteTimer = setTimeout(() => { note = ""; drawBench(); }, 6000); drawBench(); }
   const count = ids => { const m = new Map(); for (const id of ids) m.set(id, (m.get(id) || 0) + 1); return m; };
@@ -277,7 +281,7 @@
   window.PLAY = { start: null, found: undefined, keeping: null, person, ask, hand, tray, get bench() { return B; }, get status() { return status; }, ready: null, dead: null };
   let benchSig = "";
   function drawBench() {
-    const sig = JSON.stringify([B && [B.trays, B.cover_open, B.table, B.jams, B.loose, B.dead], hand, note, mishap, setting, keeping]);
+    const sig = JSON.stringify([B && [B.trays, B.cover_open, B.table, B.jams, B.loose, B.dead, B.column_step, B.may_grow, B.rates], hand, note, mishap, setting, keeping]);
     if (ready && hand.length) worker.postMessage({ type: "warm", cards: hand });
     if (sig === benchSig) return;                                // nothing a person could see has changed
     benchSig = sig;
@@ -301,6 +305,7 @@
     if (B.table.length) out.push($("h2", {}, `On the table (${B.table.length})`), $("p", { class: "note" }, listOf(B.table.slice().reverse(), 10)),
       $("div", { class: "trayacts" }, $("button", { onclick: async () => { hand.push(...B.table); await person("clear_table"); drawBench(); } }, "Pick them up"),
         $("button", { onclick: async () => { await person("clear_table"); drawBench(); } }, "Put them away")));
+    if (B.may_grow) out.push(columnBox());
     bench.replaceChildren(...out, cardsBox, moreBox(), keptBox());
     drawBinder();
   }
@@ -322,10 +327,27 @@
       ? "This machine is kept in this browser: close the page, and it stands here as you left it when you come back. Closed in the middle of a move, it had a power cut: the service looks for the card."
       : `This machine is not kept when you close the page: ${keeping.why}.`), $("div", { class: "trayacts" }, startOver()));
   }
+  // A column going on (T-0440): the six steps of demo/grow.json, one press each, in its own words.
+  function columnBox() {
+    const n = B.column_step, step = GROW[n];
+    return $("div", { id: "column" }, $("h2", {}, n ? `Adding a column: ${n} of ${GROW.length} done` : "Add a column"),
+      $("p", { class: "note" }, n ? step.say + "." : "This is the starter, two columns wide. In the app: More, Columns, Add a column. The retriever drives into the tower and waits; then take the end cap off."),
+      $("div", { class: "trayacts" }, $("button", { id: "columnStep", onclick: () => person("column", { step: step.op }) }, step.title),
+        n === 1 ? $("button", { onclick: () => person("close_cover") }, "Put the end cap back as it was") : null));
+  }
+  const percent = p => `${+(100 * p).toFixed(3)} %`;
+  function ratesBox() {
+    const now = window.PLAY_RATES.find(r => r.key === B.rates);
+    return $("div", { id: "rates" }, $("p", { class: "note" }, "How often things go wrong by themselves:"),
+      $("div", { class: "trayacts" }, $("select", { "aria-label": "How often things go wrong by themselves", onchange: e => person("rates", { key: e.target.value }) },
+        window.PLAY_RATES.map(r => $("option", { value: r.key, selected: r === now }, r.title)))),
+      $("p", { class: "note" }, now.about),
+      now.rates.length ? $("ul", { class: "note" }, now.rates.map(([, p, what, tag]) => $("li", {}, `${percent(p)} ${what} `, $("span", { class: "tag" }, tag)))) : null);
+  }
   function moreBox() {
     const jams = Object.keys(B.jams);
-    return $("details", { class: "fold", open: !!(B.cover_open || jams.length || B.loose.length) }, $("summary", {}, "More you can do"),
-      $("div", { class: "trayacts" }, $("button", { onclick: async () => { await person(B.cover_open ? "close_cover" : "open_cover"); } }, B.cover_open ? "Put the lid back" : "Lift a lid")),
+    return $("details", { class: "fold", open: !!(moreOpen || B.cover_open && !B.column_step || jams.length || B.loose.length) }, $("summary", { onclick: e => { moreOpen = !e.target.parentElement.open; } }, "More you can do"),
+      B.column_step ? null : $("div", { class: "trayacts" }, $("button", { onclick: async () => { await person(B.cover_open ? "close_cover" : "open_cover"); } }, B.cover_open ? "Put the lid back" : "Lift a lid")),
       $("p", { class: "note" }, B.cover_open ? "A cover is off: the machine holds still until every cover is back." : "Any lid or back cover: the machine cannot tell which was lifted."),
       jams.map(pid => $("div", { class: "trayacts" },
         $("button", { onclick: () => person("clear_jam", { pocket: +pid, to: "top" }) }, `Push the stuck card onto pocket ${pid}'s pile`),
@@ -336,6 +358,10 @@
           .map(([v, t]) => $("option", { value: v, selected: v === mishap }, t))),
         $("button", { onclick: async () => { const r = await person("next", { fault: mishap }); if (!r.refused) say("Arranged. It happens at the next chance."); } }, "Make it happen")),
       $("p", { class: "note" }, "Not something hands do: it tells the twin what goes wrong next, so you can see what the machine and the app make of it."),
+      ratesBox(),
+      $("div", { class: "trayacts" }, $("button", { onclick: async () => { const r = await person("power_cut"); if (!r.refused) say("The power was cut and is back. The service starts again: it homes, counts its columns and looks for what was in the air."); } }, "Pull the plug, and put it back")),
+      $("p", { class: "note" }, "A card on the cup falls where the head was. What the machine knows is what it had written to its memory card by then."),
+      B.may_grow ? null : $("p", { class: "note" }, "This wall is as wide as the picture is drawn, so no column goes on here: “A new machine, one column smaller” has room for one. If the app is waiting for one, “Do not add a column” there lets the retriever go."),
       $("p", { class: "note" }, "Leave this machine and switch on another: ", MACHINES.map((m, n) => [n ? " · " : "", $("a", { href: addressOf(m.key), onclick: e => { if (e.button || e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); leaveFor(m.key); } }, m.title.toLowerCase())]), "."));
   }
   // A click on a tray in the picture pulls it out or pushes it in; any other part shows what it is, as in the walk-through.

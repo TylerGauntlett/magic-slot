@@ -13,25 +13,25 @@ returns pockets, then 200 new cards filed, then pulled again (copy choice, reloc
 
 | Deck | Policy | Moves | First pull | Level changes | Against 10 h | Repeat pull | Return the deck | File 200 new |
 |---|---|---|---|---|---|---|---|---|
-| draconic_dissent | no planner: first copy found, restore, scratch on the top level | 3244 | 19.4 h | 3298 | **over** |  |  |  |
-| draconic_dissent | copy choice, restore, scratch on each level | 2505 | 11.6 h | 138 | **over** |  |  |  |
-| draconic_dissent | copy choice, relocate | 1302 | 5.3 h | 137 | within |  |  |  |
-| draconic_dissent | copy choice, relocate, every card checked at the station | 1302 | 5.5 h | 137 | within | 43 min (100 moves) | 43 min | 74 min |
-| exit_from_exile | no planner: first copy found, restore, scratch on the top level | 3351 | 20.2 h | 3582 | **over** |  |  |  |
-| exit_from_exile | copy choice, restore, scratch on each level | 2476 | 11.6 h | 124 | **over** |  |  |  |
-| exit_from_exile | copy choice, relocate | 1288 | 5.3 h | 157 | within |  |  |  |
-| exit_from_exile | copy choice, relocate, every card checked at the station | 1288 | 5.4 h | 157 | within | 43 min (100 moves) | 43 min | 75 min |
-| first_flight | no planner: first copy found, restore, scratch on the top level | 3426 | 20.8 h | 3733 | **over** |  |  |  |
-| first_flight | copy choice, restore, scratch on each level | 2299 | 10.7 h | 128 | **over** |  |  |  |
-| first_flight | copy choice, relocate | 1200 | 4.9 h | 125 | within |  |  |  |
-| first_flight | copy choice, relocate, every card checked at the station | 1200 | 5.0 h | 125 | within | 43 min (100 moves) | 43 min | 75 min |
+| draconic_dissent | no planner: first copy found, restore, scratch on the top level | 3244 | 12.4 h | 3299 | **over** |  |  |  |
+| draconic_dissent | copy choice, restore, scratch on each level | 2503 | 6.9 h | 138 | within |  |  |  |
+| draconic_dissent | copy choice, relocate | 1302 | 3.2 h | 139 | within |  |  |  |
+| draconic_dissent | copy choice, relocate, every card checked at the station | 1302 | 3.3 h | 139 | within | 31 min (100 moves) | 31 min | 60 min |
+| exit_from_exile | no planner: first copy found, restore, scratch on the top level | 3351 | 12.8 h | 3582 | **over** |  |  |  |
+| exit_from_exile | copy choice, restore, scratch on each level | 2475 | 6.8 h | 124 | within |  |  |  |
+| exit_from_exile | copy choice, relocate | 1288 | 3.2 h | 157 | within |  |  |  |
+| exit_from_exile | copy choice, relocate, every card checked at the station | 1288 | 3.4 h | 157 | within | 31 min (100 moves) | 31 min | 60 min |
+| first_flight | no planner: first copy found, restore, scratch on the top level | 3426 | 13.4 h | 3733 | **over** |  |  |  |
+| first_flight | copy choice, restore, scratch on each level | 2299 | 6.2 h | 127 | within |  |  |  |
+| first_flight | copy choice, relocate | 1199 | 2.9 h | 124 | within |  |  |  |
+| first_flight | copy choice, relocate, every card checked at the station | 1199 | 3.0 h | 124 | within | 31 min (100 moves) | 31 min | 58 min |
 
 ## Scratch roles for a restore dig (copy choice, all three decks)
 
 | Scratch pockets | Moves | Time | Level changes |
 |---|---|---|---|
-| both on the top level (today) | 2357 | 14.4 h | 2798 |
-| one on each level | 2427 | 11.3 h | 130 |
+| both on the top level (before T-0196) | 2357 | 9.3 h | 2799 |
+| one on each level | 2426 | 6.6 h | 130 |
 
 ## Filing 100 new cards (from the feed tray, by way of the station)
 
@@ -39,9 +39,9 @@ The wall was filed by the same placement before.
 
 | Wall | Placement | Time | Per card | Against 30 min |
 |---|---|---|---|---|
-| a quarter full (600 cards) | top-first | 37 min | 22.0 s | **over** |
-| a quarter full (600 cards) | returns | 35 min | 21.0 s | **over** |
-| a quarter full (600 cards) | balanced | 45 min | 27.1 s | **over** |
-| 85 % full | top-first | 42 min | 25.3 s | **over** |
-| 85 % full | returns | 38 min | 22.5 s | **over** |
-| 85 % full | balanced | 39 min | 23.2 s | **over** |
+| a quarter full (600 cards) | top-first | 26 min | 15.9 s | within |
+| a quarter full (600 cards) | returns | 26 min | 15.3 s | within |
+| a quarter full (600 cards) | balanced | 33 min | 19.6 s | **over** |
+| 85 % full | top-first | 35 min | 20.8 s | **over** |
+| 85 % full | returns | 30 min | 18.2 s | **over** |
+| 85 % full | balanced | 30 min | 18.3 s | **over** |
