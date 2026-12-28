@@ -3,7 +3,7 @@ id: T-0455
 title: Make the real-images scoring job fail on a certain and wrong answer, as the station-camera job does
 lane: vision
 phase: F1
-status: claimed
+status: review
 priority: 3
 model: opus
 depends_on: []
@@ -23,11 +23,11 @@ T-0221 (#576) made the `station-camera` job of `vision real` red when an answer 
 
 ## Acceptance criteria
 
-- [ ] `real_eval.py eval --check` exits 1, naming the row, when an answer is certain and wrong under the pipeline's own rule, when a row has no photos, or when nothing was certain. The other rules the report compares are not held to 0.
-- [ ] `vision-real.yml` runs it with `--check`, still keeps the report when it fails, and `test_vision_real_workflow.py` fails without the flag.
-- [ ] Tests fail when the wrong count is fixed at 0 or taken from another rule's column.
-- [ ] `vision real` is green on the branch; the finding cites the run with its counts, tagged.
-- [ ] Finding written with Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
+- [x] `real_eval.py eval --check` exits 1, naming the row, when an answer is certain and wrong under the pipeline's own rule, when a row has no photos, or when nothing was certain. The other rules the report compares are not held to 0.
+- [x] `vision-real.yml` runs it with `--check`, still keeps the report when it fails, and `test_vision_real_workflow.py` fails without the flag.
+- [x] Tests fail when the wrong count is fixed at 0 or taken from another rule's column.
+- [x] `vision real` is green on the branch; the finding cites the run with its counts, tagged.
+- [x] Finding written with Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
 
 ## Out of scope
 
@@ -37,5 +37,5 @@ Created by R-20261225-1354-reviewer (2026-12-25) from review of T-0221 (#576).
 
 ## Amendment (R-20261226-1216-reviewer, 2026-12-26)
 
-- [ ] From T-0468 (#614): `vision-real.yml` also runs `python3 lanes/vision/station_geometry.py`, which no workflow runs today. It exits 1 when `synth.StationBridge`'s typed figures drift from ICD-01
+- [x] From T-0468 (#614): `vision-real.yml` also runs `python3 lanes/vision/station_geometry.py`, which no workflow runs today. It exits 1 when `synth.StationBridge`'s typed figures drift from ICD-01
       section 5's bridge or when the bar enters a perfectly placed window. The files it reads join the path filter (`lanes/sys/check_trigger_paths.py` says which).
