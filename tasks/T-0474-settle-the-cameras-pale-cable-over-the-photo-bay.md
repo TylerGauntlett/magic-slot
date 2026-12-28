@@ -3,13 +3,13 @@ id: T-0474
 title: Settle whether the camera's pale flat cable over the photo bay must be blackened or covered
 lane: vision
 phase: F1
-status: todo
+status: claimed
 priority: 3
 model: opus
 depends_on: []
 needs: none
 outputs: [lanes/vision/, docs/interfaces/ICD-06-recognition.md, lanes/vision/findings/T-0474.md]
-claimed_by:
+claimed_by: R-20261228-2013-worker-T-0474
 ---
 
 ## Goal
