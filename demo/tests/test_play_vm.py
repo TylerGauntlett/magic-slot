@@ -48,9 +48,9 @@ def finish(request):
 
 
 class Session:
-    def __init__(self, folder, cards, picture=None, saved=None, standing=None):
+    def __init__(self, folder, cards, picture=None, saved=None, standing=None, columns=None):
         self.frames, self.paced = [], []
-        self.vm = V.VM(folder, cards, emit=self.frames.append, pace=self.paced.append, picture=picture)
+        self.vm = V.VM(folder, cards, emit=self.frames.append, pace=self.paced.append, picture=picture, columns=columns)
         if saved:
             self.vm.restore(saved, standing)
         self.vm.boot()
@@ -80,6 +80,15 @@ class Session:
             if still >= quiet:
                 return self.ask("GET", "/status")[1]
         raise AssertionError("the machine never came to rest")
+
+    def settle_waiting(self):
+        """Turn the loop until the machine's clock has stopped, with a job still open: it waits for somebody."""
+        still = 0
+        while still < 6:
+            before = self.vm.twin.clock_s
+            self.vm.turn()
+            still = still + 1 if self.vm.twin.clock_s == before else 0
+        return self.ask("GET", "/status")[1]
 
     def feed(self, cards):
         for act, how in (("pull", {}), ("put", {"cards": cards}), ("push", {})):
@@ -562,6 +571,189 @@ def test_what_stands_about_is_kept_too(built, tmp_path):
     again.vm.turn()
     again.vm.person("push", tray="feed")
     assert again.settle()["state"] == "idle"
+
+
+def everywhere(s):
+    """Every card there is, wherever it lies."""
+    t = s.vm.twin
+    return sorted(s.vm.bench()["table"] + [c.printing for p in t.pockets.values() for c in p.stack + p.lodged] + [c.printing for c in t.held + t.lost])
+
+
+def test_the_plug_pulled_at_any_moment_of_a_job(built, tmp_path):
+    """T-0440: cards filed across a power cut, one cut at each command of a filing job in turn, on the same twin and folder. What the
+    machine asks is answered, the job is started again, and at the end every card is filed and the catalog says what the twin has."""
+    ids, cut, asked, held = [c["id"] for c in built[1]["cards"][:7]], 0, Counter(), 0
+    first = Session(tmp_path / "first", built[0])
+    filing(first, ids)
+    first.settle()
+    ready = first.vm.saved()
+    while True:
+        s = Session(tmp_path / f"cut{cut}", built[0], saved=ready)
+        s.settle()
+        old, seen = s.vm.machine, []
+
+        def pace(seconds):
+            seen.append(1)
+            if len(seen) == cut + 1:
+                seen.append(len(s.vm.twin.held))
+                s.vm.person("power_cut")
+                assert finish(s.vm.http("GET", "/api/v1/status"))[0] == 503      # nobody answers until the service is back
+        s.vm.pace = pace
+        s.ask("POST", "/jobs", {"kind": "intake"})
+        st, met = put_right(s)
+        if len(seen) <= cut:
+            break                                                        # the job has no more commands to cut at
+        held += seen[cut + 1] if len(seen) > cut + 1 else 0
+        asked.update(met)
+        assert s.vm.machine is not old and s.vm.error is None
+        assert everywhere(s) == sorted(ids), (cut, met)                  # no card made or lost
+        table = list(s.vm.bench()["table"])                              # one that was looked for and found goes back on the feed tray
+        s.vm.person("clear_table")
+        if table:
+            s.feed(table)
+        if s.vm.bench()["trays"]["feed"]["cards"]:
+            s.job({"kind": "intake"})
+            st, met = put_right(s)
+        assert st["state"] == "idle" and s.agrees()["counts"]["stored"] == 7, (cut, met, st)
+        cut += 1
+    assert cut > 20 and held >= 6 and asked["loose_card"] and asked["jam"], (cut, held, asked)
+
+
+def test_the_plug_pulled_at_rest_and_again_while_it_starts(session, built):
+    s, ids = session, [c["id"] for c in built[1]["cards"][:3]]
+    s.vm.person("pull", tray="feed")
+    s.vm.person("put", tray="feed", cards=ids)
+    s.vm.person("power_cut")
+    s.vm.person("power_cut")                                             # before it was even back
+    again = []
+
+    def pace(seconds):
+        if not again:
+            again.append(s.frames[-1]["op"])
+            s.vm.person("power_cut")
+    s.vm.pace = pace
+    assert s.vm.turn() and again == ["home"]                             # cut in the first move of its start
+    assert finish(s.vm.http("GET", "/api/v1/status"))[0] == 503
+    with pytest.raises(V.Refused):
+        s.vm.decklist("1 Forest")
+    s.vm.turn()
+    s.vm.person("push", tray="feed")
+    assert s.settle()["state"] == "idle" and s.vm.bench()["trays"]["feed"]["cards"] == ids
+    assert [f["op"] for f in s.frames].count("power_cut") == 3
+
+
+def test_the_steps_and_the_width_are_the_pictures():
+    """What the page draws of a wall: the steps of `demo/grow.json`, and no more columns than cad's manifest."""
+    assert V.COLUMN_STEPS == tuple(step["op"] for step in json.loads((ROOT / "demo" / "grow.json").read_text())["steps"])
+    assert V.DRAWN_COLUMNS == json.loads((ROOT / "demo" / "cad_positions.json").read_text())["wall"]["blocks_wide"]
+
+
+def test_a_column_is_added_through_the_apps_job_and_kept(built, tmp_path):
+    """T-0440: the starter, the app's "Add a column", a person's six steps, and the service's own count, calibration and check. Cards
+    are then filed into the new column. Closed half way through the steps, and after them, the machine comes back as it stood."""
+    ids = [c["id"] for c in built[1]["cards"][:40]]
+    s = Session(tmp_path / "first", built[0], columns=2)
+    assert s.vm.bench()["columns"] == 2 and all(f["grow"] == 0 for f in s.frames)
+    filing(s, ids[:7])
+    s.job({"kind": "intake"})
+    where = dict(s.vm.twin.printings())
+    with pytest.raises(V.Refused):
+        s.vm.person("column", step="base_on")                            # the end cap is on
+    assert s.ask("POST", "/jobs", {"kind": "add_column"})[0] == 201
+    st = s.settle_waiting()
+    assert [i["kind"] for i in s.ask("GET", "/attention")[1]["items"]] == ["add_column"] and st["job"]["kind"] == "add_column"
+    at = len(s.frames)
+    for n, step in enumerate(V.COLUMN_STEPS):
+        if n == 3:
+            with pytest.raises(V.Refused):
+                s.vm.person("close_cover")                               # the end cap is not a lid
+            standing, data = s.vm.kept()
+            half = Session(tmp_path / "half", built[0], saved=data, standing=standing)
+            b = half.vm.bench()
+            assert (b["columns"], b["column_step"], b["cover_open"]) == (2, 3, True)
+            for later in V.COLUMN_STEPS[3:]:
+                half.vm.person("column", step=later)
+                half.vm.turn()
+            put_right(half)
+            assert [c["state"] for c in half.agrees()["wall"]["column_states"]] == ["ready"] * 3
+        assert s.vm.person("column", step=step)["cover_open"] is (n < 5)
+        s.vm.turn()                                                      # hands are slower than the service's watch
+    st = s.settle()
+    steps = [f for f in s.frames[at:] if f["op"] in V.COLUMN_STEPS]
+    assert [(f["op"], f["grow"]) for f in steps] == [(op, n + 1) for n, op in enumerate(V.COLUMN_STEPS)]
+    assert steps[-1]["wall"] == [3, 0] and "grow" not in s.frames[-1]
+    assert st["state"] == "idle" and [c["state"] for c in st["wall"]["column_states"]] == ["ready"] * 3
+    job = s.ask("GET", "/jobs?limit=1")[1]["jobs"][0]
+    assert (job["kind"], job["state"]) == ("add_column", "finished")
+    assert s.vm.twin.printings() == where and s.agrees()["counts"]["stored"] == 7      # no card moved
+    s.feed(ids[7:])
+    s.job({"kind": "intake"})
+    assert s.agrees()["counts"]["stored"] == 40
+    assert any(p.stack for p in s.vm.twin.pockets.values() if p.column == 2)
+    assert not s.vm.bench()["may_grow"]
+    with pytest.raises(V.Refused):
+        s.vm.person("column", step="cap_off")                            # a fourth is not drawn
+    standing, data = s.vm.kept()
+    again = Session(tmp_path / "again", built[0], saved=data, standing=standing)
+    assert again.settle()["state"] == "idle" and again.vm.bench()["columns"] == 3
+    assert again.agrees()["counts"]["stored"] == 40 and again.vm.twin.printings() == s.vm.twin.printings()
+
+
+def test_the_end_cap_is_taken_off_only_with_the_retriever_in_and_can_go_back(built, tmp_path):
+    s = Session(tmp_path / "data", built[0], columns=2)
+    refused = []
+
+    def pace(seconds):
+        if s.vm.twin.x_mm and not refused:
+            with pytest.raises(V.Refused, match="Add a column"):
+                s.vm.person("column", step="cap_off")
+            refused.append(1)
+    s.vm.pace = pace
+    s.feed([c["id"] for c in built[1]["cards"][:5]])
+    s.job({"kind": "calibrate", "what": "camera"})
+    assert refused
+    s.ask("POST", "/jobs", {"kind": "add_column"})
+    s.settle_waiting()
+    s.vm.person("column", step="cap_off")
+    s.vm.turn()
+    b = s.vm.person("close_cover")
+    assert (b["columns"], b["column_step"], b["cover_open"]) == (2, 0, False)
+    assert s.settle()["state"] == "idle" and s.vm.twin.wall_columns == 2
+
+
+def test_the_fault_rates_are_the_repositorys_and_none_until_chosen(built, tmp_path):
+    """T-0440: each rate offered is one this repository states, with its evidence; the choice goes with the machine."""
+    import ast
+    import params as P
+    sets = {r["key"]: r for r in V.rate_sets()}
+    rates = {key: {fault: rate for fault, rate, _, _ in r["rates"]} for key, r in sets.items()}
+    said = next(n.value for n in ast.parse((ROOT / "simulation" / "e2e" / "harness.py").read_text()).body
+                if isinstance(n, ast.Assign) and n.targets[0].id == "THRESHOLD_RATES")
+    assert rates["none"] == {} and P.FaultRates(**rates["twin"]) == P.ASSUMED_RATES
+    assert rates["bench"] == {k.arg: ast.literal_eval(k.value) for k in said.keywords}
+    assert all("assumed" in tag for r in sets.values() for *_, tag in r["rates"])
+    ids = [c["id"] for c in built[1]["cards"][:60]]
+    s = Session(tmp_path / "data", built[0])
+    assert s.vm.bench()["rates"] == "none" and s.vm.twin.params.faults == P.FaultRates()
+    filing(s, ids[:7])
+    s.job({"kind": "intake"})
+    with pytest.raises(V.Refused):
+        s.vm.person("rates", key="worse")
+    assert s.vm.person("rates", key="bench")["rates"] == "bench" and s.vm.twin.params.faults.missed == 0.05
+    before = len(s.vm.twin.events)
+    s.feed(ids[7:])
+    s.job({"kind": "intake"})
+    put_right(s)
+    happened = Counter(e[0] for e in s.vm.twin.events[before:])
+    assert happened["missed"] + happened["double"] > 0, happened
+    s.agrees()
+    s.vm.person("power_cut")
+    put_right(s)
+    assert s.vm.twin.params.faults.missed == 0.05                        # the same machine
+    standing, data = s.vm.kept()
+    again = Session(tmp_path / "again", built[0], saved=data, standing=standing)
+    assert again.vm.bench()["rates"] == "bench" and again.vm.twin.params.faults.double == 0.02
+    assert again.vm.person("rates", key="none")["rates"] == "none" and again.vm.twin.params.faults == P.FaultRates()
 
 
 def test_the_bundle_holds_what_the_machine_loads(session, built):
