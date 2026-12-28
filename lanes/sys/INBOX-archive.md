@@ -119,3 +119,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0264 (review): `.github/workflows/service.yml:7,11` may be able to drop `cad/parts/pick_head.py` and `pocket_study.py` from its paths (proposed; with T-0250)
 - from T-0269: ADR-0013 has Amendment 2 (bosses 18.45 mm, cable on the floor top); ICD-06 section 1 follows → see `docs/decisions/ADR-0013-camera-and-pi-placement.md`
 - from T-0241: the ICD-05 freeze row for T-0241 can close; ICD-05 3.9 no longer promises a general column migration (only `candidates`; a new column needs a line in `_migrate`) → see `lanes/app/findings/T-0241.md`
+- from T-0243: elec's report decision 3 now reads as ADR-0019 decided it (solder at the bench on parts' own lugs and leads, about 64 joints; no crimping); listed in `human/REVIEW.md` sections 2 and 6 by R-20261213-0755-synth → see `lanes/elec/findings/T-0243.md`
