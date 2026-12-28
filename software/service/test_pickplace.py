@@ -698,6 +698,34 @@ def test_reverify_survives_a_double_pick_of_its_own():
     assert catalog.diff(twin, m.db) == {} and m.suspect == set()
 
 
+def test_a_reverify_does_not_take_a_card_from_its_own_hold():
+    """T-0451, found by the soak: `b` and `a` come up together, `b` is read `a`, `b` and takes `a`'s row, and `a` is read next. The hold,
+    a storage pocket and in doubt for the double, has that row already: taking it from there left the catalog one card short,
+    and one card behind in a trusted hold."""
+    twin, m = setup(["a", "b"])
+    scripted(twin, [["b", "a"], ["a"]])
+    m.intake(A), m.intake(A)
+    assert twin.printings()[A] == ["b", "a"]
+    m._mark(A, "user")
+    twin.force_next("double")
+    scripted(twin, [["a", "b"], ["a"]])
+    assert m.reverify(A, hold=B, spare=C) == 2
+    assert m.suspect == set() and {p: len(s) for p, s in catalog.replay(m.db).items() if s} == {p: len(s) for p, s in twin.printings().items()}
+
+
+def test_a_reverify_finds_a_card_the_catalog_has_in_a_doubted_scratch_pocket():
+    """T-0451, found by the soak: a card put back from scratch brings the next one along, so the catalog has that one in scratch still.
+    Both pockets are in doubt, and the check of the storage pocket comes first: it is that card, not a new one."""
+    twin, m = filed(["a", "b"])
+    card = m._top(A)
+    with m.db:
+        m._move(card, "transfer", A, S1, "dig")
+    catalog.rebuild_placement(m.db)
+    m._mark(A, "user"), m._mark(S1, "user")
+    assert m.reverify(A, hold=B, spare=C) == 2
+    assert catalog.diff(twin, m.db) == {} and cards_known(m) == 2 and not m.db.execute("SELECT 1 FROM missing").fetchone()
+
+
 def test_reverify_of_one_card_that_only_read_high_finds_one_card():
     twin, m = filed(["a", "b", "c", "d"])
     m._mark(A, "user")
@@ -2130,7 +2158,7 @@ def soak(seed, cards=300, retrievals=15, noise=0.0, reader=None, wrong=0.0, rere
         twin.visible_printing = station
     m = Machine(twin)
     record_creation(twin, m)
-    m.answers = {}
+    m.answers, m.returned = {}, set()                             # `returned`: the `uid`s of the cards fed back in
     storage = [p.pocket_id for p in twin.pockets.values() if p.role == "storage"]
 
     def person():
@@ -2204,6 +2232,7 @@ def soak(seed, cards=300, retrievals=15, noise=0.0, reader=None, wrong=0.0, rere
                 m._move(c, "checkout", OUTPUT, None, "taken")
         catalog.rebuild_placement(m.db)
         returned = list(twin.pockets[OUTPUT].stack)
+        m.returned = {card.uid for card in returned}
         twin.pockets[OUTPUT].stack.clear()
         m.tray_closed(OUTPUT)
         m.tray_opened(INPUT)
@@ -2302,9 +2331,65 @@ def option_diff(twin, db) -> dict:
     return out
 
 
+CAUSES = ("read as none", "read in a new way", "taken for a card out at the same time")
+
+
+def judge_answers(twin, m) -> tuple[Counter, list[str]]:
+    """What became of the cards after a person's answers (T-0451), against the twin: `answered`; `undone`: answered cards of
+    the catalog that are no longer that printing for sure; `displaced`: answered cards that the catalog has where a card of another printing lies;
+    `twice`: cards in the machine whose first row is missing or checked out, so that they have another one. The last two are
+    also counted by cause, the ones ICD-05 3.4 leaves ambiguous (CAUSES), looked for on the card itself and on the card it
+    changed places with. Second: a line for each case with none of them, and for each pocket with more or fewer cards than its
+    trusted catalog says. All of those are wrong."""
+    found, bad = Counter({k: 0 for k in ("answered", "undone", "displaced", "twice", *CAUSES)}), []
+    ident = {c: (p, o) for c, p, o in m.db.execute("SELECT card_id, scryfall_id, outcome FROM card_identity")}
+    gone = {c for (c,) in m.db.execute("SELECT card_id FROM move_log WHERE kind = 'remove'")}
+    row_at = {(p, i): c for p, stack in catalog.replay(m.db).items() for i, c in enumerate(stack)}
+    card_at = {(p.pocket_id, i): card for p in twin.pockets.values() if p.role != "input" for i, card in enumerate(p.stack)}
+    place, lies = {c: at for at, c in row_at.items()}, {card.uid: at for at, card in card_at.items()}
+
+    def cause(uids):
+        for uid in uids:
+            said = [r["candidates"] for r in twin.readings.get(uid, [])]
+            if [] in said[1:]:
+                return CAUSES[0]
+            if any(ids not in said[:k] for k, ids in enumerate(said) if k):
+                return CAUSES[1]
+        return CAUSES[2] if len(uids & m.returned) > 1 else None
+
+    def count(kind, card_id, others):
+        uid = m.made_for[card_id]
+        why = cause({uid, *others} - {None})
+        found.update([kind, why] if why else [kind])
+        if why is None:
+            bad.append(f"{kind} without a cause: card {card_id}, {m.created_as[card_id]}, physical card {uid}: "
+                       f"{[r['candidates'] for r in twin.readings.get(uid, [])]}")
+
+    for p in twin.pockets.values():
+        listed = sum(1 for at in row_at if at[0] == p.pocket_id)
+        if p.role != "input" and p.pocket_id not in m.suspect and listed != len(p.stack):
+            bad.append(f"pocket {p.pocket_id} is trusted with {listed} cards and holds {len(p.stack)}")
+    for card_id, said in m.answers.items():
+        if card_id in gone:
+            bad.append(f"answered card {card_id} was removed")
+            continue
+        found["answered"] += 1
+        if ident[card_id] != (said, "exact"):
+            found["undone"] += 1
+            bad.append(f"card {card_id} is {ident[card_id]}, a person said {said}")
+        here = card_at.get(place.get(card_id))
+        if here and here.printing != said:
+            count("displaced", card_id, {here.uid, m.made_for.get(row_at.get(lies.get(m.made_for[card_id])))})
+    for card_id in sorted(ident.keys() - place.keys() - gone):
+        at = lies.get(m.made_for[card_id])
+        if at:                                                    # the card itself is in the machine, under another row
+            count("twice", card_id, {m.made_for.get(row_at.get(at))})
+    return found, bad
+
+
 def ledger(twin, m) -> dict:
     """Cards the catalog has against cards there are (T-0193). `phantom_missing`: rows in ICD-05's `missing` view beyond
-    the cards the twin really lost; `duplicates`: catalogued cards beyond the physical cards that have left the feed
+    the cards the twin really lost; `duplicates`: catalogued cards, removed ones left out (T-0451), beyond the physical cards that have left the feed
     tray (each was catalogued once); `open_checkouts`: checkouts never closed by a return; `none_on_reject`: cards with
     no identity on the reject tray. A card read a second time as `none` cannot be matched to anything: a returned one
     leaves its checkout open, a re-verified one leaves its catalog row `missing` when the floor is reached, and either
@@ -2313,7 +2398,7 @@ def ledger(twin, m) -> dict:
     q = lambda sql: m.db.execute(sql).fetchone()[0]
     physical = twin.count() - len(twin.pockets[INPUT].stack)        # count() includes held and lost cards
     return dict(phantom_missing=q("SELECT COUNT(*) FROM missing") - len(twin.lost),
-                duplicates=q("SELECT COUNT(*) FROM card") - physical,
+                duplicates=q("SELECT COUNT(*) FROM card WHERE card_id NOT IN (SELECT card_id FROM move_log WHERE kind = 'remove')") - physical,
                 open_checkouts=q("SELECT COUNT(*) FROM checkout"),
                 none_on_reject=q(f"SELECT COUNT(*) FROM review_queue WHERE pocket_id = {m.reject} AND outcome = 'none'"),
                 queued=q("SELECT COUNT(*) FROM review_queue"))

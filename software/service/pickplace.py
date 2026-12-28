@@ -2783,7 +2783,7 @@ class Machine:
             if card_id is not None:
                 self._move(card_id, "correction", None, dst, "found", job)
                 return card_id, "missing"
-            suspects = [p for p in self.suspect if p not in (origin, dst, *self.scratch, *ours)]
+            suspects = [p for p in self.suspect if p not in (origin, dst, *ours)]
             if suspects:                                          # 3. believed to be in another doubtful pocket
                 marks = ",".join("?" * len(suspects))
                 row = self._match(ids, f"SELECT card_id, pocket_id FROM placement WHERE pocket_id IN ({marks})", tuple(suspects),

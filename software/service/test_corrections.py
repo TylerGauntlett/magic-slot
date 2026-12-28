@@ -332,6 +332,16 @@ def test_a_corrected_card_beside_a_real_copy_keeps_its_place(reads, bottom):
     assert catalog.diff(twin, m.db) == {} and count(m, "card") == 2 and count(m, "missing") == 0
 
 
+@pytest.mark.parametrize("reads", [[["q"], ["p"]], [["q", "p"], ["p"]], [["q"], ["p", "q"]]])
+def test_two_corrected_cards_that_are_each_others_old_misreading_keep_their_places(reads):
+    """T-0451, found by the soak: `q` was read `p` and `p` read `q`, a person named both, and the camera says the same again. Each
+    reading is the other card's printing now, but every card of the pocket was read, so the stack's order says which is which."""
+    twin, m, cards = fed(["q", "p"], [reads[1], reads[0]])
+    say(m, cards[0], "q"), say(m, cards[1], "p")
+    check(twin, m, reads)
+    assert catalog.replay(m.db)[A] == cards and catalog.diff(twin, m.db) == {} and count(m, "card") == 2 and count(m, "missing") == 0
+
+
 @pytest.mark.parametrize("stray", [["x"], ["x", "y"]])
 def test_a_stray_read_as_the_old_misreading_does_not_take_the_corrected_cards_place(stray):
     """A real `x` nobody cataloged lies on the corrected card, which is read right this time. Card by card the stray takes the
