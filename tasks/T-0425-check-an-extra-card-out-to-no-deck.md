@@ -3,7 +3,7 @@ id: T-0425
 title: Check a card nobody asked for out to no deck when a person takes it off the retrieved tray
 lane: app
 phase: F1
-status: review
+status: done
 priority: 3
 model: opus
 depends_on: [T-0402]
