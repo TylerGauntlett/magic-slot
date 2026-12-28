@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0261: T-0154 row 6 can close, and so can row 3. → see `lanes/app/findings/T-0261.md`
 - from T-0192: `human/REVIEW.md` OP-3's "not drawn: the add-on column (T-0192)" and the O-5 row of the overrides table can drop T-0192; → see `lanes/cad/findings/T-0192.md`
 - from T-0291: ICD-05's freeze row for T-0291 can close; → see `lanes/app/findings/T-0291.md`
 - from T-0307: a `cad / build` that ends `cancelled` carries an annotation saying whether it was the time limit or a newer push; → see `lanes/qa/findings/T-0307.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0497: ICD-04 section 2b, `cover` of a `loose_card`, is the back cover; → see `lanes/app/findings/T-0497.md`
 - from T-0456: `check_trigger_paths.py` has two more ALLOWED rows: a cad test calls `cable_runs.py`'s `cut_lengths()`, which opens neither ICD-02 nor `cad_positions.json` → see `lanes/cad/findings/T-0456.md`
 - from T-0458: OP-7 reads met in the script; → see `lanes/sys/findings/T-0458.md`
+- from T-0473: OP-9 can be met at the next `order point` run; → see `lanes/cad/findings/T-0473.md`
