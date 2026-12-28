@@ -3,13 +3,13 @@ id: T-0475
 title: State every position once, so the order point's line OP-5 can be met, or say what the line should read
 lane: demo
 phase: F1
-status: todo
+status: claimed
 priority: 3
 model: opus
 depends_on: []
 needs: none
 outputs: [demo/, meta/order_point.py, lanes/demo/findings/T-0475.md]
-claimed_by:
+claimed_by: R-20261228-2031-worker-T-0475
 ---
 
 ## Goal
