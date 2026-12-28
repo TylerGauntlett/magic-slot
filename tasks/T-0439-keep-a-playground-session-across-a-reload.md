@@ -3,13 +3,13 @@ id: T-0439
 title: Keep a playground session across a reload
 lane: demo
 phase: F1
-status: todo
+status: done
 priority: 3
 model: opus
 depends_on: [T-0437]
 needs: none
 outputs: [demo/play/play.js, demo/play/worker.mjs, demo/play/vm.py, demo/tests/test_play_in_browser.py, lanes/demo/findings/T-0439.md]
-claimed_by:
+claimed_by: R-20261227-2154-worker-T-0439
 ---
 
 ## Goal
@@ -23,10 +23,10 @@ Closing the tab does not empty the machine: the catalog and the piles are kept i
 
 ## Acceptance criteria
 
-- [ ] After a reload the app shows the same counts and the picture the same piles (browser test). A tab closed while a card was in the air comes back as the service recovers it, or the finding says what it does instead and why.
-- [ ] "Start over" gives a new machine. Storage that is full or refused leaves the page working without it.
-- [ ] `demo/build.py --check` and `pytest demo/tests` pass in the `demo` workflow, the playground's two test files included.
-- [ ] Finding written with Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
+- [x] After a reload the app shows the same counts and the picture the same piles (browser test). A tab closed while a card was in the air comes back as the service recovers it, or the finding says what it does instead and why.
+- [x] "Start over" gives a new machine. Storage that is full or refused leaves the page working without it.
+- [x] `demo/build.py --check` and `pytest demo/tests` pass in the `demo` workflow, the playground's two test files included.
+- [x] Finding written with Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
 
 ## Out of scope
 
