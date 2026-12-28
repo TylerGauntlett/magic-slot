@@ -3,13 +3,13 @@ id: T-0489
 title: Send HOME after every answered jam, at the start of a job and after every 50 cards
 lane: app
 phase: F1
-status: todo
+status: claimed
 priority: 2
 model: opus
 depends_on: [T-0420]
 needs: none
 outputs: [software/service/pickplace.py, software/service/jobs.py, software/service/STATE_MACHINE.md, docs/interfaces/ICD-03-motion.md, lanes/app/findings/T-0489.md]
-claimed_by:
+claimed_by: R-20261228-0136-worker-T-0489
 ---
 
 ## Goal
