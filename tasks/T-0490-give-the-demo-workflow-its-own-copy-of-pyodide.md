@@ -3,13 +3,13 @@ id: T-0490
 title: Give the demo workflow its own copy of Pyodide, so a pull request is not red for a load from the CDN
 lane: demo
 phase: F1
-status: todo
+status: claimed
 priority: 2
 model: opus
 depends_on: []
 needs: none
 outputs: [.github/workflows/demo.yml, demo/tests/test_play_in_browser.py, lanes/demo/findings/T-0490.md]
-claimed_by:
+claimed_by: R-20261228-0315-worker-T-0490
 ---
 
 ## Goal
