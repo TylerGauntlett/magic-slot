@@ -252,3 +252,8 @@ shows that the config loads and matches ICD-02's pins.
 T-0138 proposed the image booted under `systemd-nspawn`. T-0213 built it as a container holding the image's own files, and that is what
 is written here, because it is what runs. Neither proves the Pi's own kernel, its boot, its USB, pins or camera. The first boot on a
 real Pi is B-002's setup K and L (`human/bench/B-002-pick-rig.md`), after the order; it belongs on OP-14's list, not in this line.
+
+*[2026-12-28, T-0470: since T-0329 the line asks one thing more. **The guide release pinned in `release/firmware/versions.env`
+(`GUIDE_TAG`), which the Pi installs, is what `release/guide/` builds at the commit.** `lanes/fw/guide_pin.py` compares them in the
+`order point` workflow and `meta/order_point.py` reads its result: a page that differs, or a comparison that was not made, is not met.
+Every guide edit puts the pin behind, so the guide is published and pinned again as the last change before the order point.]*

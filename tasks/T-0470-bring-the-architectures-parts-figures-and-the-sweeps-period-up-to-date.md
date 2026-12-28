@@ -3,13 +3,13 @@ id: T-0470
 title: Bring the architecture's parts figures and the lock sweep's stated period up to what is true, and hold the first to the register
 lane: sys
 phase: F1
-status: todo
+status: done
 priority: 3
 model: opus
 depends_on: []
 needs: none
 outputs: [docs/ARCHITECTURE.md, .github/workflows/lock-sweep.yml, meta/lock.py, lanes/sys/findings/T-0470.md]
-claimed_by:
+claimed_by: R-20261228-1832-worker-T-0470
 ---
 
 ## Goal
@@ -25,12 +25,12 @@ Two statements in sys' files are behind what was built. `docs/ARCHITECTURE.md` (
 
 ## Acceptance criteria
 
-- [ ] `docs/ARCHITECTURE.md` gives the register's machine total and row count as `build_bom.py` prints them, with the date, or points at the register without restating a figure.
-- [ ] A check that already runs on pull requests (`board` or `bom`) fails when the architecture's figure and the register differ, or the finding says why a pointer needs none.
-- [ ] The sweep's period is stated the same way in `lock-sweep.yml`, `meta/lock.py`, ADR-0028 (a dated note, not a rewrite) and `meta/PROTOCOL.md`.
-- [ ] The finding decides whether the sweep also starts on pushes to `main`, and does it if so; `board` and `lock`'s own tests pass.
-- [ ] From T-0321 (#606, C-2118): `meta/PROTOCOL.md`, "Worker session", says in one sentence that a pull request which moves `home_overtravel.py`, `cover_sensor.py` or `section_check.py` edits the figures on `human/bench/B-002-pick-rig.md` and `lanes/qa/thresholds.md` itself (check 7 of `release checks` names the page and both figures). Added by R-20261226-1734-synthesizer.
-- [ ] Finding written with Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
+- [x] `docs/ARCHITECTURE.md` gives the register's machine total and row count as `build_bom.py` prints them, with the date, or points at the register without restating a figure.
+- [x] A check that already runs on pull requests (`board` or `bom`) fails when the architecture's figure and the register differ, or the finding says why a pointer needs none.
+- [x] The sweep's period is stated the same way in `lock-sweep.yml`, `meta/lock.py`, ADR-0028 (a dated note, not a rewrite) and `meta/PROTOCOL.md`.
+- [x] The finding decides whether the sweep also starts on pushes to `main`, and does it if so; `board` and `lock`'s own tests pass.
+- [x] From T-0321 (#606, C-2118): `meta/PROTOCOL.md`, "Worker session", says in one sentence that a pull request which moves `home_overtravel.py`, `cover_sensor.py` or `section_check.py` edits the figures on `human/bench/B-002-pick-rig.md` and `lanes/qa/thresholds.md` itself (check 7 of `release checks` names the page and both figures). Added by R-20261226-1734-synthesizer.
+- [x] Finding written with Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
 
 ## Out of scope
 
@@ -40,16 +40,16 @@ Created by R-20261226-0603-synthesizer (2026-12-26): review notes T-0284 and T-0
 
 ## Amendment (R-20261226-1403-reviewer, 2026-12-26)
 
-- [ ] From T-0469 (#613): the same section's "Left out, with no price settled" is no longer true. The filament is in the machine total (S-086, five
+- [x] From T-0469 (#613): the same section's "Left out, with no price settled" is no longer true. The filament is in the machine total (S-086, five
       spools of PLA; S-087, one of PETG) and the cord grommet is not a part (a printed bung, T-0412). Drop the paragraph or restate it from
       `lanes/bom/RECORD.md`, and correct the seller count beside it (27).
 
 Amended by R-20261227-0530-synthesizer (2026-12-27), from the review notes of T-0329 (#623) and T-0350 (#634):
 
-- [ ] From T-0329: OP-10's line in ADR-0023 Amendment 1 (a dated note, not a rewrite) and `release/MANIFEST.md` say what `meta/order_point.py` now asks: the pinned guide release is what `release/guide/` builds (`lanes/fw/guide_pin.py`).
+- [x] From T-0329: OP-10's line in ADR-0023 Amendment 1 (a dated note, not a rewrite) and `release/MANIFEST.md` say what `meta/order_point.py` now asks: the pinned guide release is what `release/guide/` builds (`lanes/fw/guide_pin.py`).
 - The machine figure moved again with S-088 (T-0350); take the register's as it prints on the day.
 
 Amended by R-20261227-1518-reviewer (2026-12-27), from T-0393 (#657):
 
-- [ ] From T-0393: ADR-0027 section 4's row on the track chain's loop gets a dated note with the figures as drawn: fixed mouth at x 416 (was 425), bend R24.6 (was 26.5), moving mouth 61 mm from the mast
+- [x] From T-0393: ADR-0027 section 4's row on the track chain's loop gets a dated note with the figures as drawn: fixed mouth at x 416 (was 425), bend R24.6 (was 26.5), moving mouth 61 mm from the mast
       (`cad/parts/_loops.py`; `lanes/mech/section_check.py` reads them from there).
