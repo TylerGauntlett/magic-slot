@@ -2,8 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0251 (review): ADR-0027 (lines 33, 154) still has the strut "hooked over the top bin's front"; drawn: a tab in a slot. P-031 joins P-027 to P-030 as missing from ADR-0012 (proposed) → see `lanes/cad/findings/T-0251.md`
-- from four reviews: workers use `[measured: this run]`, `[verified: same sheet, …]`, `[derived: …]`, `[verified: register S-077]` without a date; decide which tags are allowed and have release checks hold them (proposed, with the evidence-tag line already here) → see `sync/runs/R-20261213-0914-synth.md`
 - from T-0257: P-027 to P-031 are not in ADR-0012 (proposed, already listed); `[decided: …]` is used as an evidence tag in the guide (T-0292 decides or proposes it); the architecture's depth leaves out the screen frame (**T-0200**, amended) → see `lanes/docs/findings/T-0257.md`
 - from T-0258, T-0260, T-0280: ICD-06 section 5 (T-0294), ICD-03 section 6 (T-0293) and ICD-05 3.3 / 3.4 (T-0291) each changed and each has a follow-up before the freeze; ICD-05's `rematch` is a ninth correction reason → see `sync/runs/R-20261213-1623-synth.md`
 - from T-0261: T-0154 row 6 can close, and so can row 3. → see `lanes/app/findings/T-0261.md`
@@ -62,3 +60,5 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0491: ICD-04 and ICD-05 are marked; → see `lanes/app/findings/T-0491.md`
 - from T-0492: for the synthesizer, the digest's line "Known limits in the service", new wording from "at 0.050 mm of touch noise": "at 0.050 mm of touch noise a few interrupted moves end silently wrong (C-1848), and about one filled wall in 30 ends wron… → see `lanes/sim/findings/T-0492.md`
 - from T-0449: `guide pages` now starts on `software/app/web/**` → see `lanes/docs/findings/T-0449.md`
+- from T-0451: ICD-05 3.4 gained the rule for a corrected card in its own pocket; → see `lanes/app/findings/T-0451.md`
+- from T-0497: ICD-04 section 2b, `cover` of a `loose_card`, is the back cover; → see `lanes/app/findings/T-0497.md`

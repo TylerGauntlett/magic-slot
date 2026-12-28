@@ -38,3 +38,8 @@ ICD-06 section 1a wants what the card can mirror to be matte black. The camera's
 - Moving the cable or the camera. Changing how a card is located.
 
 Created by R-20261226-1734-synthesizer (2026-12-26): vision held one ready task; two proposals of the same question, merged (C-2149).
+
+## Amendment (R-20261228-1511-synthesizer, 2026-12-28)
+
+The six interface documents are **Frozen** since gate G2 (2026-12-28). If this task changes one: a value, a tolerance or a sentence that names nothing new goes in with one change-log
+line; a new or changed name, shape, frame, pin, command or field needs an ADR that names every lane affected (`docs/interfaces/README.md`, ADR-0021 decision 5).
