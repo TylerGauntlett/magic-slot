@@ -107,11 +107,18 @@
     return [`Check the ${TRAY[d.tray].toLowerCase()} tray`, [`${CAUSE[d.cause] || ""} The machine lists ${plural(d.cards, "card")} on this tray. If that is not what lies there, take every card off and push the tray in. Then say it is right.`,
       d.check_first && `Keep the cards you take off ${untilChecked(d.check_first)}. ${twice}`].filter(Boolean), "warn"];
   }
+  function coverStep(cover) {                     // the service says which cover (ICD-04 2b, "Where to look"); never worked out here
+    return cover.kind === "lid" ? `Lift off the lid over column ${cover.column + 1}, counted from the lift tower (magnets hold it)`
+      : `Turn the machine so that you can reach behind it, and lift off the back cover behind column ${cover.column + 1}, counted from the lift tower (magnets hold it)`;
+  }
   function attn(item) {                           // [title, what to do, tone]
-    const d = item.detail || {}, tray = d.tray && TRAY[d.tray].toLowerCase();
+    const d = item.detail || {}, tray = d.tray && TRAY[d.tray].toLowerCase(), cover = item.cover;
     switch (item.kind) {
-      case "jam": return ["A card is stuck", "Lift the lid over that column (magnets hold it), push the card flat onto the pile or take it out, and put the lid back. Then say which.", "warn"];
-      case "loose_card": return ["A card was dropped", `The vacuum was lost while a card was being carried${tray ? ` to the ${tray} tray. It is most likely lying on top of the cards there. If not, pull that tray out and look in its bay, under and behind where the tray sits.` : ". Look inside for it."} ${d.check_first ? `Another card may lie with it. Keep what you find ${untilChecked(d.check_first)}, then put it on the feed tray.` : "If you find it, put it on the feed tray with your next stack."}`, "warn"];
+      case "jam": return ["A card is stuck", cover ? `${coverStep(cover)}. Push the card flat onto the pile or take it out, and put that cover back. Then say which.`
+        : "Push the card flat onto the pile or take it out. Put back every cover you took off and push every tray in. Then say which.", "warn"];
+      case "loose_card": return ["A card was dropped", [`The vacuum was lost while a card was being carried${tray ? ` to the ${tray} tray. It is most likely lying on top of the cards there. If not, pull that tray out and look in its bay, under and behind where the tray sits.` : "."}`,
+        `${tray ? "Not there either? " : ""}${cover ? coverStep(cover) + "." : "Look inside for it."} Look on top of the pocket walls, in the trough along the bottom and at the foot of the lift tower. The retriever slides aside by hand. Put back every cover you took off.`,
+        `${d.check_first ? `Another card may lie with it. Keep what you find ${untilChecked(d.check_first)}, then put it on the feed tray.` : "If you find it, put it on the feed tray with your next stack."}`], "warn"];
       case "suspect_pocket": return doubted(d);
       case "tray_open": return [`Push the ${tray} tray in`, "The machine is holding a card over it and sets it down once the tray is shut.", "warn"];
       case "retrieved_tray_not_empty": return ["Cards are still on the retrieved tray", `${d.cards_estimate != null ? "About " + plural(d.cards_estimate, "card") + ". " : ""}Take every card and push the tray in, or say you put them back.`, "warn"];

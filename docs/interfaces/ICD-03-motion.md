@@ -1,6 +1,6 @@
 # ICD-03: Motion — named commands between the service and the firmware
 
-Status: Draft (frozen at G2). **Draft, ready to freeze** (T-0313, 2026-12-22: every frozen-type row of finding T-0154 is closed; mark kept by T-0405 and T-0483, 2026-12-27) · Owner lane: `fw` · Consumer lanes: `app`, `sim`, `qa`
+Status: **Frozen** (gate G2, 2026-12-28, R-20261228-1511-synthesizer: names, shapes, frames and pin tables change only by an ADR naming every lane affected; a bench measurement may replace an `[assumed]` value with one change-log line; tuning values stay outside the freeze: ADR-0021 decision 5, `README.md`). Before the freeze: Draft (frozen at G2). **Draft, ready to freeze** (T-0313, 2026-12-22: every frozen-type row of finding T-0154 is closed; mark kept by T-0405 and T-0483, 2026-12-27) · Owner lane: `fw` · Consumer lanes: `app`, `sim`, `qa`
 
 First drafted by `sys` (T-0023) from finding T-0015, the twin's command set (finding T-0041) and the service state
 machine (`software/service/STATE_MACHINE.md`, finding T-0059). Revised by `fw` in T-0072, which wrote the commands

@@ -1,6 +1,6 @@
 # ICD-01: Mechanical — frames, pocket grid, envelopes
 
-Status: Draft, **ready to freeze** (T-0393, 2026-12-27) (T-0023, 2026-12-04; amended by T-0166, 2026-12-05, for ADR-0027, by T-0094, 2026-12-06, by T-0177, 2026-12-09, by T-0180, 2026-12-10, by T-0198, 2026-12-10, by T-0297, 2026-12-22, by T-0328, 2026-12-23, by T-0386, 2026-12-24, by T-0196, 2026-12-25, by T-0464, 2026-12-26, by T-0465, 2026-12-26, and by T-0393, 2026-12-27; frozen at G2) · Owner lane: `mech` · Consumer lanes: `cad`, `fw`, `sim`, `app`, `elec`, `vision`, `docs`
+Status: **Frozen** (gate G2, 2026-12-28, R-20261228-1511-synthesizer: names, shapes, frames and pin tables change only by an ADR naming every lane affected; a bench measurement may replace an `[assumed]` value with one change-log line; tuning values stay outside the freeze: ADR-0021 decision 5, `README.md`). Before the freeze: Draft, **ready to freeze** (T-0393, 2026-12-27) (T-0023, 2026-12-04; amended by T-0166, 2026-12-05, for ADR-0027, by T-0094, 2026-12-06, by T-0177, 2026-12-09, by T-0180, 2026-12-10, by T-0198, 2026-12-10, by T-0297, 2026-12-22, by T-0328, 2026-12-23, by T-0386, 2026-12-24, by T-0196, 2026-12-25, by T-0464, 2026-12-26, by T-0465, 2026-12-26, and by T-0393, 2026-12-27; frozen at G2) · Owner lane: `mech` · Consumer lanes: `cad`, `fw`, `sim`, `app`, `elec`, `vision`, `docs`
 
 Drafted by `sys` from ADR-0003, ADR-0012, ADR-0013, ADR-0015, ADR-0016 and findings T-0057 and T-0064. Nothing here
 is measured on hardware. Where those documents disagree, this draft picks one value and
