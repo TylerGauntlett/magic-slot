@@ -3,7 +3,7 @@ id: T-0451
 title: Correct some cards in the state machine's soak, with a camera that repeats its mistakes
 lane: app
 phase: F1
-status: review
+status: done
 priority: 3
 model: opus
 depends_on: [T-0446]
