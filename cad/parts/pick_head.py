@@ -7,7 +7,8 @@ Four printed pieces, one file, because they must fit each other (cad/README.md "
                      and two legs that carry the peel posts on the x axis (posts ride on the plunger, B-002)
   pick_head_mount    the plate bolted to the reach carriage's face (b); the cage hangs from it on two M3 screws and one M2,
                      and it clamps the reach belt's inner strand in the band above b
-  peel_post_1/2/3    the three P-004 variants: tip 1, 2 or 3 mm behind the relaxed cup lip, pushed into a leg by hand
+  peel_post_2/2_5/3  the three P-004 variants: tip 2, 2.5 or 3 mm behind the relaxed cup lip, pushed into a leg by hand. The tip
+                     stands 2 mm outside its leg, so it goes in one way round (T-0482)
 
 Frame of this file (the head frame): x across the wall and y along the beam (+y toward the lift plate), both 0 on the
 cup's axis; z up, 0 at the relaxed cup lip, so b (the head's top, the carriage's face, ADR-0016 Amendment 3) is at
@@ -25,17 +26,19 @@ What decides the layout (all checked in verify(), which build() runs):
   * The switch is worked from the side: its lever lies along x and rests on the hub's +y face; a 30 degree ramp below
     the lever pushes it 0.58 mm by the trip (1.0 mm of rise) and 0.87 mm in all, then a flat, so the lever is never
     pushed more than 0.29 mm past the trip point however far the plunger goes (the sheet guarantees 0.55, OT_MIN).
-  * Posts on the x axis (across the wall), 30 mm apart, on two legs hung from arms under the lip. ICD-03 section 6
-    wants nothing but the lip lower than 5 mm above it where the calibration touch reaches; posts are 1 to 3 mm. The
-    land between two pockets is only 2.1 mm across x, so a post 15 mm out drops into the next pocket (`scan_clearance()`:
-    2.2 mm clear even if that pocket is full). It lands only on a wall with no pocket beyond it: across x that is the
+  * Posts on the x axis (across the wall), tips 34 mm apart, on two legs hung 30 mm apart from arms under the lip: the
+    spacing and set-back come from `lanes/mech/peel_posts.py` (T-0482), and 34 is the widest a 6 mm post can stand inside
+    the envelope's 40. The legs stay at 30, inside the cage. ICD-03 section 6
+    wants nothing but the lip lower than 5 mm above it where the calibration touch reaches; posts are 2 to 3 mm. The
+    land between two pockets is only 2.1 mm across x, so a post 17 mm out drops into the next pocket (`scan_clearance()`:
+    clear even if that pocket is full). It lands only on a wall with no pocket beyond it: across x that is the
     end walls beside the tower and the cap; across y it would have been every pocket's front or rear wall.
 """
 import math
 import sys
 from pathlib import Path
 
-from build123d import Align, Axis, Box, Cylinder, GeomType, Plane, Polygon, Pos, Rot, Sphere, extrude
+from build123d import Align, Axis, Box, Circle, Cylinder, GeomType, Plane, Polygon, Pos, Rot, Sphere, extrude, loft
 
 _HERE = Path(__file__).resolve().parent
 for _p in (_HERE, _HERE.parent):                     # cad/parts, and cad/ for the bought-part models
@@ -90,8 +93,9 @@ TRIP = 1.0           # mm of rise when the switch trips               range 0.5 
 PRELOAD_N = 0.30     # N spring force with the plunger fully down      range 0.2 to 0.4
 PLUNGER_N_B002 = 0.10   # N the plunger's weight in B-002's sum; verify() weighs the drawn one against it
 SWITCH_N = 0.25      # N the lever's operating force at most [verified: d2f.SHEET via B-002]
-SETBACKS = (1.0, 2.0, 3.0)   # mm post tip behind the relaxed lip, one per P-004 variant   range 1 to 3
-POST_SPACING = 30.0  # mm centre to centre                            range 24 to 40
+SETBACKS = (2.0, 2.5, 3.0)   # mm post tip behind the relaxed lip, one per P-004 variant; the middle one is fitted (T-0482)   range 1 to 3
+POST_SPACING = 34.0  # mm the tips, centre to centre (T-0482; 30 before)   range 24 to 40
+LEG_SPACING = 30.0   # mm the plunger's legs, centre to centre [assumed design value]: at 34 they would stand outside the cage
 POST_TIP_R = 3.0     # mm dome                                        range 2 to 4
 SPRING_BORE = 3.5    # mm the bore the spring runs in                 "about 3.5"; the maker's hole is 3.18 (s016.HOLE)
 
@@ -130,6 +134,7 @@ ARM_Z = (CUP_TOP, CUP_TOP + 3.5)       # 22 to 25.5: the arms from the neck to t
 LEG_Z0 = 9.0                           # leg's foot; the post's peg goes 6 mm up into it
 PEG = 4.0                              # post peg, square
 PEG_L = 6.0
+POST_OUT = (POST_SPACING - LEG_SPACING) / 2   # 2.0: the tip stands this far outside its leg's middle, on a 45 degree slant that prints without support
 CAGE_HALF = 19.5                       # cage and plate stay 0.5 inside the envelope's 20
 CAGE_TOP = HEAD_DROP - 3.0             # 37: the plate is 3 mm, 37 to 40
 CAR_SCREW_HEAD_Z = CAGE_TOP - M2_HEAD_H   # 35: the carriage screws' heads hang under the plate from here
@@ -219,7 +224,7 @@ def _fin():
 
 # --- pieces in the head frame, plunger at rest ---------------------------------------------------------------------
 def _leg_xy(sign):
-    xc = sign * POST_SPACING / 2
+    xc = sign * LEG_SPACING / 2
     return (xc - LEG / 2, xc + LEG / 2, -LEG / 2, LEG / 2)
 
 
@@ -257,7 +262,7 @@ def plunger(u=0.0):
     p -= cyl_x(-0.5, HUB_X[1] - FIT_THREAD, 0.0, PORT_Z, 1.25)
     p -= cyl_z(sx, sy, SPRING_BORE / 2, TUBE_Z0 + TUBE_FLOOR, HUB_BASE_Z[1] + 0.01)
     for sign in (-1, 1):
-        xc = sign * POST_SPACING / 2
+        xc = sign * LEG_SPACING / 2
         p -= box(xc - PEG / 2 - FIT, xc + PEG / 2 + FIT, -PEG / 2 - FIT, PEG / 2 + FIT, LEG_Z0 - 0.01, LEG_Z0 + PEG_L + 0.5)
     return Pos(0, 0, u) * p
 
@@ -407,13 +412,20 @@ def clamp_check(m=None):
 
 
 def peel_post(setback):
-    """A P-004 insert as fitted in the -x leg: dome tip at z = setback, peg up into the leg."""
-    xc = -POST_SPACING / 2
-    tip = setback
-    p = Pos(xc, 0, tip + POST_TIP_R) * Sphere(POST_TIP_R)
-    p += cyl_z(xc, 0, POST_TIP_R, tip + POST_TIP_R, LEG_Z0)
+    """A P-004 insert as fitted in the -x leg: dome tip at z = setback, POST_OUT outside the leg's middle, peg up into the leg."""
+    xc, xt, z_mid = -LEG_SPACING / 2, -POST_SPACING / 2, LEG_Z0 - POST_OUT
+    assert z_mid >= setback + POST_TIP_R - 1e-9, f"no room for the slant between the leg's foot and a dome {setback:g} mm behind the lip"
+    p = Pos(xt, 0, setback + POST_TIP_R) * Sphere(POST_TIP_R)
+    p += cyl_z(xt, 0, POST_TIP_R, setback + POST_TIP_R, z_mid)
+    p += loft([Pos(xt, 0, z_mid) * Circle(POST_TIP_R), Pos(xc, 0, LEG_Z0) * Circle(POST_TIP_R)], ruled=True)      # the slant
     p += box(xc - PEG / 2, xc + PEG / 2, -PEG / 2, PEG / 2, LEG_Z0 - 0.01, LEG_Z0 + PEG_L)
     return p
+
+
+def both_posts(setback):
+    """The pair as fitted: the same piece in both legs, turned half round, so that each tip stands outward."""
+    p = peel_post(setback)
+    return p + p.rotate(Axis.Z, 180)
 
 
 def bought_parts(u=0.0):
@@ -485,7 +497,7 @@ def scan_clearance(cg=None, mt=None, bin_mm=0.1):
     Profiles come from the meshes, each triangle taken at its lowest point across its whole width (conservative)."""
     import pocket_study as PS
     cg, mt = cg or cage(), mt or mount()
-    posts = peel_post(min(SETBACKS)) + Pos(POST_SPACING, 0, 0) * peel_post(min(SETBACKS))   # the lowest variant
+    posts = both_posts(min(SETBACKS))                      # the lowest variant
     lip_r = CUP_LIP_D / 2
     n = int(2 * (HALF + 5) / bin_mm)
     out = {}
@@ -571,7 +583,7 @@ def verify():
     out.update(lever_past_trip_mm=round(over, 2), ramp_deg=RAMP_DEG)
     # 4. nothing collides: plunger and posts at rest, at the trip and at full travel against cage and plate; bought parts
     cg, mt = cage(), mount()
-    posts = peel_post(SETBACKS[1]) + Pos(POST_SPACING, 0, 0) * peel_post(SETBACKS[1])
+    posts = both_posts(SETBACKS[1])
     for u in (0.0, TRIP, TRAVEL):
         pu = plunger(u) + Pos(0, 0, u) * posts
         bp = bought_parts(u)
@@ -634,6 +646,9 @@ def verify():
         bb = peel_post(sv).bounding_box()
         assert abs(bb.min.Y + bb.max.Y) < 1e-6 and bb.max.Y <= CUP_LIP_D / 2, "a post reaches past the lip across y"
         assert abs(bb.min.Z - sv) < 1e-6, f"post tip at {bb.min.Z:.3f}, not {sv}"
+        assert bb.min.X >= -HALF - 1e-6, f"a post stands {-bb.min.X - HALF:.2f} mm outside the head's envelope"
+        assert len(peel_post(sv).solids()) == 1 and peel_post(sv).is_valid
+        assert abs(bb.min.X + POST_SPACING / 2 + POST_TIP_R) < 1e-6, "the tip is not POST_SPACING / 2 from the cup's axis"
     scan = scan_clearance(cg, mt)
     out["calibration_scan_worst_clearance_mm"] = {k: round(v, 2) for k, v in scan.items()}
     for k, v in scan.items():
@@ -670,9 +685,9 @@ def in_place(x, cup_y, b, setback=SETBACKS[1]):
     wall frame with the cup's axis at (x, cup_y) and the head's top at z = b, plunger at rest. The head frame's +y
     (toward the lift plate) is the wall frame's +y."""
     to = Pos(x, cup_y, b - HEAD_DROP)
-    post = peel_post(setback)
+    post, post_right = peel_post(setback), peel_post(setback).rotate(Axis.Z, 180)
     return {"pick_head": to * cage(), "pick_head_plunger": to * plunger(), "pick_head_mount": to * mount(),
-            "peel_post_left": to * post, "peel_post_right": to * Pos(POST_SPACING, 0, 0) * post}
+            "peel_post_left": to * post, "peel_post_right": to * post_right}
 
 
 def _on_bed(s):
@@ -692,8 +707,8 @@ PIECES = {
     "pick_head": lambda: _on_bed(cage()),                                       # lip down
     "pick_head_plunger": lambda: _on_bed(plunger()),                            # tube and legs down, hub up
     "pick_head_mount": lambda: _on_bed(mount()),                                # cage face down, spring seat and belt clamp up
-    "peel_post_1": lambda: _on_bed(peel_post(1.0).rotate(Axis.X, 180)),        # peg down, dome up
-    "peel_post_2": lambda: _on_bed(peel_post(2.0).rotate(Axis.X, 180)),
+    "peel_post_2": lambda: _on_bed(peel_post(2.0).rotate(Axis.X, 180)),        # peg down, dome up
+    "peel_post_2_5": lambda: _on_bed(peel_post(2.5).rotate(Axis.X, 180)),
     "peel_post_3": lambda: _on_bed(peel_post(3.0).rotate(Axis.X, 180)),
 }
 _VERIFIED = {}

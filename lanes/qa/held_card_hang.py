@@ -90,7 +90,7 @@ def main():
         print("     set-back " + "".join(f"{u:>16.1f}" for u in used))
         for s in SETBACKS:
             cells = (flat_card_reading(s, u, spacing) for u in used)
-            print(f"     {s:>8.0f} " + "".join(f"{f'{a:+.2f} to {b:+.2f}':>16}" for a, b in cells))
+            print(f"     {s:>8g} " + "".join(f"{f'{a:+.2f} to {b:+.2f}':>16}" for a, b in cells))
     print("   A card curled ends down adds up to the height of its arch.")
     return ok
 
