@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0241: the ICD-05 freeze row for T-0241 can close; ICD-05 3.9 no longer promises a general column migration (only `candidates`; a new column needs a line in `_migrate`) → see `lanes/app/findings/T-0241.md`
 - from T-0243: elec's report decision 3 now reads as ADR-0019 decided it (solder at the bench on parts' own lugs and leads, about 64 joints; no crimping); listed in `human/REVIEW.md` sections 2 and 6 by R-20261213-0755-synth → see `lanes/elec/findings/T-0243.md`
 - from T-0251 (review): ADR-0027 (lines 33, 154) still has the strut "hooked over the top bin's front"; drawn: a tab in a slot. P-031 joins P-027 to P-030 as missing from ADR-0012 (proposed) → see `lanes/cad/findings/T-0251.md`
 - from four reviews: workers use `[measured: this run]`, `[verified: same sheet, …]`, `[derived: …]`, `[verified: register S-077]` without a date; decide which tags are allowed and have release checks hold them (proposed, with the evidence-tag line already here) → see `sync/runs/R-20261213-0914-synth.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0425: ICD-05 3.5 gained the rule for a card that came along unasked; → see `lanes/app/findings/T-0425.md`
 - from T-0490: a new scheduled workflow, `demo cdn` (daily); → see `lanes/demo/findings/T-0490.md`
 - from T-0491: ICD-04 and ICD-05 are marked; → see `lanes/app/findings/T-0491.md`
+- from T-0492: for the synthesizer, the digest's line "Known limits in the service", new wording from "at 0.050 mm of touch noise": "at 0.050 mm of touch noise a few interrupted moves end silently wrong (C-1848), and about one filled wall in 30 ends wron… → see `lanes/sim/findings/T-0492.md`

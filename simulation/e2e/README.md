@@ -57,6 +57,7 @@ What this proves and what it does not: `simulation/klipper/README.md`, "The end-
 | `coverage.py`, `COVERAGE.md` | What the suite exercises of each ICD, item by item, from one watched run; CI fails if `COVERAGE.md` is stale |
 | `interrupt_sweep.py` | T-0421: the list scenarios with an interruption, at as many seeds as asked, with one card or two on the cup; says how each ended. By hand, not in CI |
 | `stall_study.py` | T-0420: cards set down between a stall and the `HOME` that finds it, and what a `HOME` every N cards buys and costs, on the service's own rule since T-0489. By hand, not in CI |
+| `phantom_study.py` | T-0492: how often a wall ends with a card in `missing` that never existed, at three touch noises, and with `--case` one such wall touch by touch; `--old` runs the rule before T-0492. By hand, not in CI |
 | `report.py`, `REPORT.md` | Filing 200 cards, one card and a 12-card list over 10 seeds, with no faults, at the thresholds and at four times them, beside the estimate |
 | `stream.py` | `Recorder`: stands between `motion.Link` and the twin and writes every command as ICD-03 G-code (T-0175) |
 | `conftest.py` | The `columns` fixture; writes each test's command streams to `.streams/` |
