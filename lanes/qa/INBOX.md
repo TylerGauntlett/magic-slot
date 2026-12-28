@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0416: B-002's parts row names the `USB_PWR` jumper; → see `lanes/docs/findings/T-0416.md`
 - from T-0395: `MISSING_ON_A_PI` is empty, so OP-10 now rests on the three install workflows. → see `lanes/app/findings/T-0395.md`
 - from T-0409: T-0411's pull test can use step 12.3's way of hanging the weight (an eye folded in the belt, held by a small clamp); → see `lanes/docs/findings/T-0409.md`
 - from T-0411: T-0239's line about B-002's supports note (turning `pick_head_mount` over) is done here, because the new print instructions sit in that paragraph → see `lanes/qa/findings/T-0411.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0455: TH-R1a and TH-R1b are now enforced in CI on the `real-images` photos too, in all five scenarios, on the sample index (not the full-size one). → see `lanes/vision/findings/T-0455.md`
 - from T-0462: at the first build, open and close column 2 once before the setup guide, while nothing depends on it → see `lanes/docs/findings/T-0462.md`
 - from T-0473: OP-9 is read by script now, tools included: a guide step with a tool in no list turns it "not met" by name. → see `lanes/cad/findings/T-0473.md`
+- from T-0474: B-001 has step 7f and row A14, record only, no `TH-` number. → see `lanes/vision/findings/T-0474.md`

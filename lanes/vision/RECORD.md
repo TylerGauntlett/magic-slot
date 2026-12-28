@@ -82,7 +82,7 @@ Seen from the end of the card (across its short side; heights are Z in the bin's
     ░  ▒▒               ▒▒  ░    two 75 mm strips, 29.9 mm either side, face up     Z 32.0    │
     ░  diffuser + film      ░    under a diffuser and polarising film                         │
     ░        [ lens ]       ░    camera, lens up, a polariser over it turned 90°    Z 30.0  ─┴─
-    ░░░░░░░░░░░░░░░░░░░░░░░░░    bay 1, matte black inside; covers keep room light out
+    ░░░░░░░░░░░░░░░░░░░░░░░░░    bay 1, black inside; covers keep room light out
 ```
 
 | Quantity | Value | Tag |
