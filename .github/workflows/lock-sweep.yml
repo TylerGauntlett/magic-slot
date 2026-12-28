@@ -9,6 +9,11 @@ name: lock sweep
 # holds nothing; the next run adopts it and resumes from its branch), and close orphans that can no longer be
 # resumed (task finished on main, or an older synthesizer run behind a newer one). Branches are never deleted.
 # Labels set with this job's token start no other workflow, so the sweep does not wake the run lock.
+#
+# How often: the cron line asks for every 30 min; GitHub skips most of those, so it runs every few hours (median 6.5 h, longest
+# 21 h, 2026-12-10 to 2026-12-28; T-0457, T-0470). Nothing waits on it: `lock.py` treats a STALE lock as free before the label comes.
+# Not started on pushes to `main` (T-0470): it shares the `run-lock` group, where a newer waiting run cancels an older waiting one,
+# so each merge could cancel a pull request's `run lock` check.
 on:
   schedule:
     - cron: "7,37 * * * *"
