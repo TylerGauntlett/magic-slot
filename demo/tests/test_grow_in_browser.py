@@ -11,7 +11,6 @@ import pytest
 
 import build
 from test_covers_in_browser import BOX, manifest, rest_box
-from test_page_in_browser import built  # noqa: F401  (the module fixture)
 
 SHOW = "([i, k]) => { go(i, true); playing = false; growK = k; pose = to; applyPose(pose); }"
 
@@ -23,7 +22,7 @@ SEEN = "tools.filter(m => m.visible).map(m => m.userData.inst.id)"
 
 def at(o, i, k):
     """The page held at frame `i`, its step `k` of the way: the page's own loop is stopped, so nothing moves in between."""
-    o.page.evaluate("requestAnimationFrame = () => 0")
+    o.hold()
     o.page.evaluate(SHOW, [i, k])
 
 
@@ -43,7 +42,7 @@ def by_id():
     return {i["id"]: i for i in manifest()["instances"]}
 
 
-def test_it_opens_on_the_starter_alone(built, open_page):  # noqa: F811
+def test_it_opens_on_the_starter_alone(built, open_page):
     o = open_page(built)
     at(o, 0, 1)
     assert not o.page.evaluate("ids => ids.some(i => instById[i].visible)", unit("addon-1")["instances"])
@@ -54,7 +53,7 @@ def test_it_opens_on_the_starter_alone(built, open_page):  # noqa: F811
     assert o.errors == []
 
 
-def test_each_step_ends_with_its_pieces_where_cad_draws_them(built, open_page):  # noqa: F811
+def test_each_step_ends_with_its_pieces_where_cad_draws_them(built, open_page):
     o = open_page(built)
     inst, fs = by_id(), frames(o)
     steps = [s for s in build.GROW["steps"] if s["op"] != "cap_off"]
@@ -73,7 +72,7 @@ def test_each_step_ends_with_its_pieces_where_cad_draws_them(built, open_page): 
     assert o.errors == []
 
 
-def test_the_prop_comes_and_goes_within_its_step_and_is_no_part_of_the_wall(built, open_page):  # noqa: F811
+def test_the_prop_comes_and_goes_within_its_step_and_is_no_part_of_the_wall(built, open_page):
     """T-0334: drawn from cad's own mesh, where grow.json says it stands, from its first move to its last and never else."""
     o = open_page(built)
     fs, doc = frames(o), manifest()
@@ -104,7 +103,7 @@ def test_the_prop_comes_and_goes_within_its_step_and_is_no_part_of_the_wall(buil
     assert o.errors == []
 
 
-def test_the_cart_runs_to_the_cap_and_the_page_states_count_and_room(built, open_page):  # noqa: F811
+def test_the_cart_runs_to_the_cap_and_the_page_states_count_and_room(built, open_page):
     o = open_page(built)
     runs = [f["i"] for f in frames(o) if f["op"] == "measure_wall"]
     assert len(runs) == 2
@@ -122,7 +121,7 @@ def test_the_cart_runs_to_the_cap_and_the_page_states_count_and_room(built, open
     assert o.errors == []
 
 
-def test_nothing_of_the_act_is_left_when_the_session_starts(built, open_page):  # noqa: F811
+def test_nothing_of_the_act_is_left_when_the_session_starts(built, open_page):
     """Jumping out in the middle of a step leaves every piece where cad draws it; Covers off works from inside the act."""
     o = open_page(built)
     fs = frames(o)
@@ -140,7 +139,7 @@ def test_nothing_of_the_act_is_left_when_the_session_starts(built, open_page):  
     assert o.errors == []
 
 
-def test_the_page_puts_back_what_the_lean_frames_leave_out(built, open_page):  # noqa: F811
+def test_the_page_puts_back_what_the_lean_frames_leave_out(built, open_page):
     o = open_page(built)
     assert o.page.evaluate("F") == json.loads((built.parent / "trace.json").read_text())["frames"]
 

@@ -10,6 +10,7 @@ the camera bay below it, neither a pocket.
 import asyncio
 import contextlib
 import json
+import random
 import re
 import sys
 import types
@@ -695,6 +696,34 @@ def test_reverify_survives_a_double_pick_of_its_own():
     twin.force_next("double")
     assert m.reverify(A) == 4
     assert catalog.diff(twin, m.db) == {} and m.suspect == set()
+
+
+def test_a_reverify_does_not_take_a_card_from_its_own_hold():
+    """T-0451, found by the soak: `b` and `a` come up together, `b` is read `a`, `b` and takes `a`'s row, and `a` is read next. The hold,
+    a storage pocket and in doubt for the double, has that row already: taking it from there left the catalog one card short,
+    and one card behind in a trusted hold."""
+    twin, m = setup(["a", "b"])
+    scripted(twin, [["b", "a"], ["a"]])
+    m.intake(A), m.intake(A)
+    assert twin.printings()[A] == ["b", "a"]
+    m._mark(A, "user")
+    twin.force_next("double")
+    scripted(twin, [["a", "b"], ["a"]])
+    assert m.reverify(A, hold=B, spare=C) == 2
+    assert m.suspect == set() and {p: len(s) for p, s in catalog.replay(m.db).items() if s} == {p: len(s) for p, s in twin.printings().items()}
+
+
+def test_a_reverify_finds_a_card_the_catalog_has_in_a_doubted_scratch_pocket():
+    """T-0451, found by the soak: a card put back from scratch brings the next one along, so the catalog has that one in scratch still.
+    Both pockets are in doubt, and the check of the storage pocket comes first: it is that card, not a new one."""
+    twin, m = filed(["a", "b"])
+    card = m._top(A)
+    with m.db:
+        m._move(card, "transfer", A, S1, "dig")
+    catalog.rebuild_placement(m.db)
+    m._mark(A, "user"), m._mark(S1, "user")
+    assert m.reverify(A, hold=B, spare=C) == 2
+    assert catalog.diff(twin, m.db) == {} and cards_known(m) == 2 and not m.db.execute("SELECT 1 FROM missing").fetchone()
 
 
 def test_reverify_of_one_card_that_only_read_high_finds_one_card():
@@ -2067,7 +2096,8 @@ def test_the_mouth_threshold_separates_a_full_pile_from_a_lodged_card_on_trays_t
 
 # ---- everything at once ----------------------------------------------------------------------------------
 
-def soak(seed, cards=300, retrievals=15, noise=0.0, reader=None, wrong=0.0, reread=False, physical=False):
+def soak(seed, cards=300, retrievals=15, noise=0.0, reader=None, wrong=0.0, reread=False, physical=False, sure_wrong=0.0,
+         correct=0.0, repeat=None):
     """As simulation/twin/soak.py, driven by this state machine: a person clears every jam and the planner
     stand-in files only onto pockets that are not suspect. Then every suspect pocket is re-verified.
 
@@ -2087,16 +2117,33 @@ def soak(seed, cards=300, retrievals=15, noise=0.0, reader=None, wrong=0.0, rere
     `exact` when they come back, and an exact card of it may be lost or checked out at the same time.
     `twin.wrong_guesses` counts the `name_only` answers whose best guess was wrong. `m.created_as` (T-0280) is the true
     printing of the physical card each catalog card was made for, read from the twin when the card row is created;
-    `wrong_settles(m)` compares the settles against it."""
+    `wrong_settles(m)` compares the settles against it.
+
+    A person's answers (T-0451), all three on random streams of their own, so that without them nothing changes:
+    `sure_wrong`: the share of `exact` answers that name the other candidate, a mistake no Review entry shows. `correct`: once
+    filing ends a person looks at every stored card that was not read as `exact` and right, and names this share of them
+    (`answer`); `m.answers` is what he said, by catalog card. `repeat`: the chance that a card photographed before is read exactly
+    as it was the last time it could be read; None: every photograph is a fresh draw. `twin.readings` keeps, by the `uid` of the physical card,
+    every reading of it, for `judge_answers`."""
     twin = Twin(params=P.Params(faults=P.ASSUMED_RATES, seed=seed, touch_noise_mm=noise), layout=P.ENCLOSED_LAYOUT)
     if reader is not None:
-        import random  # noqa: PLC0415
         rng, oracle, (p_name, p_none) = random.Random(1000 + seed), twin.visible_printing, reader
         guess = random.Random(2000 + seed)
         twin.wrong_guesses = 0
+        slip, again = random.Random(3000 + seed), random.Random(4000 + seed)
+        twin.readings = {}
         def station():
             seen, draw = oracle(), rng.random()
             twin.last_seen = seen                                 # ground truth for `m.created_as`, never read by the service
+            twin.last_uid = twin.held[0].uid if seen else None
+            said = twin.readings.setdefault(twin.last_uid, [])
+            before = [r for r in said if r["id"]]
+            fresh = answer(seen, draw)
+            if before and repeat is not None and again.random() < repeat:
+                fresh = dict(before[-1])
+            said.append(fresh)
+            return fresh
+        def answer(seen, draw):
             if seen is None or draw < p_none:
                 return {"outcome": "none", "id": None, "candidates": []}
             if draw < p_none + p_name:
@@ -2105,10 +2152,13 @@ def soak(seed, cards=300, retrievals=15, noise=0.0, reader=None, wrong=0.0, rere
                     ids.reverse()                                 # the best guess is the other printing
                     twin.wrong_guesses += 1
                 return {"outcome": "name_only", "id": ids[0], "confidence": 0.5, "candidates": ids}
+            if sure_wrong and slip.random() < sure_wrong:
+                seen = partner(seen) if physical else seen + "-other"
             return {"outcome": "exact", "id": seen, "confidence": 0.9, "candidates": [seen]}
         twin.visible_printing = station
     m = Machine(twin)
     record_creation(twin, m)
+    m.answers, m.returned = {}, set()                             # `returned`: the `uid`s of the cards fed back in
     storage = [p.pocket_id for p in twin.pockets.values() if p.role == "storage"]
 
     def person():
@@ -2138,6 +2188,8 @@ def soak(seed, cards=300, retrievals=15, noise=0.0, reader=None, wrong=0.0, rere
             attempt(lambda: m.intake(*pick_pockets()))
     m.queue_after_filing = Counter(r[0] for r in m.db.execute("SELECT outcome FROM review_queue"))
     m.filed = m.db.execute("SELECT COUNT(*) FROM placement").fetchone()[0]
+    if correct:
+        person_names_cards(m, storage, correct, random.Random(5000 + seed))
     for card_id in range(5, 5 + retrievals * 7, 7):
         attempt(lambda: m.retrieve(card_id))
     wrong_unmarked = set(catalog.diff(twin, m.db)) - m.suspect
@@ -2179,11 +2231,12 @@ def soak(seed, cards=300, retrievals=15, noise=0.0, reader=None, wrong=0.0, rere
             for c in back:
                 m._move(c, "checkout", OUTPUT, None, "taken")
         catalog.rebuild_placement(m.db)
-        returned = [card.printing for card in twin.pockets[OUTPUT].stack]
+        returned = list(twin.pockets[OUTPUT].stack)
+        m.returned = {card.uid for card in returned}
         twin.pockets[OUTPUT].stack.clear()
         m.tray_closed(OUTPUT)
         m.tray_opened(INPUT)
-        twin.load(INPUT, returned)
+        twin.pockets[INPUT].stack.extend(returned)                # the same physical cards, so the twin's `uid`s stay (T-0451)
         m.tray_closed(INPUT)
         guard = 0
         while twin.pockets[INPUT].stack and guard < 100:
@@ -2206,13 +2259,29 @@ def record_creation(twin, m) -> None:
     """Keep `m.created_as`: catalog card id to the true printing of the physical card it was made for (T-0280). A card row
     is made in the cycle whose photo the station just took, so the twin's `last_seen` (set by the soak's station, else
     read from the twin's oracle) is that card. Ground truth for the judge only."""
-    m.created_as = {}
+    m.created_as, m.made_for = {}, {}                              # `made_for`: the twin's `uid` of that card (T-0451)
     real = m._new_card
     def new_card(printing, confidence, candidates=None, why=None):
         card_id = real(printing, confidence, candidates, why)
         m.created_as[card_id] = getattr(twin, "last_seen", None)
+        m.made_for[card_id] = getattr(twin, "last_uid", None)
         return card_id
     m._new_card = new_card
+
+
+def person_names_cards(m, storage, share, rng) -> None:
+    """A person names `share` of the stored cards the camera did not read as `exact` and right, each as what it is (the row
+    `corrections.py` writes). `m.answers`: card id to the printing said."""
+    for card_id, printing, outcome in m.db.execute(
+            f"SELECT card_id, scryfall_id, outcome FROM card_identity JOIN placement USING (card_id) "
+            f"WHERE pocket_id IN ({','.join('?' * len(storage))}) ORDER BY card_id", storage).fetchall():
+        true = m.created_as[card_id]
+        if (printing, outcome) != (true, "exact") and rng.random() < share:
+            with m.db:
+                m._printing_row(true)
+                m.db.execute("INSERT INTO ident_log (ts, card_id, scryfall_id, source, printing_sure) VALUES ('t', ?, ?, 'user', 1)",
+                             (card_id, true))
+            m.answers[card_id] = true
 
 
 def _settle_rows(m) -> list:
@@ -2262,9 +2331,90 @@ def option_diff(twin, db) -> dict:
     return out
 
 
+# The first three are ICD-05 3.4's ambiguous cases; the others are three known gaps of the floor's match (STATE_MACHINE.md section 9).
+CAUSES = ("read as none", "read in a new way", "out with another", "row lent at the floor", "beside a card read as none",
+          "check never gone on with")
+
+
+def judge_answers(twin, m) -> tuple[Counter, list[str]]:
+    """What became of the cards after a person's answers (T-0451), against the twin: `answered`; `undone`: answered cards of
+    the catalog that are no longer that printing for sure; `displaced`: answered cards that the catalog has where a card of another printing lies;
+    `twice`: cards in the machine whose first row is missing or checked out, so that they have another one. The last two are
+    also counted by cause (CAUSES), looked for on the card itself and on the card it changed places with: a photograph nothing could
+    be read from; one that shares no printing with any before it, names a wrong one surely for the first time, or is the
+    first sure right one after a sure mistake nobody corrected; two cards fed back together after both were out; and a
+    re-verify in which another reading took the card's row first and the floor gave that reading its own, when this card's own
+    reading had made a new one already; and a re-verify of its pocket in which another card was read as none, so that the
+    places of the readings prove nothing; and a re-verify that stopped and was never gone on with, whose cards were then checked where its hold had
+    them, in the order one reading at a time had given them. Second: a line for each case with none of them, and for each pocket with more or fewer cards than its
+    trusted catalog says. All of those are wrong."""
+    found, bad = Counter({k: 0 for k in ("answered", "undone", "displaced", "twice", *CAUSES)}), []
+    ident = {c: (p, o) for c, p, o in m.db.execute("SELECT card_id, scryfall_id, outcome FROM card_identity")}
+    gone = {c for (c,) in m.db.execute("SELECT card_id FROM move_log WHERE kind = 'remove'")}
+    row_at = {(p, i): c for p, stack in catalog.replay(m.db).items() for i, c in enumerate(stack)}
+    card_at = {(p.pocket_id, i): card for p in twin.pockets.values() if p.role != "input" for i, card in enumerate(p.stack)}
+    answered = {m.made_for[c] for c in m.answers}
+    true = {m.made_for[c]: m.created_as[c] for c in m.made_for}
+    place, lies = {c: at for at, c in row_at.items()}, {card.uid: at for at, card in card_at.items()}
+
+    unread = {p for c, p in m.db.execute("SELECT card_id, from_pocket FROM move_log WHERE reason = 'missing'")
+              if [] in [r["candidates"] for r in twin.readings.get(m.made_for[c], [])]}
+
+    def cause(uids):
+        for uid in uids:
+            said = [r["candidates"] for r in twin.readings.get(uid, [])]
+            if [] in said and len(said) > 1:
+                return CAUSES[0]
+            slip = [len(ids) == 1 and ids != [true.get(uid)] for ids in said]      # a sure mistake, which nobody may have put right
+            if any(k and ids not in said[:k] and (set(ids).isdisjoint(sum(said[:k], [])) or slip[k]
+                                                  or len(ids) == 1 and uid not in answered and any(slip[:k]))
+                   for k, ids in enumerate(said)):
+                return CAUSES[1]
+        return CAUSES[2] if len(uids & m.returned) > 1 else None
+
+    def count(kind, card_id, others):
+        uid = m.made_for[card_id]
+        why = cause({uid, *others} - {None})
+        last = [r for (r,) in m.db.execute("SELECT reason FROM move_log WHERE card_id = ? ORDER BY seq DESC LIMIT 2", (card_id,))]
+        if why is None and last == ["missing", "reverify"]:       # a reading had its row, and the floor let go of it
+            why = CAUSES[3]
+        if why is None and kind == "displaced":
+            moves = m.db.execute("SELECT reason, from_pocket, to_pocket FROM move_log WHERE card_id = ? AND reason != 'rematch' ORDER BY seq", (card_id,)).fetchall()
+            checks = [src for reason, src, _ in moves if reason == "reverify"]
+            if checks and checks[-1] in unread:
+                why = CAUSES[4]
+            elif any(a[0] == b[0] == "reverify" and a[2] == b[1] for a, b in zip(moves, moves[1:])):   # off the hold by a check of the hold
+                why = CAUSES[5]
+        found.update([kind, why] if why else [kind])
+        if why is None:
+            read = {u: [r["candidates"] for r in twin.readings.get(u, [])] for u in (uid, *others)}
+            bad.append(f"{kind} without a cause: card {card_id}, {m.created_as[card_id]}, physical card {uid}; readings {read}")
+
+    for p in twin.pockets.values():
+        listed = sum(1 for at in row_at if at[0] == p.pocket_id)
+        if p.role != "input" and p.pocket_id not in m.suspect and listed != len(p.stack):
+            bad.append(f"pocket {p.pocket_id} is trusted with {listed} cards and holds {len(p.stack)}")
+    for card_id, said in m.answers.items():
+        if card_id in gone:
+            bad.append(f"answered card {card_id} was removed")
+            continue
+        found["answered"] += 1
+        if ident[card_id] != (said, "exact"):
+            found["undone"] += 1
+            bad.append(f"card {card_id} is {ident[card_id]}, a person said {said}")
+        here = card_at.get(place.get(card_id))
+        if here and here.printing != said:
+            count("displaced", card_id, {here.uid, m.made_for.get(row_at.get(lies.get(m.made_for[card_id])))})
+    for card_id in sorted(ident.keys() - place.keys() - gone):
+        at = lies.get(m.made_for[card_id])
+        if at:                                                    # the card itself is in the machine, under another row
+            count("twice", card_id, {m.made_for.get(row_at.get(at))})
+    return found, bad
+
+
 def ledger(twin, m) -> dict:
     """Cards the catalog has against cards there are (T-0193). `phantom_missing`: rows in ICD-05's `missing` view beyond
-    the cards the twin really lost; `duplicates`: catalogued cards beyond the physical cards that have left the feed
+    the cards the twin really lost; `duplicates`: catalogued cards, removed ones left out (T-0451), beyond the physical cards that have left the feed
     tray (each was catalogued once); `open_checkouts`: checkouts never closed by a return; `none_on_reject`: cards with
     no identity on the reject tray. A card read a second time as `none` cannot be matched to anything: a returned one
     leaves its checkout open, a re-verified one leaves its catalog row `missing` when the floor is reached, and either
@@ -2273,7 +2423,7 @@ def ledger(twin, m) -> dict:
     q = lambda sql: m.db.execute(sql).fetchone()[0]
     physical = twin.count() - len(twin.pockets[INPUT].stack)        # count() includes held and lost cards
     return dict(phantom_missing=q("SELECT COUNT(*) FROM missing") - len(twin.lost),
-                duplicates=q("SELECT COUNT(*) FROM card") - physical,
+                duplicates=q("SELECT COUNT(*) FROM card WHERE card_id NOT IN (SELECT card_id FROM move_log WHERE kind = 'remove')") - physical,
                 open_checkouts=q("SELECT COUNT(*) FROM checkout"),
                 none_on_reject=q(f"SELECT COUNT(*) FROM review_queue WHERE pocket_id = {m.reject} AND outcome = 'none'"),
                 queued=q("SELECT COUNT(*) FROM review_queue"))
@@ -2329,6 +2479,22 @@ def test_soak_with_wrong_best_guesses_that_are_printings_in_the_wall_keeps_the_l
     book = ledger(twin, m)
     assert book["duplicates"] == book["phantom_missing"] + book["open_checkouts"]
     assert settles(m) > 0 and wrong_settles(m) == 0                # T-0280: no settle names the wrong printing
+
+
+@pytest.mark.parametrize("repeat", [1.0, 0.8])
+@pytest.mark.parametrize("seed", range(4))
+def test_soak_with_a_persons_answers_keeps_every_answer_and_loses_no_card(seed, repeat):
+    """T-0451: a person names every stored card that was misread or not read surely, and the camera repeats itself. No answer is
+    undone, and every card with a second row has one of the known causes (`judge_answers`). While the camera always repeats itself
+    an answered card is also listed exactly where it lies. CI's `soak` job plays 40 seeds of 300 cards (`soak_report.py answers`)."""
+    twin, m, _, _ = soak(seed, cards=150, retrievals=6, noise=0.03, reader=(0.504, 0.011), wrong=0.5, reread=True,
+                         physical=True, sure_wrong=0.1, correct=1.0, repeat=repeat)
+    found, bad = judge_answers(twin, m)
+    assert bad == [] and found["answered"] > 50 and found["undone"] == 0 and m.suspect == set()
+    book = ledger(twin, m)
+    assert book["duplicates"] == book["phantom_missing"] + book["open_checkouts"]
+    if repeat == 1.0:
+        assert found["displaced"] == 0
 
 
 # ---- every motion error during recovery, start-up and restart ends in FAULT (task T-0141) -----------------------
@@ -6340,7 +6506,6 @@ def test_covers_lifted_at_random_drop_nothing_and_lose_nothing(seed):
 
     Right after the touch that sets a card down too: `RELEASE` still works with a cover off, and lays the card on the pile
     the head rests on (the twin since T-0314)."""
-    import random
     rng = random.Random(seed)
     twin, m, w, feed = by_column(4, [f"c{i}" for i in range(12)])
     pockets = [A, B, FAR, FAR2, LOW, 43]

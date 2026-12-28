@@ -45,7 +45,7 @@ jobs:
     # The collision sweep only marks the tightest move on the page; a failed sweep is the collide job's red, not this one's.
     if: ${{ !cancelled() && needs.cad.result == 'success' }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 35     # 20 was not enough once the filled machines were built and tested here: cancelled in the tests, run 51708749655 (T-0437). Was 10: a slow browser download (8.4 min, usually 0.5) had it cancelled at the limit on 2026-12-22, run 50987239653 (T-0307)
+    timeout-minutes: 35     # takes 12 to 13 since the tests stopped building the playground eight times over (T-0495); it had reached 31.5. 20 was not enough once the filled machines were built and tested here: cancelled in the tests, run 51708749655 (T-0437). Was 10: a slow browser download (8.4 min, usually 0.5) had it cancelled at the limit on 2026-12-22, run 50987239653 (T-0307)
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
         with:
@@ -106,6 +106,7 @@ jobs:
           PYODIDE_DIR: ${{ github.workspace }}/pyodide-copy     # Pyodide from the kept copy, never the CDN (T-0490)
           GUIDE_REQUIRED: "1"            # the guide stands in the site the page links to, and its pages are tested in the browser (T-0303)
           PLAY_REAL_REQUIRED: "1"        # the real-printing tests run; the two that load Scryfall's pictures skip only if Scryfall does not answer
+        # A test that opens the walk-through takes conftest.py's `built`, made once in a second; a whole `build.py` costs over a minute here (T-0495)
         run: python3 -m pytest demo/tests -q --durations=15
       - name: What the page was built from
         run: |

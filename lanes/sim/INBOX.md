@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0317: tests in `simulation/blueprint` run a file at a time on two workers: a new test must not write to a path another file uses, and a new file that needs cad's solids pays about 40 s to build them again → see `lanes/qa/findings/T-0317.md`
 - from T-0293: `calibrate.Job.check` re-measures `RETRIES + 1` = 3 times and lets a pocket still over 0.5 mm into the fit; → see `lanes/fw/findings/T-0293.md`
 - from T-0295: the end-to-end suite still reads cards through `CameraEye` with no calibration; → see `lanes/app/findings/T-0295.md`
 - from T-0297: `rail_x0` no longer depends on `ENCLOSURE_ENDCAP_MM`, so moving the twin's cap to 82 mm does not shift the rails' datum. → see `lanes/mech/findings/T-0297.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0431: `World.repair` already keeps the person's cards until no pocket is in doubt; → see `lanes/app/findings/T-0431.md`
 - from T-0440: `demo/play/vm.py` calls `Twin(params, layout, columns)`, `add_column` and `power_loss`; → see `lanes/demo/findings/T-0440.md`
 - from T-0447: nothing breaks. → see `lanes/app/findings/T-0447.md`
+- from T-0451: a re-verify may now take a card's row from a doubted scratch pocket (`correction`, reason `found`) where it made a new card before; → see `lanes/app/findings/T-0451.md`
