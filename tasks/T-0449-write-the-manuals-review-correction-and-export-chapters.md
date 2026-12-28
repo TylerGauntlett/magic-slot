@@ -3,7 +3,7 @@ id: T-0449
 title: Write the user manual's parts on Review, correcting a card and exporting, and name the app's screens as they are
 lane: docs
 phase: F1
-status: review
+status: done
 priority: 3
 model: opus
 depends_on: [T-0441]
