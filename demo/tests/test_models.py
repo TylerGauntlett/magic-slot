@@ -10,7 +10,6 @@ the plunger and the tray.
 """
 import copy
 import json
-import subprocess
 import sys
 from pathlib import Path
 
@@ -77,11 +76,9 @@ def test_a_model_over_the_budget_fails():
     assert any("over the" in p and "s016_spring" in p for p in problems)
 
 
-def test_the_page_draws_the_models_and_moves_them_by_the_frames(tmp_path, open_page):
-    subprocess.run([sys.executable, str(build.ROOT / "demo" / "build.py"), "--blueprint", str(FOLDER), "--out", str(tmp_path)],
-                   check=True, capture_output=True)
+def test_the_page_draws_the_models_and_moves_them_by_the_frames(built, open_page):
     lm = models()
-    o = open_page(tmp_path / "index.html")
+    o = open_page(built).hold()
     page, errors = o.page, o.errors
     assert errors == []
     drawn = page.evaluate("partMeshes.filter(m => m.userData.model).map(m => [m.userData.comp.id, m.userData.comp.model, m.geometry.attributes.position.count / 3, !!m.userData.lever])")
@@ -100,14 +97,14 @@ def test_the_page_draws_the_models_and_moves_them_by_the_frames(tmp_path, open_p
                                  : new THREE.Box3().setFromObject(m).getSize(new THREE.Vector3()).toArray(); }}
             return out; }})()""")
 
-    frames = json.loads((tmp_path / "trace.json").read_text())["frames"]
+    frames = json.loads((built.parent / "trace.json").read_text())["frames"]
     mv = lm["d2f_01fl"]["moves"]["lever"]
     free, pressed = mv["free_deg"], mv["pressed_deg"]
     touch = next(f["i"] for f in frames if f["op"] == "touch")
     travel = next(f["i"] for f in frames if f["op"] == "goto_pocket")
     home = next(f["i"] for f in frames if f["op"] == "home")
     last = len(frames) - 1
-    out = str(json.loads((tmp_path / "trace.json").read_text())["stats"]["output"])
+    out = str(json.loads((built.parent / "trace.json").read_text())["stats"]["output"])
     at_touch, at_travel, at_home, at_end = state(touch), state(travel), state(home), state(last)
     assert at_touch["cup-switch"] == pytest.approx(pressed, abs=0.01) and at_travel["cup-switch"] == pytest.approx(free, abs=0.01)
     # the lift's home switch rides the ceiling: one angle, partly pressed, in every frame (T-0218)
@@ -124,11 +121,9 @@ def test_the_page_draws_the_models_and_moves_them_by_the_frames(tmp_path, open_p
     assert errors == []
 
 
-def test_a_click_on_a_lever_names_its_switch(tmp_path, open_page):
+def test_a_click_on_a_lever_names_its_switch(built, open_page):
     """A lever is a child of its switch's mesh: a ray that crosses the lever and misses the case names the switch (T-0151)."""
-    subprocess.run([sys.executable, str(build.ROOT / "demo" / "build.py"), "--blueprint", str(FOLDER), "--out", str(tmp_path)],
-                   check=True, capture_output=True)
-    o = open_page(tmp_path / "index.html")
+    o = open_page(built).hold()
     got = o.page.evaluate("""(() => {
       const travel = F.findIndex(f => f.op === "goto_pocket"); go(travel, true); applyPose(to);
       const out = {};

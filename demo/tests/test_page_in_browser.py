@@ -3,22 +3,7 @@ identifies it in the right-hand panel. Run by the `demo` workflow; locally:
 
     python3 cad/assembly.py && npm ci --prefix demo && python3 -m pytest demo/tests/test_page_in_browser.py -q
 """
-import subprocess
-import sys
-
 import pytest
-
-import build
-from conftest import need
-
-
-@pytest.fixture(scope="module")
-def built(tmp_path_factory):
-    need((build.ASSEMBLY_DIR / "assembly.json").exists(), "cad/out/blueprint is not built: run python3 cad/assembly.py")
-    out = tmp_path_factory.mktemp("dist")
-    subprocess.run([sys.executable, str(build.ROOT / "demo" / "build.py"), "--blueprint", str(build.ASSEMBLY_DIR), "--out", str(out)],
-                   check=True, capture_output=True)
-    return out / "index.html"
 
 
 def test_the_page_starts_with_no_console_error(built, open_page):

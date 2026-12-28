@@ -5,6 +5,7 @@ Without them they are skipped, unless DEMO_BROWSER_REQUIRED=1, which the `demo` 
 browser or three.js fails the run instead of passing it quietly.
 """
 import os
+import subprocess
 import sys
 from pathlib import Path
 
@@ -12,6 +13,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
+import build  # noqa: E402
 import preview  # noqa: E402
 
 REQUIRED = os.environ.get("DEMO_BROWSER_REQUIRED") == "1"
@@ -21,6 +23,22 @@ def need(ok, why):
     """Skip (locally) or fail (in CI) when something the browser tests need is missing."""
     if not ok:
         (pytest.fail if REQUIRED else pytest.skip)(why)
+
+
+def walk_through(folder: Path, out: Path) -> Path:
+    """The walk-through's page drawn from the blueprint in `folder`, as `demo/build.py` writes it, without the playground (T-0495).
+    `index.html` and `trace.json` are written before the playground is begun and are the same either way; the playground's filled
+    machines take over a minute and no test that opens this page reads them. The workflow's build step makes and checks both."""
+    subprocess.run([sys.executable, str(build.ROOT / "demo" / "build.py"), "--no-play", "--blueprint", str(folder), "--out", str(out)],
+                   check=True, capture_output=True)
+    return out / "index.html"
+
+
+@pytest.fixture(scope="session")
+def built(tmp_path_factory):
+    """The walk-through from cad's blueprint, built once for every test that only reads or opens it. Never write into its folder."""
+    need((build.ASSEMBLY_DIR / "assembly.json").exists(), "cad/out/blueprint is not built: run python3 cad/assembly.py")
+    return walk_through(build.ASSEMBLY_DIR, tmp_path_factory.mktemp("dist"))
 
 
 @pytest.fixture(scope="session")
@@ -53,6 +71,13 @@ class Opened:
         self.page.on("requestfailed", lambda r: self.errors.append(f"request failed: {r.url} ({r.failure})"))
         self.page.goto(html.resolve().as_uri())
         self.page.wait_for_timeout(800)
+
+    def hold(self):
+        """Stop the page's own draw loop, for a test that poses the machine itself and measures it: under the software renderer
+        every question to the page otherwise waits for a picture nobody looks at (T-0495). What the loop does while it runs
+        (console errors, a click, the covers' own pace) is tested on pages that are not held."""
+        self.page.evaluate("requestAnimationFrame = () => 0; scene.updateMatrixWorld(true)")      # as after a drawn frame
+        return self
 
     def close(self):
         self.page.close()
