@@ -7,6 +7,9 @@ A wall built off its drawing is calibrated by the service, filled to the MVP's s
 checked. The twin injects no fault, so no double, no jam, no lost card: only the scatter of the touches can put anything in `missing`. A
 phantom is a row for a card nobody fed in; the other kind is a real card that a check took for the pocket's floor. `--old` puts back the rule before T-0492 (a card that "nobody knows" about is written as a second one).
 
+Rates need many walls: seed 42 alone made it "one in 300" at 0.030 mm, and 3,000 walls hold no second one (`phantom_study.py 1000 0.03`, about ten
+minutes on two cores).
+
 Everything here is computed from `[assumed]` values: the scatter of a real touch is B-002's.
 """
 from __future__ import annotations

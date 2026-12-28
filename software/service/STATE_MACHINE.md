@@ -337,7 +337,7 @@ silently wrong at 0.05 mm of touch noise (finding T-0403). Tests: `test_rule6_th
 `test_rule6_one_card_the_camera_cannot_read_again_takes_its_row_to_the_reject_tray`.
 
 **Why one row when nobody knows** (T-0492). Both pockets are checked afterwards, and a check mends only one of the two mistakes. A card with no
-row is found and gets one. A row with no card ends in `missing`, as a card the machine lost, and nothing ever takes it back. It was written as two
+row is found and gets one. A row with no card ends in `missing`, as a card the machine lost, until a person writes it off or a real copy is fed in and taken for it. It was written as two
 until T-0492, and one wall in 3,000 ended with such a card at 0.030 mm of touch noise (finding T-0492). Test:
 `test_rule6_when_nobody_knows_and_the_camera_saw_one_name_twice_no_card_is_made_up_and_none_stays_unknown`; end to end the case that
 was found, in `simulation/e2e/test_e2e.py` (T-0492).
