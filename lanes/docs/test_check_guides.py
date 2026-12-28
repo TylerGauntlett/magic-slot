@@ -363,3 +363,40 @@ def test_the_setup_guide_runs_every_part_of_the_check_of_the_motors():
             assert f"cable `{label}` belongs in socket {socket}" in step, part
     source = Path(cm.__file__).read_text()
     assert "`The Card Catalog service is running`" in guide and "The Card Catalog service is running" in source
+
+
+# The user manual against the app it describes (T-0449): each step's **Screen** is a title the app shows, and each button a **Do**
+# line says to tap is in the app's own words. A renamed screen or button turns `guide pages` red until the manual follows.
+WEB = cg.ROOT / "software" / "app" / "web"
+BUILT = {"It is not coming back": '"It is" : "They are"} not coming back'}       # words the app puts together, and the code that does
+
+
+def screens(app, page):
+    """The names a person sees at the top of the app's screens; Home's title is the app's own name, so it goes by its tab."""
+    table = app.split("const TITLE = {")[1].split("};")[0]
+    titles = dict(re.findall(r'(\w+): "([^"]+)"', table))
+    routes = app.split("const SCREENS = {")[1].split("};")[0]
+    assert set(titles) == {part.split(":")[0].strip() for part in routes.split(",")}       # the reading above misses none of them
+    titles["home"] = re.search(r'data-tab="home">([^<]+)<', page).group(1)
+    return set(titles.values())
+
+
+def app_gaps(manual, app, page):
+    known = screens(app, page) | {"none"}                         # `none`: a step away from the app
+    steps = re.findall(r"^### (Step [\d.]+) .*?(?=^#|\Z)", manual, re.M | re.S)
+    named = re.findall(r"^- \*\*Screen:\*\* (.+)$", manual, re.M)
+    taps = [b for do in re.findall(r"^- \*\*Do:\*\* (.+)$", manual, re.M) if re.search(r"\btap\b", do) for b in re.findall(r"\*\*(.+?)\*\*", do)]
+    assert len(named) == len(steps) > 90 and len(taps) > 15
+    return ([f"no such screen: {n}" for n in sorted(set(named) - known)]
+            + [f"no such words: {b}" for b in sorted(set(taps)) if BUILT.get(b, b) not in app + page])
+
+
+def test_the_manual_names_the_apps_screens_and_buttons():
+    assert app_gaps((cg.GUIDE / "USER_MANUAL.md").read_text(), (WEB / "app.js").read_text(), (WEB / "index.html").read_text()) == []
+
+
+def test_a_renamed_screen_or_button_is_found():
+    manual, app, page = (cg.GUIDE / "USER_MANUAL.md").read_text(), (WEB / "app.js").read_text(), (WEB / "index.html").read_text()
+    assert app_gaps(manual, app.replace('review: "Review"', 'review: "Look again"'), page) == ["no such screen: Review"]
+    assert app_gaps(manual, app, page.replace(">Home<", ">Start<")) == ["no such screen: Home"]
+    assert app_gaps(manual, app.replace("Yes, it is this printing", "That is it"), page) == ["no such words: Yes, it is this printing"]

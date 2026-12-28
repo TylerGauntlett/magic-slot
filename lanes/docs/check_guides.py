@@ -57,10 +57,10 @@ GUIDES = ["ASSEMBLY.md", "SETUP.md", "USER_MANUAL.md"]  # STYLE.md is checked fo
 DO_WORDS = 25    # STYLE.md "Words": sentences under about 25 words; enforced on Do (T-0115)
 MAX_STEPS = 12   # STYLE.md rule 4 [assumed; a limit chosen in T-0021]
 VERBS = {
-    "add", "align", "answer", "ask", "attach", "bolt", "check", "clamp", "choose", "clean", "clip", "close", "connect", "copy", "download", "drill", "eject", "empty", "erase",
+    "add", "align", "answer", "ask", "attach", "bolt", "check", "clamp", "choose", "clean", "clip", "close", "confirm", "connect", "copy", "download", "drill", "eject", "empty", "erase",
     "feed", "file", "fill", "find", "fit", "flash", "fold", "glue", "hold", "insert", "label", "lay", "lead", "lift", "load", "look",
     "lower", "make", "mark", "measure", "mount", "open", "peel", "pick", "place", "plug", "press", "print", "pull", "push",
-    "put", "read", "remove", "return", "route", "run", "screw", "seat", "set", "slide", "solder", "stand", "start", "strip",
+    "put", "read", "remove", "return", "route", "run", "save", "screw", "seat", "set", "slide", "solder", "stand", "start", "strip",
     "switch", "take", "tap", "thread", "tighten", "turn", "type", "unload", "unplug", "wait", "wipe", "write",
     "cut", "shrink", "tape", "wrap", "join", "stick", "tie",
 }
