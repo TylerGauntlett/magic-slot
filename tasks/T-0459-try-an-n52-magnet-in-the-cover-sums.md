@@ -3,7 +3,7 @@ id: T-0459
 title: Run the cover sensor and the cover-hold sums for an N52 magnet, and say whether the magnets may change seller
 lane: elec
 phase: F1
-status: claimed
+status: review
 priority: 3
 model: opus
 depends_on: []
