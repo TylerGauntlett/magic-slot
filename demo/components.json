@@ -1912,7 +1912,7 @@
    "size_tag": "[assumed] the seller's page states no dimensions",
    "position_mm": [
     315,
-    105,
+    111,
     -32
    ],
    "rotation_deg": [
@@ -1947,7 +1947,7 @@
    "size_tag": "[assumed] 37 x 25 x 10 mm",
    "position_mm": [
     372.5,
-    105,
+    111,
     -42
    ],
    "rotation_deg": [
@@ -2453,9 +2453,14 @@
      -20
     ],
     [
-     290,
+     278,
      88,
      -22
+    ],
+    [
+     290,
+     78,
+     -27
     ],
     [
      320,
@@ -2794,13 +2799,23 @@
      -38
     ],
     [
+     334,
+     80,
+     -20
+    ],
+    [
      330,
-     82,
-     -30
+     86,
+     -7
+    ],
+    [
+     324,
+     98,
+     -7
     ],
     [
      320,
-     100,
+     106,
      -16
     ]
    ],
@@ -2816,6 +2831,49 @@
    "source": "demo/components.json (placed by T-0103 on judgement)",
    "replaced_by": "T-0087",
    "note": "ICD-02: FAN0 output."
+  },
+  {
+   "id": "w-motor-coil",
+   "bom_id": "S-064",
+   "name": "Spare length of the three motor cables, one coil on the board deck",
+   "lane": "elec",
+   "category": "wiring",
+   "kind": "wire",
+   "diameter_mm": 12,
+   "size_tag": "[assumed] 1.95 m of cable, four wires of 1.51 mm each, half of the coil's section filled (cad/parts/bin_shell.py coil_box())",
+   "points_mm": [
+    [
+     292,
+     89.5,
+     -33
+    ],
+    [
+     394,
+     89.5,
+     -33
+    ],
+    [
+     394,
+     89.5,
+     -21
+    ],
+    [
+     292,
+     89.5,
+     -21
+    ]
+   ],
+   "closed": true,
+   "rides": null,
+   "tail": null,
+   "connects_to": [
+    "board"
+   ],
+   "carries": [],
+   "fidelity": "concept",
+   "source": "cad/parts/bin_shell.py (coil_box(), COIL_SADDLES: its three saddles on the deck, T-0456)",
+   "replaced_by": null,
+   "note": "W03, W04 and W05 have 900, 700 and 350 mm over at the board (ICD-02 section 4). Tied to three saddles along the deck's front edge."
   },
   {
    "id": "w-track-motor",
@@ -3228,13 +3286,13 @@
      -17
     ],
     [
-     285,
-     90,
-     -14
+     280,
+     94,
+     -12
     ],
     [
      300,
-     105,
+     111,
      -17
     ]
    ],
@@ -3263,12 +3321,12 @@
    "points_mm": [
     [
      335,
-     105,
+     111,
      -25
     ],
     [
      350,
-     105,
+     111,
      -37
     ]
    ],
@@ -3297,16 +3355,26 @@
    "points_mm": [
     [
      354,
-     100,
+     106,
      -40
     ],
     [
-     345,
-     88,
-     -35
+     346,
+     101,
+     -32
     ],
     [
-     230,
+     342,
+     92,
+     -11
+    ],
+    [
+     290,
+     90,
+     -11
+    ],
+    [
+     276,
      88,
      -20
     ],
@@ -3351,12 +3419,12 @@
    "points_mm": [
     [
      391,
-     105,
+     111,
      -42
     ],
     [
      410,
-     100,
+     106,
      -46
     ],
     [

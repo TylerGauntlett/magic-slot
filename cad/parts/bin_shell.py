@@ -1703,10 +1703,21 @@ TRAY_SCREW = (3.4, 2.6, 2.5)  # mm clearance in the tray, pilot in the floor, pi
 PUMP_FEET = [(250.0, 13.5), (275.0, 13.5), (250.0, 69.5), (275.0, 69.5)]   # bin x, y: rubber feet under the pump's corners;
                               # the pump body x 245 to 280, y 6.5 to 76.5 [assumed, B-002 measures]
 FOOT_SEAT = (10.4, 14.0, 1.5) # mm collar inside and outside diameter, height: a 10 mm rubber foot stands in it [assumed]
-STRAPS = [((295.0, 335.0), (94.0, 116.0)), ((354.0, 391.0), (92.5, 117.5))]   # valve, tee bodies on base 2's deck [derived: T-0089]
+STRAPS = [((295.0, 335.0), (100.0, 122.0)), ((354.0, 391.0), (98.5, 123.5))]   # valve, tee bodies on base 2's deck [derived: T-0089];
+                              # 6 mm further back since T-0456, so that the coil below has the deck's front edge
 STRAP_SLOT = (3.0, 12.0, 4.0)  # mm a cable-tie slot through the deck (x, y), its gap to the body [assumed]
 STRAP_GROOVE = (4.0, 1.2)     # mm width (y), depth: from slot to slot in the deck's underside, at the slots' rear end, so the tie (2.4 mm
                               # wide, S-076; about 1.1 thick [assumed]) lies inside the plate and the chain keeps its 1 mm (T-0412)
+# The motor cables' spare length, one flat coil along the deck's front edge, behind the control board (T-0456). It lies on three saddles;
+# each has a curved way for a cable tie, both ends open upward, so the tie goes in from above with the deck screwed down.
+COIL_SPARE = {"W03": 900.0, "W04": 700.0, "W05": 350.0}   # mm over at the board [derived: ICD-02 section 4, the table of motor cables]
+COIL_WIRE, COIL_WIRES, COIL_FILL = 1.51, 4, 0.5           # mm outside of one wire, wires a cable, copper and jacket's share of the coil's section
+                              # [assumed: S-064's page states no thickness; 1.51 is the switch wire's, as lanes/elec/scripts/chain_fill.py takes it]
+COIL_X, COIL_Y = (286.0, 400.0), (83.5, 95.5)             # bin x, y of the coil's box [assumed design value]: 0.75 behind the board's room, in front of the valve's
+COIL_SADDLES = ((287.0, 295.0), (345.0, 353.0), (390.0, 398.0))   # bin x0, x1: clear of the strap slots and of the chain's ties
+COIL_SADDLE = (83.0, 96.0, 8.0)   # mm y0, y1, height over the deck: 2 over the ribs, and over the heads of the chain's ties
+COIL_TIE = (3.6, 3.6, 5.5, 1.6)   # mm the tie's way: width (x), inner and outer radius about the saddle's middle, straight part at the mouths;
+                              # the tie is 2.4 wide and about 1.1 thick [assumed], S-076
 JACK = (30.0, 25.0, 10.0)     # tower base: y, z of the jack's barrel through the outer wall, hole diameter [assumed: the
                               # S-033 adapter's socket end, gripped by the wall; the body behind is 38 x 14 x 12, T-0089]
 JACK_BODY = (3.0, 41.0, 23.0, 37.0, 19.0, 31.0)   # tower frame x0, x1, y0, y1, z0, z1: bin (-117, -79, 23, 37, -51, -39) [derived: T-0089]
@@ -1795,12 +1806,37 @@ def build_deck(which):
                 cut.append(box(x - W, x - W + sw, yc - sl / 2, yc + sl / 2, under - 0.01, DECK_TOP + 0.01))
             cut.append(box(bx0 - gap - sw - W, bx1 + gap + sw - W, yc + sl / 2 - STRAP_GROOVE[0], yc + sl / 2, under - 0.01, under + STRAP_GROOVE[1]))
         cut += [box(xa - W, xb - W, ya, yb, under - 0.01, DECK_TOP + 0.01) for xa, xb in LOOP_TIES for ya, yb in LOOP_TIE_Y]   # T-0406
+        for xa, xb in COIL_SADDLES:
+            a, c = _coil_saddle(xa - W, xb - W)
+            add.append(a)
+            cut.append(c)
     d = box(x0, x1, DECK_WALL_Y[0], TROUGH_Y0, under, DECK_TOP)
     for a in add:
         d += a
     for c in cut:
         d -= c
     return d
+
+
+def _coil_saddle(xa, xb):
+    """One saddle under the spare cable's coil, and the tie's way through it: down behind the front edge, round and up again at the back."""
+    y0, y1, h = COIL_SADDLE
+    w, r_in, r_out, straight = COIL_TIE
+    xm, ym, top = (xa + xb) / 2, (y0 + y1) / 2, DECK_TOP + h
+    zc = top - straight
+    way = _cyl_x(ym, zc, xm - w / 2, xm + w / 2, r_out) - _cyl_x(ym, zc, xm - w, xm + w, r_in) - box(xm - w, xm + w, y0, y1, zc, top + 1)
+    for s in (-1, 1):
+        way += box(xm - w / 2, xm + w / 2, *sorted((ym + s * r_in, ym + s * r_out)), zc - 0.01, top + 0.01)
+    return box(xa, xb, y0, y1, DECK_TOP - 0.01, top), way
+
+
+def coil_box():
+    """The spare motor cables' coil as a box in the bin frame's x and y and the base's z (T-0456): (x0, x1, y0, y1, z0, z1). Its height
+    follows from the length to stow, wound the length of the box, at COIL_FILL."""
+    turns = math.ceil(sum(COIL_SPARE.values()) / (2 * (COIL_X[1] - COIL_X[0]) - (COIL_Y[1] - COIL_Y[0])))
+    area = 2 * turns * COIL_WIRES * math.pi / 4 * COIL_WIRE ** 2 / COIL_FILL
+    z0 = DECK_TOP + COIL_SADDLE[2]
+    return (*COIL_X, *COIL_Y, z0, z0 + area / (COIL_Y[1] - COIL_Y[0]))
 
 
 def _boss(x, y, z0, d, h, pilot, through=0.0):
