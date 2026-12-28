@@ -3,13 +3,13 @@ id: T-0462
 title: Write "Open column 2" in the user manual, and say how a silent controller and an unread sensor are put right
 lane: docs
 phase: F1
-status: todo
+status: done
 priority: 3
 model: opus
 depends_on: []
 needs: none
 outputs: [release/guide/USER_MANUAL.md, lanes/docs/findings/T-0462.md]
-claimed_by:
+claimed_by: R-20261228-1803-worker-T-0462
 ---
 
 ## Goal
@@ -26,11 +26,11 @@ how the column over the control board is opened and closed again.
 
 ## Acceptance criteria
 
-- [ ] A chapter or section "Open column 2" in the manual's step form: lid and back cover off, the lid's sensor out, the four strut screws, the prop, the clips, two bins; what
+- [x] A chapter or section "Open column 2" in the manual's step form: lid and back cover off, the lid's sensor out, the four strut screws, the prop, the clips, two bins; what
       is then in reach (the board's USB plug, its card slot, its plugs); and the way back, ending with the machine answering. Both plugs are pulled first
-- [ ] It opens one column that stays in the wall: where chapter 14's steps differ for a column in the middle, the step says so; what cannot be told from the drawing is an `OPEN` with its lane
-- [ ] The two `OPEN`s in chapter 8's table that ask where the USB cable and the sensors' plugs are reached are replaced by the finding's wording, the 24 V plug first
-- [ ] `guide pages` is green; finding written with evidence tags, Impacts, Proposed next tasks and Judgment calls
+- [x] It opens one column that stays in the wall: where chapter 14's steps differ for a column in the middle, the step says so; what cannot be told from the drawing is an `OPEN` with its lane
+- [x] The two `OPEN`s in chapter 8's table that ask where the USB cable and the sensors' plugs are reached are replaced by the finding's wording, the 24 V plug first
+- [x] `guide pages` is green; finding written with evidence tags, Impacts, Proposed next tasks and Judgment calls
 
 ## Out of scope
 
@@ -40,12 +40,12 @@ Created by R-20261225-2251-reviewer (2026-12-25) from the review of T-0300 (#591
 
 ## Amendment (R-20261226-0031-reviewer, 2026-12-26)
 
-- [ ] From T-0302 (#594; `lanes/app/findings/T-0302.md`, "Wording for the manual's `OPEN`s"): Stop now is held for 1 second (the table in "Stopping the machine"); chapter 8's row "It tried to finish a move several
+- [x] From T-0302 (#594; `lanes/app/findings/T-0302.md`, "Wording for the manual's `OPEN`s"): Stop now is held for 1 second (the table in "Stopping the machine"); chapter 8's row "It tried to finish a move several
       times" gets the finding's sentence in place of its `OPEN` (Stop now, answer that prompt, then the machine off and on); steps 3.4 and 3.5 say that a card may still lie on the feed tray when adding ends.
 
 ## Amendment (R-20261226-0223-reviewer, 2026-12-26)
 
-- [ ] From T-0461 (#598; `lanes/docs/findings/T-0461.md`): `release/guide/SETUP.md` waits for this chapter in two places, the `OPEN` after step 4.6 and the row `WARNING: no board found` of "If setup stops".
+- [x] From T-0461 (#598; `lanes/docs/findings/T-0461.md`): `release/guide/SETUP.md` waits for this chapter in two places, the `OPEN` after step 4.6 and the row `WARNING: no board found` of "If setup stops".
       Point both at the chapter written here (this much of `SETUP.md` is in scope). Both USB plugs are taped to their sockets with S-085 (assembly step 10.12): opening the column says to peel the tape off, and closing it says to tape them again.
 
 ## Amendment (T-0363, 2026-12-27)
@@ -68,6 +68,6 @@ T-0449 put the manual's screens and buttons in the app's words. **Done there:** 
 
 Two more criteria, from review notes; T-0449 has merged, so this task is alone on the manual again.
 
-- [ ] From T-0431 (#685; `lanes/app/findings/T-0431.md`): the manual's "A pocket the machine no longer trusts" says that cards from a doubted pocket, tray or a loose card are kept aside until
+- [x] From T-0431 (#685; `lanes/app/findings/T-0431.md`): the manual's "A pocket the machine no longer trusts" says that cards from a doubted pocket, tray or a loose card are kept aside until
       the check is done, and why (fed in early they become one new card and one false *missing*), in the app's own words.
-- [ ] From T-0491 (#690): `release/guide/SETUP.md` steps 7 name what Home shows as the app does now, "Calibrating the wall" and "Calibrating the camera".
+- [x] From T-0491 (#690): `release/guide/SETUP.md` steps 7 name what Home shows as the app does now, "Calibrating the wall" and "Calibrating the camera".

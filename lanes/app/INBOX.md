@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0314: with a cover off, `release()` in the twin lays a held card on the pile the cup rests on, and `home()` with the pump on and the cup down on a pile brings the top card up. → see `lanes/sim/findings/T-0314.md`
 - from T-0340: `save_variables` is served as T-0323 assumed. → see `lanes/fw/findings/T-0340.md`
 - from T-0130: one sentence of `software/service/STATE_MACHINE.md` (section on the soak) reworded to "the run on the layout before T-0092". → see `lanes/sim/findings/T-0130.md`
 - from T-0162: chapters 5 to 8 cannot be followed until the service has an install script; → see `lanes/docs/findings/T-0162.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0440: the playground now starts the service again on a catalog cut off at any command, and runs `add_column` to its end; → see `lanes/demo/findings/T-0440.md`
 - from T-0492: `pickplace._log` has one more condition, `_seen_again` (split out of `_one_or_two`). → see `lanes/sim/findings/T-0492.md`
 - from T-0449: the `jam` prompt must word `item.cover` (lid or back cover); → see `lanes/docs/findings/T-0449.md`
+- from T-0462: the prompts for `link_lost`, `shutdown` and `sensor_failed` say "see the user guide": the places are chapters 19 to 21, and "A sensor's plug at the Pi" in chapter 8 → see `lanes/docs/findings/T-0462.md`

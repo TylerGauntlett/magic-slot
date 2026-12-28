@@ -1,6 +1,6 @@
 # User manual
 
-Status: Draft (T-0021, T-0207, 2026-12-11; T-0267, 2026-12-13; T-0172 and T-0370, 2026-12-23; T-0301, 2026-12-24; T-0363, 2026-12-27; T-0449, 2026-12-28). Written from the design and from the app as it is built; nothing has been followed on hardware. The app's screens are named, and its buttons quoted, as the app has them; `lanes/docs/test_check_guides.py` holds the names to it. Steps follow `STYLE.md` and pass `python3 lanes/docs/check_guides.py`.
+Status: Draft (T-0021, T-0207, 2026-12-11; T-0267, 2026-12-13; T-0172 and T-0370, 2026-12-23; T-0301, 2026-12-24; T-0363, 2026-12-27; T-0449 and T-0462, 2026-12-28). Written from the design and from the app as it is built; nothing has been followed on hardware. The app's screens are named, and its buttons quoted, as the app has them; `lanes/docs/test_check_guides.py` holds the names to it. Steps follow `STYLE.md` and pass `python3 lanes/docs/check_guides.py`.
 
 ## 1. The machine in one page
 <!-- source: docs/ARCHITECTURE.md "What it does"; lanes/sys/RECORD.md plain-words scope list -->
@@ -28,7 +28,8 @@ along the top of its face, like a drawer; nothing pops out.
 <!-- source: ADR-0015 (the user does not reach inside in normal use); ADR-0018 (covers come off only to clear a fault; the machine is not unplugged for it) -->
 
 You never reach inside to file or fetch a card. A cover comes off only when the machine asks you to clear a stuck or
-dropped card (chapter 8), and the machine stays plugged in while you do.
+dropped card (chapter 8), and the machine stays plugged in while you do. One rare fault, a loose plug at the control board, takes more:
+chapters 19 to 21 open one column for it, with both plugs out.
 
 ### What may stand on top
 <!-- source: ADR-0018 Amendment 2 (the lid stays 5 mm; the figure is 0.45 kg anywhere on top, left there for months; over it the lid sags onto the beam's path, the lift stalls or a touch reads wrong; the wording "Do not stand anything heavier than about 450 g on top") -->
@@ -115,7 +116,7 @@ went out.
 - **Screen:** Add cards
 - **Picture:** none needed
 - **Do:** On the Add cards screen, tap **Start adding**.
-- **Check:** The screen shows **Adding cards** and about how many are left on the feed tray, and the machine starts to move. It stops by itself when the tray is empty.
+- **Check:** The screen shows **Adding cards** and about how many are left on the feed tray, and the machine starts to move. It stops by itself when the tray is empty, or when it can pick up no more: a card may then still lie there (step 3.5).
 - **If not:** A greyed button says why on itself: a tray to shut, or a job that runs. If a message appears at the bottom instead, a cover is off or a question waits under **Needs attention**. Put that right first.
 
 ### Step 3.5 · Wait for the job to finish
@@ -123,7 +124,7 @@ went out.
 - **Screen:** Add cards
 - **Picture:** none needed
 - **Do:** Leave the machine alone until the Add cards screen shows **Last time** with the word "finished".
-- **Check:** Under **Last time** the screen counts **Cards filed**, **Identified exactly**, **Filed, printing to pick (Review)** and **In the reject tray**.
+- **Check:** Under **Last time** the screen counts **Cards filed**, **Identified exactly**, **Filed, printing to pick (Review)** and **In the reject tray**. Look at the feed tray too: the machine cannot tell a card it failed to pick up from an empty tray. If a card still lies on it, straighten it and start again.
 - **If not:** If the machine asks for you, the prompt says what to do (chapter 8).
 
 ### Step 3.6 · Empty the reject tray
@@ -506,11 +507,11 @@ record of the card it was moving: it finishes that card's move, or stops again a
 | --- | --- | --- |
 | The cup's touch switch did not work: it touched down and never felt anything, or felt something before it moved | Lift the lift tower's lid. Check that the cup moves up and down freely on its spring and that its wire is plugged in. Put the lid back and answer | Finds home and finishes the card's move. If the switch still does not work, the same prompt comes back |
 | The retriever did not reach home | Lift the lift tower's lid and look for anything in the retriever's way; take it out. If the retriever stands half out of the tower, do as "The retriever stands half out of the lift tower" says, below. Put the lid back and answer | Finds home again and finishes the card's move. If the same prompt comes back, a home switch or its wire may be broken: a broken wire reads as a pressed switch. `OPEN`: how to find which switch → `docs` (after the first build) |
-| It tried to finish a move several times and was refused each time | Lift the lift tower's lid and look for anything out of place: a card, a loose part, a cable in the way. Put the lid back and answer | Tries to finish the card's move again. `OPEN`: how to restart the machine if the prompt keeps coming back → `app` |
-| The controller is not answering, and whether its last move finished is not known | Check the USB cable between the Pi and the control board, at both ends, and that the 24 V plug is in at the left end of the lift tower. `OPEN`: where that cable is reached in the closed machine → `cad`, `elec` | Finds home and finishes the card's move from its record. A held card stays held until then |
-| A sensor could not be read: it names the vacuum sensor, the camera or a tray switch | Check that sensor's cable where it plugs into the Pi. `OPEN`: where each of those plugs is reached in the closed machine → `cad`, `elec` | Finds home and finishes the card's move from its record |
+| It tried to finish a move several times and was refused each time | Lift the lift tower's lid and look for anything out of place: a card, a loose part, a cable in the way. Put the lid back and answer | Tries to finish the card's move again. If the prompt comes back, press and hold **Stop now** (under **More**), and answer the prompt that brings. This restarts the controller. A card on the cup drops, and the machine looks for it: the prompt **A card was dropped** may follow. If the first prompt still comes back, turn the machine off and on (chapter 11) |
+| The controller is not answering, and whether its last move finished is not known | Check that the 24 V plug is in at the left end of the lift tower, and answer. If the prompt comes back, pull that plug, wait ten seconds, put it back and answer again. A card on the cup drops when you pull it `[assumed: the pump and the valve stop; settled by the first build]`. If it still comes back, the USB cable between the Pi and the control board may be loose. Its end at the board is under column 2, which has to be opened with a hex key: chapters 19 to 21 | Finds home and finishes the card's move from its record. A held card stays held until then, unless you pulled the plug: then it looks for the card |
+| A sensor could not be read: it names the vacuum sensor, the camera or a tray switch | Answer: the machine tries again. If the prompt comes back, a plug may be loose: do as "A sensor's plug at the Pi" says, below | Finds home and finishes the card's move from its record |
 | You, or someone, pressed **Stop now** | Make sure nothing and nobody is in the machine and every cover is on, and answer | Restarts the controller and finds home. A card that was being carried has dropped: the prompt **A card was dropped** follows (above) |
-| The controller stopped by itself: it lost contact with its board, or a motor driver failed | Check the USB cable and the 24 V plug, as for a controller that is not answering, and answer | Restarts the controller, waits for it, finds home and looks for the card it was carrying. A card that dropped brings the prompt **A card was dropped**. If the controller stops again during this, the same prompt comes back and nothing restarts until you answer again |
+| The controller stopped by itself: it lost contact with its board, or a motor driver failed | As for a controller that is not answering: the 24 V plug first, the USB cable last | Restarts the controller, which can take a minute and a half, waits for it, finds home and looks for the card it was carrying. A card that dropped brings the prompt **A card was dropped**. If the controller stops again during this, the same prompt comes back and nothing restarts until you answer again |
 | It could not count the columns: the prompt says why (the end cap off, a joint not pushed home, more than four columns) | Check that the end cap is on and every column is pushed up against the one before. If you took a column off while the power was off, put it back. Answer | Counts the columns again and finishes what it was doing. If the count still fails, the same prompt comes back |
 
 If the prompt says **A command was cut off.**, nothing is wrong with the machine: press the button and it goes on. Each of these has a name in the machine's record: chapter 11 lists them.
@@ -567,6 +568,25 @@ the cover back and answer.
 
 > OPEN: whether a hand turns the rod and slides the post as easily as this says; nobody has done it on a built machine → `docs` (after the first build)
 
+### A sensor's plug at the Pi
+<!-- source: lanes/elec/findings/T-0300.md, "Wording for the docs lane"; ICD-02 section 7 (what a person reaches); the tower's lid on while the post moves: ICD-01 section 5 (T-0467), as SETUP.md "If the Pi's card has to be written again" has it -->
+
+The Pi lies in the base under column 1. With the machine closed, a hand reaches the plugs on its pins from the lift tower: those of the three tray
+switches, the vacuum sensor and the machine's screen. Nobody has tried this reach on a built machine `[derived from assumed: ICD-02 section 7, how far a finger reaches; settled by the first build]`.
+
+1. Pull both plugs of the machine out of the wall. A card on the cup drops.
+2. Take off the first two back covers. **Leave the lift tower's lid on for now.**
+3. From behind, slide the post by hand to the second column, out of the way. If its arm stands over a bin, lift it first: turn the rod
+   beside the post until the arm touches what is above it, and turn it back about a quarter turn.
+4. Lift off the lift tower's lid. Reach down in the tower to its floor and to the right, under the first bin: the plugs on the Pi's double row of
+   pins are a finger's length in. Press each one down. Pull none out.
+5. Put the lift tower's lid back **first**, and then the back covers. Leave the retriever where it is: the machine fetches it by itself.
+6. Plug in the 24 V adapter, and after it the Pi. Keep your hands out: the machine moves by itself once it has started.
+
+The camera's cable and the vacuum sensor's own white plug are not in reach from there: they lie further in, under column 1.
+
+> OPEN: how column 1 is opened, for the camera's cable and the sensor's own plug → `docs` (proposed in finding T-0462)
+
 ### A cover was lifted during a job
 <!-- source: docs/interfaces/ICD-04-service-api.md section 2b (cover_open: nothing_moved, cards_touched; every storage pocket holding cards is touched before it is trusted); ADR-0018 (a move in progress finishes, then everything holds); software/app/web/app.js, CHOICE and wall() -->
 
@@ -601,9 +621,10 @@ meanwhile: the one the cards were being laid on. Asking for either goes on with 
 **Check the retrieved tray**, or the reject tray, is the same question about a tray. You can see a tray's cards yourself, so there is one
 answer. If what lies there is not the number of cards the prompt gives, take every card off and push the tray in. Then answer **The tray is right**.
 
-**Keep cards that came out of the machine until the pocket is checked.** If you hold a card that was stuck, dropped or lying on such a tray
-while a pocket is in doubt, do not feed it in yet: it could be counted twice. The prompt says so when it matters. Once no pocket is in
-doubt, put it on the feed tray.
+**Keep cards that came out of the machine until the pocket is checked.** This goes for a card you took from the pocket in doubt, one you took off a
+tray in doubt, and one you found loose inside. Lay it aside until the check is done. The machine's list may still have that card in the pocket.
+Fed in before the check, one card could be counted twice: it is filed as a new card, and the check then lists the old one as missing. The prompt
+says so when it matters. Once no pocket is in doubt, put the card on the feed tray.
 
 ### A missing card
 <!-- source: docs/interfaces/ICD-05-catalog-schema.md section 3.7 (the ways a card stops being missing); software/app/web/app.js, decks(); docs/interfaces/ICD-04-service-api.md section 2 (write_off) -->
@@ -682,13 +703,14 @@ swapped in between two cards, the card data it replaces is kept one step back, a
 ### Calibrating the machine again
 <!-- source: docs/interfaces/ICD-03-motion.md section 6 b ("After changing the cup, run a full calibration"; "Restore": the record wins); docs/interfaces/ICD-05-catalog-schema.md sections 3.11 and 3.12; docs/interfaces/ICD-04-service-api.md section 2.1 (calibrate, full); lanes/app/findings/T-0323.md; lanes/docs/findings/T-0370.md -->
 
-A **full calibration** finds every pocket and tray again by touch. The machine does not ask for one after either of
+A **full calibration** finds every pocket and tray again by touch. The machine does not ask for one after any of
 these, so start it yourself:
 
 | After you | Why |
 | --- | --- |
 | Changed the suction cup, even for the same model | Every pocket's place was found with the old cup. With a new one the machine may aim beside the middle of a pocket |
 | Put the catalog back from a backup | The backup holds the calibration of the day it was made. At its next start the machine goes back to those older places, and does not say so |
+| Opened column 2 (chapters 19 to 21) | Its two bins and the top guide rail do not stand again exactly where they stood |
 
 Chapter 7 of the setup guide lists the other times. The cards in the pockets stay where they are; only the three trays
 must be empty.
@@ -782,7 +804,7 @@ service turns each into one of these.
 
 Only the covers come off: the lids on top (one over each column, one over the lift tower, one over the end cap) and
 the back covers (one behind each column). Each is held by magnets and comes off by hand, with no tool. Everything
-else carries the machine and stays on. While any cover is off the machine starts no move. Take a cover off only when
+else carries the machine and stays on, except when a plug at the control board is loose: then column 2 is opened, with both plugs out (chapters 19 to 21). While any cover is off the machine starts no move. Take a cover off only when
 a prompt asks for it; a cover lifted during a job pauses the job and, once it is back, the machine asks whether any
 card was moved and touches the pockets before it trusts them again.
 
@@ -1138,8 +1160,8 @@ check is done it files nothing in the new column.
 ## 14. Taking a column off: the covers, the rail and the bins
 <!-- source: ADR-0027 section 6 ("Empty a column") and Amendment 3 ("Taking a column off is the same list backward"); docs/interfaces/ICD-04-service-api.md section 2.1 (empty_column) and 2b (column_missing); finding T-0172 (the parking step, run in the twin) -->
 
-Only a column you added comes off: columns 1 and 2, with the lift tower, are the machine. Take the right-hand one.
-Its cards go to other pockets first, by themselves. **Leave the power on**, as when you added it.
+Only a column you added comes off: columns 1 and 2, with the lift tower, are the machine. (To reach the
+control board under column 2, do chapters 19 to 21 instead.) Take the right-hand one. Its cards go to other pockets first, by themselves. **Leave the power on**, as when you added it.
 
 If you take a column off with cards still in it, those cards stay in the machine's list as "not connected" until the
 column is back. Carried by hand they can slide out of their pockets, so empty it first whenever there is room.
@@ -1753,6 +1775,336 @@ two magnets left over work the sensors, one in each cover.
 the back cover, and two screws M2 × 5 (F-007). Lay the lid and the back cover against the rail in their places, with the multimeter on
 the socket as in chapter 17 and a magnet on the lid's sensor: it beeps while the back cover is on, and stops when you tip it off.
 From now on this lid and this back cover belong to this column: another column's magnets may face the other way and push them off.
+
+## 19. Opening column 2: the power, the covers and the struts
+<!-- source: lanes/elec/findings/T-0300.md ("What opening column 2 takes"); ICD-02 section 7 (what a person reaches); chapter 14's steps; the pieces' ways out, with the rail and the posts left standing: lanes/docs/findings/T-0462.md; the retriever by hand: chapter 8, "The retriever stands half out of the lift tower" -->
+
+**You almost never need this.** The control board, the small computer that runs the motors, lies in the base under column 2,
+and no hand reaches it with the machine closed. Open the column only when chapter 8 sends you here because a cable at that board may be loose, or
+when the setup guide says that the board needs a new file. Try everything chapter 8 says first.
+
+Column 2 is the second from the lift tower. This is not chapter 14: the column stays in the wall. Only its two covers, two struts, three clips
+and two bins come off. **The end cap stays on, the plug at the post's foot stays joined, the post and the top guide rail stay
+standing**, and nothing is unscrewed but four small screws. It is the same work whether the machine has two, three or four columns.
+
+You need: 1.5 mm hex key, scissors, felt pen, the assembly prop (`bin_prop`, P-011), polyimide tape (S-085), and a table
+beside the machine with room for two bins. **Both plugs are out the whole time.** Pull the machine forward, or turn it, until you reach its back too.
+
+**The cards stay in their bins.** You lift each bin with its cards in it, so carry it level and set it down level. Column 2
+cannot be emptied first: a machine whose control board does not answer moves no card.
+
+> OPEN: every fit here is as drawn; nothing has been printed, so nobody has opened a column yet → B-005, B-006
+
+### Step 19.1 · Pull both plugs
+
+- **Tools:** none
+- **Screen:** none
+- **Picture:** none needed
+- **Warning:** A card on the cup drops when the power goes. If you see it later, take it out and keep it until step 21.12.
+- **Do:** Unplug the 24 V adapter and the Pi's USB-C supply from the wall.
+- **Check:** Every light and the screen are dark, and nothing hums.
+- **If not:** Look for a plug still in the wall: the machine has two.
+
+### Step 19.2 · Lift off the back cover behind column 2
+
+- **Tools:** none
+- **Screen:** none
+- **Picture:** required (from behind: which back cover is column 2's, counted from the lift tower) — `img/U-19.2.png`, not rendered yet
+- **Way round:** From behind, the lift tower is at your right, and column 2 is the second cover from it. Leave its lid on for now.
+- **Do:** Behind column 2, tip the back cover off by its top and set it aside.
+- **Check:** You see the backs of two bins, one above the other, and the trough along the bottom.
+- **If not:** If it does not come, lift it a little first: its top edge sits under the lid's lip.
+
+### Step 19.3 · Slide the retriever out of column 2
+
+- **Tools:** none
+- **Screen:** none
+- **Picture:** required (from behind: the post, the threaded rod beside it, the arm over a bin; which way it slides) — `img/U-19.3.png`, not rendered yet
+- **Way round:** The post is the upright bar, the arm reaches forward from it, and the rod is the threaded rod beside it on the lift tower's side. First turn the rod between two fingers, whichever way lifts the arm, until the arm touches what is above it. Turn it back about a quarter turn.
+- **Warning:** Never slide the post before the arm is up: the cup may be down in a pocket. Do not push it into the lift tower.
+- **Do:** From behind, slide the post gently toward the lift tower until it stands about 12 cm past the edge of column 2.
+- **Check:** Behind column 2 you see no post, no rod and no arm. The cable chain along the bottom stays: it always lies there.
+- **If not:** If no part of the retriever stands behind column 2, skip this step and leave it where it is. If it does not move, do not force it: look for a card or a cable at the post's foot. `OPEN`: whether a hand turns the rod from behind as easily as this says → `docs` (after the first build)
+
+### Step 19.4 · Lift off the lid over column 2
+
+- **Tools:** none
+- **Screen:** none
+- **Picture:** none needed
+- **Warning:** Leave the lids beside it on: they hold the top guide rail, and the struts will lie on them.
+- **Do:** Over column 2, lift the lid straight up off its magnets and set it aside.
+- **Check:** You see the pockets of the upper bin, and a lid or the end cap's lid still lies on either side of the opening.
+- **If not:** If it holds at the back, lift the front edge a little and then the whole lid.
+
+### Step 19.5 · Lift the lid's sensor out of its pocket
+
+- **Tools:** none
+- **Screen:** none
+- **Picture:** required (the small pocket on top of the upper bin's front wall, near its right-hand end; the wires to the strut) — `img/U-19.5.png`, not rendered yet
+- **Do:** On top of column 2's front wall, near its right-hand end, lift the sensor out by its two wires.
+- **Check:** The sensor hangs free from the front of the right-hand strut.
+- **If not:** If it is stuck, push it up from its bare end with a fingernail. Do not use a tool: it has glass inside. If it was glued in, `OPEN`: how to free it without breaking it → `docs` (after the first build)
+
+### Step 19.6 · Turn out the four screws of the struts beside column 2
+
+- **Tools:** 1.5 mm hex key
+- **Screen:** none
+- **Picture:** required (the two struts, one at each side of the open column; their screws on top, near the back) — `img/U-19.6.png`, not rendered yet
+- **Do:** On top of the machine, turn out the two screws of each strut beside column 2, left and right.
+- **Check:** Four screws are in your hand. Both struts lift a little when you push them up from their front ends.
+- **If not:** If a strut does not move, look for a screw that is still in its thread.
+
+### Step 19.7 · Lay each strut on the lid beside it
+
+- **Tools:** none
+- **Screen:** none
+- **Picture:** required (left strut on column 1's lid, right strut on the lid at its right; both posts left standing) — `img/U-19.7.png`, not rendered yet
+- **Way round:** **Not as in chapter 14:** the right-hand strut stays on the machine too. The left one goes left, onto column 1's lid. The right one goes right, onto the lid of column 3 or of the end cap.
+- **Warning:** Two thin wires stay on each strut. Move it no further than the lid beside it, and do not pull on them.
+- **Do:** Lift each strut straight up about 12 mm, move it about 24 mm away from column 2, and set it down.
+- **Check:** Both struts lie on lids by themselves, and nothing reaches over column 2 any more `[derived from CAD: finding T-0462; the wires are not drawn there]`.
+- **If not:** If a post comes up with its strut, a screw is still in: put the strut back and do step 19.6 again.
+
+### Step 19.8 · Tape both posts to the lids beside them
+
+- **Parts:** polyimide tape (S-085)
+- **Tools:** scissors
+- **Screen:** none
+- **Picture:** required (behind each strut's place, a strip from the plate on top of the post to the lid beside it) — `img/U-19.8.png`, not rendered yet
+- **Way round:** The strip runs left to right, close to the back edge of the lid, behind the strut that lies there.
+- **Warning:** Without the struts' screws the posts and the rail lean forward a little by their own weight `[derived from assumed: lanes/mech/section_check.py, about 0.4 N at each post; settled by the first build]`. Do not lean on the rail or hold on to it.
+- **Do:** At each side of column 2, stick a strip of tape from the plate on the post to the lid beside it.
+- **Check:** The rail runs level behind the bins and does not touch them, and it stays there when you let go.
+- **If not:** If it still leans against the upper bin, push it back and use a second strip. `OPEN`: whether tape and the lids beside it hold the rail while the column is open → `mech` (proposed in finding T-0462)
+
+**Chapter check.** Column 2 is open at the top and at the back. Every other cover is on, the end cap is on, both posts and the
+rail stand, and both plugs lie out of the wall.
+
+## 20. Opening column 2: the bins and the control board
+<!-- source: as chapter 19; the board, its plugs and the USB cable: ASSEMBLY.md chapters 4, 9 and 10; ICD-02 sections 7 and 8 -->
+
+### Step 20.1 · Slide the prop in under the upper bin
+
+- **Parts:** 1 × assembly prop (`bin_prop`, P-011)
+- **Tools:** none
+- **Screen:** none
+- **Picture:** required (from behind, under the top guide rail: the prop going in on the pocket walls) — `img/U-20.1.png`, not rendered yet
+- **Way round:** Wide foot down, running left to right. It goes in under the top guide rail, which was not there in chapter 14.
+- **Do:** From behind, slide the prop onto the pocket walls of column 2's bottom bin, over the rear row, in the middle.
+- **Check:** The prop stands under the back of the upper bin with almost no room above it.
+- **If not:** If it will not go in, press the upper bin's back edge up a little with the other hand.
+
+### Step 20.2 · Pull the three clips out of the front
+
+- **Tools:** none
+- **Screen:** none
+- **Picture:** none needed
+- **Warning:** Without its clips the upper bin only stands. Keep a hand near it until step 20.3 is done.
+- **Do:** At the joint between column 2's two bins, pull each of the three clips out toward you.
+- **Check:** Three clips are out, and the upper bin rests on the prop.
+- **If not:** `OPEN`: how a clip that a fingernail does not move is pulled out without marking the front → B-005 (its step 22 uses pliers)
+
+### Step 20.3 · Lift the upper bin out with its cards in it
+
+- **Tools:** felt pen
+- **Screen:** none
+- **Picture:** required (both hands under the bin's ends; straight up between its neighbours) — `img/U-20.3.png`, not rendered yet
+- **Way round:** First write "top" on a strip of tape and stick it on the bin's back. The two bins look alike, and the machine knows each card by the bin it is in.
+- **Warning:** Keep the bin level: tipped, its cards slide out of their pockets. Do not catch the rail behind it.
+- **Do:** With a hand at each end, lift column 2's upper bin straight up and set it down level on the table.
+- **Check:** The bin stands level, every card lies in its pocket, and the rail and both posts stand as before.
+- **If not:** If the bin catches at an edge, a strut is still in its slot (step 19.7). If a card slides out, put it back only if you saw which pocket it left. Keep any other card for the feed tray, and see "If cards moved" below.
+
+### Step 20.4 · Lift out the prop and the bottom bin with its cards
+
+- **Tools:** none
+- **Screen:** none
+- **Picture:** none needed
+- **Warning:** As in step 20.3: keep it level.
+- **Do:** Take the prop off, and lift the bottom bin straight up and set it down level beside the other.
+- **Check:** The base of column 2 lies open. The control board lies in its front half, with cables plugged into it.
+- **If not:** If the bin holds at its front, lift the front edge first: two short tongues of the base sit in grooves under it.
+
+### Step 20.5 · Press the USB plug home in the control board and tape it
+
+- **Parts:** polyimide tape (S-085)
+- **Tools:** scissors
+- **Screen:** none
+- **Picture:** required (the small USB socket on the board, the plug in it, the strip of tape from the plug to the socket's metal case) — `img/U-20.5.png`, not rendered yet
+- **Way round:** The cable comes through the window high in the wall between the bases of columns 1 and 2. A strip of tape holds its small plug: peel it off first. The new strip lies along the cable, half on the plug, half on the socket's metal case.
+- **Warning:** Touch something metal that is earthed first, such as a radiator. Do not press on the board itself.
+- **Do:** At the control board, push the small USB plug into its socket until it stops, and tape it there.
+- **Check:** Pull gently at the cable beside the plug: the plug does not move in its socket.
+- **If not:** If the tape lifts, wipe the plug and the socket's case dry and use a longer strip. If the plug was firm before you touched it, the fault may be elsewhere: see "What else you can reach" below.
+
+**Chapter check.** Two bins with their cards stand level on the table, one marked "top". The USB plug sits firm under its tape, and no tool or
+card lies in the open base.
+
+### What else you can reach
+<!-- source: ICD-02 section 7's table and section 8 (what goes into which socket); ASSEMBLY.md chapters 6 and 9 -->
+
+| What | Where | What you can do |
+| --- | --- | --- |
+| The other plugs on the control board | Along the board's edges, each cable with its label | Press each one down by its housing. Pull none out: with the labels hidden in the bundle, two plugs are easily swapped |
+| The board's screw terminals | At the board's edges | Pull lightly at each wire. A loose one goes back into the terminal it came from |
+| The board's own microSD slot | On the board's edge | Used only to give the board a new file, as the setup guide says after its step "Pull both plugs". Leave it empty otherwise |
+
+The **other end of the USB cable**, at the Pi, is under column 1 and not in reach from here.
+
+> OPEN: how column 1 is opened. The camera's cable, the lights and the wires of the three trays run through it, so more has to come apart than here → `docs` (proposed in finding T-0462)
+
+## 21. Closing column 2
+<!-- source: chapters 12 and 13's steps for the bins, the prop, the clips, the struts and the covers; software/service/STATE_MACHINE.md section 7 (what the service does at its start: HOME, the count, the card it was moving) -->
+
+You put back what you took off, in the opposite order. Leave both plugs out until step 21.11.
+
+### Step 21.1 · Lower the bottom bin onto the base
+
+- **Tools:** none
+- **Screen:** none
+- **Picture:** none needed
+- **Way round:** The bin **without** the mark "top". Pockets up, window to the front, level all the way.
+- **Warning:** Look into the base first: no cable may lie on top of a wall, where the bin would pinch it.
+- **Do:** Between its neighbours, lower the bottom bin so the grooves under its front wall drop over the base's two tongues.
+- **Check:** The bin's front is flush with its neighbours', and it does not slide or rock.
+- **If not:** Lift it and set it down again a little further back or forward. If it rocks, look for a cable under it.
+
+### Step 21.2 · Stand the prop on the bottom bin
+
+- **Parts:** 1 × assembly prop (`bin_prop`, P-011)
+- **Tools:** none
+- **Screen:** none
+- **Picture:** none needed
+- **Way round:** Wide foot down, running left to right, the tall web upright.
+- **Do:** On the bottom bin, stand the prop on the walls of the rear row of pockets, in the middle.
+- **Check:** The prop stands by itself and does not rock. Its foot rests on pocket walls, not down inside a pocket.
+- **If not:** Move it along until the foot spans the walls between two pockets.
+
+### Step 21.3 · Set the upper bin on the prop and the bin below
+
+- **Tools:** none
+- **Screen:** none
+- **Picture:** none needed
+- **Way round:** The bin marked "top". Pockets up, window to the front.
+- **Warning:** The prop holds the bin from below only. Keep a hand near it until step 21.4 is done.
+- **Do:** Between its neighbours, lower the upper bin so the grooves under its front wall drop over the two tongues below.
+- **Check:** The two fronts are flush, the bin does not slide left or right, and it rests on the prop without rocking.
+- **If not:** Lift it and set it down again until the grooves find the tongues. If it stops high at an edge, a strut reaches over its place (step 19.7).
+
+### Step 21.4 · Push the three clips into the joint between the bins
+
+- **Parts:** 3 × clip (`bin_clip`, P- not allocated) from step 20.2
+- **Tools:** none
+- **Screen:** none
+- **Picture:** none needed
+- **Way round:** Narrow end first.
+- **Do:** Where the two bins meet at the front, push a clip by thumb into each of the three slots until it stops.
+- **Check:** Each clip stops a little inside the front face.
+- **If not:** A clip that stands proud is in narrow end last. Pull it out with a fingernail and turn it round.
+
+### Step 21.5 · Pull the prop out through the back
+
+- **Tools:** none
+- **Screen:** none
+- **Picture:** none needed
+- **Do:** From behind, slide the prop backward off the pocket walls and out under the top guide rail.
+- **Check:** The upper bin stays level with nothing under its back.
+- **If not:** If the prop is held tight, a clip is not fully in: push all three again (step 21.4).
+
+### Step 21.6 · Put both struts back in their places
+
+- **Tools:** none
+- **Screen:** none
+- **Picture:** none needed
+- **Way round:** First peel the tape of step 19.8 off both posts. Tabs down at the front, the two screw holes at the back.
+- **Do:** Lift each strut, move it back over its seam, and lower it until it lies flat on its post and the bins.
+- **Check:** Each strut lies level with the lid beside it, and its tab is in the slot of column 2's upper bin.
+- **If not:** If it stands high at the front, a tab is beside its slot. If it stands high at the back, look for a wire under it, or push the post back until the two meet.
+
+### Step 21.7 · Tighten the four screws of the struts
+
+- **Parts:** 4 × socket head screw M2 × 5 (F-007) from step 19.6
+- **Tools:** 1.5 mm hex key
+- **Screen:** none
+- **Picture:** none needed
+- **Warning:** Do not leave any out, even though the struts look held. A loose strut lets the top guide rail shift, and the machine misreads its pockets.
+- **Do:** At the back of each strut, turn both screws in until their heads touch it.
+- **Check:** All four heads are down, and neither strut lifts or rattles when you push it from below.
+- **If not:** The thread is cut in plastic: if a screw turns without tightening, `OPEN`: what to do with a worn thread → B-006
+
+### Step 21.8 · Lay the lid's sensor back in its pocket
+
+- **Tools:** none
+- **Screen:** none
+- **Picture:** none needed
+- **Way round:** Lying flat, its wires toward the right-hand strut. No glue.
+- **Do:** On top of column 2's front wall, lay the sensor in the small pocket near the right-hand end.
+- **Check:** A finger drawn across the wall feels nothing standing out.
+- **If not:** If a wire stands out, lay it in the groove that runs from the pocket to the strut.
+
+### Step 21.9 · Lower the lid onto column 2
+
+- **Tools:** none
+- **Screen:** none
+- **Picture:** none needed
+- **Way round:** Rib underneath, at the back.
+- **Do:** Between the two struts, lower the lid straight down so its rib drops into the slot on top of the rail.
+- **Check:** The lid lies flat, level with its neighbours.
+- **If not:** A lid that rocks has its rib outside the slot, or the sensor of step 21.8 under it. Lift it straight up and look.
+
+### Step 21.10 · Stand the back cover behind column 2
+
+- **Tools:** none
+- **Screen:** none
+- **Picture:** none needed
+- **Way round:** Bosses at the top, facing the machine. Leave the retriever where it stands: the machine fetches it by itself.
+- **Do:** Behind column 2, set the cover's foot on the base's two rear tongues and tip its top in against the rail.
+- **Check:** The magnets pull the cover's head onto the rail, and its top edge sits under the lid's rear lip.
+- **If not:** A cover that will not close has its foot off the tongues: tip it back, reseat the foot and close it again.
+
+### Step 21.11 · Plug in the 24 V adapter and the Pi's supply
+
+- **Tools:** none
+- **Screen:** none
+- **Picture:** none needed
+- **Warning:** The machine moves by itself once the Pi has started. Count the four screws, the prop and your tools first, and keep your hands out.
+- **Do:** Plug the 24 V adapter into the wall first, and the Pi's USB-C supply after it.
+- **Check:** The machine's screen lights up.
+- **If not:** Check that both plugs sit firm at the wall and at the left end of the lift tower.
+
+### Step 21.12 · Wait until the machine answers
+
+- **Screen:** Home
+- **Picture:** none needed
+- **Do:** Leave the machine alone until the word at the top right of the app is **Idle** or **Needs you**.
+- **Check:** The retriever has found home and run along the wall to count the columns. If a card was being moved when it stopped, the machine has looked for it, and may ask you about it under **Needs attention**. Answer that.
+- **If not:** If the word stays **Starting**, a cover, a column joint or the end cap is open: press each cover down. If it is **Stopped**, the prompt under **Needs attention** says why (chapter 8). If the machine says again that its controller does not answer, the fault is not the plug you taped: go to "If the controller still does not answer" below.
+
+**Chapter check.** Home shows as many columns as before, and nothing waits under **Needs attention**.
+
+### Calibrate before the machine moves more cards
+<!-- source: SETUP.md chapter 7, "When to calibrate again" (after a bin was taken off); ICD-03 section 6 b -->
+
+The two bins and the top guide rail do not stand again exactly where they stood, and the machine does not notice that by itself. **Run a full
+calibration, steps 10.2 to 10.4, before you start any other job.** The cards stay in their pockets.
+
+### If cards moved
+<!-- source: chapter 8, "A cover was lifted during a job" and "A pocket the machine no longer trusts"; software/app/web/app.js, wall() (the button's words) -->
+
+With its power off the machine saw nothing of what you did, so it asks nothing about the cards in column 2. If a card slid out of a pocket,
+or two pockets' cards got mixed, tell it: open **More** › **Wall map and pockets**, tap each pocket that may have changed, and tap
+**I disturbed this pocket: stop trusting it**. Then choose **Check it** under **Needs attention**. A card you kept in your hand
+goes on the feed tray once no pocket is in doubt.
+
+If the two bins were swapped, open the column again and change them back. Felt by touch, one bin's cards are like the other's: the machine may not notice.
+
+### If the controller still does not answer
+<!-- source: SETUP.md chapter 4 (what the firmware says of itself); ICD-02 section 7 (the cable's other end) -->
+
+Look at what the control board says of itself: chapter 4 of the setup guide, its first four steps. They need a computer and the login to the
+Pi, and nothing is opened for them. The one plug you have not reached is the USB cable's other end, at the Pi, under column 1.
+
+> OPEN: what to do when the cable is sound and the board still does not answer → `docs`, `fw` (after the first build)
 
 ## Words used in this manual
 <!-- source: STYLE.md "Words"; docs/ARCHITECTURE.md section 1 -->
