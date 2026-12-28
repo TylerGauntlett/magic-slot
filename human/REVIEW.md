@@ -341,6 +341,9 @@ is in [`human/calls/CALLS.md`](calls/CALLS.md).
 | **C-2304** | What loads the page from the CDN (T-0490) | Its own daily workflow, on the published page | A job of `demo` on `main` or in its Monday schedule, on the page just built | Move one job; a slow CDN would then turn `demo` red on `main` |
 | **C-2305** | How often (T-0490) | Every day | Once a week, with the pruning of pictures | One cron line |
 | **C-2306** | Where the copy comes from (T-0490) | The CDN's own files, five tries each | The whole release from Pyodide's GitHub page, or a copy kept as a release of this repository | One function; the first run after a new version, or after GitHub drops an unused copy, still needs the CDN once |
+| **C-2307** | How the wrong order is prevented (T-0431) | The screen asks the person to keep the cards until the doubted pockets are checked | Intake matches a card against what a doubted pocket lists: nobody has to wait, but a second copy of a common card would be taken for the listed one, and a pocket then called right would be silently a card short | `_known` and its tests; the words can stay |
+| **C-2308** | How firm the advice is (T-0431) | Advice only: an intake is not refused while a pocket is in doubt | Refuse intake until the check: no false *missing*, but a doubted pocket may stand for weeks and would stop all filing | One refusal in `jobs.py` and a code in ICD-04 |
+| **C-2309** | Where it is said (T-0431) | On the doubted tray, on a loose card while a pocket is in doubt, and on every doubted wall pocket that lists cards, because the tray's item closes while the cards are still in hand | On the tray only, as the task asks: fewer words on the wall pocket's card | A few lines in `app.js` |
 
 <!-- calls:previous -->
 The run before: C-2256 to C-2301, in [`human/calls/CALLS.md`](calls/CALLS.md).

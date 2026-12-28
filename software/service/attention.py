@@ -73,16 +73,28 @@ def _card_held(m: Machine, db) -> bool:
             "SELECT 1 FROM service_inflight WHERE phase IN ('picking', 'carrying')").fetchone() is not None
 
 
+def _tray_names(m: Machine) -> dict[int, str]:
+    return dict(zip((m.input, m.output, m.reject), jobs.TRAY_NAMES))
+
+
+def _check_first(db) -> int | None:
+    """How many doubted pockets of the wall still list cards. A card in a person's hand may be one of those (a pair came up and the
+    service knew of one, T-0421): fed in before the check it is filed as a new card, and the old one is listed missing (T-0431)."""
+    return db.execute(
+        "SELECT COUNT(*) FROM pocket_state s JOIN pocket k USING (pocket_id) WHERE s.state = 'suspect' AND k.role IN ('storage', 'scratch') "
+        "AND EXISTS (SELECT 1 FROM placement p WHERE p.pocket_id = s.pocket_id)").fetchone()[0] or None
+
+
 def _prompt(m: Machine, db, p: dict) -> dict:
     where = None
     if p["kind"] == "jam" and p["at_pocket"]:
         where = address(p["at_pocket"])
     elif p["kind"] == "loose_card" and p["over"]:
         where = {"column": address(p["over"])["column"], "near": True}
-    trays = dict(zip((m.input, m.output, m.reject), jobs.TRAY_NAMES))
+    trays = _tray_names(m)
     detail = {"card": p["card"]}
     if p["kind"] == "loose_card":                                # where it was going: most likely it lies there (T-0364)
-        detail["tray"] = trays.get(p["to"])
+        detail |= {"tray": trays.get(p["to"]), "check_first": _check_first(db)}
     if p["kind"] == "fault":
         detail = {"cause": p["cause"], "card_held": _card_held(m, db),
                   "sensor": p["sensor"] and SENSORS.get(p["sensor"], "camera"), "message": p["message"]}
@@ -108,13 +120,14 @@ def _missing_columns(db) -> dict | None:
             "detail": {"absent": absent, "cards": cards, "ask_which": ask}}
 
 
-def _suspects(db, but: int | None) -> list[dict]:
+def _suspects(m: Machine, db, but: int | None) -> list[dict]:
     rows = db.execute(
         "SELECT s.pocket_id, s.cause, c.seq, c.ts, c.job_id, k.role IN ('storage', 'scratch'), (SELECT COUNT(*) FROM placement p WHERE p.pocket_id = s.pocket_id) "
         "FROM pocket_state s JOIN pocket_check_log c ON c.seq = (SELECT MAX(seq) FROM pocket_check_log WHERE pocket_id = s.pocket_id) "
         "JOIN pocket k ON k.pocket_id = s.pocket_id WHERE s.state = 'suspect' ORDER BY s.pocket_id").fetchall()
-    return [{**_item("suspect_pocket", str(seq), since, {"cause": cause, "cards": cards,
-                                                          "reverify_seconds": cards * REVERIFY_S_PER_CARD if in_wall else None},
+    trays, first = _tray_names(m), _check_first(db)
+    return [{**_item("suspect_pocket", str(seq), since, {"cause": cause, "cards": cards, **(
+                         {"reverify_seconds": cards * REVERIFY_S_PER_CARD} if in_wall else {"tray": trays.get(pocket), "check_first": first})},
                      job_id, address(pocket)), **({} if in_wall else {"choices": ON_A_TRAY})}
             for pocket, cause, seq, since, job_id, in_wall, cards in rows if pocket != but]
 
@@ -148,7 +161,7 @@ def items(m: Machine, db) -> list[dict]:
     missing = _missing_columns(db)
     if missing and (off is None or not missing["detail"]["ask_which"]):          # else the job is finding that out (T-0361)
         out.append(missing)
-    return out + _suspects(db, prompt["at_pocket"] if prompt and prompt["kind"] == "jam" else m.freed)
+    return out + _suspects(m, db, prompt["at_pocket"] if prompt and prompt["kind"] == "jam" else m.freed)
 
 
 def find(m: Machine, db, item_id: str) -> dict | None:

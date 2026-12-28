@@ -99,12 +99,20 @@
     if (w.row != null) parts.push(w.row ? "front row" : "back row");
     return parts.join(" · ");
   }
+  function untilChecked(n) { return n === 1 ? "until the pocket that is not trusted is checked" : `until the ${n} pockets that are not trusted are checked`; }
+  function doubted(d) {                           // ICD-04 2b, "When a card may be fed in again"
+    const twice = "Fed in before that, one could be counted twice.";
+    if (!d.tray) return ["Pocket not trusted", [`${d.cards != null ? plural(d.cards, "card") + ". " : ""}${CAUSE[d.cause] || ""} Its cards are not retrievable until it is checked.`,
+      d.cards && `If you hold cards that came out of the machine, keep them until this pocket is checked. ${twice}`].filter(Boolean), "warn"];
+    return [`Check the ${TRAY[d.tray].toLowerCase()} tray`, [`${CAUSE[d.cause] || ""} The machine lists ${plural(d.cards, "card")} on this tray. If that is not what lies there, take every card off and push the tray in. Then say it is right.`,
+      d.check_first && `Keep the cards you take off ${untilChecked(d.check_first)}. ${twice}`].filter(Boolean), "warn"];
+  }
   function attn(item) {                           // [title, what to do, tone]
     const d = item.detail || {}, tray = d.tray && TRAY[d.tray].toLowerCase();
     switch (item.kind) {
       case "jam": return ["A card is stuck", "Lift the lid over that column (magnets hold it), push the card flat onto the pile or take it out, and put the lid back. Then say which.", "warn"];
-      case "loose_card": return ["A card was dropped", `The vacuum was lost while a card was being carried${tray ? ` to the ${tray} tray. It is most likely lying on top of the cards there. If not, pull that tray out and look in its bay, under and behind where the tray sits.` : ". Look inside for it."} If you find it, put it on the feed tray with your next stack.`, "warn"];
-      case "suspect_pocket": return ["Pocket not trusted", `${d.cards != null ? plural(d.cards, "card") + ". " : ""}${CAUSE[d.cause] || ""} Its cards are not retrievable until it is checked.`, "warn"];
+      case "loose_card": return ["A card was dropped", `The vacuum was lost while a card was being carried${tray ? ` to the ${tray} tray. It is most likely lying on top of the cards there. If not, pull that tray out and look in its bay, under and behind where the tray sits.` : ". Look inside for it."} ${d.check_first ? `Another card may lie with it. Keep what you find ${untilChecked(d.check_first)}, then put it on the feed tray.` : "If you find it, put it on the feed tray with your next stack."}`, "warn"];
+      case "suspect_pocket": return doubted(d);
       case "tray_open": return [`Push the ${tray} tray in`, "The machine is holding a card over it and sets it down once the tray is shut.", "warn"];
       case "retrieved_tray_not_empty": return ["Cards are still on the retrieved tray", `${d.cards_estimate != null ? "About " + plural(d.cards_estimate, "card") + ". " : ""}Take every card and push the tray in, or say you put them back.`, "warn"];
       case "reject_tray_not_empty": return ["Cards are still on the reject tray", "Take every card and push the tray in, or say you put them back.", "warn"];
@@ -474,7 +482,7 @@
     return card(tone, title, item.where && h("p", {}, h("b", {}, where(item.where))), [what].flat().map(p => h("p", {}, p)),
       wall ? wallSteps(st, item) : item.kind === "column_missing" ? columnButtons(item)
         : item.choices.map(c => h("button", { class: c === item.choices[0] ? "" : "ghost", onclick: answer(item, { choice: c }) },
-          CHOICE[c] + (c === "reverify" && d.reverify_seconds ? ` (${about(d.reverify_seconds)})` : ""))),
+          (c === "pocket_is_right" && d.tray ? "The tray is right" : CHOICE[c]) + (c === "reverify" && d.reverify_seconds ? ` (${about(d.reverify_seconds)})` : ""))),
       item.job_id && item.kind !== "fault" && !wall && h("p", { class: "note" }, "The job carries on once this is answered."));
   }
   function attention(st) {
