@@ -116,7 +116,7 @@ jobs:
           t = a["totals"]
           print(f"Demo drawn from cad's manifest: {t['instances']} instances of {t['parts']} parts, {t['instances_designed']} from meshes, "
                 f"{t['instances_placeholder']} not designed yet ({t['instances_not_placed']} of those have no place and are not drawn); "
-                f"{len(a['stated_twice'])} bought parts named by both, drawn once (T-0110)")
+                f"{len(a['same_part'])} bought parts named by both, drawn once (T-0110)")
           PY
       - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa  # v3
         with:

@@ -43,12 +43,14 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "simulation" / "twin"))
 sys.path.insert(0, str(ROOT / "meta"))
+sys.path.insert(0, str(ROOT / "demo"))
 
 import movetime as M  # noqa: E402
 import params as P  # noqa: E402
 import twin as T  # noqa: E402
 import controller as C  # noqa: E402
 import board  # noqa: E402
+import stated_once  # noqa: E402
 
 # Stand-in printings for the session. Names only label the cards in the page; the twin never misreads them.
 DECK = [
@@ -608,10 +610,10 @@ def assembly(folder: Path = ASSEMBLY_DIR, comps: dict | None = None) -> tuple[di
     comp_by_id = {e["id"]: e for e in (comps or {}).get("components", []) + (comps or {}).get("paths", [])}
     twice = []
     by_id = {i["id"]: i for i in doc["instances"]}
-    for inst_id, comp_ids in cfg["stated_twice"].items():
+    for inst_id, comp_ids in cfg["same_part"].items():
         for cid in comp_ids:
             if comps is not None and cid not in comp_by_id:
-                problems.append(f"blueprint.json stated_twice names {cid!r}, which is not a part in demo/components.json")
+                problems.append(f"blueprint.json same_part names {cid!r}, which is not a part in demo/components.json")
         inst = by_id.get(inst_id)
         if inst is None or inst["position_mm"] is None:
             continue                                    # the manifest does not place it (any more): components.json draws it
@@ -623,7 +625,7 @@ def assembly(folder: Path = ASSEMBLY_DIR, comps: dict | None = None) -> tuple[di
             ref = ((e or {}).get("cad") or {}).get("ref", "")
             if e is not None and "points_mm" in e and ref == f"instance:{inst_id}":
                 # a run (a cable chain) inside the room cad gives it (T-0134): the manifest draws the room, the run is drawn
-                # inside it, and build.py holds the run's stated points to the room; nothing is stated twice
+                # inside it, each point placed in that room (T-0475)
                 twice.append({"instance": inst_id, "component": cid, "drawn_by": "inside", "ref": ref, "offset_mm": [0.0, 0.0, 0.0],
                               "points": e["cad"].get("points", [0, len(e["points_mm"]) - 1]),
                               "manifest_size_mm": [round(h - l, 1) for l, h in zip(lo, hi)], "component_size_mm": None})
@@ -640,7 +642,7 @@ def assembly(folder: Path = ASSEMBLY_DIR, comps: dict | None = None) -> tuple[di
             twice.append({"instance": inst_id, "component": cid, "drawn_by": drawn_by, "ref": ref, "offset_mm": offset,
                           "inside_box": inside_box,
                           "manifest_size_mm": [round(h - l, 1) for l, h in zip(lo, hi)], "component_size_mm": e["size_mm"]})
-    doc["stated_twice"] = twice
+    doc["same_part"] = twice
     doc["folder"] = str(folder.relative_to(ROOT)) if folder.is_relative_to(ROOT) else str(folder)
     loose, loose_problems = loose_models(folder, doc.get("models") or {}, comps)
     problems += loose_problems
@@ -861,6 +863,7 @@ def blueprint(asm: dict | None = None) -> tuple[dict, list[str]]:
 # The full build (T-0103, ADR-0022): every bought and electrical part, from demo/components.json.
 
 COMPONENTS = ROOT / "demo" / "components.json"
+BLUEPRINT = ROOT / "demo" / "blueprint.json"
 BOM = ROOT / "release" / "bom" / "bom.csv"
 TAG = re.compile(r"\[(verified: [^\]]+|measured: B-\d+|assumed)\]")
 RIDES = (None, "track", "lift", "reach")
@@ -950,11 +953,20 @@ def cad_box(ref: str, cad: dict):
     return None
 
 
+def in_box(how: dict, lo: list, hi: list, half=(0.0, 0.0, 0.0)) -> list:
+    """Where a part (its centre; `half` its half extents) or a point of a run lies in cad's box, by its own words (T-0475): `at`, a
+    fraction of the box, or `flush` on an axis, its low (-1) or high (1) side on the box's; then `offset_mm`."""
+    at, flush, off = how.get("at", [0.5] * 3), how.get("flush", [0] * 3), how.get("offset_mm", [0.0] * 3)
+    base = [{-1: lo[k] + half[k], 0: lo[k] + at[k] * (hi[k] - lo[k]), 1: hi[k] - half[k]}[flush[k]] for k in range(3)]
+    return [round(base[k] + off[k], 3) for k in range(3)]
+
+
 def place_from_cad(doc: dict, cad: dict) -> tuple[list, list]:
     """Fill in position, size, axis and fidelity of every part cad places (T-0110). Returns (problems, misfits): a problem
     fails the build (the file states something cad does not, or names a box cad has not got); a misfit is a part that
-    does not lie inside the box cad gives it, reported on the page like any other conflict."""
-    problems, misfits = [], []
+    does not lie inside the box cad gives it, reported on the page like any other conflict. No position of such a part is typed
+    in the inventory, not even cad's own value (T-0475)."""
+    problems, misfits = stated_once.typed_twice(doc, json.loads(BLUEPRINT.read_text())["same_part"]), []
     for e in doc["components"] + doc["paths"]:
         ref = (e.get("cad") or {}).get("ref")
         if not ref:
@@ -973,6 +985,12 @@ def place_from_cad(doc: dict, cad: dict) -> tuple[list, list]:
             if not 0 <= first < last < n:
                 problems.append(f"{e['id']}: cad points {[first, last]} is not a stretch of its {n} points")
                 continue
+            # each point says where in the room it lies; one typed in the wall frame was refused above and is only held to the room
+            e["points_mm"] = [in_box(p, lo, hi) if isinstance(p, dict) and first <= i <= last else p for i, p in enumerate(e["points_mm"])]
+            loose = [i for i, p in enumerate(e["points_mm"]) if isinstance(p, dict)]
+            if loose:
+                problems.append(f"{e['id']}: points {loose} say where in a room of cad's they lie, but are not in the stretch {[first, last]}")
+                continue
             out = [pt for pt in e["points_mm"][first:last + 1] if any(pt[k] < lo[k] - TOL_MM or pt[k] > hi[k] + TOL_MM for k in range(3))]
             if out:
                 problems.append(f"{e['id']}: points {out} lie outside cad's {ref}")
@@ -984,14 +1002,12 @@ def place_from_cad(doc: dict, cad: dict) -> tuple[list, list]:
             problems.append(f"{e['id']}: a rotated part cannot take its size from cad")
             continue
         size = [hi[k] - lo[k] if v is None else v for k, v in enumerate(e["size_mm"])]
-        at, off = e["cad"].get("at", [0.5, 0.5, 0.5]), e["cad"].get("offset_mm", [0.0, 0.0, 0.0])
-        pos = [round(lo[k] + at[k] * (hi[k] - lo[k]) + off[k], 3) for k in range(3)]
-        for key, value in (("position_mm", pos), ("rides", rides), ("fidelity", fidelity)):
+        pos = in_box(e["cad"], lo, hi, extents(dict(e, size_mm=size)))
+        for key, value in (("rides", rides), ("fidelity", fidelity)):         # a position is refused above, whatever it says
             mine = e.get(key)
             if mine is None:
                 continue
-            same = all(abs(a - b) <= TOL_MM for a, b in zip(mine, value)) if key == "position_mm" else mine == value
-            if not same:
+            if mine != value:
                 problems.append(f"{e['id']}: states {key} {mine}, cad says {value} ({ref}); cad's wins: delete the line or change cad")
         e["size_mm"], e["position_mm"], e["rides"], e["fidelity"] = [round(v, 3) for v in size], pos, rides, fidelity
         if e["cad"].get("inside", True):
@@ -1251,11 +1267,11 @@ def main() -> int:
     data["blueprint"], blueprint_problems = blueprint(asm)
     share = data["blueprint"]["share"]
     # every part on the page (T-0110): the manifest's parts, and every bought part the manifest does not draw for it
-    by_manifest = {t["component"] for t in asm.get("stated_twice", []) if t["drawn_by"] == "manifest"}
+    by_manifest = {t["component"] for t in asm.get("same_part", []) if t["drawn_by"] == "manifest"}
     for e in parts["components"]:
         if e["id"] not in by_manifest:
             share["parts"][e["fidelity"]] = share["parts"].get(e["fidelity"], 0) + 1
-    hidden = {t["instance"] for t in asm.get("stated_twice", []) if t["drawn_by"] == "component"}
+    hidden = {t["instance"] for t in asm.get("same_part", []) if t["drawn_by"] == "component"}
     for name in {i["part"] for i in asm["instances"] if i["id"] in hidden}:
         if all(i["id"] in hidden for i in asm["instances"] if i["part"] == name):      # none of its instances is drawn
             level = next(p["level"] for p in data["blueprint"]["parts"] if p["id"] == name)
@@ -1280,10 +1296,10 @@ def main() -> int:
     t = asm.get("totals", {})
     print(f"parts: {t.get('instances')} instances of {t.get('parts')} parts from {asm.get('folder')} ({t.get('instances_designed')} designed, "
           f"{t.get('instances_placeholder')} not designed yet, {t.get('instances_not_placed')} of those not placed), {t.get('mesh_files')} meshes; "
-          f"{sum(t['drawn_by'] != 'inside' for t in asm.get('stated_twice', []))} bought parts named by both, drawn once; "
-          f"{sum(t['drawn_by'] == 'inside' for t in asm.get('stated_twice', []))} runs drawn inside cad's room for them; "
-          f"{sum(1 for t in asm.get('stated_twice', []) if t['drawn_by'] != 'inside' and not t.get('inside_box') and any(abs(v) > 0.05 for v in t['offset_mm']))} "
-          f"still stated in two places")
+          f"{sum(t['drawn_by'] != 'inside' for t in asm.get('same_part', []))} bought parts named by both, drawn once; "
+          f"{sum(t['drawn_by'] == 'inside' for t in asm.get('same_part', []))} runs drawn inside cad's room for them; "
+          f"{sum(1 for t in asm.get('same_part', []) if t['drawn_by'] != 'inside' and not t.get('inside_box') and any(abs(v) > 0.05 for v in t['offset_mm']))} "
+          f"drawn away from cad's place")
     print(f"wrote {out / 'index.html'} ({len(html) / 1e6:.2f} MB)")
 
     # The playground (demo/play): the same picture, driven by the service on the twin in the visitor's browser.

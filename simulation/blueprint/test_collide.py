@@ -266,6 +266,7 @@ RIDERS = {
 
 def _not_moved_whole():
     """Riding components that no swept box answers for by name on their own axis, or whose own box is not all inside those."""
+    near = C.GROW + 1e-3        # a piece outside an envelope is cut that far from it, so the two boxes leave a gap of GROW between them (T-0475)
     bad = []
     for e in C.placed_components()["components"]:
         if not e.get("rides"):
@@ -274,7 +275,7 @@ def _not_moved_whole():
         mine = [b.box for b in C.moving() if b.group == group and any(x.ident == e["id"] for x in (b, *b.holds) if x.source == "components")]
         x0, x1, y0, y1, z0, z1 = C._comp_box(e)
         pts = [(x0 + (x1 - x0) * i, y0 + (y1 - y0) * j, z0 + (z1 - z0) * k) for i in (0.01, 0.5, 0.99) for j in (0.01, 0.5, 0.99) for k in (0.01, 0.5, 0.99)]
-        if not all(any(all(b[2 * k] - 1e-3 <= q[k] <= b[2 * k + 1] + 1e-3 for k in range(3)) for b in mine) for q in pts):
+        if not all(any(all(b[2 * k] - near <= q[k] <= b[2 * k + 1] + near for k in range(3)) for b in mine) for q in pts):
             bad.append(e["id"])
     return bad
 

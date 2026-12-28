@@ -141,7 +141,7 @@ def test_a_part_taken_out_of_the_manifest_is_not_in_the_page_data(tmp_path):
     doc, problems = build.assembly(without(tmp_path, "mast"))
     assert "mast" not in doc["parts"] and not [i for i in doc["instances"] if i["part"] == "mast"]
     assert problems == []                       # cad may drop or rename a part without turning this lane's check red
-    assert "mast" not in {t["instance"] for t in doc["stated_twice"]}      # components.json then draws its own mast again
+    assert "mast" not in {t["instance"] for t in doc["same_part"]}      # components.json then draws its own mast again
 
 
 def test_the_template_holds_no_part_geometry():
@@ -176,11 +176,11 @@ def test_the_panel_lists_the_manifests_parts_and_nothing_typed():
 def test_the_page_draws_every_placed_instance_and_drops_a_deleted_part(built, tmp_path, open_page):
     """In a browser: one mesh per placed instance, hatched boxes for the parts not designed, the three views, and
     the picture loses a part when the manifest does. An instance whose bought part is drawn from a retriever envelope
-    instead (T-0110, `stated_twice`, drawn_by "component") is not drawn by the manifest."""
+    instead (T-0110, `same_part`, drawn_by "component") is not drawn by the manifest."""
 
     def drawn(folder):
         doc = build.assembly(folder, comps=build.components()[0])[0]
-        hidden = {t["instance"] for t in doc.get("stated_twice", []) if t["drawn_by"] == "component"}
+        hidden = {t["instance"] for t in doc.get("same_part", []) if t["drawn_by"] == "component"}
         return doc, [i for i in doc["instances"] if i["position_mm"] is not None and i["id"] not in hidden]
 
     doc, placed = drawn(build.ASSEMBLY_DIR)
