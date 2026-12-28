@@ -336,6 +336,8 @@ is in [`human/calls/CALLS.md`](calls/CALLS.md).
 
 | # | Call | Chose | Alternative | Cost to switch later |
 | --- | --- | --- | --- | --- |
+| **C-2302** | Whether the person is told that a card nobody asked for was among those they took (T-0425) | No: it is listed under "No deck" on the Decks screen, and nothing asks or interrupts | A message on Home naming the card, so it can be put back in the feed tray before the deck is sleeved | A new message in ICD-04 and the app; about half a day. The rule that finds the card is there |
+| **C-2303** | An extra card that a later list without a deck name wanted (T-0425) | It goes out to no deck | The deck of the job that brought it, as before | One condition in `jobs.deck_of` |
 
 <!-- calls:previous -->
 The run before: C-2256 to C-2301, in [`human/calls/CALLS.md`](calls/CALLS.md).

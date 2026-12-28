@@ -3,13 +3,13 @@ id: T-0425
 title: Check a card nobody asked for out to no deck when a person takes it off the retrieved tray
 lane: app
 phase: F1
-status: todo
+status: done
 priority: 3
 model: opus
 depends_on: [T-0402]
 needs: none
 outputs: [software/service/jobs.py, software/service/retrieval.py, software/service/test_retrieve_job.py, docs/interfaces/ICD-05-catalog-schema.md, lanes/app/findings/T-0425.md]
-claimed_by:
+claimed_by: R-20261228-0436-worker-T-0425
 ---
 
 ## Goal
@@ -24,11 +24,11 @@ it, which never asked for it. After this task it is out with no deck.
 
 ## Acceptance criteria
 
-- [ ] An extra card taken off the retrieved tray gets a `checkout` row with no deck; the wanted cards of the same job keep theirs. An extra card that a later list wanted goes to that list's deck.
-- [ ] It is decided, and recorded as a call, whether the person is told that such a card was among those taken.
-- [ ] Tests over HTTP: the tray emptied after a job that ended before it took the double back, and `GET /decks` then counts only what was asked for.
-- [ ] ICD-05 3.5 says it; `service`, `sim e2e` and `sim pi parity` pass.
-- [ ] Finding written with evidence tags, Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
+- [x] An extra card taken off the retrieved tray gets a `checkout` row with no deck; the wanted cards of the same job keep theirs. An extra card that a later list wanted goes to that list's deck.
+- [x] It is decided, and recorded as a call, whether the person is told that such a card was among those taken.
+- [x] Tests over HTTP: the tray emptied after a job that ended before it took the double back, and `GET /decks` then counts only what was asked for.
+- [x] ICD-05 3.5 says it; `service`, `sim e2e` and `sim pi parity` pass.
+- [x] Finding written with evidence tags, Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
 
 ## Out of scope
 

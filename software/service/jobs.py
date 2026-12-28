@@ -688,13 +688,15 @@ def _keep_detail(db, job_id: str, detail: dict) -> None:
 
 def deck_of(db, job_id: str | None, card_id: int) -> int | None:
     """The deck a card on the retrieved tray goes out to: that of the retrieval which brought it, or of a later one that wanted
-    it and found it there (T-0360). `job_id`: the last that moved it, which may only have put it aside and back (T-0402).
+    it and found it there (T-0360). None for a card that came along unasked, unless a later list wanted it (T-0425). `job_id`: the last
+    that moved it, which may only have put it aside and back (T-0402).
     `Machine.deck_of`."""
     job_id, = retrieval.brought_by(db, card_id) or (job_id,)
+    asked = job_id is None or not retrieval.not_its_own(db, job_id, {card_id})
     row = db.execute(
         "SELECT json_extract(detail, '$.deck_id') AS deck FROM service_job WHERE kind = 'retrieve' AND deck IS NOT NULL "
-        "AND seq >= (SELECT seq FROM service_job WHERE job_id = ?1) AND (job_id = ?1 OR EXISTS "
-        "(SELECT 1 FROM json_each(detail, '$.already') WHERE value = ?2)) ORDER BY seq DESC LIMIT 1", (job_id, card_id)).fetchone()
+        "AND seq >= (SELECT seq FROM service_job WHERE job_id = ?1) AND (job_id = ?1 AND ?3 OR EXISTS "
+        "(SELECT 1 FROM json_each(detail, '$.already') WHERE value = ?2)) ORDER BY seq DESC LIMIT 1", (job_id, card_id, asked)).fetchone()
     return row[0] if row else None
 
 

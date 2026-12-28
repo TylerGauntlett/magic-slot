@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from the synthesizer (R-20261211-0948-synth): findings keep using `[derived: …]`, `[derived from assumed]`, `[verified in repo: …]` beside the three allowed tags (T-0191, T-0229, T-0230, T-0232): decide whether `CLAUDE.md`'s list grows or the repo-wide tag check (proposed) rejects them → see `sync/runs/R-20261211-0948-synth.md`
 - from T-0264 (review): `.github/workflows/service.yml:7,11` may be able to drop `cad/parts/pick_head.py` and `pocket_study.py` from its paths (proposed; with T-0250)
 - from T-0269: ADR-0013 has Amendment 2 (bosses 18.45 mm, cable on the floor top); ICD-06 section 1 follows → see `docs/decisions/ADR-0013-camera-and-pi-placement.md`
 - from T-0241: the ICD-05 freeze row for T-0241 can close; ICD-05 3.9 no longer promises a general column migration (only `candidates`; a new column needs a line in `_migrate`) → see `lanes/app/findings/T-0241.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0393: ICD-01 is marked ready to freeze, in its header and in `docs/interfaces/README.md`. → see `lanes/mech/findings/T-0393.md`
 - from the synthesizer (R-20261227-1757-synthesizer): the machine total the register prints is **$1,467.33 over 92 rows** since T-0478 (S-030 is bench only); the line above from T-0350 ($1,471.20, 93) is superseded, for T-0470 → see `human/orders/order-03-one-order.md`
 - from T-0454: the `service` workflow's `test` job had 12 s left of its 10 minutes (run of 2026-12-27, 18:16 UTC); → see `lanes/app/findings/T-0454.md`
+- from T-0425: ICD-05 3.5 gained the rule for a card that came along unasked; → see `lanes/app/findings/T-0425.md`

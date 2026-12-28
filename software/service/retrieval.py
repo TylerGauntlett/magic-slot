@@ -293,6 +293,26 @@ def brought_by(db, card: int) -> tuple[str | None] | None:
         "AND NOT EXISTS (SELECT 1 FROM json_each(j.detail, '$.before') WHERE value = l.card_id) ORDER BY l.seq DESC LIMIT 1", (card,)).fetchone()
 
 
+def not_its_own(db, job: str, cards: set[int], pic: Picture | None = None) -> set[int]:
+    """Of `cards`, which this job put on the retrieved tray: those that its list did not want. Empty if it was no retrieval. The same
+    while a person's taking is being logged, card by card (`jobs.deck_of`): one just checked out still counts as put there."""
+    row = db.execute("SELECT request, detail FROM service_job WHERE job_id = ? AND kind = 'retrieve' AND detail IS NOT NULL", (job,)).fetchone()
+    if row is None:
+        return set()
+    kept = json.loads(row[1])
+    cards = cards - {*kept.get("chosen", ()), *kept["already"]}
+    if not cards:
+        return cards
+    pic = pic or Picture(db)
+    # What came after the job last wrote down its choice: a second card may be one its list was still short of.
+    put = {c for c, to, kind, _ in db.execute("SELECT card_id, to_pocket, kind, MAX(seq) FROM move_log WHERE job_id = ? GROUP BY card_id", (job,))
+           if to == pic.output or kind == "checkout"}
+    put &= {*pic.stacks[pic.output], *(c for c, in db.execute("SELECT card_id FROM checkout WHERE out_seq > ?", (kept["since"],)))}
+    before = set(kept["before"])
+    found = lines(db, pic, json.loads(row[0])["wanted"], put | before, set(kept.get("chosen", ())), before)
+    return cards - {c for line in found for c in line.here}
+
+
 def _unasked(db, pic: Picture) -> set[int]:
     """The cards on the retrieved tray that a retrieval put there and that neither its list nor a later one wanted: the second
     card of a double, when the job ended before it was taken back. From the log and what each job kept (`service_job.detail`)."""
@@ -303,22 +323,14 @@ def _unasked(db, pic: Picture) -> set[int]:
             by.setdefault(job[0], set()).add(card)
     out: set[int] = set()
     for job, cards in by.items():
-        row = db.execute("SELECT seq, request, detail FROM service_job WHERE job_id = ? AND kind = 'retrieve' AND detail IS NOT NULL", (job,)).fetchone()
-        if row is None:
-            continue
-        for detail, in db.execute("SELECT detail FROM service_job WHERE seq >= ? AND kind = 'retrieve' AND detail IS NOT NULL", (row[0],)):
-            later = json.loads(detail)
-            cards -= {*later.get("chosen", ()), *later["already"]}
+        cards = not_its_own(db, job, cards, pic)
         if not cards:
             continue
-        # What came after the job last wrote down its choice: a second card may be one its list was still short of.
-        kept = json.loads(row[2])
-        put = {c for c, to, kind, _ in db.execute("SELECT card_id, to_pocket, kind, MAX(seq) FROM move_log WHERE job_id = ? GROUP BY card_id", (job,))
-               if to == pic.output or kind == "checkout"}
-        put &= {*tray, *(c for c, in db.execute("SELECT card_id FROM checkout WHERE out_seq > ?", (kept["since"],)))}
-        before = set(kept["before"])
-        found = lines(db, pic, json.loads(row[1])["wanted"], put | before, set(kept.get("chosen", ())), before)
-        out |= cards - {c for line in found for c in line.here}
+        for detail, in db.execute("SELECT detail FROM service_job WHERE seq > (SELECT seq FROM service_job WHERE job_id = ?) "
+                                  "AND kind = 'retrieve' AND detail IS NOT NULL", (job,)):
+            later = json.loads(detail)
+            cards -= {*later.get("chosen", ()), *later["already"]}
+        out |= cards
     return out
 
 
