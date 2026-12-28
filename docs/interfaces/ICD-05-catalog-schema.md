@@ -162,7 +162,6 @@ CREATE TABLE ident_log (
   scryfall_id  TEXT REFERENCES printing (scryfall_id),  -- NULL = could not identify
   source       TEXT NOT NULL CHECK (source IN ('vision','user')),
   confidence   REAL,                                    -- from ICD-06; NULL for user entries
-  image_ref    TEXT,                                    -- not written: `service_photo` names a card's photo (3.14)
   printing_sure INTEGER NOT NULL DEFAULT 1              -- 0 = ICD-06 'name_only': the name is certain, scryfall_id is
                 CHECK (printing_sure IN (0, 1)),        -- the best guess, the others are in ident_candidate (3.4)
   reason       TEXT,                                    -- ICD-06's `reason`: why the reading is or is not trusted (3.4); NULL for user entries
@@ -382,7 +381,7 @@ CREATE TABLE service_settings (  -- at most one row: what a person set for the m
 CREATE TABLE service_job (         -- one row per job, running or ended (3.13, T-0352)
   seq             INTEGER PRIMARY KEY AUTOINCREMENT,
   job_id          TEXT NOT NULL UNIQUE,     -- what every log's job_id holds for this job
-  kind            TEXT NOT NULL CHECK (kind IN ('intake','retrieve','calibrate','add_column','check_columns','empty_column','reverify','resolve','tidy')),
+  kind            TEXT NOT NULL CHECK (kind IN ('intake','retrieve','calibrate','add_column','check_columns','empty_column','reverify','tidy')),
   request         TEXT NOT NULL,            -- JSON: ICD-04's JobRequest, as asked
   state           TEXT NOT NULL CHECK (state IN ('running','waiting_for_person','finished','cancelled','failed')),
   started_at      TEXT NOT NULL,
@@ -990,13 +989,14 @@ The service takes it (`Machine.calibrate_camera`), stores it and decides whether
 
 ### 3.13 Jobs (`service_job`; T-0352)
 
-One row per job started with `POST /jobs`, by the service itself (`check_columns` after a count, T-0359; `tidy`, whose `request` is `{kind}`, T-0384; ICD-04 2d), or by the answer to a doubted pocket (`reverify`, whose `request` is `{kind, pocket}`; T-0366), written when it starts, kept when it ends and never deleted.
+One row per job started with `POST /jobs`, by the service itself (`check_columns` after a count, T-0359; `calibrate` with `what` `full` after a stalled track motor, T-0390; `tidy`, whose `request` is `{kind}`, T-0384; ICD-04 2d), or by the answer to a doubted pocket (`reverify`, whose `request` is `{kind, pocket}`; T-0366), written when it starts, kept when it ends and never deleted.
 
 - **`job_id`** is what `move_log`, `column_log`, `pocket_check_log` and the working tables hold for everything done in that job.
 - **What a job did is not stored here but read from those logs**, so a card that recovery finished after a power cut is in its
   job's results, and nothing can disagree. `done` and `total` hold only what no log has: pockets measured, pictures taken, and the moves a re-verify still expects to make (`total`).
 - **`request` of a `retrieve`** is the list as it was read, not the pasted text: `{kind, wanted: [{scryfall_id?, name, count}], deck_name?}`, each
   card once, each name as the card data has it (T-0360). `deck_name` makes a `deck` row when the job starts, unless one has that name, capitals aside.
+- **`request` of a `calibrate` or an `empty_column`** holds `what`, `column` and `level` as asked; `Job` (ICD-04 2d) reads them from there (T-0491).
 - **`detail`** is NULL but for a `retrieve` (T-0360): `since`, the last `move_log` row before it; `before`, the cards then on the retrieved tray
   that stay there; `extra`, those that go back to storage, because no list wanted them (T-0402); `already`, those of `before` the list wanted; `chosen`, every
   card the job went for or counted, written before each move, by which a later job tells an extra card from a wanted one (T-0402); `deck_id`; `seconds_left`; and, once it has ended by itself, `unavailable`, the cards that exist and did not come. A
@@ -1011,8 +1011,9 @@ One row per job started with `POST /jobs`, by the service itself (`check_columns
 ICD-04 section 2f says what is kept and for how long; this says how it is written down (`software/service/photos.py`).
 
 - **One row per card that has a photo**: the name of its file in `photos/` of the service's data folder. A name is random and never used again,
-  so an address with the name in it always means the same picture. `ident_log.image_ref` is not written: that log is never changed, a check
-  that reads a sure card again adds no row to it, and a check's floor may give a reading to another card.
+  so an address with the name in it always means the same picture. `ident_log` does not name it: that log is never changed, a check that reads a
+  sure card again adds no row to it, and a check's floor may give a reading to another card. (Its column `image_ref`, never written, was taken out by
+  T-0491; a catalog made before keeps the empty column, and nothing minds it.)
 - **Order of writing**: the file, synced; its name in `service_inflight.photo` with the reading; `service_photo` in the transaction that places the
   card; then the file it replaced is deleted. A power cut leaves at most a file that no row names. At each start, and after each photographed card,
   every file goes that is in none of `service_photo`, `service_inflight` and `service_reverify_read`.

@@ -81,7 +81,7 @@ Error = {error, message, detail?: {...}}
 
 - **One job moves cards at a time, and a second request is refused with `409 busy`, not queued** (decided by T-0150,
   judgment call in its finding). The screens grey the start buttons while a job runs. Jobs the service starts itself
-  (`reverify`, `resolve`, `check_columns`, `tidy`) count as the running job.
+  (`reverify`, `check_columns`, `calibrate` `full`, `tidy`) count as the running job.
 - **`busy` is a job-level answer** (T-0219). The service answers `409 busy` when a job is in state `running` or
   `waiting_for_person` (2d), before it asks the state machine for anything. It is not the state machine's
   `Stop("busy")` (`pickplace.py`): that is the model refusing one card cycle, or a count, because the machine is not
@@ -149,7 +149,7 @@ Every endpoint, with its request, the body of its success answer and its own err
 | `PUT /settings` | Setup | `Settings` | `200` `Settings` | `invalid` (outside 30 to 3,600 s `[assumed]`) | Sets it; the machine screen picks it up from the next `status` event |
 
 Job kinds the service also starts by itself, visible through `GET /jobs/{id}` and the `job_progress` events:
-`reverify`, `resolve` (finding T-0059), `check_columns` (after a count that added or brought back a column), `calibrate` with
+`reverify` (2d), `check_columns` (after a count that added or brought back a column), `calibrate` with
 `what` `full` (after the track motor stalled with no job running: 2a, `calibration_lost`; T-0390), `tidy` (2d; T-0384), and the
 cover-loop touches of 2b's `cover_open` (inside the paused job, not a job of their own).
 
@@ -387,7 +387,7 @@ AttentionItem   = {id, kind, opened_at, closed_at?, job_id?, where?: Where, cove
                    detail: AttentionDetail}
 Where           = {pocket_id?, column, k?, level?, row?, near?}
 Cover           = {kind: "lid" | "back", column}
-AttentionDetail = {card?, cause?, cards?, reverify_seconds?, tray?: "feed" | "retrieved" | "reject", holding_card?,
+AttentionDetail = {card?, cause?, cards?, reverify_seconds?, tray?: "retrieved" | "reject", holding_card?,
                    cards_estimate?, job_id?, opened_at?, steps?: ["cap" | "base" | "bins" | "frame" | "lid"], absent?, column?,
                    ask_which?, card_held?, sensor?: "vacuum" | "camera" | "tray_switch", message?}
 ```
@@ -490,14 +490,16 @@ beside it (T-0184).
 
 ```
 Job       = {job_id, kind: "intake" | "retrieve" | "calibrate" | "add_column" | "check_columns" | "empty_column" |
-             "reverify" | "resolve" | "tidy", state: "running" | "waiting_for_person" | "finished" | "cancelled" | "failed",
+             "reverify" | "tidy", what?: "full" | "bin" | "camera", column?, level?, state: "running" | "waiting_for_person" | "finished" | "cancelled" | "failed",
              started_at, ended_at?, done, total?, seconds_left?, feed_estimate?, results: [JobResult],
              stopped_because?, fault_cause?, message?}
 JobResult = {card_id?, scryfall_id?, outcome?: "exact" | "name_only" | "none" | "delivered" | "already_on_tray" |
              "unavailable", placed?: "pocket" | "reject_tray", pocket_id?, column?, state?}
 ```
 
-- There is no queue (section 1). `kind` is one of 2.1's, or `reverify`, `resolve` or `tidy`.
+- There is no queue (section 1). `kind` is one of 2.1's, or `reverify` or `tidy`.
+- **`what`, `column` and `level`** say what the job is about, as `JobRequest` (2.1) said it or the service did for a job of its own (T-0491): `what` for
+  every `calibrate`, `column` and `level` for `what` `bin`, `column` for `empty_column`. Left out for every other job.
 - **`waiting_for_person`** is also a job whose tray is out (`/status` `state` then says `tray_open`) or that met a fault: it goes
   on by itself once the tray is shut or the prompt answered (T-0352). A calibration or a check that was cut begins again.
 - **A job does not go on after a restart of the service**, a retrieval included (T-0352, T-0360). The start finishes the card in flight and the
@@ -661,8 +663,6 @@ is `event: <name>` and one line `data: <JSON>`. There are no event ids.
   `[assumed]`, and keeps trying. After an answer that is not `200` (`wrong_address`) it does not.
 - **A page that stops reading** (a phone asleep) holds up neither the machine nor another page. When it reads again it gets the newest of
   each object, not what lay between. Past 200 objects `[assumed]` its stream ends, and the next one begins with the opening picture.
-- **Not sent, because the service cannot produce it yet**: `job_progress` of a job of kind
-  `resolve` (2d).
 
 ### 3. What the app must not assume
 

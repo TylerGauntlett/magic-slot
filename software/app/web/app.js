@@ -15,7 +15,7 @@
   const S = { status: null, attention: [], reach: null, pull: load("pull", []), deckName: "", estimate: null, estimateErr: null,
               mode: "list", decklist: "", q: "", rows: null, sub: null, lastIntake: null, busy: false,
               ticks: {}, fixQ: "", fixRows: null, fixCount: 0, fixPick: null,
-              ask: null, refused: null, lastWall: null, lastCal: null, camJob: load("camJob", null), sure: null, waits: load("waits", []) };
+              ask: null, refused: null, lastWall: null, lastCal: null, sure: null, waits: load("waits", []) };
   const known = new Map();                        // scryfall_id -> {name, set, collector_number}, from every answer that had them
   const know = list => { for (const p of list || []) known.set(p.scryfall_id, p); };
   function load(k, d) { try { return JSON.parse(localStorage.getItem("cc." + k)) ?? d; } catch { return d; } }
@@ -45,7 +45,7 @@
   const STATE = { starting: ["Starting", "quiet"], idle: ["Idle", ""], running: ["Running", ""], waiting_for_person: ["Needs you", "warn"],
                   tray_open: ["Tray out", "warn"], fault: ["Stopped", "bad"] };
   const KIND = { intake: "Adding cards", retrieve: "Retrieving cards", calibrate: "Calibrating", add_column: "Adding a column",
-                 check_columns: "Checking the columns", empty_column: "Emptying a column", reverify: "Checking a pocket", resolve: "Sorting out a double pick", tidy: "Putting waiting cards back" };
+                 check_columns: "Checking the columns", empty_column: "Emptying a column", reverify: "Checking a pocket", tidy: "Putting waiting cards back" };
   const ENDED = { finished: "finished", cancelled: "stopped", failed: "did not finish" };
   const TRAY = { feed: "Feed", retrieved: "Retrieved", reject: "Reject" };
   const WHICH = { feed: "left", retrieved: "middle", reject: "right" };
@@ -201,7 +201,10 @@
   }
   const parked = j => S.attention.find(i => ["add_column", "take_column_off"].includes(i.kind) && i.job_id === j.job_id);
   const leaveWords = j => { const i = parked(j); return i && (i.kind === "add_column" ? "Do not add a column" : "Leave it on"); };
-  const jobWords = j => `One job at a time: ${(KIND[j.kind] || j.kind).toLowerCase()}`;
+  const bin = j => `column ${j.column + 1}, ${j.level ? "top" : "bottom"} level`;
+  const doing = j => j.what === "camera" ? "Calibrating the camera" : j.what === "bin" ? "Calibrating " + bin(j) : j.what === "full" ? "Calibrating the wall"
+    : j.kind === "empty_column" && j.column != null ? `Emptying column ${j.column + 1}` : KIND[j.kind] || j.kind;       // a whole `Job`; `last_job` has only its kind
+  const jobWords = j => `One job at a time: ${doing(j).toLowerCase()}`;
   function lostCard(st) {                         // every pocket's calibration counts as lost (ICD-04 2a, `calibration_lost`)
     const l = st.wall.calibration_lost;
     if (!l) return null;
@@ -220,7 +223,7 @@
   const stopNow = () => holdButton("Stop now", "bad", b => act(b, "POST", "/stop"));
   function jobCard(st, stop = MACHINE) {
     const j = st.job;
-    const title = j.kind === "retrieve" && j.total ? `Retrieving ${plural(j.total, "card")}` : j.kind === "calibrate" ? "Calibrating" : KIND[j.kind] || j.kind;
+    const title = j.kind === "retrieve" && j.total ? `Retrieving ${plural(j.total, "card")}` : doing(j);
     const paused = j.state === "waiting_for_person";
     const rows = [];
     if (j.kind === "intake") {
@@ -274,15 +277,14 @@
   function calibrateCamera(st, then) {
     const why = notNow(st) || (st.trays.some(t => t.tray === "retrieved" && t.state === "ready_to_empty") ? "Empty the retrieved tray first" : null);
     return h("button", { disabled: !!why, onclick: e => act(e.target, "POST", "/jobs", { kind: "calibrate", what: "camera" },
-      d => { S.camJob = d.job_id; save("camJob", S.camJob); paint(); if (then) then(); }) }, why || "Calibrate the camera");
+      () => { if (then) then(); }) }, why || "Calibrate the camera");
   }
   function calibrated(st) {                       // how the last job ended, if it was a calibration: until another job starts
     const j = S.lastCal, last = st.last_job;
     if (!j || !last || st.job || j.job_id !== last.job_id) return null;
-    // A Job does not say what was calibrated. This screen knows what it started; and one that finished took the calibration there is now.
-    const at = Date.parse(st.camera.taken_at), camera = S.camJob === j.job_id || st.camera.calibrated && at >= Date.parse(j.started_at) && at <= Date.parse(j.ended_at);
+    const camera = j.what === "camera";
     if (j.state === "finished") return camera ? card("ok", "The camera is calibrated", h("p", {}, (st.trays.some(t => t.tray === "retrieved" && t.state === "ready_to_empty") ? "Take the five cards off the retrieved tray. " : "") + "To file those cards, put them on the feed tray and add them.")) : null;
-    return card("warn", camera ? "The camera was not calibrated" : "The calibration did not finish",
+    return card("warn", camera ? "The camera was not calibrated" : `The calibration of ${j.what === "bin" ? bin(j) : "the wall"} did not finish`,
       h("p", {}, j.message || (j.state === "cancelled" ? "It was stopped." : j.stopped_because === "retrieved_tray_full" ? "Cards lie on the retrieved tray." : FAULT[j.fault_cause || j.stopped_because] || "It ended early.")),
       camera && h("p", { class: "note" }, "Take any cards off the retrieved tray before you start again. An earlier calibration that still worked is kept."),
       tab() === "home" && h("a", { class: "btn ghost", href: camera && !st.camera.calibrated ? "#add" : "#setup" }, "Try again"));
@@ -291,10 +293,10 @@
   function add(st) {
     const j = st.job, out = [];
     if (j && (j.kind === "intake" || j.kind === "calibrate")) return [jobCard(st), j.kind === "intake" ? h("p", { class: "note" }, "You can leave: the machine stops by itself when the feed tray is empty.")
-      : j.job_id === S.camJob && h("p", { class: "note" }, "The machine holds each card over the camera, then sets it down on the retrieved tray. These cards are not filed.")];
+      : j.what === "camera" && h("p", { class: "note" }, "The machine holds each card over the camera, then sets it down on the retrieved tray. These cards are not filed.")];
     out.push(calibrated(st));
     const shut = traysShut(st), busy = !!j || st.state === "starting";
-    const why = busy ? (j ? `One job at a time: ${(KIND[j.kind] || j.kind).toLowerCase()}` : "The machine is starting") : !shut ? `Shut the ${st.trays.find(t => !t.seated).tray} tray` : null;
+    const why = busy ? (j ? jobWords(j) : "The machine is starting") : !shut ? `Shut the ${st.trays.find(t => !t.seated).tray} tray` : null;
     const steps = h("ol", { class: "steps" },
       h("li", {}, "Pull the feed tray out (the left of the three trays)."),
       h("li", {}, st.camera.calibrated ? "Put up to 100 cards on it." : "Put at least five cards on it."),
@@ -444,7 +446,7 @@
         e.already_on_tray.length ? kv("Already on the retrieved tray", num(e.already_on_tray.length)) : null,
         e.unavailable.map(u => kv(`${u.name}${u.count > 1 ? " × " + u.count : ""}`, why[u.reason] || u.reason)),
         e.not_owned.length ? h("p", { class: "note" }, `Not owned: ${e.not_owned.map(o => (o.count > 1 ? o.count + " " : "") + o.name).join(", ")}`) : null));
-      const shut = traysShut(st), why2 = j ? `One job at a time: ${(KIND[j.kind] || j.kind).toLowerCase()}` : !shut ? `Shut the ${st.trays.find(t => !t.seated).tray} tray` : !e.cards ? "None of these can be brought out" : null;
+      const shut = traysShut(st), why2 = j ? jobWords(j) : !shut ? `Shut the ${st.trays.find(t => !t.seated).tray} tray` : !e.cards ? "None of these can be brought out" : null;
       out.push(h("button", { disabled: !!why2, onclick: ev => act(ev.target, "POST", "/jobs", { ...wantedBody(), ...(S.deckName.trim() ? { deck_name: S.deckName.trim() } : {}) },
         () => { if (S.mode === "list") { S.pull = []; save("pull", S.pull); } else S.decklist = ""; S.estimate = null; }) }, why2 || `Start: bring out ${plural(e.cards, "card")}`));
     }
@@ -649,7 +651,7 @@
     const d = S.sub;
     if (!d) return [back("more", "More"), h("p", { class: "note" }, "…")];
     return [back("more", "More"), card("", "What it has done", d.jobs.length ? d.jobs.map(j => h("div", { class: "row" },
-      h("span", {}, KIND[j.kind] || j.kind, h("span", { class: "sub" }, j.message || (j.total != null ? `${num(j.done)} of ${num(j.total)}` : j.done ? plural(j.done, "card") : ""))),
+      h("span", {}, doing(j), h("span", { class: "sub" }, j.message || (j.total != null ? `${num(j.done)} of ${num(j.total)}` : j.done ? plural(j.done, "card") : ""))),
       h("span", { class: "n" }, `${ENDED[j.state] || j.state}`, h("br"), clock(j.ended_at || j.started_at)))) : h("p", { class: "note" }, "Nothing yet."))];
   }
 

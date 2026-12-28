@@ -633,7 +633,7 @@ components:
         cause: {type: string}
         cards: {type: integer}
         reverify_seconds: {type: number}
-        tray: {type: string, enum: [feed, retrieved, reject], description: "tray_open: the tray that is out; loose_card: the tray the card was going to, if any"}
+        tray: {type: string, enum: [retrieved, reject], description: "tray_open: the tray that is out; loose_card: the tray the card was going to, if any"}
         holding_card: {type: boolean}
         cards_estimate: {type: [integer, "null"]}
         job_id: {type: string}
@@ -660,7 +660,10 @@ components:
         job_id: {type: string}
         kind:
           type: string
-          enum: [intake, retrieve, calibrate, add_column, check_columns, empty_column, reverify, resolve, tidy]
+          enum: [intake, retrieve, calibrate, add_column, check_columns, empty_column, reverify, tidy]
+        what: {type: string, enum: [full, bin, camera], description: "calibrate: what it measures, as asked"}
+        column: {type: integer, description: "calibrate bin: the bin's column; empty_column: the column"}
+        level: {type: integer, minimum: 0, maximum: 1, description: "calibrate bin: the bin's level, 0 bottom"}
         state: {type: string, enum: [running, waiting_for_person, finished, cancelled, failed]}
         started_at: {type: string, format: date-time}
         ended_at: {type: string, format: date-time}
