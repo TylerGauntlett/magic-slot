@@ -1,0 +1,27 @@
+name: demo cdn
+# Opens the published playground once a day as a visitor does, with Pyodide from its CDN (T-0490). The `demo` workflow's
+# browser tests run on a cached copy, so nothing else would notice that the CDN dropped the release or the published page broke.
+# Three tries, two minutes apart, before it is red; `lock.py capacity` then says so (T-0457). On a pull request it starts
+# only when this check itself changes, and it is advisory there (meta/PROTOCOL.md, "Checks that must be green").
+on:
+  schedule:
+    - cron: "41 13 * * *"
+  workflow_dispatch:
+  pull_request:
+    paths: [".github/workflows/demo-cdn.yml", "demo/play/visit.py"]
+permissions:
+  contents: read
+jobs:
+  visit:
+    name: the published playground, as a visitor
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35     # three tries of at most 7 minutes, the waits between them, and Chromium's download
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5
+        with:
+          python-version: "3.13"
+      - run: pip install -q playwright==1.65.3 && python3 -m playwright install --with-deps chromium     # demo.yml's PLAYWRIGHT_PIN
+      - run: python3 demo/play/visit.py
