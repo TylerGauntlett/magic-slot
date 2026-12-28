@@ -2,8 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0320: the M5 washer is 0.9 to 1.1 mm thick, so the mast's M5 × 20 goes only 3.95 to 4.15 mm past the column's face, against the 4 to 6 `cart_bridge.py` wants. → see `lanes/bom/findings/T-0320.md`
-- from T-0336: T-0319 can draw the bridge from the table above; → see `lanes/mech/findings/T-0336.md`
 - from T-0327: T-0309 also decides whether the rail can be lowered with the wires on: today the posts would pinch them. → see `lanes/docs/findings/T-0327.md`
 - from T-0337: a new printed piece in `cad/manifest.lock.json` now turns the `bom` workflow red until it is in `ADDON_PRINTED`, `STARTER_PRINTED` or `PRINTED_LEFT_OUT`; → see `lanes/bom/findings/T-0337.md`
 - from T-0130: `default_pockets(P.ENCLOSED_ROLES)` still returns all 36 positions; → see `lanes/sim/findings/T-0130.md`
@@ -62,3 +60,5 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0419: two things to check in CAD: the front wire of `W12` round the ear's front end (1.8 mm, with the reach's switch and its two wires in place), and what a ruler can touch on the left column beside the cradle (step 14.10) → see `lanes/docs/findings/T-0419.md`
 - from T-0442: T-0456 names guide step 14.10 (the ruler on the left column): it is step 14.7 now. → see `lanes/docs/findings/T-0442.md`
 - from T-0459: `magnet_pull.py` types N48, and its `BR` does nothing when changed alone; → see `lanes/elec/findings/T-0459.md`
+- from T-0473: every change to a part now also needs `python3 cad/print_set.py --write`; → see `lanes/cad/findings/T-0473.md`
+- from T-0474: the print plan (T-0473) prints `bin_shell_io` in S-081 and `bin_shell_cam`, `lens_film_cap` and `lens_film_ring` in S-086. → see `lanes/vision/findings/T-0474.md`

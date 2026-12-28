@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0379: the switch stands on its drawn stem; → see `lanes/cad/findings/T-0379.md`
 - from T-0365: the blueprint has one printed piece fewer and two washers more; → see `lanes/cad/findings/T-0365.md`
 - from T-0375: pictures of old chapters 4 to 13 have new names, as in the table; → see `lanes/docs/findings/T-0375.md`
 - from T-0380: four pictures are asked for by new names: `A-1.7`, `A-1.8`, `A-6.2` (the setting) and `A-6.4` (was `A-6.2`, the lift tower segment). → see `lanes/docs/findings/T-0380.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0456: `w-motor-coil` is new in `components.json`; → see `lanes/cad/findings/T-0456.md`
 - from T-0458: `lanes/demo/RECORD.md`'s "What it does not show yet" and the counts above it are out of date; → see `lanes/sys/findings/T-0458.md`
 - from T-0462: 9 new pictures are named, `U-19.2.png` to `U-20.5.png` → see `lanes/docs/findings/T-0462.md`
+- from T-0477: step 2.10 asks for a picture, `img/A-2.10.png` → see `lanes/docs/findings/T-0477.md`

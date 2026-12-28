@@ -13,6 +13,8 @@ built from these sources, and CI rejects any part that would not fit the printer
 | `bought/*.py` | Models of bought parts as they really are, from their datasheets (ADR-0026). Not printed, so `build.py` does not build them; `assembly.py` gives the manifest's bought parts these shapes |
 | `build.py` | Builds every part, checks it, writes print files, then the blueprint files below and runs the assembly's checks |
 | `assembly.py` | Where every instance of every part sits in the MVP wall, stated once. Writes `out/blueprint/assembly.json` and one web mesh per drawn part (`out/blueprint/meshes/*.glb`) for the 3D demo (ADR-0017). `--check` fails on two static parts sharing volume or a pocket that is not where the twin says |
+| `print_set.py` | The print plan `release/print/print-plan.md`: which filament, how many, on which plate, what waits. `--write` after any change to a part; `--pack` lays the print files out as the plan says (CI's artifact `print-set`) |
+| `print_slice.py`, `sliced.json` | Grams and minutes of every piece and plate from Bambu Studio, run by the workflow `print slice` (started by hand); a piece changed since keeps a scaled figure, marked ~ |
 | `manifest.lock.json` | Recorded size, volume and mesh fingerprint of every part. Committed |
 | `out/` | Build output: `<part>.step`, `<part>.stl`, `<part>.3mf`, `manifest.json`. Not committed |
 | `tests/` | Tests of the pipeline itself, including a deliberately oversize part |
@@ -51,6 +53,9 @@ Rules, all enforced by `build.py`:
 3. The part is **at most 250 mm on each of X, Y and Z** as modelled. Split larger parts into pieces.
 4. Its geometry matches `manifest.lock.json`. After an intended change run
    `python3 cad/build.py --update-lock` and commit the lock file with the part, so the review shows what moved.
+   Then `python3 lanes/qa/overhang_scan.py --write --stl cad/out` and `python3 cad/print_set.py --write`; CI fails when either page is stale.
+5. A new part gets a place on a plate (`PLATES` in `print_set.py`) and a line in `lanes/bom/build_bom.py`. A part that must not be printed
+   before something is known gets a row in `WAITS`; whoever settles it takes the row out.
 
 A design of several pieces that must fit each other keeps its geometry and its fit checks in one file and adds a
 one-line part file per extra piece (see `parts/bin_shell.py` and `parts/bin_*.py`); `build()` may raise if a check fails.
@@ -64,7 +69,7 @@ dates in geometry: the same source must always give the same part.
 `build.py` (which runs the retriever's clearance checks, by building `parts/retriever_envelope.py`, and then the
 assembly's checks: **no two static instances share volume, every pocket is where the twin says, every part file has a
 row in the manifest, the meshes total under 10 MB**), runs the tests (which build all parts once more and compare the two), proves once more that the oversize fixture is rejected, and attaches the print
-files to the run as the `print-files` artifact and the demo's meshes and manifest as the `blueprint` artifact.
+files to the run as the `print-files` artifact (and, laid out by filament with the plan, as `print-set`) and the demo's meshes and manifest as the `blueprint` artifact.
 
 ## The assembly manifest
 

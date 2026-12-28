@@ -370,6 +370,59 @@ def install_run(runs, wf):
     return why
 
 
+# Words of a step's Tools line that need no row in "Tools you must own": what every home has, and how one reaches the Pi.
+# A new tool is in no list, so it fails by name; `polyimide` is the tape of row S-085.
+HOUSEHOLD = {"none", "clock", "folded", "cloth", "felt", "pen", "laptop", "internet", "same", "login", "ssh", "scp", "stick", "keyboard", "screen"}
+TOOL_ROWS = {"polyimide": "S-085"}
+
+
+def unlisted_tools(texts=None):
+    """Words of the three guides' Tools lines that the assembly guide's "Tools you must own" does not have: ["file:line word"] (T-0473)."""
+    folder = ROOT / "release" / "guide"
+    texts = texts or {g: (folder / g).read_text() for g in ("ASSEMBLY.md", "SETUP.md", "USER_MANUAL.md") if (folder / g).exists()}
+    own = re.search(r"^### Tools you must own\n(.*?)(?=^##)", texts.get("ASSEMBLY.md", ""), re.M | re.S)
+    if not own:
+        return ["ASSEMBLY.md has no \"Tools you must own\""]
+    words = set(re.findall(r"[a-z]{3,}", own.group(1).lower())) | HOUSEHOLD | {w for w, i in TOOL_ROWS.items() if i in register()[0]}
+    out = []
+    for g, text in texts.items():
+        for n, line in enumerate(text.splitlines(), 1):
+            m = re.search(r"\*\*Tools:\*\*(.*)", line)
+            for w in re.findall(r"[a-z]{3,}", re.sub(r"\([^)]*\)", "", m.group(1)).lower()) if m else []:
+                if not {w, w.rstrip("s"), w + "s"} & words:
+                    out.append(f"{g}:{n} {w}")
+    return out
+
+
+def print_plan_problems(plan=None, workflow=None):
+    """What OP-9 holds against release/print/print-plan.md and the job that builds the print set (T-0473): [] = nothing."""
+    f = ROOT / "release" / "print" / "print-plan.md"
+    if plan is None:
+        if not f.exists():
+            return ["no release/print/print-plan.md"]
+        plan = f.read_text()
+    workflow = workflow if workflow is not None else (ROOT / ".github" / "workflows" / "cad.yml").read_text()
+    ids = P_ROW.findall(plan)
+    every = set(P_ROW.findall((ROOT / "docs" / "decisions" / "ADR-0012-f1-reconciliation.md").read_text()))
+    bom = ROOT / "release" / "bom" / "bom.csv"
+    rows = {r["id"] for r in csv.DictReader(bom.open())} if bom.exists() else set()
+    part = re.search(r"^## Every piece\n(.*?)(?=^## )", plan, re.M | re.S)
+    lines = re.findall(r"^\| `(\w+)`(.*)$", part.group(1), re.M) if part else []
+    none = [p for p, rest in lines if not any(c.strip() in rows for c in rest.split("|"))]
+    why = []
+    for text, bad in (("P- IDs named more than once", sorted({i for i in ids if ids.count(i) > 1})), ("P- IDs the plan does not name", sorted(every - set(ids))),
+                      ("P- IDs with no row in ADR-0012 section 7", sorted(set(ids) - every)), ("pieces with no filament row", none),
+                      ("tools a step names and the guide's list does not", unlisted_tools())):
+        if bad:
+            why.append(f"{text}: {', '.join(bad)}")
+    if not lines:
+        why.append("the plan lists no piece")
+    live = [x.strip() for x in workflow.splitlines() if not x.strip().startswith("#")]
+    if not any("cad/print_set.py --check" in x for x in live) or "name: print-set" not in live:
+        why.append("cad.yml does not check the plan and build the print set (artifact `print-set`)")
+    return why
+
+
 def order_point(guides_skeleton, runs=None, today=None, asm=None, pending=..., bom_check=None):
     """OP-8 to OP-11 of ADR-0023, as far as files (and, given `runs`, the CI runs at one commit, and given `asm`,
     cad's manifest) can show them. Returns [(line, state, reason)], state one of MET, NOT, HAND.
@@ -431,19 +484,19 @@ def order_point(guides_skeleton, runs=None, today=None, asm=None, pending=..., b
         out.append(("OP-8", MET, f"{len(rows)} rows, register matches, nothing unpriced, every bought part has its row and "
                                  f"every machine row is drawn or exempt; oldest price {oldest}, stale after {_read_date(oldest) + timedelta(days=30)}"))
 
-    # OP-9: the print plan names every P- ID once; release/print/ holds print files.
-    plan = ROOT / "release" / "print" / "print-plan.md"
-    if not plan.exists():
-        out.append(("OP-9", NOT, "no release/print/print-plan.md and no print set in release/print/"))
+    # OP-9 (T-0473): the plan names every P- ID once and a filament row for each piece; `cad` builds the set and holds the plan
+    # to the parts; every tool a guide step names is in the guide's own list.
+    why = print_plan_problems()
+    if runs is None:
+        out.append(("OP-9", NOT if why else HAND, "; ".join(why) or "plan, filament rows and tools read; the print set is what `cad / build` "
+                                                                     "builds: green at the commit?"))
     else:
-        ids = P_ROW.findall(plan.read_text())
-        dup = sorted({i for i in ids if ids.count(i) > 1})
-        files = [p for p in (ROOT / "release" / "print").rglob("*") if p.suffix.lower() in (".3mf", ".stl", ".step")]
-        why = ([f"P- IDs named more than once: {', '.join(dup)}"] if dup else []) + \
-              ([] if files else ["no print files in release/print/ (cad builds them as an artifact only)"])
+        r = runs.get("demo.yml") or {}
+        if (r.get("jobs") or {}).get("cad / build") != "success":
+            why.append(f"`cad / build`, which builds the print set and checks the plan, is not green at the commit {r.get('url', '')}".rstrip())
         out.append(("OP-9", NOT, "; ".join(why)) if why else
-                   ("OP-9", HAND, f"plan names {len(ids)} P- IDs once each; check filament per part and the tools "
-                                  "the guides use are listed"))
+                   ("OP-9", MET, "the plan names every P- ID once and a filament row for each piece, `cad / build` built the print set from "
+                                 "it at the commit, and every tool a guide step names is in the guide's list"))
 
     # OP-10: firmware config loads and matches ICD-02 (fw-board); the firmware's and the service's installs pass on the
     # Pi OS image (fw-pi-install, service-install); the installed service can run the real machine (T-0387).
@@ -906,6 +959,8 @@ def self_test():
             shutil.copytree(real / d, tmp / d)
     (tmp / "demo").mkdir()
     shutil.copy(real / COMPONENTS, tmp / COMPONENTS)
+    (tmp / ".github" / "workflows").mkdir(parents=True)
+    shutil.copy(real / ".github" / "workflows" / "cad.yml", tmp / ".github" / "workflows" / "cad.yml")     # OP-9
     ROOT = tmp
     try:
         base_a, base_u = len(assumed_values()), len(unknown_ids()[0])
@@ -959,6 +1014,21 @@ def self_test():
         assert len(assumed_values()) == base_a + 3, "a tag in another case or file type was missed"
         assert {"S-1234", "F-0042"} <= set(unknown_ids()[0]), "a four-digit ID or a YAML/HTML file was missed"
         assert set(unknown_ids()[0]) - BASELINE["unknown_ids"], "new IDs would not fail the set baseline"
+        # OP-9 (T-0473): each thing the line asks for fails by name when it is taken away; met only beside a green `cad / build`
+        plan, yml = (ROOT / "release" / "print" / "print-plan.md").read_text(), (ROOT / ".github" / "workflows" / "cad.yml").read_text()
+        assert print_plan_problems(plan, yml) == [], print_plan_problems(plan, yml)
+        row = next(x for x in plan.splitlines() if x.startswith("| P-030 |"))
+        piece = next(x for x in plan.splitlines() if x.startswith("| `bin_shell` |"))
+        for p, y, text in ((plan.replace(row + "\n", ""), yml, "does not name: P-030"), (plan + row + "\n", yml, "more than once: P-030"),
+                           (plan.replace(piece, piece.replace("S-086", "S-999")), yml, "no filament row: bin_shell"),
+                           (plan, yml.replace("name: print-set", "name: other"), "does not check the plan"),
+                           (plan, yml.replace("python3 cad/print_set.py --check", "# python3 cad/print_set.py --check"), "does not check the plan")):
+            assert any(text in w for w in print_plan_problems(p, y)), (text, print_plan_problems(p, y))
+        guides9 = {"ASSEMBLY.md": "### Tools you must own\n| Calipers |\n## Next\n- **Tools:** calipers, a lathe\n"}
+        assert unlisted_tools(guides9) == ["ASSEMBLY.md:4 lathe"], unlisted_tools(guides9)
+        for runs9, want in ((None, HAND), ({}, NOT), ({"demo.yml": {"jobs": {"cad / build": "failure"}}}, NOT), ({"demo.yml": {"jobs": {"cad / build": "success"}}}, MET)):
+            st9 = next(s for k, s, _ in order_point([], today=date(2026, 12, 9), pending=[], runs=runs9, bom_check=0) if k == "OP-9")
+            assert st9 == want, (runs9, st9)
         # OP-8: the 30-day rule and the not-priced table are read
         op = dict((k, (st, w)) for k, st, w in order_point([], today=date(2099, 1, 1)))
         assert op["OP-8"][0] == NOT and "over 30 days" in op["OP-8"][1], op["OP-8"]

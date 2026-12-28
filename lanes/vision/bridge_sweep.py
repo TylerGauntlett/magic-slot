@@ -59,12 +59,13 @@ STATE = {}
 
 
 def run(job):
-    n_index, n, level, white, falloff, kw = job
+    n_index, n, level, white, falloff, kw, *mirror = job               # mirror: a synth.StationMirror (cable_sweep.py)
     if n_index not in STATE:
         STATE[n_index] = build(n_index, seed=1)[:3]
     recs, specs, index = STATE[n_index]
     cv2.setNumThreads(1)
-    look = dict(level=level, margin=1.36, bridge=None if kw is None else bar(**kw), falloff=G.bridge()["light"] if falloff else None)
+    look = dict(level=level, margin=1.36, bridge=None if kw is None else bar(**kw), falloff=G.bridge()["light"] if falloff else None,
+                mirror=mirror[0] if mirror else None)
     order = np.random.default_rng(51).permutation(len(recs))
     master = lambda j: card_and_alpha(synth.render(**specs[recs[order[j % len(order)]]["id"]]), white)[0]     # noqa: E731
     cal_shots = []

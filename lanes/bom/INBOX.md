@@ -2,9 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0318: add 2 × M4 × 10 button head (ISO 7380, Zoro G2651367) and 2 × M4 nut (Zoro G5337595). → see `lanes/mech/findings/T-0318.md`
-- from T-0322: the page and the model now draw the Pololu 2688 that register row S-021 names since T-0320; → see `lanes/cad/findings/T-0322.md`
-- from T-0328: F-007 (M2 × 5) is used 15 times, not 14; → see `lanes/cad/findings/T-0328.md`
 - from T-0330: `human/orders/order-03-one-order.md`'s hex key line gives the 2.5 mm key to the wall-end switch; → see `lanes/mech/findings/T-0330.md`
 - from T-0336: T-0337 registers 1 × M5 × 20 button head (ISO 7380, Zoro G1777072) and 1 × M5 nut (Zoro G5337832) for the bridge. → see `lanes/mech/findings/T-0336.md`
 - from T-0327: the wires' tape is `S- not allocated` in step 11.10; → see `lanes/docs/findings/T-0327.md`
@@ -62,3 +59,6 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0456: S-076: five more ties used in the machine once step 17.10 says so (54 of the pack of 100) → see `lanes/cad/findings/T-0456.md`
 - from T-0459: S-041 may move to West3D's N52 disc: every cover, tray and reed row passes (tower lid 13.7 N of 15). → see `lanes/elec/findings/T-0459.md`
 - from T-0470: a price or line that changes no longer leaves `docs/ARCHITECTURE.md` behind; → see `lanes/sys/findings/T-0470.md`
+- from T-0473: black PLA needs six spools by the slicer, not five: count `photo_station` (255 g) under S-086 instead of S-081, set `PRINT_FILL` from 0.53 to about 0.556 for black, and correct S-081's spares line (about 430 g used); → see `lanes/cad/findings/T-0473.md`
+- from T-0474: **S-081 (grey) is assigned to `bin_shell_cam` (`GREY_IN_MACHINE` in `build_bom.py`, and S-081's "used for"), but the grey walls round the card are in `bin_shell_io`; → see `lanes/vision/findings/T-0474.md`
+- from T-0477: nothing to change. → see `lanes/docs/findings/T-0477.md`

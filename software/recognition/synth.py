@@ -222,6 +222,27 @@ class StationBridge:
         return np.interp(y_mm, *zip(*self.light)) ** (1 / 2.2)
 
 
+@dataclass(frozen=True)
+class StationMirror:
+    """Something below the card that the glossy card mirrors into the lens (T-0474): the camera's pale flat cable. A
+    rectangle, mm from the lens axis at the card plane, x across and y along (rear positive, drawn at the bottom), that
+    adds `light` to whatever the card shows there, as a share of the light its white sends back. Only a card mirrors it:
+    the empty station does not. The defaults are lanes/vision/station_geometry.py `cable()`, all [derived from assumed]."""
+    x0_mm: float = 4.5
+    x1_mm: float = 13.6
+    y0_mm: float = -21.6
+    y1_mm: float = 3.8
+    light: float = 0.0084
+    blur_mm: float = 0.34              # sigma of its out-of-focus edge: its image stands 236 mm from a lens focused at 112.8
+
+    def __call__(self, card, x_mm, y_mm):
+        """Lay it over the card's own picture (level 230 is its white, gamma 2.2)."""
+        soft = lambda v, at: 0.5 * (1 + np.tanh((v - at) / (self.blur_mm * 1.25)))       # noqa: E731
+        there = ((soft(y_mm, self.y0_mm) - soft(y_mm, self.y1_mm))[:, None] *
+                 (soft(x_mm, self.x0_mm) - soft(x_mm, self.x1_mm))[None, :])[..., None]
+        return 230 * ((np.maximum(card, 0) / 230) ** 2.2 + self.light * there) ** (1 / 2.2)
+
+
 def _camera(img, p, rng, gain, tint):
     img = img * gain * (1 + tint)
     if p["blur"] > 0:
@@ -233,7 +254,8 @@ def _camera(img, p, rng, gain, tint):
 
 
 def station_photo(master_bgr, rng, tol_mm=1.45, rot_deg=2.0, gap_level=20, wall=110, outside=60, level="expected",
-                  margin=1.6, frame=None, bridge=None, falloff=None, card_at_mm=(0.0, 0.0), walls_at_mm=(0.0, 0.0)):
+                  margin=1.6, frame=None, bridge=None, falloff=None, card_at_mm=(0.0, 0.0), walls_at_mm=(0.0, 0.0),
+                  mirror=None):
     """(photo, empty, nominal): one picture of a card held in the station, a picture of the empty station taken with
     the same camera settings (own noise; the photo's brightness varies by the level's gain, the empty one's does
     not), and the card's nominal outline in the frame. The card is anywhere within +-tol_mm each way and +-rot_deg,
@@ -242,7 +264,8 @@ def station_photo(master_bgr, rng, tol_mm=1.45, rot_deg=2.0, gap_level=20, wall=
     a seed gives the same card, pose and noise with and without. `falloff`: the light over the card's place (rows along,
     1 = brightest, linear), for a card lit less at its corners; None is even light. `card_at_mm`, `walls_at_mm`: how far
     (across, along) the place the card is held at, and the walls with the bridge, stand from the middle of the picture
-    (T-0325); they too draw nothing from `rng`, and `nominal` goes with the card."""
+    (T-0325); they too draw nothing from `rng`, and `nominal` goes with the card. `mirror`: a StationMirror
+    the card reflects (T-0474), in the photo only; nothing from `rng` either."""
     p = dict(LEVELS[level])
     H, W = frame if frame else (int(MH * margin), int(MW * margin * 1.05))
     gap_px = (STATION_GAP_MM[0] * PX_PER_MM, STATION_GAP_MM[1] * PX_PER_MM)
@@ -266,6 +289,9 @@ def station_photo(master_bgr, rng, tol_mm=1.45, rot_deg=2.0, gap_level=20, wall=
         lit = np.pad(cv2.resize(np.asarray(falloff, np.float32), (MW, MH)),
                      (((H - MH) // 2, H - MH - (H - MH) // 2), ((W - MW) // 2, W - MW - (W - MW) // 2)), mode="edge")
         wc = wc * (lit ** (1 / 2.2))[..., None]
+    if mirror is not None:
+        mm = lambda n: ((np.arange(n) + 0.5 - n / 2) / PX_PER_MM).astype(np.float32)     # noqa: E731
+        wc = mirror(wc.astype(np.float32), mm(W), mm(H))
     img = canvas * (1 - a) + wc * a
     if bridge is not None:
         y_mm = ((np.arange(H) + 0.5 - H / 2) / PX_PER_MM).astype(np.float32)
