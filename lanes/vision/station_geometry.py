@@ -182,6 +182,115 @@ def print_bridge():
     return same and b["top"] > edge
 
 
+# ---------------------------------------------------------------- what the card mirrors: the camera's pale flat cable (T-0474)
+
+GLOSS, FOIL = 0.045, 0.6                              # share a card mirrors: a varnish of index 1.54 seen square on; a foil card [assumed]
+PALE, MATTE, PLAIN_GLOSS = 0.85, 0.05, 0.04           # white cable; matte black print; what plain black PLA adds as a mirror (index 1.46) [assumed]
+GREY = 0.3                                            # the grey print, at its lightest [assumed]
+CARD_WHITE = 0.85
+
+
+def _cad(path, name):
+    return float(re.search(rf"^{name} *= *([0-9.]+)", open(os.path.join(ROOT, "cad", path)).read(), re.M).group(1))
+
+
+def _cable_place():
+    """(x0, x1, y0, y1, z) of the ribbon's top over bay 1's floor, mm from the lens axis, z in the bin: from the socket's edge to
+    the far side of its lane. Its front end is taken to be the bay's front wall: 16 mm more than is drawn, so that the slot's
+    place need not be known here."""
+    lens, socket = _cad("parts/photo_station.py", "CABLE_LANE_X"), _cad("bought/camera_module3.py", "SOCKET_T")
+    w = _cad("parts/photo_station.py", "CABLE_W")
+    edge = _cad("bought/camera_module3.py", "BOARD_X") - _cad("bought/camera_module3.py", "LENS_FROM_FAR")
+    back = LENS_Z - (_cad("bought/camera_module3.py", "OVERALL") - socket)               # the board's back, Z 21.45
+    return edge, lens + w / 2, -BAY_L / 2, w / 2, back - socket / 2 + 0.15
+
+
+def _patch(u, v):
+    """Middles and area of a grid: u, v = (from, to, n)."""
+    mid = lambda a, b, n: (np.arange(n) + 0.5) * (b - a) / n + a                          # noqa: E731
+    g = np.array([(x, y) for x in mid(*u) for y in mid(*v)])
+    return g, (u[1] - u[0]) * (v[1] - v[0]) / len(g)
+
+
+def light_from_above(at):
+    """Light at a point low in bay 1 on a face that looks up, over the light at the card's centre, by what sends it: the card
+    (all white), position 7's walls, the underside of level 1's bin seen past bay 1's own walls. No strip shines on it: they
+    stand higher and shine up. One bounce; the rails and the lens's cap, which take some of it away, are left out."""
+    bay = _const_bay_top()
+    half = (POCKET_W / 2, POCKET_L / 2)
+    out = lambda p, q: (np.abs((p + (q - p) * ((bay - p[..., 2:3]) / (q[..., 2:3] - p[..., 2:3])))[..., :2]) <= half).all(-1)   # noqa: E731
+    centre = irradiance(np.array([(0.0, 0.0, CARD_Z)]), (0, 0, -1), 75.0)[0]
+
+    def sent(pts, normal, area, reflects, hidden=False):
+        light = irradiance(pts, normal, 75.0)
+        if hidden:                                    # bay 1's walls keep the strips' light off it, and hide it from the point
+            s = strip_points(75.0, 31)
+            light = light * np.array([out(s, np.broadcast_to(q, s.shape)).mean() for q in pts]) * out(np.broadcast_to(at, pts.shape), pts)
+        v = pts - np.asarray(at, float)
+        r = np.linalg.norm(v, axis=1)
+        return (reflects * light * np.clip(v[:, 2] / r, 0, None) * np.clip(-(v @ np.asarray(normal, float)) / r, 0, None)
+                / (math.pi * r ** 2)).sum() * area / centre
+    g, a = _patch((-CARD_W / 2, CARD_W / 2, 24), (-CARD_L / 2, CARD_L / 2, 32))
+    card = sent(np.c_[g, np.full(len(g), CARD_Z)], (0, 0, -1), a, CARD_WHITE)
+    walls = 0.0
+    for s in (-1, 1):
+        g, a = _patch((-half[1], half[1], 24), (LEVEL1, THROAT_Z, 10))
+        walls += sent(np.c_[np.full(len(g), s * half[0]), g], (-s, 0, 0), a, GREY)
+        g, a = _patch((-half[0], half[0], 18), (LEVEL1, THROAT_Z, 10))
+        walls += sent(np.c_[g[:, 0], np.full(len(g), s * half[1]), g[:, 1]], (0, -s, 0), a, GREY)
+    g, a = _patch((-250, 250, 100), (-250, 250, 100))
+    g = g[(np.abs(g) > half).any(1)]
+    under = sent(np.c_[g, np.full(len(g), LEVEL1)], (0, 0, -1), a, GREY, hidden=True)
+    return dict(card=card, walls=walls, under=under, all=card + walls + under)
+
+
+def _const_bay_top():
+    return P.POCKET_WALL_TOP_MM                       # 40.8: bay 1's own wall tops
+
+
+def cable():
+    """Where a glossy card shows the ribbon and how strongly, as a share of what the card's white sends to the lens. Both pass
+    the lens's film alike (light a matt surface sends back has lost the strips' polarisation), so the crossed films take
+    neither away and the share stands."""
+    x0, x1, y0, y1, z = _cable_place()
+    k = D / (D + CARD_Z - z)                          # the card is halfway to the ribbon's mirror image, about
+    light = light_from_above((x0 / 2 + x1 / 2, 0.0, z))
+    floor = light_from_above((x0 / 2 + x1 / 2, 0.0, 3.0))["all"]
+    blur = 4.74 / 1.8 * (1 - k) / 4                   # sigma at the card plane: aperture x (image - focus) / image, over 4
+    pale = PALE * light["all"] / CARD_WHITE
+    plain = MATTE * floor / CARD_WHITE + PLAIN_GLOSS  # a glossy floor mirrors, at most, the lit white card itself
+    return dict(x=(k * x0, k * x1), y=(k * y0, k * y1), z=z, scale=k, light=light, blur_sigma=blur, pale=pale, plain=plain,
+                matte=MATTE * floor / CARD_WHITE, per_degree=2 * math.radians(1) * (CARD_Z - z) * k)
+
+
+def shown(own, extra):
+    """Level of a part of the card that reflects `own`, with `extra` (share of the card's white) mirrored on top."""
+    return level_of(1.0, own + extra * CARD_WHITE)
+
+
+def print_cable():
+    c = cable()
+    x0, x1, y0, y1, z = _cable_place()
+    print("\n## The camera's flat cable (ADR-0013 Amendment 3): seen, and mirrored? (T-0474)")
+    print(f"it lies at Z {z:.1f}, {LENS_Z - z:.1f} mm below the lens face, and the lens looks up: not in view")
+    print(f"mirrored in a flat card: {c['x'][0]:.1f} to {c['x'][1]:.1f} mm across, {c['y'][0]:.1f} to {c['y'][1]:.1f} along (its true front end, y -29, "
+          f"shows at {-29.2 * c['scale']:.1f}); {c['per_degree']:.1f} mm farther for each degree the card tilts; edge out of focus, sigma {c['blur_sigma']:.2f} mm")
+    print(f"light on it, over the card's centre: {c['light']['all']:.3f} (card {c['light']['card']:.3f}, position 7's walls {c['light']['walls']:.3f}, "
+          f"level 1's underside {c['light']['under']:.3f}); none straight from the strips")
+    print("| What lies there | Its own light, share of the card's white | Mirrored by an ordinary card | by a foil card | A black (0.03) of 50 on the card reads, ordinary | foil |")
+    print("| --- | --- | --- | --- | --- | --- |")
+    for name, own in (("the pale cable", c["pale"]), ("plain black PLA", c["plain"]), ("matte black", c["matte"])):
+        print(f"| {name} | {own:.3f} | {GLOSS * own:.4f} | {FOIL * own:.4f} | {shown(.03, GLOSS * own):.0f} | {shown(.03, FOIL * own):.0f} |")
+    print(f"card's white 230 with the cable on it: {shown(CARD_WHITE, GLOSS * c['pale']):.1f}; a black with nothing mirrored: {shown(.03, 0):.0f}")
+    import synth
+    m = synth.StationMirror()
+    typed = [(m.x0_mm, c["x"][0], .1), (m.x1_mm, c["x"][1], .1), (m.y0_mm, c["y"][0], .1), (m.y1_mm, c["y"][1], .1),
+             (m.light, GLOSS * c["pale"], .0005), (m.blur_mm, c["blur_sigma"], .03)]
+    same = all(abs(have - want) <= by for have, want, by in typed)
+    print("synth.StationMirror holds these figures:", "yes" if same else "NO: correct it")
+    return same and z < LENS_Z and c["plain"] < c["pale"]
+
+
 def main():
     global STRIP_Z
     ok = True
@@ -251,6 +360,7 @@ def main():
     STRIP_Z = z0
     print(f"power: 2 x 75 mm at 8 W/m = {2 * 0.075 * 8:.1f} W (budget 5 W, ADR-0005)")
     ok &= print_bridge()
+    ok &= print_cable()
     print("\nchecks:", "ok" if ok else "FAILED")
     return 0 if ok else 1
 
