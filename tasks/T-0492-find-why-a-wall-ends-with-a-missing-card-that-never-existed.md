@@ -3,7 +3,7 @@ id: T-0492
 title: Find why one wall in 300 ends with a missing card that never existed, at a touch noise the design accepts
 lane: sim
 phase: F1
-status: review
+status: done
 priority: 2
 model: opus
 depends_on: []
