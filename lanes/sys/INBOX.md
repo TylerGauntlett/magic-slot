@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0269: ADR-0013 has Amendment 2 (bosses 18.45 mm, cable on the floor top); ICD-06 section 1 follows → see `docs/decisions/ADR-0013-camera-and-pi-placement.md`
 - from T-0241: the ICD-05 freeze row for T-0241 can close; ICD-05 3.9 no longer promises a general column migration (only `candidates`; a new column needs a line in `_migrate`) → see `lanes/app/findings/T-0241.md`
 - from T-0243: elec's report decision 3 now reads as ADR-0019 decided it (solder at the bench on parts' own lugs and leads, about 64 joints; no crimping); listed in `human/REVIEW.md` sections 2 and 6 by R-20261213-0755-synth → see `lanes/elec/findings/T-0243.md`
 - from T-0251 (review): ADR-0027 (lines 33, 154) still has the strut "hooked over the top bin's front"; drawn: a tab in a slot. P-031 joins P-027 to P-030 as missing from ADR-0012 (proposed) → see `lanes/cad/findings/T-0251.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0454: the `service` workflow's `test` job had 12 s left of its 10 minutes (run of 2026-12-27, 18:16 UTC); → see `lanes/app/findings/T-0454.md`
 - from T-0425: ICD-05 3.5 gained the rule for a card that came along unasked; → see `lanes/app/findings/T-0425.md`
 - from T-0490: a new scheduled workflow, `demo cdn` (daily); → see `lanes/demo/findings/T-0490.md`
+- from T-0491: ICD-04 and ICD-05 are marked; → see `lanes/app/findings/T-0491.md`
