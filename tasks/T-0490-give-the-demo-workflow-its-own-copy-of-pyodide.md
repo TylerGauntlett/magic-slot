@@ -3,7 +3,7 @@ id: T-0490
 title: Give the demo workflow its own copy of Pyodide, so a pull request is not red for a load from the CDN
 lane: demo
 phase: F1
-status: review
+status: done
 priority: 2
 model: opus
 depends_on: []

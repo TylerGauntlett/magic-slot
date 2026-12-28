@@ -338,6 +338,9 @@ is in [`human/calls/CALLS.md`](calls/CALLS.md).
 | --- | --- | --- | --- | --- |
 | **C-2302** | Whether the person is told that a card nobody asked for was among those they took (T-0425) | No: it is listed under "No deck" on the Decks screen, and nothing asks or interrupts | A message on Home naming the card, so it can be put back in the feed tray before the deck is sleeved | A new message in ICD-04 and the app; about half a day. The rule that finds the card is there |
 | **C-2303** | An extra card that a later list without a deck name wanted (T-0425) | It goes out to no deck | The deck of the job that brought it, as before | One condition in `jobs.deck_of` |
+| **C-2304** | What loads the page from the CDN (T-0490) | Its own daily workflow, on the published page | A job of `demo` on `main` or in its Monday schedule, on the page just built | Move one job; a slow CDN would then turn `demo` red on `main` |
+| **C-2305** | How often (T-0490) | Every day | Once a week, with the pruning of pictures | One cron line |
+| **C-2306** | Where the copy comes from (T-0490) | The CDN's own files, five tries each | The whole release from Pyodide's GitHub page, or a copy kept as a release of this repository | One function; the first run after a new version, or after GitHub drops an unused copy, still needs the CDN once |
 
 <!-- calls:previous -->
 The run before: C-2256 to C-2301, in [`human/calls/CALLS.md`](calls/CALLS.md).
