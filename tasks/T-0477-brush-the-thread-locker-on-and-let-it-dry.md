@@ -3,13 +3,13 @@ id: T-0477
 title: Say in the guide that the thread locker is brushed on and dries before the screw goes in
 lane: docs
 phase: F1
-status: todo
+status: done
 priority: 3
 model: opus
 depends_on: [T-0350]
 needs: none
 outputs: [release/guide/ASSEMBLY.md, lanes/docs/findings/T-0477.md]
-claimed_by:
+claimed_by: R-20261228-2045-worker-T-0477
 ---
 
 ## Goal
@@ -23,13 +23,13 @@ Four steps of the assembly guide name the new thread locker, S-088, and three of
 
 ## Acceptance criteria
 
-- [ ] The builder coats all five screws ahead of time and is told so before chapter 3 needs the first: the least drying time and the better one, and how to keep it off the prints.
-- [ ] Steps 3.12, 11.6, 11.7 and 15.3 use the dry screw. They say that it turns stiffly all the way and that the light pull comes only after the head sits. No step asks for a drop.
-- [ ] A builder who uses an ordinary liquid thread locker instead is told what it can do to a print and how to keep it off.
-- [ ] "Two bottles" in chapter 11 is right for S-088 and S-074, each with its own rule.
-- [ ] Step 3.9's `OPEN` on the order inside a wheel is closed with T-0350's source; it is another shop's manual for the same wheel, and the guide says no more than that.
-- [ ] `check_guides.py`, `bom`, `release checks` and `guide pages` pass (`ThreadLocker` in `lanes/bom/test_build_bom.py` reads the four Parts lines); numbers carry evidence tags.
-- [ ] Finding written with Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
+- [x] The builder coats all five screws ahead of time and is told so before chapter 3 needs the first: the least drying time and the better one, and how to keep it off the prints.
+- [x] Steps 3.12, 11.6, 11.7 and 15.3 use the dry screw. They say that it turns stiffly all the way and that the light pull comes only after the head sits. No step asks for a drop.
+- [x] A builder who uses an ordinary liquid thread locker instead is told what it can do to a print and how to keep it off.
+- [x] "Two bottles" in chapter 11 is right for S-088 and S-074, each with its own rule.
+- [x] Step 3.9's `OPEN` on the order inside a wheel is closed with T-0350's source; it is another shop's manual for the same wheel, and the guide says no more than that.
+- [x] `check_guides.py`, `bom`, `release checks` and `guide pages` pass (`ThreadLocker` in `lanes/bom/test_build_bom.py` reads the four Parts lines); numbers carry evidence tags.
+- [x] Finding written with Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
 
 ## Out of scope
 

@@ -145,3 +145,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0271: T-0290 (the lift nut) must run `python3 demo/cad_sync.py` when it empties `ACCEPTED`, or the demo workflow's `cad-positions` job and `test_cad_conflicts_are_what_the_collision_sweep_finds` fail (a comment above `ACCEPTED` says so). → see `lanes/demo/findings/T-0271.md`
 - from T-0171: lifting the last frame leaves the starter's top rail held by the tower socket and the first frame only, for as long as the bins go in; → see `lanes/demo/findings/T-0171.md`
 - from T-0285: M2.5 × 6 through the 4.5 mm reach motor mount leaves only 1.5 mm (about 3 threads) in the motor: read the mounting-hole depths of 11HS20-0674S and 17HS15-1504S1 and settle both screw lengths (proposed) → see `lanes/bom/findings/T-0285.md`
+- from T-0288: the bought cart plate is 3 mm and the bridge grips 6 mm. → see `lanes/qa/findings/T-0288.md`

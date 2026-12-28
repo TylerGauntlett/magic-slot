@@ -188,3 +188,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0423: T-0424 can be written: open the chain's outer side, lay the cables in with their plugs on; → see `lanes/bom/findings/T-0423.md`
 - from T-0426: `SETUP.md` step 7.2 stands. → see `lanes/app/findings/T-0426.md`
 - from T-0427: chapter 8 is now at 12 steps. → see `lanes/docs/findings/T-0427.md`
+- from T-0428: T-0414, T-0419, T-0424, T-0363: the upper level is chapter 16, its top segments steps 16.10 and 16.11, the lift stop 16.5; → see `lanes/docs/findings/T-0428.md`
