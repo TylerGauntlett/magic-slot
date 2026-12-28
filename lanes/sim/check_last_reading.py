@@ -1,7 +1,9 @@
-"""What it costs that `calibrate.Job.check` does not judge its last reading (T-0368; ICD-03 section 6 (b) step 5).
+"""What each limit on the last reading of `calibrate.Job.check` costs and catches (T-0368; ICD-03 section 6 (b) step 5).
 `python3 lanes/sim/check_last_reading.py [walls]` (default 200 a case, three columns, the service's job).
 
-Each case runs the job as it is and then asks the question it does not: is a pocket still more than `CHECK_MM` from where
+T-0483 chose `calibrate.STILL_OFF_MM` from this table; the job is run here with that limit off, so the table stays the same.
+
+Each case runs that job and then asks: is a pocket still more than `CHECK_MM` from where
 its bin's others put it? On a sound wall that would be a stop for nothing; with a fault it is the stop ICD-03 meant.
 The faults go on one storage pocket a wall: a lead-in whose top edge reads `d` mm off (damaged, or a blob of plastic), or
 the whole pocket `d` mm from where its bin's print puts it. All of it is [computed from assumed]: `as_built.ASSUMED`."""
@@ -21,14 +23,18 @@ import twin as T  # noqa: E402
 
 
 class Asks(S.Job):
-    """The service's job, unchanged, and what a judgement of the last reading would have found."""
+    """The service's job without its own judgement of the last reading, and what each limit would have found."""
 
     def __init__(self, link):
         super().__init__(link)
         self.still: dict[int, float] = {}      # pocket -> mm from the others' fit, after the last reading
 
     def check(self, b, meas):
-        kept = super().check(b, meas)
+        limit, C.STILL_OFF_MM = C.STILL_OFF_MM, math.inf     # T-0483: the job judges its last reading now; not here
+        try:
+            kept = super().check(b, meas)
+        finally:
+            C.STILL_OFF_MM = limit
         good = {p: d for p, d in kept.items() if d is not None and max(map(abs, d)) <= P.MAX_POCKET_OFFSET_MM}
         if len(good) >= 4:
             for p, d in good.items():
@@ -53,7 +59,7 @@ def damage(t, seed, kind, d):
     return pid
 
 
-LIMITS = (0.5, 0.6, 0.7, 0.8, 1.0, 1.2)     # mm: 0.5 is CHECK_MM, what ICD-03 said until T-0293
+LIMITS = (0.5, 0.6, 0.7, 0.8, 1.0, 1.2)     # mm: 0.5 is CHECK_MM, 0.8 is STILL_OFF_MM
 
 
 def case(name, errors, noise, walls, kind=None, d=0.0):

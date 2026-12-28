@@ -1,6 +1,6 @@
 # ICD-03: Motion — named commands between the service and the firmware
 
-Status: Draft (frozen at G2). **Draft, ready to freeze** (T-0313, 2026-12-22: every frozen-type row of finding T-0154 is closed; mark kept by T-0405, 2026-12-27) · Owner lane: `fw` · Consumer lanes: `app`, `sim`, `qa`
+Status: Draft (frozen at G2). **Draft, ready to freeze** (T-0313, 2026-12-22: every frozen-type row of finding T-0154 is closed; mark kept by T-0405 and T-0483, 2026-12-27) · Owner lane: `fw` · Consumer lanes: `app`, `sim`, `qa`
 
 First drafted by `sys` (T-0023) from finding T-0015, the twin's command set (finding T-0041) and the service state
 machine (`software/service/STATE_MACHINE.md`, finding T-0059). Revised by `fw` in T-0072, which wrote the commands
@@ -430,11 +430,14 @@ contact physics.
 5. **Centres and fit.** *r* from step 4 (above), then each pocket's offset from its walls (the table). Then, bin by bin
    (each storage bin's six grid positions, the trays excepted):
    - **Check.** A pocket with no centre, or past ±3.0 mm, is measured again (steps 2 and 4 for that pocket); with four
-     or more good, so is any more than **0.5 mm** from where the bin's other pockets put it. Up to **three** times. The
-     third reading is not held to the 0.5 mm again: the job stops and names the pocket (a bin badly seated, a damaged
-     lead-in) only when that reading has no centre or is past ±3.0 mm, and one still more than 0.5 mm off goes into the
-     fit as it is. (Until T-0293 this said "up to twice" and "still wrong: the job stops", which is what was meant and
-     not what `calibrate.Job.check` does; proposed to `sim` in finding T-0293.)
+     or more good, so is any more than **0.5 mm** from where the bin's other pockets put it. Up to **three** times. Then
+     the job stops and names the pocket (a bin badly seated, a damaged lead-in, something across the mouth) when it still has
+     no centre, is past ±3.0 mm, or is **more than 0.8 mm from there after the third reading** (T-0483; the farthest, when
+     several are). One between 0.5 and 0.8 mm goes into the fit as it is. The stop is wider than the 0.5 mm because one
+     pocket against a fit of the other five scatters more than the final fit: `[computed from assumed: python3
+     lanes/sim/check_last_reading.py, 200 walls a case]` 0.5 would stop 8 sound walls of 200 at the assumed errors, 0.8 stops
+     none. With one lead-in or one pocket out of place the worst pocket still accepted is **0.81 mm**; without this stop it
+     was 1.96. A damaged wall that the job never reads (the table above) is not noticed.
    - **Fit.** The bin's measured pockets fitted to the drawing: least-squares affine from three or more, shift, turn
      and scale from two, a shift from one. Where the bin's pockets lie on two racks and there are five or more X
      readings (centres, and the second pockets' right-hand walls), X also takes **the joint's step** as one more
@@ -496,7 +499,7 @@ empty.** Cards in them change only the time, and the "No trigger" stops of a sag
 | --- | --- | --- |
 | Touch repeatability **on a slope**, sd | **0.060** (0.497; twin's job 0.438) | 0.070: 4 (0.553); the twin's job holds there at 200 (0.490) and fails at 0.080 (`test_calibration.py` `LIMITS`, 48 walls) |
 | Bellows give, unequal between walls | **±0.6** (0.446; 0.476) | ±0.9: 3 (0.517; twin's job 2, 0.535). `LIMITS` pins ±0.9 as holding on 48 walls |
-| Each pocket's own print error, sd | 0.05, the assumed (0.35) | 0.15: 5 (0.528; twin's 2, 0.502) |
+| Each pocket's own print error, sd | 0.05, the assumed (0.35) | 0.15: 2 (0.528; the twin's job none, 0.489), and step 5's 0.8 mm stops 43 more sound walls of 200 (T-0483) |
 | Print scale | ±0.2 % (0.35) | ±0.5 %: 1 (0.505; twin's 2, 0.542) |
 | Bellows give 0 to 0.6, lip radius 4.0 to 6.5, the drawn cup's 5.2, slope angle sd 5°, sagging shelf (wall tops sd 0.8), bin shift ±2.0, trays ±0.7 | all hold (worst 0.49, give 0 to 0.6 in the twin's job) | — |
 
@@ -641,6 +644,9 @@ between this file and the **service** is caught for names only, by `software/ser
   answered jam, before a job's first card, after every 50 cards. Klipper's own name in `Endstop stepper_z still triggered after retract` is put right. **"Ready
   to freeze" is kept**: the service sends an existing command more often; no command, parameter, error name, limit, status value or refusal changed, and
   `machine.cfg` is untouched.
+- 2026-12-27, T-0483 (`app`): **calibration judges a pocket's last reading.** Section 6 (b) step 5: a pocket still more than 0.8 mm from where
+  the rest of its bin puts it after the third reading stops the job, which names it; it used to go into the fit whatever it was. The row for each pocket's own
+  print error follows. No command, limit of a command, error or status value changed, so the document **stays marked ready to freeze**: `fw` has nothing to build.
 - 2026-12-27, T-0405 (`fw`): **the wall is calibrated with cards stored.** Section 6 (b) said "pockets empty" above the job's steps, which ICD-05
   section 3.11, the service and the manual never asked for; it now says what the job needs, what its touches land on and which figures were
   taken with empty pockets. Row e and step 4 follow ICD-05's rule for the floor. The placement of a bin is cited from ICD-01 section 6. Section 2 gains a row for

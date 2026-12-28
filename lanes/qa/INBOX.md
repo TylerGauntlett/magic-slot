@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0396: OP-10 names one missing part now, the Pi's inputs (T-0395). → see `lanes/vision/findings/T-0396.md`
 - from T-0399: B-002 step 1 should also note the shape of the pump's underside, whether the valve's wires have a plus, and how long both harnesses are; → see `lanes/docs/findings/T-0399.md`
 - from T-0400: B-002 stage 1 could look at the `POWER` marks and try the meter check on the real board → see `lanes/elec/findings/T-0400.md`
 - from T-0390: B-002's proposed row (hold the cart until the motor skips) now also shows the service calibrating, if the service runs → see `lanes/app/findings/T-0390.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0404: B-002 step 11's touch noise also decides how long a pair can stay hidden after a cancel (above); → see `lanes/sim/findings/T-0404.md`
 - from T-0419: B-002 step 19 (does the lift stay where the hand leaves it) now also settles a tag in guide step 25.4 → see `lanes/docs/findings/T-0419.md`
 - from T-0420: B-002's row for the held cart should record how many pole pairs are lost and how far the bridge turned: both numbers decide the tables above → see `lanes/sim/findings/T-0420.md`
+- from T-0483: B-003's printed pocket scatter now matters twice: at sd 0.15 mm about one sound wall in five stops, at 0.05 none. → see `lanes/app/findings/T-0483.md`

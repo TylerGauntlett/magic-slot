@@ -579,7 +579,7 @@ JobResult = {card_id?, scryfall_id?, outcome?: "exact" | "name_only" | "none" | 
   | `retrieved_tray_full` | `failed` | The retrieved tray filled before the job ended (a retrieval that does not fit is refused at the start) |
   | `fault` | `failed` | The machine went to `fault` and a person restarted the service instead of answering; `fault_cause` names the cause. Without a `fault_cause`: the service met an error of its own, `message` says so |
   | `restarted` | `failed` | The service stopped while the job ran: a power cut or a restart. The card in flight was finished or looked for at the start (T-0352) |
-  | `calibration_stopped` | `failed` | `calibrate`, `check_columns`, `add_column`, or `empty_column` after its column came off: the calibration stopped at a pocket still wrong after its re-measure (ICD-03 section 6 (b) step 5); `message` names it. Nothing is in flight; the columns it was making usable stay `uncalibrated` |
+  | `calibration_stopped` | `failed` | `calibrate`, `check_columns`, `add_column`, or `empty_column` after its column came off: the calibration stopped at a pocket still wrong after its re-measure (ICD-03 section 6 (b) step 5); `message` names it, and for one still too far from its bin's others also says where it is and what to look for (T-0483). Nothing is in flight; the columns it was making usable stay `uncalibrated` |
   | `camera_uncalibrated` | `failed` | An intake or a re-verify: the camera's calibration stopped being usable during the job (`camera.why`, 2a). Nothing is in flight; cards already filed stay filed |
   | `wall_uncalibrated` | `failed` | A job that moves cards: the cart jammed and the wall could not be calibrated again (2a, `calibration_lost`), twice, or a person cancelled that; `message` names the pocket it stopped at, or says to look for what is in the cart's way. Nothing is in flight; a card that was on the cup lies in a scratch pocket or where it was going, and the catalog has it there |
   | `no_card_data` | `failed` | An intake or a re-verify: the service has no card data. A job a person asks for is refused before it starts; this is for one the service starts itself. Nothing is in flight |
@@ -840,5 +840,7 @@ No decision is left open (T-0261). What remains before the owner marks this docu
   code added.
 - 2026-12-27, T-0463: `link_lost` and `shutdown` ask for the 24 V plug first and name the USB cable last, in the app's words (2c); a card dropped on its way to
   a tray may lie in that tray's bay (2b). No path, field or code added.
+- 2026-12-27, T-0483: the `message` of a `calibration_stopped` whose pocket is still too far from the rest of its bin says where the pocket is, in
+  the app's words, and what to look for (2d). No path, field or code added.
 - 2026-12-28, T-0489: `Estimate.seconds` and `Job.seconds_left` count the `HOME` the service now sends before a job's first card and after every 50 (2.1), and a
   `jam`'s answer is followed by `HOME` before the touch that checks it (2b). No path, field, value or code added.
