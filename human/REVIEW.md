@@ -385,6 +385,9 @@ is in [`human/calls/CALLS.md`](calls/CALLS.md).
 | **C-2439** | A file of its own (T-0517) | `cad/parts/_head_scan.py`, beside the head | Inside `pick_head.py`, as the task names it: then the Klipper checks, which import the head, would also depend on the calibration job | Move two functions and add two paths to a workflow |
 | **C-2440** | How much room is enough (T-0517) | 1.0 mm | Anything above zero, which would let a part land almost with the lip | One constant |
 | **C-2441** | P-005's fault found on the way (T-0517) | Reported for `qa`; the limit is a constant whoever draws it can use | Draw P-005 here: another part, and its own task | None |
+| **C-2442** | How long the machine waits before it says the controller does not answer (T-0519) | 60 s for every move between pockets, so a pulled cable during one is reported up to 30 s later | 60 s only for the moves that can look at the track, 30 s for the rest, which needs the service to count as the firmware does | A few lines |
+| **C-2443** | A stall found while the wall is being calibrated (T-0519) | Calibrate again at once, twice at most, and the job waits (9 to 20 minutes more) | Finish the job's card first on a calibration known to be off | A few lines |
+| **C-2444** | A track switch that stays pressed after a look (T-0519) | The calibration counts as lost, as when the switch is never found | Only stop, and let the next `HOME` count it, as after a `HOME` that ends so | One line |
 
 <!-- calls:previous -->
 The run before: C-2396 to C-2437, in [`human/calls/CALLS.md`](calls/CALLS.md).

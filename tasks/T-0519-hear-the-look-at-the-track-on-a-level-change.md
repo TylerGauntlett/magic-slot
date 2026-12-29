@@ -3,7 +3,7 @@ id: T-0519
 title: Let the service hear a stall the firmware finds on a level change, and name the right switch when the track is not found
 lane: app
 phase: F1
-status: review
+status: done
 priority: 2
 model: opus
 depends_on: [T-0494]

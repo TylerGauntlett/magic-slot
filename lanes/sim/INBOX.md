@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0327: T-0326 names steps 11.6 and 11.7; → see `lanes/docs/findings/T-0327.md`
 - from T-0339: the twin seats a tray at exactly one height; → see `lanes/app/findings/T-0339.md`
 - from T-0340: the twin has no state `error` with a reason, and its `firmware_restart` always answers; → see `lanes/fw/findings/T-0340.md`
 - from T-0341: `sim-pi-parity.yml` installs `python3-starlette`, `python3-uvicorn`, `python3-yaml` and `python3-jsonschema` and also runs when `software/app/openapi.yaml` changes; → see `lanes/app/findings/T-0341.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0496: `replay.parse_stream` returns three values and `replay.TEXTS` is gone; → see `lanes/sim/findings/T-0496.md`
 - from T-0501: `demo/play/vm.py` calls `Twin.remove_column()` → see `lanes/demo/findings/T-0501.md`
 - from T-0517: a change of `calibrate.py` or `sweeps.py` now starts `cad` too, and a search that goes somewhere new fails `cad/tests/test_head_scan.py` until `PLACES` there names it. → see `lanes/cad/findings/T-0517.md`
+- from T-0519: once T-0520 has built the twin's look (its second criterion lets a travel fail with the switch's message), it can replace `Look` in `software/service/test_track_look.py`. → see `lanes/app/findings/T-0519.md`
