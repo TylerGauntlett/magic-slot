@@ -3,13 +3,13 @@ id: T-0493
 title: Let the twin's held card hang where it was picked, as the stall study's rule does
 lane: sim
 phase: F1
-status: todo
+status: claimed
 priority: 3
 model: opus
 depends_on: [T-0492]
 needs: none
 outputs: [simulation/twin/, lanes/sim/findings/T-0493.md]
-claimed_by:
+claimed_by: R-20261229-0324-worker-T-0493
 ---
 
 ## Goal
