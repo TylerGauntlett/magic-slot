@@ -25,12 +25,11 @@ jobs:
           mkdir -p out
           # TEMPORARY for T-0534, restored before review
           UA="Mozilla/5.0"
-          curl -sSL --retry 3 -A "$UA" -o out/vt307.pdf https://www.smcworld.com/catalog/en/directional/VT307-E/6-1-2-p1431-1440-vt307_en/data/6-1-2-p1431-1440-vt307_en.pdf || true
-          head -c 4 out/vt307.pdf | grep -q PDF || curl -sSL --retry 3 -A "$UA" -o out/vt307.pdf https://www.smcworld.com/upfiles/etc/discon/en/oldpdf/VT307-old-e.pdf || true
-          curl -sSL -A "$UA" "https://www.kamoer.com/us/product/detail.html?id=3003" -o out/k.html || true
-          echo "=== KAMOER RAW"; grep -n -i -E "pdf|\\.(png|jpe?g)|ajax|api|V ?DC|24V|kpa" out/k.html | cut -c1-600 | tail -80 || true
-          for p in $(grep -oiE '[^"'"'"'(= ]+\.pdf' out/k.html | sort -u | head -4); do case "$p" in http*) u="$p";; *) u="https://www.kamoer.com$p";; esac; echo "PDF $u"; curl -sSL --max-time 90 -A "$UA" -o "out/kvp04-$(echo "$p" | md5sum | cut -c1-6).pdf" "$u" || true; done
-          rm -f out/k.html
+          curl -sSL --retry 3 -A "$UA" -o out/full.skip "https://www.clippard.com/downloads/PDF_Documents/Clippard%20Full%20Line%20Catalog/Clippard%20Catalog%20by%20Section/electronic-valves.pdf" || true
+          sudo apt-get install -y -qq qpdf > /dev/null; qpdf out/full.skip --pages . 1-18 -- out/clip.pdf || true; rm -f out/full.skip
+          for u in "https://www.clippard.com/part/EV-3-24" "https://www.clippard.com/part/M-EV-3-24" "https://aheinfo.com/product/clippard-ev-3-24-elec-valve/" "https://aheinfo.com/product/clippard-m-ev-3-24-elec-valve/"; do
+            echo "=== PAGE $u"; curl -sSL --max-time 40 -A "$UA" -w "\nHTTP %{http_code}\n" "$u" | python3 -I -c "import re,html,sys;t=sys.stdin.buffer.read().decode('utf-8','replace');t=re.sub(r'(?s)<(script|style)[^>]*>.*?</(script|style)>',' ',t);print(re.sub(r'\\s+',' ',html.unescape(re.sub(r'<[^>]+>',' ',t)))[:6000])" || true
+          done
           for f in out/*.pdf; do
             [ -s "$f" ] || continue
             file "$f"; pdfinfo "$f" || true
