@@ -554,7 +554,7 @@ STARTER_PRINTED = {
     "beam_root": 1, "bin_back": 1, "bin_back_first": 1, "bin_base_board": 1, "bin_base_pi": 1, "bin_clip": 6, "bin_cord_bung": 1,
     "bin_deck_board": 1, "bin_deck_pi": 1, "bin_frame": 2, "bin_keeper": 8, "bin_lid": 1, "bin_lid_first": 1, "bin_plug": 3,
     "bin_reed_holder": 2, "bin_shell": 2, "bin_shell_cam": 1, "bin_shell_io": 1, "bin_strut": 2, "bin_tower": 1, "bin_tower_base": 1, "bin_tower_lid": 1,
-    "bin_tower_stop": 1, "bin_tower_top": 1, "bin_tray": 3, "bin_window": 3, "lens_film_cap": 1, "lens_film_ring": 1, "mast_cap": 1, "peel_post_2": 2, "pick_head": 1,
+    "bin_tower_stop": 1, "bin_tower_top": 1, "bin_tray": 3, "bin_window": 3, "lens_film_cap": 1, "lens_film_ring": 1, "mast_cap": 1, "peel_post_2_5": 2, "pick_head": 1,
     "pick_head_mount": 1, "pick_head_plunger": 1, "screen_frame": 1, "track_motor_mount": 1,
     "bin_cap": 1, "bin_cap_base": 1, "bin_cap_lid": 1, "bin_cap_top": 1, "bin_prop": 1,
 }
@@ -564,7 +564,7 @@ PRINTED_LEFT_OUT = {
     "reach_motor_mount": "PETG: S-087", "loop_arm": "PETG: S-087", "mast_loop_foot": "PETG: S-087",
     "photo_station": "B-001's stand, its box, in black: S-086", "photo_station_frame": "B-001's stand, in the grey spool S-081",
     "photo_station_frame_wide": "B-001's stand, in the grey spool S-081",
-    "peel_post_1": "B-002's other post heights, printed for the bench only", "peel_post_3": "B-002's other post heights, printed for the bench only",
+    "peel_post_2": "B-002's other post heights, printed for the bench only", "peel_post_3": "B-002's other post heights, printed for the bench only",
     "pocket_study": "a bench study of the pocket's lead-in (T-0057), not a piece of the machine",
     "sample_tray": "the toolchain's first sample (T-0012), not a piece of the machine",
     "retriever_envelope": "the space the retriever sweeps, a drawing aid that is never printed",

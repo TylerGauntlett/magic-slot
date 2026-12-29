@@ -190,3 +190,6 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0427: chapter 8 is now at 12 steps. → see `lanes/docs/findings/T-0427.md`
 - from T-0428: T-0414, T-0419, T-0424, T-0363: the upper level is chapter 16, its top segments steps 16.10 and 16.11, the lift stop 16.5; → see `lanes/docs/findings/T-0428.md`
 - from T-0436: `demo/play/README.md` is the only guide to the playground; → see `lanes/demo/findings/T-0436.md`
+- from T-0441: the manual's three `OPEN`s on correcting a card, on Review and on exporting (`USER_MANUAL.md`) can be written. → see `lanes/app/findings/T-0441.md`
+- from T-0445: T-0424: `W11` is cut to 1,900 mm, not 1,950, so T-0422's cutting plan leaves 50 mm more on those two pieces; → see `lanes/cad/findings/T-0445.md`
+- from T-0424: T-0363, T-0414, T-0419: chapters 14 to 22 are 16 to 24 (a step keeps its own number: 21.1 is 23.1, 16.5 is 18.5). → see `lanes/docs/findings/T-0424.md`

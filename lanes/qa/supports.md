@@ -65,9 +65,9 @@ readings are in, set `BRIDGE_MM` to the bridge reading + 0.5, `REACH_MM` to the 
 | `loop_arm` | 47.4 × 87.1 × 17.0 | yes | 86 | 3 | — | — | — | no supports |
 | `mast_cap` | 16.0 × 25.8 × 20.0 | yes | 160 | 4 | 5 | 48 | < 1 | **supports here** |
 | `mast_loop_foot` | 9.5 × 24.6 × 37.0 | yes | 47 | 3 | 1 | — | — | no supports |
-| `peel_post_1` | 6.0 × 6.0 × 14.0 | yes | 12 | — | 1 | — | — | no supports |
-| `peel_post_2` | 6.0 × 6.0 × 13.0 | yes | 12 | — | 1 | — | — | no supports |
-| `peel_post_3` | 6.0 × 6.0 × 12.0 | yes | 12 | — | 1 | — | — | no supports |
+| `peel_post_2` | 8.0 × 6.0 × 13.0 | yes | 12 | — | 1 | — | — | no supports |
+| `peel_post_2_5` | 8.0 × 6.0 × 12.5 | yes | 12 | — | 1 | — | — | no supports |
+| `peel_post_3` | 8.0 × 6.0 × 12.0 | yes | 15 | — | 1 | — | — | no supports |
 | `photo_station` (B-001 stand) | 130.4 × 154.8 × 137.8 | yes | 1,100 | 20 | — | — | — | no supports |
 | `photo_station_frame` (B-001 stand) | 134.2 × 158.6 × 44.0 | yes | 42 | 6 | — | — | — | no supports |
 | `photo_station_frame_wide` (B-001 stand) | 134.2 × 158.6 × 8.2 | yes | 440 | 30 | 2 | — | — | no supports |
@@ -109,4 +109,4 @@ Left bare on purpose, although past the one-sided limit:
 With a 10 mm bridge and a 2 mm one-sided reach in place of 60 and 6:
 
 - would then need supports: `bin_base`, `bin_base_board`, `bin_base_pi`, `bin_cap_base`, `bin_shell`, `bin_shell_cam`, `bin_tower`, `bin_tower_base`, `bin_tray`, `photo_station`, `screen_frame`.
-- still none: `bin_back`, `bin_back_first`, `bin_board_tray`, `bin_cap`, `bin_cap_lid`, `bin_cap_top`, `bin_clip`, `bin_cord_bung`, `bin_deck_board`, `bin_deck_pi`, `bin_frame`, `bin_keeper`, `bin_lid`, `bin_lid_first`, `bin_plug`, `bin_prop`, `bin_reed_holder`, `bin_strut`, `bin_tower_lid`, `bin_tower_stop`, `bin_window`, `lens_film_cap`, `lens_film_ring`, `loop_arm`, `mast_loop_foot`, `peel_post_1`, `peel_post_2`, `peel_post_3`, `photo_station_frame`, `photo_station_frame_wide`, `pick_head_mount`, `pocket_study`, `reach_motor_mount`, `sample_tray`, `track_motor_mount`.
+- still none: `bin_back`, `bin_back_first`, `bin_board_tray`, `bin_cap`, `bin_cap_lid`, `bin_cap_top`, `bin_clip`, `bin_cord_bung`, `bin_deck_board`, `bin_deck_pi`, `bin_frame`, `bin_keeper`, `bin_lid`, `bin_lid_first`, `bin_plug`, `bin_prop`, `bin_reed_holder`, `bin_strut`, `bin_tower_lid`, `bin_tower_stop`, `bin_window`, `lens_film_cap`, `lens_film_ring`, `loop_arm`, `mast_loop_foot`, `peel_post_2`, `peel_post_2_5`, `peel_post_3`, `photo_station_frame`, `photo_station_frame_wide`, `pick_head_mount`, `pocket_study`, `reach_motor_mount`, `sample_tray`, `track_motor_mount`.

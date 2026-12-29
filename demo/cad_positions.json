@@ -2902,9 +2902,9 @@
   },
   "peel_post_left": {
    "box": [
-    -55.0,
+    -57.0,
     152.5,
-    45.1,
+    45.6,
     -49.0,
     158.5,
     58.1
@@ -2916,15 +2916,15 @@
     "Z",
     "Y"
    ],
-   "note": "P-004 peel post, the 2 mm variant (1 and 3 mm are the bench's other two)",
-   "part": "peel_post_2"
+   "note": "P-004 peel post, the 2.5 mm variant, tip outward (2 and 3 mm are the bench's other two)",
+   "part": "peel_post_2_5_left"
   },
   "peel_post_right": {
    "box": [
     -25.0,
     152.5,
-    45.1,
-    -19.0,
+    45.6,
+    -17.0,
     158.5,
     58.1
    ],
@@ -2935,8 +2935,8 @@
     "Z",
     "Y"
    ],
-   "note": "P-004 peel post, the 2 mm variant (1 and 3 mm are the bench's other two)",
-   "part": "peel_post_2"
+   "note": "P-004 peel post, the same print as the left one turned half round, tip outward",
+   "part": "peel_post_2_5_right"
   },
   "pick_head": {
    "box": [
@@ -4319,7 +4319,8 @@
      "mast_cap": 1,
      "mast_loop_foot": 1,
      "mast_umbilical": 1,
-     "peel_post_2": 2,
+     "peel_post_2_5_left": 1,
+     "peel_post_2_5_right": 1,
      "pick_head": 1,
      "pick_head_mount": 1,
      "pick_head_plunger": 1,

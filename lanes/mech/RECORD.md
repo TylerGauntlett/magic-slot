@@ -3,6 +3,8 @@
 Status: Proposed
 Reviewed by Tyler: no (ticked in `human/GATES.md`; nothing waits on it)
 
+> **Status note (R-20261229-0122-synthesizer, 2026-12-29).** Merged: T-0482 (partly met). **No headline changed.** The peel posts stand 34 mm apart with tips 2.5 mm behind the cup's lip (were 30 and 2): `cad/parts/pick_head.py`, insert `peel_post_2_5`. `lanes/mech/peel_posts.py` (in `cad.yml`) keeps a held card's hang inside TH-P16's first mark even with the bellows fully closed. "Doubles are not made worse" holds in 14 of 24 computed cases; in the other 10 a second card is bent off less hard, geometry only: B-002 steps 5 to 8 decide, with the 2 mm pair next. ADR-0006 Amendment 1: the camera sees a card bowed by up to 4.3 mm (T-0508, vision). ICD-01 section 4 gained a sentence. In progress: T-0486 (#725). In review: T-0484 (#722). Ready: T-0509 (does the top rail stay up with both struts beside a column off; ADR-0016 Amendment 3 C7 item 8's "drop").
+
 > **Status note (R-20261227-1757-synthesizer, 2026-12-27, evening).** Merged: T-0372, T-0393. **No headline changed.** `section_check.py` reads the lift's `run_current` from the pin file the install puts on the Pi and holds all three motors' screws against their sheets; `home_strip.py` (in `cad.yml`) holds the setting strip's room behind the home switch and the hex key's way. **ICD-01 is marked ready to freeze; its open list is empty.** T-0482 may still change section 4: better in before the freeze. **The track chain has 1.1 mm of straight run left at the hard stop of four columns, not 31; a chain one link short does not reach. The mast chain is drawn at its rated R15 with no margin. `base_layout.py` keeps 1.0 mm beside the chain's bend at home (C-2241 to C-2244).** **New: T-0486**, the track motor's radial load at a jam (24 N) against its sheet's 21 N (C-2255); T-0484 (the reviewer's): the lever connectors' real height in the base layout. Ready: T-0482, T-0484, T-0486.
 
 > **Status note (R-20261227-0530-synthesizer, 2026-12-27).** No mech task merged. **No headline changed.** T-0393 gained a criterion (ICD-01 section 4 names TH-P16's old mark in two places). **New: T-0482**, the peel posts' set-back and spacing chosen for the hang of a held card as well as for doubles; it may change ICD-01 section 4 and ADR-0006's ±2.5 mm, so it is better merged before the G2 freeze, though G2 does not wait on it. Ready: T-0372, T-0393 (before G2), T-0482.
@@ -154,7 +156,7 @@ Picking two cards at once is the main risk. Three defences, in order:
 
 | Defence | What it does | Status |
 | --- | --- | --- |
-| Peel posts on the head | The cup pulls the top card up against two posts, bowing it so a second card peels off | [assumed] to work; B-002 tries three post settings |
+| Peel posts on the head | The cup pulls the top card up against two posts, bowing it so a second card peels off | [assumed] to work; tips 34 mm apart, 2.5 mm behind the cup's lip, chosen so that a flat card's edges also stay clear of the wall tops (T-0482); B-002 tries three set-backs |
 | Lip at the pocket mouth | Holds back a card that follows the first | [assumed]; B-002 tries variants |
 | Stack-height check | The head records the height at which it touches each stack. One card is 0.305 mm [verified, ADR-0003]; a height that disagrees with the catalog marks the pocket suspect | Needs touch repeatability of ±0.10 mm [assumed achievable]; B-002 step 11 measures it |
 

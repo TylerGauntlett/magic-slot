@@ -136,3 +136,12 @@ it:
 - **Revisit if**: B-001 shows the standard lens cannot hold focus at 110 mm, or glare persists with strips at
   60 mm, or `mech` cannot give 125 mm of height — then take B. If B's corners are too soft for the collector line
   as well, a fixed photo station with more room becomes the next option.
+
+## Amendment 1 (T-0482, 2026-12-28): how a held card stands over the camera
+
+A held card is not flat: the bellows draws its middle up and the head's peel posts hold its sides down. From a flat card on the relaxed lip
+(the 112.8 mm of ICD-01 section 5), the face's middle stands **up to 4.0 mm further** from the lens (the bellows' whole stroke, with any posts) and
+its lowest edge **up to 0.3 mm nearer** (3.1 mm with the posts as drawn before T-0482, bellows fully closed). The bow is at most **4.3 mm**
+`[derived from assumed: lanes/mech/peel_posts.py]`. So the ±2.5 mm asked above is met only about a focus set **1.9 mm beyond** the flat card's distance:
+from there the whole face lies within ±2.2 mm. Focused on the flat card, the middle of the face is 1.5 mm outside. Nothing drawn moves: the camera's focus is a
+setting, and `vision` decides it. B-002 step 38 measures the closing and the hang.

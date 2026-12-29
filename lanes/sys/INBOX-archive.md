@@ -125,3 +125,5 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0257: P-027 to P-031 are not in ADR-0012 (proposed, already listed); `[decided: …]` is used as an evidence tag in the guide (T-0292 decides or proposes it); the architecture's depth leaves out the screen frame (**T-0200**, amended) → see `lanes/docs/findings/T-0257.md`
 - from T-0258, T-0260, T-0280: ICD-06 section 5 (T-0294), ICD-03 section 6 (T-0293) and ICD-05 3.3 / 3.4 (T-0291) each changed and each has a follow-up before the freeze; ICD-05's `rematch` is a ninth correction reason → see `sync/runs/R-20261213-1623-synth.md`
 - from T-0261: T-0154 row 6 can close, and so can row 3. → see `lanes/app/findings/T-0261.md`
+- from T-0192: `human/REVIEW.md` OP-3's "not drawn: the add-on column (T-0192)" and the O-5 row of the overrides table can drop T-0192; → see `lanes/cad/findings/T-0192.md`
+- from T-0291: ICD-05's freeze row for T-0291 can close; → see `lanes/app/findings/T-0291.md`
