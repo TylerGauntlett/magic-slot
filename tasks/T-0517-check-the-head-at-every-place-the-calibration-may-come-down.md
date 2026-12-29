@@ -3,7 +3,7 @@ id: T-0517
 title: Check the pick head's clearance at every place the calibration may come down, not only on the slopes
 lane: cad
 phase: F1
-status: claimed
+status: review
 priority: 2
 model: opus
 depends_on: [T-0516]
