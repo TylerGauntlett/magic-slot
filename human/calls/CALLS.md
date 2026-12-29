@@ -2448,3 +2448,5 @@ Smaller calls, each cheap to reverse; the finding named has the alternative and 
 | **C-2424** | How a tray's top is found (T-0516) | Its own floor's touch plus the drawn depth, when lower than the land beside it | Ask for trays to be pushed home more exactly, or accept misread trays | One line |
 | **C-2425** | Whether the frozen ICD-03 needs an ADR for this (T-0516) | A change-log line: tuning values and the order of the service's own touches | An ADR naming five lanes that have nothing to change | Write the ADR |
 | **C-2426** | Checking the two jobs against each other (T-0516) | 200 walls and the band kept at 0.06 mm | Keep 48 walls and widen the band, which would hide a real difference | One number |
+| **C-2427** | How long one stream's Klipper may take before it is killed and its stream failed (T-0496) | 300 s; the longest stream takes about 20 s alone | No limit, as before: a hang uses up the job's 20 min and names nothing | One number (`STREAM_LIMIT_S`) |
+| **C-2428** | `sim e2e`'s job limit (T-0496) | Left at 20 min | Lower it, so a hang ends sooner | One line |

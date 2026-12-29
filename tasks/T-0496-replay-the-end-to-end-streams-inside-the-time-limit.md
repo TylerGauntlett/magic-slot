@@ -3,7 +3,7 @@ id: T-0496
 title: Replay the end-to-end suite's command streams on all the runner's cores, so a slow runner does not cancel a required check
 lane: sim
 phase: F1
-status: review
+status: done
 priority: 3
 model: opus
 depends_on: [T-0492]
