@@ -1009,7 +1009,7 @@ function go(i, jump = false) {
   const was = F[idx];
   idx = Math.max(0, Math.min(F.length - 1, i));
   if (was.grow != null && F[idx].grow == null) for (const id of growCovers) coverK[id] = 0;      // a cover caught on its way on
-  growK = 0;
+  growK = F[idx].back ? 1 : 0;                  // the playground plays a step backward when a column comes off (T-0501)
   from = Object.assign({}, jump ? target(F[idx]) : pose);
   to = target(F[idx]);
   via = jump ? [] : corners(F[idx]);
@@ -1041,7 +1041,7 @@ function loop(now) {
   pose = along(from, to, e, via);
   if (explodeK !== explodeTo) explodeK = Math.abs(explodeTo - explodeK) < 0.01 ? explodeTo : explodeK + (explodeTo - explodeK) * 0.12;
   for (const id in trays) { const t = trays[id]; t.slide += (t.target - t.slide) * Math.min(1, 0.07 * speed()); }
-  growK = k;
+  growK = F[idx].back ? 1 - k : k;
   coversStep(now);
   applyPose(pose);
   if (playing && k >= 1) { if (idx < F.length - 1) go(idx + 1); else { playing = false; playBtn.textContent = "▶ Replay"; } }

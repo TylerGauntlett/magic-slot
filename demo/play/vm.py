@@ -48,7 +48,8 @@ log = logging.getLogger("card-catalog.play")
 TRAYS = {"feed": "input", "retrieved": "output", "reject": "reject"}        # ICD-04's tray names to ICD-05's pocket roles
 PERSON_OPS = {"pull": "pull", "push": "close", "put": "load", "take": "take", "open_cover": "cover_off", "close_cover": "cover_on",
               "clear_jam": "jam_cleared", "next": "arranged", "power_cut": "power_cut"}
-COLUMN_STEPS = ("cap_off", "base_on", "bins_on", "frame_on", "covers_on", "cap_on")      # `demo/grow.json`'s, which the picture plays (a test holds them)
+COLUMN_STEPS = ("cap_off", "base_on", "bins_on", "frame_on", "covers_on", "cap_on")      # `demo/grow.json`'s, which the picture plays (a test holds them);
+                                                                      # a column comes off by the same list backward (ADR-0027 Amendment 3)
 DRAWN_COLUMNS = 3                                                      # as wide as cad's manifest draws the wall (`demo/cad_positions.json`; the same test)
 FAULTS = ("missed", "double", "jam", "blocked", "unseated")            # what `person("next", fault=…)` may ask of the twin
 SAVED_FORMAT = 2                                                      # of `VM.saved`'s file and `VM.kept`'s first part (T-0439)
@@ -167,7 +168,8 @@ class VM:
         self._kept: tuple | None = None                          # `kept`: the catalog's version and `_standing` as last given
         self._looker = None
         self.columns = columns
-        self.column_step = 0                                     # how many of `COLUMN_STEPS` are done; the end cap is off while it is not 0
+        self.column_step = 0                                     # how many steps of the change under way are done; the end cap is off while it is not 0.
+                                                                 # Which change: a wall as wide as is drawn can only lose a column, the starter only gain one
         self.rates = "none"                                      # which of `rate_sets()` the twin draws its faults from
         self._db = None                                          # the running service's own connection to the catalog
         self._dark = False                                       # the plug was pulled and the service has not been started again
@@ -559,6 +561,8 @@ class VM:
             f["path"] = [[round(x, 3), round(y, 3), lv] for x, y, lv in t.path]
         if t.wall.columns < DRAWN_COLUMNS:                       # the walk-through's first act draws the starter by this, and a column going on
             f["grow"] = self.column_step
+        elif self.column_step:                                   # one coming off: the picture is that of the same wall going up, so far from its end
+            f["grow"] = len(COLUMN_STEPS) - self.column_step
         if send:
             self._send(f)
         return f
@@ -604,7 +608,7 @@ class VM:
             t.open_cover()
             self.frame(PERSON_OPS[act], None)
         elif act == "close_cover" and self.column_step > 1:
-            raise Refused("The end cap is off and the new column half built: finish it first.")
+            raise Refused("The end cap is off and the column half built: finish it first.")
         elif act == "close_cover":
             t.close_cover()
             self.column_step = 0                                 # the end cap back where it was, if that is what was off
@@ -623,6 +627,8 @@ class VM:
             t.lost.clear()
         elif act == "column":
             self._column(how.get("step"))
+        elif act == "column_off":
+            self._column_off(how.get("step"))
         elif act == "power_cut":
             self._plug_out()
             self.frame(PERSON_OPS[act], None, "power_loss")
@@ -652,9 +658,37 @@ class VM:
             t.open_cover()
         elif step == "cap_on":
             t.add_column()
+        self._column_drawn(step, self.column_step + 1)
+
+    def _column_off(self, step) -> None:
+        """One of a person's steps of taking the last column off: `COLUMN_STEPS` backward, each named by the step it undoes (T-0501). The
+        first opens the cover loop; with the last the wall is a column shorter and the loop is closed (`Twin.remove_column`). As for
+        adding one, the service is told nothing: it finds out from the loop and by counting."""
+        import params as P  # noqa: PLC0415
+        t, done = self.twin, self.column_step
+        last = t.wall.columns - 1
+        if last < P.COLUMNS_MIN:
+            raise Refused("Only a column you added comes off: columns 1 and 2 are the machine.")
+        if step != COLUMN_STEPS[-1 - done]:
+            raise Refused("That is not the next step.")
+        if not done:                                             # all that `Twin.remove_column` asks for, before anything is taken apart
+            if n := sum(len(p.stack) + len(p.lodged) for p in t.pockets.values() if p.column == last):
+                raise Refused(f"Column {last + 1} still holds {n} {'card' if n == 1 else 'cards'}. In the app, More › Columns › Empty a column moves them first.")
+            if t.x_mm != 0.0 or t.down or t.held:
+                raise Refused("The retriever is out in the wall. In the app, More › Columns › Empty a column parks it in the tower first.")
+            t.open_cover()
+        elif done == len(COLUMN_STEPS) - 1:
+            t.remove_column()
+        self._column_drawn(step, len(COLUMN_STEPS) - done, back=True)
+
+    def _column_drawn(self, step: str, grow: int, back: bool = False) -> None:
+        """One more step is done, and here is its frame: step number `grow` of the picture's, played backward if `back`. The last one is
+        still drawn as a step, on a wall that is whole after it."""
         self.column_step += 1
         f = self.frame(step, None, send=False)
-        f["grow"] = self.column_step                             # the last step is still drawn as one, on a wall that is whole after it
+        f["grow"] = grow
+        if back:
+            f["back"] = True
         self._send(f)
         self.column_step %= len(COLUMN_STEPS)
 
