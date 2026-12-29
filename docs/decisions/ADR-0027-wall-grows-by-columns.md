@@ -520,3 +520,19 @@ the track motor warm under printed plastic for as long as a person leaves the jo
 This is no new case: the same happens after every ten idle minutes and every power cut, and `HOME` is safe from any position (ADR-0020).
 
 **Revisit if:** B-002 shows the carriage sinking fast enough to be heard or to hurt something at the bottom (then ADR-0003's 2 mm screw).
+
+## Amendment 6 (T-0494, R-20261229-0340-worker-T-0494, 2026-12-29): the track is looked at on level changes too
+
+**Status:** Proposed (agent decision, ADR-0014). Incremental: firmware only; no part, order, width, name or command changes.
+
+**What was wrong.** A stalled track motor shows only at the next `HOME`: at a job's start and every 50 cards (T-0489), 16 to 20 s each.
+
+**Decision: every fifth level change with nothing on the cup homes the track alone, in the tower, before the lift moves** (about 1.2 s), and counts
+a stall in `track_slips` as `HOME` does. Reading the switch without a homing move was rejected: a parked cart stands on the switch's trip point,
+so a sound cart may read either way (finding T-0494).
+
+**Lanes affected** (ICD-03 is frozen; ADR-0021 decision 5): `app` (a travel command can answer that the X switch was not found, and `track_slips` can
+go up without a `HOME`; today's service stays correct, only later than it could be), `sim` (the twin has neither the look nor its time), `qa` (B-002's held cart
+settles `look_every`). `mech`, `cad`, `elec`: nothing; the cart meets the switch as `HOME` has it do.
+
+**Revisit if:** B-002 shows that a held cart hardly ever loses a step (then `look_every: 0`), or the X switch repeats worse than 0.6 mm.
