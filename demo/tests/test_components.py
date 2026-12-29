@@ -118,7 +118,7 @@ def test_the_screen_is_drawn():
     assert (ids["touch-display"]["bom_id"], ids["touch-display"]["cad"]["ref"]) == ("S-043", "instance:touch_display")
     assert (ids["display-cable"]["bom_id"], ids["display-cable"]["cad"]["ref"]) == ("S-056", "instance:display_cable")
     assert not {"S-043", "S-056"} & {x["bom_id"] for x in DOC["excluded"]}
-    twice = json.loads((build.ROOT / "demo" / "blueprint.json").read_text())["stated_twice"]
+    twice = json.loads((build.ROOT / "demo" / "blueprint.json").read_text())["same_part"]
     assert twice["touch_display"] == ["touch-display"] and twice["display_cable"] == ["display-cable"]   # the manifest draws them
     for iid in ("touch_display", "display_cable"):
         assert CAD["instances"][iid]["box"] and CAD["instances"][iid]["fidelity"] == "designed", iid
@@ -219,13 +219,75 @@ def test_every_part_cad_places_takes_cad_s_position():
     assert by["track-rail"]["size_mm"] == [round(rail[k + 3] - rail[k], 3) for k in range(3)]
 
 
-def test_a_different_position_for_a_part_cad_places_fails_the_build():
+SAME = json.loads(build.BLUEPRINT.read_text())["same_part"]
+
+
+def test_no_position_is_typed_beside_cads():
+    """ADR-0023 OP-5 as its Amendment 2 reads it (T-0475): a part or run that cad places carries no coordinate of its own, not even cad's
+    value, and every component that is one of cad's instances names cad's box."""
+    assert build.stated_once.typed_twice(DOC, SAME) == []
+    by = {e["id"]: e for e in DOC["components"] + DOC["paths"]}
+    assert len(SAME) >= 29
+    for iid, ids in SAME.items():
+        assert iid in CAD["instances"], iid
+        for cid in ids:
+            e = copy.deepcopy(by[cid])
+            assert build.stated_once.typed_twice({"components": [e], "paths": []}, {iid: [cid]}) == []
+            if "points_mm" in e:
+                i = e["cad"]["points"][0]
+                e["points_mm"][i] = next(p for p in resolved()["paths"] if p["id"] == cid)["points_mm"][i]
+            else:
+                e["position_mm"] = next(p for p in resolved()["components"] if p["id"] == cid)["position_mm"]
+            assert len(build.stated_once.typed_twice({"components": [e], "paths": []}, {iid: [cid]})) == 1, cid
+            del e["cad"]                                              # taking the reference off does not hide it
+            assert len(build.stated_once.typed_twice({"components": [e], "paths": []}, {iid: [cid]})) == 1, cid
+
+
+def test_a_position_typed_for_a_part_cad_places_fails_the_build():
     doc = copy.deepcopy(DOC)
     mast = next(e for e in doc["components"] if e["id"] == "mast-column")
-    mast["position_mm"] = [-37.0, 229, 60]                            # where the manifest placeholder has it, 4 mm off the envelope
+    mast["position_mm"] = [-37.0, 229, 60]                            # 6 mm off cad's
     assert any(p.startswith("mast-column: states position_mm") for p in problems(doc))
-    mast["position_mm"] = resolved()["components"][[e["id"] for e in DOC["components"]].index("mast-column")]["position_mm"]
-    assert problems(doc) == []                                        # restating cad's own value is allowed
+    mast["position_mm"] = next(e for e in resolved()["components"] if e["id"] == "mast-column")["position_mm"]
+    assert any(p.startswith("mast-column: states position_mm") for p in problems(doc))      # cad's own value goes stale just as well
+
+
+def test_a_part_and_a_run_follow_cads_box():
+    """Move cad's boxes and everything placed in them moves by the same amount: nothing about their place is typed here (T-0475)."""
+    cad = copy.deepcopy(CAD)
+    for box in [i["box"] for i in cad["instances"].values() if i["box"]] + [e["box"] for e in cad["envelopes"].values()]:
+        for k, d in enumerate((3.0, -2.0, 1.5)):
+            box[k] += d
+            box[k + 3] += d
+    moved = copy.deepcopy(DOC)
+    assert build.place_from_cad(moved, cad)[0] == []
+    for was, now in zip(resolved()["components"], moved["components"]):
+        want = [a + (d if was.get("cad") else 0) for a, d in zip(was["position_mm"], (3.0, -2.0, 1.5))]
+        assert all(abs(a - b) < 0.002 for a, b in zip(now["position_mm"], want)), was["id"]
+    for was, now in zip(resolved()["paths"], moved["paths"]):
+        first, last = (was.get("cad") or {}).get("points", [0, len(was["points_mm"]) - 1] if was.get("cad") else [1, 0])
+        for i, (p, q) in enumerate(zip(was["points_mm"], now["points_mm"])):
+            want = [a + (d if first <= i <= last else 0) for a, d in zip(p, (3.0, -2.0, 1.5))]
+            assert all(abs(a - b) < 0.002 for a, b in zip(q, want)), (was["id"], i)
+
+
+def test_the_wheels_sit_on_the_axles_cad_draws():
+    """The eight V-wheels lie in cad's drawn pairs: rim to the pair's end, and along the axle where cad/bought/v_wheel.py puts the wheel's
+    middle. Its constants are read with the CAD kernel stubbed out, so the check runs without it (T-0475)."""
+    from types import SimpleNamespace
+    from unittest import mock
+    with mock.patch.dict(sys.modules, {"build123d": mock.MagicMock()}):
+        V = SimpleNamespace(**{})
+        exec(compile((build.ROOT / "cad" / "bought" / "v_wheel.py").read_text(), "v_wheel.py", "exec"), V.__dict__)
+    by = {e["id"]: e for e in DOC["components"]}
+    along = V.HEAD_K + V.PLATE_T + V.MID
+    for n in range(1, 5):
+        cart, lift = by[f"cart-wheel-{n}"], by[f"lift-wheel-{n}"]
+        assert cart["size_mm"] == lift["size_mm"] == [V.OD, V.OD, V.W]
+        assert cart["cad"]["offset_mm"] == [0, 0, -along] and cart["cad"]["at"][2] == 1          # hangs: the heads are on top
+        assert lift["cad"]["offset_mm"] == [0, along, 0] and lift["cad"]["at"][1] == 0
+    at = {e["id"]: e["position_mm"] for e in resolved()["components"]}
+    assert at["cart-wheel-2"][0] - at["cart-wheel-1"][0] == at["lift-wheel-3"][2] - at["lift-wheel-1"][2] == 40.0
 
 
 def test_a_different_axis_or_fidelity_for_a_part_cad_places_fails_the_build():
@@ -259,8 +321,8 @@ def test_a_part_that_does_not_fit_its_cad_box_is_reported():
 
 def test_a_run_cad_places_must_stay_in_cad_s_box():
     doc = copy.deepcopy(DOC)
-    next(e for e in doc["paths"] if e["id"] == "reach-belt")["points_mm"][0][2] += 40.0
-    assert any(p.startswith("reach-belt: points") for p in problems(doc))
+    next(e for e in doc["paths"] if e["id"] == "reach-belt")["points_mm"][0]["offset_mm"][2] += 40.0
+    assert any(p.startswith("reach-belt: points") and "outside" in p for p in problems(doc))
 
 
 def test_one_frame_and_one_depth():
@@ -337,11 +399,14 @@ def test_a_loop_takes_its_place_from_cads_room_and_only_its_stated_stretch_must_
     for rid, stretch in (("w-loop-track", [3, 4]), ("w-loop-mast", [0, 1]), ("w-loop-beam", [0, 2])):
         assert runs[rid]["cad"]["points"] == stretch
     moved = copy.deepcopy(DOC)
-    next(e for e in moved["paths"] if e["id"] == "w-loop-mast")["points_mm"][1][1] = 200.0      # out of the chain
+    next(e for e in moved["paths"] if e["id"] == "w-loop-mast")["points_mm"][1]["offset_mm"][1] = -9.0      # out of the chain
     assert any("w-loop-mast: points" in p for p in build.place_from_cad(moved, CAD)[0])
     feed = copy.deepcopy(DOC)
     next(e for e in feed["paths"] if e["id"] == "w-loop-track")["points_mm"][0][1] = 50.0         # the feed may go anywhere
     assert build.place_from_cad(feed, CAD)[0] == []
+    short = copy.deepcopy(DOC)
+    next(e for e in short["paths"] if e["id"] == "w-loop-beam")["cad"]["points"] = [0, 1]             # a point in cad's room left out of the stretch
+    assert any("not in the stretch" in p for p in build.place_from_cad(short, CAD)[0])
     bad = copy.deepcopy(DOC)
     next(e for e in bad["paths"] if e["id"] == "w-loop-beam")["cad"]["points"] = [2, 9]
     assert any("is not a stretch" in p for p in build.place_from_cad(bad, CAD)[0])
@@ -397,7 +462,7 @@ def from_line(p, line):
 def off_the_way(doc):
     """One line per cable on the cart or the lift that is not where the script leads it, both ways round: no drawn place off the way, and no
     corner of the way left out."""
-    runs, out = {e["id"]: e for e in doc["paths"]}, []
+    runs, out = {e["id"]: e for e in resolved(doc)["paths"]}, []
     pose = CAD["reference_pose"]["envelope"]
     for rid, (way, rides, room) in script_ways().items():
         e = runs[rid]
@@ -417,7 +482,7 @@ def off_the_way(doc):
 
 def test_the_cables_on_the_cart_follow_elecs_way():
     assert off_the_way(DOC) == []
-    runs = {e["id"]: e for e in DOC["paths"]}
+    runs = {e["id"]: e for e in resolved()["paths"]}
     ends = lambda rid: (runs[rid]["points_mm"][0], runs[rid]["points_mm"][-1])      # noqa: E731
     for a, b in (("w-loop-track", "w-way-cart"), ("w-way-cart", "w-loop-mast"), ("w-loop-mast", "w-way-lift"), ("w-way-lift", "w-loop-beam"),
                  ("w-y-home", "w-z-home")):

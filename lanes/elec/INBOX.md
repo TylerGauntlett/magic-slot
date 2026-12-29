@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0227: `lanes/elec/RECORD.md:8` still says "pocket 19 over bay 1"; by column the station is 7. Fix in your next edit (T-0240 or T-0243) → see `lanes/docs/findings/T-0227.md`
 - from T-0217: the camera cable's route is 123 to 137 mm of a 200 mm cable and no longer straight; `pi_reach.py` is stale (**T-0272**, after T-0269 moves the route) → see `lanes/cad/findings/T-0217.md`
 - from T-0232: the loop's wire is 1.2 mm over its insulation; ICD-02 section 6's 1.5 mm groove takes one, not two (**T-0272**) → see `lanes/bom/findings/T-0232.md`
 - from T-0234 (review): `lanes/elec/scripts/cover_sensor.py` exits on `main` (`CONTACT_YZ` moved) and no workflow runs it; by its own figures a lid lifted 10 mm opens the reed only at pull-in of about 49 A-turn or more → **T-0275 (priority 1; cad's T-0270 waits on it)** → see `lanes/qa/findings/T-0234.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0444: a way or a branch that moves in `cable_runs.py` (`WAY`, `LIFT_WAY`, `TO_…`, `Y_HOME`, `Z_HOME`) turns `demo` red until `demo/components.json` follows → see `lanes/demo/findings/T-0444.md`
 - from T-0456: the tee stands at y 111 (was 105); → see `lanes/cad/findings/T-0456.md`
 - from T-0462: the way out of the two bins is clear on the drawing (rail, posts and cap left standing), so ICD-02 section 7's "no other piece is in the way" need no longer be `[assumed]` for drawn pieces → see `lanes/docs/findings/T-0462.md`
+- from T-0475: the points of `w-loop-track`, `w-loop-mast` and `w-loop-beam` inside cad's rooms are `{at, offset_mm}`, not three numbers; → see `lanes/demo/findings/T-0475.md`

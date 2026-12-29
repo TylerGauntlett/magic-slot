@@ -2,8 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0264 (review, real Klipper): `GOTO_POCKET POCKET=7` or `1` (the station's positions) is carried out by the firmware and refused by the twin; with the head down and a bad id the firmware answers `E_UNKNOWN_POCKET`, the twin `E_HEAD_DOWN`. T-0279 (sim) makes the twin match the firmware as it is; say in ICD-03 if the firmware should refuse the station ids (proposed) → see `lanes/sim/findings/T-0264.md`
-- from T-0255: keep `Z_STOP` read only by `G28 Z` (a `section_check.py` row fails otherwise), `homing_retract_dist` ≥ 1.05 mm, `MEASURE_WALL` stops within 0.74 mm of the trip; a `HOME` case with the Z switch pressed at the start (**T-0260**, amended, ready now) → see `lanes/mech/findings/T-0255.md`
 - from T-0249 (review): ICD-03 section 7's "Runs when" is behind the workflow (**T-0260**, amended); optional: take `MEASURE_WALL` back toward 12 / 31 / 50 s (proposed) → see `lanes/fw/findings/T-0249.md`
 - from T-0260 (own lane, merged after review corrected two sentences): what is left in section 6 and a check holding it to the code (**T-0293**); a per-rack X offset (proposed, after B-006) → see `lanes/fw/findings/T-0260.md`
 - from T-0256 (own lane, merged, passed): three edge defects in `install.sh` and two test gaps (**T-0213**, amended) → see `sync/runs/R-20261213-1623-synth.md`
@@ -62,3 +60,5 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0483: ICD-03 section 6 (b) step 5 has a new sentence and stays marked ready; → see `lanes/app/findings/T-0483.md`
 - from T-0449: `release/guide/` is further ahead of the pinned guide release (OP-10) → see `lanes/docs/findings/T-0449.md`
 - from T-0462: `SETUP.md`'s way of giving the board a new file is now whole: chapters 19 and 20 of the manual, the assembly guide's chapter 9, the manual's chapter 21 → see `lanes/docs/findings/T-0462.md`
+- from T-0477: the pinned guide release is further behind (OP-10, pinned again last) → see `lanes/docs/findings/T-0477.md`
+- from T-0481: B-007 step 3.4 runs the cart by `GOTO_POCKET` in a shell loop; the 1,000-pass script that B-006 step 4.4 waits for could replace it (T-0507 tries the loop on the simulated board); → see `lanes/qa/findings/T-0481.md`

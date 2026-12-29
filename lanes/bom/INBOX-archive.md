@@ -117,3 +117,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0308: a new printed piece, `bin_reed_holder`, one per bin column (three in the MVP). → see `lanes/cad/findings/T-0308.md`
 - from T-0318: add 2 × M4 × 10 button head (ISO 7380, Zoro G2651367) and 2 × M4 nut (Zoro G5337595). → see `lanes/mech/findings/T-0318.md`
 - from T-0322: the page and the model now draw the Pololu 2688 that register row S-021 names since T-0320; → see `lanes/cad/findings/T-0322.md`
+- from T-0328: F-007 (M2 × 5) is used 15 times, not 14; → see `lanes/cad/findings/T-0328.md`

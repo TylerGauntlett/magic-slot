@@ -1,6 +1,6 @@
 # Assembly guide
 
-Status: Draft (T-0106, T-0115, T-0206, T-0257, T-0296, T-0327, T-0292, T-0345, T-0375, T-0378, T-0380, T-0385, T-0399, T-0301, T-0416, T-0409, T-0428, T-0424, T-0450, T-0461, T-0476, T-0419, 2026-12-27). Chapters 1, 2, 18, 19 and 21 to 25 are written from the shell as drawn (`cad/parts/bin_shell.py`): three bin columns, two levels, the bases joined by pins and a snap latch (T-0187). Chapters 3, 7, 8 and 11 to 15 are written from the retriever as drawn (T-0168, T-0060, T-0305, T-0319, T-0338, T-0365, T-0392, T-0408), and so are 16 and 17, the cable chains (T-0406, T-0422, T-0423, T-0445). Chapters 0, 5 and 6 are written from the wiring as designed (ADR-0019, ICD-02 section 8), chapter 4 from the bases as drawn (T-0183, T-0311) and ICD-02 section 7, chapters 9 and 10 from the firmware's own route (T-0117) and what the closed machine hides (T-0300). Nothing has been printed, so every fit is `[assumed]`. Chapter 20 is written from the photo station as drawn (T-0217, T-0274, T-0472). The last chapter is open. The chapters were last numbered anew on 2026-12-27 (T-0476): the photo station, which was chapter 21, is chapter 20, before the upper level that covers it, now chapter 21; and steps 18.1 to 18.5 are 18.8 to 18.12. The same day (T-0419) steps 0.4 to 0.11 became 0.5 to 0.12, and 25.1 to 25.5 became 25.8, 25.7 and 25.10 to 25.12. Steps follow `STYLE.md` and pass `python3 lanes/docs/check_guides.py`. The wall is drawn as a starter of two columns and one column added to it (ADR-0027, T-0192); this guide builds all three at once. The top guide rail's steps follow the rail as cut per column (T-0252).
+Status: Draft (T-0106, T-0115, T-0206, T-0257, T-0296, T-0327, T-0292, T-0345, T-0375, T-0378, T-0380, T-0385, T-0399, T-0301, T-0416, T-0409, T-0428, T-0424, T-0450, T-0461, T-0476, T-0419, T-0477, 2026-12-28). Chapters 1, 2, 18, 19 and 21 to 25 are written from the shell as drawn (`cad/parts/bin_shell.py`): three bin columns, two levels, the bases joined by pins and a snap latch (T-0187). Chapters 3, 7, 8 and 11 to 15 are written from the retriever as drawn (T-0168, T-0060, T-0305, T-0319, T-0338, T-0365, T-0392, T-0408), and so are 16 and 17, the cable chains (T-0406, T-0422, T-0423, T-0445). Chapters 0, 5 and 6 are written from the wiring as designed (ADR-0019, ICD-02 section 8), chapter 4 from the bases as drawn (T-0183, T-0311) and ICD-02 section 7, chapters 9 and 10 from the firmware's own route (T-0117) and what the closed machine hides (T-0300). Nothing has been printed, so every fit is `[assumed]`. Chapter 20 is written from the photo station as drawn (T-0217, T-0274, T-0472). The last chapter is open. The chapters were last numbered anew on 2026-12-27 (T-0476): the photo station, which was chapter 21, is chapter 20, before the upper level that covers it, now chapter 21; and steps 18.1 to 18.5 are 18.8 to 18.12. The same day (T-0419) steps 0.4 to 0.11 became 0.5 to 0.12, and 25.1 to 25.5 became 25.8, 25.7 and 25.10 to 25.12. Steps follow `STYLE.md` and pass `python3 lanes/docs/check_guides.py`. The wall is drawn as a starter of two columns and one column added to it (ADR-0027, T-0192); this guide builds all three at once. The top guide rail's steps follow the rail as cut per column (T-0252).
 
 ## Before you start
 <!-- source: STYLE.md (reader, directions, how to read a step); release/MANIFEST.md "How the pieces combine" steps 1-3 -->
@@ -550,7 +550,8 @@ beep. Do the same at the end cap base. A joint that fails is mended now, while t
 <!-- source: lanes/cad/findings/T-0187.md (the base joint: pins, snap latch, release hole; male at a base's right face); lanes/cad/findings/T-0183.md (the starter's bases bin_base_pi and bin_base_board); the home switch on its stem: findings T-0373, T-0379 (cad/parts/_xhome.py), ICD-01 section 6, ICD-02 section 7; pieces bin_tower_base, bin_base_pi, bin_base_board, bin_base, bin_cap_base -->
 
 Parts for this chapter: 1 lift tower base, 1 Pi base, 1 board base, 1 base, 1 end cap base, all with their
-wires and contacts from chapter 1; 1 switch, 2 screws M2 × 10, 2 nuts M2, polyimide tape, 2 cover magnets for the chapter check.
+wires and contacts from chapter 1; 1 switch, 2 screws M2 × 10, 2 nuts M2, polyimide tape, 2 cover magnets for the chapter check; thread locker and the five
+screws that take it (step 2.10).
 Tools: calipers, steel ruler, 1.5 mm hex key, scissors, multimeter, 2 mm hex key (only to part two bases).
 
 Every joint between two bases is the same. The piece on the left has two tapered pins and a small hooked arm, the
@@ -559,6 +560,8 @@ small round hole in its front wall, about halfway up, beside the joint: that hol
 
 The bases carry their joint contacts and wires from chapter 1. When two bases meet, the contacts' faces meet too. Mind the loose
 wires as you push: none may lie between two walls, and no wire may be pulled.
+
+**Do step 2.10 the evening before you start chapter 3.** It coats five screws for later chapters, and the coat has to dry.
 
 ### Step 2.1 · Set the lift tower base at the left end of the table
 
@@ -663,6 +666,41 @@ The switch goes on with its two wires already on it, from chapter 0. From the li
 
 > OPEN: the wires W15 left and W15 right stay free until they are joined to the control board's lead; from step 4.3 on they hang over the board base's front wall. The base has no way for them to it yet → T-0309
 
+### Step 2.10 · Put thread locker on five screws and let it dry
+
+- **Parts:** 1 × small tube marked Vibra-Tite VC-3 (S-088), 1 × button head screw M5 × 20 (F-026), 2 × socket head screw M3 × 16 (F-004), 2 × button head screw M4 × 10 (F-024)
+- **Tools:** none
+- **Picture:** required (five screws standing tip up through a piece of cardboard, the last few turns of each coated all round) — `img/A-2.10.png`, not rendered yet
+- **Way round:** Push the screws up through scrap cardboard, tips up and well apart, so that no wet thread touches anything. Shake the tube. The coat reaches from the tip 8 mm down the M5 screw, 6 mm down the M4 and 5 mm down the M3, and fills the grooves a third to a half.
+- **Warning:** Keep every printed piece off this table: the wet liquid attacks PETG. It also burns easily. Open a window, do not breathe its vapour, and switch the soldering iron off.
+- **Do:** On the tip of each of the five screws, spread the liquid all the way round the thread.
+- **Check:** After a night the coat is dry: nothing comes off on a scrap of paper pressed against it. 30 minutes is the least.
+- **If not:** If paper still picks something up, leave the screws longer. If a lump stands out over the thread, scrape it off when it is dry.
+
+This is the machine's **thread locker**: a film that keeps a screw from shaking loose. The makers of the liquid ask for at least 30
+minutes, a coat 1.5 times as long as the screw is thick, and grooves 30 to 50 % full
+`[verified: https://www.eugenefast.com/images/pdf/VC-3%20TDS.pdf, 2026-12-28]`, and a full day's drying where it matters most
+`[verified: https://www.ellsworth.com/globalassets/literature-library/manufacturer/vibra-tite/vibra-tite-catalog---bottled-products.pdf, 2026-12-26]`.
+Its solvent, MEK, attacks PETG `[verified: https://www.3dfuel.com/blogs/news/pro-pctg-filament-chemical-resistance, 2026-12-26]`;
+once dry, the coat is taken to be harmless to a print `[assumed: the maker names other plastics only; settled by the first build]`.
+
+Put the dry screws in a bag marked "coated". They keep as long as you like in a cool, dry place
+`[verified: https://www.ndindustries.com/wp-content/uploads/pds_vibra-tite-vc-3.pdf, 2026-12-28]`. One goes in at step 3.12, two at
+step 11.6, one at step 11.7 and one at step 15.3. Three things are different about a coated screw:
+
+- It turns stiffly all the way in, from the first turn in the metal thread. That is the coat, not a crossed thread.
+- The light pull a step asks for comes only after the head sits. Until then the stiffness says nothing about how tight it is
+  `[assumed: enough of the pull still reaches the head in steps 3.12, 11.6, 11.7 and 15.3; settled by the first build]`.
+- It may come out and go back up to five times on one coat; after that, coat it again and let it dry
+  `[verified: https://docs.wcproducts.com/welcome/shop-accessories/vibra-tite-vc-3/application/applying-vc-3, 2026-12-28]`.
+
+**If you use an ordinary liquid thread locker instead** (Loctite 242 or 243, for example): it can crack printed plastic, and its
+maker says to keep it off plastics such as these
+`[verified: https://datasheets.tdx.henkel.com/LOCTITE-THREADLOCKER-BLUE-242-en_US.pdf, 2026-12-28]`. It works wet, so leave out this
+step and put it on when you come to each screw. All five screws pass through a printed piece on their way, so wet the metal thread they end in,
+not the screw: with a toothpick, a very little inside the nut (steps 3.12, 11.7 and 15.3) or inside the plate's two holes
+(step 11.6). Wipe any that touches a print off at once with a damp cloth. The screw then turns easily, not stiffly.
+
 **Chapter check.** Push the left end of the row along the table: all five pieces move as one. At each of the four
 joints the front is one straight line with no gap, and a small round hole shows halfway up the front of the right-hand
 piece, beside the joint. In the lift tower base the home switch clicks when you press its lever with a fingertip.
@@ -672,11 +710,13 @@ pin of the next plug. With a cover magnet on the lift tower's sensor, one pin of
 left. With a cover magnet on the end cap's sensor, one pin of the last plug beeps with the free end of W15 right. If one stays
 silent, part the bases between the two places and look for a contact half that is not level with its wall.
 
+Last, the five coated screws are dry before you open chapter 3.
+
 ## 3. Cart: track motor, cart plate and bridge
 <!-- source: ADR-0016 Amendment 3 C7 items 4, 7 and 9 (order, grip), ADR-0027 Amendment 2 and ICD-01 section 6 hard stop row (the switch and its setting); findings T-0305, T-0319, T-0330, T-0336; pieces track_motor_mount, cart_bridge -->
 
 Parts for this chapter: 1 track motor mount, 1 track motor, 1 pinion, 1 switch, 2 screws M2 × 10, 2 nuts M2, 4 screws
-M3 × 8, 1 gantry kit, 1 cart bridge, 1 nut M5, 1 button head screw M5 × 20, thread locker, 2 cable ties, polyimide tape. Tools: hex
+M3 × 8, 1 gantry kit, 1 cart bridge, 1 nut M5, 1 button head screw M5 × 20 with its coat of thread locker, 2 cable ties, polyimide tape. Tools: hex
 keys 1.5, 2, 2.5 and 3 mm, spanners 8 and 10 mm, flat file, calipers, steel ruler.
 
 All of this is done on the bench. The cart runs along the wall on the track rail. Its motor turns a steel gear wheel, the
@@ -684,6 +724,9 @@ pinion, on the toothed strip in the bases. The switch behind the motor tells the
 now:** once the cart is in the wall, no key reaches its screws.
 
 Nothing is drilled in the cart plate.
+
+The screw of step 3.12 needs its thread locker dry. If you have not coated the five screws yet, do step 2.10 now, away from
+the printed pieces: they need 30 minutes at the least, and a night is better.
 
 The figures of steps 3.3, 3.7, 3.8 and 3.12, and what is said below about a jam, are design values that nobody has tried
 yet. So is the side each motor's socket faces (steps 3.6, 7.7 and 11.10). So are the figures behind steps 18.9 and 18.10, which set the home switch: its click has to come 0.2 to 0.4 mm before the cart
@@ -778,7 +821,9 @@ meets the nib, a card is 0.305 mm thick, and a sheet of printer paper is taken a
 - **Check:** All four heads are on top of the plate and all four wheels under it. Each wheel spins freely and does not wobble.
 - **If not:** If a wheel does not spin, its lock nut is too tight or its thin washer is missing.
 
-> OPEN: the order of the small parts inside one wheel (two bearings, two thin washers) is not on the seller's page; the order above puts one thin washer against the spacer → `bom` (proposed in finding T-0292)
+If a wheel comes in pieces, put it together first: a bearing, a thin washer, a bearing. So each wheel takes two thin washers, one
+between its bearings and one against the spacer. The kit's seller does not say so; this is the order in another shop's manual for the same wheel
+`[verified: https://makerhardware.net/knowledge-base/build-manuals/actuators/c-beam-actuator-kit/, 2026-12-26]`.
 
 ### Step 3.10 · Push the nut up into the cart bridge's stem
 
@@ -802,19 +847,20 @@ meets the nib, a card is 0.305 mm thick, and a sheet of printer paper is taken a
 
 ### Step 3.12 · Screw the bridge to the cart plate
 
-- **Parts:** 1 × button head screw M5 × 20 (F-026), thread locker (S-088)
+- **Parts:** 1 × button head screw M5 × 20 (F-026), its thread locker (S-088) dry since step 2.10
 - **Tools:** 3 mm hex key
 - **Picture:** none needed
-- **Way round:** One drop of thread locker on the screw's tip. Hold the key by its long arm and turn with the short one in the screw: a light pull, about 0.2 N m.
+- **Way round:** The coat on the screw is dry, so it turns stiffly all the way down. Turn until the head sits on the plate. Only after that comes the light pull, about 0.2 N m: hold the key by its long arm, the short one in the screw.
 - **Do:** With both pads held against the plate's edge, drive the screw down through the plate's middle rear hole into the nut.
 - **Check:** Both pads still touch the edge. The bridge does not turn on the plate when you push its left end back and forth.
-- **If not:** If a pad has moved off, loosen the screw, push both pads home and tighten it again.
+- **If not:** If a pad has moved off, loosen the screw, push both pads home and tighten it again. If the screw pushes the nut down instead of catching, hold the nut up from below with another key.
 
 **Chapter check.** Two pieces lie on the bench. The track motor on its mount: the pinion turns with the shaft and the
 switch clicks when you press its lever. The cart: four free wheels, and the bridge square on its plate.
 
 **If the cart ever jams** and the track motor stalls, the bridge can shift on its one screw. Loosen the screw, push both
-pads against the plate's edge as in step 3.11, tighten it and calibrate the machine again.
+pads against the plate's edge as in step 3.11, tighten it and calibrate the machine again. The coat on the screw's thread
+serves up to five times (step 2.10).
 
 ## 4. Inside the base: control board, Pi, pump and valve
 <!-- source: ICD-02 sections 7 and 8 (W16, W20); lanes/mech/base_layout.py (T-0089); findings T-0183, T-0311 (the two decks), T-0399, T-0412 (the tray's screws, the straps' grooves, the higher bosses), T-0427; cad/parts/bin_shell.py "what stands in the bases": DECK_POSTS, DECK_RIBS, PI_HOLES, PI_STANDOFF, SENSOR_C, REG_BODY, TRAY_SCREWS, TRAY_BOSS, PUMP_FEET, STRAPS, STRAP_GROOVE; pieces bin_deck_pi, bin_deck_board, bin_board_tray -->
@@ -1804,7 +1850,7 @@ low on the mast, roll the cart gently back into the lift tower base. Both are pl
 <!-- source: ADR-0016 Amendment 3 C7 item 8 (the lift plate, its order), items 1, 2 and 7 (the reach motor mount), C6 item 2 (the idlers on their pins); C9 item 4 (the shim rings); findings T-0318, T-0338, T-0248, T-0365, T-0358, T-0374, T-0410; pieces beam_root, reach_motor_mount -->
 
 Parts for this chapter: 1 beam root block, 2 pins 3 × 16, 1 gantry kit, 2 screws M3 × 16, 2 washers M3, 1 button head screw
-M4 × 10, 1 nut M4, thread locker, 1 reach motor mount, 2 countersunk screws M2.5 × 10, 2 thin nuts M2.5, 1 reach motor, 2
+M4 × 10, 1 nut M4 (these three screws coated with thread locker in step 2.10), 1 reach motor mount, 2 countersunk screws M2.5 × 10, 2 thin nuts M2.5, 1 reach motor, 2
 socket head and 2 countersunk screws M2.5 × 6, 1 pulley, 2 flanged bearings, 1 shim ring, retaining compound. Tools: hex
 keys 2, 2.5 and 3 mm, the key that fits the pulley's screws, small Phillips screwdriver, spanners 7 and 8 mm, hammer and
 scrap wood, calipers, drill with a 2.5 mm bit, M3 tap with the tap wrench, fine marker, steel ruler.
@@ -1819,8 +1865,9 @@ jam at the end of chapter 15, are design values that nobody has tried yet. The r
 3 kg its clamp must hold, its note and the 2.5 kg pull
 `[derived from assumed: ADR-0016 Amendment 3 C1 to C9; the parts' drawings]`.
 
-Two bottles: **thread locker** goes on screws, **retaining compound** (S-074) goes between a steel pin and a bearing. Keep
-both off the printed parts: the compound can crack plastic
+Two bottles, and each has its own rule. **Thread locker** (S-088) goes on screws and must be **dry** before the screw goes in: you
+put it on in step 2.10, and its tube stays closed in this chapter. **Retaining compound** (S-074) goes between a steel pin and a
+bearing and goes on **wet**, one small drop, in the step itself. Keep it off the printed parts, because it can crack plastic
 `[verified: https://www.maxiparts.com.au/Documents/Information%20Sheets/Applied%20Industrial%20Technologies/LOC641TDS.pdf, 2026-12-24]`.
 
 ### Step 11.1 · Clean the supports off the beam root block
@@ -1861,7 +1908,7 @@ both off the printed parts: the compound can crack plastic
 - **Picture:** none needed
 - **Way round:** Hold the tap square to the plate. One drop of oil helps. Turn half a turn in and a quarter turn back.
 - **Do:** In each of the two new holes, turn the tap in until its full thread has passed through the plate.
-- **Check:** An M3 × 16 screw (F-004) turns through both holes by hand and stands square to the plate.
+- **Check:** An M3 × 16 screw (F-004) without a coat turns through both holes by hand and stands square to the plate.
 - **If not:** If the tap gets stiff, back it out and clear the chips. Do not force it: it breaks off in the hole.
 
 ### Step 11.5 · Bolt four wheels to the lift plate
@@ -1876,20 +1923,20 @@ both off the printed parts: the compound can crack plastic
 
 ### Step 11.6 · Screw the root block to the lift plate
 
-- **Parts:** 2 × socket head screw M3 × 16 (F-004), 2 × washer M3 (F-022), thread locker (S-088)
+- **Parts:** 2 × socket head screw M3 × 16 (F-004), 2 × washer M3 (F-022), the screws' thread locker (S-088) dry since step 2.10
 - **Tools:** 2.5 mm hex key
 - **Picture:** required (hook over the plate's top edge, lip down its front) — `img/A-11.6.png`, not rendered yet
-- **Way round:** Block in front, its hook over the plate's top edge, its lip down the plate's front. A washer under each head: without it a jammed lift can sink the head into the plastic. One drop of thread locker on each screw.
+- **Way round:** Block in front, its hook over the plate's top edge, its lip down the plate's front. A washer under each head: without it a jammed lift can sink the head into the plastic. The coat on both screws is dry, so they turn stiffly all the way. Turn until each head sits on its washer. Only after that comes a very light pull, about 0.06 N m, less than a third of step 3.12's.
 - **Do:** From the front, drive the two screws through the block's upper holes into the plate's new threads.
 - **Check:** The block lies flat on the plate: no gap at the hook or the lip. The upper wheels' screw heads have gone into its two round pockets.
 - **If not:** If the block stands off, an upper wheel's screw is not fully in, or the hook's underside is not flat.
 
 ### Step 11.7 · Screw the lip's right-hand side to the plate
 
-- **Parts:** 1 × button head screw M4 × 10 (F-024), 1 × nut M4 (F-025), thread locker (S-088)
+- **Parts:** 1 × button head screw M4 × 10 (F-024), 1 × nut M4 (F-025), the screw's thread locker (S-088) dry since step 2.10
 - **Tools:** 2.5 mm hex key, 7 mm spanner
 - **Picture:** required (the screw's way in along the groove; the nut's flat side against the spacer above it) — `img/A-11.7.png`, not rendered yet
-- **Way round:** The head goes in along the right-hand groove. Behind the plate, the nut has a flat side toward the spacer above it. One drop of thread locker. Leave the left-hand hole empty until step 15.3.
+- **Way round:** The head goes in along the right-hand groove. Behind the plate, the nut has a flat side toward the spacer above it: hold it there with the spanner. The coat on the screw is dry, so it turns stiffly all the way. Turn until the head sits in the lip. Only after that comes a light pull, about 0.12 N m. Leave the left-hand hole empty until step 15.3.
 - **Do:** From the front, drive the screw through the lip and the plate into the nut behind.
 - **Check:** The head is sunk in the lip and the nut lies flat on the plate. The wheel above it still spins.
 - **If not:** If the nut will not lie flat, turn it until a flat side, not a corner, faces the spacer.
@@ -2389,7 +2436,7 @@ Roll the wires of `W11` into a coil of their own. Tape it and the coil of `W12` 
 ## 15. Lift: carriage, lift screw and cap on the mast
 <!-- source: ADR-0016 Amendment 3 C7 item 8 (the order on the mast), C8 ("The coupler, the shaft and the lift screw's end", "Order"), Amendment 2 B2 and B5 (the mast cap); findings T-0318, T-0338, T-0357, T-0374, T-0147; piece mast_cap -->
 
-Parts for this chapter: the lift carriage from chapter 14, 2 button head screw M4 × 10, 1 nut M4, thread locker, 1 lift screw (175 mm
+Parts for this chapter: the lift carriage from chapter 14, 2 button head screw M4 × 10 (one coated with thread locker in step 2.10), 1 nut M4, 1 lift screw (175 mm
 of S-020), 1 mast cap, 1 pin 2 × 10, 2 small bearings. Tools: hex keys 2, 2.5 and 3 mm, spanners 7, 8 and 10 mm, steel ruler, vice,
 calipers, two folded cloths.
 
@@ -2418,10 +2465,10 @@ The cart stands in the lift tower base, where chapter 10 left it.
 
 ### Step 15.3 · Screw the lip's left-hand side to the plate
 
-- **Parts:** 1 × button head screw M4 × 10 (F-024), 1 × nut M4 (F-025), thread locker (S-088)
+- **Parts:** 1 × button head screw M4 × 10 (F-024), 1 × nut M4 (F-025), the screw's thread locker (S-088) dry since step 2.10
 - **Tools:** 2.5 mm hex key, 7 mm spanner
 - **Picture:** none needed
-- **Way round:** As in step 11.7, along the left-hand groove. It comes last because its nut leaves no room for a spanner on the eccentric spacer above it `[derived: LC_AXLE and LC_M4 in lanes/mech/section_check.py]`.
+- **Way round:** As in step 11.7, along the left-hand groove: the dry coat makes the screw stiff all the way, and the light pull comes only after the head sits. It comes last because its nut leaves no room for a spanner on the eccentric spacer above it `[derived: LC_AXLE and LC_M4 in lanes/mech/section_check.py]`.
 - **Do:** From the front, drive the screw through the lip and the plate into the nut behind.
 - **Check:** The head is sunk in the lip, the nut lies flat, and the carriage still slides as it did in step 15.2.
 - **If not:** If the carriage now rocks, the spacer above has turned. Take this screw out and do step 15.2 again.

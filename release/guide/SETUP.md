@@ -156,7 +156,7 @@ have pushed back in, check a column you added, or measure its pockets again afte
 
         ~/magic-slot/release/firmware/install.sh
 
-- **Check:** Near the end a line starts with `install: done.`, and further up one starts with `install: board: /dev/serial/by-id/usb-Klipper_`. No line has `WARNING`, `FAIL` or `NOT DONE` in it. The `done.` line also speaks of `HOME` from the app: leave that, the machine finds its home by itself in step 4.12. `OPEN`: how long it takes on a real Pi → B-002
+- **Check:** Near the end a line starts with `install: done.`, and further up one starts with `install: board: /dev/serial/by-id/usb-Klipper_`. No line has `WARNING`, `FAIL` or `NOT DONE` in it. The `done.` line also names what chapter 4 does: do step 3.6 first. `OPEN`: how long it takes on a real Pi → B-002
 - **If not:** Find the line in the table "If setup stops" at the end of this guide, and do what it says there. Running the install again never does harm.
 
 ### Step 3.6 · Run the service's install
@@ -283,10 +283,9 @@ standing **behind** the machine.
 
 The commands of steps 4.8 to 4.11 end with `PASSED`, or with a line that starts with `NOT PASSED`. After `NOT PASSED` the text says
 what to do, and the same command may be typed again as often as you like. Where a command asks what you saw and you are not sure, type
-`5`: it moves the part once more. Before you pull or plug any motor or switch cable, **pull the 24 V plug**. When it is back in, type
-this in the login to the Pi, and wait a minute before you go on. Without it every command says that the firmware is not ready:
-
-        sudo systemctl restart klipper
+`5`: it moves the part once more. Before you pull or plug any motor or switch cable, **pull the 24 V plug**. When it is back in,
+type the command again: it finds the firmware stopped and starts it by itself, which takes up to two minutes. If it asks for a password,
+it is the one you log in with.
 
 **The lift tower's lid stays on whenever the mast slides into the tower or out of it.** The lid holds down the thin lever of the lift's
 home switch. With the lid off, the lever stands up and catches on the parts beside it. The lid comes off only while the mast stands in the

@@ -1051,6 +1051,9 @@ Added by T-0239. Steps 52 and 53 need the flashed board (setup J to L) and no li
     pump must stop at once and the card must fall.** Three times; restart with `FIRMWARE_RESTART` and `HOME` after each. The rig has no track and no reach, so the machine's service cannot home it and the app's own button cannot be tried here.
     **On the first build, a later visit:** the same with the app. File a few cards, hold Stop now for a second while the head carries one along the track: track, lift, reach and pump stop at once, the card falls, and the app says so. Then answer its questions:
     does it restart, home, and count the card as missing? Do it with the lids on, once, over the bottom level and once over the top.
+56. **How well plastic grips the kit's plate** (finding T-0372). Lay a small printed piece, flat side down, on the lift kit's anodized plate, and raise one end of the plate slowly until the piece slides. Measure the height of the raised end and
+    the plate's length: height ÷ length is the sine of the angle, **0.174** at 10°. Three times, from three places.
+57. **How deep the reach motor's screw holes are** (finding T-0372). With the calipers' rod, the depth of each of the four holes in the motor's face: 4.0 mm by the sheet. The motor is the machine's own; if it is not here yet, do this at step 11.10 of the assembly guide.
 
 ## Stage 2: record
 
@@ -1079,7 +1082,7 @@ Added by T-0239. Steps 52 and 53 need the flashed board (setup J to L) and no li
 | — | Step 29b (b) at 20 mm/s, past the 12 mm/s ceiling on purpose: the same gaps; (d): spread of ten averages at a 5 mm/s second approach against step 29's | record only: (d) decides the second approach speed | |
 | TH-E1 | Step 30 (a) to (d) | (a), (b): ready by itself and `HOME` runs. (c): nothing moves, nothing warm. (d): outputs off | |
 | TH-Y1 | Step 23: tray face position over 30 closings, 50 cards and 100 cards (mm) | every reading within ±0.7 mm of the first; within ±0.3 mm is the design target, noted | |
-| TH-Y3 | Step 23: tray floor height over the same closings (mm) | within ±0.5 mm of the first | |
+| TH-Y3 | Step 23: tray floor height over the same closings: the largest difference between any two (max − min, mm) | **at most 0.55 mm** (`SEAT_MM` in the service) | |
 | TH-Y7 | Step 24: pull-out force at the lip (g) at 0, 50, 100 cards; pulls itself home from 2 mm, out of 10 | **pass mark being restated by `qa` for ADR-0016 Amendment 4** (proposed: 200 to 1,000 g; 10 of 10). The old marks (release under 150 g, pop at least 10 mm, 20 of 20 by the head) no longer apply | |
 | TH-Y5 | Step 25: front-edge droop fully out with 100 cards (mm); shuts without lifting | under 1.5 mm; yes | |
 | TH-Y2 | Step 31: sideways play when seated (mm) | within ±0.25 mm | |
@@ -1119,6 +1122,8 @@ Added by T-0239. Steps 52 and 53 need the flashed board (setup J to L) and no li
 | — | Step 54: the arch after 500 strokes: leans or stands; what it touched; ties and end links; tube; blocked-cup reading at the top and at the bottom | record only: a lean, a rub or a slid link goes to `cad` before P-029 and P-035 are printed for the machine | |
 | — | Step 55: motor, pump and card at a stop with a card held, three times | motor and pump stop at once and the card falls, 3 of 3 (ICD-03 section 3 (c)) | |
 | — | Step 55, **first build, a later visit**: the app's Stop now with a card held, top and bottom level | record only, and not needed for this request's status: until then it is shown on the twin and on Klipper's simulated board only (T-0352, T-0353) | |
+| TH-P20 | Step 56: angle at which the printed piece slides on the plate, three times (°) | 10° or more, every time | |
+| TH-P21 | Step 57: depth of the reach motor's four holes (mm) | each 2.2 mm or deeper; under 4.0, tell `mech` | |
 | — | Curled, nearly empty and full runs: the same counts out of 100 each | as TH-P1 and TH-P2 above; the rest record only | |
 | — | Pump noise and heat after the 500-cycle run | record only | |
 | — | Comparison arm (step 16): the same counts out of 100 each | record only | |

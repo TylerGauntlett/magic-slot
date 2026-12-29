@@ -3,13 +3,13 @@ id: T-0481
 title: Write the bench page for the first build, with a pass mark for everything the design left to the first machine
 lane: qa
 phase: F1
-status: todo
+status: done
 priority: 3
 model: opus
 depends_on: []
 needs: none
 outputs: [human/bench/B-007-first-build.md, lanes/qa/thresholds.md, lanes/qa/findings/T-0481.md]
-claimed_by:
+claimed_by: R-20261228-2103-worker-T-0481
 ---
 
 ## Goal
