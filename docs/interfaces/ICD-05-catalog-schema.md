@@ -33,7 +33,9 @@ a card logged before a look raises the height the look compares with, and what r
 the deck of a card nobody asked for, by T-0425, 2026-12-28: section 3.5;
 three names nothing used taken out (`ident_log.image_ref`, `pocket.enabled`, the job kind `resolve`), and nothing left open, by T-0491, 2026-12-28: sections 2, 3.13, 3.14, 5;
 the order of a corrected card in its own pocket, by T-0451, 2026-12-28: section 3.4;
-a source tray that is out is not touched again in a cycle, by T-0487, 2026-12-29: section 3.8).
+a source tray that is out is not touched again in a cycle, by T-0487, 2026-12-29: section 3.8;
+a reading of `none` kept in its place (`service_reverify_read.scryfall_id` may be NULL, a `service_…` table, outside the freeze: C-2343), and a check's new
+cards always in the floor's match, by T-0499, 2026-12-29: sections 2, 3.4, 3.9).
 Frozen at G2. Owner: `app`.
 Boundary: the SQLite database on the Pi, as read and written by the service (planner, intake, API)
 and read by the simulation twin and the export tools.
@@ -323,7 +325,7 @@ CREATE TABLE service_reverify_read (  -- its readings so far, in the order the c
   seq         INTEGER PRIMARY KEY,
   card_id     INTEGER NOT NULL,             -- the card it was placed as, one reading at a time (3.4)
   step        TEXT NOT NULL CHECK (step IN ('pocket','missing','suspect','new')),
-  scryfall_id TEXT NOT NULL,
+  scryfall_id TEXT,                         -- NULL: read as `none`; kept for its place among the others (T-0499)
   confidence  REAL,
   candidates  TEXT,                         -- as in service_inflight: NULL for an `exact` reading
   read_reason TEXT,                         -- ICD-06's `reason` for that reading, as `ident_log.reason` keeps it (T-0383)
@@ -602,11 +604,13 @@ What is recorded while a card is in the air (picked but not yet placed) is secti
   which wrong best guesses invert, never decides a settle; where the stack's order and the ranks disagree nothing tells
   a crossed pair from a swapped one, and where a card of the pocket was not read the places are shifted, so neither
   is evidence. Then only an `exact` card, a lost card or no other possible match decides. Cards not settled stay in
-  `review_queue`, right by their candidates. A reading that took a card from another suspect pocket, or made a new card,
-  keeps it. **Where a reading could be a corrected card's old misreading (T-0446), the readings that made a new card take part too, with
-  their new cards**, at a cost above all others: a stray may have taken the corrected card first, and that card's own reading made a new
-  one. A new card given to another reading takes that reading's identity (a further `vision` row); one that no reading needs leaves by a
+  `review_queue`, right by their candidates. A reading that took a card from another suspect pocket keeps it. **The readings that made a new
+  card take part too, with their new cards** (T-0446; in every re-verify since T-0499), at a cost above all others: another reading may have taken
+  the card first, and the card's own reading made a new one. A new card given to another reading takes that reading's identity (a further `vision` row); one that no reading needs leaves by a
   `remove` row, reason `rematch`. A new card a person has named meanwhile stays as it is.
+- **A reading of `none` keeps its place in the re-verify (T-0499).** The card is a new one on the reject tray and is matched to nothing, but its
+  reading is counted with the others: the readings below it keep their own places, and the pocket's cards count as read when each card
+  no reading took lay at the place of a `none`. Which card the unread one was is a person's to say: its old row goes `missing`.
 - **A re-verify that stops before its floor settles nothing (T-0291).** A jam, a fault, a loose card or a power cut
   stops it with its cards placed one reading at a time on the hold (and the spare), and the card in flight is logged
   the same way after `jam_cleared` or a restart. None of them is settled, and since that placement can be wrong (the
@@ -856,7 +860,7 @@ T-0291 gains the table at start-up (`CREATE TABLE IF NOT EXISTS`).
 
 **Its readings (`service_reverify_start`, `service_reverify_read`, T-0306).** When a re-verify begins, one row says which pocket, hold
 and spare, and the pocket's cards at that moment. Each reading is a row written in the transaction of its card's move, also when recovery
-or a person's answer finishes the card in flight. The floor's transaction deletes all of them; so does the next re-verify that begins
+or a person's answer finishes the card in flight; one of `none` too, with `scryfall_id` NULL (T-0499). The floor's transaction deletes all of them; so does the next re-verify that begins
 afresh. When a stopped re-verify's `service_reverify` row is deleted, `moves_seq` takes the newest `move_log.seq`. It can go on, for the
 same pocket on the same hold and spare, while all of this holds (`pickplace.resumable`):
 
@@ -866,7 +870,8 @@ same pocket on the same hold and spare, while all of this holds (`pickplace.resu
 
 Before its first card, one empty-cup touch of the hold and of the spare, where they hold cards, must agree with 3.8: then each is `verified`
 (`height_ok`). If one does not, the rows are deleted and both stay `suspect`. A database made before T-0306 gains both tables at start-up,
-empty (`CREATE TABLE IF NOT EXISTS`), and a re-verify it had left open cannot go on: no column or `CHECK` of an existing table changed.
+empty (`CREATE TABLE IF NOT EXISTS`), and a re-verify it had left open cannot go on: no column or `CHECK` of an existing table changed. One made before T-0499 has
+`scryfall_id` NOT NULL; at start-up the table is made again with its readings kept (`Machine._migrate`), and a stopped re-verify in it can go on.
 
 ### 3.10 The wall's columns (`column_log`, `column_state`; ADR-0027, T-0170)
 
