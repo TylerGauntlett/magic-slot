@@ -23,8 +23,22 @@ jobs:
       - name: Download and render
         run: |
           mkdir -p out
-          # Omron D2F, Cat. No. B036-E1-08 (cad/bought/d2f.py evidence tag)
-          curl -sSL --retry 3 -A "Mozilla/5.0" -o out/d2f.pdf https://www.farnell.com/datasheets/659393.pdf || true
+          # TEMPORARY for T-0534, restored before review
+          UA="Mozilla/5.0"
+          curl -sSL --retry 3 -A "$UA" -o out/vt307.pdf https://www.smcpneumatics.com/pdfs/VT307.pdf || true
+          curl -sSL --retry 3 -A "$UA" -o out/kamoer-cat.pdf.skip https://shop12456.sfstatic.io/upload_dir/shop/slangepumper/catalogues/Kamoer-OEM-Catalogue-2025.pdf || true
+          mkdir -p out/txt
+          pdftotext -layout out/kamoer-cat.pdf.skip out/txt/kamoer-cat.txt && grep -n -B12 -A25 "KVP04" out/txt/kamoer-cat.txt | cut -c1-220 || true
+          rm -f out/kamoer-cat.pdf.skip
+          strip() { python3 -I -c "import re,html,sys;t=sys.stdin.buffer.read().decode('utf-8','replace');t=re.sub(r'<(script|style)[^>]*>.*?</\\1>',' ',t,flags=re.S);print(re.sub(r'\\s+',' ',html.unescape(re.sub(r'<[^>]+>',' ',t)))[:7000])"; }
+          for u in "https://www.kamoer.com/us/product/detail.html?id=3003" "https://www.icolorpro.com/products/kvp04-1-1-24-ink-pump" "https://automationdistribution.com/smc-vt307v-5g1-01n-pack-of-1/" "https://www.walmart.com/ip/KVP04-Mini-Vacuum-Pump-12V-24V-More-Than-1-1L-min-Brushless-Motor-Easy-Carry-Long-Lifetime-Small-Body-Easy-to-Use/14843958231"; do
+            echo "=== PAGE $u"; curl -sSL --max-time 40 -A "$UA" -w "\nHTTP %{http_code}\n" "$u" | strip || true
+          done
+          echo "=== MAKER BOM"
+          git clone -q --depth 1 https://github.com/opulo-inc/lumenpnp "$RUNNER_TEMP/lp" || true
+          ( cd "$RUNNER_TEMP/lp" && git log -1 --format='%H %cs' && ls && grep -rIl -i -E "PNU-0015|ASM-0083|vacuum-pump|solenoid-valve" . --exclude-dir=.git | head -40
+            for f in bom.json autobom.json; do echo "--- $f"; python3 -I -m json.tool "$f" | grep -n -i -B12 -A25 -E "PNU-0015|ASM-0083|vacuum-pump|solenoid" | cut -c1-300 | head -400; done
+            grep -rIn -i -E "24 ?v" . --include=*.md --exclude-dir=.git | grep -i -E "pump|valve|solenoid" | head ) || true
           for f in out/*.pdf; do
             [ -s "$f" ] || continue
             file "$f"; pdfinfo "$f" || true
