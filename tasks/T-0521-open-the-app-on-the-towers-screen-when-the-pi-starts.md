@@ -3,7 +3,7 @@ id: T-0521
 title: Open the app full screen on the tower's screen when the Pi starts, and turn its backlight off while the page is dark
 lane: app
 phase: F1
-status: claimed
+status: review
 priority: 2
 model: opus
 depends_on: []
@@ -27,11 +27,11 @@ but nothing opens it there, and a black page still leaves the backlight on. Afte
 
 ## Acceptance criteria
 
-- [ ] `install.sh` installs and enables what opens the app's machine page full screen at boot, with no address bar, at the scale the wireframes give; without a screen connected the service still comes up and nothing restarts for ever.
-- [ ] The backlight goes off while the page is dark and on again with it, by a route that opens nothing to the network, or the finding says why it cannot and what the screen does instead.
-- [ ] `test-install.sh` checks in CI what can be checked without a panel: the unit starts after the service, its page is the machine's, a second install changes nothing. The finding lists what only the real panel can show, for the first build's bench page.
-- [ ] The `OPEN` mark in `SETUP.md` is replaced by steps, and the user manual's sentence on the dark screen is true of what was built.
-- [ ] `service install`, `service`, `guide pages` and `board` pass. Finding with evidence tags, Impacts, Proposed next tasks and Judgment calls.
+- [x] `install.sh` installs and enables what opens the app's machine page full screen at boot, with no address bar, at the scale the wireframes give; without a screen connected the service still comes up and nothing restarts for ever.
+- [x] The backlight goes off while the page is dark and on again with it, by a route that opens nothing to the network, or the finding says why it cannot and what the screen does instead.
+- [x] `test-install.sh` checks in CI what can be checked without a panel: the unit starts after the service, its page is the machine's, a second install changes nothing. The finding lists what only the real panel can show, for the first build's bench page.
+- [x] The `OPEN` mark in `SETUP.md` is replaced by steps, and the user manual's sentence on the dark screen is true of what was built.
+- [x] `service install`, `service`, `guide pages` and `board` pass. Finding with evidence tags, Impacts, Proposed next tasks and Judgment calls.
 
 ## Out of scope
 

@@ -163,7 +163,7 @@ have pushed back in, check a column you added, or measure its pockets again afte
 
 - **Tools:** the login to the Pi
 - **Picture:** none needed
-- **Warning:** The first time, nothing moves in this step. If you come back to it after step 4.12, close every cover and keep your hands out: the machine may move at its end.
+- **Warning:** The first time, this downloads about half a gigabyte and takes a while, and nothing moves. If you come back to it after step 4.12, close every cover and keep your hands out: the machine may move at its end.
 - **Do:** In the login to the Pi, type this command, without `sudo` in front:
 
         ~/magic-slot/release/software/install.sh
@@ -403,7 +403,7 @@ answers at `http://card-catalog-2.local`.
 
 ### Step 5.3 · Look at the machine's own screen
 
-- **Tools:** the login to the Pi, only if the screen stays dark
+- **Tools:** the login to the Pi
 - **Picture:** none needed
 - **Do:** Touch the screen on the front of the lift tower once.
 - **Check:** It shows the same Home as your phone, upright, with **Idle** at the top right and the red button **Stop now** near the bottom. From now on it opens this page by itself whenever the Pi starts, and its light goes off when nobody has touched it for 5 minutes.
