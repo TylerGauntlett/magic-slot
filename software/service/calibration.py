@@ -100,9 +100,7 @@ class Job(C.Job):
         floor = self.touch(pid, 0.0, 0.0)
         floor = None if floor is None or math.isinf(floor) else floor
         self.rec.floors[pid] = floor
-        found = {(a, s): self.edge(pid, a, s, top, floor) for a in ("x", "y") for s in (-1, 1)}
-        self.rec.walls[pid] = found
-        return found
+        return self.four_walls(pid, top, floor)
 
     def levels(self) -> dict:
         """Step 2: each level's travel height from its highest wall top against the drawing. A full run sets each level

@@ -11,7 +11,7 @@ walls, the last column does not reach its right-hand X wall; finding T-0060: the
 side walls of the first and last columns, so the first column's left-hand wall is not touched either):
 
 1. Wall top: one `CAL_TOUCH` on the land beside the pocket (DX = half a pitch to the right; to the left for a bin's third
-   pocket column, whose right-hand land is half the next bin's: T-0516).
+   pocket column, whose right-hand land is half the next bin's: T-0516). A tray's walls are read against its floor plus its drawn depth instead (`four_walls`).
 2. Floor: one `CAL_TOUCH` at the drawn centre (also step e's empty floor).
 3. Each wall the reach gets to: start on its top, 4.25 mm outside the drawn mid-slope (31.45 mm in X, 44.15 mm in Y), and
    step inward 1.25 mm at a time until a touch lands on the slope (T-0516; before, from mid-slope outward), take a second
@@ -56,6 +56,7 @@ STILL_OFF_MM = 0.8         # [computed from assumed: lanes/sim/check_last_readin
                            # last reading a pocket farther than this from the others' fit stops the job (T-0483). Not CHECK_MM: a
                            # fit of the other five scatters more than the final fit, and 0.5 stops sound walls for nothing
 LAND_ABOVE_FLOOR = P.POCKET_WALL_TOP_MM - P.POCKET_FLOOR_MM   # 37.8 [derived] land above an empty storage floor
+TRAY_DEPTH_MM = LAND_ABOVE_FLOOR - P.TRAY_FLOOR_RISE_MM   # [derived] a tray's wall top above its own floor, which sits higher than a pocket's
 
 
 def start(axis: str) -> float:
@@ -218,6 +219,14 @@ class Job:
         floor = self.touch(pid, 0.0, 0.0)
         floor = None if floor is None or math.isinf(floor) else floor
         self.rec.floors[pid] = floor
+        return self.four_walls(pid, top, floor)
+
+    def four_walls(self, pid: int, top: float, floor: float | None) -> dict:
+        """Search the four walls, against the pocket's own wall top. A tray is a part of its own with other parts on every side
+        the reach gets to, and it sits a little higher or lower each time it is pushed shut (TH-Y3): the land beside it shows the
+        higher of the two. Its own top is its floor's touch plus the drawn depth, the two being one print (T-0516)."""
+        if pid in self.t.layout.trays and floor is not None:
+            top = floor + TRAY_DEPTH_MM
         found = {(a, s): self.edge(pid, a, s, top, floor) for a in ("x", "y") for s in (-1, 1)}
         self.rec.walls[pid] = found
         return found
