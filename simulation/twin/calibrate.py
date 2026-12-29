@@ -13,7 +13,7 @@ side walls of the first and last columns, so the first column's left-hand wall i
 1. Wall top: one `CAL_TOUCH` on the land beside the pocket (DX = half a pitch to the right; to the left for a bin's third
    pocket column, whose right-hand land is half the next bin's: T-0516).
 2. Floor: one `CAL_TOUCH` at the drawn centre (also step e's empty floor).
-3. Each wall the reach gets to: start on its top, 3.75 mm outside the drawn mid-slope (30.95 mm in X, 43.65 mm in Y), and
+3. Each wall the reach gets to: start on its top, 4.25 mm outside the drawn mid-slope (31.45 mm in X, 44.15 mm in Y), and
    step inward 1.25 mm at a time until a touch lands on the slope (T-0516; before, from mid-slope outward), take a second
    0.8 mm away, and read where the line through them is 0.5 mm under the wall top.
 4. Centre on an axis = midpoint of its two walls. **Where only one wall can be touched** (every Y, and X in the first
@@ -40,9 +40,15 @@ import twin as T
 LEAD_H = P.LEAD_IN_WIDTH_MM / math.tan(math.radians(P.LEAD_IN_ANGLE_DEG))   # 4.33 [derived from assumed]
 CUP_R_DRAWN = 6.5          # [verified via ADR-0002: the 13 mm pad] ICD-03 section 6 b's start points use it: mid-slope at 27.2 and 39.9 mm
 STEP = P.LEAD_IN_WIDTH_MM / 2  # 1.25: half the slope's width, so a step cannot jump it (ICD-03 section 6 b)
-OUT = 3 * STEP              # 3.75 [computed from assumed: finding T-0516] same: each wall is searched from its top inward, so the first touch is this
-                           # much further out than mid-slope
+LIP_LEAST = 4.0            # [assumed] the smallest lip a search must still meet the wall with (the drawn cup's is 5.2; sweeps.py goes down to 4.0)
+OUT = P.MAX_POCKET_OFFSET_MM + CUP_R_DRAWN - P.LEAD_IN_WIDTH_MM / 2 - LIP_LEAST   # 4.25 [derived from assumed: finding T-0516] same: each wall is
+                           # searched from its top inward. This much further out than mid-slope, that lip still reaches the wall of a
+                           # pocket +-3.0 mm off its drawing, so no first touch goes down beside a wall
+LAND_MM = 0.5              # [computed from assumed: finding T-0516] same: a touch less than this under the wall top is the land. 0.2 before: most
+                           # touches of a search are on the land now, and at touch sd 0.050 to 0.070 some read as a slope
 PAIR = 0.8                 # [assumed] ICD-03 section 6 b: the second touch on the slope
+PAIR_OUT_MM = LAND_MM + PAIR * LEAD_H / P.LEAD_IN_WIDTH_MM   # 1.9 [derived] same: a first touch on the slope deeper than this has its second outward,
+                           # where the slope is still under LAND_MM; the pair then stands round the reference height (finding T-0516)
 REF_BELOW_TOP = 0.5        # [assumed] same: the wall is read where its slope is this far under the measured wall top
 CHECK_MM = 0.5             # [assumed] same, step 5: a pocket this far from its bin's fit of the others is measured again
 RETRIES = 2                # [assumed] same
@@ -147,7 +153,7 @@ class Job:
         moves the slope's foot; the floor is 33 mm below it), else 1 mm under the drawn slope's foot."""
         if z < (floor + 1.0 if floor is not None else top - LEAD_H - 1.0):
             return "floor"
-        if z > top - 0.2:
+        if z > top - LAND_MM:
             return "land"
         return "slope"
 
@@ -187,8 +193,7 @@ class Job:
         if first is None or not on_land:
             return None
         s1, z1 = first
-        up = (z1 - (top - LEAD_H)) / LEAD_H
-        s2 = s1 - side * PAIR if up > 0.5 else s1 + side * PAIR
+        s2 = s1 - side * PAIR if z1 > top - PAIR_OUT_MM else s1 + side * PAIR
         z2 = at(s2)
         if z2 is None or self.kind(z2, top, floor) != "slope":
             s2 = s1 + (s1 - s2)
