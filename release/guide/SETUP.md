@@ -1,6 +1,6 @@
 # Setup guide
 
-Status: Draft (T-0021, T-0207, 2026-12-11; corrected by T-0267, 2026-12-13; chapters 2 to 4 and the camera steps by T-0162, 2026-12-23; the address by T-0301, 2026-12-24; the service's install, chapter 5 and the app's words by T-0429, 2026-12-25; the board's firmware and the Pi's card moved to the assembly guide by T-0461, 2026-12-26; read cold and corrected by T-0355, 2026-12-26). Chapters 1 to 7 are written from the design; nothing has been followed on hardware. Chapter 8 is not written. Steps follow `STYLE.md` and pass `python3 lanes/docs/check_guides.py`. Starts where `ASSEMBLY.md` ends: a closed machine whose control board has its firmware and whose Pi has started once.
+Status: Draft (T-0021, T-0207, 2026-12-11; corrected by T-0267, 2026-12-13; chapters 2 to 4 and the camera steps by T-0162, 2026-12-23; the address by T-0301, 2026-12-24; the service's install, chapter 5 and the app's words by T-0429, 2026-12-25; the board's firmware and the Pi's card moved to the assembly guide by T-0461, 2026-12-26; read cold and corrected by T-0355, 2026-12-26; the first build's readings by T-0510, 2026-12-29). Chapters 1 to 7 are written from the design; nothing has been followed on hardware. Chapter 8 is not written. Steps follow `STYLE.md` and pass `python3 lanes/docs/check_guides.py`. Starts where `ASSEMBLY.md` ends: a closed machine whose control board has its firmware and whose Pi has started once.
 
 ## Before you start
 <!-- source: STYLE.md; release/MANIFEST.md "How the pieces combine" steps 4-5; release/firmware/README.md -->
@@ -22,6 +22,13 @@ for the board. The motors turn for the first time in steps 4.9 to 4.11, one at a
 
 **Commands.** Steps in chapters 3 to 6 have commands to type. Type or copy each one exactly, then press Enter. A command
 has finished when the line that ends in `$` comes back.
+
+**Readings for the first build.** Nobody has built this machine yet. Bench page B-007 has the readings that only the first one can give, numbered
+2.1, 2.2 and so on: they are the steps of that page, not of this guide. A line that starts **First build:** gives their numbers where they
+are due. They need the assembly guide's tools as well.
+Some come before the machine first moves by itself, and B-007 says "stop" where a missed mark must be put right first.
+
+> OPEN: B-007 lives in `human/bench/`, outside `release/`, so a builder holding only this folder cannot take the readings → `sys`, `qa` (proposed in finding T-0115)
 
 ### What you need
 <!-- source: gathered from the steps below; release/bom/bom.csv rows S-028, S-029, S-018; release/firmware/README.md -->
@@ -57,6 +64,9 @@ again" near the end of this guide.
 <!-- source: ASSEMBLY.md chapter 10 (the first start); https://www.raspberrypi.com/documentation/setup/ (five minutes to start), read 2026-12-23; lanes/elec/findings/T-0300.md, "Wording for the docs lane" (the lights) -->
 
 The Pi is the machine's computer. Its power supply is separate from the 24 V adapter, and its cord leaves the machine beside the 24 V jack.
+
+**First build:** before step 2.1, take readings 2.1 and 2.2 of B-007, about an hour: open column 2 once and close it, and try every place a
+person is sent to. Nothing is plugged in yet. Two rows of reading 2.2 wait until the Pi runs, after step 2.2.
 
 ### Step 2.1 · Plug in the Pi's USB-C supply
 
@@ -309,7 +319,7 @@ watch which way the arm goes.
         ~/magic-slot/release/firmware/check-motors.py switches
 
 - **Check:** Each of the four switches shows `PRESSED` and then `LET GO`, and the last line is `PASSED: switches`.
-- **If not:** A switch that shows nothing for three minutes ends the check, and the text names its wire and its socket on the control board. If another switch answers in its place, their two plugs are swapped. A switch that reads pressed all the time has a broken wire or a plug that is out. Put it right, and type the command again. `OPEN`: whether a hand reaches the coupler or the rod from above, past the arm → `docs` (after the first build)
+- **If not:** A switch that shows nothing for three minutes ends the check, and the text names its wire and its socket on the control board. If another switch answers in its place, their two plugs are swapped. A switch that reads pressed all the time has a broken wire or a plug that is out. Put it right, and type the command again. `OPEN`: whether a hand reaches the coupler or the rod from above, past the arm → B-007, reading 2.2
 
 ### Step 4.9 · Run the cart 5 mm by its motor
 
@@ -323,6 +333,8 @@ watch which way the arm goes.
 
 - **Check:** The mast moves slowly by 5 mm toward the end cap. You type `1`, and the last line is `PASSED: track`.
 - **If not:** If it moves toward the lift tower, type `2`: the Pi turns that motor's direction round by itself, and you do this step once more to see it. If nothing or another part moves, type `3` or `4` and do what the text says: cable `W03 XM` belongs in socket XM.
+
+**First build:** reading 2.3 of B-007 is taken in this step and in steps 4.10 and 4.11. Write down how each part moved, and each motor for which you typed `2`.
 
 ### Step 4.10 · Run the pick head 5 mm by its motor
 
@@ -349,6 +361,8 @@ watch which way the arm goes.
 
 - **Check:** The lift goes down slowly by 5 mm and stands still for two seconds. You type `1`, and the last line is `PASSED: lift`.
 - **If not:** If it goes up, type `2`, and do this step once more. If nothing or another part moves, type `3` or `4` and do what the text says: cable `W04 ZAM` belongs in socket ZM (the board leaves the A out).
+
+**First build:** take readings 2.4 and 2.5 of B-007 now, **before step 4.12**: whether the machine sees each cover that is raised, and whether the lift finds its switch over the first pocket column. Where one of them says "stop", do not go on to step 4.12.
 
 ### Step 4.12 · Close the machine and start the service
 
@@ -400,6 +414,8 @@ answers at `http://card-catalog-2.local`.
 - **Do:** On **Home**, read the word at the top right, beside the page's name.
 - **Check:** It says **Idle**. Below, the app may already ask for the camera to be calibrated: leave that for chapter 7, where the wall comes first.
 - **If not:** **Starting** means that the machine is finding its home and counting its columns, or waits for a cover: if it stays, close every lid and back cover and the end cap, hands clear, because it moves as soon as the last one is closed. **Tray out**: push in the tray the app names. **Stopped**: tap the message under the page's name and read why. Put that right, take your hands out and press **I've looked: try again**; the machine moves again. **No answer**: look in the table "If setup stops" for "The app does not open".
+
+**First build:** with **Idle** on Home, take reading 3.1 of B-007 here, before the calibration: whether the user manual alone gets a retriever home that stands half out of the lift tower.
 
 ### Step 5.3 · Look at the machine's own screen
 
@@ -518,13 +534,17 @@ cannot notice that by itself.
 - **Check:** **Home** shows **Calibrating the wall**, and the retriever starts to move.
 - **If not:** If the app says a cover is open, check that every lid and back cover is down, the end cap is on, and every column is pushed up against the one before. If the button names a tray instead, push that tray in. Do not start with the camera: until the wall is calibrated the machine moves no card, and refuses.
 
+**First build:** note the time when you tap the button: reading 3.2 of B-007.
+
 ### Step 7.3 · Wait for the calibration to finish
 
 - **Tools:** none
 - **Picture:** none needed
 - **Do:** Leave the machine alone until **Home** no longer shows **Calibrating the wall**.
-- **Check:** The word at the top right is **Idle**, and Home's last line says `Last: calibrating · finished` and the time. `OPEN`: how long it takes on a real machine; the screen shows the time it expects → B-002
+- **Check:** The word at the top right is **Idle**, and Home's last line says `Last: calibrating · finished` and the time. `OPEN`: how long it takes on a real machine; the screen shows the time it expects → B-007, reading 3.2
 - **If not:** If the line says `did not finish`, open **More** › **What it has done** and read why. If it names a pocket, that pocket's bin is not seated square or the sloped mouth of that pocket is damaged: look at it with that column's lid off. The machine may move by itself when the lid goes back on: have your hands out before you close it. `OPEN`: how the reader re-seats a bin, and whether calibration then restarts whole or for that bin → `app`
+
+**First build:** note the time once more for reading 3.2 of B-007, and take reading 3.3 straight away: what the calibration found.
 
 ### Step 7.4 · Pull out the feed tray
 
@@ -575,11 +595,15 @@ cannot notice that by itself.
 - **Check:** The retrieved tray is empty and shut. The cards are not in the catalog; add them in chapter 8 if you want them filed.
 - **If not:** If fewer than five cards are there, look at the feed tray and **Needs attention** before you go on.
 
+**First build:** after the chapter check below, take reading 3.4 of B-007: the cart runs fast for ten minutes with the pump on.
+
 **Chapter check.** Home says the machine is idle, no item waits under **Needs attention**, and the app no longer asks
 for the camera to be calibrated.
 
 ## 8. File your first cards
 <!-- source: release/MANIFEST.md row "Setup guide" (followed once on real hardware); hands over to USER_MANUAL.md -->
+
+**First build:** with the first cards, take readings 3.5 and 3.6 of B-007, and in the weeks after that 4.1 to 4.4.
 
 > OPEN: a short first filing (a few cards, then a search and a retrieval) that proves the setup, is not written; the app's Add, Search and Retrieve screens are built → `docs` (proposed in finding T-0429)
 
