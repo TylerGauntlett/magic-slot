@@ -13,6 +13,9 @@ the service does not start (release/software/card-catalog.service, ConditionPath
 ~/card-catalog/motors-checked, and `start` writes it only when the four parts have passed. Running a part again, after
 wiring was changed for example, takes that file away and stops the service first.
 
+Every part first sees that the firmware runs. After the 24 V plug was out it does not, and does not come back by itself: the
+control board has no other supply, and Klipper stays stopped. So this starts Klipper again (T-0480).
+
 A motor that turns the wrong way is put right here: the reversed direction pin goes into a small file beside printer.cfg,
 card-catalog-direction-<axis>.cfg, which printer.cfg loads last and install.sh never touches.
 
@@ -36,6 +39,23 @@ CHECKED = DATA / "motors-checked"       # what card-catalog.service waits for
 UNIT = Path("/etc/systemd/system/card-catalog.service")
 WAIT_S = 180                            # for a person to press or let go of a switch
 POLL_S = 0.2
+START_S = 120                           # one start of Klipper, which looks for its board for 90 s (ICD-03 section 3 c)
+STILL_SHUT_DOWN = "config as it is shutdown"        # Klipper's words for a board that kept its power and has to be reset
+
+# What comes before each part: the "Way round" lines of steps 4.8 to 4.12 of the setup guide, letter for letter (lanes/docs/
+# test_check_guides.py). They say when the lift tower's lid is on: without it the lift's home lever catches as the mast slides
+# in or out (ICD-01 section 5, "The lift's stop in the tower").
+BEFORE = {
+    "switches": "Keep the lift tower's lid on. Take it off for the fourth switch only, the lift's, once the mast is back in the tower.",
+    "track": "First put the lift tower's lid back on. With the lift as step 4.8 left it, slide the mast behind the middle of the first bins. "
+             "If the lid does not lie flat, the lift stands too high: lower it until the lid does.",
+    "reach": "First slide the pick head about 20 mm away from you along its beam. The mast stays where step 4.9 left it.",
+    "lift": "First, with the lift tower's lid on, slide the mast into the tower until its switch clicks. Now take the lid off, and turn the "
+            "coupler two full turns, so that the lift goes down.",
+    "start": "First put the lift tower's lid and both back covers on again, and push the three trays in. Leave the mast and the lift where they are.",
+}
+PLUG_BACK = ("Plug the 24 V in again, and type the command again: it finds the firmware stopped and starts it by itself, "
+             "which takes up to two minutes.")
 
 # name: (what it is, Klipper's name for it, how to press it, how to let go of it, its label and its socket on the control board)
 SWITCHES = {
@@ -45,8 +65,8 @@ SWITCHES = {
               "Slide the pick head about 20 mm away from you again", "W11 YSTOP", "Y-STOP"),
     "wall end": ("the wall-end switch", None, "On the cart's end cap side, press the switch's lever with a fingertip",
                  "Let go of the lever", "W14 PROBE-END", "Z-probe"),
-    "lift": ("the lift's home switch", "stepper_z", "Slide the mast into the lift tower again. Turn the lift's coupler slowly so that the lift rises, "
-             "and stop as soon as this line changes", "Turn the coupler slowly back, and stop as soon as this line changes", "W12 ZSTOP", "Z-STOP"),
+    "lift": ("the lift's home switch", "stepper_z", "Slide the mast into the lift tower again, with the tower's lid on. Now take the lid off. Turn the lift's coupler slowly so "
+             "that the lift rises, and stop as soon as this line changes", "Turn the coupler slowly back, and stop as soon as this line changes", "W12 ZSTOP", "Z-STOP"),
 }
 # part: (axis, what moves, the right way, the wrong way, the motor's label and socket, where to put it before)
 MOTORS = {
@@ -61,6 +81,10 @@ PARTS = ("switches", *MOTORS)
 
 class Stop(Exception):
     """The part has not passed; the text says what to do."""
+
+
+class Refused(Stop):
+    """Moonraker answered, and the answer is no; while Klipper is not there it refuses everything."""
 
 
 def say(text=""):
@@ -79,7 +103,7 @@ def call(path, data=None, timeout=60):
             text = json.loads(text)["error"]["message"]
         except (ValueError, KeyError, TypeError):
             pass
-        raise Stop(f"The firmware refused: {text.strip()}") from None
+        raise Refused(f"The firmware refused: {text.strip()}") from None
     except (OSError, ValueError, KeyError) as err:
         raise Stop(f"The firmware does not answer ({err}). Do step 4.2 of the setup guide, then this step again.") from None
 
@@ -88,11 +112,48 @@ def status(name, field):
     return call("/printer/objects/query?" + urllib.parse.quote(name))["status"].get(name, {}).get(field)
 
 
+def state():
+    """(Klipper's state, its own words for it), read together; the state is None while Moonraker has no Klipper to ask."""
+    try:
+        info = call("/printer/info", timeout=10)
+    except Refused as why:
+        return None, str(why)
+    return info.get("state"), info.get("state_message", "").strip()
+
+
+def first(words):
+    """The line that says why. The rest names Klipper's own commands, which nobody types here; step 4.2 prints it whole."""
+    return words.partition("\n")[0]
+
+
 def ready():
-    info = call("/printer/info")
-    if info.get("state") != "ready":
-        raise Stop(f"The firmware is not ready: {info.get('state_message', '').strip()}\n"
-                   "Do step 4.2 of the setup guide, then this step again.")
+    """Return once the firmware runs. A stopped one, as after the 24 V plug was out, is started again, once."""
+    now, words = state()
+    if now == "ready":
+        return
+    if CHECKED.exists():                                 # only at `start`: a service that may drive the machine waits for this firmware
+        raise Stop(f"The firmware is not ready: {first(words)}\nDo step 4.2 of the setup guide, then this step again.")
+    if now == "startup":
+        say("The firmware is starting. This takes up to two minutes.")
+    else:
+        say(f"The firmware has stopped, as it does when the 24 V plug was out. It says: {first(words)}\nStarting it again. This takes up to two minutes.")
+        if not service("restart", unit="klipper"):
+            raise Stop("The firmware could not be started again. What systemctl said is above. Do step 3.5 of the setup guide, then this step again.")
+    reset, end = False, time.monotonic() + START_S
+    while time.monotonic() < end:                        # to the end: an old state can still be read for a moment after a restart
+        time.sleep(1)
+        try:
+            now, words = state()
+            if now == "ready":
+                say("The firmware runs.")
+                return
+            if STILL_SHUT_DOWN in words and not reset:
+                reset = True
+                call("/printer/firmware_restart", {})
+        except Stop:                                     # restarting
+            pass
+    raise Stop(f"The firmware does not come back. It says: {first(words)}\nLook whether the 24 V plug is in, and type the command again. If that does "
+               "not help, do step 4.2 of the setup guide, then this step again.")
 
 
 def pressed():
@@ -126,10 +187,11 @@ def no_change(name, seen):
         text += (f"Meanwhile this changed: {', '.join(SWITCHES[s][0] for s in sorted(seen))}. If you did not touch that one, two plugs are "
                  "swapped on the control board. ")
     return text + (f"Pull the 24 V plug, and look at the wires labelled {label}: at the control board's socket {socket}, at every "
-                   "connector on their way, and at the switch.")
+                   f"connector on their way, and at the switch. {PLUG_BACK}")
 
 
 def switches():
+    say(BEFORE["switches"])
     call("/printer/gcode/script", {"script": "M84"})     # so that the axes slide by hand, also after an earlier move
     for name, (what, _, press, release, _, _) in SWITCHES.items():
         say(f"\n{what[0].upper()}{what[1:]}")
@@ -137,7 +199,7 @@ def switches():
         if pressed()[name]:
             say(f"  It reads pressed now. {release}.")
             if not wait_for(name, False, seen):
-                raise Stop(no_change(name, seen) + " A wire that is broken or not plugged in reads pressed all the time.")
+                raise Stop("A wire that is broken or not plugged in reads pressed all the time. " + no_change(name, seen))
         for text, want, word in ((press, True, "PRESSED"), (release, False, "LET GO")):
             say(f"  {text}.")
             if not wait_for(name, want, seen):
@@ -169,8 +231,7 @@ def reverse(axis):
     while time.monotonic() < end:
         time.sleep(1)
         try:
-            ready()
-            if pin() == new:
+            if state()[0] == "ready" and pin() == new:
                 return path
         except Stop:                                     # restarting
             pass
@@ -182,9 +243,11 @@ def motor(part):
     axis, what, right, wrong, label, socket, place = MOTORS[part]
     if not (PASSED / "switches").exists():
         raise Stop("The switches come first: run this with the word switches.")
+    say(BEFORE[part])
     now = pressed()
     if part == "lift" and not now["track"]:
-        say("The lift may move only inside the lift tower. Slide the mast into it until the switch clicks.")
+        say("The lift may move only inside the lift tower. With the tower's lid on, slide the mast into it until the switch clicks. "
+            "Then take the lid off.")
         if not wait_for("track", True, set()):
             raise Stop(no_change("track", set()))
     if now[part]:
@@ -205,16 +268,16 @@ def motor(part):
                        f"{place} by hand, and type the same command once more to see it.")
         if answer == "3":
             raise Stop(f"Pull the 24 V plug: a motor's plug is never pulled with the power on. Then look at the motor cable labelled {label}: "
-                       f"in the control board's socket {socket}, and at the motor. Plug the 24 V in and type the command again.")
+                       f"in the control board's socket {socket}, and at the motor. {PLUG_BACK}")
         if answer == "4":
             raise Stop("Two motor plugs are swapped. Pull the 24 V plug: a motor's plug is never pulled with the power on. Put each cable into the "
                        "control board's socket of its label: " + ", ".join(f"{m[4]} into {m[5]}" for m in MOTORS.values())
-                       + ". Plug the 24 V in, and start again with the word switches.")
+                       + ". Plug the 24 V in again, and start again with the word switches: that starts the firmware by itself, which takes up to two minutes.")
         say(f"Put {what} back by hand: {place}.")
 
 
-def service(*words):
-    return subprocess.run(["sudo", "systemctl", *words, "card-catalog"]).returncode == 0
+def service(*words, unit="card-catalog"):
+    return subprocess.run(["sudo", "systemctl", *words, unit]).returncode == 0
 
 
 def running():
@@ -235,6 +298,7 @@ def start():
     left = [p for p in PARTS if not (PASSED / p).exists()]
     if left:
         raise Stop("Not yet: these have not passed: " + ", ".join(left) + ". Run this with each of those words first.")
+    say(BEFORE["start"])
     if status("gcode_button cover_loop", "state") == "PRESSED":
         raise Stop("A cover is open: put every lid, every back cover and the end cap on, and type the command again.")
     input("From now on the machine moves by itself. With every cover on, the trays in and your hands out, press Enter. ")

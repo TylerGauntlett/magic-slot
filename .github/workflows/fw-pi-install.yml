@@ -5,13 +5,14 @@ name: fw-pi-install
 # started again without one, and a fresh one. A native arm64 runner, not QEMU. Two machines (T-0213):
 #   Debian 13    Debian's own image, the least a Pi can have: nothing the install needs is there beforehand
 #   Pi OS image  the files of the Raspberry Pi OS Lite image pinned in versions.env, taken out of the image itself
+# The commands of the setup guide's steps 4.1 to 4.4 are taken out of release/guide/SETUP.md and run as they stand (T-0480).
 # Both run on the runner's kernel, in a container: lanes/fw/findings/T-0213.md lists what that does not prove.
 on:
   pull_request:
-    paths: ["release/firmware/**", "simulation/klipper/config/**", "simulation/klipper/smoke.gcode", ".github/workflows/fw-pi-install.yml"]
+    paths: ["release/firmware/**", "simulation/klipper/config/**", "simulation/klipper/smoke.gcode", "release/guide/SETUP.md", ".github/workflows/fw-pi-install.yml"]
   push:
     branches: [main]
-    paths: ["release/firmware/**", "simulation/klipper/config/**", "simulation/klipper/smoke.gcode", ".github/workflows/fw-pi-install.yml"]
+    paths: ["release/firmware/**", "simulation/klipper/config/**", "simulation/klipper/smoke.gcode", "release/guide/SETUP.md", ".github/workflows/fw-pi-install.yml"]
   workflow_dispatch:
 permissions:
   contents: read

@@ -98,7 +98,8 @@ machine by copying a file someone else built.
    Then the motors and switches, before anything sends `HOME`: `release/firmware/check-motors.py` with the words `switches`, `track`,
    `reach`, `lift` and `start`, in that order (setup guide, steps 4.7 to 4.12). A person sees each switch read and each axis move
    5 mm the right way; a motor that turns the other way is turned round in `~/printer_data/config/card-catalog-direction-<axis>.cfg`,
-   which the install never touches. Only the last word lets the Card Catalog service start.
+   which the install never touches. Only the last word lets the Card Catalog service start. After the 24 V plug was out Klipper
+   stays stopped; `check-motors.py` starts it again by itself (T-0480), and by hand it is `sudo systemctl restart klipper`.
 
 ## Files
 
