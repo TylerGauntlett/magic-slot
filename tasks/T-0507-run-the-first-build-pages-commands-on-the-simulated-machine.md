@@ -3,13 +3,13 @@ id: T-0507
 title: Run the commands of the first-build page on the simulated machine, as they are printed
 lane: sim
 phase: F1
-status: todo
+status: claimed
 priority: 3
 model: opus
 depends_on: []
 needs: none
 outputs: [software/service/moonraker_live/, simulation/klipper/, human/bench/B-007-first-build.md, lanes/sim/findings/T-0507.md]
-claimed_by:
+claimed_by: R-20261229-1941-worker-T-0507
 ---
 
 ## Goal
