@@ -2,8 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0340: `save_variables` is served as T-0323 assumed. → see `lanes/fw/findings/T-0340.md`
-- from T-0130: one sentence of `software/service/STATE_MACHINE.md` (section on the soak) reworded to "the run on the layout before T-0092". → see `lanes/sim/findings/T-0130.md`
 - from T-0162: chapters 5 to 8 cannot be followed until the service has an install script; → see `lanes/docs/findings/T-0162.md`
 - from T-0352: T-0353's motion client must take `emergency_stop` from another thread while a command of the machine's thread waits for its answer, and that command must then fail. → see `lanes/app/findings/T-0352.md`
 - from T-0172: "Empty a column" should end parked and holding, and wait for the wall to change, as "Add a column" does; → see `lanes/docs/findings/T-0172.md`
@@ -62,3 +60,5 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0492: `pickplace._log` has one more condition, `_seen_again` (split out of `_one_or_two`). → see `lanes/sim/findings/T-0492.md`
 - from T-0449: the `jam` prompt must word `item.cover` (lid or back cover); → see `lanes/docs/findings/T-0449.md`
 - from T-0462: the prompts for `link_lost`, `shutdown` and `sensor_failed` say "see the user guide": the places are chapters 19 to 21, and "A sensor's plug at the Pi" in chapter 8 → see `lanes/docs/findings/T-0462.md`
+- from T-0488: `software/service/calibration.py` inherits the search that puts the head on the walls; → see `lanes/qa/findings/T-0488.md`
+- from T-0493: `STATE_MACHINE.md` section 15 says that after a stall "cards are placed beside their pockets until one jams"; → see `lanes/sim/findings/T-0493.md`

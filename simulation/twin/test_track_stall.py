@@ -115,3 +115,76 @@ def test_the_wall_is_counted_right_by_a_cart_that_lags():
 def test_the_twins_limit_is_the_firmwares():
     text = (Path(__file__).resolve().parents[1] / "klipper/config/machine.cfg").read_text()
     assert f"variable_slip_steps: {round(P.TRACK_SLIP_MM / P.TRACK_POLE_PAIR_MM * 64)}" in text
+
+
+def pick(t, pocket):
+    t.goto_pocket(pocket)
+    t.touch(), t.grip(), t.lift()
+    assert len(t.held) == 1
+
+
+def place(t, pocket):
+    t.goto_pocket(pocket)
+    t.touch(), t.release(), t.lift()
+    return "jam" if t.pockets[pocket].lodged else "in"
+
+
+@pytest.mark.parametrize("pairs, second", [(1, "in"), (3, "jam")])
+def test_a_card_picked_with_the_cart_off_hangs_off_by_as_much_and_lands_where_it_should(pairs, second):
+    """T-0493: 1.25 mm (inside the lead-in) and 3.75 mm (past it). Pick and place with the same error: it goes in. Picked with the
+    error and set down after a `HOME` has ended it: it lands off by the whole of it, the other way."""
+    t, off = machine(), pairs * P.TRACK_POLE_PAIR_MM
+    t.load(2, ["a", "b"])
+    pick(t, 2)
+    assert t.hang_mm == (0.0, 0.0)
+    t.release()                                                   # over pocket 2: lodged there, and off the cup
+    t.clear_jam(2)
+    jam(t, pairs)                                                 # the cart moved right, so it stands `off` short, to the left
+    pick(t, 2)
+    assert t.xy_error_mm == pytest.approx((-off, 0.0)) and t.hang_mm == pytest.approx((off, 0.0))
+    assert place(t, 14) == "in" and t.hang_mm == (0.0, 0.0)
+    pick(t, 2)
+    t.home()
+    assert t.track_slips == 1 and t.hang_mm == pytest.approx((off, 0.0)), "the card does not move on the cup"
+    assert place(t, 3) == second
+
+
+def test_a_card_in_the_air_when_the_motor_stalls_lands_off_by_the_whole_of_it():
+    t = machine()
+    t.load(2, ["a", "b"])
+    pick(t, 2)
+    t.stall_track(3, 0.0)
+    assert place(t, 14) == "jam"
+    pick(t, 2)                                                    # the next is picked as far off as it is set down
+    assert place(t, 3) == "in"
+
+
+def test_the_card_hangs_off_over_the_camera_too_and_a_calibrated_turn_leaves_it_straight():
+    t = machine()
+    jam(t, 3)
+    t.load(2, ["a", "b"])
+    pick(t, 2)
+    t.goto_station(), t.lights(True)
+    assert abs(t.xy_error_mm[0]) > P.STATION_CARD_IN_VIEW_MM[0] and t.visible_printing() == "b"
+    t = machine()
+    jam(t, 1, P.BRIDGE_TURN_MM)
+    t.home()
+    front = next(p.pocket_id for p in t.pockets.values() if p.row == 1 and not p.tray)
+    t.load(front, ["a", "b"])
+    pick(t, front)
+    assert t.hang_mm[0] == pytest.approx(P.BRIDGE_TURN_MM)        # the bridge is still turned
+    assert place(t, front) == "in"
+    t.set_pocket_offset(front, P.BRIDGE_TURN_MM, 0.0)
+    pick(t, front)
+    assert t.hang_mm == pytest.approx((0.0, 0.0)), "the stored offset answers the turn: the cup is over the pile's middle"
+
+
+def test_the_chance_part_of_the_picks_error_is_left_out():
+    """With no build error and no stall a card hangs straight, whatever the pick's own chance error (ADR-0003: +-0.75 mm a visit)."""
+    t = machine(place_error=0.75)
+    t.load(2, ["a", "b"])
+    t.goto_pocket(2)
+    assert t.xy_error_mm != (0.0, 0.0)
+    t.touch(), t.grip()
+    t.lift()
+    assert t.hang_mm == (0.0, 0.0)
