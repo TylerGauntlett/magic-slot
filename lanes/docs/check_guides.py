@@ -313,7 +313,7 @@ def check_text(name, text, ids, release=False):
 
 def drawn_counts(path=POSITIONS):
     """Printed pieces of the drawn machine by file name, from demo/cad_positions.json; {} if it is not there.
-    The two keeper instances (`bin_keeper_top`, `bin_keeper_back`) are one printed piece, `bin_keeper`. A placeholder
+    The two keeper instances (`bin_keeper_top`, `bin_keeper_back`) are one printed piece, `bin_keeper`; the two peel posts are one too. A placeholder
     (`fidelity: placeholder`, no box: the release finger, an upgrade off the MVP) is not a piece anyone prints (T-0257)."""
     if not path.exists():
         return {}
@@ -321,7 +321,7 @@ def drawn_counts(path=POSITIONS):
     for inst in json.loads(path.read_text())["instances"].values():
         if inst.get("kind") != "printed" or inst.get("fidelity") == "placeholder":
             continue
-        part = re.sub(r"^bin_keeper_\w+$", "bin_keeper", inst["part"])
+        part = re.sub(r"^(bin_keeper|peel_post_2_5)_\w+$", r"\1", inst["part"])
         counts[part] = counts.get(part, 0) + 1
     return counts
 

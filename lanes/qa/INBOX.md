@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0415: whoever prints `bin_shell_io` first should thread one pair before the switches are fitted, and say whether the filament found its way → see `lanes/cad/findings/T-0415.md`
 - from T-0418: `supports.md` is regenerated; → see `lanes/cad/findings/T-0418.md`
 - from T-0421: at 0.030 mm of touch noise a silent error by this fault is about 1 in 7,700 decisions, at 0.050 mm 1 in 70; → see `lanes/sim/findings/T-0421.md`
 - from T-0417: B-002's print `pick_head_mount` changed again (the ramp, 1.6 mm high): print it from a build after this merge. → see `lanes/mech/findings/T-0417.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0477: for T-0481's first-build page: does the dry coat leave clamping force at 0.06 N m on the two M3 screws, and does the nut of step 3.12 stay up while the stiff screw catches → see `lanes/docs/findings/T-0477.md`
 - from T-0475: OP-5 reads met from the files; → see `lanes/demo/findings/T-0475.md`
 - from T-0480: the guide's commands of steps 4.1 to 4.4 are run by CI as printed, which `T-0355` named as run by no job → see `lanes/fw/findings/T-0480.md`
+- from T-0482: TH-P16 is unchanged; by the estimate a flat card reads 0.6 mm at most with the fitted posts, and B-002 step 38 has a new reading, how far the bellows closes; → see `lanes/mech/findings/T-0482.md`

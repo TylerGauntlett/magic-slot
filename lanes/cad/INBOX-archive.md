@@ -179,3 +179,5 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0336: T-0319 can draw the bridge from the table above; → see `lanes/mech/findings/T-0336.md`
 - from T-0327: T-0309 also decides whether the rail can be lowered with the wires on: today the posts would pinch them. → see `lanes/docs/findings/T-0327.md`
 - from T-0337: a new printed piece in `cad/manifest.lock.json` now turns the `bom` workflow red until it is in `ADDON_PRINTED`, `STARTER_PRINTED` or `PRINTED_LEFT_OUT`; → see `lanes/bom/findings/T-0337.md`
+- from T-0130: `default_pockets(P.ENCLOSED_ROLES)` still returns all 36 positions; → see `lanes/sim/findings/T-0130.md`
+- from T-0338: T-0319 lowers `FOOT_TOP` to −35.7, empties `OPEN_GAPS`, and turns the row "lift plate over the foot" round. → see `lanes/cad/findings/T-0338.md`

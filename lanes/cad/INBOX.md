@@ -2,8 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0130: `default_pockets(P.ENCLOSED_ROLES)` still returns all 36 positions; → see `lanes/sim/findings/T-0130.md`
-- from T-0338: T-0319 lowers `FOOT_TOP` to −35.7, empties `OPEN_GAPS`, and turns the row "lift plate over the foot" round. → see `lanes/cad/findings/T-0338.md`
 - from T-0344: a plate 65.0 mm wide most likely reads 12.65 mm from edge to hole, so T-0319 should leave the pads' line (`GR_EDGE`) one constant to move. → see `lanes/qa/findings/T-0344.md`
 - from T-0172: T-0309's channel must take whatever `elec` chooses at the post's foot, plug included → see `lanes/docs/findings/T-0172.md`
 - from T-0357: draw the arm, neck and root on the root block from C8 (names `NA_*` in `section_check.py`), replace the "lift nut arm" box with three, and turn `beam_root`'s print to its cap side. → see `lanes/mech/findings/T-0357.md`
@@ -62,3 +60,5 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0474: the print plan (T-0473) prints `bin_shell_io` in S-081 and `bin_shell_cam`, `lens_film_cap` and `lens_film_ring` in S-086. → see `lanes/vision/findings/T-0474.md`
 - from T-0475: moving a chain, the reach belt, the beam band or a wheel needs only `python3 demo/cad_sync.py`; → see `lanes/demo/findings/T-0475.md`
 - from T-0481: `magnet_pull.py`'s lid figures and `bin_placement.py`'s sums are quoted on B-007 and in `thresholds.md`: whoever moves one corrects both pages in the same pull request (`release checks` check 7 fails by name); → see `lanes/qa/findings/T-0481.md`
+- from T-0482: the posts and the plunger are off the print plan's waiting list; → see `lanes/mech/findings/T-0482.md`
+- from T-0484: `LEVER_BODY` and `LEVER_WIRE` are read by `base_layout.py`; → see `lanes/mech/findings/T-0484.md`

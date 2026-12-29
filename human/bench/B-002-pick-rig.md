@@ -70,7 +70,7 @@ Already yours:
 | 120 unsleeved bulk cards you do not care about: at least 20 visibly curled, 20 new from a pack, 20 well played | Non-foil; note it if any are foil |
 
 Printed (PLA, on the A1). The head and posts are drawn (T-0060: `cad/parts/pick_head.py`, `pick_head_plunger.py`,
-`pick_head_mount.py`, `peel_post_1.py` to `peel_post_3.py`); the pocket, lip inserts and handle are not. The names are
+`pick_head_mount.py`, `peel_post_2.py`, `peel_post_2_5.py`, `peel_post_3.py`); the pocket, lip inserts and handle are not. The names are
 this page's and may change when `cad` issues its print plan. **Supports** (`lanes/qa/supports.md`, whose limits are
 `[assumed]`): turn them on in the slicer for `pick_head` (a thin flange between its walls, 9 mm up) and
 `pick_head_plunger` (the feet of its two post legs, 3.3 mm up, and two edges under its hub), and clear every scrap from the
@@ -94,7 +94,7 @@ preview with the results: `cad` then draws wider ribs.
 | Item | ID | Notes |
 | --- | --- | --- |
 | Pick head: M5 cup mount on a sprung plunger, switch seat, tube and wire exit | P-003 | "Head geometry" below gives `cad` its numbers. `pick_head_mount` twice, see above |
-| Peel-post inserts, 3 variants: post tips 1, 2 and 3 mm behind the relaxed cup lip, 30 mm apart | P-004 | Swap without tools |
+| Peel-post inserts, 3 variants: post tips 2, 2.5 and 3 mm behind the relaxed cup lip, 34 mm apart (T-0482) | P-004 | Swap without tools. Longest post = shortest set-back: 13, 12.5 and 12 mm long with the peg; mark each pair as it comes off the bed |
 | Test pocket for a stack of 100 cards (63.5 × 88.9 mm design card), open top | P-005 | Print 2 |
 | Pocket-mouth lip inserts, 3 variants: none, 0.5 mm and 1.0 mm overhang | P-006 | |
 | Hand handle that holds P-003 | P-007 | Stage 1 only |
@@ -198,13 +198,15 @@ check again.
    60 s. Write down which tube runs from the splitter to the cup (S-011 polyurethane, or S-013 silicone where a
    sleeve was needed), its length, and whether any length flattened while gripping. No tube in the register states
    a vacuum rating `[verified: lanes/bom/findings/T-0077.md]`, so this is the only check that the tube holds.
-5. Fit the 1 mm post variant. Stack 100 cards face down in a pocket, no lip insert.
+5. Fit the **2.5 mm** posts, the pair the machine is drawn with. The tip does not stand under its peg but 2 mm to one side: turn both so that
+   the tips point **away from the cup**, and check with the ruler that they are 34 mm apart, middle to middle (26 means that both are the
+   wrong way round). Stack 100 cards face down in a pocket, no lip insert.
 6. One pick: valve in "grip"; press the cup on the top card until the switch trips; lift 50 mm; hold 2 s; move over
    the second pocket; lower; valve to "vent"; lift. Count the cards that moved. Do it 100 times, refilling from the
    second pocket when the first runs low.
 7. Tally each pick as one of: single, double (two or more came up), no pick, dropped in transit, did not release.
-8. If there was any double or drop, repeat steps 6 and 7 with the 2 mm and 3 mm posts, then the best post with each
-   lip insert. Stop when one combination gives 100 picks with no double and no drop.
+8. If there was any double or drop, repeat steps 6 and 7 with the other posts: after **doubles** the 2 mm posts first (they can bend the card
+   harder, but let it hang lower), after **drops only** the 3 mm posts first (they pull at it less). Then the best post with each lip insert. Stop when one combination gives 100 picks with no double and no drop.
 9. Photograph the face and back of the 10 most-handled cards under the lamp at a low angle, beside 10 untouched cards.
 18. **Head contact force.** Put the kitchen scale under the cup. Press the head down slowly until the switch trips
     and read the scale at that moment. Then press to the end of the plunger travel and read it again. Three times each.
@@ -465,8 +467,8 @@ All `[assumed]` unless tagged; each is a starting range for the printed head, to
 | Push on the stack when the switch trips | about 0.75 N (76 g) | 0.3 to 0.8 N | plunger weight 0.1 N (0.115 N as drawn) + preload 0.3 N + spring over the 1 mm before the trip 0.07 N + the switch's 0.25 N `[verified: https://www.farnell.com/datasheets/659393.pdf, 2026-12-01]` through the 30° ramp, 0.27 N `[derived from assumed μ 0.3: finding T-0060]`; was 0.72 N with the bare 0.25 N |
 | Push at full travel | 1.0 N (102 g) | at most 1.5 N | 0.1 + 0.3 + 0.07 × 5 + 0.25 `[derived]` |
 | Spring bore | about 3.5 mm | — | The spring is slender and buckles unless it runs in a bore or on a pin |
-| Peel-post tip set-back behind the relaxed cup lip | 2 mm | 1 to 3 mm (the three P-004 variants) | The cup's 4 mm stroke `[verified: ADR-0002, cup C1]` pulls the card up onto the posts: bow = stroke used − set-back. The same bow turns the card's long edges down, so a short set-back also makes the card hang lower (step 38) |
-| Peel-post spacing, centre to centre, either side of the cup | 30 mm | 24 to 40 mm | A 2 mm bow across 30 mm is a 56 mm bend radius; 3 mm is 38 mm; 1 mm is 113 mm |
+| Peel-post tip set-back behind the relaxed cup lip | 2.5 mm (T-0482; 2 before) | 1 to 3 mm (the three P-004 variants are 2, 2.5 and 3) | The cup's 4 mm stroke `[verified: ADR-0002, cup C1]` pulls the card up onto the posts: bow = stroke used − set-back. The same bow turns the card's long edges down, so a short set-back also makes the card hang lower (step 38) |
+| Peel-post spacing, tip centre to tip centre, either side of the cup | 34 mm (T-0482; 30 before) | 24 to 40 mm; 34 is the most inside the head's 40 mm | Further apart the card's long edges hang less and the same pull bends the card harder. A 1.5 mm bow across 34 mm is a 96 mm bend radius; 2 mm is 72 mm; 1 mm is 145 mm |
 | Peel-post tip | 3 mm radius dome, smooth | 2 to 4 mm | Must not mark the card (ADR-0002 condition 4) |
 
 Three things the drawing must respect:
@@ -839,12 +841,14 @@ Added by T-0161:
       **underside** at its four corners and at the middle of each long edge. Take the lowest. The hang is the lip reading less
       that reading. It includes the card's own 0.3 mm, so a flat card that is not bent reads about 0.3, or less when the
       cup draws it up.
+    - *Under the middle.* Hold the rod under the card's middle as well. That reading less the lip's, plus 0.3 mm, is how far the bellows closed
+      (at most 4 mm): the one figure the choice of the posts had to guess (`lanes/mech/peel_posts.py`, T-0482).
     - *Which cards.* Ten new, flat cards. Then ten of the visibly curled cards from stage 1, each turned so that it lies on the
       table as an arch, ends down, and picked that way up. That is the way that hangs furthest.
     - *What it means.* **1.2 mm or less: passes on any machine.** Over 1.2 and up to 1.5 mm: passes only if the finished machine's
       lift tower stands level enough, which its first calibration shows (the Record table says how). Over 1.5: a miss.
     - *If flat cards miss*, the posts are doing it: the cup draws the card up between them and its long edges bend down. Put in
-      the posts with the next longer set-back (1, then 2, then 3 mm), do this step again, and if they pass repeat
+      the posts with the next longer set-back (2, then 2.5, then 3 mm), do this step again, and if they pass repeat
       steps 6 and 7 with them, because they also pull less hard at a second card. *If only curled cards miss*, write down each one's
       hang and the height of its arch on the table, and carry on with step 11.
 39. **The lift's current** (finding T-0052; T-0099, T-0122). Strap weight on until carriage, head and load weigh
@@ -1088,7 +1092,7 @@ Added by T-0239. Steps 52 and 53 need the flashed board (setup J to L) and no li
 | — | Step 33: lodged card pressed once: seated / still lodged / worse, out of 20; the same with a held card set down on it | record only: it decides whether the service tries one press before calling you (ADR-0018) | |
 | — | Step 34: fastest clean lift speed and acceleration (mm/s, mm/s²), 0.8 kg | record only: sets `max_z_velocity` and `max_z_accel`, and with them TH-T1 on the twin | |
 | TH-H7 | Step 37: ten from-above minus from-below differences and their mean (mm); the hand-push movement, three times (mm) | mean ≤ 0.23 mm, and each hand-push movement ≤ 0.23 mm | |
-| TH-P16 | Step 38: posts fitted (set-back, mm); the lip's reading; each card's largest hang, ten flat and ten curled (mm); for a curled card over the mark, its arch's height | **≤ 1.2 mm every card.** Over 1.2 and up to 1.5 mm: passes only on a machine whose calibration left every level's offset under 0.9 mm. Until that machine is calibrated, write "1.5, waits for the levels". Then read `level_cal` at `http://<the machine>/api/v1/calibration`: each `dz` under 0.9 passes; a `dz` of 0.9 was cut short and does not | |
+| TH-P16 | Step 38: posts fitted (set-back, mm); the lip's reading; each card's largest hang, ten flat and ten curled (mm); how far the bellows closed with a flat card (mm); for a curled card over the mark, its arch's height | **≤ 1.2 mm every card.** Over 1.2 and up to 1.5 mm: passes only on a machine whose calibration left every level's offset under 0.9 mm. Until that machine is calibrated, write "1.5, waits for the levels". Then read `level_cal` at `http://<the machine>/api/v1/calibration`: each `dz` under 0.9 passes; a `dz` of 0.9 was cut short and does not | |
 | — | Step 39 (a): lowest clean lifting current at 1.1 kg, as Klipper printed it (A) | record only: `fw` sets `run_current` to twice it | |
 | — | Step 39 (b): 50 mm/s and 300 mm/s² clean at 0.306 A? at 0.337 A? | record only: decides the lift's current with (a) (`fw` T-0201) | |
 | TH-H8 | Step 39 (c): twice the scale's highest reading at a stall, 0.31 A, three times (kg); the fixed surface's average before and after (mm) | **≤ 5.8 kg (57 N)** every time; about 5.2 expected. At 63 N the lift plate yields, at 141 the cart plate; a stop at homing or touch speed adds 2 to 4 N `[derived from assumed: section_check.py blocks "T-0318", "T-0336" and "T-0358"]`. Over 5.8: the lift's current comes down (`elec`, `fw`), as step 39 (c) says. **5.2 to 5.8: passes, and `fw` sets `_CC.f_z` to 1800.** Averages within 0.06 mm | |
