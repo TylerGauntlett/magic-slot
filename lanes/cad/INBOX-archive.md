@@ -189,3 +189,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0292: P-027 to P-033 are not in ADR-0012's table, so the guide must write "P- not allocated" for the bridge, the mount and the root block → see `lanes/docs/findings/T-0292.md`
 - from T-0345: the first builder must steer two leads of each of three struts into the bins' grooves while the whole rail is lowered. → see `lanes/docs/findings/T-0345.md`
 - from T-0373: draw the stem, web, nib and stop post in `bin_tower_base` (proposed below). → see `lanes/mech/findings/T-0373.md`
+- from T-0374: T-0365 draws the arm b − 28 to b − 18 from x −66.65 to −43.5 (`NA_STEP_X`, `ARM_Z`), the neck b − 30 to b − 18 (`NA_NECK_Z`), counterbores 3.5 deep; → see `lanes/mech/findings/T-0374.md`
