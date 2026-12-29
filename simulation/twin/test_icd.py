@@ -295,11 +295,14 @@ def said(pattern: str, times: int = 1) -> list[float]:
 
 
 @pytest.mark.parametrize("pattern, times, values", [
-    ("`DX=∓#` or `DY=∓#`", 1, [C.start("x"), C.start("y")]),
-    ("lip (radius #)", 1, [C.CUP_R_DRAWN]),
+    ("`DX=∓#` or `DY=∓#`", 1, [C.start("x") + C.OUT, C.start("y") + C.OUT]),
+    ("# mm further out than where the drawn cup's lip (radius #) would sit at mid-slope", 1, [C.OUT, C.CUP_R_DRAWN]),
+    ("A lip of # mm radius still meets the wall there with the pocket # mm off its drawing", 1, [C.LIP_LEAST, P.MAX_POCKET_OFFSET_MM]),
+    ("read against its own floor's touch + # mm", 1, [C.TRAY_DEPTH_MM]),
     ("30° slope, # mm wide and # mm tall", 1, [P.LEAD_IN_WIDTH_MM, round(C.LEAD_H, 2)]),
-    ("step # mm toward the wall; land: # mm back", 1, [C.STEP, C.STEP]),
-    ("followed by a second # mm away", 1, [C.PAIR]),
+    ("land: step # mm toward the pocket's middle, until the first touch on the slope", 1, [C.STEP]),
+    ("no touch has met the land yet (a pocket further off than that): # mm outward", 1, [C.STEP]),
+    ("followed by a second # mm away: outward, up the slope, if the first is more than # mm below the wall top", 1, [C.PAIR, round(C.PAIR_OUT_MM, 1)]),
     ("not on the slope, # mm the other way", 1, [C.PAIR]),
     ("the line through the two reaches # mm below the measured wall top", 1, [C.REF_BELOW_TOP]),
     ("the reference height (# mm under the wall top)", 1, [C.REF_BELOW_TOP]),
@@ -314,7 +317,7 @@ def said(pattern: str, times: int = 1) -> list[float]:
     ("kept only when it comes out at # mm or more", 1, [C.STEP_TAKEN_MM]),
     ("until two readings agree within # mm, up to @ readings", 1, [S.CHECK_MM, S.TRAY_READS]),
     ("`CAL_TOUCH POCKET=<id> DX=# DY=0`", 1, [P.PITCH_X_MM / 2]),
-    ("(the last column), `DX=#`", 1, [-P.PITCH_X_MM / 2]),
+    ("for a bin's third pocket column, `DX=#`", 1, [-P.PITCH_X_MM / 2]),
     ("held to `SET_LEVEL_OFFSET`'s # to +#;", 1, [P.LEVEL_DZ_MIN_MM, P.LEVEL_DZ_MAX_MM]),
     ("the drawn top (travel height - # + #)", 1, [P.LIFT_REACH_ABOVE_LEVEL_MM, round(C.LAND_ABOVE_FLOOR, 1)]),
     ("the touch's bound (# mm under the level's floor)", 1, [M.LIMITS.touch_over]),
@@ -354,18 +357,28 @@ TOP, FLOOR = 0.0, -C.LAND_ABOVE_FLOOR
 @JOBS
 def test_a_walls_search_is_section_6bs(job):
     """The touches on one wall as step 4 states them: how many, how far apart, and what counts as floor, land and slope."""
-    most, = said("At most @ touches; none on the slope ends the search with nothing found")
-    step, _ = said("step # mm toward the wall; land: # mm back")
-    pair, = said("followed by a second # mm away")
+    most, = said("At most @ touches; none on the slope, or a floor after the land, ends the search with nothing found")
+    step, = said("land: step # mm toward the pocket's middle")
+    pair, deep = said("followed by a second # mm away: outward, up the slope, if the first is more than # mm below the wall top")
     begin, _ = said("`DX=∓#` or `DY=∓#`")
-    for z, way in ((FLOOR, 1), (TOP, -1)):                               # floor: on toward the wall; land: back
-        link = Script(lambda n, z=z: z)
-        assert job(link).edge(MIDDLE, "x", 1, TOP, FLOOR) is None
-        assert link.at == pytest.approx([begin + way * step * n for n in range(int(most))])
-    for z, way in ((-0.9 * C.LEAD_H, 1), (-0.3 * C.LEAD_H, -1)):         # lower half: up the slope, outward; upper: down it
-        link = Script(lambda n, z=z: z if n == 0 else TOP)               # and the other way when that one is not on it
-        assert job(link).edge(MIDDLE, "x", 1, TOP, FLOOR) is None
-        assert link.at == pytest.approx([begin, begin + way * pair, begin - way * pair])
+    low, high, bottom = TOP - deep - 0.1, TOP - deep + 0.1, FLOOR
+    def search(*answers, last=TOP):                                       # what each touch answers, then `last` for ever; where they went
+        link = Script(lambda n: answers[n] if n < len(answers) else last)
+        return job(link).edge(MIDDLE, "x", 1, TOP, FLOOR), link.at
+    for z, way in ((TOP, -1), (bottom, 1)):                              # the land: inward; never the land: outward
+        found, at = search(last=z)
+        assert found is None and at == pytest.approx([begin + way * step * n for n in range(int(most))])
+    assert search(TOP, bottom) == (None, pytest.approx([begin, begin - step]))          # the land, then a floor: no further down there
+    for z, way in ((low, 1), (high, -1)):                                # the second touch, and the other way when that one is not on the slope
+        found, at = search(TOP, z)
+        assert found is None and at == pytest.approx([begin, begin - step, begin - step + way * pair, begin - step - way * pair])
+    found, at = search(bottom, high, TOP, high - 1.0)                    # from beside the wall: out to the land, and the slope met on the way counts
+    assert found is not None and at == pytest.approx([begin, begin + step, begin + 2 * step, begin + step - pair])
+    link = Script(lambda n: T.KlipperError(T.NO_TRIGGER))
+    link.home = lambda: None
+    with pytest.raises(C.CalibrationStopped, match="nothing pressed the cup's switch"):
+        job(link).edge(MIDDLE, "y", 1, TOP, FLOOR)
+    assert len(link.at) == 1, "it is not tried again"
     over_floor, no_floor = said("under the pocket's touched floor + # (or, with no floor, # under the drawn slope's foot")
     under_top, = said("land if above the measured top - #;")
     kind, e = job.kind, 1e-3
@@ -388,7 +401,7 @@ def test_the_refusal_that_ends_a_walls_search_is_section_6bs(job):
     twin.home()
     twin.measure_wall()
     with pytest.raises(T.MotionError) as refused:
-        twin.cal_touch(1 + 12, 0.0, -C.start("y"))                       # a rear-row pocket's back wall
+        twin.cal_touch(1 + 12, 0.0, -C.start("y") - C.OUT)                       # a rear-row pocket's back wall
     assert refused.value.code == codes[0] and "outside the reach" in str(refused.value)
 
 
@@ -475,7 +488,7 @@ def test_cards_in_the_pockets_change_no_offset_as_section_6b_says(job):
     full, = said("hold any pile up to its # cards")
     assert full == P.POCKET_CAPACITY
     inside, slope, land = said("about # touches land on what lies in it (the bare floor, or the top card), # on its slopes and # on the land")
-    first_tries, = said("about # first tries of step 4's wall searches")
+    searches, = said("about # of step 4's wall searches come down on the pile")
     foot, count, height = said("whose foot is # mm above the floor. # cards are # mm")
     assert (foot, count, height) == (round(C.LAND_ABOVE_FLOOR - C.LEAD_H, 1), full, round(full * P.CARD_THICKNESS_MM, 1))
     stops, stop_mm = said("one as high as # (# mm) stops the job on every wall")
@@ -489,9 +502,9 @@ def test_cards_in_the_pockets_change_no_offset_as_section_6b_says(job):
         assert (r[n]["touches"], r[n]["on"]) == (r[0]["touches"], r[0]["on"]), n
     on = {k: sum(v for (_, what), v in r[full]["on"].items() if what == k) for k in ("inside", "slope", "land")}
     assert on == pytest.approx({"inside": inside, "slope": slope, "land": land}, abs=0.15)
-    assert r[full]["on"]["wall", "inside"] == pytest.approx(first_tries, abs=0.15)
+    assert r[full]["on"].get(("wall", "inside"), 0.0) == searches == 0.0
     assert r[full]["minutes"] == pytest.approx(service_min if which == "service" else twin_min, abs=0.3)
-    assert r[full]["minutes"] < r[0]["minutes"] - 2                      # so the two times are told apart
+    assert r[full]["minutes"] < r[0]["minutes"] - 0.8                    # so the two times are told apart
     assert r[stops]["stops"] == 12
 
 
@@ -509,7 +522,7 @@ def test_every_cc_variable_section_2_names_is_in_machine_cfg():
 
 def test_the_two_jobs_agree_as_section_6b_says(capsys):
     """`calibration_sim.py --compare`, in CI (T-0293): the service's job and the reference this lane sweeps give the same
-    answer within the section's bands, on 48 built walls at the assumed unknowns and at the two pinned limits."""
+    answer within the section's bands, on 200 built walls at the assumed unknowns, touch sd 0.070 and unequal give +-0.6."""
     band, = said("The two agree within # mm on every statistic below")
     station, = said("--compare`; the station within #)")
     assert (band, station) == (calibration_sim.BAND_MM, calibration_sim.STATION_BAND_MM)
