@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0292: P-027 to P-033 are not in ADR-0012's table, so the guide must write "P- not allocated" for the bridge, the mount and the root block → see `lanes/docs/findings/T-0292.md`
 - from T-0345: the first builder must steer two leads of each of three struts into the bins' grooves while the whole rail is lowered. → see `lanes/docs/findings/T-0345.md`
 - from T-0373: draw the stem, web, nib and stop post in `bin_tower_base` (proposed below). → see `lanes/mech/findings/T-0373.md`
 - from T-0374: T-0365 draws the arm b − 28 to b − 18 from x −66.65 to −43.5 (`NA_STEP_X`, `ARM_Z`), the neck b − 30 to b − 18 (`NA_NECK_Z`), counterbores 3.5 deep; → see `lanes/mech/findings/T-0374.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0516: a change of the posts, legs, spring tube, cage or trip turns `sim twin` red until `python3 simulation/twin/test_head.py --write` is run → see `lanes/sim/findings/T-0516.md`
 - from T-0522: T-0517's last criterion (P-005's outside against step 11c's outer peel post) no longer matters: no bench step puts the head beside a pocket wall over a pile. → see `lanes/qa/findings/T-0522.md`
 - from T-0502: T-0413 draws the pump's seat for the v4 pump, whose size nobody publishes → see `lanes/bom/findings/T-0502.md`
+- from T-0533: S-024 is VXB's kit now, so `cad/assembly.py`'s two labels and `cad/bought/v_wheel.py`'s `KIT` name a kit that is not bought; → see `lanes/bom/findings/T-0533.md`
