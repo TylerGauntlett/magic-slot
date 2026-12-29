@@ -3,13 +3,13 @@ id: T-0501
 title: Take a column off in the playground, and name each calibration there as the app does
 lane: demo
 phase: F1
-status: todo
+status: claimed
 priority: 3
 model: opus
 depends_on: []
 needs: none
 outputs: [demo/play/, demo/tests/, lanes/demo/findings/T-0501.md]
-claimed_by:
+claimed_by: R-20261229-0840-worker-T-0501
 ---
 
 ## Goal
