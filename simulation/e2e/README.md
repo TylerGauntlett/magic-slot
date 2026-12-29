@@ -30,7 +30,7 @@ after any command error when its input is a file; replay.py switches that exit o
 
 ```
 simulation/klipper/run.sh simulation/klipper/config/printer-batch.cfg simulation/klipper/smoke.gcode   # once, about 20 s
-python3 simulation/klipper/replay.py simulation/e2e/.streams/*.gcode                                  # about 5 min
+python3 simulation/klipper/replay.py simulation/e2e/.streams/*.gcode                                  # 8 min on 2 processors, all of them used
 python3 simulation/klipper/replay.py --self-test       # bad-stream.gcode and a planted unknown command must be failed
 ```
 
