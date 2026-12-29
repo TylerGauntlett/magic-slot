@@ -503,8 +503,8 @@ that are out. What nothing can tell apart, and what the service does:
   any card misread for the first time.
 
 At a floor an old misreading costs less than a missing card in the pocket itself, and more than every other card already catalogued when
-its card is lost. A stray read as the old misreading may take the corrected card first, whose own right reading then makes a new card. So where a
-reading fits an old misreading, the job's new cards join the match of the next section: one given to another reading takes that
+its card is lost. A stray read as the old misreading may take the corrected card first, whose own right reading then makes a new card. So the
+job's new cards join the match of the next section (T-0446; in every re-verify since T-0499): one given to another reading takes that
 reading's identity, and one no reading needs is removed (`remove`, reason `rematch`). Tests: `test_corrections.py`, from
 `test_a_corrected_card_misread_as_before_stays_that_card` on.
 
@@ -512,9 +512,11 @@ reading's identity, and one no reading needs is removed (`remove`, reason `remat
 `p`, read `q`, lie in one pocket and a person named both. Read the same way again, each reading is the other card's printing now, and
 the two rows changed places in silence (section 9, fifth table). So when nothing is lost or added, an old misreading
 costs less than one step of the stack's order (`KEPT_COST`) at the card's own place. At another place an `exact` reading of it costs what it does
-on a `name_only` card, `PASS_COST`, or the corrected card would take the sure reading of an unsettled one. With another number of readings (a card read as `none`,
-lost or added) the places prove nothing and the order above holds. Tests:
+on a `name_only` card, `PASS_COST`, or the corrected card would take the sure reading of an unsettled one. With another number of readings (a card
+lost or added) the places prove nothing and the order above holds. A card read as `none` counts as read, and its reading keeps its place among the others
+(T-0499; before, every place below it was one off). Tests:
 `test_two_corrected_cards_that_are_each_others_old_misreading_keep_their_places`,
+`test_two_corrected_cards_keep_their_places_under_a_card_that_could_not_be_read`,
 `test_a_corrected_card_does_not_take_the_sure_reading_of_an_unsettled_card`.
 
 **Matched as a whole at the floor (T-0280).** The two passes still left wrong settles, and silent ones: 1.15 a run at
@@ -529,8 +531,11 @@ settles nothing; at the floor `_rematch` matches the readings again, all at once
    pocket's cards when the job began plus every missing card a reading could be (T-0291: before, only the missing
    cards the job took, so a lost `name_only` card whose lost partner was not read had no rival and was settled; seed
    37 of the physical soak at 100 %, `test_a_lost_name_only_card_is_not_settled_because_its_lost_partner_was_not_read`).
-   A reading that took a card from another suspect pocket, or made a new card, keeps it (a new card only while no
-   reading fits a corrected card's old misreading, T-0446).
+   A reading that took a card from another suspect pocket keeps it. One that made a new card takes part with that card, which costs
+   more than any other (T-0499; since T-0446 only where a reading fitted a corrected card's old misreading): a `name_only` reading may have taken
+   an exact card's row, and that card's own reading then made a new card. The one no reading needs is removed
+   (`test_a_card_made_because_another_reading_took_its_row_is_removed_at_the_floor`). A new card a person named meanwhile stays. A reading of
+   `none` is matched to nothing: it only keeps its place (`service_reverify_read` with no printing).
 2. **One minimum-cost assignment** (`pickplace.assign`, the Hungarian method, standard library only; a pocket holds
    at most 100 cards). A reading and a card must share a printing. The cost is lexicographic: an `exact` reading on a
    card not `exact` as its printing (T-0241's second pass); then a missing card rather than one of the pocket's (the
@@ -547,7 +552,8 @@ settles nothing; at the floor `_rematch` matches the readings again, all at once
    `name_only` card settles it only when all three hold:
    - every card the pocket held when the job began was read (a card taken away unseen shifts every place above it,
      so the stack's order is no evidence; then only a margin of a whole step without it decides: an `exact` card, a
-     lost card, or no other possible match);
+     lost card, or no other possible match). A card no reading took counts as read when the reading at its own place was `none` (T-0499,
+     `test_a_card_is_settled_beside_one_that_could_not_be_read_at_its_own_place`); a `none` at any other place may be a stray;
    - every other complete match that gives that reading another card costs at least one step of the stack's order
      more, or is impossible;
    - the ranks do not prefer another card for it: without the stack's order, the best complete match that gives it
@@ -1061,6 +1067,23 @@ service changed in between.
   re-verifies reach their floor, so more cards are read again: about six more settle, 0.2 more are read `none` and 0.2 to 0.4 more are catalogued
   twice a run, each with a row that is `missing` or checked out (the bullets below); why the last is more than the `none` was not traced.
 
+**T-0499: the same 40 seeds with an unread card's place kept and a check's new cards always in the floor's match, against `main` at 0a78cf01.**
+[simulated: T-0499 run R-20261229-1344, the same command on both; wrong-guess rates [assumed]]
+
+| wrong best guess (share of name_only), printings in the wall | cards | name_only readings with a wrong best guess | phantom missing | duplicates | open checkouts | none on the reject tray | settled by an exact re-read | wrong settles | suspect after | storage pockets wrong by candidates |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 0% | 304.40 | 0.00 | 4.05 | 4.40 | 0.35 | 6.47 | 75.67 | **0.00** | 0.00 | 0.05 |
+| 50% | 305.35 | 155.47 | 4.05 | 4.40 | 0.35 | 6.47 | 74.67 | **0.00** | 0.00 | 0.05 |
+| 100% | 305.57 | 313.32 | 4.05 | 4.40 | 0.35 | 6.47 | 73.72 | **0.00** | 0.00 | 0.05 |
+| *`main`:* 0% | 304.40 | 0.00 | 4.05 | 4.40 | 0.35 | 6.47 | 74.80 | 0.00 | 0.00 | 0.07 |
+| *`main`:* 50% | 305.35 | 155.47 | 5.00 | 5.35 | 0.35 | 6.47 | 73.17 | 0.00 | 0.00 | 0.07 |
+| *`main`:* 100% | 305.55 | 313.32 | 5.20 | 5.55 | 0.35 | 6.47 | 72.38 | 0.00 | 0.00 | 0.07 |
+
+- **A wrong best guess that is in the wall no longer makes a card twice**: the phantom missing and the duplicates are those of the 0 % row at every rate. The new
+  card is made, and removed at the floor (the "cards" column counts removed rows too). At 50 % every one of the 176 second rows in 40 runs is a
+  card the camera could not read; on `main` 38 of 214 were not.
+- **About one card a run more settles** (0.9 to 1.5): a pocket with an unread card in it counts as read when that card's place is known.
+
 *About T-0291's table:*
 
 - **One wrong settle is left at 50 % and the same one at 100 %, seed 6; it is right by the card at its place.** A
@@ -1106,17 +1129,9 @@ service changed in between.
   and had no wrong settle in seeds 0 to 5 at 50 % [measured: T-0280 run; its 50 % row was not run to 20 seeds].
 - **Wrong storage pockets fall from 1.30 to 0.15 a run at 50 %** (1.85 to 0.25 at 100 %): the floor puts each card
   under the reading that is it, where card by card a `name_only` reading's wrong guess put it under another's.
-- **What is left: about 0.6 duplicates and 0.6 phantom missing cards a run at 50 % beyond the 0 % row (0.8 at
-  100 %), unchanged by T-0280.** They are not settles and not wrong pockets: the catalog holds one card twice, once
-  as a new card and once `missing`, and the duplicates still equal phantom missing plus open checkouts
-  (`test_soak_with_wrong_best_guesses_that_are_printings_in_the_wall_keeps_the_ledger`). All of the extra ones are
-  `exact` readings in a re-verify that matched no card in their step order and became new cards (step 4): 7 against 1
-  in 10 seeds at 50 % and 0 % [measured: T-0280 run, counting `_new_card` calls by path]. The floor match leaves a
-  reading that made a new card alone, because taking it into the match would leave the new card with no physical card,
-  and the catalog has no way yet to withdraw a card row made in error (a `remove` of it still counts as a card).
-  Closing it: let the floor match take new-card readings too, and write off a new card no reading keeps (ICD-05 3.3
-  and 3.7: a reason for it, and the ledger counting only cards not removed) (app, proposed in finding T-0280). T-0446 does this where a reading
-  fits a corrected card's old misreading, and nowhere else; these four tables correct no card, so they are unchanged by it.
+- *(Closed by T-0499, its table above.)* What T-0280 left: about 0.6 duplicates and 0.6 phantom missing cards a run at 50 % beyond the 0 % row (0.8 at
+  100 %). The catalog held one card twice, once as a new card and once `missing`: an `exact` reading in a re-verify had matched no card in its
+  step order, because another reading had its row, and became a new card (step 4), which the floor's match then left alone.
 - At 0 % the rows are those of the third table except the settles: no wrong guess, so nothing for the floor to move.
   `test_soak_with_wrong_best_guesses_that_are_printings_in_the_wall_keeps_the_ledger` now also asserts `settles > 0`
   and no wrong settle on four seeds at 50 %; seed 3 fails on T-0241's code.
@@ -1127,29 +1142,33 @@ camera says of a card it saw before what it said the last time, always or 8 time
 these rates are [assumed]. Averages a run over 40 seeds. "Listed where another lies": an answered card that the catalog has at the place of a card of
 another printing, in silence. "A second row": cards in the machine whose first row is `missing` or checked out. Both are counted by cause
 (`test_pickplace.judge_answers`), and one with no known cause is wrong.
-[simulated: T-0451 run R-20261228-1213, `python3 software/service/soak_report.py answers --seeds 40 --strict`; the last four rows with `main`'s
+[simulated: T-0451 run R-20261228-1213, `python3 software/service/soak_report.py answers --seeds 40 --strict`; the last four rows with
 `pickplace.py` at d12ef113] CI runs it on every change of the service (`service`, job `soak (answers)`) and fails on one undone
 answer, one case with no known cause, or a trusted pocket with another number of cards than the catalog has.
 
-| answered by a person | camera repeats itself | cards answered | answers undone | answered card listed where another lies | cards with a second row | cause: read as none | cause: read in a new way | cause: out with another | cause: row lent at the floor | cause: beside a card read as none | cause: check never gone on with | wrong for no known reason |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 50% | 100% | 85.83 | **0.00** | 0.05 | 0.60 | 0.60 | 0.00 | 0.00 | 0.00 | 0.00 | 0.05 | **0.00** |
-| 100% | 100% | 169.82 | **0.00** | 0.05 | 0.60 | 0.60 | 0.00 | 0.00 | 0.00 | 0.00 | 0.05 | **0.00** |
-| 50% | 80% | 85.83 | **0.00** | 0.17 | 3.60 | 1.45 | 2.33 | 0.00 | 0.00 | 0.00 | 0.00 | **0.00** |
-| 100% | 80% | 169.82 | **0.00** | 0.23 | 2.88 | 1.45 | 1.55 | 0.00 | 0.00 | 0.10 | 0.00 | **0.00** |
-| *`main`:* 50% | 100% | 85.83 | 0.00 | 0.50 | 0.62 | 0.60 | 0.00 | 0.00 | 0.03 | 0.00 | 0.05 | 0.45 |
-| *`main`:* 100% | 100% | 169.82 | 0.00 | 2.05 | 0.62 | 0.60 | 0.00 | 0.00 | 0.03 | 0.00 | 0.05 | 2.00 |
-| *`main`:* 50% | 80% | 85.83 | 0.00 | 0.80 | 3.65 | 1.45 | 2.38 | 0.00 | 0.03 | 0.00 | 0.00 | 0.65 |
-| *`main`:* 100% | 80% | 169.82 | 0.00 | 1.75 | 2.90 | 1.45 | 1.70 | 0.00 | 0.03 | 0.10 | 0.00 | 1.38 |
+| answered by a person | camera repeats itself | cards answered | answers undone | answered card listed where another lies | cards with a second row | cause: read as none | cause: read in a new way | cause: out with another | cause: check never gone on with | wrong for no known reason |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 50% | 100% | 85.83 | **0.00** | 0.05 | 0.60 | 0.60 | 0.00 | 0.00 | 0.05 | **0.00** |
+| 100% | 100% | 169.82 | **0.00** | 0.05 | 0.60 | 0.60 | 0.00 | 0.00 | 0.05 | **0.00** |
+| 50% | 80% | 85.83 | **0.00** | 0.17 | 3.60 | 1.45 | 2.33 | 0.00 | 0.00 | **0.00** |
+| 100% | 80% | 169.82 | **0.00** | 0.12 | 2.88 | 1.45 | 1.55 | 0.00 | 0.00 | **0.00** |
+| *T-0451's code:* 100% | 80% | 169.82 | 0.00 | 0.23 | 2.88 | 1.45 | 1.55 | 0.00 | 0.00 | 0.10 |
+| *before T-0451:* 50% | 100% | 85.83 | 0.00 | 0.50 | 0.62 | 0.60 | 0.00 | 0.00 | 0.05 | 0.48 |
+| *before T-0451:* 100% | 100% | 169.82 | 0.00 | 2.05 | 0.62 | 0.60 | 0.00 | 0.00 | 0.05 | 2.03 |
+| *before T-0451:* 50% | 80% | 85.83 | 0.00 | 0.80 | 3.65 | 1.45 | 2.38 | 0.00 | 0.00 | 0.68 |
+| *before T-0451:* 100% | 80% | 169.82 | 0.00 | 1.75 | 2.90 | 1.45 | 1.70 | 0.00 | 0.00 | 1.51 |
 
-- **No answer is undone, and an answered card that kept its place is found there again**, but for the causes in the table. On `main` two answered cards of one pocket that were each
+The first four rows are this code [simulated: T-0499 run R-20261229-1344, 40 seeds]; T-0451's other three rows are the same to the digit. T-0451 counted two more causes,
+*row lent at the floor* and *beside a card read as none*. T-0499 closed both, so a case of either is wrong now; in the older rows they are added to the last column.
+
+- **No answer is undone, and an answered card that kept its place is found there again**, but for the causes in the table. Before T-0451 two answered cards of one pocket that were each
   other's old misreading traded places in silence (2.05 cards a run with every card answered). Section 6 says what changed.
-- **What is left, by cause.** A photograph nothing can be read from, or a new mistake: section 6's ambiguous cases, and most of the second
-  rows. *Row lent at the floor*: a `name_only` reading takes an exact card's row, that card's own reading makes a new one, and the floor gives
-  the first its own row back but leaves the new one alone (T-0280's proposal; it needs no corrected card). *Beside a card read as none*: that reading is not kept
-  with the others, so the places of the cards below it are one off (app, proposed in finding T-0451). *Check never gone on with*: a
-  re-verify stopped, and its hold was checked by itself, so the order it had put the cards in, one reading at a time, was taken for the pocket's. *Out
-  with another* did not occur.
+- **What is left, by cause.** A photograph nothing can be read from, or a new mistake: section 6's ambiguous cases, and all of the second
+  rows. *Check never gone on with*: a re-verify stopped, and its hold was checked by itself, so the order it had put the cards in, one reading at a
+  time, was taken for the pocket's. *Out with another* did not occur.
+- **Closed by T-0499**: a reading of `none` was not kept with the others, so the places of the cards below it were one off (4 cards in 40 runs at 100 % and
+  80 %, now none); and a card whose row a `name_only` reading had taken made a new one, which the floor left alone. That one needs no corrected
+  card: it is counted in T-0499's table above.
 - **Two wrong results had nothing to do with corrections**: a re-verify whose hold was a storage pocket took a row out of that hold for the second card of a double, and
   one card stayed behind in a trusted pocket (seed 1 at 80 %, with and without answers); and a card carried back from scratch by a double became a new
   card. Both are closed (section 6, item 2). With them the fourth table has 0.02 to 0.03 fewer second rows a run than `main` (0 %: 4.40 duplicates against 4.42;
