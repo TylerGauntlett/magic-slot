@@ -387,7 +387,7 @@ closings, here and in B-002; TH-P20 and TH-P21 with B-002 steps 56 and 57 (T-037
 
 Made by T-0471: TH-P16 in two marks from `lanes/qa/held_card_hang.py`, held to it by check 7 of `release_checks.py`; B-002 steps 10 and 38
 (what is subtracted from what, curled cards ends down, done before the 500 cycles, what to change on a miss) and the Record line.
-Proposed, not made, outside this lane: the peel posts' set-back and spacing chosen for the hang as well as for doubles → `mech`.
+Since made by T-0482: the peel posts' set-back and spacing chosen for the hang as well as for doubles (`lanes/mech/peel_posts.py`).
 
 Made by T-0239: rows TH-P19, TH-R7 to TH-R11, TH-E3, TH-E4; TH-H8 at 5.8 and 5.2 kg; TH-R5's A3 at 1.45 mm; TH-H7 on the plain nut; section 3's clock,
 TH-T1, TH-T3 and TH-T5 on the machine as it is (T-0196). **B-003's three overhang readings (its steps 23 to 25) get no `TH-` row:** they are not

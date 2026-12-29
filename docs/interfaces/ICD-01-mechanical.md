@@ -143,7 +143,8 @@ offset's touch, nut backlash, step, 10 K of temperature) sum to 0.37 mm worst ca
 1.03 mm to the bin above after the bin's height (TH-C1), its seat and the shelf's sag, and a held card keeps 1.5 mm
 over the wall tops for its own curl and sag. **No clearance grows.** It breaks if the held card's underside hangs more
 than 1.8 mm below the lip plane (the card's own 0.3 and these 1.5; B-002's mark TH-P16 is stricter: 1.2 on any machine, up to 1.5
-only where every level's offset is under 0.9 mm), the shelf sags more than 1.18 mm after calibration (B-005), or the nut's
+only where every level's offset is under 0.9 mm; the head's peel posts alone let a flat card reach 0.6 mm at most, `[derived from
+assumed: lanes/mech/peel_posts.py, T-0482]`), the shelf sags more than 1.18 mm after calibration (B-005), or the nut's
 backlash exceeds 0.23 mm (B-002 stage 2). ±2 mm would have left −0.47 mm at the ceiling. The plunge itself ends on
 the switch, so it needs no lift tolerance. The pocket mouth captures a card up to 3.0 mm off centre `[measured in
 CAD: finding T-0057]`. On the top level the ceiling is a lid, which sags under a load put on top: section 5's lid row
@@ -389,3 +390,5 @@ station's place (T-0088), the base's layout (drawn by T-0183), the covers (secti
   ceiling" (two places, both by decision). "Open in this draft" is down to T-0393.
 - 2026-12-27, T-0393 (mech): section 6's X home row says what the switch is set with, a 10 mm strip of a card behind the lever (was "a Magic card"), and the room it has. Section 4
   names TH-P16's two marks and the face they are read to. No figure of the budget and nothing drawn changed. "Open in this draft" is empty.
+- 2026-12-28, T-0482 (mech): section 4 says how far the peel posts alone let a flat card hang (0.6 mm; was not stated): their tips are 34 mm apart and 2.5 mm behind
+  the lip (were 30 and 2). No other figure changes, and the head's 40 × 40 mm and the walls a post blocks (section 5; ICD-03 section 6) stay as they are.

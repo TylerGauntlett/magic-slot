@@ -35,7 +35,7 @@ P_NUMBERS = {
     "P-001": ("Card stand for the recognition bench", ["photo_station", "photo_station_frame", "photo_station_frame_wide"], ""),
     "P-002": ("Light diffuser", [], "Nothing to print: B-001 takes baking paper or frosted tape"),
     "P-003": ("Pick head", ["pick_head", "pick_head_mount", "pick_head_plunger"], ""),
-    "P-004": ("Peel-post inserts", ["peel_post_1", "peel_post_2", "peel_post_3"], ""),
+    "P-004": ("Peel-post inserts", ["peel_post_2", "peel_post_2_5", "peel_post_3"], ""),
     "P-005": ("Test pocket", [], "Not drawn yet; for B-002 only"),
     "P-006": ("Pocket-mouth lip inserts", [], "Not drawn yet; for B-002 only"),
     "P-007": ("Hand handle for the pick head", [], "Not drawn yet; for B-002 only"),
@@ -84,9 +84,9 @@ PLATES = [
           {"lens_film_cap": 1, "lens_film_ring": 1}),
     Plate("B2", "B", {"photo_station_frame": 1}, "B-001: the card rest", {}),
     Plate("B3", "B", {"photo_station_frame_wide": 1}, "B-001: the fallback's card rest", {}),
-    Plate("B4", "B", {"pick_head": 1, "pick_head_mount": 2, "pick_head_plunger": 1, "peel_post_1": 2, "peel_post_2": 2, "peel_post_3": 2, "bin_tray": 1},
+    Plate("B4", "B", {"pick_head": 1, "pick_head_mount": 2, "pick_head_plunger": 1, "peel_post_2": 2, "peel_post_2_5": 2, "peel_post_3": 2, "bin_tray": 1},
           "B-002: the head, a second mount plate to pull on, the three pairs of posts, and one tray",
-          {"pick_head": 1, "pick_head_mount": 1, "pick_head_plunger": 1, "peel_post_2": 2, "bin_tray": 1}),
+          {"pick_head": 1, "pick_head_mount": 1, "pick_head_plunger": 1, "peel_post_2_5": 2, "bin_tray": 1}),
     Plate("B5", "B", {"reach_motor_mount": 1, "mast_loop_foot": 1}, "B-002 step 54: both go into the machine if the cable loop passes there; if not, they are drawn again"),
     Plate("B6", "B", {"bin_cap_base": 1, "bin_reed_holder": 1}, "B-006 Part B: the end cap base and one reed clip"),
     Plate("W1", "W", {"bin_shell": 1}, "**Weigh it** and read \"How much filament\" below"),
@@ -132,7 +132,6 @@ WAITS = [
     (["bin_shell_cam"], "B-001 is read", "The strips' and the camera's seats in it are drawn on guessed sizes"),
     (["beam_root"], "B-002 step 49 is inside its limits", "The arm that holds the lift nut is one print with the block"),
     (["cart_bridge"], "B-002 step 45 is inside its limits", "It is drawn for one seller's cart plate"),
-    (["peel_post_1", "peel_post_2", "peel_post_3", "pick_head_plunger"], "the posts are chosen again (T-0482)", "The drawn posts may let a held card hang too low"),
 ]
 
 
@@ -251,7 +250,7 @@ def problems(assembly=None):
     if assembly:
         drawn, asm = {}, json.loads(pathlib.Path(assembly).read_text())
         for i in asm["instances"]:
-            n = re.sub(r"^bin_keeper_\w+$", "bin_keeper", i["part"])      # one print, two ways in (cad/assembly.py)
+            n = re.sub(r"^(bin_keeper|peel_post_2_5)_\w+$", r"\1", i["part"])      # one print, two ways in (cad/assembly.py)
             if n in man or asm.get("parts", {}).get(i["part"], {}).get("kind") == "printed":
                 drawn[n] = drawn.get(n, 0) + 1
         # the prop is a tool: the drawn machine does not hold it
