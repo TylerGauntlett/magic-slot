@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0441: the manual's three `OPEN`s on correcting a card, on Review and on exporting (`USER_MANUAL.md`) can be written. → see `lanes/app/findings/T-0441.md`
 - from T-0445: T-0424: `W11` is cut to 1,900 mm, not 1,950, so T-0422's cutting plan leaves 50 mm more on those two pieces; → see `lanes/cad/findings/T-0445.md`
 - from T-0424: T-0363, T-0414, T-0419: chapters 14 to 22 are 16 to 24 (a step keeps its own number: 21.1 is 23.1, 16.5 is 18.5). → see `lanes/docs/findings/T-0424.md`
 - from T-0446: the manual can say that a corrected card stays corrected when its pocket is checked, unless the camera makes a mistake it had not made before. → see `lanes/app/findings/T-0446.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0473: chapter 0's two `OPEN`s on the print plan can close: filament per piece (S-086 black, S-081 for `bin_shell_cam`, S-087 for the five PETG pieces), 39 plates, about 170 hours and 5.1 kg of black PLA in all, most pieces have no `P-` number an… → see `lanes/cad/findings/T-0473.md`
 - from T-0474: the builder leaves the camera's cable as it comes; → see `lanes/vision/findings/T-0474.md`
 - from T-0480: the "Way round" lines of `SETUP.md` steps 4.8 to 4.12 are also `BEFORE` in `release/firmware/check-motors.py`: change both, or `guide pages` turns red; two sentences (step 3.5, chapter 4's introduction) changed → see `lanes/fw/findings/T-0480.md`
+- from T-0481: nine steps could end with "read B-007 step n here": A-3.12, A-11.6, A-11.7, A-12.12, A-24.12, A-25.12, S-4.11, S-5.2, S-7.3; the tags "settled by the first build" can name B-007. → see `lanes/qa/findings/T-0481.md`

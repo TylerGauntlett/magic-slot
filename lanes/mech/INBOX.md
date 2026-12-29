@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0312: the mast cap's rear prong prints on a support, on the face that slides 0.2 mm above the column slot's floor; → see `lanes/cad/findings/T-0312.md`
 - from T-0296: how square a rail end must be cut is still open in the guide (`OPEN` under "Cut the bought metal") → see `lanes/docs/findings/T-0296.md`
 - from T-0305: ICD-01 section 6: the striker row gains "over Z_bin −15 the leaf starts at Y_bin 230.9"; → see `lanes/cad/findings/T-0305.md`
 - from T-0310: while the last frame is off, the starter's top rail is held by the tower socket and the first frame only; → see `lanes/cad/findings/T-0310.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0473: when T-0482 settles the posts, take their row out of `WAITS` in `cad/print_set.py` (posts and plunger) and run `--write` → see `lanes/cad/findings/T-0473.md`
 - from T-0477: ADR-0016 Amendment 3 C7 item 8 still says "a drop of thread locker"; → see `lanes/docs/findings/T-0477.md`
 - from T-0475: keep `base_layout.py`'s rows "parts on cad's seats" and "X home switch": ADR-0023 Amendment 2 (OP-5) rests on them for nine parts → see `lanes/demo/findings/T-0475.md`
+- from T-0481: B-002 gains your tilt test and hole depth (steps 56, 57) → see `lanes/qa/findings/T-0481.md`
