@@ -3,13 +3,13 @@ id: T-0500
 title: Fetch newer card data from the app, or decide that it comes only with a new install and say so in both guides
 lane: app
 phase: F1
-status: todo
+status: claimed
 priority: 3
 model: opus
 depends_on: []
 needs: none
 outputs: [software/service/, software/app/web/app.js, release/guide/USER_MANUAL.md, release/guide/SETUP.md, lanes/app/findings/T-0500.md]
-claimed_by:
+claimed_by: R-20261229-1643-worker-T-0500
 ---
 
 ## Goal
