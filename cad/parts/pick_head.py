@@ -494,7 +494,9 @@ def scan_clearance(cg=None, mt=None, bin_mm=0.1):
     full to its throat) or an end wall (the land goes on: the worst case for the walls beside the tower and the cap,
     and the front and rear walls of a bin). The lip's edge is put at every point of the lead-in from its foot to its
     top; the plunger and posts carry the lip, the cage and plate are TRIP lower. Negative: a part lands first.
-    Profiles come from the meshes, each triangle taken at its lowest point across its whole width (conservative)."""
+    Profiles come from the meshes, each triangle taken at its lowest point across its whole width (conservative).
+    It says which walls the job must leave alone. Where the job really goes, and what a try beside a lead-in meets, is
+    _head_scan.py's question (T-0517)."""
     import pocket_study as PS
     cg, mt = cg or cage(), mt or mount()
     posts = both_posts(min(SETBACKS))                      # the lowest variant
@@ -539,6 +541,54 @@ def scan_clearance(cg=None, mt=None, bin_mm=0.1):
                         worst = min(worst, lip + z - g)
                 out[f"{axis}, {'interior' if interior else 'end'} wall, toward {'+' if sign > 0 else '-'}"] = worst
     return out
+
+
+# --- the head from below, for calibration touches (T-0517; every place of the job: _head_scan.py) ---------------
+SCAN_CELL = 0.2            # mm, the grid the head is looked at from below on; half of it moves no worst figure by over 0.2, and only up (finding T-0517)
+RIG_OUT_X = 40.0           # mm: how far a test pocket's long side may reach from the pocket's middle, wall and land (P-005, not drawn yet;
+                           # B-002 step 11b): 41.2 is where a post would meet it, less a millimetre for taping it down (rig_reach())
+
+
+def underside(parts, cell=SCAN_CELL):
+    """The head seen from below: a grid over its 40 x 40 mm (and 2 mm round it) of the lowest z of `parts`, (solid, lowered by)
+    pairs, in the MOTION frame, whose y runs against this file's (ICD-01 section 1). inf where nothing is. Each triangle of the
+    mesh is halved until it is no longer than a cell and then taken at its lowest point: never too high, by at most a cell's slope."""
+    import numpy as np
+    lo = -(HALF + 2.0)
+    n = round(-2 * lo / cell)
+    out = np.full((n, n), np.inf)
+    for solid, drop in parts:
+        verts, tris = solid.tessellate(0.05, 0.3)
+        t = np.array([(v.X, -v.Y, v.Z - drop) for v in verts])[np.array(tris)]
+        while len(t):
+            side = np.linalg.norm(t[:, [1, 2, 0], :2] - t[:, :, :2], axis=2)
+            done = side.max(axis=1) <= cell
+            d = t[done]
+            ij = np.clip(np.floor((np.stack([d[:, :, :2].min(axis=1), d[:, :, :2].max(axis=1)]) - lo) / cell).astype(int), 0, n - 1)
+            z = d[:, :, 2].min(axis=1)
+            for a in (0, 1):
+                for b in (0, 1):
+                    np.minimum.at(out, (ij[a, :, 0], ij[b, :, 1]), z)
+            t, side = t[~done], side[~done]
+            if not len(t):
+                break
+            k, row = side.argmax(axis=1), np.arange(len(t))          # halve the longest side
+            p, q, r = t[row, k], t[row, (k + 1) % 3], t[row, (k + 2) % 3]
+            m = (p + q) / 2
+            t = np.concatenate([np.stack([p, m, r], 1), np.stack([m, q, r], 1)])
+    return out
+
+
+def rig_reach(lip_down, lip_from_wall=0.0, margin=0.0, cell=SCAN_CELL):
+    """mm from a single test pocket's middle to where its long side must end so that the outer post and leg pass outside it, the cup
+    offset toward that side: the lip `lip_down` mm under the wall top and `lip_from_wall` mm short of the slope's foot. A pocket on
+    the rig has no neighbour to drop into, so its own wall and land are what the post could meet."""
+    import numpy as np
+    import pocket_study as PS
+    low = underside([(plunger(), 0.0), (both_posts(min(SETBACKS)), 0.0)], cell).min(axis=1)     # the lowest point at each x
+    x = -(HALF + 2.0) + cell * np.arange(len(low))
+    meets = x[(x > CUP_LIP_D / 2) & (low < lip_down + margin)]
+    return PS.POCKET_W / 2 - lip_from_wall - CUP_LIP_D / 2 + float(meets.min())
 
 
 def verify():
@@ -654,6 +704,10 @@ def verify():
     for k, v in scan.items():
         blocked = k.startswith("x, end wall")                    # the posts' own axis, beside the tower and the cap
         assert (v < 0) == blocked, f"calibration scan {k}: {v:.2f} mm; the finding says it is {'blocked' if blocked else 'clear'}"
+    #    (every place the job really goes, and what is beside the lead-ins: _head_scan.py, run by cad/tests/test_head_scan.py)
+    #    B-002 step 11b: on the rig's single pocket a post must come down outside its long wall, or it reads the land for the slope
+    out["rig_pocket_may_reach_from_its_middle_mm"] = round(rig_reach(4.34), 2)          # the lip on the slope's foot, the furthest in it can stand on it
+    assert out["rig_pocket_may_reach_from_its_middle_mm"] >= RIG_OUT_X + 1.0, "RIG_OUT_X: a post meets the test pocket's wall before the lip meets its slope"
     # 7. mass against section_check.py's HEAD_DRAWN_KG, the one source of the drawn head's mass every as-drawn row uses
     #    (ADR-0016 Amendment 3 C7 item 6, T-0248): this drawing must not weigh more than it, a gram for rounding
     printed_g = sum(x.volume for x in (pl, cg, mt)) / 1000 * PLA_G_CM3 + 2 * post_g

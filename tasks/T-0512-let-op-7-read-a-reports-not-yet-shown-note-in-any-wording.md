@@ -31,6 +31,8 @@ under another heading, so it passed unseen while stale. After T-0504 has brought
 - [ ] `board` passes (it holds the `order point` workflow's list to the script's).
 - [ ] Finding written with Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
 
+- [ ] Added by R-20261229-1125-synthesizer: a lane report that only quotes the words in a dated status note (as `lanes/sys/RECORD.md` did at e36f1164, run 52510887327, which read OP-7 `not met` for it) does not turn OP-7; a note under a headline decision still does. A test holds both.
+
 ## Out of scope
 
 - Rewriting any lane's report beyond a heading.
