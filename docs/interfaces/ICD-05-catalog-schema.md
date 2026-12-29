@@ -32,7 +32,8 @@ photos (`service_photo`) and the screen's setting (`service_settings`), by T-045
 a card logged before a look raises the height the look compares with, and what recovery does with a tray that is out, by T-0398, 2026-12-27: sections 3.5, 3.6;
 the deck of a card nobody asked for, by T-0425, 2026-12-28: section 3.5;
 three names nothing used taken out (`ident_log.image_ref`, `pocket.enabled`, the job kind `resolve`), and nothing left open, by T-0491, 2026-12-28: sections 2, 3.13, 3.14, 5;
-the order of a corrected card in its own pocket, by T-0451, 2026-12-28: section 3.4).
+the order of a corrected card in its own pocket, by T-0451, 2026-12-28: section 3.4;
+a source tray that is out is not touched again in a cycle, by T-0487, 2026-12-29: section 3.8).
 Frozen at G2. Owner: `app`.
 Boundary: the SQLite database on the Pi, as read and written by the service (planner, intake, API)
 and read by the simulation twin and the export tools.
@@ -783,6 +784,10 @@ The earlier touch has to survive a restart, so it is stored here.
   - *A card taken off*: only for a plain transfer of a catalogued card. A re-verify or a double being sorted out compares
     as before.
 
+  *The source is a tray that is out by then* (T-0487): it is not touched. A reading from 0.55 mm under one card to 0.245 mm under it can only be
+  one card, and is the seat. Any other reading that is more than TH-H1 off puts the tray in doubt (3.6), since one card on a
+  high tray and two on a low one read alike.
+
   *A jam cleared on such a tray* (T-0364) is judged by the source first (one card lower for each card that was in the mouth), then by a try
   to pick from the tray up to 0.65 mm over its floor (a card, or none), and by the height only to 0.65 mm, the feed tray's figure below. The source is doubted (3.6) only if more than its one card
   left it; the tray if it is not as the person said, or holds a card too many.
@@ -799,6 +804,8 @@ The earlier touch has to survive a restart, so it is stored here.
   last attempt: intake ends (`input_empty`), and the person is told that a card may still lie there. Vacuum, but no
   printing read: before anything is logged the feed tray is touched again, and if it is as high as before the pick there was
   no card, nothing is written to `move_log` or `card`, and intake ends. Lower than 0.65 mm under: there is no tray.
+  A feed tray whose switch reads out is not touched, and its bay ends no intake: the job waits for it (T-0487). Whether there was a card is then
+  told by the height of the pocket it was set down in, or, on a tray just put back, not at all: the card is logged and that tray doubted.
 - The row is written after every touch; set to the measured value for the destination inside the cycle's transaction
   (3.3); and **deleted** for a tray when it is opened and at every service start (its pile may have changed), when a calibration changes the floor
   of a tray or of an empty pocket (the height was measured from the old one; for a pocket with cards see 3.11), or when a touch reads in the pocket mouth.

@@ -2,8 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0446: the manual can say that a corrected card stays corrected when its pocket is checked, unless the camera makes a mistake it had not made before. → see `lanes/app/findings/T-0446.md`
-- from T-0443: T-0424's guide (chapter 14) must change in two places. → see `lanes/cad/findings/T-0443.md`
 - from T-0448: `SETUP.md` steps 4.7 to 4.12 are new and the first motion is step 4.9, not 3.6; → see `lanes/fw/findings/T-0448.md`
 - from T-0238: GitHub switches the monthly refresh off after 60 days without activity in the repository, which will happen once the project is finished → see `lanes/vision/findings/T-0238.md`
 - from T-0239: B-002 step 31 says whether a switch stays back without the drop of glue (guide step 17.7), B-006 step 4.5 whether a rail carried by both pieces holds (steps 21.6, 22.2) → see `lanes/qa/findings/T-0239.md`
@@ -62,3 +60,5 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0481: nine steps could end with "read B-007 step n here": A-3.12, A-11.6, A-11.7, A-12.12, A-24.12, A-25.12, S-4.11, S-5.2, S-7.3; the tags "settled by the first build" can name B-007. → see `lanes/qa/findings/T-0481.md`
 - from T-0482: step 13.3 says which way round the post goes and checks 34 mm; the picture `A-13.3` must show the tips outward; → see `lanes/mech/findings/T-0482.md`
 - from T-0484: when a step puts connectors into the deck comb (Board base), their wires turn over to the front; → see `lanes/mech/findings/T-0484.md`
+- from T-0506: the grey piece is the input/output bin (`bin_shell_io`), not the camera bin: T-0473's line in the docs inbox names the wrong one. → see `lanes/bom/findings/T-0506.md`
+- from T-0487: no step changes. → see `lanes/app/findings/T-0487.md`

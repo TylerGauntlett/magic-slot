@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """How much filament the printed set takes, estimated from cad's meshes layer by layer (T-0469). NOT a slicer.
 
+Superseded by T-0506: the register counts a slicer's grams (cad/sliced.json). Kept to compare, for a piece no slicer has seen.
+
 The register needs a number of spools, and `PRINT_FILL` (printed mass / solid mass, 0.35) was a guess. Most of the big
 pieces are thin walls, which print nearly solid, so this counts each piece's layers: two wall lines all round (0.87 mm),
 solid skin within 1.0 mm of air above and 0.6 mm of air below, and 15 % infill in what is left. The settings are a common

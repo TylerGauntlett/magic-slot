@@ -3,13 +3,13 @@ id: T-0487
 title: Read the source tray's switch before an ordinary cycle touches that tray a second time
 lane: app
 phase: F1
-status: todo
+status: done
 priority: 3
 model: opus
 depends_on: [T-0398]
 needs: none
 outputs: [software/service/pickplace.py, software/service/test_pickplace.py, software/service/STATE_MACHINE.md, lanes/app/findings/T-0487.md]
-claimed_by:
+claimed_by: R-20261229-0324-worker-T-0487
 ---
 
 ## Goal
@@ -24,10 +24,10 @@ A tray pulled out in the middle of an ordinary cycle is not touched again as if 
 
 ## Acceptance criteria
 
-- [ ] Every second touch of a source tray in an ordinary cycle reads that tray's switch first. Out: no touch, no height kept, and what is then concluded about the card and the destination is written down for each place.
-- [ ] Tests pull the feed tray, and the retrieved tray where it can be the source, just before each of those touches. They fail on the code before the change, and end with the catalog matching the twin or with a doubt that names a real unknown.
-- [ ] `STATE_MACHINE.md` says it, and ICD-05 3.8 too if its words change.
-- [ ] `service`, `sim e2e` and `sim pi parity` pass. Finding with evidence tags, Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
+- [x] Every second touch of a source tray in an ordinary cycle reads that tray's switch first. Out: no touch, no height kept, and what is then concluded about the card and the destination is written down for each place.
+- [x] Tests pull the feed tray, and the retrieved tray where it can be the source, just before each of those touches. They fail on the code before the change, and end with the catalog matching the twin or with a doubt that names a real unknown.
+- [x] `STATE_MACHINE.md` says it, and ICD-05 3.8 too if its words change.
+- [x] `service`, `sim e2e` and `sim pi parity` pass. Finding with evidence tags, Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
 
 ## Out of scope
 
