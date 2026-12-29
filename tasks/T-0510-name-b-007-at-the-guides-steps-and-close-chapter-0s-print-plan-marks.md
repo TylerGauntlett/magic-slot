@@ -3,13 +3,13 @@ id: T-0510
 title: Name the first-build bench page at the nine guide steps it reads, and close chapter 0's two open marks on the print plan
 lane: docs
 phase: F1
-status: todo
+status: claimed
 priority: 3
 model: opus
 depends_on: [T-0503, T-0506]
 needs: none
 outputs: [release/guide/ASSEMBLY.md, release/guide/SETUP.md, lanes/docs/findings/T-0510.md]
-claimed_by:
+claimed_by: R-20261229-1951-worker-T-0510
 ---
 
 ## Goal
