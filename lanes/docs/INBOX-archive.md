@@ -201,3 +201,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0450: T-0419, T-0442: both switches wait taped on top of the beam (step 14.8), their pairs already tied at the root block's corner with about 120 mm or more to spare. → see `lanes/docs/findings/T-0450.md`
 - from T-0240: step 14.3's 2 m of tube is right. → see `lanes/elec/findings/T-0240.md`
 - from T-0247: chapter 23: roll the cart in with the tower's lid on, then lift the lid; → see `lanes/mech/findings/T-0247.md`
+- from T-0284: `release/guide/ASSEMBLY.md` can name both parts: the plug lead is S-084 (chapter 1's table, steps 1.2 and 20.11), the polyimide tape is S-085 (every "polyimide tape (S- not allocated)") → see `lanes/bom/findings/T-0284.md`

@@ -403,6 +403,11 @@ is in [`human/calls/CALLS.md`](calls/CALLS.md).
 | **C-2457** | Whether a card may be settled in a check where another card could not be read (T-0499) | Yes, when the unread card lay exactly where the one missing from the readings was; about one card a run fewer to review | Never, as before: safer only if someone took a card out and a stray that cannot be read came to lie at the very same place | One line in `_rematch` (`whole`) |
 | **C-2458** | What happens to the row of a card that came back unread (T-0499) | It goes `missing` and a person names the new card on the reject tray, as before | Take the unread card for the one left over at its place (proposed above) | A task of its own |
 | **C-2459** | How a `none` is stored (T-0499) | Step `new` with no printing | A step name of its own, `none`, which changes the table's `CHECK` too | One migration step |
+| **C-2460** | The pump set is no longer sold (T-0502) | The same maker's v4 pump and valve, one line at $30.00, with 24 V marked `[assumed]` and "ask the seller" on the order page | ADR-0002's 5 to 6 V pair, already on the page as a comparison, with a second supply rail; or an unread generic 24 V pump | Edit one row; a pump of another voltage changes elec's wiring |
+| **C-2461** | Wide camera out of stock at SparkFun (T-0502) | PiShop.us, $6.55 cheaper but one more parcel (about $10) | Wait for SparkFun or Adafruit to restock | Edit one row |
+| **C-2462** | Joint contacts out of stock everywhere in the US (T-0502) | Keep the Adafruit row, marked out of stock, with three other sellers named | The Pi Hut in the UK, which has exactly four, priced in pounds | Edit one row; nothing is ordered before the order point |
+| **C-2463** | Gantry kit "Unavailable" on the fifth read (T-0502) | Keep the row and propose a sourcing task | Swap to the substitute, which is out of stock as well and needs loose screws and spacers | Edit one row |
+| **C-2464** | Ten switches lost their price break (T-0502) | Stay at Mouser, $38.20 | Newark, $30.70 for ten, plus about $10 for one more parcel | Edit one row |
 
 <!-- calls:previous -->
 The run before: C-2396 to C-2437, in [`human/calls/CALLS.md`](calls/CALLS.md).

@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0305: ICD-01 section 6: the striker row gains "over Z_bin −15 the leaf starts at Y_bin 230.9"; → see `lanes/cad/findings/T-0305.md`
 - from T-0310: while the last frame is off, the starter's top rail is held by the tower socket and the first frame only; → see `lanes/cad/findings/T-0310.md`
 - from T-0328: `section_check.py`'s "T-0297 cup height" row now holds at 0.05 mm, and a new "T-0328" row holds the screw's reach; → see `lanes/cad/findings/T-0328.md`
 - from T-0332: `section_check.py` has a block "T-0332" (lane file edited because the task asks for the row). → see `lanes/cad/findings/T-0332.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0475: keep `base_layout.py`'s rows "parts on cad's seats" and "X home switch": ADR-0023 Amendment 2 (OP-5) rests on them for nine parts → see `lanes/demo/findings/T-0475.md`
 - from T-0481: B-002 gains your tilt test and hole depth (steps 56, 57) → see `lanes/qa/findings/T-0481.md`
 - from T-0517: a peel post set back less than 1.0 mm, or a leg or tube drawn lower, can fail this check as well as `verify()` → see `lanes/cad/findings/T-0517.md`
+- from T-0502: ADR-0002's P1 (Opulo's pump and valve set) is no longer sold; → see `lanes/bom/findings/T-0502.md`

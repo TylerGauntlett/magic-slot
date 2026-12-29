@@ -3,13 +3,13 @@ id: T-0502
 title: Re-read every price that passes 30 days before the order point, and the order page's "Re-read before ordering" list
 lane: bom
 phase: F3
-status: todo
+status: done
 priority: 3
 model: opus
 depends_on: []
 needs: none
 outputs: [release/bom/bom.csv, lanes/bom/price_urls.txt, human/orders/order-03-one-order.md, lanes/bom/findings/T-0502.md]
-claimed_by:
+claimed_by: R-20261229-1344-worker-T-0502
 ---
 
 ## Goal

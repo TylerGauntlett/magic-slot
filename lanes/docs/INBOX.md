@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0284: `release/guide/ASSEMBLY.md` can name both parts: the plug lead is S-084 (chapter 1's table, steps 1.2 and 20.11), the polyimide tape is S-085 (every "polyimide tape (S- not allocated)") → see `lanes/bom/findings/T-0284.md`
 - from T-0300: the wording for the `OPEN`s that wait on T-0300 is in this finding's table; → see `lanes/elec/findings/T-0300.md`
 - from T-0302: the wording for two of the manual's `OPEN`s to app (Stop now's hold, 1 s; → see `lanes/app/findings/T-0302.md`
 - from T-0460: step 23.3's "or not at all": if the switch does not click with the stop at its lowest, the tower stands high; → see `lanes/cad/findings/T-0460.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0501: the page's words for the six steps follow chapters 14 and 15 of the user manual (`BACK` in `demo/play/play.js`); → see `lanes/demo/findings/T-0501.md`
 - from T-0519: nothing to change; → see `lanes/app/findings/T-0519.md`
 - from T-0521: `SETUP.md` has a new step 5.3 and step 3.6 says what the screen shows; → see `lanes/app/findings/T-0521.md`
+- from T-0502: assembly steps 4.2 and 4.5 name S-007 as one set; → see `lanes/bom/findings/T-0502.md`

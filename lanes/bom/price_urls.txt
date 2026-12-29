@@ -93,3 +93,18 @@ pla-ps-black https://www.printedsolid.com/products/jessie-pla-1-75mm-x-1kg-black
 petg-ps-black https://www.printedsolid.com/products/jessie-premium-petg-1-75mm-x-black (?i)(\$\s?\d|in stock|sold out|5% off|buy \d)
 pluglead-digikey-us https://www.digikey.com/en/products/detail/molex/2181130204/14309353 (?i)(\$\s?\d|in.stock|minimum)
 # T-0350 (2026-12-26): the thread locker S-088 is a Zoro page (403, header): a session read it (lanes/bom/findings/T-0350.md).
+# T-0502 (2026-12-29): every register row is read by `read_prices.py --register` from now on, so this list keeps only other pages:
+# substitutes and second sellers. S-007's US page answers 404; what replaces it, and the sellers of S-051 and S-072. All from a search this run or the repo.
+pump-v4-opulo https://www.opulo.io/products/right-head-wired-vacuum-pump-v4 (?i)(24\s?v|12\s?v|volt|sold out|\$\s?\d)
+valve-v4-opulo https://www.opulo.io/products/solenoid-valve-v4 (?i)(24\s?v|12\s?v|volt|3-way|sold out|\$\s?\d)
+# (answers 404 too) pumpset-opulo-de https://www.opulo.io/en-de/products/vacuum-pump-and-valve-set (?i)(24\s?v|sold out|lead time|€)
+# (404) pumpset-ohai https://ohai.opulo.io/misc/vac-and-valve-set/ (?i)(24\s?v|12\s?v|pump|valve)
+# (404) lumenpnp-bom https://github.com/opulo-inc/lumenpnp/blob/main/bom.csv (?i)(pump|valve|solenoid)
+lumenpnp-decisions https://github.com/opulo-inc/lumenpnp/blob/main/DESIGN_DECISIONS.md (?i)(pump|valve|solenoid)
+lumenpnp-releases https://github.com/opulo-inc/lumenpnp/releases/ (?i)(pump|valve|solenoid)
+# (a script page) jack-pe-www https://www.parts-express.com/2.5-x-5.5mm-Power-Jack-to-Screw-Terminals-335-373?quantity=1 (?i)(\$\s?\d|in stock|335-373)
+magcon-pihut https://thepihut.com/collections/new-products-maker/products/diy-magnetic-connector-straight-6-contact-pins-2-2mm-pitch (?i)(units left|in stock|sold out|£)
+# (no line for 5467) magcon-category https://www.adafruit.com/category/659 (?i)(5467|6 Contact|2.2mm)
+camera-wide-ada5658 https://www.adafruit.com/product/5658 (?i)(\$\s?\d|in stock|out of stock)
+gantry-3dpusa https://3dprintingusa.com/products/openbuilds-v-slot-gantry-plate-for-2020-extrusion-with-24mm-pom-v-wheels (?i)(\$\s?\d|in stock|sold out|units)
+gantry-valuehobby https://valuehobby.com/v-slot-gantry-set-20mm.html (?i)(\$\s?\d|in stock|out of stock|wheel|spacer|include)
