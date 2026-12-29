@@ -3,13 +3,13 @@ id: T-0488
 title: Add a touch at the edge of a pile of cards to B-002, the one thing calibrating with cards stored assumes
 lane: qa
 phase: F1
-status: todo
+status: claimed
 priority: 3
 model: opus
 depends_on: [T-0405]
 needs: none
 outputs: [human/bench/B-002-pick-rig.md, lanes/qa/findings/T-0488.md]
-claimed_by:
+claimed_by: R-20261229-0324-worker-T-0488
 ---
 
 ## Goal
