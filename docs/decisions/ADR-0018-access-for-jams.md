@@ -252,6 +252,9 @@ cad's pull model (`lanes/cad/magnet_pull.py`) and fails if a figure here moves. 
 | Cover sensor | A reed switch beside one magnet of each cover, on the fixed side, in a 30 × 8 × 8 mm seat | **Cannot work as written.** With pairs, the fixed-side magnet is always there, so a reed beside it never opens; and no 30 × 8 × 8 mm body fits near a cover's magnet (slots 3.5 mm deep under the lips, 2.0 mm behind the rail). The loop stands; **the sensor, its magnet and its seat are `elec`'s to choose in T-0071**, then `cad` draws the seat. cad's suggestion: a third, sensing magnet in each cover and a small reed or Hall part in a holder in the rail's slot | finding T-0124; out of this task's scope |
 | Magnets | 32 of a pack of 50 | Unchanged: 32 drawn | [measured in CAD] `cover_magnets()` |
 
+*T-0505 (2026-12-29): as drawn since the joint frames (T-0251), the heavier lid plate is 316 g and takes 8.6 N; the back cover is 152 g; the
+tower lid 180 g, 12.1 N; the cap lid 109 g, 11.4 N `[derived from assumed: lanes/cad/magnet_pull.py]`. Read these for the table's.*
+
 ### What may be put on top: 2 kg **[superseded: Amendment 2, 0.45 kg]**
 
 **One figure: 2 kg, anywhere on top, left there for months** `[derived from assumed]` **[superseded: Amendment 2]**. It replaces "5 kg anywhere on
