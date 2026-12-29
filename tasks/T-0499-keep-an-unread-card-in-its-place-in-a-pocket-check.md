@@ -3,13 +3,13 @@ id: T-0499
 title: Keep an unread card in its place among a pocket check's readings, and let the floor's match take the job's new cards
 lane: app
 phase: F1
-status: todo
+status: claimed
 priority: 3
 model: opus
 depends_on: []
 needs: none
 outputs: [software/service/pickplace.py, software/service/STATE_MACHINE.md, docs/interfaces/ICD-05-catalog-schema.md, lanes/app/findings/T-0499.md]
-claimed_by:
+claimed_by: R-20261229-1344-worker-T-0499
 ---
 
 ## Goal
