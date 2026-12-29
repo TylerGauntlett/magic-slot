@@ -240,3 +240,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0196: `release_checks.py` `DECIDED_SCRATCH` equals the drawn pair now and can go, with the self-test's line "the twin uses 8 and 9"; → see `lanes/sim/findings/T-0196.md`
 - from T-0424: B-002's lift rig could try step 14.4: a tube and ten wires pressed through the small chain's slits → see `lanes/docs/findings/T-0424.md`
 - from T-0214: B-002 should say to try one F-001 T-nut in the rail before the mast is built, and to caliper an S-053 flange. → see `lanes/bom/findings/T-0214.md`
+- from T-0443: P-028 and P-029 changed again. → see `lanes/cad/findings/T-0443.md`
