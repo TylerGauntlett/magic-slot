@@ -366,6 +366,10 @@ is in [`human/calls/CALLS.md`](calls/CALLS.md).
 | **C-2489** | The run that takes 11 minutes, not ten (T-0507) | Keep the 110 round trips and correct the words | 97 round trips, which take ten minutes | One number on B-007 and one in TH-F14 |
 | **C-2490** | How the machine gets its normal acceleration back (T-0507) | One more line to paste, before the service starts | Restart Klipper, or let the service set the limit at every start | One line on the page |
 | **C-2491** | Where the check runs (T-0507) | In `service moonraker`, 7.5 min longer | A workflow of its own, with a second install | Move one file and one line |
+| **C-2492** | Where the focus goes (T-0508) | 2.0 mm beyond a flat card, the middle of every height a held card's face may have | 2.5 to 3 mm, where most computed cards lie; a fully bowed card's edges would then be softer | One number |
+| **C-2493** | Fix the outline's size here (T-0508) | Two defaults of the camera adapter changed in this pull request, though it is `app`'s file | Propose both to `app` and leave the known loss in until then | One number each |
+| **C-2494** | No bowed step in B-001 (T-0508) | Row A4's range of focus stands for it | A card over two sticks on the stand: about ten minutes more for Tyler, and a bend nobody has measured | One step on the page |
+| **C-2495** | When CI calls the bow too costly (T-0508) | Red at more than 3 names lost in 100 `[assumed]`; lost printings only reported | A mark on certain printings too, which move by several in 100 between runs of different cards | One constant in `real_eval.py` |
 
 <!-- calls:previous -->
 The run before: C-2438 to C-2488, in [`human/calls/CALLS.md`](calls/CALLS.md).

@@ -188,3 +188,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0289: T-0309 draws two 3.0 × 1.5 mm runs in each base, floor groove at x0 + 210 and up the rear wall to the post's front channel. → see `lanes/elec/findings/T-0289.md`
 - from T-0292: P-027 to P-033 are not in ADR-0012's table, so the guide must write "P- not allocated" for the bridge, the mount and the root block → see `lanes/docs/findings/T-0292.md`
 - from T-0345: the first builder must steer two leads of each of three struts into the bins' grooves while the whole rail is lowered. → see `lanes/docs/findings/T-0345.md`
+- from T-0373: draw the stem, web, nib and stop post in `bin_tower_base` (proposed below). → see `lanes/mech/findings/T-0373.md`
