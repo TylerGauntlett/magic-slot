@@ -71,7 +71,7 @@ def bullet(text: str, name: str) -> str:
 
 def typed(text: str) -> list[str]:
     """What a sentence tells a person to type: its inline code that starts with a command."""
-    return [c for c in re.findall(r"`([^`]+)`", text) if re.match(r"(gc|ask|sudo) ", c)]
+    return [c for c in re.findall(r"`([^`]+)`", re.sub(r"(?ms)^```$.*?^```$", "", text)) if re.match(r"(gc|ask|sudo) ", c)]
 
 
 class Pass:
@@ -161,7 +161,8 @@ class Watch:
             at = next((e for e in self.ends if abs(x - e) < 0.03), None)
             on = on and bool(self.rig.board.out[PUMP])
             if at is None or at == last:
-                left = now if at == last and at is not None else left
+                if at is not None:                               # still there: the leg begins when it leaves
+                    left, on = now, True
                 continue
             if last is not None:
                 self.legs.append((at, now - left, now, on))
@@ -229,7 +230,7 @@ def test_step_3_4_the_long_run(rig, shell):
     assert limit() == ACCEL
     p, legs, round_s = run_pass(rig, shell, rounds=ROUNDS)
     minutes = p.page_rounds * round_s / 60
-    note(f"a round trip takes {round_s:.2f} s: {p.page_rounds} take {minutes:.1f} min, 110 take {110 * round_s / 60:.1f}; the way out "
+    note(f"a round trip takes {round_s:.2f} s: the page's {p.page_rounds} take {minutes:.1f} min; the way out "
          f"{out_s(p, legs):.3f} s, {drawn_s(p, ACCEL):.3f} by {SPEED:.0f} mm/s and {ACCEL:.0f} mm/s2")
     (said,) = re.findall(r"runs fast for about (\d+) minutes", part(PAGE, "### Step 3.4"))
     assert f"Run the cart for {said} minutes" in PAGE and minutes == pytest.approx(int(said), abs=1.0)

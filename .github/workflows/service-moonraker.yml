@@ -4,12 +4,14 @@ name: service moonraker
 # (software/service/moonraker_live/): homes, counts the wall, touches, is stopped in mid-move and during a restart, loses its
 # USB cable three ways, and has Moonraker restarted or silent. About 25 minutes: the moves take their
 # real time, and three times Klipper looks for a board for 90 s.
+# Then, about 7 minutes more, the shell lines of the first-build page B-007, taken out of the page and run as they stand, a typo in one of
+# them failing the job (T-0507, moonraker_live/first_build.py).
 on:
   pull_request:
-    paths: ["docs/interfaces/ICD-01-wall.json", "software/service/moonraker.py", "software/service/moonraker_live/**", "software/service/motion.py", "software/service/hardware.py", "software/service/pickplace.py", "simulation/klipper/config/machine.cfg", "simulation/klipper/config/mcu-linux.cfg", "simulation/twin/twin.py", "simulation/twin/params.py", "release/firmware/install.sh", "release/firmware/versions.env", "release/firmware/pip-constraints-*.txt", ".github/workflows/service-moonraker.yml"]
+    paths: ["docs/interfaces/ICD-01-wall.json", "human/bench/B-007-first-build.md", "software/service/moonraker.py", "software/service/serve.py", "software/service/catalog_read.py", "software/service/catalog_file.py", "software/service/moonraker_live/**", "software/service/motion.py", "software/service/hardware.py", "software/service/pickplace.py", "simulation/klipper/config/machine.cfg", "simulation/klipper/config/mcu-linux.cfg", "simulation/twin/twin.py", "simulation/twin/params.py", "release/firmware/install.sh", "release/firmware/versions.env", "release/firmware/pip-constraints-*.txt", ".github/workflows/service-moonraker.yml"]
   push:
     branches: [main]
-    paths: ["docs/interfaces/ICD-01-wall.json", "software/service/moonraker.py", "software/service/moonraker_live/**", "software/service/motion.py", "software/service/hardware.py", "software/service/pickplace.py", "simulation/klipper/config/machine.cfg", "simulation/klipper/config/mcu-linux.cfg", "simulation/twin/twin.py", "simulation/twin/params.py", "release/firmware/install.sh", "release/firmware/versions.env", "release/firmware/pip-constraints-*.txt", ".github/workflows/service-moonraker.yml"]
+    paths: ["docs/interfaces/ICD-01-wall.json", "human/bench/B-007-first-build.md", "software/service/moonraker.py", "software/service/serve.py", "software/service/catalog_read.py", "software/service/catalog_file.py", "software/service/moonraker_live/**", "software/service/motion.py", "software/service/hardware.py", "software/service/pickplace.py", "simulation/klipper/config/machine.cfg", "simulation/klipper/config/mcu-linux.cfg", "simulation/twin/twin.py", "simulation/twin/params.py", "release/firmware/install.sh", "release/firmware/versions.env", "release/firmware/pip-constraints-*.txt", ".github/workflows/service-moonraker.yml"]
   workflow_dispatch:
 permissions:
   contents: read
@@ -40,7 +42,7 @@ jobs:
         run: docker exec -u pi -w /home/pi -e HOME=/home/pi pi magic-slot/release/firmware/install.sh
       - name: The client against them
         run: |
-          docker exec pi sh -c 'systemctl stop klipper moonraker; DEBIAN_FRONTEND=noninteractive apt-get install -y -q --no-install-recommends gcc libc6-dev make > /dev/null'
+          docker exec pi sh -c 'systemctl stop klipper moonraker; DEBIAN_FRONTEND=noninteractive apt-get install -y -q --no-install-recommends gcc libc6-dev make curl python3-starlette python3-uvicorn > /dev/null'
           docker exec -u pi -w /home/pi/magic-slot -e HOME=/home/pi pi software/service/moonraker_live/run.sh
       - name: Logs
         if: failure()

@@ -218,11 +218,11 @@ for a in ("dx", "dy"):
 - **Check:** (a) **Every level's `dz` is under 0.9 mm.** This closes **TH-P16**: a machine that passes here accepts a card that hangs up to 1.5 mm in B-002 step 38, one that does not only up to 1.2 mm. (b) The largest `dx` is within **±2.3 mm** and the largest `dy` within **±1.9 mm** `[derived from assumed: lanes/mech/bin_placement.py]`; about 1.05 and 0.68 is expected. Pass mark for (b): **TH-F13**.
 - **If not:** (a) A `dz` of 0.9 was cut off there: the lift tower stands too low. Do step 1.7 again; if a card hung more than 1.2 mm in B-002, **file no cards** until the tower or the peel posts are changed (`cad`, `mech`). (b) The machine works up to 3.0 mm, but little is left. If one bin alone is off, lift it, look for a crumb under it and calibrate again. If the averages carry it, the home switch of that axis is set off (`dx`: A-18.9; `dy`: A-14.10).
 
-### Step 3.4 · Run the cart for 12 minutes with the pump on
+### Step 3.4 · Run the cart for 11 minutes with the pump on
 
 - **When:** after S-7.9: every cover closed, the trays in and empty
 - **Why:** The track's speed, its acceleration and the fuse could not be tried on any rig: only here do the pump and three motors draw on one fuse.
-- **Warning:** The cart runs fast for about 12 minutes. Hands out; be ready to pull the 24 V plug.
+- **Warning:** The cart runs fast for about 11 minutes. Hands out; be ready to pull the 24 V plug.
 - **Do:** In the login, paste the lines below, and wait. Nothing is printed while the cart runs.
 
 ```
