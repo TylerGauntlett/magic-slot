@@ -175,11 +175,11 @@ read. The order comes before B-002, so a part whose voltage nobody states cannot
 | | Pump: **Kamoer KVP04-1.1-24** (S-007) | Valve: **Clippard EV-3-24** (S-089) |
 | --- | --- | --- |
 | Voltage | 24 V [verified: https://www.icolorpro.com/products/kvp04-1-1-24-ink-pump, 2026-12-29] | 24 V, 90 to 150 % of it [verified: https://www.clippard.com/part/EV-3-24, 2026-12-29] |
-| Current, power | 0.17 A under load [verified: https://www.electronicscomp.com/kamoer-24v-0.17a-1100ml-min-mini-vacuum-pump, 2026-12-29]; 5 W [verified: https://shop12456.sfstatic.io/upload_dir/shop/slangepumper/catalogues/Kamoer-OEM-Catalogue-2025.pdf, p. 30, 2026-12-29] | 0.028 A, 0.67 W [verified: the same page]; the catalogue allows continuous duty |
-| Vacuum | −40 kPa, 1.1 L/min [verified: the same catalogue] | 28 in Hg (about −95 kPa) to 105 psi [verified: https://aheinfo.com/product/clippard-ev-3-24-elec-valve/, 2026-12-29] |
-| Ways | — | 3-way, normally closed: powered, IN joins OUT; unpowered, OUT joins the vent hole in its top [verified: https://www.clippard.com/downloads/PDF_Documents/Clippard%20Full%20Line%20Catalog/Clippard%20Catalog%20by%20Section/electronic-valves.pdf, p. 10, 2026-12-29] |
-| Size | 61 × 27 × 27 mm [verified: the same catalogue] | 22.2 mm across, 39.6 mm tall [verified: the same catalogue, pp. 10 and 16] |
-| Life | over 3,000 h, brushless [verified: https://www.directindustry.com/prod/kamoer-fluid-tech-shanghai-co-ltd/product-242598-2511627.html, 2026-12-29] | over 10⁹ cycles [verified: the maker's page] |
+| Current, power | 0.17 A under load [verified: https://www.electronicscomp.com/kamoer-24v-0.17a-1100ml-min-mini-vacuum-pump, 2026-12-29]; 5 W [verified: https://shop12456.sfstatic.io/upload_dir/shop/slangepumper/catalogues/Kamoer-OEM-Catalogue-2025.pdf, 2026-12-29] (p. 30) | 0.028 A, 0.67 W [verified: https://www.clippard.com/part/EV-3-24, 2026-12-29]; the catalogue allows continuous duty |
+| Vacuum | −40 kPa, 1.1 L/min [verified: https://shop12456.sfstatic.io/upload_dir/shop/slangepumper/catalogues/Kamoer-OEM-Catalogue-2025.pdf, 2026-12-29] | 28 in Hg (about −95 kPa) to 105 psi [verified: https://aheinfo.com/product/clippard-ev-3-24-elec-valve/, 2026-12-29] |
+| Ways | — | 3-way, normally closed: powered, IN joins OUT; unpowered, OUT joins the vent hole in its top [verified: https://www.clippard.com/downloads/PDF_Documents/Clippard%20Full%20Line%20Catalog/Clippard%20Catalog%20by%20Section/electronic-valves.pdf, 2026-12-29] (p. 10) |
+| Size | 61 × 27 × 27 mm [verified: https://shop12456.sfstatic.io/upload_dir/shop/slangepumper/catalogues/Kamoer-OEM-Catalogue-2025.pdf, 2026-12-29] | 22.2 mm across, 39.6 mm tall [verified: https://www.clippard.com/downloads/PDF_Documents/Clippard%20Full%20Line%20Catalog/Clippard%20Catalog%20by%20Section/electronic-valves.pdf, 2026-12-29] |
+| Life | over 3,000 h, brushless [verified: https://www.directindustry.com/prod/kamoer-fluid-tech-shanghai-co-ltd/product-242598-2511627.html, 2026-12-29] | over 10⁹ cycles [verified: https://www.clippard.com/part/EV-3-24, 2026-12-29] |
 | Price | $75.20 | $41.18, and three push-in fittings (S-090) at $3.39 |
 
 - **It does the job:** −40 kPa under the 13 mm cup is 5.3 N at most for a card of 0.018 N; emptying the 9.8 mL line to −20 kPa takes about 0.15 s

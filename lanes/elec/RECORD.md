@@ -122,7 +122,7 @@ Power budget on the 24 V adapter:
 | Load | Watts | Tag |
 | --- | --- | --- |
 | Three motors, 10 W each | 30 | [assumed] allowance; coil heating alone is 3.2 W each [derived from the verified 1.6 Ω at an assumed 1.0 A] |
-| Pump | 12 | allowance; the pump itself takes 5 W [verified: Kamoer OEM catalogue 2025, p. 30, 2026-12-29] |
+| Pump | 12 | allowance; the pump itself takes 5 W [verified: https://shop12456.sfstatic.io/upload_dir/shop/slangepumper/catalogues/Kamoer-OEM-Catalogue-2025.pdf, 2026-12-29] (p. 30) |
 | Valve | 5 | allowance; the valve itself takes 0.67 W [verified: https://www.clippard.com/part/EV-3-24, 2026-12-29] |
 | Lights | 5 | [assumed] allowance; the chosen strip needs about 1.4 W [derived: ICD-02 section 1, T-0240] |
 | Board | 3 | [assumed] |

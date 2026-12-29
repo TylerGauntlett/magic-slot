@@ -3,7 +3,7 @@ id: T-0534
 title: Settle what the pump and the valve run on, or name a pair whose 24 V rating is published, before the one order
 lane: mech
 phase: F1
-status: claimed
+status: review
 priority: 2
 model: opus
 depends_on: [T-0502]
@@ -27,12 +27,12 @@ board's outputs and the pump's seat all rest on 24 V, and B-002, which would mea
 
 ## Acceptance criteria
 
-- [ ] The voltage of both v4 parts and the valve's three ways are `[verified: <url>, <date>]` from the maker, or a pump and a valve with published 24 V ratings and a price replace them in ADR-0002 and the register.
-- [ ] Current or power is read or bounded and held against E0 and FAN0 in ICD-02; what stays unknown is `[assumed]` and named in B-002.
-- [ ] ADR-0002 says the set is gone and what stands in its place (an amendment), and every page that still names or prices the set follows: `lanes/elec/RECORD.md`'s part table, ADR-0012's row if it misleads, the
+- [x] The voltage of both v4 parts and the valve's three ways are `[verified: <url>, <date>]` from the maker, or a pump and a valve with published 24 V ratings and a price replace them in ADR-0002 and the register.
+- [x] Current or power is read or bounded and held against E0 and FAN0 in ICD-02; what stays unknown is `[assumed]` and named in B-002.
+- [x] ADR-0002 says the set is gone and what stands in its place (an amendment), and every page that still names or prices the set follows: `lanes/elec/RECORD.md`'s part table, ADR-0012's row if it misleads, the
       assembly guide's parts lines, B-002's part row. B-002 has the labels read before the parts are powered.
-- [ ] The blueprint still shows the right pump, or the finding says why its drawing stands.
-- [ ] `bom`, `release checks`, `guide pages` and `board` pass. Finding with evidence tags, Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
+- [x] The blueprint still shows the right pump, or the finding says why its drawing stands.
+- [x] `bom`, `release checks`, `guide pages` and `board` pass. Finding with evidence tags, Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
 
 ## Out of scope
 

@@ -194,8 +194,8 @@ check again.
    - **The pump's wires**: how many, and is one marked + (red, a stripe, a sign)? The way round matters. **The valve's**: is one marked? Its maker says nothing of a plus.
    - **How long** the pump's and the valve's wires are, from the body to the plug (mm).
 2. Wire and plumb as in A to H above.
-3. With the multimeter in series, measure the current of the pump alone, then of the valve alone, at 24 V. About 0.17 A and 0.03 A are expected `[verified: ADR-0002
-   Amendment 1]`. If the meter can hold a peak, write down the pump's at the start too. Over 0.5 A running: unplug, and write it down.
+3. With the multimeter in series, measure the current of the pump alone, then of the valve alone, at 24 V. About 0.17 A and 0.03 A are expected (ADR-0002
+   Amendment 1). If the meter can hold a peak, write down the pump's at the start too. Over 0.5 A running: unplug, and write it down.
 4. Pump on. Check which valve state grips (by its drawing: with its wire on +): block the cup with a fingertip and watch `vac.py` with the valve
    wire off and then on +. Write down which state gives the lower reading ("grip") and which lets it rise ("vent").
    Record three readings of each: **pump off** (the air), then gripping with the cup open, with the cup blocked, and (in step 6) with a card on the cup.
