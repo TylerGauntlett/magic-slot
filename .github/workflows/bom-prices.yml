@@ -1,5 +1,5 @@
 name: bom prices
-# T-0102, PROTOCOL ladder rung 2. Agent sessions cannot fetch most seller pages unattended. This runner reads the
+# T-0102, PROTOCOL ladder rung 2. The first job reads every register row's own page (T-0502), the second the list. Agent sessions cannot fetch most seller pages unattended. This runner reads the
 # pages listed in lanes/bom/price_urls.txt and prints what each says about price and stock to the job log, which a
 # session reads through the API. It writes nothing, needs no secrets, and is not a required check.
 on:
@@ -9,6 +9,14 @@ on:
 permissions:
   contents: read
 jobs:
+  register:
+    name: read every register row
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Read each row's page
+        run: python3 -u lanes/bom/read_prices.py --register
   read:
     name: read seller pages
     runs-on: ubuntu-24.04
@@ -16,4 +24,4 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Read the pages
-        run: python3 lanes/bom/read_prices.py lanes/bom/price_urls.txt
+        run: python3 -u lanes/bom/read_prices.py lanes/bom/price_urls.txt
