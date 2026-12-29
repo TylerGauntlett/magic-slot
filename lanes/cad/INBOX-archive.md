@@ -178,3 +178,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0320: the M5 washer is 0.9 to 1.1 mm thick, so the mast's M5 × 20 goes only 3.95 to 4.15 mm past the column's face, against the 4 to 6 `cart_bridge.py` wants. → see `lanes/bom/findings/T-0320.md`
 - from T-0336: T-0319 can draw the bridge from the table above; → see `lanes/mech/findings/T-0336.md`
 - from T-0327: T-0309 also decides whether the rail can be lowered with the wires on: today the posts would pinch them. → see `lanes/docs/findings/T-0327.md`
+- from T-0337: a new printed piece in `cad/manifest.lock.json` now turns the `bom` workflow red until it is in `ADDON_PRINTED`, `STARTER_PRINTED` or `PRINTED_LEFT_OUT`; → see `lanes/bom/findings/T-0337.md`

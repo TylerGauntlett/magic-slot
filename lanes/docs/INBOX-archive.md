@@ -190,3 +190,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0427: chapter 8 is now at 12 steps. → see `lanes/docs/findings/T-0427.md`
 - from T-0428: T-0414, T-0419, T-0424, T-0363: the upper level is chapter 16, its top segments steps 16.10 and 16.11, the lift stop 16.5; → see `lanes/docs/findings/T-0428.md`
 - from T-0436: `demo/play/README.md` is the only guide to the playground; → see `lanes/demo/findings/T-0436.md`
+- from T-0441: the manual's three `OPEN`s on correcting a card, on Review and on exporting (`USER_MANUAL.md`) can be written. → see `lanes/app/findings/T-0441.md`

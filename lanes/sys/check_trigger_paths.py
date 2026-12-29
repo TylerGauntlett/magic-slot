@@ -86,7 +86,7 @@ ALLOWED = {
     **{("cad.yml", f): "cad/print_set.py takes build_bom.py's lists, PRINT_FILL and rows(), which open none of the pages its checks and "
                        "its order page read (T-0473, traced); `bom` holds those"
        for f in ("human/bench/B-001-recognition-bench.md", "human/bench/B-002-pick-rig.md", "human/bench/B-003-tolerance-coupon.md",
-                 "human/bench/B-004-measure-cards.md", "human/bench/B-005-shelf-joint.md", "human/bench/B-006-base-joint.md",
+                 "human/bench/B-004-measure-cards.md", "human/bench/B-005-shelf-joint.md", "human/bench/B-006-base-joint.md", "human/bench/B-007-first-build.md",
                  "human/orders/order-03-one-order.md", "release/guide/ASSEMBLY.md")},
     ("fw-board.yml", "simulation/klipper/facts.sh"):
         "run.sh calls it only after a failure, to print Klipper's facts; `|| true`, so it cannot change the result",
