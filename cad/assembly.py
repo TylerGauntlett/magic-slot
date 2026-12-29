@@ -479,11 +479,11 @@ def _gantries(R, parts, instances, solids):
     lift = lambda side: Plane(origin=(x + side * S.KP_COL, R.PLATE_Y[1], b + S.LC_AXLE[1]), x_dir=(0, 0, 1), z_dir=(0, 1, 0)).location * pair   # noqa: E731
     placed = {"track_cart": Pos(x, 0, 0) * R.cart_plate(), "lift_carriage": Pos(x, 0, b) * R.lift_plate(),
               "track_wheels_front": track(-1), "track_wheels_rear": track(1), "lift_wheels_left": lift(-1), "lift_wheels_right": lift(1)}
-    plate = drawn_model("V-slot gantry plate 20 mm, from OpenBuilds' gantry kit 1195-Set", "cad/parts/retriever_envelope.py", "S-024",
-                        f"{S.PLATE_READ_T:g} mm thick [verified: https://us.openbuilds.com/v-slot-gantry-kit-20mm, 2026-12-22, stored copy]; {S.KP_SIDE:g} mm square and its holes "
-                        "off another seller's sheet of this pattern [verified: https://handsontec.com/dataspecs/linear%20motion/V-Slot%20Gantry%20Plate-20mm.pdf, 2026-12-22]; "
-                        "that S-024's plate is the same is [assumed], B-002 step 45", (S.KP_SIDE, S.KP_SIDE, S.PLATE_READ_T), (0.10, 0.10, 0.11, 1.0))
-    wheels = _model("Two solid V-wheels on their axles, from OpenBuilds' gantry kit 1195-Set", "v_wheel", "S-024", V.EVIDENCE, V.envelope(2 * S.KP_ROW), V.COLOUR)
+    plate = drawn_model("V-slot gantry plate 20 mm, from VXB's gantry kit SUPPORT-PLATE-SET-BLACK", "cad/parts/retriever_envelope.py", "S-024",
+                        f"{S.PLATE_READ_T:g} mm thick, {S.KP_SIDE:g} mm square [verified: {V.KIT}, 2026-12-29]; its holes off another seller's sheet of this pattern "
+                        "[verified: https://handsontec.com/dataspecs/linear%20motion/V-Slot%20Gantry%20Plate-20mm.pdf, 2026-12-22]; that S-024's plate has them "
+                        "is [assumed: read off the seller's pictures, finding T-0539], B-002 step 45", (S.KP_SIDE, S.KP_SIDE, S.PLATE_READ_T), (0.10, 0.10, 0.11, 1.0))
+    wheels = _model("Two V-wheels on their axles, from VXB's gantry kit SUPPORT-PLATE-SET-BLACK", "v_wheel", "S-024", V.EVIDENCE, V.envelope(2 * S.KP_ROW), V.COLOUR)
     for name, solid in placed.items():
         part, lo = parts[name], _bbox(solid)[0]
         solids[name] = Pos(-lo[0], -lo[1], -lo[2]) * solid
