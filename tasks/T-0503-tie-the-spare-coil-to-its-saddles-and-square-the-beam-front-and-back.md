@@ -21,6 +21,7 @@ Step 14.7 wants the beam's edge to touch the ruler "along the whole column", but
 
 - `lanes/cad/findings/T-0456.md`: Impacts (`docs`, both bullets: the text to use), and Evidence for the coil, the ties and the 0.4 mm strip
 - `release/guide/ASSEMBLY.md` steps 4.2, 14.7 and 17.10, chapter 17's Parts line, and the tie count wherever S-076 is summed (`lanes/bom/test_build_bom.py` reads the Parts lines)
+- If this task edits a step that puts connectors into the deck comb of the Board base: their wires turn over to the front, because the cart's trough begins 9.8 mm behind that comb (`lanes/docs/INBOX.md`, "from T-0484"; added by R-20261229-1125-synthesizer). Otherwise leave it for T-0510.
 - ADR-0016, the "Square" row; `cad/parts/bin_shell.py` (`COIL_SADDLES`, `COIL_TIE`, `STRAPS`); `cad/parts/beam_root.py`
 
 ## Acceptance criteria

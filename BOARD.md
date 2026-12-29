@@ -23,19 +23,12 @@ Gates ticked: G0, G1, G2
 
 ## Ready
 
-- `T-0506` [bom] P1 — Count the filament spools from the slicer's grams, so the parts list holds the black PLA the print plan needs
-- `T-0484` [mech] P3 — Give the lever connectors in the bases' combs their real height, standing on end, in the base layout check
-- `T-0485` [qa] P3 — Fetch only the commits the release checks need, so a slow checkout does not cancel a required check
-- `T-0486` [mech] P3 — Hold the track motor's radial load at a jam against what its sheet allows, and say what happens if it is over
-- `T-0487` [app] P3 — Read the source tray's switch before an ordinary cycle touches that tray a second time
-- `T-0488` [qa] P3 — Add a touch at the edge of a pile of cards to B-002, the one thing calibrating with cards stored assumes
-- `T-0493` [sim] P3 — Let the twin's held card hang where it was picked, as the stall study's rule does
-- `T-0494` [fw] P3 — Say whether the track's home switch can be read on a level change, to find a stalled track in seconds, and build it if it can
-- `T-0496` [sim] P3 — Replay the end-to-end suite's command streams on all the runner's cores, so a slow runner does not cancel a required check
-- `T-0498` [app] P3 — Give a card's photo, "Write off" and the screen's dim time their screens in the app
+- `T-0517` [cad] P2 — Check the pick head's clearance at every place the calibration may come down, not only on the slopes
+- `T-0519` [app] P2 — Let the service hear a stall the firmware finds on a level change, and name the right switch when the track is not found
+- `T-0521` [app] P2 — Open the app full screen on the tower's screen when the Pi starts, and turn its backlight off while the page is dark
+- `T-0522` [qa] P2 — Take the touch at a pile's edge out of B-002, and retire the script behind it
 - `T-0499` [app] P3 — Keep an unread card in its place among a pocket check's readings, and let the floor's match take the job's new cards
 - `T-0500` [app] P3 — Fetch newer card data from the app, or decide that it comes only with a new install and say so in both guides
-- `T-0501` [demo] P3 — Take a column off in the playground, and name each calibration there as the app does
 - `T-0502` [bom] P3 — Re-read every price that passes 30 days before the order point, and the order page's "Re-read before ordering" list
 - `T-0503` [docs] P3 — Tell the builder to tie the spare motor cable to its three saddles, and to square the beam in front as well as behind
 - `T-0504` [demo] P3 — Bring the demo report's "What it does not show yet" up to date, and fail the build on a shared number's source with two owners
@@ -45,6 +38,10 @@ Gates ticked: G0, G1, G2
 - `T-0509` [mech] P3 — Say whether the top guide rail stays up with both struts beside one column off, and whether tape is enough to hold the posts
 - `T-0511` [sys] P3 — Bring the release manifest's status column up to date, and hold it by a check so it cannot go stale before the order point
 - `T-0513` [elec] P3 — Narrow ICD-02 section 7's assumed "no other piece is in the way" to what the drawing now shows, and keep it true by a check
+- `T-0515` [mech] P3 — Hold the printed rack's teeth against the steady push at a jam and the blow when the track motor slips
+- `T-0518` [sim] P3 — Count the pick's chance error and a tray's own 2 mm, with its sign, in where the twin's held card hangs
+- `T-0524` [demo] P3 — Make room in the walk-through's page before the next piece makes it too large
+- `T-0526` [demo] P3 — Keep the README pictures' job from running out of time on a screenshot
 
 ## F0
 
@@ -515,36 +512,48 @@ Gates ticked: G0, G1, G2
 | [T-0481](tasks/T-0481-write-the-bench-page-for-the-first-build.md) | qa | done |  | Write the bench page for the first build, with a pass mark for everything the design left to the first machine |
 | [T-0482](tasks/T-0482-choose-the-peel-posts-for-the-hang-as-well-as-for-doubles.md) | mech | done |  | Choose the peel posts' set-back and spacing for how far a held card hangs, as well as for doubles |
 | [T-0483](tasks/T-0483-judge-the-last-reading-of-the-calibrations-check.md) | app | done |  | Stop the calibration at a pocket whose last reading is still too far from its bin's fit, and name it |
-| [T-0484](tasks/T-0484-give-the-lever-connectors-their-real-height-in-the-base-layout.md) | mech | ready |  | Give the lever connectors in the bases' combs their real height, standing on end, in the base layout check |
-| [T-0485](tasks/T-0485-fetch-only-the-commits-the-release-checks-need.md) | qa | ready |  | Fetch only the commits the release checks need, so a slow checkout does not cancel a required check |
-| [T-0486](tasks/T-0486-hold-the-track-motors-radial-load-at-a-jam.md) | mech | ready |  | Hold the track motor's radial load at a jam against what its sheet allows, and say what happens if it is over |
-| [T-0487](tasks/T-0487-read-the-source-trays-switch-before-a-cycles-second-touch.md) | app | ready |  | Read the source tray's switch before an ordinary cycle touches that tray a second time |
-| [T-0488](tasks/T-0488-add-a-touch-at-the-edge-of-a-pile-to-b-002.md) | qa | ready |  | Add a touch at the edge of a pile of cards to B-002, the one thing calibrating with cards stored assumes |
+| [T-0484](tasks/T-0484-give-the-lever-connectors-their-real-height-in-the-base-layout.md) | mech | done |  | Give the lever connectors in the bases' combs their real height, standing on end, in the base layout check |
+| [T-0485](tasks/T-0485-fetch-only-the-commits-the-release-checks-need.md) | qa | done |  | Fetch only the commits the release checks need, so a slow checkout does not cancel a required check |
+| [T-0486](tasks/T-0486-hold-the-track-motors-radial-load-at-a-jam.md) | mech | done |  | Hold the track motor's radial load at a jam against what its sheet allows, and say what happens if it is over |
+| [T-0487](tasks/T-0487-read-the-source-trays-switch-before-a-cycles-second-touch.md) | app | done |  | Read the source tray's switch before an ordinary cycle touches that tray a second time |
+| [T-0488](tasks/T-0488-add-a-touch-at-the-edge-of-a-pile-to-b-002.md) | qa | done |  | Add a touch at the edge of a pile of cards to B-002, the one thing calibrating with cards stored assumes |
 | [T-0489](tasks/T-0489-home-after-a-jam-and-every-fifty-cards.md) | app | done |  | Send HOME after every answered jam, at the start of a job and after every 50 cards |
 | [T-0490](tasks/T-0490-give-the-demo-workflow-its-own-copy-of-pyodide.md) | demo | done |  | Give the demo workflow its own copy of Pyodide, so a pull request is not red for a load from the CDN |
 | [T-0491](tasks/T-0491-mark-the-service-api-and-the-catalog-schema-ready-to-freeze.md) | app | done |  | Mark the service API (ICD-04) and the catalog schema (ICD-05) ready to freeze, and settle the one field proposed before the freeze |
 | [T-0492](tasks/T-0492-find-why-a-wall-ends-with-a-missing-card-that-never-existed.md) | sim | done |  | Find why one wall in 300 ends with a missing card that never existed, at a touch noise the design accepts |
-| [T-0493](tasks/T-0493-let-the-twins-card-hang-where-it-was-picked.md) | sim | ready |  | Let the twin's held card hang where it was picked, as the stall study's rule does |
-| [T-0494](tasks/T-0494-read-the-tracks-home-switch-on-a-level-change.md) | fw | ready |  | Say whether the track's home switch can be read on a level change, to find a stalled track in seconds, and build it if it can |
+| [T-0493](tasks/T-0493-let-the-twins-card-hang-where-it-was-picked.md) | sim | done |  | Let the twin's held card hang where it was picked, as the stall study's rule does |
+| [T-0494](tasks/T-0494-read-the-tracks-home-switch-on-a-level-change.md) | fw | done |  | Say whether the track's home switch can be read on a level change, to find a stalled track in seconds, and build it if it can |
 | [T-0495](tasks/T-0495-shorten-the-demo-builds-browser-tests.md) | demo | done |  | Shorten the walk-through's browser tests, so the demo build job stays clear of its time limit |
-| [T-0496](tasks/T-0496-replay-the-end-to-end-streams-inside-the-time-limit.md) | sim | ready |  | Replay the end-to-end suite's command streams on all the runner's cores, so a slow runner does not cancel a required check |
+| [T-0496](tasks/T-0496-replay-the-end-to-end-streams-inside-the-time-limit.md) | sim | done |  | Replay the end-to-end suite's command streams on all the runner's cores, so a slow runner does not cancel a required check |
 | [T-0497](tasks/T-0497-name-the-right-cover-in-the-stuck-card-prompt.md) | app | done |  | Name the right cover in the prompts for a stuck and a dropped card |
-| [T-0498](tasks/T-0498-give-the-photo-write-off-and-dim-time-their-screens.md) | app | ready |  | Give a card's photo, "Write off" and the screen's dim time their screens in the app |
+| [T-0498](tasks/T-0498-give-the-photo-write-off-and-dim-time-their-screens.md) | app | done |  | Give a card's photo, "Write off" and the screen's dim time their screens in the app |
 | [T-0499](tasks/T-0499-keep-an-unread-card-in-its-place-in-a-pocket-check.md) | app | ready |  | Keep an unread card in its place among a pocket check's readings, and let the floor's match take the job's new cards |
 | [T-0500](tasks/T-0500-fetch-newer-card-data-from-the-app-or-say-it-comes-with-an-install.md) | app | ready |  | Fetch newer card data from the app, or decide that it comes only with a new install and say so in both guides |
-| [T-0501](tasks/T-0501-take-a-column-off-in-the-playground.md) | demo | ready |  | Take a column off in the playground, and name each calibration there as the app does |
+| [T-0501](tasks/T-0501-take-a-column-off-in-the-playground.md) | demo | done |  | Take a column off in the playground, and name each calibration there as the app does |
 | [T-0503](tasks/T-0503-tie-the-spare-coil-to-its-saddles-and-square-the-beam-front-and-back.md) | docs | ready |  | Tell the builder to tie the spare motor cable to its three saddles, and to square the beam in front as well as behind |
 | [T-0504](tasks/T-0504-bring-the-demo-reports-not-yet-shown-section-up-to-date.md) | demo | ready |  | Bring the demo report's "What it does not show yet" up to date, and fail the build on a shared number's source with two owners |
 | [T-0505](tasks/T-0505-read-the-magnets-grade-and-the-covers-weights-from-one-place.md) | cad | ready |  | Read the magnets' grade from one place in the three scripts that use it, and the covers' weights from the drawing |
-| [T-0506](tasks/T-0506-order-the-black-filament-the-slicer-counts.md) | bom | ready |  | Count the filament spools from the slicer's grams, so the parts list holds the black PLA the print plan needs |
+| [T-0506](tasks/T-0506-order-the-black-filament-the-slicer-counts.md) | bom | done |  | Count the filament spools from the slicer's grams, so the parts list holds the black PLA the print plan needs |
 | [T-0507](tasks/T-0507-run-the-first-build-pages-commands-on-the-simulated-machine.md) | sim | ready |  | Run the commands of the first-build page on the simulated machine, as they are printed |
 | [T-0508](tasks/T-0508-set-the-focus-and-check-the-reader-on-a-bowed-card.md) | vision | ready |  | Set the photo station's focus for a card the pick head has bowed, and check the reader on one |
 | [T-0509](tasks/T-0509-say-whether-the-top-rail-stays-up-with-both-struts-beside-a-column-off.md) | mech | ready |  | Say whether the top guide rail stays up with both struts beside one column off, and whether tape is enough to hold the posts |
-| [T-0510](tasks/T-0510-name-b-007-at-the-guides-steps-and-close-chapter-0s-print-plan-marks.md) | docs | todo | waits on T-0503, T-0506 | Name the first-build bench page at the nine guide steps it reads, and close chapter 0's two open marks on the print plan |
+| [T-0510](tasks/T-0510-name-b-007-at-the-guides-steps-and-close-chapter-0s-print-plan-marks.md) | docs | todo | waits on T-0503 | Name the first-build bench page at the nine guide steps it reads, and close chapter 0's two open marks on the print plan |
 | [T-0511](tasks/T-0511-bring-the-release-manifests-status-column-up-to-date.md) | sys | ready |  | Bring the release manifest's status column up to date, and hold it by a check so it cannot go stale before the order point |
 | [T-0512](tasks/T-0512-let-op-7-read-a-reports-not-yet-shown-note-in-any-wording.md) | sys | todo | waits on T-0504 | Let the order point's OP-7 read a lane report's "not yet shown" note in every wording in use |
 | [T-0513](tasks/T-0513-narrow-icd-02-section-7s-assumed-for-the-drawn-way-out-of-the-bins.md) | elec | ready |  | Narrow ICD-02 section 7's assumed "no other piece is in the way" to what the drawing now shows, and keep it true by a check |
 | [T-0514](tasks/T-0514-decide-whether-the-magnets-move-to-a-seller-already-in-the-order.md) | bom | todo | waits on T-0505 | Decide whether the cover magnets (S-041) move to a seller already in the order, now that a stronger grade passes the cover sums |
+| [T-0515](tasks/T-0515-hold-the-printed-racks-teeth-at-a-slip.md) | mech | ready |  | Hold the printed rack's teeth against the steady push at a jam and the blow when the track motor slips |
+| [T-0516](tasks/T-0516-search-each-wall-from-its-top-with-the-whole-head-in-the-twin.md) | sim | done |  | Search each pocket wall from its top inward when calibrating, and let the twin's touch meet the whole head |
+| [T-0517](tasks/T-0517-check-the-head-at-every-place-the-calibration-may-come-down.md) | cad | ready |  | Check the pick head's clearance at every place the calibration may come down, not only on the slopes |
+| [T-0518](tasks/T-0518-count-the-picks-chance-error-and-a-trays-own-offset-in-the-hang.md) | sim | ready |  | Count the pick's chance error and a tray's own 2 mm, with its sign, in where the twin's held card hangs |
+| [T-0519](tasks/T-0519-hear-the-look-at-the-track-on-a-level-change.md) | app | ready |  | Let the service hear a stall the firmware finds on a level change, and name the right switch when the track is not found |
+| [T-0520](tasks/T-0520-give-the-twin-the-look-at-the-track-on-a-level-change.md) | sim | todo | waits on T-0519 | Give the twin the firmware's look at the track on every fifth level change, and say whether HOME every 50 cards may grow |
+| [T-0521](tasks/T-0521-open-the-app-on-the-towers-screen-when-the-pi-starts.md) | app | ready |  | Open the app full screen on the tower's screen when the Pi starts, and turn its backlight off while the page is dark |
+| [T-0522](tasks/T-0522-take-the-touch-at-a-piles-edge-out-of-b-002.md) | qa | ready |  | Take the touch at a pile's edge out of B-002, and retire the script behind it |
+| [T-0523](tasks/T-0523-say-how-long-the-calibration-takes-now-wherever-a-person-reads-it.md) | app | todo | waits on T-0519 | Say how long the calibration takes now, wherever a person or the app reads it |
+| [T-0524](tasks/T-0524-make-room-in-the-walk-throughs-page.md) | demo | ready |  | Make room in the walk-through's page before the next piece makes it too large |
+| [T-0525](tasks/T-0525-put-the-held-carts-three-open-questions-into-b-002-and-b-007.md) | qa | todo | waits on T-0522 | Put the held cart's three open questions into B-002 and B-007, and say what TH-F12 asks at four columns |
+| [T-0526](tasks/T-0526-keep-the-readme-pictures-job-from-timing-out-on-a-screenshot.md) | demo | ready |  | Keep the README pictures' job from running out of time on a screenshot |
 
 ## F2
 
