@@ -3,13 +3,13 @@ id: T-0503
 title: Tell the builder to tie the spare motor cable to its three saddles, and to square the beam in front as well as behind
 lane: docs
 phase: F1
-status: todo
+status: done
 priority: 3
 model: opus
 depends_on: [T-0456]
 needs: none
 outputs: [release/guide/ASSEMBLY.md, lanes/docs/findings/T-0503.md]
-claimed_by:
+claimed_by: R-20261229-1344-worker-T-0503
 ---
 
 ## Goal
@@ -26,11 +26,11 @@ Step 14.7 wants the beam's edge to touch the ruler "along the whole column", but
 
 ## Acceptance criteria
 
-- [ ] Step 17.10 has one flat coil of the three spare lengths, its size, its place, and two hooked ties at each of the three saddles, put in from above. Its `OPEN` is gone and the ties are counted right in the step, the chapter and the parts list.
-- [ ] Step 14.7 sets the beam behind with the ruler and in front with a strip 0.4 mm thick and 2 mm wide between the beam's edge and the cradle's thin wall. It says what the strip is made of, that it is measured with the calipers, and what "right" feels like; the Tools line and the Check follow.
-- [ ] Step 4.2 (words and picture note) shows the saddles in front of the valve and the tee, and that they stay empty until step 17.10.
-- [ ] `check_guides.py`, `bom`, `release checks` and `guide pages` pass; numbers carry evidence tags.
-- [ ] Finding written with Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
+- [x] Step 17.10 has one flat coil of the three spare lengths, its size, its place, and two hooked ties at each of the three saddles, put in from above. Its `OPEN` is gone and the ties are counted right in the step, the chapter and the parts list.
+- [x] Step 14.7 sets the beam behind with the ruler and in front with a strip 0.4 mm thick and 2 mm wide between the beam's edge and the cradle's thin wall. It says what the strip is made of, that it is measured with the calipers, and what "right" feels like; the Tools line and the Check follow.
+- [x] Step 4.2 (words and picture note) shows the saddles in front of the valve and the tee, and that they stay empty until step 17.10.
+- [x] `check_guides.py`, `bom`, `release checks` and `guide pages` pass; numbers carry evidence tags.
+- [x] Finding written with Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
 
 ## Out of scope
 
