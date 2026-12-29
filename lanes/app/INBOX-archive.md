@@ -146,3 +146,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0162: chapters 5 to 8 cannot be followed until the service has an install script; → see `lanes/docs/findings/T-0162.md`
 - from T-0352: T-0353's motion client must take `emergency_stop` from another thread while a command of the machine's thread waits for its answer, and that command must then fail. → see `lanes/app/findings/T-0352.md`
 - from T-0172: "Empty a column" should end parked and holding, and wait for the wall to change, as "Add a column" does; → see `lanes/docs/findings/T-0172.md`
+- from T-0359: T-0360's `retrieve` needs nothing more for its prompts; → see `lanes/app/findings/T-0359.md`

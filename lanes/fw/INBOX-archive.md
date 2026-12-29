@@ -128,3 +128,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0267: `release/firmware/README.md:18` still says "power the board, wait, power off"; → see `lanes/docs/findings/T-0267.md`
 - from T-0279: `GOTO_POCKET` 7 and 1 are accepted by machine.cfg and a following `TOUCH` probes where there is no floor. → see `lanes/sim/findings/T-0279.md`
 - from T-0288: TH-H6's mark now follows mech's relief and `MARGIN_WANTED`; → see `lanes/qa/findings/T-0288.md`
+- from T-0287: `RELIEF_BIN` and `BAND_Y` are untouched top-level literals. → see `lanes/mech/findings/T-0287.md`
