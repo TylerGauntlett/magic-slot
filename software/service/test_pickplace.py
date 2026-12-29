@@ -5025,7 +5025,7 @@ def test_the_count_s_timeout_allows_the_longest_measure_wall_with_a_margin():
                   + [M.measure_wall_plan(None).wall_s])
     assert 79 < M.measure_wall_plan(M.WALL_SEARCH.striker(4)).wall_s < 81
     assert motion.timeout_s("measure_wall") >= 1.25 * longest, (motion.timeout_s("measure_wall"), longest)
-    assert motion.timeout_s("goto_pocket") == motion.COMMAND_TIMEOUT_S < longest
+    assert motion.timeout_s("lift") == motion.COMMAND_TIMEOUT_S < motion.timeout_s("goto_pocket") < longest
 
 
 def test_home_s_timeout_allows_a_home_from_the_far_end_of_the_widest_wall():
