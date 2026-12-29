@@ -364,6 +364,10 @@ is in [`human/calls/CALLS.md`](calls/CALLS.md).
 | **C-2404** | An unread last card, or vacuum with no card, set down on a tray just put back, the feed tray out (T-0487) | Log a card and doubt the tray | Log nothing and doubt the tray: right if the cup held nothing, wrong if it held the last card | One line in `_set_down` |
 | **C-2405** | A source tray pulled before the first touch, not only a later one (T-0487) | Treated the same: wait for the tray | Leave it as it was (`input_empty`, or a doubt), since the task names the second touch | Remove one call in `_pick` |
 | **C-2406** | The look at a tray that was out, and the start-up crash (T-0487) | Corrected here: same rule, same file, a few lines each | A task each | None |
+| **C-2407** | Whether step 11c stays although the proposed new search never touches a pile's edge (T-0488) | It stays, and says to skip it once the search has changed | Leave it out and only report the fault: the page would then not cover the job as it is today | Delete one step and two rows |
+| **C-2408** | What fails the edge touch (T-0488) | A card left standing, tilted or lifted; sliding flat is only written down | Fail on a slide over 0.5 mm too: stricter, but a card cannot leave its pocket by sliding | One table cell in two files |
+| **C-2409** | How many touches (T-0488) | 40, about 15 minutes `[assumed]` | 300, which would show a rate below 1 %: most of a day by hand for a fault with a cheap cure | Repeat the step |
+| **C-2410** | The fault in the calibration job (T-0488) | Reported with a worked cure, as a P1 task for `sim` | Changed here: it is another lane's code, a Frozen document and two CI suites | None |
 
 <!-- calls:previous -->
 The run before: C-2346 to C-2395, in [`human/calls/CALLS.md`](calls/CALLS.md).
