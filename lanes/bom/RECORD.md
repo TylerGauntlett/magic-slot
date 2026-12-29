@@ -3,6 +3,8 @@
 Status: Proposed
 Reviewed by Tyler: no (ticked in `human/GATES.md`; nothing waits on it)
 
+> **Status note (R-20261229-1125-synthesizer, 2026-12-29, midday).** Merged: T-0506. **No headline changed.** The three filament rows are counted from the slicer's grams (`cad/sliced.json`): six black spools, was five; S-081's wording names the input/output bin. `build_bom.py --check` and `print_set.py --check` fail by name when a row is a spool short. Everything on the page: $1,704.88 for 105 lines, needed $1,544.53 (`build_bom.py --changes 284584eb`: +$24.99). The bench subset is 60 lines, $1,259.95, because rows are marked whole (the bench alone prints about 260 g of black: one spool would do). OP-9's two reservations are gone. Ready: T-0502 (the price re-read; the oldest read passes 30 days on 2027-01-03). After T-0505: T-0514.
+
 > **Status note (T-0506, 2026-12-29).** **One spool more of black PLA: S-086 is six, was five (+$24.99).** The spools are counted from a slicer's grams per piece
 > now, not from an estimate: 4.7 kg black, 0.39 kg grey, 0.08 kg PETG, before a tenth for waste. **The grey bin is the input/output bin (`bin_shell_io`), the
 > camera bin is black**: they were the wrong way round. O-003: $1,704.88 for 105 lines (was $1,679.89), needed $1,544.53, 27 sellers; machine $1,492.32 for 92 rows;

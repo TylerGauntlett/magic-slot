@@ -3,13 +3,13 @@ id: T-0517
 title: Check the pick head's clearance at every place the calibration may come down, not only on the slopes
 lane: cad
 phase: F1
-status: todo
+status: done
 priority: 2
 model: opus
 depends_on: [T-0516]
 needs: none
 outputs: [cad/parts/pick_head.py, lanes/cad/findings/T-0517.md]
-claimed_by:
+claimed_by: R-20261229-1002-worker-T-0517
 ---
 
 ## Goal

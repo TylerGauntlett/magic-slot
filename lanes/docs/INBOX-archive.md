@@ -199,3 +199,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0238: GitHub switches the monthly refresh off after 60 days without activity in the repository, which will happen once the project is finished → see `lanes/vision/findings/T-0238.md`
 - from T-0239: B-002 step 31 says whether a switch stays back without the drop of glue (guide step 17.7), B-006 step 4.5 whether a rail carried by both pieces holds (steps 21.6, 22.2) → see `lanes/qa/findings/T-0239.md`
 - from T-0450: T-0419, T-0442: both switches wait taped on top of the beam (step 14.8), their pairs already tied at the root block's corner with about 120 mm or more to spare. → see `lanes/docs/findings/T-0450.md`
+- from T-0240: step 14.3's 2 m of tube is right. → see `lanes/elec/findings/T-0240.md`

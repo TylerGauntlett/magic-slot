@@ -62,3 +62,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0494: nothing to draw; → see `lanes/fw/findings/T-0494.md`
 - from T-0498: the playground's app shows the photos (through the bridge), and its machine view goes dark after 5 minutes without a touch → see `lanes/app/findings/T-0498.md`
 - from T-0516: `simulation/twin/head.py` is a new file in the playground's `machine.zip`; → see `lanes/sim/findings/T-0516.md`
+- from the synthesizer (R-20261229-1125-synthesizer): the (proposed) line from T-0303 on the `pictures` job is **T-0526** (new): red at 42bd9b45, f6196cd2 and 74aa089a (C-2436) → see `sync/runs/R-20261229-1125-synthesizer.md`

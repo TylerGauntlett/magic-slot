@@ -264,3 +264,15 @@ Figures live in the files named here; read the file, do not copy from this page.
   **Guides:** manual chapters 19 to 21 open column 2 (T-0462); thread locker is a dry coat from assembly step 2.10 (T-0477);
   `check-motors.py` restarts a stopped Klipper once and `fw-pi-install` runs `SETUP.md` 4.1 to 4.4 as printed (T-0480). **Bench:** B-007,
   the first build, rows TH-F1 to TH-F17 (T-0481). **Architecture:** "Cost" points at the order page and states no amount (T-0470).
+- **Settled by the 12 merges of 2026-12-29 (detail in each lane's newest RECORD status note):** **Calibration:** the twin's `CAL_TOUCH`
+  brings down the whole drawn head (`simulation/twin/head.py`, sizes from cad, held by `test_head.py`; `--write` after a change of the
+  posts, legs, spring tube, cage or trip) and the job searches each wall from its top inward (`simulation/twin/calibrate.py`, shared with
+  the service; ICD-03 section 6 (b); T-0488, T-0516). **Twin:** a held card hangs by what was off at the pick (`Twin.hang_mm`, T-0493).
+  **Firmware:** every fifth level change with an empty cup homes the track alone in the tower (`_TRACK_LOOK`, `track_slips`; ADR-0027
+  Amendment 6, ICD-03 sections 3 (b) and 4; T-0494). **Service:** the source tray's switch is read before every touch of that tray
+  (`STATE_MACHINE.md` section 5, ICD-05 section 3.8; T-0487). **App:** a card's photo in Review, "Write off", the dim time (T-0498).
+  **Playground:** a column taken off and put back; the tower's screen worded from `app.js` (`test_play_vm.py`; T-0501). **Mechanics:**
+  the track motor's side load at a jam is over its sheet and accepted (C-2400; `section_check.py` block "T-0486"); the combs'
+  connectors at real height in `base_layout.py` (T-0484). **Parts list:** filament rows counted from `cad/sliced.json`, six black spools;
+  `bin_shell_io` is the grey bin (T-0506). **CI:** `sim e2e` replays one Klipper per processor, 6 to 7 of its 20 min (T-0496);
+  `release checks` has 10 min and fails when its baseline cannot be read (T-0485).

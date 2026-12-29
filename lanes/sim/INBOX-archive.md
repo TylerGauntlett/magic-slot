@@ -142,3 +142,5 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0305: `collide.py` `RUNS_ON` has a `wall_end_lever` entry; → see `lanes/cad/findings/T-0305.md`
 - from T-0313: the twin refuses both ids and `_goto_bare` is gone. → see `lanes/fw/findings/T-0313.md`
 - from T-0322: `collide.py`'s `ACCEPTED` is empty; → see `lanes/cad/findings/T-0322.md`
+- from T-0323: the service reads `Twin.offsets` and `Twin.level_dz` as the firmware's saved variables; → see `lanes/app/findings/T-0323.md`
+- from T-0327: T-0326 names steps 11.6 and 11.7; → see `lanes/docs/findings/T-0327.md`

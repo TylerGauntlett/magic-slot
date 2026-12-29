@@ -8,7 +8,7 @@ priority: 3
 model: opus
 depends_on: [T-0493, T-0494, T-0519]
 needs: none
-outputs: [simulation/twin/, simulation/e2e/stall_study.py, lanes/sim/findings/T-0520.md]
+outputs: [simulation/twin/, simulation/e2e/stall_study.py, software/service/test_track_look.py, lanes/sim/findings/T-0520.md]
 claimed_by:
 ---
 
@@ -28,9 +28,10 @@ every 50 cards (T-0489) still buys.
 
 - [ ] The twin looks when the firmware does (every `look_every`th level change with the pump off, before the lift moves; any count starts the number again), adds the look's time to its clock, ends a stall it finds and adds 1 to `track_slips`. A test holds `look_every` equal to `machine.cfg`'s.
 - [ ] A look that does not find the switch fails the travel with ICD-03's message, motors off and the lift where it was; a test holds it.
+- [ ] `software/service/test_track_look.py` uses the twin's own look: its stand-in (`Look`, T-0519) goes, so no travel looks twice, and every case it holds still passes.
 - [ ] The finding gives the study's tables with the look, for `HOME` never and every 50 cards, `[computed from assumed]` with the command, and recommends whether `pickplace.HOME_EVERY` may grow and to what. The change itself is a proposed `app` task.
 - [ ] The finding lists the seeded scenarios of `simulation/e2e` whose course changed. No pass mark changes.
-- [ ] `sim twin`, `sim e2e`, `sim-klipper` and `demo` pass on the pull request.
+- [ ] `sim twin`, `sim e2e`, `sim-klipper`, `service` and `demo` pass on the pull request.
 - [ ] Finding with evidence tags, Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
 
 ## Out of scope
