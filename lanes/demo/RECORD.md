@@ -220,9 +220,9 @@ second, real card pictures on the published page (C-1971), the filled machines' 
 | 4 | Track drive | 1 part (pinion, S-044); belt and idler removed (ADR-0027) | **model** (`khk_ss1_20a`), with this lane's plain cylinder drawn over it | turns with the track motor's shaft | T-0151, T-0190, done but for the cylinder |
 | 5 | V-wheel gantries | 10 (2 plates, 8 wheels) | **models** (`v_wheel`; the plates in `retriever_envelope.py`) | with the cart and the lift; the wheels do not roll | T-0453, done |
 | 6 | Leadscrew | 3 (screw S-020, coupler S-025, nut S-021) | **models** (`t8_screw`, `coupler_5x8`, `t8_nut`) | screw and coupler turn with the lift, 8 mm a turn | T-0151, done |
-| 7 | Air parts | 6 (cup, fitting, tee, vacuum sensor, pump, valve) | **boxes and cylinders** | cup and fitting with the head | proposed (finding T-0504) |
-| 8 | Boards, camera, light, screen | 11 | **models**: camera, 2 light strips, camera cable, screen, display cable. **Boxes**: Pi, its card, control board, lights regulator, DC jack | the station's light comes on | T-0217, T-0144, T-0274, done; the boxes proposed (finding T-0504) |
-| 9 | Power outside | 2 (24 V adapter, Pi's supply) | **boxes** | — | proposed (finding T-0504) |
+| 7 | Air parts | 6 (cup, fitting, tee, vacuum sensor, pump, valve) | **boxes and cylinders** | cup and fitting with the head | T-0536 |
+| 8 | Boards, camera, light, screen | 11 | **models**: camera, 2 light strips, camera cable, screen, display cable. **Boxes**: Pi, its card, control board, lights regulator, DC jack | the station's light comes on | T-0217, T-0144, T-0274, done; the boxes: T-0535 |
+| 9 | Power outside | 2 (24 V adapter, Pi's supply) | **boxes** | — | T-0535 |
 | 10 | Beam flat | 1 | **model**: cad's drawn flat | with the lift | T-0168, done |
 | 11 | Cable chains and what runs in them | 3 runs | **models** of both chains (`drag_chain`), a line inside each; the third loop lies on the beam and has no chain | the links roll with their axis | T-0406, T-0445, done |
 | 12 | Wires, cords, tubes, belt | 29 runs (19 wires, 3 cords, 6 tubes, the reach belt) | lines at the run's diameter; the belt is cad's model too, with the line over it | those on the retriever follow it | T-0444, done |
@@ -240,7 +240,7 @@ Checked line by line against `main` on 2026-12-29 (T-0504).
 - **13 bought parts are still boxes or cylinders of the part's stated outside size, not the real thing**, though decision 1 above
   (ADR-0026, Tyler's O-4) says every bought part is drawn as it is: the Pi, its card, the control board, the lights
   regulator, the DC jack, the 24 V adapter and the Pi's supply; the cup, its fitting, the tee, the vacuum sensor, the pump
-  and the valve. No open task holds them; finding T-0504 proposes two, after T-0524 has made room in the page. Eight of
+  and the valve. T-0535 (boards and power) and T-0536 (air parts) draw them, after T-0524 has made room in the page. Eight of
   those sizes are `[assumed]`; the pump's and the valve's stay so until B-002.
 
 **Details, not headline decisions:**

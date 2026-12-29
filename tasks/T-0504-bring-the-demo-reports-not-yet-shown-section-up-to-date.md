@@ -3,7 +3,7 @@ id: T-0504
 title: Bring the demo report's "What it does not show yet" up to date, and fail the build on a shared number's source with two owners
 lane: demo
 phase: F1
-status: review
+status: done
 priority: 3
 model: opus
 depends_on: [T-0458]
