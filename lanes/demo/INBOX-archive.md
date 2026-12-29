@@ -138,3 +138,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0365: the blueprint has one printed piece fewer and two washers more; → see `lanes/cad/findings/T-0365.md`
 - from T-0375: pictures of old chapters 4 to 13 have new names, as in the table; → see `lanes/docs/findings/T-0375.md`
 - from T-0380: four pictures are asked for by new names: `A-1.7`, `A-1.8`, `A-6.2` (the setting) and `A-6.4` (was `A-6.2`, the lift tower segment). → see `lanes/docs/findings/T-0380.md`
+- from T-0378: pictures `A-4.1` to `A-17.12` are now `A-6.1` to `A-19.12`; → see `lanes/docs/findings/T-0378.md`

@@ -8051,7 +8051,7 @@ def test_a_home_that_never_found_the_track_switch_loses_the_calibration_at_once(
 def test_a_cart_that_jams_in_a_job_is_calibrated_again_before_the_next_card():
     """The whole story on the twin: the cart jams on its way with a card, the motor loses two pole pairs and the bridge turns, the
     card is stripped off by the pocket's mouth; a person opens a cover, frees it and shuts the cover again."""
-    twin, m, w, feed = calibrated_wall(["a", "b", "c", "d"], columns=2)
+    twin, m, w, feed = calibrated_wall(["a", "b", "c", "d"], columns=2, seed=2)        # there the card is 3.9 mm off at the mouth, well past the 2.5 that strips it (T-0516)
     asked = full_calibrations(m)
     assert worst_mm(twin) < 0.5
     m.intake(14)

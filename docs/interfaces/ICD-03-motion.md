@@ -346,12 +346,12 @@ Where both walls of an axis are touched, their midpoint cancels everything commo
 bellows giving on a slope, the slope's height. **The head cannot touch every wall** (T-0210, from T-0128's refusals,
 T-0060's scan and T-0131's twin):
 
-- **Y, every pocket: one wall.** The start 39.9 mm along Y lies outside the Y travel (0 to 120) for the back
-  wall of a rear-row pocket (10.0 − 39.9 < 0) and the front wall of a front-row pocket (107.0 + 39.9 > 120). Each row
+- **Y, every pocket: one wall.** The start 44.15 mm along Y lies outside the Y travel (0 to 120) for the back
+  wall of a rear-row pocket (10.0 − 44.15 < 0) and the front wall of a front-row pocket (107.0 + 44.15 > 120). Each row
   reaches only the wall that faces the land between the rows: the rear row its front wall (+Y), the front row its
   back wall (−Y). The job does not know this in advance: it sends the touch and `CAL_TOUCH` refuses it
   (`E_BAD_PARAMETER outside the reach`), which ends that wall's search with nothing found and moves nothing.
-- **X, the last pocket column: left-hand wall only.** Its right-hand wall lies outside the reach (649 + 27.2 > 652,
+- **X, the last pocket column: left-hand wall only.** Its right-hand wall lies outside the reach (649 + 31.45 > 652,
   the last column + `x_over`), and a peel post would land first there anyway (next bullet); the job never sends that
   touch.
 - **X, the first pocket column: right-hand wall only.** The peel posts stand on the X axis 1 to 3 mm behind the lip;
@@ -378,31 +378,37 @@ the head, so one number serves the wall; a per-pocket radius was worse (finding 
 pockets only** (one bin again, a new column) **places them with the record's *r* and leaves the record's as it is, unless
 its own pockets' *r* is more than 0.18 mm from it**: then the cup was changed, and it uses its own and writes that over
 the record's (T-0323). With the same cup a bin's own *r* differs from the wall's by 0.11 mm at the 95th percentile and
-0.17 at worst, and the bin's worst pocket is 0.25 mm at the 95th percentile with the wall's *r* against 0.28 with its
-own. With a cup changed by 0.1 to 0.5 mm, 2 of about 2,000 bins end past 0.5 mm (0.53 at worst); a limit of 0.25 lets 43
+0.16 at worst, and the bin's worst pocket is 0.23 mm at the 95th percentile with the wall's *r* against 0.27 with its
+own. With a cup changed by 0.1 to 0.5 mm, 3 of about 2,000 bins end past 0.5 mm (0.53 at worst); a limit of 0.25 lets 43
 past `[computed from assumed: python3 lanes/app/part_run_r.py, 100 walls a case]`. **After changing the cup, run a full
 calibration**: a part run corrects only its own pockets.
 
 **The job, in the order it sends commands** (nothing held, the three trays empty; a storage or scratch pocket may be empty
 or hold any pile up to its 100 cards):
 
+**The whole head comes down, not the cup alone** (T-0488, T-0516) `[computed from assumed: simulation/twin/test_calibration.py; the
+head's outside from cad/parts/pick_head.py]`. Beside a wall the lip would reach the floor or a pile, but the rest of the head meets the
+wall first. A post, a leg or the spring's tube then trips the switch, and the reading looks like a slope; in the front row, over an
+empty or part-filled pocket, the cage lands and nothing trips, so the lift drives the head's body onto the wall. So **no search ever
+lowers the cup beside a wall**: each starts on the wall's top and comes inward (step 4). In every touch of the job (wall top, floor, walls,
+a pocket measured again) the lip then lands first, at every filling and with the drawn cup as with the swept ones.
+
 **What lies in a pocket changes no offset, up to a full one** (T-0405) `[computed from assumed: python3
 lanes/fw/calibration_sim.py --stored, 200 built walls; both jobs]`. With 0, 1, 50 or 100 cards in every storage and scratch
-pocket the job makes the same touches and sends the same offsets to the last digit. For each pocket about 2.3 touches land on
-what lies in it (the bare floor, or the top card), 5.7 on its slopes and 1.4 on the land. The 2.3 are the one at the centre and
-about 1.3 first tries of step 4's wall searches, which come down over the pile's edge. Wherever step 4 says "floor", read the top
-of the pile. This holds while the pile stays clear of the slopes, whose foot is 33.5 mm above the floor. 100 cards are 30.5 mm.
-A pile as high as 102 cards (31.1 mm) changes offsets on 2 walls of 200. At 33.2 mm (109 cards) all have changed, none stops
-and every pocket is still inside the bar. At 33.6 mm (110) 27 walls of 200 stop, and one as high as 112 (34.2 mm) stops the job on
+pocket the job makes the same touches and sends the same offsets to the last digit. For each pocket about 1.0 touches land on
+what lies in it (the bare floor, or the top card), 6.6 on its slopes and 7.8 on the land. The one is the touch at the centre: about 0.0 of
+step 4's wall searches come down on the pile, so none presses on its edge (T-0516; 1.3 a pocket before). This holds while the pile stays
+clear of the slopes, whose foot is 33.5 mm above the floor. 100 cards are 30.5 mm, and a pile as high as 106 (32.3 mm) still changes
+nothing. At 33.2 mm (109 cards) 32 walls of 200 stop and the rest are inside the bar; one as high as 112 (34.2 mm) stops the job on
 every wall. Real cards bow, so 100 of them stand higher than 30.5: B-004's rule B deepens the pocket from 33 mm on, which is on
-the right side of this limit. That a cup pressing near the edge of a pile does not move its cards is `[assumed]`: the twin has no
-contact physics.
+the right side of this limit.
 
 1. **Ready.** The service has sent `HOME` and `MEASURE_WALL` before the job starts (its homing helper; T-0226, call
    C-1017). Until the wall is counted `CAL_TOUCH` refuses every pocket beyond the starter (section 1, "The measured
    wall"), so the column count, and with it which pocket column is last (3*N* − 1), is known before any touch.
 2. **Wall tops** (row c). For every pocket measured: `CAL_TOUCH POCKET=<id> DX=36 DY=0`, the land half a column
-   pitch to the right; if that is refused (the last column), `DX=-36`.
+   pitch to the right; for a bin's third pocket column, `DX=-36` (T-0516). The land to its right is half the next bin's (or, in the
+   last column, out of reach): the cup rests there on the higher of the two bins, and a lower bin's walls are then lost or misread.
 3. **Level heights** (row d). For each level, from its highest wall top: *dz* = that top − the drawn top (travel
    height − 41.3 + 37.8), held to `SET_LEVEL_OFFSET`'s −2.0 to +0.9; `SET_LEVEL_OFFSET LEVEL=<n> DZ=<dz>`. **A
    full run sends every level, changed or not** (T-0323). The service keeps each as soon as it is accepted (ICD-05
@@ -410,21 +416,28 @@ contact physics.
    and sends only what it raises. **This order
    costs more than it saves** where pockets are empty `[computed from assumed: calibration_sim.py, T-0260]`: a level is raised by its
    *highest* bin, and the touch's bound (2.0 mm under the level's floor) moves up with it, so on a sagging shelf (wall
-   tops sd 0.8) a low bin's floor falls past the bound **531 times in 200 walls** with levels set here, against 131
-   with them set at the end (each a "No trigger" and a `HOME`, about 1 min a wall); with 100 cards in every pocket, never (T-0405). It does not change the X and Y
+   tops sd 0.8) a low bin's floor falls past the bound **239 times in 200 walls** with levels set here, against 68
+   with them set at the end (each a "No trigger" and a `HOME`, about 0.7 min a wall); with 100 cards in every pocket, never (T-0405). It does not change the X and Y
    result. Proposed back to `app` in finding T-0260; the twin's reference job already sets them last.
 4. **Floor** (row e), then **walls**, pocket by pocket. The floor: `CAL_TOUCH … DX=0 DY=0`. Klipper's
    "No trigger" there (the floor past the bound) makes the job send `HOME` and record no floor; the service then keeps
    a floor by the rule of ICD-05 section 3.11. Never the photo station or the camera bay under it (refused
    `E_UNKNOWN_POCKET`). Then each of the four walls, in the order −X, +X, −Y, +Y, except the two
    never sent: **the first column's −X and the last column's +X** (a peel post would land first; above):
-   - start where the drawn cup's lip (radius 6.5) would sit at mid-slope: `DX=∓27.2` or `DY=∓39.9`;
+   - start **on the wall's top** (T-0516): 4.25 mm further out than where the drawn cup's lip (radius 6.5) would sit at mid-slope,
+     which is `DX=∓31.45` or `DY=∓44.15`. A lip of 4.0 mm radius still meets the wall there with the pocket 3.0 mm off its drawing;
    - classify each trip: **floor** if under the pocket's touched floor + 1.0 (or, with no floor, 1.0 under the drawn
-     slope's foot below the measured top); **land** if above the measured top − 0.2; else **slope**;
-   - floor: step **1.25 mm** toward the wall; land: 1.25 mm back. The step is half the slope's width, so it cannot
-     jump it. At most eight touches; none on the slope ends the search with nothing found;
-   - the first touch on the slope is followed by a second **0.8 mm** away, up the slope if the first is in its lower
-     half, down it if in its upper half; if that one is not on the slope, 0.8 mm the other way;
+     slope's foot below the measured top); **land** if above the measured top − 0.5; else **slope**;
+   - land: step **1.25 mm** toward the pocket's middle, until the first touch on the slope. The step is half the slope's width, so it cannot
+     jump it. Only while no touch has met the land yet (a pocket further off than that): 1.25 mm outward. At most eight touches; none
+     on the slope, or a floor after the land, ends the search with nothing found;
+   - the first touch on the slope is followed by a second **0.8 mm** away: outward, up the slope, if the first is more than 1.9 mm below the
+     wall top, else inward; if that one is not on the slope, 0.8 mm the other way;
+   - a touch here that trips nothing ("No trigger") means the head's body stands on something: the job stops and names the pocket. It
+     is not tried again;
+   - **a tray's walls are read against its own floor's touch + 36.0 mm**, its drawn depth, where that is lower than the land beside it: that
+     land is shared with parts which sit up to 0.5 mm higher or lower than a tray pushed shut (TH-Y3; T-0516). Cards left in the tray only raise the sum,
+     and then the land is taken;
    - the wall is where the line through the two reaches **0.5 mm below the measured wall top** (near the top edge,
      which is printed in X and Y and so moves least with the slope's angle);
    - a touch refused `E_BAD_PARAMETER` (outside the reach) ends that wall's search with nothing found.
@@ -436,9 +449,9 @@ contact physics.
      no centre, is past ±3.0 mm, or is **more than 0.8 mm from there after the third reading** (T-0483; the farthest, when
      several are). One between 0.5 and 0.8 mm goes into the fit as it is. The stop is wider than the 0.5 mm because one
      pocket against a fit of the other five scatters more than the final fit: `[computed from assumed: python3
-     lanes/sim/check_last_reading.py, 200 walls a case]` 0.5 would stop 8 sound walls of 200 at the assumed errors, 0.8 stops
-     none. With one lead-in or one pocket out of place the worst pocket still accepted is **0.81 mm**; without this stop it
-     was 1.96. A damaged wall that the job never reads (the table above) is not noticed.
+     lanes/sim/check_last_reading.py, 200 walls a case]` 0.5 would stop 4 sound walls of 200 at the assumed errors, 0.8 stops
+     none. With one lead-in or one pocket out of place the worst pocket still accepted is **0.76 mm**; without this stop it
+     is 1.94. A damaged wall that the job never reads (the table above) is not noticed.
    - **Fit.** The bin's measured pockets fitted to the drawing: least-squares affine from three or more, shift, turn
      and scale from two, a shift from one. Where the bin's pockets lie on two racks and there are five or more X
      readings (centres, and the second pockets' right-hand walls), X also takes **the joint's step** as one more
@@ -460,8 +473,8 @@ contact physics.
 T-0216). It runs the steps above with three differences: it sends `HOME` and `MEASURE_WALL` itself (step 1); it touches
 each pocket's wall top just before its floor and sets the levels after every pocket is measured (steps 2 and 3 move
 to the end); and it reads a tray once and keeps that reading (no agreement re-reads). The two agree within 0.06 mm on
-every statistic below at the assumed unknowns and at the bar's limits (`python3 lanes/fw/calibration_sim.py
---compare`; the station within 0.15). The service's job costs about 27 more touches and 1.7 minutes, the trays'
+every statistic below at the assumed unknowns, at touch sd 0.070 and at a give unequal by ±0.6, on 200 walls (`python3 lanes/fw/calibration_sim.py
+--compare`; the station within 0.15). The service's job costs about 45 more touches and 1.8 minutes, the trays'
 re-reads `[computed from assumed]`.
 
 **Verify** (cheap check; not yet in the service, proposed): one pocket per bin measured again; more than **0.3 mm** from
@@ -482,35 +495,35 @@ well. If **both** the file and the record are lost, nothing can be compared: a *
 How well and how long: three columns, 200 built walls a case, every input `[assumed]` (`as_built.ASSUMED`: bin shift
 ±2.5 mm, turn ±0.3°, print scale ±0.2 %, pocket print sd 0.05, lip 5.5 to 6.5, give 0 to 0.3 unequal by ±0.1, level
 ±0.8 and wall tops sd 0.3, trays seated ±0.7, touch sd 0.030) `[computed from assumed: python3
-lanes/fw/calibration_sim.py, the service's job; T-0260]`. **Every figure in this table and the next was taken with the pockets
+lanes/fw/calibration_sim.py, the service's job; T-0516]`. **Every figure in this table and the next was taken with the pockets
 empty.** Cards in them change only the time, and the "No trigger" stops of a sagging shelf (T-0405):
 
 | | Value |
 | --- | --- |
-| Worst pocket of 35 after a first calibration | median **0.24 mm**, 95th percentile 0.31, worst of 200 0.35 (twin's job: 0.23, 0.30, 0.34); against ±0.75 mm (ICD-01 section 4) and the 0.5 mm bar |
-| The same along each axis, 95th percentile | X 0.23 mm, **Y 0.30 mm** (Y rests on one wall a pocket) |
+| Worst pocket of 35 after a first calibration | median **0.22 mm**, 95th percentile 0.29, worst of 200 0.35 (twin's job: 0.22, 0.29, 0.33); against ±0.75 mm (ICD-01 section 4) and the 0.5 mm bar |
+| The same along each axis, 95th percentile | X 0.22 mm, **Y 0.28 mm** (Y rests on one wall a pocket) |
 | Z: a level's travel height against its true highest wall top | 95th percentile 0.07 mm, worst 0.10 where that top is inside `SET_LEVEL_OFFSET`'s −2.0 to +0.9. **57 of 400 levels** stand higher than +0.9 at the assumed level ±0.8 and bin sd 0.3, and no calibration can take that up: the lip then clears the highest top by as little as 2.8 mm, not 3.5. A floor reads to one touch's noise on the flat, TH-H2 |
-| Photo station (fitted from two scratch pockets, not touched) | within **0.75 mm** (twin's job 0.77); 1.0 at touch sd 0.060, **1.39 at pocket print sd 0.15**. Its view cone and the ±2.5 mm height need far less (row j); the 1.0 mm `test_calibration.py` holds it to is `[assumed]` |
-| First calibration, MVP (three columns) | about **14 minutes**, about **350 touches**, unattended, pockets empty (twin's job: 12.5 min, 321). Two columns about 9 min, four about 19.5 (`calibration_sim.py --columns 2` and `4`; T-0293, was written 18.5). **With 100 cards in every storage and scratch pocket: the same touches, about 11.6 minutes** (twin's job 10.0), because a touch on a pile ends sooner (T-0405) |
-| One bin again | about **57 touches, 2.1 minutes** after the service has homed (`calibration_sim.py --one-bin`: every bin of six storage pockets on 100 walls; a middle column's bin alone about 62 and 2.3) |
+| Photo station (fitted from two scratch pockets, not touched) | within **0.73 mm** (twin's job 0.63); 0.81 at touch sd 0.060, **1.31 at pocket print sd 0.15**. Its view cone and the ±2.5 mm height need far less (row j); the 1.0 mm `test_calibration.py` holds it to is `[assumed]` |
+| First calibration, MVP (three columns) | about **16 minutes**, about **565 touches**, unattended, pockets empty (twin's job: 14 min, 520). Two columns about 10 min, four about 21.7 (`calibration_sim.py --columns 2` and `4`). Before T-0516's search 14 minutes and 350 touches. **With 100 cards in every storage and scratch pocket: the same touches, about 14.7 minutes** (twin's job 12.9), because a touch on a pile ends sooner (T-0405) |
+| One bin again | about **92 touches, 2.4 minutes** after the service has homed (`calibration_sim.py --one-bin`: every bin of six storage pockets on 100 walls) |
 
 **Where the 0.5 mm holds** (worst of 200 walls, one unknown pushed at a time, the rest as above; both jobs):
 
 | Unknown | Holds at (worst mm) | Fails at (walls of 200 over 0.5; worst mm) |
 | --- | --- | --- |
-| Touch repeatability **on a slope**, sd | **0.060** (0.497; twin's job 0.438) | 0.070: 4 (0.553); the twin's job holds there at 200 (0.490) and fails at 0.080 (`test_calibration.py` `LIMITS`, 48 walls) |
-| Bellows give, unequal between walls | **±0.6** (0.446; 0.476) | ±0.9: 3 (0.517; twin's job 2, 0.535). `LIMITS` pins ±0.9 as holding on 48 walls |
-| Each pocket's own print error, sd | 0.05, the assumed (0.35) | 0.15: 2 (0.528; the twin's job none, 0.489), and step 5's 0.8 mm stops 43 more sound walls of 200 (T-0483) |
-| Print scale | ±0.2 % (0.35) | ±0.5 %: 1 (0.505; twin's 2, 0.542) |
-| Bellows give 0 to 0.6, lip radius 4.0 to 6.5, the drawn cup's 5.2, slope angle sd 5°, sagging shelf (wall tops sd 0.8), bin shift ±2.0, trays ±0.7 | all hold (worst 0.49, give 0 to 0.6 in the twin's job) | — |
+| Touch repeatability **on a slope**, sd | **0.080** (0.468; twin's job 0.484) | 0.090: the twin's job on 2 (0.518), the service's holds (0.499); 0.100: 5 (0.554) and 4 (0.547) |
+| Bellows give, unequal between walls | **±0.6** (0.461; 0.477) | ±0.75: 1 (0.521; twin's job 2, 0.541). `LIMITS` pins ±1.0 as holding on 48 walls |
+| Each pocket's own print error, sd | 0.05, the assumed (0.35) | 0.15: 1 (0.527; the twin's job 2, 0.535), and step 5's 0.8 mm stops 34 more sound walls of 200 (T-0483) |
+| Print scale | ±0.2 % (0.35) | ±0.5 %: 1 (0.511; twin's 2, 0.558) |
+| Bellows give 0 to 0.6, lip radius 4.0 to 6.5, the drawn cup's 5.2, slope angle sd 5°, sagging shelf (wall tops sd 0.8), bin shift ±2.0, trays ±0.7 | all hold (worst 0.50, give 0 to 0.6 in the twin's job) | — |
 
-So **TH-H5's 0.050 mm is the line** (lanes/qa/thresholds.md; 0.44 worst at 0.050), and its band to 0.070 passes only
+So **TH-H5's 0.050 mm is the line** (lanes/qa/thresholds.md; 0.42 worst at 0.050), and its band to 0.070 passes only
 on a re-run at the measured values: `python3 lanes/fw/calibration_sim.py --touch-sd <sd> --give-diff <give>` (200
 walls; exit 0 when no pocket is over the bar). Past the limits it fails softly: the 95th percentile stays under 0.5 in
 every case swept, and step 5 stops on most bad builds.
 
 **`SET_POCKET_OFFSET`'s ±3.0 mm stays** (T-0210). With the assumed placement no true offset passed it in 200 builds; at
-turn ±0.5° the job stops on 10 walls of 200, at ±1° on 112, at shift ±3.5 mm on 188, and with trays seated ±0.7
+turn ±0.5° the job stops on 11 walls of 200, at ±1° on 112, at shift ±3.5 mm on 189, and with trays seated ±0.7
 (TH-Y1) on 13; each such stop names a pocket, correctly. **How far a joined bin may sit from its place is stated in ICD-01 section 6,
 row "Bin placement"** (T-0247), and not here: less shift and more turn than these runs draw (`as_built.ASSUMED`), and less than
 they draw at the pocket. That row also says what else the ±3.0 has to take; a bin outside it is reseated. Raising the limit to 4.0
@@ -521,10 +534,10 @@ an offset that large unexplained.
 add up along the wall: the last pocket sits behind every joint the pinion has crossed. On a wall otherwise as drawn,
 every joint the same way, **a four-column wall first stops at joints of 0.75 mm** (4 × 0.75 = the ±3.0 limit); ADR-0027's
 tolerance is 0.45 (1.8 mm at four columns). On walls built at the assumed errors with every joint at ±0.45 the job stops
-on **18 of 24 at four columns** (12 and 10 of 24 at three, 8 and 4 at two), each stop naming a pocket truly past the
+on **16 and 17 of 24 at four columns** (12 and 10 of 24 at three, 9 and 4 at two), each stop naming a pocket truly past the
 limit; where it finishes, the worst pocket is 0.36 mm. **This is a limit of the MVP's four-column growth, not of the
 method.** What would lift it, cheapest first: (1) B-006's measured joints, if they come in well under 0.45 (at ±0.15 the
-four-column wall stops on 3 of 24 and 2 of 24); (2) taking each rack's joint into the firmware's frame (a per-rack X
+four-column wall stops on 2 of 24 either way); (2) taking each rack's joint into the firmware's frame (a per-rack X
 offset, so `SET_POCKET_OFFSET` carries only the bin's own error), proposed in finding T-0260; (3) a wider
 `max_offset`, which moves `x_over` and the striker with it (above). **The MVP's three columns are limited by it
 too, less often**: 12 and 10 of 24 stop with every joint at ±0.45 (above), so the first of these that the bench
@@ -534,7 +547,8 @@ allows is wanted for the MVP as well.
 top while the rest of the slope and the land reach 4.6 mm past the lip. So at the moment the switch trips, **nothing on
 the head within 14 mm of the cup's axis may be lower than 5 mm above the cup's lip**, except where the job never
 touches: the peel posts break it at the outer X walls of the first and last pocket columns (finding T-0060), which is
-why those walls are not touched. The rule's words miss diagonal parts (T-0060); `scan_clearance` checks the drawn head.
+why those walls are not touched. The rule's words miss diagonal parts (T-0060); `scan_clearance` checks the drawn head. The rule holds for
+a lip that is **on** a slope or the land; beside a wall no head this size could keep it, which is why no search goes there (T-0516).
 
 #### (c) Commands calibration needs
 
@@ -643,6 +657,11 @@ between this file and the **service** is caught for names only, by `software/ser
 
 ## Change log
 
+- 2026-12-29, T-0516 (`sim`): **the calibration's searches start on each wall's top and come inward**, because beside a wall the rest of the head lands
+  before the cup (T-0488). Section 6 (b), step 4: the start points (31.45 and 44.15 mm, 27.2 and 39.9 before), the land's 0.5 mm (0.2), which way the second touch goes, a
+  touch that trips nothing ends the job, a tray read against its own floor. Step 2: a bin's third pocket column takes the land on its left. Every figure of the
+  section was computed again. **No ADR**: these are tuning values and the order of the service's own touches; no command, parameter, limit, frame, error name,
+  status value or refusal changed, and `machine.cfg` is untouched.
 - 2026-12-29, T-0494 (`fw`; ADR-0027 Amendment 6): section 4, "A stalled track motor": every fifth level change with the pump off homes the track
   alone and adds a stall to `track_slips`. Section 3 (b): what the travel commands answer when that finds no switch. No command, parameter, error
   string, status name or limit changed.

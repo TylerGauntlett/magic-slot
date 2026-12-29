@@ -122,3 +122,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0255: keep `Z_STOP` read only by `G28 Z` (a `section_check.py` row fails otherwise), `homing_retract_dist` ≥ 1.05 mm, `MEASURE_WALL` stops within 0.74 mm of the trip; a `HOME` case with the Z switch pressed at the start (**T-0260**, amended, ready now) → see `lanes/mech/findings/T-0255.md`
 - from T-0249 (review): ICD-03 section 7's "Runs when" is behind the workflow (**T-0260**, amended); optional: take `MEASURE_WALL` back toward 12 / 31 / 50 s (proposed) → see `lanes/fw/findings/T-0249.md`
 - from T-0260 (own lane, merged after review corrected two sentences): what is left in section 6 and a check holding it to the code (**T-0293**); a per-rack X offset (proposed, after B-006) → see `lanes/fw/findings/T-0260.md`
+- from T-0256 (own lane, merged, passed): three edge defects in `install.sh` and two test gaps (**T-0213**, amended) → see `sync/runs/R-20261213-1623-synth.md`
