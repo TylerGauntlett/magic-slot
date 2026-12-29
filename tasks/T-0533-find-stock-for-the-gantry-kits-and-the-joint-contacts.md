@@ -3,13 +3,13 @@ id: T-0533
 title: Find a source in stock for the lift's gantry kits and the joint contacts, and re-read the rows that pass 30 days by 2027-01-10
 lane: bom
 phase: F3
-status: todo
+status: claimed
 priority: 2
 model: opus
 depends_on: [T-0502]
 needs: none
 outputs: [release/bom/bom.csv, lanes/bom/build_bom.py, human/orders/order-03-one-order.md, lanes/bom/findings/T-0533.md]
-claimed_by:
+claimed_by: R-20261229-1643-worker-T-0533
 ---
 
 ## Goal
