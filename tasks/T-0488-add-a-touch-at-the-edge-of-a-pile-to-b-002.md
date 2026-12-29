@@ -3,7 +3,7 @@ id: T-0488
 title: Add a touch at the edge of a pile of cards to B-002, the one thing calibrating with cards stored assumes
 lane: qa
 phase: F1
-status: review
+status: done
 priority: 3
 model: opus
 depends_on: [T-0405]
