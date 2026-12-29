@@ -3,13 +3,13 @@ id: T-0487
 title: Read the source tray's switch before an ordinary cycle touches that tray a second time
 lane: app
 phase: F1
-status: todo
+status: claimed
 priority: 3
 model: opus
 depends_on: [T-0398]
 needs: none
 outputs: [software/service/pickplace.py, software/service/test_pickplace.py, software/service/STATE_MACHINE.md, lanes/app/findings/T-0487.md]
-claimed_by:
+claimed_by: R-20261229-0324-worker-T-0487
 ---
 
 ## Goal
