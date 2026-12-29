@@ -35,6 +35,11 @@ width reaches Klipper only as the striker's place (`_SIM_STRIKER`), which is whe
 stream is reported `known` and does not fail the run while its first problem is the one listed. A listed stream that
 passes, or fails for anything else, fails the run: whoever fixes the cause deletes its line in the same pull request.
 
+Streams run side by side, one klippy process each, as many at once as this process may use processors (`--jobs`,
+T-0496); the report keeps the order the streams were given in. Nothing is shared between two of them: each klippy gets
+its own variables file and its own output. A stream whose klippy dies, does not end within `STREAM_LIMIT_S`, or whose
+replay itself fails is a `klipper` problem of that stream, by name, and the others are still replayed.
+
 Batch mode has no switches, so homing "succeeds" and a probe "trips" at the end of its travel (README); the
 `_SIM_` macros put the state where the twin's switch, mains and clock took it. Two switches are given a state (T-0229,
 `GO_ON`): the wall-end switch reads pressed at and past the twin's striker (`_SIM_STRIKER`), so `MEASURE_WALL` runs its
@@ -46,13 +51,18 @@ same refusals as the twin, and Klipper could plan every move inside the travel l
 from __future__ import annotations
 
 import argparse
+import contextlib
+import io
 import os
 import re
 import shutil
+import signal
 import subprocess
 import sys
 import tempfile
+import time
 from collections import Counter
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -169,16 +179,13 @@ def check_shims() -> list[str]:
 
 # ---- one stream ----------------------------------------------------------------------------------------------
 
-TEXTS: dict[int, str] = {}     # step -> the twin's refusal text, from the last parse_stream (T-0264)
-
-
-def parse_stream(text: str) -> tuple[dict[int, tuple[str, str]], list[tuple[int, str, str]]]:
-    """Steps (n → (twin's answer, the command line)) and the static problems: (step, kind, detail). The twin's text for
-    each refusal that carries one (`; text:` on its `_SIM_STEP`, T-0264) is left in `TEXTS`."""
+def parse_stream(text: str) -> tuple[dict[int, tuple[str, str]], list[tuple[int, str, str]], dict[int, str]]:
+    """Steps (n → (twin's answer, the command line)), the static problems (step, kind, detail), and the twin's text for
+    each refusal that carries one (step → `; text:` on its `_SIM_STEP`, T-0264)."""
     known = firmware_commands()
     steps: dict[int, tuple[str, str]] = {}
     problems = []
-    TEXTS.clear()
+    texts: dict[int, str] = {}
     step, answer = 0, "ok"
     for raw in text.splitlines():
         line, _, comment = raw.partition(";")
@@ -189,7 +196,7 @@ def parse_stream(text: str) -> tuple[dict[int, tuple[str, str]], list[tuple[int,
         if m:
             step, answer = int(m.group(1)), m.group(2)
             if comment.strip().startswith("text:"):
-                TEXTS[step] = comment.strip()[len("text:"):].strip()
+                texts[step] = comment.strip()[len("text:"):].strip()
             continue
         if line.startswith("_SIM_"):
             continue
@@ -204,7 +211,7 @@ def parse_stream(text: str) -> tuple[dict[int, tuple[str, str]], list[tuple[int,
             key = arg.split("=", 1)[0]
             if "=" not in arg or key not in known[word]:
                 problems.append((step, "parameter", f"{word} does not read {arg}: {line}"))
-    return steps, problems
+    return steps, problems, texts
 
 
 def klipper_errors(log: str) -> tuple[dict[int, list[str]], list[str], int]:
@@ -266,8 +273,7 @@ def clock_problems(log: str) -> tuple[list[tuple[int, str, str]], list[float]]:
     return problems, diffs
 
 
-def judge(steps, static, per, before, seen, texts=None) -> list[tuple[int, str, str]]:
-    texts = TEXTS if texts is None else texts
+def judge(steps, static, per, before, seen, texts) -> list[tuple[int, str, str]]:
     problems = list(static)
     for e in before:
         problems.append((0, "klipper", e))
@@ -300,7 +306,7 @@ def judge(steps, static, per, before, seen, texts=None) -> list[tuple[int, str, 
 # the error and carries on. The replay starts klippy with that one exit switched off for command errors; a shutdown
 # still ends the run (`_handle_shutdown` is untouched), and klippy must then exit 0 at the end of the stream.
 GO_ON = """
-import runpy, sys
+import os, runpy, sys
 SWITCH_EPS_MM = %r
 klippy = sys.argv[1]
 sys.path.insert(0, klippy.rsplit("/", 1)[0])
@@ -314,8 +320,8 @@ def respond_error(self, msg):
         self.is_fileinput = fileinput
 gcode.GCodeDispatch._respond_error = respond_error
 
-# Switches for the replay (T-0229; config/sim-replay.cfg says what each does). Only gcode_button's state and two
-# replay-only commands are added; machine.cfg's press and release scripts run as Klipper would run them.
+# Switches for the replay (T-0229; config/sim-replay.cfg says what each does). Only gcode_button's state and three
+# replay-only commands are added (`_SIM_SIGNAL`, for the self-test only: klippy sends itself that signal, T-0496); machine.cfg's press and release scripts run as Klipper would run them.
 import extras.gcode_button as gcode_button
 _init, _status = gcode_button.GCodeButton.__init__, gcode_button.GCodeButton.get_status
 def init(self, config):
@@ -324,6 +330,7 @@ def init(self, config):
     self.gcode.register_mux_command("_SIM_BUTTON", "BUTTON", self.name, self.sim_button)
     if self.name == "wall_end":
         self.gcode.register_command("_SIM_STRIKER", self.sim_set_striker)
+        self.gcode.register_command("_SIM_SIGNAL", lambda gcmd: os.kill(os.getpid(), gcmd.get_int("SIGNAL")))
 def sim_button(self, gcmd):
     self.last_state = gcmd.get_int("STATE", minval=0, maxval=1)
     script = (self.press_template if self.last_state else self.release_template).render()
@@ -346,6 +353,12 @@ runpy.run_path(klippy, run_name="__main__")
 """ % 0.000001   # simulation/twin/movetime.py SWITCH_EPS_MM: the twin meets the striker the same way
 
 
+STREAM_LIMIT_S = 300   # a klippy that has not ended by then is killed (T-0496); the longest takes about 20 s alone
+
+
+NOT_BUILT = f"no Klipper in {WORK}: run simulation/klipper/run.sh config/printer-batch.cfg smoke.gcode first"
+
+
 def built() -> bool:
     """Whether run.sh has fetched and built Klipper in WORK."""
     return (WORK / "venv/bin/python").exists() and (WORK / "klipper/out/klipper.dict").exists()
@@ -353,17 +366,20 @@ def built() -> bool:
 
 def run_klippy(path: Path, config: Path | None = None) -> tuple[str, int, int]:
     """Run a G-code file through Klipper's batch mode, going on after a refusal (`GO_ON`): klippy's log, its exit code
-    and how many bytes it wrote for the controller. Also used by test_macros.py (T-0367)."""
+    and how many bytes it wrote for the controller. Also used by test_macros.py (T-0367). Safe to call from several
+    threads: the variables file, the one thing the config names outside its folder, is this run's own (T-0496)."""
     py, klippy, dic = WORK / "venv/bin/python", WORK / "klipper/klippy/klippy.py", WORK / "klipper/out/klipper.dict"
     if not built():
-        sys.exit(f"no Klipper in {WORK}: run simulation/klipper/run.sh config/printer-batch.cfg smoke.gcode first")
+        sys.exit(NOT_BUILT)
     with tempfile.TemporaryDirectory() as tmp:
-        variables = Path("/tmp/card-catalog-variables.cfg")          # printer-batch.cfg's [save_variables] file
-        variables.unlink(missing_ok=True)
         serial = Path(tmp) / "out.serial"
-        config = config or CONFIG
-        run = subprocess.run([str(py), "-c", GO_ON, str(klippy), str(config), "-i", str(path), "-o", str(serial), "-v", "-d", str(dic)],
-                             capture_output=True, text=True)
+        own = Path(tmp) / "printer.cfg"              # a later section's option wins over an included one
+        own.write_text(f"[include {(config or CONFIG).resolve()}]\n[save_variables]\nfilename: {tmp}/variables.cfg\n")
+        try:
+            run = subprocess.run([str(py), "-c", GO_ON, str(klippy), str(own), "-i", str(path), "-o", str(serial), "-v", "-d", str(dic)],
+                                 capture_output=True, text=True, timeout=STREAM_LIMIT_S)
+        except subprocess.TimeoutExpired as e:
+            raise RuntimeError(f"klippy did not end within {e.timeout:g} s and was killed") from None
         log = run.stdout + run.stderr
         return log, run.returncode, serial.stat().st_size if serial.exists() else 0
 
@@ -372,35 +388,63 @@ def replay(path: Path, keep: Path | None = None, config: Path | None = None) -> 
     """Run one stream through Klipper (with `config`, or machine.cfg's at every width). Returns a summary and the
     problems (step, kind, detail)."""
     text = path.read_text()
-    steps, static = parse_stream(text)
+    steps, static, texts = parse_stream(text)
     log, code, out_bytes = run_klippy(path, config)
     if keep is not None:
         keep.mkdir(parents=True, exist_ok=True)
         (keep / (path.stem + ".klippy.log")).write_text("\n".join(l for l in log.splitlines() if not l.startswith("DEBUG:")))
     per, before, seen = klipper_errors(log)
-    problems = judge(steps, static, per, before, seen)
+    problems = judge(steps, static, per, before, seen, texts)
     clocks, diffs = clock_problems(log)
     problems += clocks
     if code != 0:                                # batch mode exits 0 when it reached the end of the file (T-0195)
-        problems.append((0, "klipper", f"klippy exited with {code}"))
+        problems.append((0, "klipper", f"klippy was killed by signal {-code}" if code < 0 else f"klippy exited with {code}"))
     if out_bytes == 0 and steps:
         problems.append((0, "klipper", "Klipper wrote nothing for the controller"))
-    summary = {"stream": path.name, "steps": len(steps), "seen": seen, "columns": stream_columns(text),
+    summary = {"stream": path.name, "steps": len(steps), "columns": stream_columns(text),
                "refused_by_twin": sum(1 for a, _ in steps.values() if a != "ok"),
                "commands": Counter(l.split()[0] for _, l in steps.values()), "controller_bytes": out_bytes,
                "clock_diffs": diffs}
     return summary, problems
 
 
+# ---- all of them, side by side (T-0496) -------------------------------------------------------------------------
+
+def processors() -> int:
+    """The processors this process may use, not the machine's: a container can be held to fewer."""
+    return len(os.sched_getaffinity(0)) if hasattr(os, "sched_getaffinity") else os.cpu_count() or 1
+
+
+def replay_all(paths, keep: Path | None = None, jobs: int | None = None):
+    """`replay` of every path, `jobs` at once, yielded in the order given. Threads are enough: the work is klippy's, a
+    process each. Whatever goes wrong with one stream becomes that stream's problem, so no stream can end the run or
+    leave the report without its name."""
+    def one(path: Path):
+        try:
+            return replay(path, keep)
+        except Exception as e:
+            return ({"stream": path.name, "steps": 0, "columns": None, "refused_by_twin": 0, "commands": Counter(),
+                     "controller_bytes": 0, "clock_diffs": []},
+                    [(0, "klipper", f"not replayed: {type(e).__name__}: {e}")])
+    with ThreadPoolExecutor(max_workers=jobs or processors()) as pool:
+        yield from pool.map(one, paths)
+
+
 # ---- the check ------------------------------------------------------------------------------------------------
 
-def self_test(keep: Path | None) -> int:
-    """bad-stream.gcode must be failed for exactly the problems its `; expect:` lines list."""
+def expected() -> Counter:
+    """What bad-stream.gcode says it must be failed for: kind → how often."""
     want = Counter()
     for line in BAD.read_text().splitlines():
         m = re.match(r"^; expect: (\d+) (\w+)$", line)
         if m:
             want[m.group(2)] += int(m.group(1))
+    return want
+
+
+def self_test(keep: Path | None) -> int:
+    """bad-stream.gcode must be failed for exactly the problems its `; expect:` lines list."""
+    want = expected()
     _, problems = replay(BAD, keep)
     got = Counter(kind for _, kind, _ in problems)
     for n, kind, detail in problems:
@@ -445,10 +489,80 @@ def self_test_macro(keep: Path | None) -> int:
     return 0 if ok else 1
 
 
+def self_test_side_by_side() -> int:
+    """The way the streams are run (T-0496), through `main` itself with every stream at once: a good stream, the bad one,
+    one whose klippy is killed half way, one that cannot be read, and a good one last. Each must be reported once, in the
+    order given, for its own fault only, and the run must fail; the good ones alone must pass. Then one whose klippy
+    stops answering must fail at the time limit. And no klippy may touch the variables file printer-batch.cfg names,
+    which all of them would share."""
+    global STREAM_LIMIT_S
+    step = "_SIM_STEP N={} TWIN=ok\nLIGHTS ON={}\n"
+    good, broken = step.format(1, 1) + step.format(2, 0), step.format(1, 1) + "_SIM_SIGNAL SIGNAL={}\n" + step.format(2, 0)
+    shared = Path(re.search(r"^filename: (\S+)$", (CONFIG.parent / "printer-batch.cfg").read_text(), re.M).group(1))
+    failures = []
+
+    def run(paths) -> tuple[int, list[tuple[str, str, list[str]]]]:
+        """main's exit code, and from its report each stream's word, name and problem lines."""
+        with contextlib.redirect_stdout(io.StringIO()) as out:
+            code = main([*map(str, paths), "--jobs", str(len(paths))])
+        report = []
+        for line in out.getvalue().splitlines():
+            if m := re.match(r"^(ok|known|FAIL) +(\S+\.gcode): ", line):
+                report.append((m.group(1), m.group(2), []))
+            elif line.startswith("     step ") and report:
+                report[-1][2].append(line.strip())
+        return code, report
+
+    with tempfile.TemporaryDirectory() as tmp:
+        folder = Path(tmp)
+        for name, text in {"good-first": good, "good-last": good, "killed": broken.format(int(signal.SIGKILL)),
+                           "stopped": broken.format(int(signal.SIGSTOP))}.items():
+            (folder / f"{name}.gcode").write_text(text)
+        (folder / "unreadable.gcode").write_bytes(b"\xff\xfe")
+        first, killed, unreadable, last, stopped = (folder / f"{n}.gcode" for n in
+                                                    ("good-first", "killed", "unreadable", "good-last", "stopped"))
+        shared.unlink(missing_ok=True)
+        code, report = run([first, BAD, killed, unreadable, last])
+        names = [n for _, n, _ in report]
+        if names != [first.name, BAD.name, killed.name, unreadable.name, last.name]:
+            failures.append(f"reported {names}")
+        else:
+            words = [w for w, _, _ in report]
+            problems = [p for _, _, p in report]
+            if code != 1 or words != ["ok", "FAIL", "FAIL", "FAIL", "ok"]:
+                failures.append(f"exit code {code}, streams {words}")
+            kinds = Counter(p.split(": ")[1] for p in problems[1])
+            if kinds != expected():
+                failures.append(f"beside others, bad-stream.gcode failed with {dict(kinds)}")
+            if not any("killed by signal 9" in p for p in problems[2]):
+                failures.append(f"a killed klippy was reported as {problems[2]}")
+            if not any("UnicodeDecodeError" in p for p in problems[3]):
+                failures.append(f"an unreadable stream was reported as {problems[3]}")
+        code, report = run([first, last])
+        if code != 0 or [w for w, _, _ in report] != ["ok", "ok"]:
+            failures.append(f"two good streams: exit code {code}, {report}")
+        limit, STREAM_LIMIT_S = STREAM_LIMIT_S, 5
+        try:
+            code, report = run([stopped])
+        finally:
+            STREAM_LIMIT_S = limit
+        if code != 1 or not report or not any("did not end within 5 s" in p for p in report[0][2]):
+            failures.append(f"a klippy that stops answering: exit code {code}, {report}")
+        if shared.exists():
+            failures.append(f"a klippy wrote {shared}, which every stream would share")
+    for f in failures:
+        print(f"  {f}")
+    print("FAIL: streams side by side, for the reasons above" if failures else
+          "ok: streams side by side: a bad, a killed, an unreadable and a stopped stream each failed by name, and the "
+          "good ones beside them passed")
+    return 1 if failures else 0
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("streams", nargs="*", type=Path)
-    ap.add_argument("--self-test", action="store_true", help="replay bad-stream.gcode; it must fail as it says")
+    ap.add_argument("--self-test", action="store_true", help="bad-stream.gcode, a broken macro and broken streams beside good ones must fail as they should")
+    ap.add_argument("--jobs", type=int, help="streams at once (default: the processors this process may use)")
     ap.add_argument("--logs", type=Path, help="keep each Klipper log (DEBUG lines dropped) in this folder")
     ap.add_argument("--summary", type=Path, help="append a Markdown table to this file (the job summary)")
     a = ap.parse_args(argv)
@@ -456,18 +570,20 @@ def main(argv=None) -> int:
     for p in shims:
         print(f"FAIL: {p}")
     if a.self_test:
-        return self_test(a.logs) | self_test_macro(a.logs) | (1 if shims else 0)
+        return self_test(a.logs) | self_test_macro(a.logs) | self_test_side_by_side() | (1 if shims else 0)
     if not a.streams:
         ap.error("no streams given")
+    if not built():
+        sys.exit(NOT_BUILT)
+    jobs, began = a.jobs or processors(), time.monotonic()
     rows, bad, n_known, total = [], 0, 0, Counter()
-    for path in a.streams:
-        s, problems = replay(path, a.logs)
+    for s, problems in replay_all(a.streams, a.logs, jobs):
         total.update(s["commands"])
         rows.append((s, problems))
         k = known(s["stream"], problems)
         word = "ok  " if not problems and not k else ("known" if k and k[0] == "known" else "FAIL")
         print(f"{word} {s['stream']}: {s['steps']} commands, "
-              f"{s['refused_by_twin']} refused by both, {s['controller_bytes']:,} bytes to the controller")
+              f"{s['refused_by_twin']} refused by both, {s['controller_bytes']:,} bytes to the controller", flush=True)
         if k:
             print(f"     {k[0]}: {k[1]}")
         for n, kind, detail in problems[:3 if word == "known" else 20]:
@@ -476,6 +592,7 @@ def main(argv=None) -> int:
             n_known += 1
         else:
             bad += bool(problems) or bool(k)
+    print(f"replayed in {time.monotonic() - began:.0f} s, {jobs} at once on {processors()} processors")
     n_cmds = sum(total.values())
     clock = {}
     for s, _ in rows:

@@ -118,6 +118,11 @@ a stream on:
 `replay.py --self-test` replays `bad-stream.gcode` and passes only if it is failed for exactly the problems it lists,
 one or more of every kind. CI (`sim e2e`) runs the self-test, then every stream.
 
+**Side by side (T-0496).** The streams run one klippy process each, as many at once as there are processors
+(`--jobs N` sets it), and are reported in the order given. No two share a file: each klippy gets its own variables file,
+because the one `printer-batch.cfg` names in `/tmp` would be read and written by all of them. A klippy that dies or does
+not end within 300 s fails its own stream by name and the rest still run; the self-test plants both beside good streams.
+
 **The shims.** Batch mode has no switch, no mains and no clock, so a probe "trips" at the end of its travel and the
 state never changes by itself. After each `TOUCH` both accepted, `_SIM_TRIP` raises the head to where the twin's
 switch tripped (it refuses if that is below where Klipper's bounded probe stopped: the two disagree on TOUCH's bound);
