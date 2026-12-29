@@ -381,6 +381,10 @@ is in [`human/calls/CALLS.md`](calls/CALLS.md).
 
 | # | Call | Chose | Alternative | Cost to switch later |
 | --- | --- | --- | --- | --- |
+| **C-2438** | Where the check stands (T-0517) | In cad's tests, so once in each `cad / build` | In `verify()`, which every process that draws the head runs: about 17 s each time, in a job already at 20 to 26 of its 35 minutes | One line |
+| **C-2439** | A file of its own (T-0517) | `cad/parts/_head_scan.py`, beside the head | Inside `pick_head.py`, as the task names it: then the Klipper checks, which import the head, would also depend on the calibration job | Move two functions and add two paths to a workflow |
+| **C-2440** | How much room is enough (T-0517) | 1.0 mm | Anything above zero, which would let a part land almost with the lip | One constant |
+| **C-2441** | P-005's fault found on the way (T-0517) | Reported for `qa`; the limit is a constant whoever draws it can use | Draw P-005 here: another part, and its own task | None |
 
 <!-- calls:previous -->
 The run before: C-2396 to C-2437, in [`human/calls/CALLS.md`](calls/CALLS.md).

@@ -233,3 +233,5 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0417: B-002's print `pick_head_mount` changed again (the ramp, 1.6 mm high): print it from a build after this merge. → see `lanes/mech/findings/T-0417.md`
 - from T-0422: B-002's lift rig: use the pairs' new lengths, and look at whether five per cent of play is enough for the ten wires and the tube in the 7 × 7 mm chain → see `lanes/elec/findings/T-0422.md`
 - from T-0427: B-002 stage 1 does not yet ask for the Pi supply's plug and cord; → see `lanes/docs/findings/T-0427.md`
+- from T-0428: B-002 step 31 still moves the switch "in its slotted holes"; → see `lanes/docs/findings/T-0428.md`
+- from T-0430: `CLEAR_MM` is half of TH-H1 and follows it by itself when B-004 resets it; → see `lanes/app/findings/T-0430.md`
