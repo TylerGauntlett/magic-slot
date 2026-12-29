@@ -10,7 +10,7 @@ where the steps have taken the cart, so taking 64 microsteps away from the cart 
 One thing differs from the machine: this controller has no TMC driver, and without one Klipper keeps no step count for the
 bare `[endstop_phase]` in machine.cfg. `[endstop_phase stepper_x]`, added here, makes it keep the same number. That the
 bare one is enough with the real board's drivers is release/firmware/build.sh's check. No hardware: how a real motor stalls
-is not shown here. About five minutes.
+is not shown here. About seven minutes.
 The last scene (T-0466) is the lift's: how far Klipper drives it when its home switch never trips.
 """
 import json
@@ -104,6 +104,58 @@ def main(work):
     print("ok: a stall of the track motor is counted by the next HOME or by the idle timeout, and nothing else is; a lift with nothing over its switch ends HOME")
 
 
+def level_changes(rig, k):
+    """_TRACK_LOOK (T-0494): every fifth level change with nothing on the cup homes the track alone, in the well, before the lift moves."""
+    low, high = "GOTO_POCKET POCKET=14", "GOTO_POCKET POCKET=21"
+    count = lambda: k.status("endstop_phase")["last_home"]["stepper_x"]["mcu_position"]
+    x_slip = lambda: k.status("toolhead")["position"][0] - rig.mm[0]          # how far the cart is from where Klipper has it
+
+    print("what a reading of the switch would say of a sound cart at X 0, its trip point, and what the reading takes")
+    k.run("HOME", "GOTO_POCKET POCKET=21", "PARK", "QUERY_ENDSTOPS")
+    print(f"    stepper_x reads {'pressed' if k.status('query_endstops')['last_query']['stepper_x'] else 'open'}, the cart at {rig.mm[0]:.3f} mm")
+
+    print("level changes with a sound cart: the fifth looks, and counts nothing")
+    before, first, took = k.slips, count(), []
+    for n in range(1, 6):
+        t0 = time.monotonic()
+        k.run(low if n % 2 else high)
+        took.append(time.monotonic() - t0)
+        assert k.status("gcode_macro _TRACK")["changes"] == n % 5, n
+    assert k.slips == before and abs(count() - first) < 8
+    look_s = took[4] - took[2]                                      # the same way down, with the look and without
+    print(f"    a look takes {look_s:.2f} s")
+    assert 0.3 < look_s < 2.5, took
+
+    k.run(high, low)                                                # two of the five
+    for pairs in (-1, 1):
+        print(f"a stall of {pairs:+d} pole pairs: the fifth level change counts it, and the cart is right from there on")
+        before = k.slips
+        rig.board.pos[0] += pairs * POLE_PAIR
+        for go in (high, low, high):
+            assert k.slips == before and abs(x_slip() + pairs * 1.2522) < 0.15, x_slip()
+            k.run(go)
+        assert k.slips == before + 1 and abs(x_slip()) < 0.15, x_slip()
+        k.run(low, high, low)
+        assert k.slips == before + 1, "counted twice"
+        k.run("SET_GCODE_VARIABLE MACRO=_TRACK VARIABLE=changes VALUE=2")
+
+    print("with a card held it does not look")
+    k.run("SET_GCODE_VARIABLE MACRO=_TRACK VARIABLE=changes VALUE=4", "GRIP", high)
+    assert k.status("gcode_macro _TRACK")["changes"] == 4
+    k.run("RELEASE")
+
+    print("a cart that never reaches its switch: the command fails, the lift has not moved, and the next HOME counts it")
+    before, z = k.slips, rig.mm[2]
+    rig.stand(x=5000.0)
+    assert "No trigger on stepper_x after full movement" in k.refusal(low) and k.homed == ""
+    assert abs(rig.mm[2] - z) < 0.02, "the lift moved"
+    assert "E_NOT_HOMED" in k.refusal(high)
+    rig.stand(x=60.0)
+    k.run("HOME")                                                   # all of it, although the look never ended
+    assert k.slips == before + 1 and k.homed == "xyz" and rig.mm[2] == -1.0
+    k.run(high)
+
+
 def check(rig, k):
     print("ordinary work: nothing is counted")
     k.run("HOME", "HOME", "GOTO_POCKET POCKET=21", "PARK", "HOME")
@@ -130,6 +182,9 @@ def check(rig, k):
     k.run("HOME")
     assert k.slips == 2
 
+    level_changes(rig, k)
+
+    base = k.slips
     print("a column change longer than the timeout: no error from the timeout itself, then HOME and a count are asked for")
     k.run("MEASURE_WALL", "PARK")
     rig.board.cover_open = 1
@@ -141,7 +196,7 @@ def check(rig, k):
     assert until(lambda: k.status("gcode_button cover_loop")["state"] == "RELEASED", 5)
     assert "E_NOT_HOMED" in k.refusal("MEASURE_WALL")
     k.run("HOME", "MEASURE_WALL")
-    assert k.status("gcode_macro _CC")["wall_columns"] == 3 and k.slips == 2
+    assert k.status("gcode_macro _CC")["wall_columns"] == 3 and k.slips == base
     assert "idle timeout gcode execution" not in rig.log.read_text(errors="replace")
 
     print("a cart still jammed when HOME looks for the X switch: counted by the next HOME that ends")
@@ -149,14 +204,14 @@ def check(rig, k):
     assert "No trigger on stepper_x" in k.refusal("HOME") and k.homed == ""
     rig.stand(x=60.0)
     k.run("HOME")
-    assert k.slips == 3
+    assert k.slips == base + 1
 
     print("a restart: the number is kept and nothing is added")
     k.ask("gcode/firmware_restart")
     assert until(lambda: rig.klipper_says().get("state") != "ready", 10) and k.ready(), "Klipper did not come back"
     rig.stand(x=100.0)
     k.run("HOME")
-    assert k.slips == 3
+    assert k.slips == base + 1
 
     print("the cart half out of the tower on the bottom level, nothing over the lift's switch (ADR-0020 Amendment 1, T-0466)")
     k.run("PARK")
