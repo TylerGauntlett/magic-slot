@@ -600,7 +600,9 @@
       kv("Columns", `${st.wall.columns}${st.wall.counted ? "" : " (not counted)"}`, "#columns"),
       kv("Calibrate", st.camera.calibrated ? "camera ✓" : "camera not yet", "#setup"), kv("The machine's screen", `dark after ${lasts(st.screen_dim_after_s)}`, "#screen"), kv("What it has done", "", "#jobs")),
       card("", "This machine", kv("Room for", `${num(st.wall.capacity.cards)} cards`),
-        kv("Card data", st.card_data.loaded ? `${num(st.card_data.printings)} printings · ${st.card_data.date || ""}` : "none"), kv("Software", v.service)),
+        kv("Card data", st.card_data.loaded ? `${num(st.card_data.printings)} printings · ${st.card_data.date || ""}` : "none"), kv("Software", v.service),
+        h("p", { class: "note" }, st.card_data.loaded ? "Newer card data comes with a newer release of the machine's software. The user manual, chapter 10, says how to put it on."
+          : "Without card data the machine cannot name a card. The setup guide, chapter 6, says how to put it on.")),
       stopNow(),
       h("p", { class: "note" }, "Stop now switches everything off at once, pump included: a card being carried drops. The everyday stop is “Stop after this card” on Home.")];
   }

@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0310: while the last frame is off, the starter's top rail is held by the tower socket and the first frame only; → see `lanes/cad/findings/T-0310.md`
 - from T-0328: `section_check.py`'s "T-0297 cup height" row now holds at 0.05 mm, and a new "T-0328" row holds the screw's reach; → see `lanes/cad/findings/T-0328.md`
 - from T-0332: `section_check.py` has a block "T-0332" (lane file edited because the task asks for the row). → see `lanes/cad/findings/T-0332.md`
 - from T-0338: `PLATE_BOLT` is now the M3 at (10, b − 15.5). → see `lanes/cad/findings/T-0338.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0481: B-002 gains your tilt test and hole depth (steps 56, 57) → see `lanes/qa/findings/T-0481.md`
 - from T-0517: a peel post set back less than 1.0 mm, or a leg or tube drawn lower, can fail this check as well as `verify()` → see `lanes/cad/findings/T-0517.md`
 - from T-0502: ADR-0002's P1 (Opulo's pump and valve set) is no longer sold; → see `lanes/bom/findings/T-0502.md`
+- from T-0505: `cover_check.py` no longer types N48's remanence or the pull on steel. → see `lanes/cad/findings/T-0505.md`

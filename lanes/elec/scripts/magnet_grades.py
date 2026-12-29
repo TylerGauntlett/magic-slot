@@ -3,13 +3,13 @@
 
     python3 lanes/elec/scripts/magnet_grades.py          the table; exit 1 if a grade fails a row
 
-Nothing is computed here that another script owns: each check is run from its own file with the magnet's remanence changed.
-- sensors: cover_sensor.py (its BR), over its 18 walls and its lifts at blade spans 5, 7 and 8 mm;
-- covers: lanes/cad/magnet_pull.py. Its pulls are scaled to the seller's figure at contact, so changing its BR ALONE CHANGES
-  NOTHING: the scale takes it out again (and `pair_pull` keeps the BR it was made with). A pull goes with the remanence squared, so the seller's figure is scaled by that too;
+Nothing is computed here that another script owns. The grade's home is lanes/cad/magnet_pull.py (T-0505); each script below reads
+its `BR` when it works a field or a pull out, so this one sets that single value and runs them:
+- sensors: cover_sensor.py, over its 18 walls and its lifts at blade spans 5, 7 and 8 mm;
+- covers: lanes/cad/magnet_pull.py, scaled to the seller's figure for the magnet he sells, by the remanence squared;
 - trays: the "tray hold" rows of lanes/mech/section_check.py, which reads magnet_pull.py;
-- covers' weights as drawn, and the pull on steel that passes a cover: lanes/mech/cover_check.py. It needs build123d;
-  without it magnet_pull.py's typed weights stand and the steel rows are left out, and the script says so.
+- the pull on steel that passes a cover: lanes/mech/cover_check.py. It needs build123d; without it the steel rows are left
+  out, and the script says so.
 Limits are the owners' own; none is typed here.
 """
 import contextlib
@@ -22,8 +22,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import cover_sensor as CS  # noqa: E402
 
-ROOT = CS.ROOT
-PULL = os.path.join(ROOT, "lanes", "cad", "magnet_pull.py")
+ROOT, MP = CS.ROOT, CS.MP          # MP: the one magnet_pull module every script here shares
 SECTION = os.path.join(ROOT, "lanes", "mech", "section_check.py")
 COVERS = os.path.join(ROOT, "lanes", "mech", "cover_check.py")
 
@@ -41,20 +40,9 @@ def load(name, path):
     return m
 
 
-def pull_model(br):
-    """magnet_pull.py for a magnet of remanence `br`, left in sys.modules for section_check.py to import."""
-    mp = load("magnet_pull", PULL)
-    want = mp.pair_pull(1.0) * mp.table()[1] * (br / mp.BR) ** 2
-    mp.SELLER_PULL_N *= (br / mp.BR) ** 2
-    mp.BR = br
-    mp.pair_pull = mp._puller(*mp.GRID)                  # the one made at import holds the old remanence
-    assert abs(mp.pair_pull(1.0) * mp.table()[1] / want - 1) < 1e-6, "the new remanence did not reach magnet_pull.py's pulls"
-    return mp
-
-
 def sensors(br):
     """[(row, value, limit, 'max' or 'min')] of cover_sensor.py at remanence `br`."""
-    CS.BR = br
+    MP.BR = br
     on_at, on_ext, opens = [], [], []
     walls = [(n, c, s) for n in (2, 3, 4) for c in CS.CAPS for s in (5.0, 7.0, 8.0)]
     ok = True
@@ -84,11 +72,9 @@ def holds(row):
 
 def pulls(br, drawn):
     """The hold rows at remanence `br`; `drawn` is cover_check.py as a module, or None."""
-    mp = pull_model(br)
+    mp = MP
+    mp.BR = br
     scale = mp.table()[1]
-    if drawn:
-        grams = {"lid plate": drawn.lid_g, "tower lid": drawn.tower_lid_g, "cap lid": drawn.cap_lid_g}
-        mp.COVERS = {k: (pair, grams.get(k, g), up) for k, (pair, g, up) in mp.COVERS.items()}
     back = mp.pair_pull(mp.GAPS_DRAWN["back cover to its rail keeper"]) * scale
     rows = [("back cover held: a quarter of a pair's pull (N)", back / 4, mp.NEED_N["back cover to its rail keeper"], "min")]
     rows += [(f"{k}: force to take it off (N)", v, mp.MAX_LIFT_N, "max") for k, v in mp.take_off_n(scale).items()]
@@ -97,12 +83,10 @@ def pulls(br, drawn):
         if name.startswith("tray hold"):
             rows.append((name, value, limit, "max" if "pull-out" in name else "min"))
     assert sum(r[0].startswith("tray hold") for r in rows) == 3, "section_check.py's tray hold rows were renamed"
+    assert sec.MP is mp and (not drawn or drawn.MP is mp), "a script reads another copy of magnet_pull.py: its rows would not follow the grade"
     if drawn:
-        steel, typed = drawn.PULL_STEEL_N, drawn.BR
-        drawn.PULL_STEEL_N, drawn.BR = steel * (br / drawn.MP.BR) ** 2, br
         rows += [("lid magnet on the follower's bearings (N)", drawn.pull_n(13.0), drawn.FOLLOWER_LOAD_N / 100, "max"),
                  ("back cover's magnet on the reach motor (N)", drawn.pull_n(9.0), 0.39 * drawn.G / 100, "max")]
-        drawn.PULL_STEEL_N, drawn.BR = steel, typed
     # the edge: how much stronger than today's a pair may be before the first cover needs over the limit
     heaviest = max(mp.take_off_n(scale).items(), key=lambda kv: kv[1])
     pair, g, up = mp.COVERS[heaviest[0]]
@@ -118,14 +102,14 @@ def pulls(br, drawn):
 def main():
     drawn = load("cover_check", COVERS) if importlib.util.find_spec("build123d") else None
     if drawn is None:
-        print("no build123d: covers' weights as typed in magnet_pull.py, the steel rows of cover_check.py left out\n")
-    before = CS.BR
-    cols = [("N48", CS.BR_USED["N48"])] + [(g, b) for g in CS.BR_RANGE for b in CS.BR_RANGE[g]]
+        print("no build123d: the steel rows of cover_check.py left out\n")
+    before = MP.BR
+    cols = [("N48", MP.BR_USED["N48"])] + [(g, b) for g in MP.BR_RANGE for b in MP.BR_RANGE[g]]
     got = []
     for grade, br in cols:
         (a, sa), (b, sb) = sensors(br), pulls(br, drawn)
         got.append((a + b, {**sa, **sb}))
-    CS.BR = before
+    MP.BR = before
     print(f"{'':68s}{'limit':>9s}" + "".join(f"{g + ' ' + format(b, '.2f'):>14s}" for g, b in cols))
     bad = []
     for i, (name, _, limit, way) in enumerate(got[0][0]):

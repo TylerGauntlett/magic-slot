@@ -381,10 +381,7 @@ is in [`human/calls/CALLS.md`](calls/CALLS.md).
 
 | # | Call | Chose | Alternative | Cost to switch later |
 | --- | --- | --- | --- | --- |
-| **C-2438** | Where the check stands (T-0517) | In cad's tests, so once in each `cad / build` | In `verify()`, which every process that draws the head runs: about 17 s each time, in a job already at 20 to 26 of its 35 minutes | One line |
-| **C-2439** | A file of its own (T-0517) | `cad/parts/_head_scan.py`, beside the head | Inside `pick_head.py`, as the task names it: then the Klipper checks, which import the head, would also depend on the calibration job | Move two functions and add two paths to a workflow |
-| **C-2440** | How much room is enough (T-0517) | 1.0 mm | Anything above zero, which would let a part land almost with the lip | One constant |
-| **C-2441** | P-005's fault found on the way (T-0517) | Reported for `qa`; the limit is a constant whoever draws it can use | Draw P-005 here: another part, and its own task | None |
+| **C-2438 to C-2441** | the check of the drawn head's clearance wherever the calibration comes down (T-0517) | See [`CALLS.md`](calls/CALLS.md) | – | A few lines |
 | **C-2442** | How long the machine waits before it says the controller does not answer (T-0519) | 60 s for every move between pockets, so a pulled cable during one is reported up to 30 s later | 60 s only for the moves that can look at the track, 30 s for the rest, which needs the service to count as the firmware does | A few lines |
 | **C-2443** | A stall found while the wall is being calibrated (T-0519) | Calibrate again at once, twice at most, and the job waits (9 to 20 minutes more) | Finish the job's card first on a calibration known to be off | A few lines |
 | **C-2444** | A track switch that stays pressed after a look (T-0519) | The calibration counts as lost, as when the switch is never found | Only stop, and let the next `HOME` count it, as after a `HOME` that ends so | One line |
@@ -396,10 +393,7 @@ is in [`human/calls/CALLS.md`](calls/CALLS.md).
 | **C-2450** | Which screen counts (T-0521) | Only a panel on the `DISPLAY` socket | An HDMI monitor too | One pattern in `screen.py` |
 | **C-2451** | Before the motors are checked (T-0521) | A third start page, "Not set up yet", not in the wireframes' first drawing | "Starting up" for hours | One block of `screen.html` |
 | **C-2452** | Whom the browser runs as (T-0521) | The Pi's normal user, as the service does | A user of its own, walled off from the catalog's file | Small: a user in `install.sh`, two lines of the unit |
-| **C-2453** | What becomes of `pile_edge_points.py` (T-0522) | Deleted; the last version is at commit 74aa089a (`git show 74aa089a:lanes/qa/pile_edge_points.py`) | Keep it and rebuild it on the twin's own head: `test_calibration.py` already checks the same thing in CI | One `git checkout` |
-| **C-2454** | Whether TH-H5's limits loosen now that the simulation holds 0.5 mm to sd 0.080 (T-0522) | No: 0.050 pass, the band to 0.070 only on a re-run at the measured values, fail above | Pass outright to 0.070: only 0.04 mm would be left there, on inputs nobody has measured | One row in each of two files |
-| **C-2455** | TH-F12's 20 minutes with four columns at about 22 (T-0522) | The mark stays and says it is for up to three columns, the first build | Raise it to 25 for every wall, which would hide a slow three-column run | One row |
-| **C-2456** | Whether to correct B-006's joint figures here (T-0522) | Yes: they come from the same job and Tyler can run B-006 Part A now | Leave them for a task of their own | None |
+| **C-2453 to C-2456** | taking the pile-edge touches out of B-002, and which calibration figures stand (T-0522) | See [`CALLS.md`](calls/CALLS.md) | – | A few lines |
 | **C-2457** | Whether a card may be settled in a check where another card could not be read (T-0499) | Yes, when the unread card lay exactly where the one missing from the readings was; about one card a run fewer to review | Never, as before: safer only if someone took a card out and a stray that cannot be read came to lie at the very same place | One line in `_rematch` (`whole`) |
 | **C-2458** | What happens to the row of a card that came back unread (T-0499) | It goes `missing` and a person names the new card on the reject tray, as before | Take the unread card for the one left over at its place (proposed above) | A task of its own |
 | **C-2459** | How a `none` is stored (T-0499) | Step `new` with no printing | A step name of its own, `none`, which changes the table's `CHECK` too | One migration step |
@@ -408,6 +402,13 @@ is in [`human/calls/CALLS.md`](calls/CALLS.md).
 | **C-2462** | Joint contacts out of stock everywhere in the US (T-0502) | Keep the Adafruit row, marked out of stock, with three other sellers named | The Pi Hut in the UK, which has exactly four, priced in pounds | Edit one row; nothing is ordered before the order point |
 | **C-2463** | Gantry kit "Unavailable" on the fifth read (T-0502) | Keep the row and propose a sourcing task | Swap to the substitute, which is out of stock as well and needs loose screws and spacers | Edit one row |
 | **C-2464** | Ten switches lost their price break (T-0502) | Stay at Mouser, $38.20 | Newark, $30.70 for ten, plus about $10 for one more parcel | Edit one row |
+| **C-2465 to C-2467** | how the guide squares the beam (a strip of card and paper) and ties the spare coil (T-0503) | See [`CALLS.md`](calls/CALLS.md) | – | A few lines |
+| **C-2468** | Whether the 13 parts still drawn as boxes count as a headline decision not shown yet (T-0504) | Yes: you asked for every part as lifelike as possible, and the decision says "every bought part" | Call it detail, since each has its stated size and its place | One paragraph in the demo report; two proposed tasks dropped |
+| **C-2469** | The order point's script still prints "met" for the blueprint line (T-0504) | Leave it, and say here that by hand it is not met; T-0512 is the task that changes the script | Word the report's section so the script turns the line red today | One sentence |
+| **C-2470** | How strict the check on an owner cell is (T-0504) | The cell must hold exactly one lane name and nothing else, and a document may have one row | Count only names in code marks, so a note beside the owner passes | One line in `demo/build.py` |
+| **C-2471** | How newer card data reaches the machine (T-0500) | Only with a newer release of the software and its install, until after the first build | A "Check for an update" button in the app now | One app session and an ADR; nothing made here is in its way, and two sentences in the guides and one in the app change |
+| **C-2472** | Where the app says it (T-0500) | A line under the card data's date on the More screen, always there | Only in the manual | One line in `app.js` |
+| **C-2473 to C-2475** | Where the magnets' grade is stated, what the seller's pull stands for, and the covers' weights held by a test (T-0505) | See [`CALLS.md`](calls/CALLS.md) | – | A few lines |
 
 <!-- calls:previous -->
 The run before: C-2396 to C-2437, in [`human/calls/CALLS.md`](calls/CALLS.md).

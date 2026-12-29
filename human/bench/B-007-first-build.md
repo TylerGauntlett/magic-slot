@@ -97,7 +97,7 @@ ask() { curl -s "http://127.0.0.1:7125/printer/objects/query?$1"; echo; }
 - **When:** after A-24.12, the adapter unplugged
 - **Tools:** a loop of tape or string; a luggage scale; or a straight stick, a chair's back, the bag of water and the kitchen scale
 - **Do:** Stick the loop to the middle of the lid's front edge and pull it straight up with the luggage scale. Without one, lay the stick over the chair's back, the loop on one end and the bag at the same distance on the other, add water until the lid comes up, and weigh the bag.
-- **Check:** Each of the five lids comes up at **15 N or less, 1.5 kg on the scale**. Drawn: 8.8 N a bin's lid, 12.1 N the lift tower's, 11.1 N the end cap's `[derived from assumed: lanes/cad/magnet_pull.py]`, pulled at the middle; at an edge it is less. Pass mark: **TH-V1 (b)**.
+- **Check:** Each of the five lids comes up at **15 N or less, 1.5 kg on the scale**. Drawn: 8.6 N a bin's lid, 12.1 N the lift tower's, 11.4 N the end cap's `[derived from assumed: lanes/cad/magnet_pull.py]`, pulled at the middle; at an edge it is less. Pass mark: **TH-V1 (b)**.
 - **If not:** `cad` seats the magnets deeper in that lid. Under 1 N, the magnets do not hold: look whether one is in the wrong way round.
 
 ### Step 1.6 · Lift the third column's lid ten times and look at its sensor

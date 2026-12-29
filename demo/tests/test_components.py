@@ -553,3 +553,34 @@ def test_the_page_says_the_wall_as_cad_draws_it():
         assert f"{box[3] - box[0]:g} mm piece, x {box[0]:g} to {box[3]:g}" in e["size_tag"], e["id"]
         assert "800 mm" not in e["name"] + e["size_tag"]
     assert "ENCLOSURE_ENDCAP_MM" in DOC["frame"]["assumes_from"]
+
+
+INDEX = (build.ROOT / "docs" / "interfaces" / "README.md").read_text()
+
+
+def planted_owner(cell):
+    """The interfaces index with ICD-03's owner cell replaced."""
+    line = next(l for l in INDEX.splitlines() if l.startswith("| [ICD-03]"))
+    assert line.count("| `fw` |") == 1, "ICD-03's row no longer names `fw` as its one owner: plant another row"
+    return INDEX.replace(line, line.replace("| `fw` |", f"| {cell} |"))
+
+
+def test_the_interfaces_index_names_one_owner_for_each_document():
+    assert build.blueprint(None)[1] == [] == build.blueprint(None, INDEX)[1]
+
+
+def test_an_index_row_with_two_owners_fails_the_build():
+    """T-0504: the first owner used to be taken and the second dropped without a word (found by T-0458)."""
+    for cell in ("`fw`, `app`", "`fw` and `app`", "`fw`, app"):
+        found = build.blueprint(None, planted_owner(cell))[1]
+        assert len(found) == 1 and "exactly one owner for ICD-03" in found[0], (cell, found)
+
+
+def test_a_document_with_two_index_rows_fails_the_build():
+    second = next(l for l in planted_owner("`app`").splitlines() if l.startswith("| [ICD-03]"))
+    found = build.blueprint(None, INDEX + "\n" + second + "\n")[1]
+    assert len(found) == 1 and "2 rows for ICD-03" in found[0], found
+
+
+def test_an_index_row_with_no_owner_still_fails_the_build():
+    assert any("no owner lane" in p for p in build.blueprint(None, planted_owner(""))[1])
