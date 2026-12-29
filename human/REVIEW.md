@@ -408,9 +408,7 @@ is in [`human/calls/CALLS.md`](calls/CALLS.md).
 | **C-2470** | How strict the check on an owner cell is (T-0504) | The cell must hold exactly one lane name and nothing else, and a document may have one row | Count only names in code marks, so a note beside the owner passes | One line in `demo/build.py` |
 | **C-2471** | How newer card data reaches the machine (T-0500) | Only with a newer release of the software and its install, until after the first build | A "Check for an update" button in the app now | One app session and an ADR; nothing made here is in its way, and two sentences in the guides and one in the app change |
 | **C-2472** | Where the app says it (T-0500) | A line under the card data's date on the More screen, always there | Only in the manual | One line in `app.js` |
-| **C-2473** | Where the magnets' grade is stated (T-0505) | cad's `magnet_pull.py`: it needs only numpy, and mech and the drawing read it already | elec's `cover_sensor.py`, where T-0459 put it; every reader of the pulls would then need the reeds' script too | Move ten lines and three imports |
-| **C-2474** | Which remanence the seller's 10.1 N stands for (T-0505) | 1.40 T, the N48 value the other scripts use: no figure at N48 moves | 1.38 T as before: every N48 pull and every page that quotes one rises 2.9 % | One constant (`SELLER_BR`), then the pages |
-| **C-2475** | The covers' weights (T-0505) | Typed, held within 2 g by a test | Read from the drawing: `section_check.py` and `release checks` would need the CAD kernel | One function; a slower CI |
+| **C-2473 to C-2475** | Where the magnets' grade is stated, what the seller's pull stands for, and the covers' weights held by a test (T-0505) | See [`CALLS.md`](calls/CALLS.md) | – | A few lines |
 
 <!-- calls:previous -->
 The run before: C-2396 to C-2437, in [`human/calls/CALLS.md`](calls/CALLS.md).
