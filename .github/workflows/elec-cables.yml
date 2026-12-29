@@ -9,6 +9,7 @@ on:
     paths:
       - "docs/interfaces/ICD-02-electrical.md"
       - "lanes/elec/scripts/**"
+      - "lanes/cad/magnet_pull.py"
       - "cad/parts/bin_shell.py"
       - "cad/parts/photo_station.py"
       - "cad/parts/_camera_cable.py"
@@ -27,6 +28,7 @@ on:
     paths:
       - "docs/interfaces/ICD-02-electrical.md"
       - "lanes/elec/scripts/**"
+      - "lanes/cad/magnet_pull.py"
       - "cad/parts/bin_shell.py"
       - "cad/parts/photo_station.py"
       - "cad/parts/_camera_cable.py"

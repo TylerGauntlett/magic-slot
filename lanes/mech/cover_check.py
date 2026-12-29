@@ -9,7 +9,6 @@ here; they come from the drawn shell, so the figures move when `cad` moves a sea
 T-0153: the covers' weights, the pair gap, the pull and the load figure come from the drawn covers too
 (`bin_shell.build_lid()`, `lid_load_kg()`, `lanes/cad/magnet_pull.py`); this script states ONE load figure: 0.45 kg since T-0188 (the lift's budget, ICD-01 section 5).
 """
-import importlib.util
 import math
 import sys
 from pathlib import Path
@@ -47,18 +46,18 @@ assert B.LID_T == 5.0 and 310 <= lid_g <= 320, "the lid ADR-0018's Amendment 2 q
 assert B.OUTSIDE[2] == 275.0, "ADR-0018's amendment says the machine is 275 mm tall"
 
 # --- magnets: gaps as drawn, pull from cad's model. The pull is [a] until a magnet-pair coupon is pulled on a scale ---
-PULL_STEEL_N = 2.28 * 4.448   # [v] Apex M6X3MMDI, 6 x 3 mm N48: calculated by the seller, to thick steel, zero gap
-_spec = importlib.util.spec_from_file_location("magnet_pull", Path(__file__).resolve().parents[1] / "cad" / "magnet_pull.py")
-MP = importlib.util.module_from_spec(_spec)
-_spec.loader.exec_module(MP)
-_scale = MP.SELLER_PULL_N / MP._puller(*MP.GRID_NEAR)(MP.NEAR_MM)      # the model calibrated to the seller's figure at contact
+# The grade, its remanence and the seller's pull on steel are cad's to state (`GRADE` in magnet_pull.py, T-0505).
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "cad"))
+import magnet_pull as MP  # noqa: E402
+
+_scale = MP.table()[1]                                                 # the model calibrated to the seller's figure at contact
 GAP_RAIL = MP.GAPS_DRAWN["lid plate to its rail keeper"]               # 2.1 mm: behind the rail slot's 1.8 mm lips [cad, T-0124]
 GAP_END = MP.GAPS_DRAWN["tower or cap lid to its boss"]                # 1.0 mm
 assert abs(GAP_RAIL - (B.KEEPER_CLEAR + B.RAIL_LIP + 2 * (B.SEAT_T - B.MAG_T))) < 1e-9, "the pair gap no longer follows cad's constants"
 pair_n, pair_end_n = MP.pair_pull(GAP_RAIL) * _scale, MP.pair_pull(GAP_END) * _scale
 PAIRS = {"back cover": (P.BLOCKS_WIDE, 2), "lid plate": (P.BLOCKS_WIDE, 2), "tower lid": (1, 2), "cap lid": (1, 2)}
 pairs = sum(n * k for n, k in PAIRS.values())
-print(f"pull to steel {PULL_STEEL_N:.1f} N [v]; a pair {GAP_RAIL} mm apart {pair_n:.2f} N, {GAP_END} mm apart {pair_end_n:.2f} N "
+print(f"{MP.GRADE}: pull to steel {MP.steel_pull_n():.1f} N [v]; a pair {GAP_RAIL} mm apart {pair_n:.2f} N, {GAP_END} mm apart {pair_end_n:.2f} N "
       f"[assumed: cad's model, lanes/cad/magnet_pull.py; ADR-0018 first took 2.5 N at 1.0 mm]; {pairs} pairs = {2 * pairs} magnets")
 assert 2 * pairs <= 50, "more than one 50-pack"
 assert 2 * pairs == len(B.cover_magnets()), "the drawn magnets are not two pairs a cover"
@@ -164,18 +163,17 @@ PULLEY_R = 20 * 2.0 / (2 * math.pi)   # 20-tooth GT2 [a]
 print(f"track at stall: {MOTOR_NCM*10/PULLEY_R:.0f} N at the belt; lift at stall 139 N at the cup (ADR-0016 A2)")
 
 # --- the cover magnets and what passes near them (T-0126) ---
-BR = 1.40                     # T, remanence of N48 [a] textbook (1.37 to 1.42)
 MAG_R, MAG_T = 3.0, 3.0       # mm, the 6 x 3 mm disc [v]
 
 
 def field_mt(z):
     """Field on the axis of the disc, z mm from its face, in millitesla. Off the axis it is weaker."""
-    return 1000 * BR / 2 * ((z + MAG_T) / math.hypot(z + MAG_T, MAG_R) - z / math.hypot(z, MAG_R))
+    return 1000 * MP.BR / 2 * ((z + MAG_T) / math.hypot(z + MAG_T, MAG_R) - z / math.hypot(z, MAG_R))
 
 
 def pull_n(z):
     """Pull on thick steel z mm away, scaled from the seller's zero-gap figure by the field squared [d, rough]."""
-    return PULL_STEEL_N * (field_mt(z) / field_mt(0.0)) ** 2
+    return MP.steel_pull_n() * (field_mt(z) / field_mt(0.0)) ** 2
 
 
 NEAR = {  # nearest approach to a cover magnet, mm [d from ADR-0018's seat envelopes and ADR-0016 Amendment 2; a]

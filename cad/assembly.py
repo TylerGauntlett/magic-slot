@@ -735,7 +735,7 @@ def _covers_off(B, instances, hosts):
     force = MP.take_off_n()
     by_piece = {"lid": "lid plate", "tower_lid": "tower lid", "cap_lid": "cap lid", "back": "back cover (pulled back at its head)",
                 "lid_first": "lid plate", "back_first": "back cover (pulled back at its head)"}
-    tag = "[derived from assumed: lanes/cad/magnet_pull.py, N48 Br 1.38 T assumed, scaled to the seller's 10.1 N at contact]"
+    tag = f"[derived from assumed: lanes/cad/magnet_pull.py, {MP.GRADE} Br {MP.BR:.2f} T assumed, scaled to the seller's {MP.SELLER_PULL_N} N at contact]"
     n = 0
     for inst in instances:
         piece = hosts.get(inst["id"])
