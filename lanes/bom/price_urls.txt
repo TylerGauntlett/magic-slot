@@ -150,3 +150,8 @@ jack-ebay-pe https://www.ebay.ca/itm/222860740551 (?i)(\$\s?\d|available|335-373
 glue-doitbest https://www.doitbest.com/product/303663/gorilla-0-11-oz-super-glue-gel-2-pack-303663/ (?i)(\$\s?\d|in stock)
 glue-family https://www.familyhardware.com/product/gorilla-0-11-oz-super-glue-gel-2-pack-7820002/303663 (?i)(\$\s?\d|in stock)
 glue-goods https://goodsstores.com/products/high-strength-gorilla-super-glue-gel-2-pk-7820002 (?i)(\$\s?\d|in stock|ship)
+# T-0540 (2026-12-29): the cable labels at their maker (S-069), a cheaper pump listing (S-007), the thread locker (S-088). Every URL came from a search this run.
+labels-mrlabel https://mr-label.com/product/mr-label-self-laminating-wrap-around-cable-labels-us-letter-sheets-letter-sheet-laser-printer-only-for-wire-marking-identification (?i)(display_price|LA5000|in stock|out of stock|free shipping|tulsa|ship(ping|s) (to|from|policy)|57\.2|2\.25)
+pump-electronicscomp https://www.electronicscomp.com/kamoer-24v-0.17a-1100ml-min-mini-vacuum-pump (?i)(KVP04|availability|international|outside india|shipping)
+locker-jd https://www.jdindustrialsupply.com/products/vibra-tite-vc-3 (?i)(21305|in stock|free shipping)
+locker-rivetsonline https://www.rivetsonline.com/vibra-tite-vc-3-5ml-tube-non-anaerobic/vt-21305 (?i)(21305|in stock|shipping|minimum)
