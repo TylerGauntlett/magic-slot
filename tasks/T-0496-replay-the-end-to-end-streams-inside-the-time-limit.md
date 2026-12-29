@@ -3,13 +3,13 @@ id: T-0496
 title: Replay the end-to-end suite's command streams on all the runner's cores, so a slow runner does not cancel a required check
 lane: sim
 phase: F1
-status: todo
+status: claimed
 priority: 3
 model: opus
 depends_on: [T-0492]
 needs: none
 outputs: [.github/workflows/sim-e2e.yml, simulation/klipper/replay.py, lanes/sim/findings/T-0496.md]
-claimed_by:
+claimed_by: R-20261229-0743-worker-T-0496
 ---
 
 ## Goal
