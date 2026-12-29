@@ -265,6 +265,8 @@ class Twin:
         self.carry_track_ys: list[float] = []            # ground truth: cup Y at each track or lift move made with the pump on
         self.trays: dict[int, float] = {p.pocket_id: 0.0 for p in self.pockets.values() if p.tray}   # mm out of the front face
         self.carry_offset_mm = 0.0        # ground truth: how far off centre the held card sits (picked from an unseated tray)
+        self.hang_mm = (0.0, 0.0)         # ground truth: where the held card sits against the cup's centre (x, y), because the cup was not over
+                                          # its pocket's real centre when it picked (T-0493); `carry_offset_mm` comes on top, along the reach
         self._on_mouth = False            # the held card is resting on a blocked mouth, not on the stack
         self.down = False                 # head lowered until the switch triggered
         self.pump = False                 # pump on and cup connected to it (GRIP); False = vented (RELEASE)
@@ -879,10 +881,16 @@ class Twin:
         """Ground truth: how far the cup, sent to grid position `position`'s drawn centre plus (dx, dy) and now there (`x_mm`),
         is from that position's real centre."""
         e = self.params.place_error_mm
+        x, y = self._off_centre(position, dx, dy)
+        return rng.uniform(-e, e) + x, rng.uniform(-e, e) + y
+
+    def _off_centre(self, position: int, dx: float, dy: float) -> tuple[float, float]:
+        """Ground truth: the part of `_placing_error` that is no chance: the same every time the cup is sent there, until something
+        is calibrated, homed or bent. Zero with no build error and no stall."""
         mx, my = self.misplaced.get(position, (0.0, 0.0))      # the position really is here; the head went to nominal + offset,
         short = self.seam_shift_mm(self.x_mm)                  # less what the joints under the pinion's path took (T-0177),
         lag = self.backlash_lag_mm()                           # plus the backlash if it came moving left (none since T-0224)
-        return (rng.uniform(-e, e) + dx - mx - short + lag + self._cart_off_mm(), rng.uniform(-e, e) + dy - my)
+        return dx - mx - short + lag + self._cart_off_mm(), dy - my
 
     def goto_station(self) -> None:
         """Hold the cup over the photo station at the picture height (ADR-0013): its drawn centre plus its stored offset,
@@ -1226,7 +1234,9 @@ class Twin:
 
     def _landing(self, pocket: Pocket) -> float:
         """The cup comes down from travel height: decide what it meets (ground truth), as a height above this pocket's
-        floor. A held card can lodge in the mouth on the way (a jam, a full pocket) or stop on a blocked mouth."""
+        floor. A held card can lodge in the mouth on the way (a jam, a full pocket) or stop on a blocked mouth. It comes
+        down where the cup is plus where it hangs on the cup (`hang_mm`, T-0493), so a card picked and set down with the cart
+        off by the same amount goes in straight."""
         out = self.trays.get(pocket.pocket_id, 0.0)
         if self._tray_is_out(pocket.pocket_id):         # the tray and its pile are outside: the cup lands on the bay floor
             return -P.TRAY_BAY_DROP_MM
@@ -1234,7 +1244,7 @@ class Twin:
             self._on_mouth = True                       # the card stops on the mouth and stays on the cup
             self.events.append(("blocked", pocket.pocket_id, tuple(c.uid for c in self.held)))
             return pocket.mouth_mm
-        off = max(map(abs, self.xy_error_mm)) + self.carry_offset_mm + out
+        off = max(abs(e + h) for e, h in zip(self.xy_error_mm, self.hang_mm)) + self.carry_offset_mm + out
         if self.held and (self._draw("jam") or off > self.params.lead_in_mm):
             pocket.lodged.extend(self.held)             # stripped off the cup by the pocket mouth
             self.events.append(("jam", pocket.pocket_id, tuple(c.uid for c in self.held)))
@@ -1291,7 +1301,10 @@ class Twin:
 
     def _rise_takes(self) -> None:
         """Ground truth: the lift is about to raise the cup (LIFT, or HOME's first move). If it rests on a pile with the
-        pump on and nothing held, this is where a pick succeeds, misses or takes two."""
+        pump on and nothing held, this is where a pick succeeds, misses or takes two. A card picked with the cup off its pocket's
+        centre by d hangs d off the cup the other way (`hang_mm`, T-0493) [derived: geometry, if the pile lies in the middle of its
+        pocket and stays there]. The chance part of the pick's
+        error (`place_error_mm`) is left out: ADR-0003 allows ±0.75 mm at each visit, and two of them alone stay inside the lead-in."""
         pocket = self.pockets.get(self.at)
         if not self.down or pocket is None:
             return
@@ -1306,6 +1319,9 @@ class Twin:
         self.held = pocket.stack[-take:]
         del pocket.stack[-take:]
         self.carry_offset_mm = self.trays.get(pocket.pocket_id, 0.0)    # an unseated tray's pile is off centre under the cup
+        nx, ny, _ = pocket.xyz
+        x, y = self._off_centre(pocket.pocket_id, self.x_mm - nx, self.y_mm - ny)
+        self.hang_mm = (round(-x, 6), round(-y, 6))
         self.events.append(("double" if take == 2 else "pick", pocket.pocket_id, tuple(c.uid for c in self.held)))
 
     def release(self) -> None:
@@ -1348,7 +1364,7 @@ class Twin:
             return
         cards, self.held = self.held, []
         uids = tuple(c.uid for c in cards)
-        on_mouth, self._on_mouth, self.carry_offset_mm = self._on_mouth, False, 0.0
+        on_mouth, self._on_mouth, self.carry_offset_mm, self.hang_mm = self._on_mouth, False, 0.0, (0.0, 0.0)
         if self.at is None:                              # in the well or over the station (no floor): not in any pocket
             self.lost.extend(cards)
             self.events.append(("dropped", None, uids))
@@ -1386,12 +1402,12 @@ class Twin:
 
     def card_in_view(self) -> bool:
         """Ground truth, at the station: is the held card near enough to the station's real centre that position 7's
-        walls hide none of its edges (ICD-06 section 1, "Card position"; T-0335)? The card is off by the cup's own error
-        and, along the reach, by how far out its tray stood when it was picked. That is where an edge is hidden, not
+        walls hide none of its edges (ICD-06 section 1, "Card position"; T-0335)? The card is off by the cup's own error, by where
+        it hangs on the cup (`hang_mm`) and, along the reach, by how far out its tray stood when it was picked. That is where an edge is hidden, not
         where recognition is known to fail: on stand-ins it still reads somewhat further out (finding T-0325), so the twin
         is the stricter of the two."""
         across, along = P.STATION_CARD_IN_VIEW_MM
-        x, y = self.xy_error_mm
+        x, y = (e + h for e, h in zip(self.xy_error_mm, self.hang_mm))
         return abs(x) <= across and abs(y + self.carry_offset_mm) <= along
 
     def tray_seated(self, pocket_id: int) -> bool:
