@@ -668,3 +668,145 @@ def test_a_doubt_says_when_cards_in_hand_may_be_fed_in(chromium, idle):
     app.see(in_the_document("If you find it, put it on the feed tray with your next stack."))
     assert "until" not in main.inner_text()
     app.close()
+
+
+# ---- the machine's picture of a card, a card written off, the time until the screen goes dark (T-0498) -------------------------------
+
+LOADED = "[...document.querySelectorAll('button.photo img')].filter(i => i.complete && i.naturalWidth > 100).length"
+
+
+def test_review_shows_the_machine_s_picture_beside_the_printings_or_says_there_is_none(chromium, filed):
+    from test_jobs import ask
+    r, app = filed, App(chromium, filed, "photos")
+    items = ask(r, "GET", "/review")["items"]
+    assert len(items) == 3 and all(i["photo_url"] for i in items)
+    app.go("review")
+    app.page.wait_for_function(f"{LOADED} === 3")
+    assert app.page.locator("button.photo img").evaluate_all("all => all.map(i => new URL(i.src).pathname + new URL(i.src).search)") == [i["photo_url"] for i in items]
+    row = app.page.locator(".card").first
+    picture, choice = row.locator("button.photo").bounding_box(), row.locator(".choices button").first.bounding_box()
+    assert picture["x"] + picture["width"] <= choice["x"] and choice["y"] < picture["y"] + picture["height"]       # side by side
+    app.shot("review")
+    row.locator("button.photo").click()
+    large = app.page.locator("#large img")
+    assert large.bounding_box()["width"] > 2 * picture["width"]
+    app.shot("large")
+    app.page.locator("#large").click()
+    assert app.page.locator("#large").count() == 0
+    row.get_by_role("button", name="Another card").click()         # the picture goes along to where the card is named
+    app.see("Which is it really?")
+    app.page.wait_for_function(f"{LOADED} === 1")
+    app.shot("correct")
+
+    # one never had a picture, one is lost from the disk: both say so, and the third stays
+    (r.thread.machine.station.photos.folder / (items[1]["photo_url"].split("=")[1] + ".jpg")).unlink()
+    r.do(lambda m: (m.db.execute("DELETE FROM service_photo WHERE card_id = ?", (items[0]["card_id"],)), m.db.commit()))
+    page = chromium.new_context(viewport=PHONE).new_page()         # with nothing kept from before
+    page.goto(f"http://127.0.0.1:{r.port}/#review")
+    page.wait_for_function("document.querySelectorAll('.photo.none').length === 2")
+    page.wait_for_function(f"{LOADED} === 1")
+    assert page.locator(".card").nth(0).get_by_text("The machine has no picture of this card").is_visible()
+    assert page.locator(".card").nth(1).get_by_text("The machine has no picture of this card").is_visible()
+    page.context.close()
+    app.close()
+
+
+def test_a_card_that_is_out_or_missing_is_written_off_after_one_question(chromium, idle):
+    from test_catalog_read import mixed, write
+    r, app = idle, App(chromium, idle, "writeoff")
+    c, *_ = write(r, mixed)
+    left = lambda card: r.do(lambda m: m.db.execute("SELECT kind FROM move_log WHERE card_id = ? ORDER BY seq DESC LIMIT 1", (card,)).fetchone()[0]) == "remove"
+    count = lambda name: r.do(lambda m: m.db.execute(f"SELECT COUNT(*) FROM {name}").fetchone()[0])
+    out, lost = count("checkout"), count("missing")
+    app.go("decks")
+    app.titles("Missing")
+    buttons = app.page.get_by_role("button", name="Write off", exact=True)
+    assert buttons.count() == lost > 1
+    buttons.first.click()
+    app.see("Write off ")
+    app.shot("missing")
+    app.tap("Keep it")
+    assert count("missing") == lost and buttons.count() == lost     # nothing is done by the first tap, nor by the way back
+    for n in range(lost, 0, -1):
+        app.page.wait_for_function("n => document.querySelectorAll('.card.warn .row').length === n", arg=n)
+        buttons.first.click()
+        app.tap("Yes, write it off")
+    app.gone("Missing")
+    assert count("missing") == 0 and left(c["lost"]) and left(c["lost_unread"]) and count("checkout") == out
+
+    # out in a deck: its last card written off empties the deck, and it is no longer listed
+    deck, = r.do(lambda m: m.db.execute("SELECT DISTINCT deck_id FROM checkout WHERE card_id = ?", (c["in_deck"],)).fetchone())
+    app.go(f"decks/{deck}")
+    app.see("Write off: for a card you lost")
+    app.shot("deck")
+    for n in range(buttons.count(), 0, -1):
+        app.page.wait_for_function("n => document.querySelectorAll('.card .row').length === n", arg=n)
+        buttons.first.click()
+        app.tap("Yes, write it off")
+    app.see("None of its cards is out any more.")
+    assert left(c["in_deck"]) and left(c["in_deck_unread"]) and not left(c["in_no_deck"])
+
+    # among a printing's copies only the one that is out has the button; and one that came back meanwhile is not written off
+    printing, = r.do(lambda m: m.db.execute("SELECT scryfall_id FROM card_identity WHERE card_id = ?", (c["in_no_deck"],)).fetchone())
+    app.go(f"copies/{printing}")
+    app.see("of this printing")
+    app.page.get_by_text("out in a deck").wait_for()
+    assert buttons.count() == 1
+    buttons.click()
+    back, = r.do(lambda m: m.db.execute("SELECT pocket_id FROM placement LIMIT 1").fetchone())
+    write(r, lambda rows, m: rows.move(c["in_no_deck"], "intake", None, back, "returned"))
+    app.tap("Yes, write it off")
+    app.page.locator("#toast", has_text="This card is in the machine").wait_for()
+    app.page.get_by_text("out in a deck").wait_for(state="detached")
+    assert not left(c["in_no_deck"]) and buttons.count() == 0
+    app.close()
+
+
+def test_the_machine_s_screen_goes_dark_after_the_time_set_on_a_phone(chromium, idle):
+    from test_jobs import ask
+    r, app = idle, App(chromium, idle, "dark")
+    tower = App(chromium, idle)
+    tower.page.set_viewport_size({"width": 360, "height": 640})
+    tower.page.clock.install()
+    tower.page.goto(f"http://127.0.0.1:{r.port}/?screen=machine#home")
+    tower.see("Cards stored")
+    dark, wait = tower.page.locator("#dark"), lambda s: (tower.page.clock.fast_forward(s * 1000), tower.page.wait_for_timeout(700))
+    tower.page.evaluate("window.stays = true")                     # gone after a reload
+    wait(290)
+    assert dark.is_hidden()                                        # 5 min at first
+
+    app.go("more")
+    app.see("dark after 5 min")
+    app.page.get_by_text("The machine's screen").click()
+    app.titles("Goes dark after")
+    choices = app.page.locator(".choices button")
+    assert [x.strip("✓ ") for x in choices.all_inner_texts()] == ["30 s", "1 min", "2 min", "5 min", "10 min", "30 min", "1 hour"]
+    for name, seconds in (("1 hour", 3600), ("30 s", 30)):         # the ends of what the service takes
+        app.tap(name)
+        app.page.get_by_role("button", name=f"✓ {name}").wait_for()
+        assert ask(r, "GET", "/settings") == {"screen_dim_after_s": seconds}
+    app.shot("setting")
+    dark.wait_for(state="visible")                                 # nobody touched it for longer than that: at once, without a reload
+
+    tab = tower.page.locator('#tabs a[data-tab="add"]').bounding_box()
+    there = tab["x"] + tab["width"] / 2, tab["y"] + tab["height"] / 2
+    tower.page.mouse.click(*there)                                 # the touch that wakes it presses nothing
+    dark.wait_for(state="hidden")
+    assert tower.page.evaluate("location.hash") == "#home"
+    wait(20)
+    tower.page.mouse.click(*there)                                 # this one does, and starts the time again
+    tower.titles("Add cards")
+    wait(20)
+    assert dark.is_hidden()
+    wait(20)
+    assert dark.is_visible()
+    pocket, = r.do(lambda m: m.db.execute("SELECT pocket_id FROM pocket WHERE role = 'storage' LIMIT 1").fetchone())
+    ask(r, "POST", f"/pockets/{pocket}/suspect")                   # it asks for a person
+    dark.wait_for(state="hidden")
+    wait(40)
+    assert dark.is_visible()
+    r.do(lambda m: m.tray_opened(m.output))                        # somebody is at the machine
+    dark.wait_for(state="hidden")
+    assert tower.page.evaluate("window.stays") is True and app.page.locator("#dark").count() == 0       # a phone never goes dark
+    tower.close()
+    app.close()

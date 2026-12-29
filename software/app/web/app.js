@@ -1,8 +1,6 @@
 // Card Catalog's app (ICD-04). One file, no build step, nothing fetched from outside the machine: the Pi serves these three files
 // and answers under /api/v1. The screens are the wireframes' (wireframes.html, T-0076); the words on them are the service's where it
 // sends words (`message`, `reason`), and this file's where ICD-04 sends a code.
-//
-// Left out, though the service answers them since T-0454: writing a card off, the machine's photos and the screen's dim time.
 "use strict";
 (() => {
   const BASE = "/api/v1";
@@ -173,6 +171,22 @@
     if (r.ok && then) then(r.data);
     return r;
   }
+  // The machine's own picture of a card, at the address the service gave (ICD-04 2f). A tap shows it large: the line at the card's bottom
+  // left is small. In the playground no server is behind an address, so the picture is asked for and kept as long as the page.
+  const pictures = new Map();
+  function photo(url, of, cls = "", none = null) {
+    if (!url) return none;
+    const img = h("img", { alt: `The machine's picture of ${of}` }), b = h("button", { class: "photo " + cls, title: "Show it large", onclick: () => large(img) }, img);
+    img.addEventListener("error", () => none ? b.replaceWith(none) : b.remove());
+    if (!bridge) img.src = url;
+    else {
+      if (!pictures.has(url)) pictures.set(url, http(url, { method: "GET" }).then(r => r.ok ? r.blob() : null).then(x => x && URL.createObjectURL(x)).catch(() => null));
+      pictures.get(url).then(at => { if (at) img.src = at; else { pictures.delete(url); img.dispatchEvent(new Event("error")); } });
+    }
+    return b;
+  }
+  const small = () => { const l = document.getElementById("large"); if (l) l.remove(); };
+  function large(img) { small(); document.body.append(h("button", { id: "large", onclick: small }, h("img", { src: img.src, alt: img.alt }), h("span", {}, "Tap to close"))); }
   let holding = false;
   function holdButton(label, cls, fire) {                               // Stop now: a press held for a second (wireframes, "Two ways to stop")
     let t = 0;
@@ -382,14 +396,30 @@
     return out;
   }
   function copies() {
-    const d = S.sub;
-    if (!d) return [h("p", { class: "note" }, "…")];
+    const d = S.sub, to = h("button", { class: "back", onclick: () => go("search") }, "‹ Search");
+    if (!d) return [to, h("p", { class: "note" }, d === false ? "No copy of this printing is in the catalog any more." : "…")];
+    const name = (known.get(arg()) || {}).name || "this card", gone = c => c.place === "missing" || c.place === "checked_out";
     const place = c => c.place === "pocket" ? `in the machine · pocket ${c.pocket_id}` : c.place === "checked_out" ? "out in a deck" : c.place === "missing" ? "missing" : c.place === "retrieved_tray" ? "on the retrieved tray" : "on the reject tray";
     const how = { exact: "identified exactly", name_only: "name certain, printing not", user: "corrected by you", none: "not read" };
-    return [h("button", { class: "back", onclick: () => go("search") }, "‹ Search"),
-      card("", `${plural(d.copies.length, "copy", "copies")} of this printing`, d.copies.map((c, i) => h("div", { class: "row" }, h("span", {}, `Copy ${i + 1} · ${place(c)}`, h("span", { class: "sub" }, how[c.outcome] || c.outcome)),
-        h("button", { class: "small ghost", onclick: () => go("correct/" + c.card_id) }, "Correct it"))),
+    return [to,
+      card("", `${plural(d.copies.length, "copy", "copies")} of this printing`, d.copies.map((c, i) => [h("div", { class: "row" }, photo(c.photo_url, `copy ${i + 1}`, "thumb"), h("span", { style: "flex:1" }, `Copy ${i + 1} · ${place(c)}`, h("span", { class: "sub" }, how[c.outcome] || c.outcome)),
+        gone(c) && offButton(c.card_id), h("button", { class: "small ghost", onclick: () => go("correct/" + c.card_id) }, "Correct it")), gone(c) && offAsk(c.card_id, `copy ${i + 1} of ${name}`)]),
         h("p", { class: "note" }, "Correct it: when the card is another printing, or another card, than the catalog says. Nothing moves."))];
+  }
+
+  // ---- a card that is gone for good: only one that is out or missing, asked once (ICD-04 `write_off`) ---------------------------------
+  const offButton = id => S.sure !== "off-" + id && h("button", { class: "small ghost", onclick: () => { S.sure = "off-" + id; paint(); } }, "Write off");
+  function offAsk(id, name) {
+    if (S.sure !== "off-" + id) return null;
+    const yes = async e => {
+      const r = await act(e.target, "POST", `/cards/${id}/write_off`);
+      S.sure = null;
+      if (r.ok) toast(`Written off: ${name}.`);
+      if (S.q.trim()) doSearch();
+      openQuiet(tab());                                             // also after a refusal: the card is somewhere else than this list says
+    };
+    return h("div", { class: "asks" }, h("b", {}, `Write off ${name}?`), h("p", {}, "Do this when you will not get the card back. It leaves the catalog for good, and nothing moves. If it is ever fed in again, it is added as a new card."),
+      h("div", { class: "two" }, h("button", { class: "ghost", onclick: () => { S.sure = null; paint(); } }, "Keep it"), h("button", { class: "bad", onclick: yes }, "Yes, write it off")));
   }
 
   // ---- which card is it really? #correct/<card_id>, from a copy or from Review -------------------------------------------------
@@ -405,6 +435,8 @@
   function fixStart(from) {                       // the hash the person came from: a copy's printing, or Review's guess, names the card
     const [t, id] = from.split("/"), item = t === "review" && S.sub && S.sub.items && S.sub.items.find(i => String(i.card_id) === arg());
     const now = known.get(t === "copies" ? id : item && item.guess);
+    const copy = t === "copies" && S.sub && S.sub.copies && S.sub.copies.find(c => String(c.card_id) === arg());
+    S.fixPhoto = (item || copy || {}).photo_url || null;
     fixFrom = t === "copies" || t === "review" ? t : "search";
     S.fixSays = now || null; S.fixQ = now ? now.name : ""; S.fixRows = S.fixPick = S.fixErr = null;
   }
@@ -413,6 +445,7 @@
     const done = d => { toast(`${d.name} it is. The catalog has your answer.`); go(fixFrom === "copies" ? "copies/" + d.scryfall_id : fixFrom); if (fixFrom === "search") doSearch(); };
     return [h("button", { class: "back", onclick: () => history.back() }, "‹ Back"),
       h("p", {}, says ? ["The catalog says ", h("b", {}, `${says.name} · ${printing(says)}`), ". Which is it really?"] : "Which card is it really?"),
+      photo(S.fixPhoto, "this card", "wide"),
       h("input", { type: "search", id: "fixq", placeholder: "A card's name, then its set or number", value: S.fixQ, autocomplete: "off",
         oninput: e => { S.fixQ = e.target.value; S.fixPick = null; clearTimeout(fixTimer); fixTimer = setTimeout(fixSearch, 250); } }),
       S.fixErr && h("p", { class: "note" }, S.fixErr),
@@ -565,7 +598,7 @@
       kv("Needs attention", num(S.attention.length), "#attention"), kv("Decks and missing cards", num(st.counts.checked_out + st.counts.missing), "#decks"),
       kv("Review", num(st.counts.review), "#review"), !MACHINE && kv("Export", "", "#export"), kv("Wall map and pockets", `${num(st.pockets.storage)} pockets`, "#wall"),
       kv("Columns", `${st.wall.columns}${st.wall.counted ? "" : " (not counted)"}`, "#columns"),
-      kv("Calibrate", st.camera.calibrated ? "camera ✓" : "camera not yet", "#setup"), kv("What it has done", "", "#jobs")),
+      kv("Calibrate", st.camera.calibrated ? "camera ✓" : "camera not yet", "#setup"), kv("The machine's screen", `dark after ${lasts(st.screen_dim_after_s)}`, "#screen"), kv("What it has done", "", "#jobs")),
       card("", "This machine", kv("Room for", `${num(st.wall.capacity.cards)} cards`),
         kv("Card data", st.card_data.loaded ? `${num(st.card_data.printings)} printings · ${st.card_data.date || ""}` : "none"), kv("Software", v.service)),
       stopNow(),
@@ -575,8 +608,9 @@
   function deck(d) {                              // #decks/<id>, or #decks/none: the cards out with no deck
     if (!d) return [back("decks", "Decks"), h("p", { class: "note" }, d === false ? "None of its cards is out any more." : "…")];
     return [back("decks", "Decks"), card("", [d.name, " ", h("small", {}, `· ${plural(d.copies.length, "card")} out since ${new Date(d.out_since).toLocaleDateString()}`)],
-      d.copies.map(c => { const p = known.get(c.scryfall_id); return h("div", { class: "row" }, h("span", {}, p ? p.name : "A card never read",
-        p && h("span", { class: "sub" }, c.outcome === "name_only" ? "printing not reviewed" : printing(p)))); }))];
+      d.copies.map(c => { const p = known.get(c.scryfall_id), sure = p && c.outcome !== "name_only"; return [h("div", { class: "row" }, h("span", {}, p ? p.name : "A card never read",
+        p && h("span", { class: "sub" }, sure ? printing(p) : "printing not reviewed")), offButton(c.card_id)), offAsk(c.card_id, sure ? `${p.name} (${printing(p)})` : p ? p.name : "a card never read")]; }),
+      h("p", { class: "note" }, "Write off: for a card you lost, sold or gave away. The others stay on this list until they come back through the feed tray."))];
   }
   function decks() {
     const d = S.sub;
@@ -588,8 +622,9 @@
     for (const k of d.decks) out.push(card("", [k.name || "No deck", " ", h("small", {}, `· ${plural(k.cards, "card")} · out since ${new Date(k.out_since).toLocaleDateString()}`)],
       h("a", { class: "row go", href: "#decks/" + (k.deck_id == null ? "none" : k.deck_id), style: "color:inherit;text-decoration:none" }, "Its cards"),
       h("p", { class: "note" }, "To return it: put the cards on the feed tray and press Add. Each card is matched to the copy that went out.")));
-    if (d.missing_cards.length) out.push(card("warn", `Missing: ${plural(d.missing_cards.length, "card")}`, h("p", { class: "note" }, "Lost inside the machine and not found yet."),
-      d.missing_cards.map(m => h("div", { class: "row" }, h("span", {}, m.name || (names[m.scryfall_id] || {}).name || "A card never read", h("span", { class: "sub" }, `last in pocket ${m.last_pocket}`))))));
+    if (d.missing_cards.length) out.push(card("warn", `Missing: ${plural(d.missing_cards.length, "card")}`, h("p", { class: "note" }, "Lost inside the machine and not found yet. If you find one, put it on the feed tray: it goes back to its own record."),
+      d.missing_cards.map(m => { const name = m.name || (names[m.scryfall_id] || {}).name; return [h("div", { class: "row" }, h("span", {}, name || "A card never read", h("span", { class: "sub" }, `last in pocket ${m.last_pocket}`)), offButton(m.card_id)),
+        offAsk(m.card_id, name || "a card never read")]; })));
     return out;
   }
   function review() {
@@ -600,9 +635,9 @@
     const tick = (i, id) => { if (S.ticks[i.card_id] === id) delete S.ticks[i.card_id]; else S.ticks[i.card_id] = id; paint(); };
     const choice = (i, id) => { const p = known.get(id), on = S.ticks[i.card_id] === id;
       return h("button", { class: "small" + (on ? "" : " ghost"), ariaPressed: String(on), onclick: () => tick(i, id) }, `${on ? "✓ " : ""}${p ? printing(p) : id}`, id === i.guess && h("small", {}, " best guess")); };
-    const out = [back("more", "More"), h("p", { class: "note" }, `${plural(d.count, "card")} to review${d.count > shown.length ? `; the oldest ${shown.length} are shown` : ""}. Tap the printing you know a card to be, then confirm. Leaving one is fine: it can be retrieved by name without its printing.`)];
-    for (const i of shown) out.push(card("", (known.get(i.guess) || {}).name || "A card the camera could not read", h("p", { class: "note" }, i.reason),
-      h("div", { class: "choices" }, i.candidates.map(id => choice(i, id)), i.outcome !== "exact" && h("button", { class: "small ghost", onclick: () => go("correct/" + i.card_id) }, i.candidates.length ? "Another card" : "Say which card it is"))));
+    const out = [back("more", "More"), h("p", { class: "note" }, `${plural(d.count, "card")} to review${d.count > shown.length ? `; the oldest ${shown.length} are shown` : ""}. Compare the machine's picture with the printings, tap the right one, then confirm. Tap a picture to see it large. Leaving one is fine: it can be retrieved by name without its printing.`)];
+    for (const i of shown) out.push(card("", (known.get(i.guess) || {}).name || "A card the camera could not read", h("div", { class: "beside" }, photo(i.photo_url, (known.get(i.guess) || {}).name || "a card it could not read", "", h("div", { class: "photo none" }, "The machine has no picture of this card")),
+      h("div", {}, h("p", { class: "note" }, i.reason), h("div", { class: "choices" }, i.candidates.map(id => choice(i, id)), i.outcome !== "exact" && h("button", { class: "small ghost", onclick: () => go("correct/" + i.card_id) }, i.candidates.length ? "Another card" : "Say which card it is"))))));
     if (open.length) out.push(h("div", { class: "foot" },
       ticked.length < open.length && h("button", { class: "ghost", onclick: () => { for (const i of open) S.ticks[i.card_id] = S.ticks[i.card_id] || i.guess; paint(); } }, "Tick the best guess of the others"),
       h("button", { disabled: !ticked.length, onclick: async e => {
@@ -662,6 +697,14 @@
         h("button", { class: "ghost", disabled: !!why, onclick: e => act(e.target, "POST", "/jobs", { kind: "calibrate", what: "full" }, () => go("home")) }, why || "Calibrate the whole wall"),
         h("button", { class: "ghost", disabled: !!why || !ready.length, onclick: () => ask({ kind: "bin", columns: ready }) }, "Calibrate one bin"))];
   }
+  const DIMS = [30, 60, 120, 300, 600, 1800, 3600];                  // s; ICD-04 `Settings` takes 30 to 3600
+  const lasts = s => s % 60 ? `${s} s` : s % 3600 ? `${s / 60} min` : plural(s / 3600, "hour");
+  function screenTime(st) {
+    const now = st.screen_dim_after_s, all = [...new Set([...DIMS, now])].sort((a, b) => a - b);
+    return [back("more", "More"), card("", "Goes dark after", h("p", { class: "note" }, "How long the screen on the machine stays bright when nobody touches it. Your phone is not changed."),
+      h("div", { class: "choices" }, all.map(s => h("button", { class: "small" + (s === now ? "" : " ghost"), ariaPressed: String(s === now), onclick: e => act(e.target, "PUT", "/settings", { screen_dim_after_s: s }) }, (s === now ? "✓ " : "") + lasts(s)))),
+      h("p", { class: "note" }, "A touch wakes it and does nothing else. It also wakes when the machine needs you, when a tray is pulled out and when a job ends."))];
+  }
   function jobsList() {
     const d = S.sub;
     if (!d) return [back("more", "More"), h("p", { class: "note" }, "…")];
@@ -688,10 +731,10 @@
     if (t === "columns") { const r = await api("GET", "/jobs?limit=20"); if (r.ok) { S.lastWall = r.data.jobs.find(j => WALL_JOBS.includes(j.kind) && j.ended_at) || null; paint(); } }
     if (t === "retrieve") estimate();
   }
-  const SCREENS = { home, add, search, retrieve, more, attention, copies, decks, review, wall, columns, setup, jobs: jobsList, correct, export: exports };
+  const SCREENS = { home, add, search, retrieve, more, attention, copies, decks, review, wall, columns, setup, screen: screenTime, jobs: jobsList, correct, export: exports };
   const TITLE = { home: "Card Catalog", add: "Add cards", search: "Search", retrieve: "Retrieve", more: "More", attention: "Needs attention", copies: "Copies",
-                  decks: "Decks", review: "Review", wall: "Wall map", columns: "Columns", setup: "Calibrate", jobs: "History", correct: "Correct a card", export: "Export" };
-  const UNDER = { attention: "more", decks: "more", review: "more", wall: "more", columns: "more", setup: "more", jobs: "more", export: "more", copies: "search", correct: "search" };
+                  decks: "Decks", review: "Review", wall: "Wall map", columns: "Columns", setup: "Calibrate", screen: "The machine's screen", jobs: "History", correct: "Correct a card", export: "Export" };
+  const UNDER = { attention: "more", decks: "more", review: "more", wall: "more", columns: "more", setup: "more", screen: "more", jobs: "more", export: "more", copies: "search", correct: "search" };
 
   let lastJobEnd = null, lastSig = "";
   function paint() {
@@ -726,7 +769,29 @@
   }
   function openQuiet(t) { setTimeout(() => { if (tab() === t) open(t).catch(() => {}); }, 0); }
 
-  window.addEventListener("hashchange", e => { if (tab() === "correct") fixStart(new URL(e.oldURL).hash.slice(1)); S.selPocket = S.ask = S.refused = S.sure = null; S.sub = null; paint(); open(tab()); });
+  // The screen on the tower goes dark (ADR-0025, ICD-04 `Settings`). The time is read from every status, so a change on a phone counts at once.
+  // The page can only paint itself black: turning the backlight off is the kiosk's part, which is not built yet.
+  function darkens() {
+    let last = performance.now(), had = null;
+    const dark = h("div", { id: "dark", hidden: true }, "Touch to wake"), show = () => { dark.hidden = !S.status || performance.now() - last < S.status.screen_dim_after_s * 1000; };
+    const wake = () => { last = performance.now(); show(); };
+    // The touch that wakes it lands on the black sheet, which stays until that touch is over: nothing under it is pressed.
+    for (const e of ["click", "pointercancel"]) dark.addEventListener(e, wake);
+    dark.addEventListener("pointerup", () => setTimeout(wake, 300));   // a long press ends without a click
+    for (const e of ["pointerdown", "keydown"]) window.addEventListener(e, ev => { if (dark.hidden) last = performance.now(); else if (e === "keydown") { ev.preventDefault(); ev.stopPropagation(); wake(); } }, true);
+    document.body.append(dark);
+    setInterval(() => {
+      if (S.status) {
+        const now = JSON.stringify([S.attention.map(i => i.id), S.status.state === "tray_open", S.status.last_job && S.status.last_job.ended_at]);
+        if (had !== null && now !== had) last = performance.now();
+        had = now;
+      }
+      show();
+    }, 500);
+  }
+  if (MACHINE) darkens();
+
+  window.addEventListener("hashchange", e => { small(); if (tab() === "correct") fixStart(new URL(e.oldURL).hash.slice(1)); S.selPocket = S.ask = S.refused = S.sure = null; S.sub = null; paint(); open(tab()); });
   refresh().then(() => open(tab()));
   live();
 })();
