@@ -135,3 +135,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0373: the switch and its wire's end are moved in `demo/components.json`; → see `lanes/mech/findings/T-0373.md`
 - from T-0374: the blueprint shows shaft and screw in one place until T-0365 → see `lanes/mech/findings/T-0374.md`
 - from T-0379: the switch stands on its drawn stem; → see `lanes/cad/findings/T-0379.md`
+- from T-0365: the blueprint has one printed piece fewer and two washers more; → see `lanes/cad/findings/T-0365.md`
