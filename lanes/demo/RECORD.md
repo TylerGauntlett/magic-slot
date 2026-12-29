@@ -118,9 +118,9 @@ these decisions on best judgement and keep building; detail lives in ADRs and fi
 
 This lane delivers the blueprint: the 3D page at the top of the README that shows what the whole machine is, what it
 does step by step, how every piece meets every other, and how settled each piece is. It shows the full build of the
-3 × 2 wall: the printed enclosure and the working replay, plus 57 bought and electrical parts and 22 wire, belt, tube,
-cord and chain runs, each in place, moving with its axis, and identifiable by a click. 43 of the 57 parts take their
-place from cad, all designed (the track motor and its pinion among them); the other 14 are placed by this lane, concept.
+3 × 2 wall: the printed enclosure and the working replay, plus 55 bought and electrical parts and 32 wire, belt, tube,
+cord and chain runs, each in place, moving with its axis, and identifiable by a click. 43 of the 55 parts take their
+place from cad, all designed (the track motor and its pinion among them); the other 12 are placed by this lane, concept.
 The screen's glass shows the app's Home, redrawn from each frame of the replay.
 **The page's "Conflicts reported" list is empty (T-0218):** no overlap, no part that does not fit cad's box, no part
 stated in two places, no accepted exception in the collision sweep, and the last two noted conflicts had been settled
@@ -149,9 +149,9 @@ to switch), and the level of detail (outline and mating features; no threads, le
 
 Chosen: where cad places a part (its assembly manifest, or the retriever's envelopes from T-0068), the blueprint
 takes the position, the axis and the fidelity from cad through the generated `demo/cad_positions.json`; the
-inventory only says which box of cad's a part sits in and how. 35 of the 55 bought parts are placed that way, and five
-of the 22 runs (the two belts and the three cable loops, whose chain stretch must lie in cad's room for it, T-0134); the
-other 20 parts (base electronics, station, tray switches, switches cad has not placed) stay in `demo/components.json`.
+inventory only says which box of cad's a part sits in and how. 43 of the 55 bought parts are placed that way, and four
+of the 32 runs (the reach belt and the three cable loops, whose chain stretch must lie in cad's room for it, T-0134); the
+other 12 parts (the electronics and air parts in the bases, the supplies, the X home switch) stay in `demo/components.json`.
 A part's level follows cad's word for its place: in a room the manifest calls placeholder it is concept, never designed
 (T-0134). One
 frame: cad's wall frame, 247 mm deep (T-0110). Why: two files disagreed by up to 22 mm. Evidence: `build.py --check`
@@ -202,7 +202,7 @@ second, real card pictures on the published page (C-1971), the filled machines' 
   plate and its four wheels, the mast column, lift motor, coupler, leadscrew and nut, the lift carriage plate and its
   four wheels, the beam with its MGN7H rail, the reach motor, pulley, idler and belt, the track pinion, and the head's two springs.
 - Electronics, power, pneumatics, camera: control board, Pi and its card, camera, two light strips with their leads,
-  the lights regulator (a placeholder: not chosen), pump, valve, tee, vacuum sensor (the SparkFun board, S-049), cup and fitting, the 24 V adapter
+  the lights regulator (S-057), pump, valve, tee, vacuum sensor (the SparkFun board, S-049), cup and fitting, the 24 V adapter
   outside with its mains cord, the DC jack, the Pi's wall plug.
 - Switches: X, Y and Z home, cup contact, three tray-seated switches.
 - Runs: 24 V, USB, camera cable, I2C, lights, pump, valve, track motor, home switch, the trays-seated loop, four
@@ -213,37 +213,49 @@ second, real card pictures on the published page (C-1971), the filled machines' 
 
 | # | Family | Parts | Drawn as | Moves on the page by | Task |
 | --- | --- | --- | --- | --- | --- |
-| 0 | Rails, mast, motors | 6 (2 rails, mast: S-023; lift and track NEMA 17, reach NEMA 11) | **models** (`vslot2020`, `nema17`, `nema11`) | shafts turn with their axis, in a stated sense | T-0127, T-0168, done |
-| 1 | Micro switches | 7 (X, Y, Z home, cup, 3 tray seated; S-015) | **models** (`d2f`): case, holes, lugs, lever | lever: `down` (cup), tray `slide` 0 (trays), HOME frame (home switches) | T-0133, done |
+| 0 | Rails, mast, motors | 6 (2 rails, mast: S-023; lift and track NEMA 17, reach NEMA 11) | **models** (`vslot2020`, `nema17`, `nema17_39`, `nema11`) | shafts turn with their axis, in a stated sense | T-0127, T-0168, done |
+| 1 | Micro switches | 7 (X, Y, Z home, cup, 3 tray seated; S-015) | **models** (`d2f`): case, holes, lugs, lever | lever: `down` (cup), tray `slide` 0 (trays), HOME frame (X and Y home); Z home stands at one angle | T-0133, T-0218, done |
 | 2 | Springs | 2 (plunger; S-016) | **models** (`s016`): 25.48 coils | length: −1 mm on `down` | T-0133, done |
 | 3 | Reach drive and roller | 6 (reach rail, pulley, tip idler, roller pin, two roller bearings) | **models** (`mgn7`, `gt2_16t`, `f623zz`, `dowel`, `mr52zz`) | with the lift and reach | T-0168, T-0147, done |
-| 4 | Track drive | 1 part (pinion, S-044); belt and idler removed (ADR-0027) | **model** (`khk_ss1_20a`) | — (its motor's seat on the cart is T-0171's) | T-0151, done |
-| 5 | V-wheel gantries | 10 | envelopes | — | N3 |
+| 4 | Track drive | 1 part (pinion, S-044); belt and idler removed (ADR-0027) | **model** (`khk_ss1_20a`), with this lane's plain cylinder drawn over it | turns with the track motor's shaft | T-0151, T-0190, done but for the cylinder |
+| 5 | V-wheel gantries | 10 (2 plates, 8 wheels) | **models** (`v_wheel`; the plates in `retriever_envelope.py`) | with the cart and the lift; the wheels do not roll | T-0453, done |
 | 6 | Leadscrew | 3 (screw S-020, coupler S-025, nut S-021) | **models** (`t8_screw`, `coupler_5x8`, `t8_nut`) | screw and coupler turn with the lift, 8 mm a turn | T-0151, done |
-| 7 | Pneumatics | 6 parts, 4 runs | envelopes | — | N4 |
-| 8 | Boards, camera, light | 10 | envelopes | lights lit (already) | N5 |
-| 9 | Power outside | 2 parts, 3 runs | envelopes | — | N5 |
-| 10 | Cable chains | 3 runs | lines in cad's rooms | stretch with their axis | N6 |
-| 11 | Wires | 10 runs | lines | — | after T-0087 |
-| 12 | Beam flat | 1 | cad's drawn flat | with the lift | T-0168, done |
+| 7 | Air parts | 6 (cup, fitting, tee, vacuum sensor, pump, valve) | **boxes and cylinders** | cup and fitting with the head | proposed (finding T-0504) |
+| 8 | Boards, camera, light, screen | 11 | **models**: camera, 2 light strips, camera cable, screen, display cable. **Boxes**: Pi, its card, control board, lights regulator, DC jack | the station's light comes on | T-0217, T-0144, T-0274, done; the boxes proposed (finding T-0504) |
+| 9 | Power outside | 2 (24 V adapter, Pi's supply) | **boxes** | — | proposed (finding T-0504) |
+| 10 | Beam flat | 1 | **model**: cad's drawn flat | with the lift | T-0168, done |
+| 11 | Cable chains and what runs in them | 3 runs | **models** of both chains (`drag_chain`), a line inside each; the third loop lies on the beam and has no chain | the links roll with their axis | T-0406, T-0445, done |
+| 12 | Wires, cords, tubes, belt | 29 runs (19 wires, 3 cords, 6 tubes, the reach belt) | lines at the run's diameter; the belt is cad's model too, with the line over it | those on the retriever follow it | T-0444, done |
 
-26 of the 56 bought parts are models; 30 parts and all 21 runs are still envelopes or lines (T-0151, counted after the merge with main).
+42 of the 55 bought parts are models; the other 13 are boxes or cylinders of the part's outside size (T-0504). The page
+draws 199 instances of cad's 101 parts, all designed, and places 55 bought parts and 32 runs, 43 of the parts where cad has
+them ([`demo` run 52504518018](https://github.com/TylerGauntlett/magic-slot/actions/runs/52504518018), `main` at 9678afac, 2026-12-29; which parts are models is counted from `demo/build.py`'s own data, not printed there).
 
 ## What it does not show yet
 
-- The retriever as designed parts. Since T-0080 the page draws cad's assembly manifest and meshes: the printed shell
-  is the real one (247 mm deep), and every part without a mesh is a hatched box marked "not designed yet". The
-  retriever is eleven such boxes until cad registers its parts (T-0112).
-- Mounts, brackets, fasteners, connectors, wire gauges: not designed (cad, T-0087).
-- Collisions with the bought parts: T-0081 sweeps every move against cad's printed shell and rails (no interference,
-  smallest clearance 0.2 mm, a held card past the separator lip); the bought parts and cad's placeholders are not
-  obstacles in it yet (proposed in finding T-0110, where three placeholders are found in the retriever's path).
-- Belts moving with their pulleys (the screw turns since T-0151); cable loops as rolling loops (they are drawn as lines that stretch).
-- Switch states the twin does not carry: the home switches are pressed in the HOME frame only, and how far past the trip
-  the plunger went is not in the frames (sim, N8).
-- One position per bought part: done by T-0110 (decision 2); the manifest's older retriever placeholders still differ from
-  the envelopes by up to 25 mm and are listed under Conflicts until T-0112.
-- Real move times (sim's T-0082). What a pull request changes in the blueprint (T-0083).
+Checked line by line against `main` on 2026-12-29 (T-0504).
+
+**Part of a headline decision:**
+
+- **13 bought parts are still boxes or cylinders of the part's stated outside size, not the real thing**, though decision 1 above
+  (ADR-0026, Tyler's O-4) says every bought part is drawn as it is: the Pi, its card, the control board, the lights
+  regulator, the DC jack, the 24 V adapter and the Pi's supply; the cup, its fitting, the tee, the vacuum sensor, the pump
+  and the valve. No open task holds them; finding T-0504 proposes two, after T-0524 has made room in the page. Seven of
+  those sizes are `[assumed]`; the pump's and the valve's stay so until B-002.
+
+**Details, not headline decisions:**
+
+- Motions of parts that are drawn: the V-wheels do not roll, the reach pulley does not turn and its belt does not run, the
+  cup does not shorten on a pile, the pump and valve do not show when they run.
+- The home switches' true state: the X and Y levers are pressed in the HOME frame only and the Z lever stands at one angle,
+  because the twin's frames do not carry it (proposed to `sim`, finding T-0218).
+- The track pinion and the reach belt are drawn twice, cad's model under this lane's plain cylinder and line (proposed,
+  finding T-0475).
+- Screws, nuts, ties, small connectors and the spare length of the USB cable: left out by name, each with its reason, in
+  `demo/components.json`. A pair of wires is one line.
+- The cover wire's channels in the bases (T-0309, waits on B-006 Part A) and the pump's seat (T-0413, waits on B-002).
+- The collision sweep moves the parts, not the wires and tubes on the retriever; `lanes/elec/scripts/cable_runs.py`
+  checks the cables' ways (proposed, finding T-0222).
 
 ## Free to change without re-approval
 
@@ -266,7 +278,8 @@ BOM coverage check or the conflicts list; moving the positions out of the repo's
 ## What is proven, and how
 
 - Every row of `release/bom/bom.csv` is drawn or excluded with a reason: `build.py --check` in the `demo` workflow.
-- Each check bites: `demo/tests/test_components.py` (28 tests), each breaking a copy of the inventory. Since T-0111 the
+- Each check bites: `demo/tests/test_components.py` (43 tests), most of them breaking a copy of the inventory; an interfaces-index row with two
+  owners fails too (T-0504). Since T-0111 the
   `demo` workflow runs every test in `demo/tests`, including the page in headless Chromium: no console error, and a
   real click on a bought part and on a printed piece identifies it.
 - 49 of 87 envelopes rest on a looked-up page (`[verified`); 38 are `[assumed]` (T-0111: every `[verified]` tag now cites the page and the date, and a test holds this sentence to the file). No position is proven: nothing has been built.
