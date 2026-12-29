@@ -306,12 +306,13 @@ def test_a_stored_offset_takes_a_joints_error_out_and_a_cal_touch_sees_it():
 
 
 def test_a_joint_error_past_the_lead_in_jams_the_third_pocket_and_not_the_second():
-    """What breaks: a joint out by more than the lead-in (2.5 mm) with nothing recalibrated. Five times the tolerance."""
-    twin = exact(3)
-    twin.seams_mm[0] = P.LEAD_IN_WIDTH_MM + 0.1
-    twin.load(14, ["a", "b"])
-    for dst, jams in ((2, False), (3, True)):
-        twin.goto_pocket(14); twin.touch(); twin.grip(); twin.lift()
+    """What breaks: a joint out by more than the lead-in (2.5 mm) with nothing recalibrated. Five times the tolerance. The cards come
+    from before the joint; one from beyond it hangs off by the joint's error, so it goes in beyond it and jams before it (T-0493)."""
+    for src, dst, jams in ((8, 2, False), (8, 3, True), (14, 3, False), (14, 2, True)):
+        twin = exact(3)
+        twin.seams_mm[0] = P.LEAD_IN_WIDTH_MM + 0.1
+        twin.load(src, ["a"])
+        twin.goto_pocket(src); twin.touch(); twin.grip(); twin.lift()
         twin.goto_pocket(dst); twin.touch(); twin.release(); twin.lift()
         assert bool(twin.pockets[dst].lodged) is jams and (twin.events[-1][0] == "jam") is jams
     assert P.LEAD_IN_WIDTH_MM > 5 * P.SEAM_TOLERANCE_MM
