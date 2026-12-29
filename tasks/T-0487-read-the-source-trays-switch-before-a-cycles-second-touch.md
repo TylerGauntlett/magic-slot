@@ -3,7 +3,7 @@ id: T-0487
 title: Read the source tray's switch before an ordinary cycle touches that tray a second time
 lane: app
 phase: F1
-status: review
+status: done
 priority: 3
 model: opus
 depends_on: [T-0398]

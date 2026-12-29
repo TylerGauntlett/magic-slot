@@ -137,3 +137,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0317: tests in `simulation/blueprint` run a file at a time on two workers: a new test must not write to a path another file uses, and a new file that needs cad's solids pays about 40 s to build them again → see `lanes/qa/findings/T-0317.md`
 - from T-0293: `calibrate.Job.check` re-measures `RETRIES + 1` = 3 times and lets a pocket still over 0.5 mm into the fit; → see `lanes/fw/findings/T-0293.md`
 - from T-0295: the end-to-end suite still reads cards through `CameraEye` with no calibration; → see `lanes/app/findings/T-0295.md`
+- from T-0297: `rail_x0` no longer depends on `ENCLOSURE_ENDCAP_MM`, so moving the twin's cap to 82 mm does not shift the rails' datum. → see `lanes/mech/findings/T-0297.md`
