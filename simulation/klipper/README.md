@@ -66,7 +66,7 @@ It is our model of G-code, not Klipper, and geometry, not physics.
 | `smoke.gcode` | One of every command the service may send: file a card across two levels by way of the photo station, calibrate, touch twice, release a tray, park |
 | `refuse.gcode` | Commands that must be refused, with the refusals expected |
 | `test_macros.py` | The model described above |
-| `live_track.py` | `HOME` on the real Klipper with a board that steps: a stalled track motor (T-0369), and a lift with nothing over its home switch (T-0466). About five minutes; CI: `sim-klipper` |
+| `live_track.py` | `HOME` on the real Klipper with a board that steps: a stalled track motor (T-0369), the look for one on level changes (T-0494), and a lift with nothing over its home switch (T-0466). About eight minutes; CI: `sim-klipper` |
 | `timing.gcode`, `config/printer-timing.cfg` | Moves whose duration Klipper reports from its own planner clock. CI compares them with `simulation/twin/movetime.py`, which the twin's clock is built on (T-0082) |
 | `facts.sh` | Prints what we rely on from Klipper's own documentation and source |
 | `carry_clock.py` | Prices every storage-to-storage travel, empty and carried, on Klipper's own planner clock (through `config/printer-timing.cfg`'s `_TI`) and compares with the twin: the travel rule's cost (T-0122). CI: `sim-klipper` |

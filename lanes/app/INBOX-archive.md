@@ -143,3 +143,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0314: with a cover off, `release()` in the twin lays a held card on the pile the cup rests on, and `home()` with the pump on and the cup down on a pile brings the top card up. → see `lanes/sim/findings/T-0314.md`
 - from T-0340: `save_variables` is served as T-0323 assumed. → see `lanes/fw/findings/T-0340.md`
 - from T-0130: one sentence of `software/service/STATE_MACHINE.md` (section on the soak) reworded to "the run on the layout before T-0092". → see `lanes/sim/findings/T-0130.md`
+- from T-0162: chapters 5 to 8 cannot be followed until the service has an install script; → see `lanes/docs/findings/T-0162.md`

@@ -1558,6 +1558,61 @@ def test_a_track_stall_is_counted_at_the_next_home():
         assert slips(m) == n, "a stall is counted once"
 
 
+LOOK_EVERY = 5                       # machine.cfg `_TRACK.look_every`; ICD-03 section 4 states it
+DOWN, UP = "GOTO_POCKET POCKET=14", "GOTO_POCKET POCKET=33"      # a pocket on each level
+
+
+def test_a_level_change_looks_for_a_stall_every_fifth_time():
+    """T-0494: on every fifth level change with nothing on the cup the track is homed alone in the well, before the lift moves:
+    a stall is counted there and then, once, and the cart is where the firmware has it. Never with a card held."""
+    m = in_the_well_homed()
+    assert m.vars["_TRACK"]["look_every"] == LOOK_EVERY
+    m.send(UP)
+    for n in range(1, 2 * LOOK_EVERY + 1):
+        m.trace.clear()
+        m.send(DOWN if n % 2 else UP)
+        looked = "G28 X" in m.trace
+        assert looked == (n % LOOK_EVERY == 0) and not {"G28 Y", "G28 Z"} & set(m.trace), (n, m.trace)
+        assert m.vars["_TRACK"]["changes"] == n % LOOK_EVERY
+        if looked:                                          # to the well, the look, then the lift
+            moves = [t.split()[:2] for t in m.trace if t[:3] in ("G1 ", "G28")]
+            at = moves.index(["G28", "X"])                  # twice: what the macro asks for, and homing_override's own
+            assert moves[at - 1] == ["G1", "X0"] and moves[at + 1] == ["G28", "X"] and moves[at + 2][1][0] == "Z", moves
+    assert slips(m) == 0 and m.c["level"] == 1
+    m.vars["_TRACK"]["changes"] = LOOK_EVERY - 1
+    m.err["x"] = POLE_PAIR_MM                               # the cart fell short on its way back
+    m.send(DOWN)
+    assert slips(m) == 1 and m.err["x"] == 0.0 and m.vars["_TRACK"]["look"] == 0
+    m.send("HOME")
+    assert slips(m) == 1 and m.homed == set("xyz"), "counted once, and HOME is the whole of HOME"
+    m.vars["_TRACK"]["changes"] = LOOK_EVERY - 1
+    m.send(DOWN if m.c["level"] else UP)
+    m.vars["_TRACK"]["changes"] = LOOK_EVERY - 1
+    m.send("GRIP"); m.trace.clear(); m.send(UP)
+    assert "G28 X" not in m.trace and m.vars["_TRACK"]["changes"] == LOOK_EVERY - 1
+    m.send("RELEASE"); m.vars["_TRACK"]["look_every"] = 0; m.trace.clear(); m.send(DOWN)
+    assert "G28 X" not in m.trace, "0 is never"
+
+
+def test_a_level_change_that_does_not_find_the_x_switch_leaves_the_lift_where_it_is():
+    """The cart never reached the tower: the look ends as a failed HOME does, before the lift has moved, and the next HOME is
+    the whole of it and counts a stall. Without the look the lift would have changed level wherever the cart stood."""
+    m = in_the_well_homed()
+    m.send(UP)
+    m.vars["_TRACK"]["changes"] = LOOK_EVERY - 1
+    m.x_jammed, z = True, m.phys("z")
+    try:
+        m.send(DOWN)
+        raise AssertionError("accepted")
+    except Refused as e:
+        assert str(e) == "No trigger on stepper_x after full movement"
+    assert m.homed == set() and m.phys("z") == z and slips(m) == 0
+    expect_refusal(m, DOWN, "E_NOT_HOMED")
+    m.x_jammed = False
+    m.send("HOME")
+    assert m.homed == set("xyz") and slips(m) == 1 and m.vars["_TRACK"]["look"] == 0
+
+
 def test_a_restart_and_a_controller_without_the_count_say_nothing():
     m = in_the_well_homed()
     for name, val in Machine().vars["_TRACK"].items():      # a restart: Klipper's variables and the board's count start again
