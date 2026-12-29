@@ -308,16 +308,18 @@ class StationBow:
         return out
 
 
-# What `lanes/vision/bowed_sweep.py` and `real_eval.py bowed` compare (T-0508): (name, the card, the calibration's cards in turn).
+# What `real_eval.py bowed` compares (T-0508): (name, the card, the calibration's cards in turn, the px/mm the calibration is told).
+# "As set for a flat card" is the machine until T-0508: focus and px/mm for 112.8 mm, while the head holds the card higher.
 FOCUS_MM = 2.0                         # where the lens is focused beyond a flat card (lanes/vision/bowed_focus.py)
+HELD_PX_PER_MM = PX_PER_MM * StationBow.DISTANCE_MM / (StationBow.DISTANCE_MM + StationBow.held_mm)      # at the posts' tips
 _FLAT = StationBow(0.0, 0.0, 0.0)      # what was assumed until T-0508: a flat card on the relaxed lip, in focus
-_MIXED = tuple(StationBow(b, focus_mm=FOCUS_MM) for b in (0.0, 2.0, 4.3))
-_MIXED_NEAR = tuple(StationBow(b, focus_mm=0.0) for b in (0.0, 2.0, 4.3))
-BOWED_ROWS = (("flat, on the relaxed lip", _FLAT, (_FLAT,)),
-              ("flat, drawn up to the posts", _MIXED[0], _MIXED),
-              ("bowed 2 mm", _MIXED[1], _MIXED),
-              ("bowed 4.3 mm", _MIXED[2], _MIXED),
-              ("bowed 4.3 mm, focus as for a flat card", _MIXED_NEAR[2], _MIXED_NEAR))
+_SET, _UNSET = (tuple(StationBow(b, focus_mm=f) for b in (0.0, 2.0, 4.3)) for f in (FOCUS_MM, 0.0))
+BOWED_ROWS = (("flat, on the relaxed lip", _FLAT, (_FLAT,), PX_PER_MM),
+              ("flat, drawn up to the posts", _SET[0], _SET, HELD_PX_PER_MM),
+              ("bowed 2 mm", _SET[1], _SET, HELD_PX_PER_MM),
+              ("bowed 4.3 mm", _SET[2], _SET, HELD_PX_PER_MM),
+              ("flat, drawn up to the posts; camera as set for a flat card", _UNSET[0], _UNSET, PX_PER_MM),
+              ("bowed 4.3 mm; camera as set for a flat card", _UNSET[2], _UNSET, PX_PER_MM))
 
 
 def _camera(img, p, rng, gain, tint):

@@ -89,8 +89,8 @@ def test_bowed_command_end_to_end(fake_data):  # noqa: F811
     out = subprocess.run([sys.executable, "-c", code, "bowed", "--data", str(fake_data), "--n", "3", "--workers", "2"],
                          capture_output=True, text=True, env=env, cwd=HERE, timeout=600)
     assert out.returncode == 0, out.stderr
-    for name, bow, _ in synth.BOWED_ROWS:
-        assert f"| expected | {name} | {bow.focus_mm:g} mm | 100.0 % |" in out.stdout
+    for name, bow, _, px in synth.BOWED_ROWS:
+        assert f"| expected | {name} | {bow.focus_mm:g} mm | a {'flat' if px == PX else 'held'} card | 100.0 % |" in out.stdout
     assert "computed, not measured" in out.stdout
 
 
@@ -110,7 +110,7 @@ def test_what_reddens_the_run():
     assert "name right 95.0 %" in real_eval.bowed_faults(tallies(name=95))[0]
     assert "TH-R1b" in real_eval.bowed_faults(tallies(conf_wrong=1))[0]
     assert "TH-R1a" in real_eval.bowed_faults(tallies(named_wrong=1))[0]
-    assert len(real_eval.bowed_faults({})) == 10
+    assert len(real_eval.bowed_faults({})) == 12
     none = tallies()
     for x in none.values():
         x.conf = 0

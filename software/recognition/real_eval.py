@@ -943,7 +943,7 @@ BOWED_NAME_LOSS = 0.03       # share of names a bowed row may lose against the f
 def bowed_job(job):
     """One calibration and the photos that use it: [(row, level, card, Result)]."""
     row, level, k, cards, cal_cards = job
-    _, bow, cal_bows = synth.BOWED_ROWS[row]
+    _, bow, cal_bows, px_per_mm = synth.BOWED_ROWS[row]
     li = BOWED_LEVELS.index(level)
 
     def master(i):
@@ -955,7 +955,7 @@ def bowed_job(job):
     for five in cal_cards:                              # `calibrate` refused the pictures: five others, as the machine's user is told
         shots = [shoot(i, (508, li, k, j), cal_bows[(k + j) % len(cal_bows)]) for j, i in enumerate(five)]
         try:
-            cal = recog.calibrate(shots[0][1], [s[0] for s in shots], synth.PX_PER_MM)
+            cal = recog.calibrate(shots[0][1], [s[0] for s in shots], px_per_mm)
             break
         except ValueError as err:
             print(f"bowed: calibration {k} of row {row}, {level}, refused: {err}", file=sys.stderr, flush=True)
@@ -1011,7 +1011,8 @@ def bowed_faults(tall):
         return ["no photo was reported confident, so 0 confident and wrong shows nothing"]
     flat = tall[0, "expected"]
     return [f"expected, {synth.BOWED_ROWS[row][0]}: name right {pct(t.name, t.n)}, flat {pct(flat.name, flat.n)}: more than {BOWED_NAME_LOSS:.0%} lost"
-            for row in range(1, len(synth.BOWED_ROWS)) for t in [tall[row, "expected"]] if t.name / t.n < flat.name / flat.n - BOWED_NAME_LOSS]
+            for row in range(1, len(synth.BOWED_ROWS)) for t in [tall[row, "expected"]]
+            if t.name / t.n < flat.name / flat.n - BOWED_NAME_LOSS]
 
 
 def bowed_report(found, rows, wall, workers):
@@ -1027,10 +1028,10 @@ def bowed_report(found, rows, wall, workers):
          f"{n} cards, {len(rows):,} index rows, {BOWED_CALIBRATIONS} station calibrations a row, each from {recog.CALIBRATION_CARDS} cards (flat ones for the first row, "
          "cards bowed by 0, 2 and 4.3 mm in turn for the others). Lost and gained count single photos against the first row of the level. The scans hold about "
          "7.6 px/mm, a quarter of the camera's, so fewer printings are certain here than the station should give: compare rows, not levels with the bench.\n",
-         "| Level | The card | Focus beyond a flat card | Name right | Names lost / gained | Exact printing right | Reported confident | Confident lost / gained | "
-         "Confident and wrong printing | …of which wrong card name | No card |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |"]
+         "| Level | The card | Focus beyond a flat card | Outline sized for | Name right | Names lost / gained | Exact printing right | Reported confident | Confident lost / gained | "
+         "Confident and wrong printing | …of which wrong card name | No card |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |"]
     for level in BOWED_LEVELS:
-        for row, (name, bow, _) in enumerate(synth.BOWED_ROWS):
+        for row, (name, bow, _, px) in enumerate(synth.BOWED_ROWS):
             t = tall.get((row, level))
             if not t:
                 continue
@@ -1038,7 +1039,7 @@ def bowed_report(found, rows, wall, workers):
             for good in (lambda q, i: q.name == rows[i]["name"], lambda q, i: q.confident):
                 pair = [(good(found[0, level, i], i), good(q, i)) for (r, lv, i), q in found.items() if (r, lv) == (row, level)]
                 moved.append("—" if row == 0 else f"{sum(p and not q for p, q in pair)} / {sum(q and not p for p, q in pair)}")
-            L.append(f"| {level} | {name} | {bow.focus_mm:g} mm | {pct(t.name, t.n)} | {moved[0]} | {pct(t.exact, t.n)} | {pct(t.conf, t.n)} | {moved[1]} | "
+            L.append(f"| {level} | {name} | {bow.focus_mm:g} mm | {'a flat card' if px == synth.PX_PER_MM else 'a held card'} | {pct(t.name, t.n)} | {moved[0]} | {pct(t.exact, t.n)} | {pct(t.conf, t.n)} | {moved[1]} | "
                      f"{t.conf_wrong} | {t.conf_wrong_name} | {t.none} |")
     L.append(f"\n{sum(t.n for t in tall.values()):,} photos in {wall:.0f} s on {workers} processes.")
     return "\n".join(L)
