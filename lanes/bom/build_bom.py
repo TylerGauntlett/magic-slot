@@ -91,6 +91,11 @@ READ_ON.update({i: "2026-12-29" for i in ("S-011", "S-020", "S-024", "S-033", "S
 READ_ON["S-064"] = "2026-12-19"   # the date of the stored copy that was read
 # T-0534: the pump and the valve with published 24 V ratings, and the valve's fittings (lanes/mech/findings/T-0534.md).
 READ_ON.update({i: "2026-12-29" for i in ("S-007", "S-089", "S-090")})
+# T-0540 on 2026-12-29 (lanes/bom/findings/T-0540.md): the rows due by 2027-01-25, each on its seller's page with no stored-copy note.
+# S-069 moved to the maker's shop. S-088's page came back only as a copy of 2026-10-04, older than its read, so it keeps 2026-12-26.
+READ_ON.update({i: "2026-12-29" for i in (
+    "S-069", "F-014", "F-015", "F-016", "S-064", "F-003", "F-005", "F-006", "F-011", "F-017", "F-018", "F-019", "F-020", "F-021", "F-022",
+    "F-023", "F-024", "F-025", "F-026", "F-027", "S-082", "S-009", "S-084")})
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 OUT = ROOT / "release" / "bom" / "bom.csv"
 REL = "release/bom/bom.csv"
@@ -321,7 +326,7 @@ R = [
   "https://www.lcsc.com/product-detail/C53413417.html", "'InStock', 35 (read through CI 2026-12-29; it was 65 on 2026-12-10); minimum order not read, so 5 are bought, the multiple LCSC's sibling listing C47018671 states; ships from China", "O-003", "yes",
   "machine: board's Z-probe header to the cup and wall-end pairs", "hanxia HX XHB2.54-5P DT 200 mm 24 AWG single-ended, LCSC C47018671, $0.1573 at 5+, 60 in stock (read through CI 2026-12-10; XHB is JST's locking variant: its fit on the board's XH header is not checked) https://www.lcsc.com/product-detail/C47018671.html"),
  ("S-064", "Stepper motor cables, 4 pcs, 2 m, XH2.54 4-pin to 6-pin, white female terminals (ADR-0019: one per motor, three used)", 1, "29.66", "Newegg (PISKEKAT)", "9SIB38FKCG4253",
-  "https://www.newegg.com/p/0PY-012A-002J8", "no stock wording; marketplace seller, 'Shipped by PISKEKAT'; the title calls the 6-pin end 'XH2.0' while the motors' socket is a 2.0 mm 6-pin whose family the motor pages do not name (a stored copy of 2026-12-19, read 2026-12-29, so the row is dated 2026-12-19; Newegg refuses the CI runner)", "O-003", "yes",
+  "https://www.newegg.com/p/0PY-012A-002J8", "no stock wording; marketplace seller, 'Shipped by PISKEKAT'; the title calls the 6-pin end 'XH2.0' while the motors' socket is a 2.0 mm 6-pin whose family the motor pages do not name (read live 2026-12-29; Newegg refuses the CI runner)", "O-003", "yes",
   "B-002 (step 54, one in the mast loop); machine: lift, track and reach motors to the board", "same 4 pcs 2 m cable at Newegg seller TongHeQiaoShop, $27.70 on a stored copy of 2026-12-10 https://www.newegg.com/p/2VH-02UF-00084; R REIFENG's at NeweggBusiness, $31.80, 'Ships from United States' (read 2026-12-29; whether it sells to a person without a business account is not read) https://www.neweggbusiness.com/product/product.aspx?item=9b-2vh-02jp-005c5; partsbuilt's 1 m PH6 to XH2.54 cable (price not read) https://partsbuilt.com/cable-stepper-motor-ph-to-xh2-54-4-pin-1-meter"),
  ("S-065", "Female/female jumper wires, 20 x 150 mm, 28 AWG (7 x 36 AWG): socket jumpers at the Pi to the tray pairs (W21 to W23, six used, one end cut and folded into a 221-412)", 1, "1.95", "Adafruit", "1950",
   "https://www.adafruit.com/products/1950", "'In stock' (read through CI 2026-12-10)", "O-003", "yes",
@@ -335,9 +340,9 @@ R = [
  ("S-068", "Silicone wire 24 AWG, black, 3 m, Lynxmotion AWG24-BLACK-3M, 1.51 mm OD (switch and signal pairs, fixed or moving, ADR-0019 decision 2: 23.7 m in eleven pairs, one colour, and the light strips' leads, 1.4 m, T-0478; must have 26 strands or more, ICD-02 section 8: the page gives no count, so count them on arrival)", 9, "1.45", "RobotShop", "RB-Gog-52",
   "https://www.robotshop.com/products/black-silicon-wire-awg24-3m", "'In stock, 50 units' (stock from a page summary); USD in the page metadata; 'Price includes Tariffs (in USA)'; strand count not stated, nor on the red one's page (read 2026-12-25)", "O-003", "yes",
   "B-002 (step 54, three of the machine's pairs); machine: switch and signal pairs (labels carry the meaning, so one colour)", "Pololu 2630 / 2632, 24 AWG black / red, 60 ft, UL1007, 11 strands (not fine-strand), $10.95 each, no stock wording (read 2026-12-10) https://www.pololu.com/product/2630; SparkFun's silicone 24 AWG PRT-13077 is retired (404 through CI, 2026-12-10)"),
- ("S-069", "Self-laminating wrap-around cable labels, US Letter sheets for a laser printer, 25 sheets / 800 labels, Mr-Label LA500070 (ADR-0019 section 5: 46 labels, W01 to W23 at both ends)", 1, "34.29", "eBay (Mr-Label)", "item 144401842492 (MPN LA500070)",
-  "https://ebay.com/itm/144401842492", "'5 available', 'Located in: Tulsa, Oklahoma'; free 2-4 day US shipping; label size not printed on the listing (stored copy of unknown date, read 2026-12-10)", "O-003", "yes",
-  "machine: both ends of every lead", "Brady LAT-48-361-1 LaserTab self-laminating, 1 x 0.5 in, 9 sheets, $74.59 at Zoro G008583274 https://www.zoro.com/brady-lasertab-self-lam-polyester-lbls-1-in-h-x-05-in-w-white-clear-9pk-lat-48-361-1/i/G008583274/"),
+ ("S-069", "Self-laminating wrap-around cable labels, US Letter sheets for a laser printer, 25 sheets / 800 labels, Mr-Label LA500070 (ADR-0019 section 5: 46 labels, W01 to W23 at both ends)", 1, "24.99", "Mr-Label", "LA500070",
+  "https://mr-label.com/product/mr-label-self-laminating-wrap-around-cable-labels-us-letter-sheets-letter-sheet-laser-printer-only-for-wire-marking-identification", "'InStock' in the page data, no count; the 25-sheet choice is LA500070 at $24.99 (read through CI 2026-12-29); shipping cost not shown before the cart; moved from the same maker's eBay listing, whose page no reader could open live (T-0540)", "O-003", "yes",
+  "machine: both ends of every lead", "the same LA500070 from the maker on eBay, $34.29 with free US shipping (the row until T-0540, a stored copy of unknown date) https://ebay.com/itm/144401842492; Brady LAT-48-361-1 LaserTab self-laminating, 1 x 0.5 in, 9 sheets, $74.59 at Zoro G008583274 https://www.zoro.com/brady-lasertab-self-lam-polyester-lbls-1-in-h-x-05-in-w-white-clear-9pk-lat-48-361-1/i/G008583274/"),
  # The small mechanical parts (T-0205): fasteners, pins, belt, shim, feet, glue, compound, tap, ties. Read 2026-12-11 on
  # the seller's page by this run's page reader (Zoro refuses the CI runner) or through CI (ServoCity, Adafruit); Zoro
  # pages show no stock wording, so every Zoro line is on "Re-read before ordering" through S-005's line.
@@ -421,7 +426,7 @@ R = [
   "machine: reach idler pins (3)", "the same 10 ml bottle from Farnell 1370135 (price not read in USD) https://il.farnell.com/loctite/641-10ml/loctite-641-bearing-10ml-bottle/dp/1370135"),
  ("S-088", "Reusable thread locker, Vibra-Tite VC-3 Threadmate, 5 ml tube, comes off with hand tools: the five screws of ADR-0016 C7 items 8 and 9, all through or beside printed plastic. Brush it on the screw's thread and let it DRY before the screw goes in (30 minutes at least, better overnight): wet, its solvent attacks PETG, and a liquid Loctite can crack plastic (T-0350)", 1, "6.69", "Zoro", "G6282127 (Vibra-Tite 21305)",
   "https://www.zoro.com/vibra-tite-reusable-threadlocker-vibra-tite-vc-3-red-high-liquid-016-fl-oz-tube-21305/i/G6282127/", "no stock wording on the page", "O-003", "if-not-owned",
-  "machine: cart bridge (1 x F-026), root block (2 x F-004), its lip (2 x F-024)", "Loctite 222MS low strength, 10 ml, $19.75, on the metal threads only and wiped off the plastic https://www.zoro.com/loctite-threadlocker-222ms-10ml-bottle-purple-135333/i/G2703802/"),
+  "machine: cart bridge (1 x F-026), root block (2 x F-004), its lip (2 x F-024)", "the same 21305 at JD Industrial Supply, $6.49, 'In stock', a parcel of its own (read 2026-12-29) https://www.jdindustrialsupply.com/products/vibra-tite-vc-3; Loctite 222MS low strength, 10 ml, $19.75, on the metal threads only and wiped off the plastic https://www.zoro.com/loctite-threadlocker-222ms-10ml-bottle-purple-135333/i/G2703802/"),
  ("S-075", "Hand tap M5 x 0.8, HSS, 4-flute taper (tap drill 4.2 mm), Drill America T/AT5X.8: cuts the M5 threads in the printed plunger's ports (T-0060); a tool", 1, "8.69", "Zoro", "G1857100 (Drill America T/AT5X.8)",
   "https://zoro.com/drill-america-m5x8-hss-metric-4-flute-taper-hand-tap-tap-thread-size-m5-x-08-tat5x8/i/G1857100", "no stock wording on the page", "O-003", "yes",
   "B-002 (the head's two M5 ports, before the cup and fitting); tool: M5 ports of the pick head plunger", "Kodiak 5510945 M5 x 0.8 HSS hand tap $10.15 https://www.zoro.com/kodiak-cutting-tools-m5x08-high-speed-steel-standard-hand-tap-metric-5510945/i/G8575159/"),
@@ -451,7 +456,7 @@ R = [
   "https://www.adafruit.com/products/344", "'65 in stock' (read through CI 2026-12-11)", "O-003", "yes",
   "machine: cover loop joints: back reeds (6), plugs to the bases' wires (6)", "Adafruit 4559, 280 pre-cut 45 mm pieces, 2 to 12 mm, $9.95, 'In stock' (read through CI 2026-12-11) https://www.adafruit.com/product/4559"),
  ("S-084", "Plug lead for the cover loop, Molex 2181130204: PicoBlade 1.25 mm, 2 pins, socket one end and plug the other, 28 AWG, 425 mm; each is cut in two and makes the plug at one joint frame's foot (3 in the MVP, 1 an added column, ICD-02 section 6, T-0362)", 4, "3.18", "DigiKey", "900-2181130204-ND (Molex 2181130204)",
-  "https://www.digikey.com/en/products/detail/molex/2181130204/14309353", "$3.18, no quantity break shown, as the US page of its four-pin sister lists it (https://www.digikey.com/en/products/detail/molex/2181130404/14309312, read 2026-12-25 through a page summary, and the same $3.18 there on 2026-12-26; the part's own US page could not be opened on either day); 'In-Stock: 852' on DigiKey's South African page both days; minimum not stated", "O-003", "yes",
+  "https://www.digikey.com/en/products/detail/molex/2181130204/14309353", "$3.18, no quantity break shown, as the US page of its four-pin sister lists it (https://www.digikey.com/en/products/detail/molex/2181130404/14309312, read 2026-12-25 through a page summary, and the same $3.18 there on 2026-12-26 and 2026-12-29; the part's own US page could not be opened on any of the days); 'In-Stock: 852' on DigiKey's South African page each time; minimum not stated", "O-003", "yes",
   "machine: cover loop, the plug at each joint frame's foot (3)", "Molex 2181130201, the same lead at 150 mm, $3.07, none in stock (read by T-0362, 2026-12-23): its plug end would be too short for the base's 325 mm https://www.digikey.com/en/products/detail/molex/2181130201/14309219"),
  ("S-085", "Polyimide tape, 0.5 in (12.7 mm) x 108 ft (33 m), SparkFun PRT-25578: two turns round each switch lug (16), each lid-reed joint (10) and the plugs' other joints (6), and the wires in their grooves (ICD-02 sections 6 and 8; C-1432; thickness and adhesive not on the page, 0.07 mm assumed)", 1, "9.99", "SparkFun", "PRT-25578",
   "https://www.sparkfun.com/polyimide-tape-5.html", "$9.99 through CI on 2026-12-25; 'In stock' read in a session by T-0400 on 2026-12-24 (the CI log shows no stock line for it)", "O-003", "yes",
@@ -990,14 +995,14 @@ RECHECK = {
     "S-083": "2 to 3 weeks to ship; with S-039 from the same seller: try 16 links instead of the 60 priced",
     "S-047": "24 left on 2026-12-29, in the seller's China warehouse only: the longest delivery of the three motors",
     "S-063": "35 in stock on 2026-12-29; minimum order and shipping from China not read; one line from this seller",
-    "S-064": "a marketplace seller with no stock wording, read on a stored copy of 2026-12-19; check the 6-pin end fits the motors' socket (ADR-0019 assumes a detachable 6-pin socket)",
+    "S-064": "a marketplace seller with no stock wording; check the 6-pin end fits the motors' socket (ADR-0019 assumes a detachable 6-pin socket)",
     "S-066": "the seller showed 4 units again on 2026-12-29; 2 are needed",
     "S-068": "count the strands when it arrives: 26 or more, because the pairs bend with every move (ICD-02 section 8); the page gives no count",
     "S-084": "the US price was read on the sister part's page and the stock (852, again 2026-12-29) on DigiKey's South African page: open this line's own page (not opened on 2026-12-26 or 2026-12-29)",
     "S-015": "ten at $3.82 at Mouser; Newark showed $3.07 at 10: worth the move only if another line goes to Newark",
     "S-033": "Parts Express' own shop has the same jack at $0.77 (2026-12-04) but answers no reader: open it in a browser, it may be the cheaper parcel",
     "S-026": "the price is the page's $9.62 plus $3.47 for US stock (34 there on 2026-12-29); S-048 the same way, $10.27 plus $3.63 (38)",
-    "S-069": "label size is not printed on the listing ('25 Sheets (800 Labels)'); '5 available' on a stored copy of unknown date, 2026-12-29",
+    "S-069": "choose '25 Sheets, 800 Labels' (LA500070, $24.99; the page also sells up to 250 sheets at $169.99) and look at the shipping cost in the cart: the page states none, and the maker's eBay listing is $34.29 with shipping free",
     "S-057": "'262 ship on Jan. 4' on 2026-12-29; one line at this seller: if Mouser's own page shows a live price by then (about $20.10, a stored copy of 2026-10-26), move it to the Mouser cart and save the parcel",
     "S-053": "the page does not give the flange: 11.5 x 1.0 mm is drawn",
     "F-001": "V-slot is not named on the page: if one does not seat in the rail, buy Rat Rig's (the substitute)",
@@ -1016,7 +1021,6 @@ SESSION_ONLY = {
     "eBay (Parts Express)": "refuses the CI runner",
     "ZYLtech": "answers the CI runner with a script challenge",
     "SMC Pneumatics": "answers the CI runner with 'Access Denied'",
-    "eBay (Mr-Label)": "refuses the CI runner",
     "iColorPro": "answers the CI runner with a verification page (403)",
     "AHE": "answers the CI runner with a script challenge (403)",
     "Jameco": "answers the CI runner with a script challenge",
