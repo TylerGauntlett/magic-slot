@@ -595,7 +595,7 @@ cannot notice that by itself.
 - **Check:** The retrieved tray is empty and shut. The cards are not in the catalog; add them in chapter 8 if you want them filed.
 - **If not:** If fewer than five cards are there, look at the feed tray and **Needs attention** before you go on.
 
-**First build:** after the chapter check below, take reading 3.4 of B-007: the cart runs fast for ten minutes with the pump on.
+**First build:** after the chapter check below, take reading 3.4 of B-007: the cart runs fast for about 11 minutes with the pump on.
 
 **Chapter check.** Home says the machine is idle, no item waits under **Needs attention**, and the app no longer asks
 for the camera to be calibrated.
