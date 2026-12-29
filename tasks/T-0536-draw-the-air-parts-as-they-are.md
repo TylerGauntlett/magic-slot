@@ -1,0 +1,38 @@
+---
+id: T-0536
+title: Draw the air parts on the page as they are, with the pump and valve recognisable at assumed sizes
+lane: demo
+phase: F1
+status: todo
+priority: 2
+model: opus
+depends_on: [T-0524]
+needs: none
+outputs: [cad/bought/, demo/components.json, lanes/demo/RECORD.md, lanes/demo/findings/T-0536.md]
+claimed_by:
+---
+
+## Goal
+
+ADR-0026 (Tyler's O-4) says every bought part is drawn as it is. The six air parts are still boxes and cylinders: the cup, its fitting, the tee, the vacuum sensor, the pump and the valve. After this task the page shows
+each as a recognisable part. It is part of what the order point's OP-7 waits for by hand.
+
+## Context
+
+- `lanes/demo/findings/T-0504.md`; `lanes/demo/findings/T-0127.md`, the family table's row 6 and N4
+- ADR-0026, decisions 1 to 6; `demo/README.md`, the `model` key; T-0524's finding for the bytes left
+- B-002 measures the pump and the valve (S-007); T-0413 (the pump's seat) follows it. T-0533 and T-0534 were open on 2026-12-29 and touch the pump, the valve or their suppliers: read what they merged
+
+## Acceptance criteria
+
+- [ ] The cup, the fitting, the tee and the vacuum sensor are drawn from models whose dimensions carry `[verified: <url>, <date>]`, or `[assumed]` with the page looked for named in the finding.
+- [ ] The pump and the valve are drawn recognisably (body, motor or coil, ports) inside the boxes they have now, every size `[assumed]` and settled by B-002; the numbers sit in one place, so B-002's result changes one file.
+- [ ] The cup and its fitting still move with the head; no new conflict and no accepted exception in the collision sweep.
+- [ ] `lanes/demo/RECORD.md`: the family table, the count of models and "What it does not show yet" say what is true; `demo/README.md` agrees.
+- [ ] `cad`, `demo`, `board` pass. Finding with evidence tags, Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
+
+## Out of scope
+
+- The boards and the power parts (T-0535). The cup shortening on a pile, or the pump and valve shown running. The pump's seat (T-0413).
+
+Created by R-20261229-1643-reviewer (2026-12-29) from review of T-0504 (#750).

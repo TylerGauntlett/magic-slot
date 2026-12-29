@@ -732,11 +732,11 @@ never logs in anywhere. Exporting moves nothing.
 > OPEN: what wears, what to clean and how often, from the first build → `docs` (after the first build)
 
 ### Keeping the card data current
-<!-- source: docs/interfaces/ICD-06-vision.md section 5 (updated on the Pi only when the user asks; the previous file kept; the swap between two cards); software/app/web/app.js, more() (the date; no update button); release/firmware/README.md step 4 (a newer index from the app, or from incoming/ and the install run again) -->
+<!-- source: docs/interfaces/ICD-06-vision.md section 5 (the pin is a floor; the previous pair kept; "Check for an update" is not built: lanes/app/findings/T-0500.md); software/app/web/app.js, more() (the date and where newer data comes from); release/firmware/install.sh section 6 (index: unchanged, index: installed, and the service's restart); release/guide/SETUP.md, "To use a newer release" -->
 
-The card data is what the machine compares each card with. The project publishes new card data when new sets come
-out. The machine never fetches it by itself. New data is checked before it is used, it is
-swapped in between two cards, the card data it replaces is kept one step back, and no card already filed changes.
+The card data is what the machine compares each card with. Newer card data comes with a newer release of the machine's
+software, and only when you install that release: the machine never fetches any by itself, and the app has no button for it.
+The install checks the new data before it uses it and keeps the data it replaces one step back. No card already filed changes.
 
 ### Step 10.1 · Read the card data's date on the More screen
 
@@ -746,7 +746,15 @@ swapped in between two cards, the card data it replaces is kept one step back, a
 - **Check:** The line gives a number of printings and a date. Cards printed after that date are not in it.
 - **If not:** If it says **none**, the machine has no card data: see chapter 6 of the setup guide.
 
-> OPEN: how newer card data is fetched; the app has no button for it yet → `app` (proposed in finding T-0207)
+**To put on newer card data**, when cards of a new set come back on the reject tray or lack their printing: let the
+machine finish its job, and do what "To use a newer release" says, near the end of the setup guide. The Pi needs the internet for it. The
+machine moves by itself when the install starts its service again, so keep every cover closed and your hands out. A line of
+step 3.5's install says what happened:
+
+| The line starts with | What it means |
+| --- | --- |
+| `install: index: installed` | Newer card data is on the Pi. Step 10.1 now shows its date |
+| `install: index: unchanged` | The newest release has the card data you already have. Try again after the next one; until then such a card is filed by name, or comes back |
 
 ### Calibrating the machine again
 <!-- source: docs/interfaces/ICD-03-motion.md section 6 b ("After changing the cup, run a full calibration"; "Restore": the record wins); docs/interfaces/ICD-05-catalog-schema.md sections 3.11 and 3.12; docs/interfaces/ICD-04-service-api.md section 2.1 (calibrate, full); lanes/app/findings/T-0323.md; lanes/docs/findings/T-0370.md -->

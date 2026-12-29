@@ -2,6 +2,7 @@
 as drawn must hold what lanes/cad/magnet_pull.py says they hold."""
 import importlib.util
 import sys
+import types
 from pathlib import Path
 
 import pytest
@@ -97,6 +98,67 @@ def test_the_drawn_gaps_are_the_ones_the_pull_model_checks():
     drawn = sorted({gap for *_, gap, _ in B.cover_pairs()})
     assert drawn == sorted(set(mp.GAPS_DRAWN.values()))
     mp.main()                                                     # raises if a pair holds less than its cover needs
+
+
+def _load(monkeypatch, name, *where, change=None):
+    """The script as a fresh module under its own name, so whoever imports it next gets this one; `change` = (old, new) in its source."""
+    path = ROOT.joinpath("lanes", *where)
+    src = path.read_text()
+    if change:
+        assert src.count(change[0]) == 1, f"{path.name} no longer states {change[0]!r} once"
+        src = src.replace(*change)
+    m = types.ModuleType(name)
+    m.__file__ = str(path)
+    monkeypatch.setitem(sys.modules, name, m)
+    exec(compile(src, str(path), "exec"), m.__dict__)
+    return m
+
+
+def test_one_word_changes_the_magnets_grade_for_the_reeds_and_for_the_pulls(monkeypatch):
+    """T-0505: GRADE in magnet_pull.py is the only statement of the grade. Set to N52, the reeds' field (cover_sensor.py) goes
+    with the remanence and every pull (magnet_pull.py, cover_check.py) with its square; T-0459 found that it moved nothing."""
+    monkeypatch.setattr(sys, "path", list(sys.path))
+    got = {}
+    for grade in ("N48", "N52"):
+        mp = _load(monkeypatch, "magnet_pull", "cad", "magnet_pull.py", change=('GRADE = "N48" ', f'GRADE = "{grade}" '))
+        cs = _load(monkeypatch, "cover_sensor", "elec", "scripts", "cover_sensor.py")
+        assert cs.MP is mp
+        rows = cs.check(3, cs.CAP, 7.0, verbose=False)[2]
+        got[grade] = {"br": mp.BR, "field": rows[0][2], "pair": mp.pair_pull(1.0) * mp.table()[1], "steel": mp.steel_pull_n(),
+                      "lid": mp.take_off_n()["tower lid"]}
+        if grade == "N48":
+            cc = _load(monkeypatch, "cover_check", "mech", "cover_check.py")
+            assert cc.MP is mp and cc.lift["tower lid"] == pytest.approx(got[grade]["lid"], abs=0.02)
+        else:                                                      # ADR-0018 quotes N48's lid: a new grade must stop here
+            with pytest.raises(AssertionError, match="quotes 8.6 N for the lid plate"):
+                _load(monkeypatch, "cover_check", "mech", "cover_check.py")
+    a, b = got["N48"], got["N52"]
+    k = b["br"] / a["br"]
+    assert k > 1.05
+    assert b["field"] / a["field"] == pytest.approx(k, rel=1e-6)
+    assert b["pair"] / a["pair"] == pytest.approx(k * k, rel=1e-6)
+    assert b["steel"] / a["steel"] == pytest.approx(k * k, rel=1e-6)
+    assert b["lid"] > a["lid"] + 1.0
+    assert a["steel"] == 10.1                                      # the seller's own figure stands for the magnet he sells
+
+
+def _weights_off(mp):
+    """{cover: (typed g, drawn g)} for each of magnet_pull.COVERS more than MASS_TOL_G off the drawn cover."""
+    drawn = {"lid plate": ("bin_lid", "bin_lid_first"), "tower lid": ("bin_tower_lid",), "cap lid": ("bin_cap_lid",),
+             "back cover (pulled back at its head)": ("bin_back", "bin_back_first")}
+    assert set(drawn) == set(mp.COVERS)
+    g = {k: max(B.PIECES[p]().volume / 1000 * B.PLA_G_CM3 for p in pieces) for k, pieces in drawn.items()}      # the heavier
+    return {k: (mp.COVERS[k][1], round(g[k], 1)) for k in g if abs(mp.COVERS[k][1] - g[k]) > mp.MASS_TOL_G}
+
+
+def test_the_typed_cover_weights_are_the_drawn_ones(monkeypatch):
+    """T-0505: magnet_pull.py types the weights because its readers run without build123d. The cap lid stood at 76 g for a
+    drawn 109 g until then: planted back, this fails."""
+    mp = _load(monkeypatch, "magnet_pull", "cad", "magnet_pull.py")
+    assert mp.MASS_TOL_G <= 2 and _weights_off(mp) == {}
+    pair, _, lifted = mp.COVERS["cap lid"]
+    mp.COVERS["cap lid"] = (pair, 76, lifted)
+    assert set(_weights_off(mp)) == {"cap lid"}
 
 
 def test_the_top_rail_stands_on_the_tower_socket_and_the_frames_ribs_and_the_checks_fail_when_broken(wall, monkeypatch):
