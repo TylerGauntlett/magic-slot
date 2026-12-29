@@ -18,7 +18,6 @@ the vacuum sensor is on; if it then says that `/dev/i2c-1` is not there yet, res
 | The libraries it uses | the system's own | Debian's packages, and Raspberry Pi's own for the camera and the pins (`python3-picamera2`, `python3-lgpio`), by `apt`; nothing by `pip` |
 | The program | `~/card-catalog-service/` | this repository: a copy, so updating or deleting the repository's folder does not touch a running service |
 | The service `card-catalog` | `/etc/systemd/system/card-catalog.service` | `card-catalog.service` here, with the user's name filled in |
-
 | The machine's own screen, `card-catalog-screen` | `/etc/systemd/system/card-catalog-screen.service`, `~/card-catalog-screen/` | `card-catalog-screen.service`, `screen.py` and `screen.html` here; `chromium` and `cage` (which shows one program full screen on a system without a desktop) by `apt` |
 
 The catalog itself (`~/card-catalog/catalog.db`) is never touched by the script. It downloads neither the card data nor the

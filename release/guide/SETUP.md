@@ -407,7 +407,7 @@ answers at `http://card-catalog-2.local`.
 - **Picture:** none needed
 - **Do:** Touch the screen on the front of the lift tower once.
 - **Check:** It shows the same Home as your phone, upright, with **Idle** at the top right and the red button **Stop now** near the bottom. From now on it opens this page by itself whenever the Pi starts, and its light goes off when nobody has touched it for 5 minutes.
-- **If not:** The machine works without its screen: use a phone or laptop until it is right. In the login to the Pi, type the command below. If its last line says `no panel on the DISPLAY socket`, the screen's flat cable or its power plug is loose: do steps 4.5 and 4.6, press both ends of each home, and switch on again. If the last line says `shows http://localhost`, the page is there and the panel shows nothing: look at the same two plugs. If it says `the browser ended`, type `sudo reboot`, hands out of the machine. `OPEN`: what to do when the picture stands on its head → `docs` (after B-001 step 18)
+- **If not:** The machine works without its screen: use a phone or laptop until it is right. In the login to the Pi, type the command below. If its last line says `no panel on the DISPLAY socket`, the screen's flat cable or its power plug is loose: do steps 4.5 and 4.6, press both ends of each home, and switch on again. If the last line says `shows http://localhost`, `backlight on` or `backlight off`, the page is there and the panel shows nothing: look at the same two plugs. If it says `the browser ended`, type `sudo reboot`, hands out of the machine. `OPEN`: what to do when the picture stands on its head → `docs` (after B-001 step 18)
 
         journalctl -t card-catalog-screen -n 20
 

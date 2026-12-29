@@ -3,7 +3,7 @@ id: T-0521
 title: Open the app full screen on the tower's screen when the Pi starts, and turn its backlight off while the page is dark
 lane: app
 phase: F1
-status: review
+status: done
 priority: 2
 model: opus
 depends_on: []
