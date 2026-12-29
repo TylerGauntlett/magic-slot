@@ -3,13 +3,13 @@ id: T-0508
 title: Set the photo station's focus for a card the pick head has bowed, and check the reader on one
 lane: vision
 phase: F1
-status: todo
+status: claimed
 priority: 3
 model: opus
 depends_on: []
 needs: none
 outputs: [lanes/vision/, software/recognition/, docs/interfaces/ICD-06-vision.md, human/bench/B-001-recognition-bench.md, lanes/vision/findings/T-0508.md]
-claimed_by:
+claimed_by: R-20261229-1941-worker-T-0508
 ---
 
 ## Goal
