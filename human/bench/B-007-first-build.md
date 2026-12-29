@@ -59,7 +59,8 @@ gc() { curl -s -G http://127.0.0.1:7125/printer/gcode/script --data-urlencode "s
 ask() { curl -s "http://127.0.0.1:7125/printer/objects/query?$1"; echo; }
 ```
 
-`gc "HOME"` sends the machine one command and answers `{"result": "ok"}` or an error's text. `ask gcode_button%20cover_loop` reads one value.
+`gc "HOME"` sends the machine one command, waits until it is done, and answers `{"result":"ok"}` or a long line that starts with `{"error":` and has the
+reason in it (`E_COVER_OPEN`, say). **A mistyped command also answers `ok`, and the machine does nothing**: paste, do not retype. `ask gcode_button%20cover_loop` reads one value.
 
 ## 1. While you follow the assembly guide
 
@@ -217,12 +218,12 @@ for a in ("dx", "dy"):
 - **Check:** (a) **Every level's `dz` is under 0.9 mm.** This closes **TH-P16**: a machine that passes here accepts a card that hangs up to 1.5 mm in B-002 step 38, one that does not only up to 1.2 mm. (b) The largest `dx` is within **±2.3 mm** and the largest `dy` within **±1.9 mm** `[derived from assumed: lanes/mech/bin_placement.py]`; about 1.05 and 0.68 is expected. Pass mark for (b): **TH-F13**.
 - **If not:** (a) A `dz` of 0.9 was cut off there: the lift tower stands too low. Do step 1.7 again; if a card hung more than 1.2 mm in B-002, **file no cards** until the tower or the peel posts are changed (`cad`, `mech`). (b) The machine works up to 3.0 mm, but little is left. If one bin alone is off, lift it, look for a crumb under it and calibrate again. If the averages carry it, the home switch of that axis is set off (`dx`: A-18.9; `dy`: A-14.10).
 
-### Step 3.4 · Run the cart for ten minutes with the pump on
+### Step 3.4 · Run the cart for 12 minutes with the pump on
 
 - **When:** after S-7.9: every cover closed, the trays in and empty
 - **Why:** The track's speed, its acceleration and the fuse could not be tried on any rig: only here do the pump and three motors draw on one fuse.
-- **Warning:** The cart runs fast for ten minutes. Hands out; be ready to pull the 24 V plug.
-- **Do:** In the login, paste the lines below, and wait.
+- **Warning:** The cart runs fast for about 12 minutes. Hands out; be ready to pull the 24 V plug.
+- **Do:** In the login, paste the lines below, and wait. Nothing is printed while the cart runs.
 
 ```
 sudo systemctl stop card-catalog
@@ -234,9 +235,9 @@ gc "RELEASE"; gc "HOME"
 ask save_variables | grep -o '"track_slips": *[0-9]*'
 ```
 
-- **Check:** The loop prints one line, `220 {"result": "ok"}`. The two `track_slips` lines are equal (**no** line, both times, means none ever). The machine still has power: the 4 A fuse is whole. Then switch the Pi off (S-4.5), pull both plugs, slide the retriever to the second column as in step 2.2, reach down into the lift tower's base and touch the fuse holder: you can keep a finger on it. Pass mark: **TH-F14**, for the 200 mm/s and 1,000 mm/s² the machine is set to.
+- **Check:** The loop prints one line, `220 {"result":"ok"}`. The two `track_slips` lines are equal (**no** line, both times, means none ever). The machine still has power: the 4 A fuse is whole. Then switch the Pi off (S-4.5), pull both plugs, slide the retriever to the second column as in step 2.2, reach down into the lift tower's base and touch the fuse holder: you can keep a finger on it. Pass mark: **TH-F14**, for the 200 mm/s and 1,000 mm/s² the machine is set to.
 - **Then, record only:** close the machine, plug in, wait for Home to say **Idle**, and paste the same lines with `gc "SET_VELOCITY_LIMIT ACCEL=1500"` after `MEASURE_WALL` and 20 in place of 110. Does it still not slip? Filing 100 cards is half a minute over Tyler's 30 on the twin's clock, and this is one way to win it back.
-- **When done:** `sudo systemctl start card-catalog`, hands out: the machine finds home.
+- **When done:** `gc "SET_VELOCITY_LIMIT ACCEL=1000"`, then `sudo systemctl start card-catalog`, hands out: the machine finds home. Without the first line it would go on with the higher acceleration until it is next switched off.
 - **If not:** *It slipped:* run it again with `ACCEL=500` in the same way; write down the largest that holds. `fw` changes `max_accel`, `sim` the clock. *The fuse blew:* do not fit a larger one: `elec`. *The holder is hot:* a loose crimp or terminal; do A-5.3 and A-5.4 again.
 
 ### Step 3.5 · Pull the 24 V plug with a card in the air
