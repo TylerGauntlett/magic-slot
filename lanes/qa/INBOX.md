@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0220: `manifest_rows` in `lanes/qa/release_checks.py` should read OP-8 as ADR-0023 Amendment 1 has it (drawn by cad, drawn in `demo/components.json`, or excluded there with one of five first words). → see `lanes/sys/findings/T-0220.md`
 - from T-0221: TH-R1a and TH-R1b are now enforced on the station-camera photos in CI, at every level, not only reported. → see `lanes/vision/findings/T-0221.md`
 - from T-0222: OP-6's four fields are in `collide.json` under the names `meta/order_point.py` asks for; → see `lanes/demo/findings/T-0222.md`
 - from T-0450: B-002's lift rig could try steps 14.6 to 14.8: whether a tie closes round tube and wires beside the belt → see `lanes/docs/findings/T-0450.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0505: B-007 and TH-V1 (b) now read 8.6, 12.1 and 11.4 N; → see `lanes/cad/findings/T-0505.md`
 - from T-0533: B-002's parts table calls S-024 "Unavailable" at its seller; → see `lanes/bom/findings/T-0533.md`
 - from T-0534: B-002 steps 1, 3 and 4, D to F and the part rows follow; → see `lanes/mech/findings/T-0534.md`
+- from T-0507: `thresholds.md` row TH-F14 says "about 10 min" for the 110 round trips; → see `lanes/sim/findings/T-0507.md`

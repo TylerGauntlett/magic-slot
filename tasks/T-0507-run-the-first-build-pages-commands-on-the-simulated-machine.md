@@ -3,7 +3,7 @@ id: T-0507
 title: Run the commands of the first-build page on the simulated machine, as they are printed
 lane: sim
 phase: F1
-status: review
+status: done
 priority: 3
 model: opus
 depends_on: []

@@ -363,6 +363,9 @@ is in [`human/calls/CALLS.md`](calls/CALLS.md).
 
 | # | Call | Chose | Alternative | Cost to switch later |
 | --- | --- | --- | --- | --- |
+| **C-2489** | The run that takes 11 minutes, not ten (T-0507) | Keep the 110 round trips and correct the words | 97 round trips, which take ten minutes | One number on B-007 and one in TH-F14 |
+| **C-2490** | How the machine gets its normal acceleration back (T-0507) | One more line to paste, before the service starts | Restart Klipper, or let the service set the limit at every start | One line on the page |
+| **C-2491** | Where the check runs (T-0507) | In `service moonraker`, 7.5 min longer | A workflow of its own, with a second install | Move one file and one line |
 
 <!-- calls:previous -->
 The run before: C-2438 to C-2488, in [`human/calls/CALLS.md`](calls/CALLS.md).
