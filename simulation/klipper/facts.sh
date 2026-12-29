@@ -58,6 +58,11 @@ cat "$K/klippy/extras/endstop_phase.py"
 sed -n 1,140p "$K/klippy/extras/idle_timeout.py"
 grep -n -A45 'def home_wait' "$K/klippy/mcu.py" | head -80
 sed -n 1,140p "$K/klippy/extras/homing.py"
+echo "=== FACTS: reading a home switch outside HOME, and homing one axis from inside homing_override (T-0494)"
+sec G-Codes.md '#### QUERY_ENDSTOPS' 10
+sec Status_Reference.md '## query_endstops' 12
+sed -n '/def cmd_QUERY_ENDSTOPS(/,/respond_raw/p' "$K/klippy/extras/query_endstops.py"
+grep -n -A5 'if self.in_script' "$K/klippy/extras/homing_override.py"
 echo "=== FACTS: messages ICD-03 section 3 tells the service to recognise"
 missing=0
 while IFS= read -r msg; do

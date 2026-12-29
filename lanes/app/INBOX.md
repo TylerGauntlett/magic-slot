@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0162: chapters 5 to 8 cannot be followed until the service has an install script; → see `lanes/docs/findings/T-0162.md`
 - from T-0352: T-0353's motion client must take `emergency_stop` from another thread while a command of the machine's thread waits for its answer, and that command must then fail. → see `lanes/app/findings/T-0352.md`
 - from T-0172: "Empty a column" should end parked and holding, and wait for the wall to change, as "Add a column" does; → see `lanes/docs/findings/T-0172.md`
 - from T-0359: T-0360's `retrieve` needs nothing more for its prompts; → see `lanes/app/findings/T-0359.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0462: the prompts for `link_lost`, `shutdown` and `sensor_failed` say "see the user guide": the places are chapters 19 to 21, and "A sensor's plug at the Pi" in chapter 8 → see `lanes/docs/findings/T-0462.md`
 - from T-0488: `software/service/calibration.py` inherits the search that puts the head on the walls; → see `lanes/qa/findings/T-0488.md`
 - from T-0493: `STATE_MACHINE.md` section 15 says that after a stall "cards are placed beside their pockets until one jams"; → see `lanes/sim/findings/T-0493.md`
+- from T-0494: `track_slips` can go up during `GOTO_POCKET`, `GOTO_STATION`, `TRAY_RELEASE` or `CAL_TOUCH`; → see `lanes/fw/findings/T-0494.md`
