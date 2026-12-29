@@ -500,7 +500,7 @@ rig uses the machine's own lift parts (C-142), so nothing here is bought for the
 | Lift nut: a plain brass flange nut, M3 threads in its flange (Pololu 2688) | S-021 | **Not an anti-backlash nut** (too long to fit, ADR-0016 Amendment 3 C8). Step 49 reads it with the calipers, step 37 its play |
 | T8 lead screw, 2 mm lead, 400 mm, with nut | S-022 | The fallback if step 19 or 20 fails. Optional line. What it needs is under "Travel" below |
 | 2020 V-slot, 1.5 m bar; the column is the machine's 240 mm mast, cut from bar 1 | S-023 | Cut by hand (C-127; whether the guides allow a saw is T-0115's). The second bar's offcut gives a taller column with no purchase |
-| V-slot gantry kit, 20 mm: plate and wheels (the lift carriage) | S-024 | Read "Unavailable" at its seller on 2026-12-04 and 2026-12-05; the register names a substitute (C-145) |
+| V-slot gantry kit, 20 mm: plate and wheels (the lift carriage) | S-024 | VXB's kit, in stock on 2026-12-29 (T-0533); its page gives no wheel size and no hole places, so step 45 measures them |
 | Flexible coupler, 5 mm to 8 mm | S-025 | |
 | Stepper motor, StepperOnline 17HS19-2004S1 | S-026 | One piece, for the rig and then the machine, whose lift is its only motor of this kind. Its shaft is not cut before the rig (step 49) |
 | Drop-in tee nuts M5, 25 pack | F-001 | |

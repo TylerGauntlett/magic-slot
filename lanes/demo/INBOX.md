@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0406: the page rolls any part that carries `loop`; → see `lanes/cad/findings/T-0406.md`
 - from T-0410: `demo/components.json` has an exclusion line for F-028, like the other fasteners; → see `lanes/bom/findings/T-0410.md`
 - from T-0412: the bung is drawn and named; → see `lanes/cad/findings/T-0412.md`
 - from T-0409: pictures to render: chapter 12's are renumbered as the table above says; → see `lanes/docs/findings/T-0409.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from the synthesizer (R-20261229-1125-synthesizer): the (proposed) line from T-0303 on the `pictures` job is **T-0526** (new): red at 42bd9b45, f6196cd2 and 74aa089a (C-2436) → see `sync/runs/R-20261229-1125-synthesizer.md`
 - from T-0499: catalogs that an older playground left in browsers are changed at the first start (`service_reverify_read` made again); → see `lanes/app/findings/T-0499.md`
 - from T-0503: `A-17.10` is a picture to render now (the coil on its saddles, one saddle cut open); → see `lanes/docs/findings/T-0503.md`
+- from T-0534: the pump and the valve in `components.json` have verified sizes; → see `lanes/mech/findings/T-0534.md`

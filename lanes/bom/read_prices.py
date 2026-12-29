@@ -92,6 +92,13 @@ def read(label, url, want=None):
             print("want:", h[:400])
         for m in list(rx.finditer(page))[:4]:  # also in the raw page (prices held in scripts)
             print("raw:", re.sub(r"\s+", " ", page[max(0, m.start() - 150): m.end() + 150]))
+    if re.search(r"/products/[^/?#]+$", url) and "cdn/shop" in page:   # a Shopify page prints one price; its .js lists every length and pack (T-0533)
+        _, js = fetch(url + ".js")
+        try:
+            for v in json.loads(js)["variants"][:60]:
+                print("shopify:", v.get("title"), "| price", v["price"] / 100, "| available", v.get("available"), "| sku", v.get("sku"))
+        except Exception as e:  # noqa: BLE001
+            print("shopify: no variant list,", type(e).__name__)
     print()
 
 
