@@ -390,6 +390,10 @@ is in [`human/calls/CALLS.md`](calls/CALLS.md).
 | **C-2430** | Where the words of the steps backward live (T-0501) | In `play.js`, the only page that shows them | In `demo/grow.json` beside the steps forward; the walk-through's page would carry them too | Move six lines |
 | **C-2431** | How fine the steps are (T-0501) | The six of adding a column | The manual's sixteen, with the plug, the sensor and the screws | New steps and poses in `grow.json` |
 | **C-2432** | When the page offers it (T-0501) | Only while the app waits for a person | Always, on a wall of three | One condition in `play.js` (`mayTake`) |
+| **C-2433** | Which follow-ups of the twelve notes become tasks (synthesizer) (synthesizer) | Two: T-0525 (qa: the three bench lines from T-0486, T-0493 and T-0494, and what TH-F12 asks at four columns) and T-0526 (demo: the pictures job's screenshot timeout). The reviewer had made T-0515 to T-0524; the docs line from T-0484 is a note in T-0503; the rest stay proposals | A task for each inbox line, or none | Low |
+| **C-2434** | Start the order point job again at main e36f1164 (synthesizer) (synthesizer) | Yes: T-0506, the holder of OP-9's two reservations, merged, and T-0516 (the calibration on the whole head) is in, so the lines that rest on the calibration can be read again (C-2254) | Wait for the guide pin or T-0504 | Low: one run of about 45 min |
+| **C-2435** | The lock sweep's scheduled run 52442383313 ended cancelled before any job began (synthesizer) (synthesizer) | No task: re-running it was tried once and GitHub refuses a run without jobs; the next scheduled run clears the line, and the four runs before it are green | A sys task naming the run | Low |
+| **C-2436** | Three red pictures runs on main in a day, never three in a row (synthesizer) (synthesizer) | A demo task now (T-0526): the same screenshot timeout each time, and the README's pictures fall behind main after each | Keep waiting for three in a row (C-2395) | Low |
 
 <!-- calls:previous -->
 The run before: C-2346 to C-2395, in [`human/calls/CALLS.md`](calls/CALLS.md).
