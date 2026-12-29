@@ -408,6 +408,9 @@ is in [`human/calls/CALLS.md`](calls/CALLS.md).
 | **C-2462** | Joint contacts out of stock everywhere in the US (T-0502) | Keep the Adafruit row, marked out of stock, with three other sellers named | The Pi Hut in the UK, which has exactly four, priced in pounds | Edit one row; nothing is ordered before the order point |
 | **C-2463** | Gantry kit "Unavailable" on the fifth read (T-0502) | Keep the row and propose a sourcing task | Swap to the substitute, which is out of stock as well and needs loose screws and spacers | Edit one row |
 | **C-2464** | Ten switches lost their price break (T-0502) | Stay at Mouser, $38.20 | Newark, $30.70 for ten, plus about $10 for one more parcel | Edit one row |
+| **C-2465** | What the 0.4 mm strip is made of (T-0503) | A 2 mm strip of a spare Magic card and one of printer paper, measured with the calipers; paper alone if they read otherwise | Buy a 0.4 mm feeler gauge and cut or grind it to 2 mm | One tool row and one sentence in step 14.7 |
+| **C-2466** | How exact the strip must be (T-0503) | 0.35 to 0.45 mm, about 0.3 mm at the beam's tip | Exactly 0.40 mm | One number in step 14.7 |
+| **C-2467** | When the ties go into the saddles (T-0503) | In step 17.10, just before the coil; the saddles stay empty in step 4.2 | On the bench in step 4.2, easier to reach, but loose ends stand in the way for thirteen chapters | Two sentences moved |
 
 <!-- calls:previous -->
 The run before: C-2396 to C-2437, in [`human/calls/CALLS.md`](calls/CALLS.md).
