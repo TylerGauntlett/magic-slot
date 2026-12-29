@@ -3,13 +3,13 @@ id: T-0516
 title: Search each pocket wall from its top inward when calibrating, and let the twin's touch meet the whole head
 lane: sim
 phase: F1
-status: todo
+status: claimed
 priority: 1
 model: opus
 depends_on: [T-0488]
 needs: none
 outputs: [simulation/twin/calibrate.py, simulation/twin/as_built.py, docs/interfaces/ICD-03-motion.md, lanes/sim/findings/T-0516.md]
-claimed_by:
+claimed_by: R-20261229-0622-worker-T-0516
 ---
 
 ## Goal
