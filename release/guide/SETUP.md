@@ -443,7 +443,7 @@ Fetch its two files on another computer and give them to the Pi.
 - **Picture:** none needed
 - **Do:** From the release page the install's `NOT DONE` line names, download `index.npz` and `index.json`.
 - **Check:** You have two files, `index.npz` (about 11 MB) and `index.json` (small) `[verified: https://github.com/TylerGauntlett/magic-slot/releases/tag/index-20261204, 2026-12-09, finding T-0209: 10,854,752 bytes]`.
-- **If not:** If the release page shows a newer release named `index-` and a date, leave it: the install takes only the release its line names. A newer one comes later, from the app (user manual, chapter 10).
+- **If not:** If the release page shows a newer release named `index-` and a date, leave it: the install takes only the release its line names. Newer card data comes later, with a newer release of the software (user manual, chapter 10).
 
 ### Step 6.3 · Copy both files into the Pi's `incoming` folder
 
@@ -602,7 +602,7 @@ for the camera to be calibrated.
 | The app says that the machine stopped itself | Something kept it from finding its home, counting its columns or reaching the board; the app's message says which | The **If not** line of step 5.2. If the message speaks of the controller, check the 24 V plug, and do step 4.2 |
 | The Pi and the board report different versions, or the message says the board runs an older firmware | The board has a firmware from another release | Steps 4.5 and 4.6 and what follows them |
 
-**To use a newer release**, where a table says so: with every cover closed and your hands out, type `rm -rf ~/magic-slot`, and do steps
+**To use a newer release**, where a table or the user manual says so: with every cover closed and your hands out, type `rm -rf ~/magic-slot`, and do steps
 3.4 to 3.6 and 4.1 to 4.4 again. Your cards' catalog and the calibration are not in that folder, and stay.
 
 ### If the service's install stops

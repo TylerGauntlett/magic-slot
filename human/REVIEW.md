@@ -406,6 +406,8 @@ is in [`human/calls/CALLS.md`](calls/CALLS.md).
 | **C-2468** | Whether the 13 parts still drawn as boxes count as a headline decision not shown yet (T-0504) | Yes: you asked for every part as lifelike as possible, and the decision says "every bought part" | Call it detail, since each has its stated size and its place | One paragraph in the demo report; two proposed tasks dropped |
 | **C-2469** | The order point's script still prints "met" for the blueprint line (T-0504) | Leave it, and say here that by hand it is not met; T-0512 is the task that changes the script | Word the report's section so the script turns the line red today | One sentence |
 | **C-2470** | How strict the check on an owner cell is (T-0504) | The cell must hold exactly one lane name and nothing else, and a document may have one row | Count only names in code marks, so a note beside the owner passes | One line in `demo/build.py` |
+| **C-2471** | How newer card data reaches the machine (T-0500) | Only with a newer release of the software and its install, until after the first build | A "Check for an update" button in the app now | One app session and an ADR; nothing made here is in its way, and two sentences in the guides and one in the app change |
+| **C-2472** | Where the app says it (T-0500) | A line under the card data's date on the More screen, always there | Only in the manual | One line in `app.js` |
 
 <!-- calls:previous -->
 The run before: C-2396 to C-2437, in [`human/calls/CALLS.md`](calls/CALLS.md).
