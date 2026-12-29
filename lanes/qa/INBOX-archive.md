@@ -236,3 +236,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0428: B-002 step 31 still moves the switch "in its slotted holes"; → see `lanes/docs/findings/T-0428.md`
 - from T-0430: `CLEAR_MM` is half of TH-H1 and follows it by itself when B-004 resets it; → see `lanes/app/findings/T-0430.md`
 - from T-0429: T-0355 reads a guide with two new steps in chapter 5, and steps 3.6 and 6.5. → see `lanes/docs/findings/T-0429.md`
+- from T-0441: the workflow `service` has a second job, `app`, which must be green too. → see `lanes/app/findings/T-0441.md`

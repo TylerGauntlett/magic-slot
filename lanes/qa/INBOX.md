@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0441: the workflow `service` has a second job, `app`, which must be green too. → see `lanes/app/findings/T-0441.md`
 - from T-0196: `release_checks.py` `DECIDED_SCRATCH` equals the drawn pair now and can go, with the self-test's line "the twin uses 8 and 9"; → see `lanes/sim/findings/T-0196.md`
 - from T-0424: B-002's lift rig could try step 14.4: a tube and ten wires pressed through the small chain's slits → see `lanes/docs/findings/T-0424.md`
 - from T-0214: B-002 should say to try one F-001 T-nut in the rail before the mast is built, and to caliper an S-053 flange. → see `lanes/bom/findings/T-0214.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from the synthesizer (R-20261229-1125-synthesizer): the lines above from T-0486, T-0493 and T-0494 are **T-0525** (new, after T-0522), with what TH-F12 asks at four columns (T-0516) → see `sync/runs/R-20261229-1125-synthesizer.md`
 - from T-0517: B-002 step 11b sends Tyler to a coupon without a slope. → see `lanes/cad/findings/T-0517.md`
 - from T-0521: B-007 has no step for the tower's screen; → see `lanes/app/findings/T-0521.md`
+- from T-0502: before B-002 step 3 powers the pump and the valve at 24 V, their labels should be read for a voltage; → see `lanes/bom/findings/T-0502.md`
