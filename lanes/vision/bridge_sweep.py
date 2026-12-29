@@ -59,18 +59,19 @@ STATE = {}
 
 
 def run(job):
-    n_index, n, level, white, falloff, kw, *mirror = job               # mirror: a synth.StationMirror (cable_sweep.py)
+    n_index, n, level, white, falloff, kw, mirror, bow, cal_bows = (*job, *(None, None, (None,))[len(job) - 6:])
+    # mirror: a synth.StationMirror (cable_sweep.py); bow, cal_bows: a synth.StationBow, and those of the calibration's cards in turn (bowed_sweep.py)
     if n_index not in STATE:
         STATE[n_index] = build(n_index, seed=1)[:3]
     recs, specs, index = STATE[n_index]
     cv2.setNumThreads(1)
     look = dict(level=level, margin=1.36, bridge=None if kw is None else bar(**kw), falloff=G.bridge()["light"] if falloff else None,
-                mirror=mirror[0] if mirror else None)
+                mirror=mirror)
     order = np.random.default_rng(51).permutation(len(recs))
     master = lambda j: card_and_alpha(synth.render(**specs[recs[order[j % len(order)]]["id"]]), white)[0]     # noqa: E731
     cal_shots = []
     for j in range(CAL_SHOTS):
-        photo, e, nominal = synth.station_photo(master(n + j), np.random.default_rng([52, j]), **look)
+        photo, e, nominal = synth.station_photo(master(n + j), np.random.default_rng([52, j]), bow=cal_bows[j % len(cal_bows)], **look)
         cal_shots.append(photo)
         empty = e if j == 0 else empty
     # calibrate() looks for the card in each of its pictures; every picture is in many calibrations, so once is enough
@@ -80,7 +81,7 @@ def run(job):
     out = []
     for i in range(n):
         r = recs[order[i % len(order)]]
-        photo, _, _ = synth.station_photo(master(i), np.random.default_rng([53, i]), **look)
+        photo, _, _ = synth.station_photo(master(i), np.random.default_rng([53, i]), bow=bow, **look)
         use = np.random.default_rng([54, i]).choice(CAL_SHOTS, recog.CALIBRATION_CARDS, replace=False)
         try:
             recog.locate_on_difference = look_up
