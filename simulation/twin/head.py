@@ -5,22 +5,15 @@ lip's height: the two peel posts, the legs that carry them, the spring's tube, a
 **plunger**: whichever lands first pushes it up and trips the cup's switch, and the job takes that height for the lip's. The
 **cage** hangs from the carriage: where it lands first nothing trips, and the lift drives it onto the wall.
 
-`DRAWN` below is cad's figures as `from_cad()` reads them out of cad's files (their text: build123d is not needed). It is kept
-here because the Pi and the browser's playground carry the twin without `cad/`. Never edit it by hand:
-
-    python3 simulation/twin/head.py            compare it with cad; exit 1 when cad has moved
-    python3 simulation/twin/head.py --write    write cad's figures into this file
-
-`test_calibration.py` makes the same comparison. Simplified: boxes, and the domes and slants of the posts in slices along their
+`DRAWN` below is cad's figures, written into this file by `python3 simulation/twin/test_head.py --write` and never by hand;
+the same file is the test that they are still cad's. They are kept here because the Pi and the browser's playground carry the
+twin without `cad/`. Simplified: boxes, and the domes and slants of the posts in slices along their
 middle lines, so a post's flank can land a few tenths of a mm later here than in the solids. Not contact physics: a part that
 lands on a slope trips the switch as on a flat `[assumed]`.
 """
 from __future__ import annotations
 
-import ast
 import math
-import sys
-from pathlib import Path
 
 # written by --write: cad's names and figures, mm, in pick_head.py's frame (z over the relaxed lip, +y toward the corridor)
 DRAWN = {
@@ -40,50 +33,6 @@ DRAWN = {
     'TRIP': 1.0,
 }
 # end of what --write writes
-
-NAMES = ("SETBACKS", "POST_SPACING", "POST_TIP_R", "POST_OUT", "LEG_SPACING", "LEG", "LEG_Z0", "SPRING_XY", "SPRING_BORE",
-         "TUBE_WALL", "TUBE_Z0", "CAGE_HALF", "LIP_Z", "TRIP")
-
-
-def from_cad() -> dict:
-    """`NAMES` worked out from the assignments of `pick_head.py` and the files it takes figures from."""
-    root = Path(__file__).resolve().parents[2]
-    files = {"": root / "cad" / "parts" / "pick_head.py", "R": root / "cad" / "parts" / "retriever_envelope.py",
-             "s016": root / "cad" / "bought" / "s016.py", "P": root / "simulation" / "twin" / "params.py"}
-    found: dict = {}
-
-    def assigned(module: str) -> dict:
-        if module not in found:
-            found[module] = {}
-            for node in ast.parse(files[module].read_text()).body:
-                if isinstance(node, ast.Assign):
-                    for to in node.targets:
-                        names, values = ([to], [node.value]) if isinstance(to, ast.Name) else (
-                            (to.elts, node.value.elts) if isinstance(to, ast.Tuple) and isinstance(node.value, ast.Tuple) else ((), ()))
-                        found[module].update((n.id, v) for n, v in zip(names, values) if isinstance(n, ast.Name))
-        return found[module]
-
-    def value(e, module: str):
-        if isinstance(e, ast.Constant):
-            return e.value
-        if isinstance(e, ast.Tuple):
-            return tuple(value(v, module) for v in e.elts)
-        if isinstance(e, ast.Name):
-            return value(assigned(module)[e.id], module)
-        if isinstance(e, ast.Attribute):
-            return value(assigned(e.value.id)[e.attr], e.value.id)
-        if isinstance(e, ast.Subscript):
-            return value(e.value, module)[value(e.slice, module)]
-        if isinstance(e, ast.UnaryOp) and isinstance(e.op, ast.USub):
-            return -value(e.operand, module)
-        if isinstance(e, ast.BinOp):
-            a, b = value(e.left, module), value(e.right, module)
-            return {ast.Add: lambda: a + b, ast.Sub: lambda: a - b, ast.Mult: lambda: a * b, ast.Div: lambda: a / b}[type(e.op)]()
-        raise ValueError(f"head.py cannot work out {ast.unparse(e)!r}: teach `from_cad` or simplify cad's line")
-
-    def rounded(v):
-        return tuple(map(rounded, v)) if isinstance(v, tuple) else round(float(v), 4)
-    return {n: rounded(value(ast.Name(n), "")) for n in NAMES}
 
 
 def parts(d: dict) -> list[tuple]:
@@ -113,20 +62,3 @@ def cage(d: dict) -> tuple:
 
 
 PLUNGER, CAGE, TRIP_MM = parts(DRAWN), cage(DRAWN), DRAWN["TRIP"]
-
-
-def main() -> int:
-    drawn = from_cad()
-    if "--write" in sys.argv:
-        me = Path(__file__)
-        text = me.read_text()
-        a, b = text.index("\nDRAWN = ") + 1, text.index("# end of what --write writes")
-        me.write_text(text[:a] + "DRAWN = {\n" + "".join(f"    {k!r}: {v!r},\n" for k, v in drawn.items()) + "}\n" + text[b:])
-        return 0
-    apart = {k: (DRAWN.get(k), v) for k, v in drawn.items() if DRAWN.get(k) != v}
-    print("the twin's head is cad's" if not apart else f"cad has moved (here, cad's): {apart}\nrun: python3 simulation/twin/head.py --write")
-    return 1 if apart else 0
-
-
-if __name__ == "__main__":
-    sys.exit(main())
