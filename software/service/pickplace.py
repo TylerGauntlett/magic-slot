@@ -531,18 +531,19 @@ class Machine:
     def expected(self, pocket: int) -> float | None:
         """Height the next empty-cup touch should read: the last touch adjusted for our own moves; for a
         pocket never touched, the catalog's count; for a tray pocket just closed, nothing."""
-        row = self.db.execute("SELECT height_mm FROM service_pocket_height WHERE pocket_id = ?", (pocket,)).fetchone()
-        if row:
-            return row[0]
+        height = self._stored(pocket)
+        if height is not None:
+            return height
         return None if pocket == self.input else self._count(pocket) * T
 
     def _new_seat(self, pocket: int) -> bool:
         """A catalogued tray with no stored height: nothing has touched it since it was put back, so its floor may lie up
         to SEAT_MM from the one kept (ICD-05 3.8). Its first touch becomes the baseline (`_pick`, `_settle_seat`)."""
-        return pocket in self.trays and pocket != self.input and not self._stored(pocket)
+        return pocket in self.trays and pocket != self.input and self._stored(pocket) is None
 
-    def _stored(self, pocket: int) -> bool:
-        return self.db.execute("SELECT 1 FROM service_pocket_height WHERE pocket_id = ?", (pocket,)).fetchone() is not None
+    def _stored(self, pocket: int) -> float | None:
+        row = self.db.execute("SELECT height_mm FROM service_pocket_height WHERE pocket_id = ?", (pocket,)).fetchone()
+        return row and row[0]
 
     def _set_height(self, pocket: int, height: float | None) -> None:
         if height is None:
@@ -1825,7 +1826,7 @@ class Machine:
         stored its height, and only `tray_opened` takes that away (it may be back in with another pile, while the card waited
         in `TRAY_HELD`), or a restart of the service with the card on the cup, after which a tray that is in is believed as in all
         of recovery. If not, the tray is not touched, nothing is stored for it, and the caller says what it then knows."""
-        return src not in self.trays or (self._tray_in(src) and (self._stored(src) or src in self.not_opened))
+        return src not in self.trays or (self._tray_in(src) and (self._stored(src) is not None or src in self.not_opened))
 
     def _need_source_in(self, ctx: dict) -> None:
         """In `_pick`, nothing on the cup: a source tray that is out ends the cycle as if it had not begun. Nothing left the tray, so
@@ -2186,10 +2187,14 @@ class Machine:
         self._to_pocket(src)                                      # counts first after a silent restart (T-0242)
         for attempt in range(PICK_ATTEMPTS):
             self._need_source_in(ctx)
+            before = self._stored(src)
             known, slack = self.expected(src), SEAT_MM if self._new_seat(src) else MISMATCH_MM
             found, h0, _ = self._touch(src, carrying=0)
-            if found not in ("match", "unknown"):                 # pulled as the cup came down: that was the bay's floor
-                self._need_source_in(ctx)
+            if src in self.trays and found not in ("match", "unknown"):
+                touched = self._stored(src)
+                self._set_height(src, before)                     # pulled as the cup came down, that was the bay's floor: a look
+                self._need_source_in(ctx)                         # owed must compare with the pile's height, not with it
+                self._set_height(src, touched)
             if (kind == "transfer" and src in self.trays and found in ("floor", "mismatch") and self._count(src)
                     and abs(h0 - known) <= slack):
                 found = "match"                                   # the tray sits higher or lower than before (ICD-05 3.8): the
@@ -2403,7 +2408,7 @@ class Machine:
             if delta >= 1 and not source_right:                   # extra cards arrived: they came off the source with this one
                 if src != self.input:
                     self._mark(src, "height_mismatch", ctx["job_id"])
-                if self._stored(src):                             # not a tray that came out: it keeps no height
+                if self._stored(src) is not None:                 # not a tray that came out: it keeps no height
                     self._set_height(src, self.expected(src) - delta * T)
         if kind == "transfer" and was_suspect:                    # T-0041 rule (c); only reachable by a forced move
             self._mark(dst, "spread", ctx["job_id"])
