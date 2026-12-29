@@ -3,7 +3,7 @@ id: T-0507
 title: Run the commands of the first-build page on the simulated machine, as they are printed
 lane: sim
 phase: F1
-status: claimed
+status: review
 priority: 3
 model: opus
 depends_on: []
@@ -27,12 +27,12 @@ refuses would be met with the machine running. Let CI run them as the page print
 
 ## Acceptance criteria
 
-- [ ] CI takes the helper lines and step 3.4's lines out of B-007 itself (no copy) and runs them against the simulated board, with a smaller count than 110 where the time needs it and with `systemctl` stubbed or left out (say which). It fails if the
+- [x] CI takes the helper lines and step 3.4's lines out of B-007 itself (no copy) and runs them against the simulated board, with a smaller count than 110 where the time needs it and with `systemctl` stubbed or left out (say which). It fails if the
       loop prints anything but one line of `{"result": "ok"}` answers, or if a macro refuses.
-- [ ] The second pass (`ACCEL=1500` after `MEASURE_WALL`) runs too, and the check shows the limit was in force, and what puts it back to 1,000 afterwards.
-- [ ] Step 2.4's `ask gcode_button%20cover_loop` answers `RELEASED` closed and `PRESSED` open; step 3.3's snippet reads the service's real `/api/v1/calibration` answer.
-- [ ] The finding says how long 110 round trips take on the simulated clock; if it is not about ten minutes, B-007 step 3.4 is corrected (count or words).
-- [ ] A planted typo in one command turns the check red. The workflow stays inside its time limit. Finding written with Impacts, Proposed next tasks and Judgment calls.
+- [x] The second pass (`ACCEL=1500` after `MEASURE_WALL`) runs too, and the check shows the limit was in force, and what puts it back to 1,000 afterwards.
+- [x] Step 2.4's `ask gcode_button%20cover_loop` answers `RELEASED` closed and `PRESSED` open; step 3.3's snippet reads the service's real `/api/v1/calibration` answer.
+- [x] The finding says how long 110 round trips take on the simulated clock; if it is not about ten minutes, B-007 step 3.4 is corrected (count or words).
+- [x] A planted typo in one command turns the check red. The workflow stays inside its time limit. Finding written with Impacts, Proposed next tasks and Judgment calls.
 
 ## Out of scope
 
