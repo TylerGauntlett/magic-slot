@@ -499,8 +499,8 @@ empty.** Cards in them change only the time, and the "No trigger" stops of a sag
 
 | | Value |
 | --- | --- |
-| Worst pocket of 35 after a first calibration | median **0.22 mm**, 95th percentile 0.29, worst of 200 0.35 (twin's job: 0.22, 0.29, 0.35); against ±0.75 mm (ICD-01 section 4) and the 0.5 mm bar |
-| The same along each axis, 95th percentile | X 0.22 mm, **Y 0.27 mm** (Y rests on one wall a pocket) |
+| Worst pocket of 35 after a first calibration | median **0.22 mm**, 95th percentile 0.29, worst of 200 0.35 (twin's job: 0.22, 0.29, 0.33); against ±0.75 mm (ICD-01 section 4) and the 0.5 mm bar |
+| The same along each axis, 95th percentile | X 0.22 mm, **Y 0.28 mm** (Y rests on one wall a pocket) |
 | Z: a level's travel height against its true highest wall top | 95th percentile 0.07 mm, worst 0.10 where that top is inside `SET_LEVEL_OFFSET`'s −2.0 to +0.9. **57 of 400 levels** stand higher than +0.9 at the assumed level ±0.8 and bin sd 0.3, and no calibration can take that up: the lip then clears the highest top by as little as 2.8 mm, not 3.5. A floor reads to one touch's noise on the flat, TH-H2 |
 | Photo station (fitted from two scratch pockets, not touched) | within **0.73 mm** (twin's job 0.63); 0.81 at touch sd 0.060, **1.31 at pocket print sd 0.15**. Its view cone and the ±2.5 mm height need far less (row j); the 1.0 mm `test_calibration.py` holds it to is `[assumed]` |
 | First calibration, MVP (three columns) | about **16 minutes**, about **565 touches**, unattended, pockets empty (twin's job: 14 min, 520). Two columns about 10 min, four about 21.7 (`calibration_sim.py --columns 2` and `4`). Before T-0516's search 14 minutes and 350 touches. **With 100 cards in every storage and scratch pocket: the same touches, about 14.7 minutes** (twin's job 12.9), because a touch on a pile ends sooner (T-0405) |
@@ -511,9 +511,9 @@ empty.** Cards in them change only the time, and the "No trigger" stops of a sag
 | Unknown | Holds at (worst mm) | Fails at (walls of 200 over 0.5; worst mm) |
 | --- | --- | --- |
 | Touch repeatability **on a slope**, sd | **0.080** (0.468; twin's job 0.484) | 0.090: the twin's job on 2 (0.518), the service's holds (0.499); 0.100: 5 (0.554) and 4 (0.547) |
-| Bellows give, unequal between walls | **±0.6** (0.461; 0.485) | ±0.75: 1 (0.521; twin's job 2, 0.541). `LIMITS` pins ±1.0 as holding on 48 walls |
+| Bellows give, unequal between walls | **±0.6** (0.461; 0.477) | ±0.75: 1 (0.521; twin's job 2, 0.541). `LIMITS` pins ±1.0 as holding on 48 walls |
 | Each pocket's own print error, sd | 0.05, the assumed (0.35) | 0.15: 1 (0.527; the twin's job 2, 0.535), and step 5's 0.8 mm stops 34 more sound walls of 200 (T-0483) |
-| Print scale | ±0.2 % (0.35) | ±0.5 %: 1 (0.507; twin's 2, 0.558) |
+| Print scale | ±0.2 % (0.35) | ±0.5 %: 1 (0.511; twin's 2, 0.558) |
 | Bellows give 0 to 0.6, lip radius 4.0 to 6.5, the drawn cup's 5.2, slope angle sd 5°, sagging shelf (wall tops sd 0.8), bin shift ±2.0, trays ±0.7 | all hold (worst 0.50, give 0 to 0.6 in the twin's job) | — |
 
 So **TH-H5's 0.050 mm is the line** (lanes/qa/thresholds.md; 0.42 worst at 0.050), and its band to 0.070 passes only
@@ -522,7 +522,7 @@ walls; exit 0 when no pocket is over the bar). Past the limits it fails softly: 
 every case swept, and step 5 stops on most bad builds.
 
 **`SET_POCKET_OFFSET`'s ±3.0 mm stays** (T-0210). With the assumed placement no true offset passed it in 200 builds; at
-turn ±0.5° the job stops on 10 walls of 200, at ±1° on 112, at shift ±3.5 mm on 188, and with trays seated ±0.7
+turn ±0.5° the job stops on 11 walls of 200, at ±1° on 112, at shift ±3.5 mm on 189, and with trays seated ±0.7
 (TH-Y1) on 13; each such stop names a pocket, correctly. **How far a joined bin may sit from its place is stated in ICD-01 section 6,
 row "Bin placement"** (T-0247), and not here: less shift and more turn than these runs draw (`as_built.ASSUMED`), and less than
 they draw at the pocket. That row also says what else the ±3.0 has to take; a bin outside it is reseated. Raising the limit to 4.0
