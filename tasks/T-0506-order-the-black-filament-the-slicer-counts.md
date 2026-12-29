@@ -3,7 +3,7 @@ id: T-0506
 title: Count the filament spools from the slicer's grams, so the parts list holds the black PLA the print plan needs
 lane: bom
 phase: F1
-status: claimed
+status: review
 priority: 1
 model: opus
 depends_on: [T-0473, T-0474]
@@ -27,16 +27,16 @@ list, but its check reads only that each piece has a filament row, so it can rea
 
 ## Acceptance criteria
 
-- [ ] S-086, S-081 and S-087 are counted from the slicer's grams (or the finding says why not), `photo_station` under S-086, and the number of spools of each is at least what the plan's
+- [x] S-086, S-081 and S-087 are counted from the slicer's grams (or the finding says why not), `photo_station` under S-086, and the number of spools of each is at least what the plan's
       table asks for; or the finding shows why fewer reach.
-- [ ] A check that CI runs fails, by name, when the plan's table asks for more spools of a row than the register has.
-- [ ] The register, the order page and the print plan are written again from their scripts and agree; the finding gives the old and new totals (`build_bom.py --changes`).
-- [ ] *(Added by review of T-0474, 2026-12-28; the reason for priority 1)* **The grey and the black bin are swapped.** `bin_shell_io` (bin01, position 7's walls round the card) is
+- [x] A check that CI runs fails, by name, when the plan's table asks for more spools of a row than the register has.
+- [x] The register, the order page and the print plan are written again from their scripts and agree; the finding gives the old and new totals (`build_bom.py --changes`).
+- [x] *(Added by review of T-0474, 2026-12-28; the reason for priority 1)* **The grey and the black bin are swapped.** `bin_shell_io` (bin01, position 7's walls round the card) is
       printed in grey S-081 and `bin_shell_cam` (bin00, bay 1 under the card) in black S-086, as ICD-06 section 1a asks: `GREY_IN_MACHINE` and S-081's "used for" in
       `build_bom.py`, plates W5 and W6 and their note in `cad/print_set.py`, the plan written again. A test fails when the grey piece is not the one that holds position 7
       (`station_pockets()` in `cad/parts/bin_shell.py`, or bin01's `part` in `demo/cad_positions.json`).
-- [ ] The cost of one more column uses the same grams.
-- [ ] `bom`, `cad / build`, `release checks` and `board` pass. Finding with evidence tags, Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
+- [x] The cost of one more column uses the same grams.
+- [x] `bom`, `cad / build`, `release checks` and `board` pass. Finding with evidence tags, Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
 
 ## Out of scope
 
