@@ -3,13 +3,13 @@ id: T-0522
 title: Take the touch at a pile's edge out of B-002, and retire the script behind it
 lane: qa
 phase: F1
-status: todo
+status: claimed
 priority: 2
 model: opus
 depends_on: [T-0516]
 needs: none
 outputs: [human/bench/B-002-pick-rig.md, lanes/qa/thresholds.md, lanes/qa/findings/T-0522.md]
-claimed_by:
+claimed_by: R-20261229-1002-worker-T-0522
 ---
 
 ## Goal
