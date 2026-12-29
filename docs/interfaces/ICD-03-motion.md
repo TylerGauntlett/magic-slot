@@ -434,8 +434,9 @@ the right side of this limit.
      wall top, else inward; if that one is not on the slope, 0.8 mm the other way;
    - a touch here that trips nothing ("No trigger") means the head's body stands on something: the job stops and names the pocket. It
      is not tried again;
-   - **a tray's walls are read against its own floor's touch + 36.0 mm**, its drawn depth, not against the land beside it: that is shared with parts
-     which sit up to 0.5 mm higher or lower than a tray pushed shut (TH-Y3; T-0516);
+   - **a tray's walls are read against its own floor's touch + 36.0 mm**, its drawn depth, where that is lower than the land beside it: that
+     land is shared with parts which sit up to 0.5 mm higher or lower than a tray pushed shut (TH-Y3; T-0516). Cards left in the tray only raise the sum,
+     and then the land is taken;
    - the wall is where the line through the two reaches **0.5 mm below the measured wall top** (near the top edge,
      which is printed in X and Y and so moves least with the slope's angle);
    - a touch refused `E_BAD_PARAMETER` (outside the reach) ends that wall's search with nothing found.

@@ -785,6 +785,12 @@ def test_trays_pushed_shut_at_any_height_are_found(job):
             return self.rec.walls[pid]
     assert max(run(job, s) for s in range(12)) <= WORST_MM
     assert sum(run(ByTheLand, s) > WORST_MM for s in range(12)) >= 1
+    t = twin(BASE, seed=3, noise=0.030)                                  # cards left in the trays: the land counts then, as before
+    for p, n in zip(t.layout.trays, (1, 4, 40)):
+        t.load(p, ["card"] * n)
+    t.home(), t.measure_wall()
+    job(t).run()
+    assert max(C.errors(t)[p] for p in t.layout.trays) <= WORST_MM
 
 
 # ---- a tray's height at each seating (TH-Y3; T-0368) --------------------------------------------------------------
