@@ -1898,20 +1898,20 @@
   {
    "id": "pump",
    "bom_id": "S-007",
-   "name": "24 V vacuum pump (Opulo LumenPnP set)",
+   "name": "24 V vacuum pump (Kamoer KVP04-1.1-24)",
    "lane": "mech",
    "category": "pneumatics",
    "shape": "box",
    "size_mm": [
-    35,
-    70,
-    45
+    27,
+    61,
+    27
    ],
-   "size_tag": "[assumed] the seller's page states no dimensions; B-002 measures the part",
+   "size_tag": "[verified: Kamoer OEM catalogue 2025, p. 30, 2026-12-29] 61 x 27 x 27; ports' place [assumed]",
    "position_mm": [
     262.5,
     41.5,
-    -39.5
+    -48.5
    ],
    "rotation_deg": [
     0,
@@ -1926,26 +1926,26 @@
    "fidelity": "concept",
    "source": "cad/parts/bin_shell.py (T-0183 draws its seat; place from lanes/mech/base_layout.py, T-0089)",
    "replaced_by": null,
-   "note": "Base 2's front compartment, long side front to back, on four rubber feet standing in collars printed in the floor (T-0183); ports up. Size unmeasured until B-002.",
+   "note": "Base 2's front compartment, long side front to back, on four rubber feet standing in collars printed in the floor (T-0183). How its round motor sits on them: T-0413.",
    "outside": false
   },
   {
    "id": "valve",
-   "bom_id": "S-007",
-   "name": "24 V 3-way vent valve (Opulo LumenPnP set)",
+   "bom_id": "S-089",
+   "name": "24 V 3-way vent valve (Clippard EV-3-24)",
    "lane": "mech",
    "category": "pneumatics",
    "shape": "box",
    "size_mm": [
-    40,
-    22,
-    30
+    22.2,
+    22.2,
+    39.6
    ],
-   "size_tag": "[assumed] the seller's page states no dimensions",
+   "size_tag": "[verified: Clippard electronic-valves catalogue, pp. 10 and 16, 2026-12-29] 0.875 x 1.560 in",
    "position_mm": [
     315,
     111,
-    -32
+    -27.2
    ],
    "rotation_deg": [
     0,
@@ -1961,7 +1961,7 @@
    "fidelity": "concept",
    "source": "cad/parts/bin_shell.py (T-0183 draws its seat; place from lanes/mech/base_layout.py, T-0089)",
    "replaced_by": null,
-   "note": "On base 2's deck, held by a cable tie through two slots in the deck (T-0183).",
+   "note": "Upright on base 2's deck, ports left and right, vent hole on top. Its two #6-32 screws up through the deck are not drawn (T-0413).",
    "outside": false
   },
   {
@@ -2849,7 +2849,7 @@
   {
    "id": "w-pump",
    "bom_id": "S-007",
-   "name": "Pump leads (harness in the Opulo set)",
+   "name": "Pump leads (the pump's own)",
    "lane": "elec",
    "category": "wiring",
    "kind": "wire",
@@ -2864,12 +2864,12 @@
     [
      300,
      60,
-     -20
+     -28
     ],
     [
-     265,
+     270,
      45,
-     -16
+     -36
     ]
    ],
    "closed": false,
@@ -2887,8 +2887,8 @@
   },
   {
    "id": "w-valve",
-   "bom_id": "S-007",
-   "name": "Valve leads (harness in the Opulo set)",
+   "bom_id": "S-089",
+   "name": "Valve leads (the valve's own, 18 in)",
    "lane": "elec",
    "category": "wiring",
    "kind": "wire",
@@ -3384,18 +3384,18 @@
    "points_mm": [
     [
      262.5,
-     60,
-     -17
+     68,
+     -38
     ],
     [
      280,
      94,
-     -12
+     -22
     ],
     [
-     300,
+     304,
      111,
-     -17
+     -42
     ]
    ],
    "closed": false,
@@ -3422,14 +3422,14 @@
    "size_tag": "[verified: https://www.zoro.com/zoro-select-tubing-poly-4mm-od-200-psi-red-pu04mar/i/G0334485/, 2026-12-05] (Zoro Select PU04MAR, register S-011 since T-0136) 4 mm outside diameter",
    "points_mm": [
     [
-     335,
+     326,
      111,
-     -25
+     -42
     ],
     [
-     350,
+     354,
      111,
-     -37
+     -42
     ]
    ],
    "closed": false,
@@ -4256,6 +4256,10 @@
   {
    "bom_id": "S-031",
    "reason": "alternative part: barbed tee assortment, used only if the pump's ports need soft tube; S-014 is drawn"
+  },
+  {
+   "bom_id": "S-090",
+   "reason": "small part: the valve's two push-in fittings are not drawn one by one (T-0534)"
   },
   {
    "bom_id": "S-034",

@@ -81,10 +81,12 @@ READ_ON.update({i: "2026-12-29" for i in (
     "S-001", "S-028", "S-029", "S-002", "S-004", "S-030", "S-010", "S-013", "S-016", "S-008", "S-034", "S-035", "S-021", "S-022", "S-023",
     "S-025", "S-039", "S-083", "F-001", "S-041", "S-045", "S-046", "S-049", "S-050", "S-051", "S-053", "S-054", "S-055", "S-043", "S-056",
     "S-058", "S-059", "S-060", "S-061", "S-062", "S-063", "S-065", "F-028", "S-070", "S-079", "S-077", "S-080", "S-085", "S-086", "S-087",
-    "S-007", "S-076",
+    "S-076",
     # through the session's page reader
     "S-003", "S-005", "S-006", "S-012", "S-014", "S-015", "S-017", "S-018", "S-026", "S-031", "S-032", "S-042", "S-044", "S-047", "S-048",
     "S-052", "S-057", "S-066", "S-067", "S-068", "S-071", "S-072", "S-074", "S-075", "S-078", "F-012")})
+# T-0534: the pump and the valve with published 24 V ratings, and the valve's fittings (lanes/mech/findings/T-0534.md).
+READ_ON.update({i: "2026-12-29" for i in ("S-007", "S-089", "S-090")})
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 OUT = ROOT / "release" / "bom" / "bom.csv"
 REL = "release/bom/bom.csv"
@@ -135,8 +137,15 @@ R = [
  ("S-005", "Bellows suction cup Schmalz 10.01.06.00086 (FSGA 11 SI-55 M5-AG; 13 mm max dia, 1.5 folds, silicone, M5)", 2, "15.19", "Zoro", "G911938482",
   "https://www.zoro.com/schmalz-bellow-suction-cup-15-10010600086/i/G911938482", "stock not shown on page", "O-003", "yes", "B-002",
   "same part, Automation Distribution https://automationdistribution.com/schmaltz-fsga-11-si-55-m5-ag (price only in cart)"),
- ("S-007", "24 V vacuum pump and 24 V 3-way valve, harnessed (Opulo LumenPnP v4 pair: put BOTH in the cart, Vacuum Pump (v4) $15.00 and Solenoid Valve (v4) $15.00)", 1, "30.00", "Opulo", "ASM-0083 (pump, Right) and PNU-0015 (valve)",
-  "https://www.opulo.io/products/right-head-wired-vacuum-pump-v4", "both InStock in the page data (read through CI 2026-12-29); the valve's own page: https://www.opulo.io/products/solenoid-valve-v4. They replace Opulo's $40.00 Vacuum Pump and Valve Set, whose page answers 404 since 2026-12-29 (T-0502). Neither page states the voltage, the valve's ways or a size: 24 V and 3-way are [assumed: from the set they succeed and the maker's 24 V machine; settled by B-002 step 3]; ask the seller before ordering. Each lead ends in a PH plug", "O-003", "yes", "B-002", "none chosen (ADR-0002); if the pair is not 24 V, ADR-0002's P2 (S-008 and S-009) needs a second supply rail"),
+ ("S-007", "Vacuum pump, 24 V DC, 0.17 A, brushless diaphragm, 1.1 L/min, -40 kPa, Kamoer KVP04-1.1-24 (61 x 27 x 27 mm): red to plus, never the other way round", 1, "75.20", "iColorPro", "KVP04-1.1-24",
+  "https://www.icolorpro.com/products/kvp04-1-1-24-ink-pump", "'Add to cart', no stock count (read by the session; the CI runner gets 403). Voltage, vacuum and flow are this page's; current, life and size are the maker's sheets' (lanes/mech/findings/T-0534.md). It replaces Opulo's v4 pump, whose maker publishes no voltage. Tube size and plug are not stated: B-002 step 1 measures them", "O-003", "yes", "B-002; machine: vacuum",
+  "the same pump at electronicscomp.com (India), Rs 1,900 before tax, 2 in stock (read 2026-12-29) https://www.electronicscomp.com/kamoer-24v-0.17a-1100ml-min-mini-vacuum-pump; Amazon B096JR3569 is the 24 V version too (price not readable); the 12 V version of the same pump does not do"),
+ ("S-089", "Air valve, 3-way, normally closed, 24 V DC, 0.67 W, 28 in Hg vacuum to 105 psi, #10-32 ports, 18 in wire leads, Clippard EV-3-24 (22 mm across, 40 mm tall): cup to pump when powered, cup to open air when not", 1, "41.18", "AHE", "EV-3-24 (CP14280C)",
+  "https://aheinfo.com/product/clippard-ev-3-24-elec-valve/", "'Call to Check Availability'; 'Typical Factory Lead Time (If No Stock): 1 - 2 Weeks Estimated'; not shipped to California or abroad, not returnable (read by the session; the CI runner gets 403)", "O-003", "yes", "B-002; machine: vacuum",
+  "Hyspeco EV-3-24 $39.59, 'Backordered' (read 2026-12-29) https://www.hyspeco.com/itemdetail/EV-3-24; M-EV-3-24 is the same valve with M5 ports; not SMC VT307V (24 V, 4 W): 54.5 x 33.2 x 29.5 mm does not fit its place"),
+ ("S-090", "Push-in fitting, #10-32 male to 5/32 in (4 mm) tube, SMC KQ2H03-32A: the valve's two ports", 3, "3.39", "Zoro", "G5000931",
+  "https://www.zoro.com/smc-male-adapter-532-in-tubexunf-kq2h03-32a/i/G5000931/", "no stock wording on the page; 'Possible to use in vacuum to -100 kPa' on Automation Distribution's page of the same part", "O-003", "yes", "B-002; machine: vacuum",
+  "Automation Distribution, pack of 10, $16.10, 11,383 in stock (read 2026-12-29) https://automationdistribution.com/smc-kq2h03-32a-pack-of-10/"),
  ("S-010", "Pressure sensor breakout, MPRLS 0-25 psi absolute, I2C", 1, "29.95", "Adafruit", "3965",
   "https://www.adafruit.com/products/3965", "65 in stock", "O-003", "optional",
   "no bench test since T-0161 (the rig uses S-049 with S-050); kept as an optional spare sensor that needs a soldered header (T-0231)",
@@ -828,7 +837,7 @@ STALE_DAYS = 30                                  # ADR-0023 decision 3, OP-8; re
 CHEAP_SPARE = D("5.00")                          # one spare is added for a bench-touched line at or under this unit
                                                  # price when its seller is already in the cart [assumed: T-0120, C-T0120-3]
 PARCEL = D("10.00")                              # shipping allowance per paid parcel [assumed: T-0022]
-# Free-shipping thresholds that could be read (T-0022; all read again or first read by T-0214 on 2026-12-25). igus, Opulo
+# Free-shipping thresholds that could be read (T-0022; all read again or first read by T-0214 on 2026-12-25). igus
 # and the rest show a rate only in the cart.
 FREE_SHIP = {
     "Zoro": (D("50"), "[verified: https://www.zoro.com/miniature-ball-bearings/c/7607/, 2026-12-25] (after sign-in)"),
@@ -854,7 +863,7 @@ ALTERNATE = {
 AT_RISK = {}
 AT_RISK.update({i: "B-001" for i in ("S-002", "S-003", "S-004", "S-030", "S-057", "S-078")})
 AT_RISK.update({i: "B-002 stage 1" for i in ("S-005", "S-006", "S-007", "S-008", "S-009", "S-011", "S-012",
-                                             "S-013", "S-014", "S-016", "S-031", "S-049", "S-050")})
+                                             "S-013", "S-014", "S-016", "S-031", "S-049", "S-050", "S-089", "S-090")})
 AT_RISK.update({i: "B-002 stage 2" for i in ("S-020", "S-021", "S-022", "S-024", "S-025", "S-026")})
 
 # Spares, every bought row (T-0120): what is used, what is over, and why. validate() refuses a bought row without one.
@@ -864,7 +873,9 @@ SPARES = {
     "S-004": "5 m roll, about 0.2 m used: the roll is its own spare",
     "S-030": "2 used on the bench (one per lit strip), none in the machine (T-0478); **1 spare added by T-0120**: $1.29, clips crack, and the seller ships from China in 7-12 days",
     "S-005": "1 used; 1 spare: the cup is the part B-002 wears",
-    "S-007": "1 pump and 1 valve used; none spare ($15 each): a failed pump is a supplement",
+    "S-007": "1 used; none spare ($75.20): a failed pump is a supplement",
+    "S-089": "1 used; none spare ($41.18): a failed valve is a supplement",
+    "S-090": "2 used, one in each port of the valve; 1 spare: $3.39 in the Zoro cart already",
     "S-010": "none used since T-0161; optional: a spare for S-049 (the same sensor chip), if one is wanted",
     "S-011": "100 ft, about 2 m used: the reel is its own spare",
     "S-012": "1 used (the cup); 1 spare",
@@ -969,8 +980,9 @@ RECHECK = {
     "S-023": "end-of-life ('Last Chance'); cut by hand (T-0205, restated by T-0266): OpenBuilds cuts to order with no fee printed, but sells each piece as the next standard length up at a price no reader could get on 2026-12-13; if its rail prices can be read by then, five standard lengths cut to 543, 543, 236, 216 and 216 mm are the swap",
     "S-051": "out of stock at the seller on 2026-12-29, and four are needed: look again at the order point; then RS (back order, about 3 weeks), Mouser (302 expected 2027-03-15) or The Pi Hut in the UK (4 left)",
     "S-077": "the page shows no stock count, only 'InStock' in its data",
-    "S-007": "the page states no voltage: ask Opulo whether pump and valve are 24 V and the valve 3-way before ordering, and put both in the cart (two products, one line here)",
-    "S-005": "Zoro shows no stock on its pages: check this line and every Zoro line in the cart (F-003 to F-028, S-011, S-012, S-014, S-031, S-044, S-071, S-073 to S-076, S-078, S-081, S-082, S-088)",
+    "S-007": "the page shows a cart button and no stock count, and says a buyer's mistake is not refunded: the part must read KVP04-1.1-24, the 24 V one",
+    "S-089": "call or write first: stock is not shown, a factory order takes 1 to 2 weeks, the seller does not ship to California and does not take it back; Hyspeco ($39.59) had it on back order on 2026-12-29",
+    "S-005": "Zoro shows no stock on its pages: check this line and every Zoro line in the cart (F-003 to F-028, S-011, S-012, S-014, S-031, S-044, S-071, S-073 to S-076, S-078, S-081, S-082, S-088, S-090)",
     "S-039": "2 to 3 weeks to ship; in the cart, try 32 links instead of the 50 priced, and see the shipping charge and any small-order charge (none is stated on the page)",
     "S-083": "2 to 3 weeks to ship; with S-039 from the same seller: try 16 links instead of the 60 priced",
     "S-047": "24 left on 2026-12-29, in the seller's China warehouse only: the longest delivery of the three motors",
@@ -1002,6 +1014,8 @@ SESSION_ONLY = {
     "ZYLtech": "answers the CI runner with a script challenge",
     "SMC Pneumatics": "answers the CI runner with 'Access Denied'",
     "eBay (Mr-Label)": "refuses the CI runner",
+    "iColorPro": "answers the CI runner with a verification page (403)",
+    "AHE": "answers the CI runner with a script challenge (403)",
     "Jameco": "answers the CI runner with a script challenge",
     "OpenBuilds": "its hosts do not resolve from the CI runner",
 }

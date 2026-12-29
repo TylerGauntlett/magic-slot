@@ -30,7 +30,9 @@ Delivered by O-003 (its bench subset, ⚑):
 | Item | ID | Qty | Notes |
 | --- | --- | --- | --- |
 | Bellows suction cup, Schmalz 10.01.06.00086, silicone, M5 thread | S-005 | 2 | One spare. Lip about 10.4 mm across `[assumed: finding T-0022]` |
-| 24 V vacuum pump and 24 V 3-way valve, with harness (Opulo) | S-007 | 1 | Port sizes, connector and wire colours are not published: step 1 records them |
+| 24 V vacuum pump, Kamoer KVP04-1.1-24 | S-007 | 1 | Port sizes, plug and wire colours are not published: step 1 records them. **Not the 12 V version**: step 1 reads the label |
+| 24 V 3-way valve, Clippard EV-3-24 | S-089 | 1 | Ports `IN` and `OUT`, #10-32; the vent is the small hole in its top |
+| Push-in fitting, #10-32 thread to 4 mm (5/32 in) tube, SMC KQ2H03-32A | S-090 | 2 | Into the valve's two ports, snug by hand and a little more: its maker allows 9 in-lb (1 N·m) at most |
 | Vacuum sensor with plugs, SparkFun Qwiic MicroPressure SEN-16476 (MPRLS), I2C address 0x18 | S-049 | 1 | **The machine's own sensor** (ADR-0019), so the bench tests the part that is built in. Its port takes tube of 2.5 mm inside diameter, as S-011 is `[verified in ADR-0019]`. No soldering |
 | Qwiic to female-socket cable, 4-pin, 150 mm | S-050 | 1 | The sensor to the Pi's pins, no breadboard. S-049 and S-050 are machine lines of O-003, both in the bench subset (⚑) since T-0231. The Adafruit board S-010, if it was ordered, does the same job wired by the same pad names, after soldering its header |
 | Polyurethane tube, 4 mm outside, 2.5 mm inside | S-011 | 1 reel | 2.0 m is used |
@@ -157,12 +159,13 @@ while True:
 **C. Power.** Plug the adapter into one S-033 and, before anything else is connected, measure across its two screw
 terminals with the multimeter: about 24 V. Mark which terminal is + `[assumed: the centre pin is +]`. Unplug.
 
-**D. Pump**: its two wires to + and − (red to + `[assumed]`). Use jumper wires pushed into the harness plug if they
+**D. Pump**: only after step 1 has read its label. Its two wires to + and −, **red to +** `[assumed]`: its motor is brushless, and the wrong way round
+may kill it. If step 1 found other colours or more than two wires, look for a + on the label first. Use jumper wires pushed into the plug if they
 fit; if not, cut the plug off and strip 6 mm (the board takes bare wire later anyway `[assumed]`).
 
-**E. Valve**: one wire to −. Leave the other free: touching it to + switches the valve. That is your "release" key.
+**E. Valve**: one wire, either of the two, to −. Leave the other free: touching it to + switches the valve. That is your "release" key.
 
-**F. Air.** Pump inlet → valve → splitter → 2.0 m of S-011 → S-012 → cup. The sensor goes on the splitter's third
+**F. Air.** Pump inlet (the port that sucks) → valve `IN`, valve `OUT` → splitter → 2.0 m of S-011 → S-012 → cup. The sensor goes on the splitter's third
 leg: a short length of S-011 pushes straight onto S-049's port. Leave the 2 m tube coiled; do not shorten it (the
 machine's tube is that long). Use the push-in tee S-014 where the 4 mm tube fits a port, a barbed tee from S-031 and
 a sleeve of S-013 where it does not.
@@ -182,15 +185,18 @@ check again.
 
 ## Stage 1: steps
 
-1. Before plumbing, measure and write down the outside diameter of each port on the pump and the valve, the kind of
-   plug on the harness and the wire colours. Also:
+1. **First read the labels, before anything gets 24 V.** Write down every word on the pump and on the valve. The pump must say **24 V** (KVP04-1.1-**24**), the
+   valve **24** (EV-3-**24**). If either says 12 V, or no voltage at all, do not connect it: write that down and stop here.
+   Then, before plumbing, measure and write down the outside diameter of each port on the pump, the kind of
+   plug on its wires and the wire colours. Also:
    - **The pump's underside**: is it flat, round, or ribbed? Its length and width, and a photo from below with the ruler beside it. The machine stands
-     it on four rubber feet, and its maker hangs it in rubber bands `[verified: finding T-0399]`; `cad` draws the seat from this.
-   - **The valve's wires**: is one marked + (red, a stripe, a sign)? The maker says of the pump's two that the way round does not matter, and nothing of the valve's `[verified: finding T-0399]`.
+     it on four rubber feet; `cad` draws the seat from this.
+   - **The pump's wires**: how many, and is one marked + (red, a stripe, a sign)? The way round matters. **The valve's**: is one marked? Its maker says nothing of a plus.
    - **How long** the pump's and the valve's wires are, from the body to the plug (mm).
 2. Wire and plumb as in A to H above.
-3. With the multimeter in series, measure the current of the pump alone, then of the valve alone, at 24 V.
-4. Pump on. Find out which valve state grips: block the cup with a fingertip and watch `vac.py` with the valve
+3. With the multimeter in series, measure the current of the pump alone, then of the valve alone, at 24 V. About 0.17 A and 0.03 A are expected `[verified: ADR-0002
+   Amendment 1]`. If the meter can hold a peak, write down the pump's at the start too. Over 0.5 A running: unplug, and write it down.
+4. Pump on. Check which valve state grips (by its drawing: with its wire on +): block the cup with a fingertip and watch `vac.py` with the valve
    wire off and then on +. Write down which state gives the lower reading ("grip") and which lets it rise ("vent").
    Record three readings of each: **pump off** (the air), then gripping with the cup open, with the cup blocked, and (in step 6) with a card on the cup.
    Subtract each from the pump-off reading: the machine calls a card "held" when the line is more than 10 kPa under it (TH-P19). Then the **leak-down**: cup
@@ -415,8 +421,8 @@ Added by T-0239: two things to read before anything big is printed or cut.
 
 | ID | Measurement | Pass mark | Result |
 | --- | --- | --- | --- |
-| — | Pump and valve port outside diameters (mm); harness plug; wire colours; the pump's underside (shape, size, photo); a plus on the valve's wires?; length of both pairs of wires (mm) | record only: `cad` draws the pump's seat, `elec` settles the valve's plus and the two leads `W06`, `W07` | |
-| — | Pump current; valve current at 24 V (mA) | record only (sizes the supply) | |
+| — | **The words on the pump's and the valve's labels: 24 V on both?** Pump port outside diameters (mm); its plug; wire colours; the pump's underside (shape, size, photo); a plus on the valve's wires?; length of both pairs of wires (mm) | record only: `cad` draws the pump's seat, `elec` settles the valve's plus and the two leads `W06`, `W07` | |
+| — | Pump current, running and at the start; valve current at 24 V (mA) | record only; about 170 and 28 expected, the board allows 500 and 210 | |
 | — | Which valve state grips | record only | |
 | — | `vac.py` in open air (kPa) | record only; 95 to 103 expected | |
 | TH-P19 | Sensor reading, pump off; then how far under it: cup open / cup blocked / card on cup (kPa, three each) | cup open **at most 5 kPa** under the pump-off reading; blocked and card-on **at least 20 kPa** under it, every reading. A miss: `app` moves the machine's 10 kPa line to midway between the two; under 10 kPa apart, `mech` looks at the head | |

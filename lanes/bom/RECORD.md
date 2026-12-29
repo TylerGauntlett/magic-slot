@@ -179,7 +179,7 @@ rule, which parts are alternates, and accepting many parcels for now (finding T-
 
 | Prefix | Means | Allocated by | Example |
 | --- | --- | --- | --- |
-| `S-nnn` | Sourced: anything bought | `bom` | S-007, the pump and valve |
+| `S-nnn` | Sourced: anything bought | `bom` | S-007, the pump |
 | `P-nnn` | Printed part (a letter marks a variant, P-004a) | `cad` | P-003, the pick head |
 | `F-nnn` | Fasteners | `bom` | F-001, T-nuts and screws for the rail |
 | `B-nnn` | A bench request, never a part | the task that writes the request | B-002, the pick rig |

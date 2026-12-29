@@ -23,13 +23,8 @@ jobs:
       - name: Download and render
         run: |
           mkdir -p out
-          # TEMPORARY for T-0534, restored before review
-          UA="Mozilla/5.0"
-          curl -sSL --retry 3 -A "$UA" -o out/full.skip "https://www.clippard.com/downloads/PDF_Documents/Clippard%20Full%20Line%20Catalog/Clippard%20Catalog%20by%20Section/electronic-valves.pdf" || true
-          sudo apt-get install -y -qq qpdf > /dev/null; qpdf out/full.skip --pages . 1-18 -- out/clip.pdf || true; rm -f out/full.skip
-          for u in "https://www.clippard.com/part/EV-3-24" "https://www.clippard.com/part/M-EV-3-24" "https://aheinfo.com/product/clippard-ev-3-24-elec-valve/" "https://aheinfo.com/product/clippard-m-ev-3-24-elec-valve/"; do
-            echo "=== PAGE $u"; curl -sSL --max-time 40 -A "$UA" -w "\nHTTP %{http_code}\n" "$u" | python3 -I -c "import re,html,sys;t=sys.stdin.buffer.read().decode('utf-8','replace');t=re.sub(r'(?s)<(script|style)[^>]*>.*?</(script|style)>',' ',t);print(re.sub(r'\\s+',' ',html.unescape(re.sub(r'<[^>]+>',' ',t)))[:6000])" || true
-          done
+          # Omron D2F, Cat. No. B036-E1-08 (cad/bought/d2f.py evidence tag)
+          curl -sSL --retry 3 -A "Mozilla/5.0" -o out/d2f.pdf https://www.farnell.com/datasheets/659393.pdf || true
           for f in out/*.pdf; do
             [ -s "$f" ] || continue
             file "$f"; pdfinfo "$f" || true

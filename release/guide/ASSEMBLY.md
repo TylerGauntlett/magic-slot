@@ -893,13 +893,13 @@ Nothing is plugged into the wall in this chapter. The Pi's power cord comes in l
 
 ### Step 4.2 · Tie the valve and the tee to the board deck, and hang two loops
 
-- **Parts:** 1 × board deck (`bin_deck_board`, P- not allocated), 1 × valve (S-007), 1 × push-in tee (S-014), 9 × cable tie (S-076)
+- **Parts:** 1 × board deck (`bin_deck_board`, P- not allocated), 1 × valve (S-089), 1 × push-in tee (S-014), 9 × cable tie (S-076)
 - **Tools:** scissors
 - **Picture:** required (the deck from above: three small cells at the left, the valve in the middle, the tee at the right, each tie through two slots; from below: the strap in the groove between the slots' rear ends) — `img/A-4.2.png`, not rendered yet
 - **Way round:** Ribs up, the row of three cells at the left, the three screw holes toward you. The valve goes between the left pair of slots, the tee between the right pair. Under the deck a shallow groove joins the rear ends of each pair: the strap lies in it. One tie is too short: hook three end to end for the valve, two for the tee. Last come two loops for the cable chain, in the four small slots near the right end, two hooked ties each: down through a front slot, up through the slot behind it, head on top, closed by two or three teeth only.
 - **Do:** Through each pair of slots, pass its strap of ties under the deck and close it on top, tight but for the two loops.
 - **Check:** Valve and tee do not slide. Under the deck both straps lie in their grooves: a finger drawn along the underside meets nothing that stands out. All openings for tubes are free. At the right end two loose loops hang about 20 mm below the deck.
-- **If not:** If a strap stands out, slide it to the rear end of its slots, where the groove is, and pull again. If a tie's head is underneath, pull the strap on through the slot until the head is above. If the strap is too short, hook in one more tie. `OPEN`: what to do if your valve does not fit between the slots, whose places are drawn for a guessed size → `cad` (B-002 measures the valve)
+- **If not:** If a strap stands out, slide it to the rear end of its slots, where the groove is, and pull again. If a tie's head is underneath, pull the strap on through the slot until the head is above. If the strap is too short, hook in one more tie. `OPEN`: the valve now bought stands upright, 22 mm across and 40 mm tall, and lets air in through a small hole in its top, which no tie may cover; its own two screw holes underneath have no holes in the deck yet → `cad` (T-0413)
 
 ### Step 4.3 · Screw the board deck into the board base
 
@@ -930,7 +930,7 @@ Nothing is plugged into the wall in this chapter. The Pi's power cord comes in l
 - **Way round:** The four round collars are on the floor, to the left of the tray. First stand one foot in the middle of each, its sticky side up. The pump's long side runs from front to back, its openings for tubes up.
 - **Do:** From above, press the pump down onto the four sticky feet.
 - **Check:** The pump stands on all four feet, touches neither the board nor a wall, and comes up with its feet when you lift it a little.
-- **If not:** `OPEN`: what to do if your pump has no flat underside for the feet. Its maker hangs it in rubber bands, and gives no size; the collars are drawn for a guessed one → `cad` (B-002 measures the pump; proposed in finding T-0399)
+- **If not:** `OPEN`: what to do if your pump has no flat underside for the feet. It is 61 × 27 × 27 mm with a round motor, and the collars are drawn for a wider one → `cad` (T-0413; B-002 looks at the pump)
 
 ### Step 4.6 · Cut the threads for the Pi in the Pi deck
 

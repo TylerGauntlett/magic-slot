@@ -16,6 +16,9 @@ Note 2026-12-25 (T-0240): with both cable loops drawn (T-0406, T-0445), the one 
 columns alike** `[derived from assumed: lanes/elec/scripts/cable_runs.py]`: the chains are as long at every width, so no 216 mm is added a column. **2.0 m
 in one piece is enough**, and replaces the 2,022 mm above. ICD-02 section 4 has the figure.
 
+**Amendment 1 (T-0534, 2026-12-29) at the end replaces the pump and the valve (P1): Opulo's set is no longer sold.** The cup, the circuit and
+the double-pick decisions stand. "P1" and "LumenPnP pump" below are the history of the choice.
+
 All lookups in this ADR were made on 2026-12-01. Prices are list prices before tax and shipping.
 
 ## Context
@@ -159,3 +162,39 @@ intake runs supply that.
 
 Revisit this ADR if ICD-01 changes the pocket pitch or reach by more than the 2.0 m tube allows, or if `elec`
 chooses a supply other than 24 V.
+
+## Amendment 1 (T-0534, 2026-12-29): the pump and the valve
+
+**Opulo's set (P1) is gone**: its page answers 404 [verified: https://www.opulo.io/products/vacuum-pump-and-valve-set, 2026-12-29, finding T-0502].
+The maker's v4 pump and v4 valve ($15.00 each) followed it, and **no page of the maker states their voltage**: not the two product pages, not the
+control box's guide, not the parts list in its repository (`bom.json` at 64cf68d5, which only points back to the shop). Finding T-0534 lists what was
+read. The order comes before B-002, so a part whose voltage nobody states cannot be in it.
+
+**In its place, two parts with published 24 V ratings:**
+
+| | Pump: **Kamoer KVP04-1.1-24** (S-007) | Valve: **Clippard EV-3-24** (S-089) |
+| --- | --- | --- |
+| Voltage | 24 V [verified: https://www.icolorpro.com/products/kvp04-1-1-24-ink-pump, 2026-12-29] | 24 V, 90 to 150 % of it [verified: https://www.clippard.com/part/EV-3-24, 2026-12-29] |
+| Current, power | 0.17 A under load [verified: https://www.electronicscomp.com/kamoer-24v-0.17a-1100ml-min-mini-vacuum-pump, 2026-12-29]; 5 W [verified: https://shop12456.sfstatic.io/upload_dir/shop/slangepumper/catalogues/Kamoer-OEM-Catalogue-2025.pdf, p. 30, 2026-12-29] | 0.028 A, 0.67 W [verified: the same page]; the catalogue allows continuous duty |
+| Vacuum | −40 kPa, 1.1 L/min [verified: the same catalogue] | 28 in Hg (about −95 kPa) to 105 psi [verified: https://aheinfo.com/product/clippard-ev-3-24-elec-valve/, 2026-12-29] |
+| Ways | — | 3-way, normally closed: powered, IN joins OUT; unpowered, OUT joins the vent hole in its top [verified: https://www.clippard.com/downloads/PDF_Documents/Clippard%20Full%20Line%20Catalog/Clippard%20Catalog%20by%20Section/electronic-valves.pdf, p. 10, 2026-12-29] |
+| Size | 61 × 27 × 27 mm [verified: the same catalogue] | 22.2 mm across, 39.6 mm tall [verified: the same catalogue, pp. 10 and 16] |
+| Life | over 3,000 h, brushless [verified: https://www.directindustry.com/prod/kamoer-fluid-tech-shanghai-co-ltd/product-242598-2511627.html, 2026-12-29] | over 10⁹ cycles [verified: the maker's page] |
+| Price | $75.20 | $41.18, and three push-in fittings (S-090) at $3.39 |
+
+- **It does the job:** −40 kPa under the 13 mm cup is 5.3 N at most for a card of 0.018 N; emptying the 9.8 mL line to −20 kPa takes about 0.15 s
+  `[derived: flow falling in a line from 1.1 L/min at the air's pressure to nothing at −40 kPa]`, against TH-P7's 1.0 s.
+- **Plumbing: pump's suction port → valve's IN; valve's OUT → tee.** This is the state `machine.cfg` assumes: valve on grips, valve off vents. The vent
+  hole on the valve's top stays free: no tie and no tape over it.
+- **The pump's wires have a way round.** Its motor is brushless, so red goes to plus `[assumed: the colours; B-002 step 1 reads the label]` and
+  the pump is switched on and off, never dimmed. What the old set's maker said, that the way round does not matter, was true of a brushed motor.
+  The valve is a plain coil: both its wires are black in the maker's picture, and either goes to plus `[assumed: no page speaks of a polarity]`.
+- **Not known, and measured by B-002 steps 1 and 3:** the size of the pump's ports, its plug, its shape underneath, and its current at the start (one
+  listing says 1 A without saying when [verified: https://www.medicalexpo.com/prod/kamoer-fluid-tech-shanghai-co-ltd/product-301647-1039385.html, 2026-12-29]).
+
+**Turned down:** asking Opulo (a run cannot, and the order would wait on the answer); P2, the 4.5 V pair ("isn't rated for continuous use", and a held card
+keeps the pump on, a second supply rail); SMC's vacuum valve VT307V (24 V, 4 W, $24.50: 54.5 × 33.2 × 29.5 mm does not fit its place with both ports
+free, and its catalogue recommends another model for long energizing); Parker's 24 V pumps ($744 and up).
+
+The pair costs $126.55 with its fittings, $96.55 more than the two parts nobody could vouch for. P2 stays in B-002 as the comparison; if it does as well, a
+second rail would now save about $110, not $28.
