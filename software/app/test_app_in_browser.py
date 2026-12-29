@@ -708,6 +708,17 @@ def test_review_shows_the_machine_s_picture_beside_the_printings_or_says_there_i
     assert page.locator(".card").nth(0).get_by_text("The machine has no picture of this card").is_visible()
     assert page.locator(".card").nth(1).get_by_text("The machine has no picture of this card").is_visible()
     page.context.close()
+
+    # in the playground the page around the app answers its requests, and no server is behind the pictures' addresses
+    page = chromium.new_context(viewport=PHONE).new_page()
+    page.route("**/around", lambda route: route.fulfill(content_type="text/html", body="<script>window.cardCatalogBridge = (url, init) => fetch(url + (url.includes('?') ? '&' : '?') + 'asked', init)</script>"
+                                                        "<iframe src='/#review' style='width:380px;height:780px'></iframe>"))
+    page.route(lambda url: "/photos/" in url and "asked" not in url, lambda route: route.abort())
+    page.goto(f"http://127.0.0.1:{r.port}/around")
+    page.frames[1].wait_for_function("document.querySelectorAll('.photo.none').length === 2")
+    page.frames[1].wait_for_function(f"{LOADED} === 1")
+    assert page.frames[1].evaluate("document.querySelector('button.photo img').src").startswith("blob:")
+    page.context.close()
     app.close()
 
 
@@ -724,6 +735,8 @@ def test_a_card_that_is_out_or_missing_is_written_off_after_one_question(chromiu
     assert buttons.count() == lost > 1
     buttons.first.click()
     app.see("Write off ")
+    sure = app.page.get_by_role("button", name="Yes, write it off").bounding_box()
+    assert sure["y"] + sure["height"] <= app.page.locator("#tabs").bounding_box()["y"]       # the whole question is in sight
     app.shot("missing")
     app.tap("Keep it")
     assert count("missing") == lost and buttons.count() == lost     # nothing is done by the first tap, nor by the way back

@@ -408,7 +408,7 @@
   }
 
   // ---- a card that is gone for good: only one that is out or missing, asked once (ICD-04 `write_off`) ---------------------------------
-  const offButton = id => S.sure !== "off-" + id && h("button", { class: "small ghost", onclick: () => { S.sure = "off-" + id; paint(); } }, "Write off");
+  const offButton = id => S.sure !== "off-" + id && h("button", { class: "small ghost", onclick: () => { S.sure = "off-" + id; paint(); document.querySelector(".asks").scrollIntoView({ block: "nearest" }); } }, "Write off");
   function offAsk(id, name) {
     if (S.sure !== "off-" + id) return null;
     const yes = async e => {
