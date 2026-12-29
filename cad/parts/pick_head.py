@@ -541,6 +541,175 @@ def scan_clearance(cg=None, mt=None, bin_mm=0.1):
     return out
 
 
+# --- every place the calibration comes down (T-0517) -----------------------------------------------------------------
+SCAN_CELL = 0.2            # mm, the grid the head is looked at from below on; finer moves the worst figures under 0.1 (finding T-0517)
+SCAN_BAR = 1.0             # mm the lip must land before anything else: the least set-back B-002 allows a post (SETBACKS' range) [assumed design value]
+RIG_OUT_X = 40.0           # mm: how far a test pocket's long side may reach from the pocket's middle, wall and land (P-005, not drawn yet;
+                           # B-002 step 11b): 41.1 is where a post would meet it, less a millimetre for taping it down (rig_reach())
+
+
+def underside(parts, cell=SCAN_CELL):
+    """The head seen from below: a grid over its 40 x 40 mm (and 2 mm round it) of the lowest z of `parts`, (solid, lowered by)
+    pairs, in the MOTION frame, whose y runs against this file's (ICD-01 section 1). inf where nothing is. Each triangle of the
+    mesh is halved until it is no longer than a cell and then taken at its lowest point: never too high, by at most a cell's slope."""
+    import numpy as np
+    lo = -(HALF + 2.0)
+    n = round(-2 * lo / cell)
+    out = np.full((n, n), np.inf)
+    for solid, drop in parts:
+        verts, tris = solid.tessellate(0.05, 0.3)
+        t = np.array([(v.X, -v.Y, v.Z - drop) for v in verts])[np.array(tris)]
+        while len(t):
+            side = np.linalg.norm(t[:, [1, 2, 0], :2] - t[:, :, :2], axis=2)
+            done = side.max(axis=1) <= cell
+            d = t[done]
+            ij = np.clip(np.floor((np.stack([d[:, :, :2].min(axis=1), d[:, :, :2].max(axis=1)]) - lo) / cell).astype(int), 0, n - 1)
+            z = d[:, :, 2].min(axis=1)
+            for a in (0, 1):
+                for b in (0, 1):
+                    np.minimum.at(out, (ij[a, :, 0], ij[b, :, 1]), z)
+            t, side = t[~done], side[~done]
+            if not len(t):
+                break
+            k, row = side.argmax(axis=1), np.arange(len(t))          # halve the longest side
+            p, q, r = t[row, k], t[row, (k + 1) % 3], t[row, (k + 2) % 3]
+            m = (p + q) / 2
+            t = np.concatenate([np.stack([p, m, r], 1), np.stack([m, q, r], 1)])
+    return out
+
+
+def _stands(under, ux, uy, cells, cell=SCAN_CELL):
+    """The lip's height over the bin's underside when the first point of `under` meets the wall, the cup at (ux, uy) from the
+    pocket's centre. `cells`: the pockets round it as the twin has them (`as_built.Built._cells`)."""
+    import numpy as np
+    import params as P
+    lo = -(HALF + 2.0) + cell * np.arange(len(under))
+    top, wide, best = P.POCKET_WALL_TOP_MM, P.LEAD_IN_WIDTH_MM, -math.inf
+    for x0, x1, y0, y1, cx, cy, walls, dz, inside in cells:
+        h, over, cut = [], [], []
+        for axis, a, b, c, u in (("x", x0, x1, cx, ux), ("y", y0, y1, cy, uy)):
+            left, right = lo + u, lo + u + cell
+            in_ = (right > a) & (left < b)
+            left, right = np.maximum(left[in_], a) - c, np.minimum(right[in_], b) - c
+            z = np.full(len(left), -np.inf)
+            free = np.ones(len(left), bool)
+            for side, far, near in ((-1, -left, -right), (1, right, left)):
+                w = walls[(axis, side)]
+                foot = w.edge - wide
+                z = np.where(far > foot, np.maximum(z, top - w.height * np.maximum(0.0, w.edge - far) / wide), z)
+                free &= near < foot
+            h.append(z), over.append(free), cut.append(in_)
+        if not (cut[0].any() and cut[1].any()):
+            continue
+        ground = np.maximum(h[0][:, None], h[1][None, :])
+        ground = np.where(over[0][:, None] & over[1][None, :], np.maximum(ground, inside), ground) + dz
+        best = max(best, float((ground - under[np.ix_(cut[0], cut[1])]).max()))
+    return best
+
+
+def calibration_scan(job=None, built_walls=2, cell=SCAN_CELL):
+    """Bring the drawn head down at every place the calibration goes, and say what lands first and by how much.
+
+    The places are the job's: `simulation/twin/calibrate.Job` (ICD-03 section 6 b; the service's job inherits its searches) is run on
+    the twin, and only what a touch meets is answered from here, by this file's solids instead of the twin's boxes. So a change of
+    the search, of the pocket or of the head all move this result. `job`: another job class, for a test.
+
+    The walls: every pocket of the level that holds the trays, all pockets as drawn and all 3.0 mm off (the most the job accepts)
+    toward each corner, with the drawn cup's lip and the least one the search is made for, the pocket itself and its neighbours each
+    empty and full; then `built_walls` whole runs on walls built with the twin's assumed errors, where neighbours stand apart.
+
+    Returns {(touch, row, lands on): [worst clearance in mm, how many, where]}. `touch`: "centre", "wall top", or the wall searched
+    ("x-", "x+", "y-", "y+", motion frame); `lands on`: "land", "slope", "floor" or "pile", what is under the LIP there. The
+    clearance is how much higher the lip still is when the next part of the head would land, the cage and the plate counted TRIP
+    lower (the switch must have tripped by then). Negative: that part lands first. The cup's own body, 1.3 mm outside its lip, is
+    rubber and is left out."""
+    from dataclasses import replace
+    import as_built as B
+    import calibrate as C
+    import params as P
+    import twin as T
+    job = job or C.Job
+    hung = underside([(plunger(), 0.0), (both_posts(min(SETBACKS)), 0.0), (bought_parts()["fitting"], 0.0)], cell)   # the lowest post of the three
+    body = underside([(cage(), 0.0), (mount(), 0.0)], cell)
+    out = {}
+
+    def watched(t):
+        """The twin `t`, its touches answered by the solids and noted in `out`."""
+        plain = t.cal_touch
+
+        def meets(pid, ux, uy, inside, around):
+            h, slope = t.built.surface(pid, ux, uy, inside)
+            lip_on = "slope" if slope else "land" if h > P.POCKET_WALL_TOP_MM - 1e-6 else "floor" if inside == t.pockets[pid].floor_mm else "pile"
+            cells, r = t.built._cells(pid, inside, around), t.built.lip_r
+            beyond = [c for c in cells if c[4:6] != (0.0, 0.0)]                 # the lip over a pocket next door, as the twin has it
+            h = max(h, B._highest(ux - r, ux + r, uy, uy, beyond), B._highest(ux, ux, uy - r, uy + r, beyond))
+            on_plunger, on_cage = _stands(hung, ux, uy, cells, cell), _stands(body, ux, uy, cells, cell)
+            t.scan = lip_on, min(h - on_plunger, h - TRIP - on_cage), (pid, round(ux, 2), round(uy, 2), round(r, 2))
+            if on_cage > h - TRIP:
+                return on_cage, "cage"
+            return (on_plunger, "plunger") if on_plunger > h else (h, "slope" if slope else "lip")
+
+        def cal_touch(pid, dx, dy):
+            t.scan = None
+            try:
+                return plain(pid, dx, dy)
+            finally:
+                if t.scan:                                                      # not refused
+                    name = ("centre" if not dx and not dy else "wall top" if abs(dx) == P.PITCH_X_MM / 2 else
+                            ("x" if dx else "y") + ("+" if dx + dy > 0 else "-"))
+                    lip_on, clear, at = t.scan
+                    row = out.setdefault((name, "front" if t.pockets[pid].row else "rear", lip_on), [math.inf, 0, None])
+                    row[1] += 1
+                    if clear < row[0]:
+                        row[0], row[2] = clear, at
+        t.built.meets, t.cal_touch = meets, cal_touch
+        t.home(), t.measure_wall()
+        return t
+
+    def twin(errors, seed=0):
+        return T.Twin(layout=P.ENCLOSED_LAYOUT, build=errors, build_seed=seed,
+                      params=P.Params(faults=P.FaultRates(), touch_noise_mm=0.0, place_error_mm=0.0, seed=seed))
+    m = P.MAX_POCKET_OFFSET_MM - 0.01          # on the limit itself the least lip's edge stands exactly on the foot of the slope: neither on nor beside it
+    t = watched(twin(B.BuildErrors()))
+    level = t.pockets[t.layout.trays[0]].level
+    ids = [p for p, q in t.pockets.items() if q.level == level]
+    for r in (CUP_LIP_D / 2, C.LIP_LEAST):
+        t.built.lip_r = r
+        for off in ((0.0, 0.0), (m, m), (m, -m), (-m, m), (-m, -m)):
+            t.misplaced = {p: off for p in range(1, t.wall.positions + 1)}
+            for own in (0, P.POCKET_CAPACITY):
+                for near in (0, P.POCKET_CAPACITY):
+                    for p in ids:
+                        for q in ids:
+                            t.pockets[q].stack[:] = ["card"] * (own if q == p else near)
+                        try:
+                            job(t).walls(p)
+                        except C.CalibrationStopped:
+                            pass                                                 # what stopped it is in `out`
+    for seed in range(built_walls):
+        for cards in (0, P.POCKET_CAPACITY):
+            t = watched(twin(replace(B.ASSUMED, lip_r=(CUP_LIP_D / 2,) * 2), seed))
+            for q in t.pockets.values():
+                q.stack[:] = ["card"] * cards
+            try:
+                job(t).run()
+            except C.CalibrationStopped:
+                pass
+    return out
+
+
+def rig_reach(lip_down, lip_from_wall=0.0, margin=0.0, cell=SCAN_CELL):
+    """mm from a single test pocket's middle to where its long side must end so that the outer post and leg pass outside it, the cup
+    offset toward that side: the lip `lip_down` mm under the wall top and `lip_from_wall` mm short of the slope's foot. A pocket on
+    the rig has no neighbour to drop into, so its own wall and land are what the post could meet."""
+    import numpy as np
+    import pocket_study as PS
+    low = underside([(plunger(), 0.0), (both_posts(min(SETBACKS)), 0.0)], cell).min(axis=1)     # the lowest point at each x
+    x = -(HALF + 2.0) + cell * np.arange(len(low))
+    meets = x[(x > CUP_LIP_D / 2) & (low < lip_down + margin)]
+    return PS.POCKET_W / 2 - lip_from_wall - CUP_LIP_D / 2 + float(meets.min())
+
+
 def verify():
     """Every check of T-0060's acceptance criteria. Returns the figures; raises AssertionError on the first failure."""
     out = {}
@@ -654,6 +823,10 @@ def verify():
     for k, v in scan.items():
         blocked = k.startswith("x, end wall")                    # the posts' own axis, beside the tower and the cap
         assert (v < 0) == blocked, f"calibration scan {k}: {v:.2f} mm; the finding says it is {'blocked' if blocked else 'clear'}"
+    #    (every place the job really goes, and what is beside the lead-ins: calibration_scan(), cad/tests/test_head_scan.py; it takes 20 s)
+    #    B-002 step 11b: on the rig's single pocket a post must come down outside its long wall, or it reads the land for the slope
+    out["rig_pocket_may_reach_from_its_middle_mm"] = round(rig_reach(4.34), 2)          # the lip on the slope's foot, the furthest in it can stand on it
+    assert out["rig_pocket_may_reach_from_its_middle_mm"] >= RIG_OUT_X + 1.0, "RIG_OUT_X: a post meets the test pocket's wall before the lip meets its slope"
     # 7. mass against section_check.py's HEAD_DRAWN_KG, the one source of the drawn head's mass every as-drawn row uses
     #    (ADR-0016 Amendment 3 C7 item 6, T-0248): this drawing must not weigh more than it, a gram for rounding
     printed_g = sum(x.volume for x in (pl, cg, mt)) / 1000 * PLA_G_CM3 + 2 * post_g
