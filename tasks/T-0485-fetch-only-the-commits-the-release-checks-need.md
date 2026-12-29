@@ -3,7 +3,7 @@ id: T-0485
 title: Fetch only the commits the release checks need, so a slow checkout does not cancel a required check
 lane: qa
 phase: F1
-status: review
+status: done
 priority: 3
 model: opus
 depends_on: []

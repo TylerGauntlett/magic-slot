@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0291: ICD-05's freeze row for T-0291 can close; → see `lanes/app/findings/T-0291.md`
 - from T-0307: a `cad / build` that ends `cancelled` carries an annotation saying whether it was the time limit or a newer push; → see `lanes/qa/findings/T-0307.md`
 - from T-0285: ADR-0012 section 7 still lacks P-032, so `release_checks.py` rejects it in the register; → see `lanes/bom/findings/T-0285.md`
 - from T-0317: `sync/DIGEST.md`'s watch line on `collide`'s 8 min limit (T-0317) can go; → see `lanes/qa/findings/T-0317.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0458: OP-7 reads met in the script; → see `lanes/sys/findings/T-0458.md`
 - from T-0473: OP-9 can be met at the next `order point` run; → see `lanes/cad/findings/T-0473.md`
 - from T-0481: `meta/PROTOCOL.md` worker step 4 (C-2118) names three scripts whose mover edits B-002 and `thresholds.md`; check 7 now reads `held_card_hang.py`, `bin_placement.py` and `magnet_pull.py` too, and B-007: name them there; → see `lanes/qa/findings/T-0481.md`
+- from T-0485: the digest's list of CI limits can carry `release checks` 10 min; → see `lanes/qa/findings/T-0485.md`
