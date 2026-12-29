@@ -113,13 +113,24 @@
   const person = async (act, how) => { const r = await ask({ type: "person", act, how: how || {} }); if (r.refused) say(r.refused); if (r.error) say(r.error); return r; };
   setInterval(async () => {                                      // for the screen on the tower, which shows the app's Home
     if (!ready || dead) return;
-    try { const r = await window.cardCatalogBridge("/api/v1/status"); if (r.ok || r.status === 503) { status = r.ok ? await r.json() : null; drawScreens(F[idx]); } } catch { /* the next second asks again */ }
+    try { const r = await window.cardCatalogBridge("/api/v1/status"); if (r.ok || r.status === 503) { status = r.ok ? await r.json() : null; drawScreens(F[idx]); if (mayTake() !== takeShown) drawBench(); } } catch { /* the next second asks again */ }
   }, 1000);
 
   // ---- frames: each is the twin's state after one command; the walk-through's `go` moves the picture there ---------------------
   const PERSON = { pull: "you pull the tray out", close: "you push the tray in", load: "you set cards on the tray", take: "you take the cards off the tray",
                    cover_off: "you lift a lid", cover_on: "you put the lid back", jam_cleared: "you free the stuck card", power_cut: "you pull the plug, and put it back" };
   for (const step of GROW) PERSON[step.op] = OPS[step.op];       // a column going on, as the walk-through's first act draws it (T-0440)
+  // The same steps backward: a column coming off (ADR-0027 Amendment 3, T-0501), named by the step each undoes. The poses are
+  // demo/grow.json's, played from their end; the words are here, after chapters 14 and 15 of the user manual.
+  const BACK = {
+    cap_on: { title: "End cap off", say: "You let the latch go with a hex key and slide the whole end cap off to the right; the cover loop opens, so nothing can move" },
+    covers_on: { title: "Lid and back cover off", say: "The lid lifts straight up and the back cover tips off by its top; only magnets held them" },
+    frame_on: { title: "Top rail and frame off", say: "You undo the screws of the last two struts and lift the right-hand strut out, then raise the rail's right end a little and pull the rail out to the right with its post" },
+    bins_on: { title: "Two bins out", say: "The next strut waits on the lid beside it, and the prop goes in from behind under the upper bin. The three clips come out at the front, the bins and the prop lift out, and the strut goes back with its two screws" },
+    base_on: { title: "Base pulled off", say: "You let the latch go with the hex key and slide the empty base off to the right, its piece of track rail in it" },
+    cap_off: { title: "End cap back on", say: "The end cap goes onto the wall's new end, one column further in; the cover loop closes, and the machine homes and counts" },
+  };
+  const didWhat = fr => fr.back ? `you: ${BACK[fr.op].title.toLowerCase()}` : PERSON[fr.op];
   const STAYS = new Set([...Object.keys(PERSON), "photo", "lights"]);
   // How high a pile is drawn, mm. True above a dozen cards; a small pile gets up to nine cards' thickness more, or one card on a
   // floor could not be seen. (The walk-through draws every card four times as thick, which a hundred cards cannot be.)
@@ -162,12 +173,13 @@
     const fr = F[i];
     drawStacks(fr);
     const whereTo = fr.pocket != null && byId[fr.pocket] ? ` · pocket ${fr.pocket} (${byId[fr.pocket].role})` : "";
-    narration.innerHTML = `<div class="op">${PERSON[fr.op] || OPS[fr.op] || fr.op}${whereTo}</div>` +
+    narration.innerHTML = `<div class="op">${didWhat(fr) || OPS[fr.op] || fr.op}${whereTo}</div>` +
       (fr.events ? `<div class="ev">${esc(fr.events).replace(/, /g, "<br>")}</div>` : "") +
       (fr.held.length ? `<div class="note">On the cup: ${fr.held.map(h => esc(NAME[h] || h)).join(", ")}</div>` : "");
     document.getElementById("machineClock").textContent = `machine time ${mmss(fr.clock)}`;
     if (fr.op === "photo") { const f = document.getElementById("flash"); f.style.opacity = 0.35; setTimeout(() => f.style.opacity = 0, 140); }
     camLight.intensity = fr.lit ? 2.5 : 0; if (cone) cone.material.opacity = fr.lit ? 0.18 : 0;
+    if (fr.grow != null && coverRun) coversShow(false);
     coversBtn.disabled = !COVERS.length || fr.grow != null;      // it shows the covers of the whole wall
     drawScreens(fr);
   };
@@ -189,17 +201,23 @@
     if (queue.length) timer = setTimeout(pump, Math.max(0, until - performance.now()));
   }
 
+  // What a job is called: the app's own lines (software/app/web/app.js), word for word; `test_play_vm.py` holds the two together (T-0501).
+  const KIND = { intake: "Adding cards", retrieve: "Retrieving cards", calibrate: "Calibrating", add_column: "Adding a column",
+                 check_columns: "Checking the columns", empty_column: "Emptying a column", reverify: "Checking a pocket", tidy: "Putting waiting cards back" };
+  const bin = j => `column ${j.column + 1}, ${j.level ? "top" : "bottom"} level`;
+  const jobName = j => j.what === "camera" ? "Calibrating the camera" : j.what === "bin" ? "Calibrating " + bin(j) : j.what === "full" ? "Calibrating the wall"
+    : j.kind === "empty_column" && j.column != null ? `Emptying column ${j.column + 1}` : KIND[j.kind] || j.kind;
+
   // The screen on the tower shows the app's Home, as in the walk-through, from what the service says (`GET /status`).
   screenState = fr => {
     const st = status, j = st && st.job;
     if (!st) return { st: ["Starting", "ok"], job: "Starting up…", prog: null, lines: [], warn: null, now: OPS[fr.op] || fr.op, stored: 0, trays: [] };
     const words = { starting: "Starting", idle: "Idle", running: "Running", waiting_for_person: "Needs you", tray_open: "Tray out", fault: "Stopped" };
-    const kind = { intake: "Adding cards", retrieve: "Retrieving cards", calibrate: "Calibrating", reverify: "Checking a pocket", check_columns: "Checking the columns", tidy: "Putting waiting cards back", add_column: "Adding a column", empty_column: "Emptying a column" };
     const outTrays = st.trays.filter(t => !t.seated).map(t => ({ feed: "input", retrieved: "output", reject: "reject" })[t.tray]);
     const warn = st.state === "fault" ? ["The machine stopped itself", st.fault_cause || ""] : st.state === "waiting_for_person" ? ["Needs you", "See Needs attention in the app"] : null;
-    return { st: [words[st.state] || st.state, warn ? "warn" : "ok"], job: j ? kind[j.kind] || j.kind : st.state === "starting" ? "Starting up…" : "Ready",
+    return { st: [words[st.state] || st.state, warn ? "warn" : "ok"], job: j ? jobName(j) : st.state === "starting" ? "Starting up…" : "Ready",
       prog: j && j.total ? j.done / j.total : null, lines: j ? [["Done", j.total != null ? `${j.done} of ${j.total}` : `${j.done}`]] : [["Camera", st.camera.calibrated ? "calibrated" : "not calibrated"]],
-      warn, now: PERSON[fr.op] || OPS[fr.op] || fr.op, stored: st.counts.stored, trays: outTrays };
+      warn, now: didWhat(fr) || OPS[fr.op] || fr.op, stored: st.counts.stored, trays: outTrays };
   };
 
   // ---- you, at the machine ------------------------------------------------------------------------------------------------------
@@ -279,9 +297,12 @@
     drawBench();
   }
   window.PLAY = { start: null, found: undefined, keeping: null, person, ask, hand, tray, get bench() { return B; }, get status() { return status; }, ready: null, dead: null };
-  let benchSig = "";
+  // The app's "Empty a column" has the retriever parked and waits for hands (or something is in its way, which the first step then says).
+  const mayTake = () => !!(B && !B.may_grow && status && status.job && status.job.kind === "empty_column" && status.state === "waiting_for_person");
+  let benchSig = "", takeShown = false;
   function drawBench() {
-    const sig = JSON.stringify([B && [B.trays, B.cover_open, B.table, B.jams, B.loose, B.dead, B.column_step, B.may_grow, B.rates], hand, note, mishap, setting, keeping]);
+    const sig = JSON.stringify([B && [B.trays, B.cover_open, B.table, B.jams, B.loose, B.dead, B.column_step, B.may_grow, B.rates], hand, note, mishap, setting, keeping, mayTake()]);
+    takeShown = mayTake();
     if (ready && hand.length) worker.postMessage({ type: "warm", cards: hand });
     if (sig === benchSig) return;                                // nothing a person could see has changed
     benchSig = sig;
@@ -305,7 +326,7 @@
     if (B.table.length) out.push($("h2", {}, `On the table (${B.table.length})`), $("p", { class: "note" }, listOf(B.table.slice().reverse(), 10)),
       $("div", { class: "trayacts" }, $("button", { onclick: async () => { hand.push(...B.table); await person("clear_table"); drawBench(); } }, "Pick them up"),
         $("button", { onclick: async () => { await person("clear_table"); drawBench(); } }, "Put them away")));
-    if (B.may_grow) out.push(columnBox());
+    if (B.may_grow || B.column_step || mayTake()) out.push(columnBox());
     bench.replaceChildren(...out, cardsBox, moreBox(), keptBox());
     drawBinder();
   }
@@ -327,12 +348,14 @@
       ? "This machine is kept in this browser: close the page, and it stands here as you left it when you come back. Closed in the middle of a move, it had a power cut: the service looks for the card."
       : `This machine is not kept when you close the page: ${keeping.why}.`), $("div", { class: "trayacts" }, startOver()));
   }
-  // A column going on (T-0440): the six steps of demo/grow.json, one press each, in its own words.
+  // A column going on (T-0440): the six steps of demo/grow.json, one press each, in its own words. Coming off (T-0501): the same six backward.
   function columnBox() {
-    const n = B.column_step, step = GROW[n];
-    return $("div", { id: "column" }, $("h2", {}, n ? `Adding a column: ${n} of ${GROW.length} done` : "Add a column"),
-      $("p", { class: "note" }, n ? step.say + "." : "This is the starter, two columns wide. In the app: More, Columns, Add a column. The retriever drives into the tower and waits; then take the end cap off."),
-      $("div", { class: "trayacts" }, $("button", { id: "columnStep", onclick: () => person("column", { step: step.op }) }, step.title),
+    const n = B.column_step, off = !B.may_grow, at = GROW[off ? GROW.length - 1 - n : n], step = off ? BACK[at.op] : at;
+    return $("div", { id: "column" }, $("h2", {}, n ? `${off ? "Taking a column off" : "Adding a column"}: ${n} of ${GROW.length} done` : off ? "Take the column off" : "Add a column"),
+      $("p", { class: "note" }, n ? step.say + "." : off ? "The app has emptied column 3 and the retriever waits in the tower. Leave the power on and take the end cap off. “Leave it on” in the app ends it instead."
+        : "This is the starter, two columns wide. In the app: More, Columns, Add a column. The retriever drives into the tower and waits; then take the end cap off."),
+      n || off ? null : $("p", { class: "note" }, "These two do not come off: columns 1 and 2 are the machine, with the lift tower beside them and the control board in the base. Only a column added to them does."),
+      $("div", { class: "trayacts" }, $("button", { id: "columnStep", onclick: () => person(off ? "column_off" : "column", { step: at.op }) }, step.title),
         n === 1 ? $("button", { onclick: () => person("close_cover") }, "Put the end cap back as it was") : null));
   }
   const percent = p => `${+(100 * p).toFixed(3)} %`;
@@ -361,7 +384,7 @@
       ratesBox(),
       $("div", { class: "trayacts" }, $("button", { onclick: async () => { const r = await person("power_cut"); if (!r.refused) say("The power was cut and is back. The service starts again: it homes, counts its columns and looks for what was in the air."); } }, "Pull the plug, and put it back")),
       $("p", { class: "note" }, "A card on the cup falls where the head was. What the machine knows is what it had written to its memory card by then."),
-      B.may_grow ? null : $("p", { class: "note" }, "This wall is as wide as the picture is drawn, so no column goes on here: “A new machine, one column smaller” has room for one. If the app is waiting for one, “Do not add a column” there lets the retriever go."),
+      B.may_grow ? null : $("p", { class: "note" }, "This wall is as wide as the picture is drawn, so no column goes on here until one has come off: in the app, More, Columns, Empty a column, and then your hands here. If the app is waiting for a new one, “Do not add a column” there lets the retriever go."),
       $("p", { class: "note" }, "Leave this machine and switch on another: ", MACHINES.map((m, n) => [n ? " · " : "", $("a", { href: addressOf(m.key), onclick: e => { if (e.button || e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); leaveFor(m.key); } }, m.title.toLowerCase())]), "."));
   }
   // A click on a tray in the picture pulls it out or pushes it in; any other part shows what it is, as in the walk-through.
