@@ -63,7 +63,26 @@ Home itself shows the job that runs and how far it is, and below it:
 **The machine may start by itself.** About a minute after a job was stopped, or after a restart, it puts back the cards it had laid
 aside. The job is called **Putting waiting cards back**, and **Stop after this card** ends it.
 
-> OPEN: setting how long the machine's own screen stays bright; the app has no setting for it yet → `app`
+**The machine's own screen goes dark** when nobody has touched it for 5 minutes. Touch it once to wake it: that touch presses nothing. It
+also wakes by itself when the machine needs you, when a tray is pulled out and when a job ends.
+
+### Step 2.1 · Open the setting of the machine's screen
+
+- **Screen:** More
+- **Picture:** none needed
+- **Do:** On your phone or on the machine, under **More**, tap **The machine's screen**.
+- **Check:** The screen shows times from 30 s to 1 hour, and the one in use carries a ✓.
+- **If not:** If the line is not there, scroll down on **More**.
+
+### Step 2.2 · Choose how long the screen stays bright
+
+- **Screen:** The machine's screen
+- **Picture:** none needed
+- **Do:** Tap the time you want.
+- **Check:** The ✓ moves to that time. The machine's screen follows at once.
+- **If not:** If the ✓ does not move, look at the word at the top right: at **No answer** the app cannot reach the machine.
+
+**Chapter check.** Under **More**, the line **The machine's screen** says the time you chose.
 
 ### Stopping the machine
 <!-- source: ADR-0025 decision 4 (the on-screen Stop is a software stop, not an emergency stop); docs/interfaces/ICD-04-service-api.md section 2 (POST /stop, cancel); ADR-0019 section 7 (the ways to stop, fastest first) -->
@@ -289,7 +308,7 @@ Add it again as in chapter 3.
 > OPEN: how long a card and a deck take on a real machine; the estimate screen gives the machine's own figure → B-002
 
 ## 6. Decks: what is out, and returning it
-<!-- source: software/app/web/app.js, decks() and deck(); requirements, Want: checked out to a deck and checked back in; lanes/app/findings/T-0383.md, T-0425.md; ICD-04 section 2 (POST /cards/{card_id}/write_off, no screen uses it) -->
+<!-- source: software/app/web/app.js, decks() and deck(); requirements, Want: checked out to a deck and checked back in; lanes/app/findings/T-0383.md, T-0425.md; ICD-04 section 2 (POST /cards/{card_id}/write_off); lanes/app/findings/T-0498.md -->
 
 Open **More** › **Decks and missing cards**. The Decks screen lists each deck with cards out: its name, how many cards, and since when.
 Cards you took without naming a deck stand under **No deck**. Tap **Its cards** to see them one by one.
@@ -299,7 +318,35 @@ order does not matter, and you may bring back only some of them. A deck leaves t
 
 Below the decks the same screen lists the missing cards: see "A missing card" in chapter 8.
 
-> OPEN: writing off a card you lost, sold or gave away, so that it is no longer listed as out or missing; the app has no button for it yet → `app`
+**A card you will not get back** (lost, sold, given away) can be written off. It then leaves the catalog for good: it is no longer counted
+or listed as out or missing. Nothing moves, and no other card changes. There is no way to undo it. If the card turns up after all, feed
+it in: it is added as a new card. Only a card that is out or missing can be written off.
+
+### Step 6.1 · Find the card on its list
+
+- **Screen:** Decks
+- **Picture:** none needed
+- **Do:** Under the deck the card went out with, tap **Its cards**.
+- **Check:** Each card of the deck has a **Write off** button beside it.
+- **If not:** A missing card stands on the Decks screen itself, under **Missing**, with its own **Write off** button: go on with step 6.2 there.
+
+### Step 6.2 · Write the card off
+
+- **Screen:** Decks
+- **Picture:** none needed
+- **Do:** Beside the card, tap **Write off**.
+- **Check:** The app names the card and asks whether to write it off. Nothing has changed yet.
+- **If not:** If it names another card, tap **Keep it**.
+
+### Step 6.3 · Confirm that the card is gone
+
+- **Screen:** Decks
+- **Picture:** none needed
+- **Do:** Below the question, tap **Yes, write it off**.
+- **Check:** The app says that the card is written off, and the card leaves the list.
+- **If not:** If the app says **This card is in the machine**, the card has come back meanwhile. It is not written off.
+
+**Chapter check.** **Out in decks** and **Missing** on Home count only the cards you still expect back.
 
 ## 7. Review: choosing the right version of a card
 <!-- source: software/app/web/app.js, review() and correct(); software/service/catalog_read.py, why() and WORDS; lanes/app/findings/T-0441.md (nothing is ticked by itself: C-1985), T-0383.md (the reasons) -->
@@ -311,14 +358,15 @@ Each card in the list says why the machine asks:
 
 | What it says | What to do |
 | --- | --- |
-| **The name is certain. The printing is one of 4.**, and often why it could not tell them apart | Tap the printing, if you know it |
+| **The name is certain. The printing is one of 4.**, and often why it could not tell them apart | Compare the picture with the printings, then tap the right one |
 | **The machine could not read this card.**, and why | The card is on the reject tray. Pull the tray out, read the card's name, leave the card on the tray and push it in again. Tap **Say which card it is** |
 | **The printing is known. Take the card off the reject tray and feed it in again.** | Do that: there is nothing to pick |
 
-**Nothing is ticked for you.** The printing marked "best guess" is only that. The app does not show the card's picture, so confirm what
-you know, not what looks likely. To look at a card, bring it out first (chapter 5): its set code and number stand at its bottom left.
+**Nothing is ticked for you.** The printing marked "best guess" is only that. Beside the printings
+stands the picture the machine took of the card. Tap it to see it large: the set code and number stand at the card's bottom left. If you
+cannot read them there, bring the card out (chapter 5) or leave it in the list.
 
-> OPEN: the picture the machine took of the card, beside its printings; the machine keeps it and the app does not show it yet → `app`
+Where the app says **The machine has no picture of this card**, none was kept, for example because the Pi's storage was nearly full.
 
 ### Step 7.1 · Open the Review list
 
@@ -342,7 +390,7 @@ you know, not what looks likely. To look at a card, bring it out first (chapter 
 - **Picture:** none needed
 - **Do:** At the bottom of the Review screen, tap **Confirm** with the number of cards.
 - **Check:** The app says how many cards are confirmed, they leave the list, and the next ones move up.
-- **If not:** If the button reads **Nothing ticked yet**, tap a printing first. **Tick the best guess of the others** ticks every card shown without your looking: use it only if a wrong printing does not matter to you.
+- **If not:** If the button reads **Nothing ticked yet**, tap a printing first. **Tick the best guess of the others** ticks every other card shown, whatever its picture says: use it only if a wrong printing does not matter to you.
 
 ### Step 7.4 · Tap "Another card" for a card whose printing is not offered
 
@@ -635,7 +683,7 @@ catalog, but they cannot be brought out and are not exported.
 
 - **If you find it**, put it on the feed tray and add it, as in chapter 3. The machine takes up its old record, so it is not counted twice.
 - **If the machine finds it** while it checks a pocket, it leaves the list by itself.
-- **If you never find it**, it stays on the list: the app cannot write a card off yet (chapter 6).
+- **If you never find it**, it stays on the list until you write it off (steps 6.2 and 6.3).
 
 ## 9. Export for Moxfield
 <!-- source: software/app/web/app.js, exports(); software/service/export.py; ADR-0011 decision 4 (the machine never logs in anywhere); requirement R4; lanes/app/findings/T-0441.md (condition and language: C-1987; what the whole collection holds: C-1988) -->

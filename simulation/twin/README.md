@@ -271,7 +271,8 @@ print(c.suspect)                   # pockets the controller no longer trusts
   scales every bin, raises or lowers each level and bin, and gives every pocket wall its own lead-in and switch "give";
   ground truth in `twin.built` and `twin.misplaced`. Only `cal_touch` reads the lead-ins; `touch` still lands on the
   stack, at the bin's real height. Adding or removing a column keeps the pockets' places but draws their walls again.
-  `calibrate.py` runs ICD-03 section 6's method through the commands (`python3 calibrate.py` prints its table).
+  `cal_touch` brings down the whole drawn head (`head.py`, T-0516): `landed_on` says which part met what, `body_hits` when the head's
+  body stood on a wall. `calibrate.py` runs ICD-03 section 6's method through the commands (`python3 calibrate.py` prints its table).
 - **A tray's height changes at each seating** (TH-Y3, T-0368) only on a wall built with `tray_z_mm`, off by default:
   `replace(as_built.ASSUMED, tray_z_mm=as_built.TRAY_Z_MM)`. Every `push_tray` then draws a new height within that range of the
   first seating (`twin.built.tray_dz`); `push_tray(tray, seat_dz=0.3)` sets one, on any wall. Floor, pile and walls move together.
