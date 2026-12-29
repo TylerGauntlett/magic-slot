@@ -3,13 +3,13 @@ id: T-0516
 title: Search each pocket wall from its top inward when calibrating, and let the twin's touch meet the whole head
 lane: sim
 phase: F1
-status: todo
+status: done
 priority: 1
 model: opus
 depends_on: [T-0488]
 needs: none
 outputs: [simulation/twin/calibrate.py, simulation/twin/as_built.py, docs/interfaces/ICD-03-motion.md, lanes/sim/findings/T-0516.md]
-claimed_by:
+claimed_by: R-20261229-0622-worker-T-0516
 ---
 
 ## Goal
@@ -26,11 +26,11 @@ job as it is stops on nearly every wall, and in the front row over an empty or p
 
 ## Acceptance criteria
 
-- [ ] The twin's calibration touch meets the head's posts, legs, spring tube and cage as well as the lip, with sizes read from cad's figures and not typed a second time. A part of the plunger that lands first trips the switch; the cage landing first is a failure the twin reports, never a reading.
-- [ ] A test shows the old search failing on that twin, for empty, part-filled and full pockets. The new one passes on the same walls: none stopped, none over the bar, the body on a wall never, at both lip radii the finding uses.
-- [ ] The centre touch, the wall-top touch and the re-measuring of single pockets are checked against the whole head too, and the finding says what each reads.
-- [ ] ICD-03 section 6 (b) says how a wall is searched, with its figures (touches, minutes, where a search may land) computed again. Other pages that quote them are corrected or named under Impacts.
-- [ ] `sim twin`, `sim e2e`, `sim pi parity`, `sim-klipper` and `service` pass where they start. Finding with evidence tags, Impacts (does B-002 step 11c still have a touch to stand for?), Proposed next tasks and Judgment calls (do not number calls yourself).
+- [x] The twin's calibration touch meets the head's posts, legs, spring tube and cage as well as the lip, with sizes read from cad's figures and not typed a second time. A part of the plunger that lands first trips the switch; the cage landing first is a failure the twin reports, never a reading.
+- [x] A test shows the old search failing on that twin, for empty, part-filled and full pockets. The new one passes on the same walls: none stopped, none over the bar, the body on a wall never, at both lip radii the finding uses.
+- [x] The centre touch, the wall-top touch and the re-measuring of single pockets are checked against the whole head too, and the finding says what each reads.
+- [x] ICD-03 section 6 (b) says how a wall is searched, with its figures (touches, minutes, where a search may land) computed again. Other pages that quote them are corrected or named under Impacts.
+- [x] `sim twin`, `sim e2e`, `sim pi parity`, `sim-klipper` and `service` pass where they start. Finding with evidence tags, Impacts (does B-002 step 11c still have a touch to stand for?), Proposed next tasks and Judgment calls (do not number calls yourself).
 
 ## Out of scope
 

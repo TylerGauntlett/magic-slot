@@ -21,6 +21,7 @@ import pytest
 
 import calibration
 import catalog
+import corrections
 import motion
 import params as P
 import pickplace
@@ -1571,6 +1572,31 @@ def stopped_after(cards, n):
     m = Machine(twin, m.db)
     assert pickplace.resumable(m.db) == (A, S1, S2)
     return twin, m
+
+
+@pytest.mark.parametrize("off", [False, True])
+def test_a_card_written_off_while_its_check_was_stopped_is_not_brought_back_at_the_floor(off):
+    """T-0498. Two copies of `a`: card 1 filed with the wrong best guess, card 2 exact. Card 2 is read, then lost, and the check stops.
+    Written off, it has left the catalog, so the reading of card 1, which it fits better, must stay with card 1. The loss is written here by
+    hand, as `_loose` writes it: no way was found in which the machine loses a card it has already named inside a check."""
+    twin, m = setup(["a", "a"])
+    scripted(twin, [["b", "a"], ["a"]])
+    c1, c2 = (m.intake(A)["card_id"] for _ in range(2))
+    m._mark(A, "user")
+    m.reverify_begin(A, S1, S2)
+    assert m.reverify_one() == 1 and m._cards(S1) == [c2]
+    twin.lost.append(twin.pockets[S1].stack.pop())
+    with m.db:
+        m._move(c2, "correction", S1, None, "dropped")
+    catalog.rebuild_placement(m.db)
+    m._set_height(S1, None)
+    m = Machine(twin, m.db)
+    assert pickplace.resumable(m.db) == (A, S1, S2)
+    if off:
+        with m.db:
+            corrections.write_off(m.db, str(c2))
+    assert m.reverify(A) == 1 and m._cards(A) == [c1] and catalog.diff(twin, m.db) == {}
+    assert m.db.execute("SELECT card_id FROM missing").fetchall() == ([] if off else [(c2,)])
 
 
 @pytest.mark.parametrize("hand", ["took", "added"])
@@ -8025,7 +8051,7 @@ def test_a_home_that_never_found_the_track_switch_loses_the_calibration_at_once(
 def test_a_cart_that_jams_in_a_job_is_calibrated_again_before_the_next_card():
     """The whole story on the twin: the cart jams on its way with a card, the motor loses two pole pairs and the bridge turns, the
     card is stripped off by the pocket's mouth; a person opens a cover, frees it and shuts the cover again."""
-    twin, m, w, feed = calibrated_wall(["a", "b", "c", "d"], columns=2)
+    twin, m, w, feed = calibrated_wall(["a", "b", "c", "d"], columns=2, seed=2)        # there the card is 3.9 mm off at the mouth, well past the 2.5 that strips it (T-0516)
     asked = full_calibrations(m)
     assert worst_mm(twin) < 0.5
     m.intake(14)

@@ -5,8 +5,10 @@ exactly as before; and ICD-03 section 6's method, run through the twin's command
 within 0.5 mm of where it really is on walls built with the errors `lanes/fw/calibration_sim.py` sweeps.
 """
 import math
+import random
 import re
 import sys
+from collections import Counter
 from dataclasses import replace
 from pathlib import Path
 
@@ -14,6 +16,7 @@ import pytest
 
 import as_built as B
 import calibrate as C
+import head
 import params as P
 import sweeps as S
 import twin as T
@@ -49,10 +52,14 @@ def test_cal_touch_reads_the_floor_the_slope_and_the_land_of_the_drawing():
     land = floor + P.POCKET_WALL_TOP_MM - P.POCKET_FLOOR_MM                # the wall top: 37.8 above the floor
     assert t.cal_touch(LOW, 36.0, 0.0) == pytest.approx(land)
     h = P.LEAD_IN_WIDTH_MM / math.tan(math.radians(30))
-    q = 27.2 + P.CUP_LIP_RADIUS_MM - P.POCKET_HALF_INSIDE_MM["x"]          # how far the lip's edge is up the slope
-    expected = land - h + h * q / P.LEAD_IN_WIDTH_MM if q > 0 else floor
-    assert t.cal_touch(LOW, 27.2 + 0.5, 0.0) == pytest.approx(land - h + h * (q + 0.5) / P.LEAD_IN_WIDTH_MM)
-    assert t.cal_touch(LOW, 27.2, 0.0) == pytest.approx(expected)
+    def slope(q):                                                          # q: how far past the slope's foot
+        return land - h + h * q / P.LEAD_IN_WIDTH_MM
+    q = 27.2 + P.CUP_LIP_RADIUS_MM - P.POCKET_HALF_INSIDE_MM["x"]          # the lip's edge, 27.2 mm out: 0.05 short of the slope
+    assert t.cal_touch(LOW, 27.2 + 0.5, 0.0) == pytest.approx(slope(q + 0.5)) and t.landed_on == "slope"
+    # T-0516: there the lip would go down to the floor, but the head does not end at the lip: a leg comes down on the next pocket's slope
+    leg = head.DRAWN["LEG_SPACING"] / 2 - head.DRAWN["LEG"] / 2 + 27.2
+    past = P.PITCH_X_MM - leg - P.POCKET_HALF_INSIDE_MM["x"]
+    assert -0.1 < q < 0 and t.cal_touch(LOW, 27.2, 0.0) == pytest.approx(slope(past) - head.DRAWN["LEG_Z0"]) and t.landed_on == "leg"
 
 
 def test_cal_touch_ignores_the_stored_offset_and_leaves_the_head_down_where_touch_is_refused():
@@ -91,8 +98,8 @@ def test_cal_touch_refusals_move_nothing():
     refused("E_CARD_HELD", t.cal_touch, LOW, 0.0, 0.0)
     t.release()
     assert (t.x_mm, t.y_mm, t.level) == before[:3]
-    t.cal_touch(17, 0.0, -39.9)                                          # the walls the reach does get to (as test_macros.py)
-    t.cal_touch(LOW, 0.0, 39.9)
+    t.cal_touch(17, 0.0, -44.15)                                         # the walls the reach does get to, where a search starts
+    t.cal_touch(LOW, 0.0, 44.15)
 
 
 @pytest.mark.parametrize("error", (T.NO_TRIGGER, T.TRIGGERED_PRIOR))
@@ -214,13 +221,10 @@ STATION_MM = 1.0       # [assumed] the station's bar: it is fitted, never touche
                        # section 6 j: the card is found by software in the picture; ICD-01's height budget is +-2.5 mm)
 NEAR_STATION_MM = STATION_MM   # [assumed] a stop naming the station is the method working when the station truly sits
                                # within its own bar of the limit: its fitted value can be off by that much
-# The one row of SWEEPS whose station passes STATION_MM: pocket print sd 0.15 holds the 0.5 mm bar but its station
-# reaches 1.021 mm on some of its finished walls. It is the station's pinned first-fails magnitude (`STATION_LIMIT`), held there.
-STATION_PAST = {"pocket print error sd 0.15"}
 # Sound walls of 48 that the judgement of the last reading stops for nothing (T-0483, `calibrate.STILL_OFF_MM`): every
 # pocket the job may use is good, but one's own reading is over 0.8 mm from the fit of the other five. None at the assumed
 # errors; every case not named here has none [computed from assumed].
-FALSE_STOPS = {"bellows give unequal +-0.6": 1, "bellows give unequal +-0.9": 2, "pocket print error sd 0.15": 9}
+FALSE_STOPS = {"bellows give unequal +-0.9": 1, "pocket print error sd 0.15": 9}
 
 
 def calibrated(errors, noise, seed, columns=3, seams=0.0, plant=None):
@@ -261,13 +265,12 @@ def skip_offsets(t):
     t.set_pocket_offset = lambda p, dx, dy: None
 
 
-def judge(errors, noise, seeds, columns=3, seams=0.0, station_mm=STATION_MM, plant=None, false_stops=0):
+def judge(errors, noise, seeds, columns=3, seams=0.0, plant=None, false_stops=0):
     """Run the job on each seed's wall. The 0.5 mm bar is asserted on each finished wall FIRST, before anything else
     (review of #235: a mutation used to trip the station's 1.0 mm assert before the bar), on the offsets the twin holds
     after the job (`calibrate.errors`, T-0259). Every stop must name a pocket that truly sits at the +-3.0 mm
     SET_POCKET_OFFSET can store, or within NEAR_MM of it (NEAR_STATION_MM for the station): a stop is then the method
-    working (section 6 b step 5), not a share of walls allowed to fail. `station_mm` None leaves the station unjudged
-    (the one case pinned past its bar). These walls are sound, so a stop by the last reading's judgement (`still_off`,
+    working (section 6 b step 5), not a share of walls allowed to fail. These walls are sound, so a stop by the last reading's judgement (`still_off`,
     T-0483) is one for nothing: `false_stops` of them are expected, no more and no fewer.
     Returns (worst over the finished walls, the seeds it stopped on, finished)."""
     worst, stops, finished, still_off = 0.0, [], 0, []
@@ -287,8 +290,8 @@ def judge(errors, noise, seeds, columns=3, seams=0.0, station_mm=STATION_MM, pla
         e = C.errors(t)
         w = max(v for p, v in e.items() if p != station)
         assert w <= WORST_MM, f"seed {seed}: worst pocket {w:.3f} mm from its true centre"
-        if station_mm is not None:
-            assert e[station] < station_mm, f"seed {seed}: the station {e[station]:.3f} mm off; it is fitted, not touched, and its view needs far less (ICD-03 section 6)"
+        assert not t.body_hits, f"seed {seed}: the head's body on a wall {t.body_hits}"
+        assert e[station] < STATION_MM, f"seed {seed}: the station {e[station]:.3f} mm off; it is fitted, not touched, and its view needs far less (ICD-03 section 6)"
         worst, finished = max(worst, w), finished + 1
     assert len(still_off) == false_stops, f"sound walls stopped by the last reading (seed, pocket, mm): {still_off}"
     return worst, stops, finished
@@ -297,8 +300,7 @@ def judge(errors, noise, seeds, columns=3, seams=0.0, station_mm=STATION_MM, pla
 @pytest.mark.parametrize("case", SWEEPS)
 def test_the_section_6_method_finds_every_pocket_within_half_a_millimetre(case):
     errors, noise = SWEEPS[case]
-    station_mm = None if case in STATION_PAST else STATION_MM
-    worst, stops, finished = judge(errors, noise, range(SEEDS), station_mm=station_mm, false_stops=FALSE_STOPS.get(case, 0))
+    worst, stops, finished = judge(errors, noise, range(SEEDS), false_stops=FALSE_STOPS.get(case, 0))
     assert finished >= MIN_FINISHED, f"{case}: only {finished} walls finished ({len(stops)} stopped): the bar is judged on too few"
 
 
@@ -355,11 +357,11 @@ def test_a_job_that_never_stores_its_offsets_fails_the_bar_itself():
 BAND = 0.05            # [assumed] +-5 % of the figure: a method 10 % worse (or better) leaves it; seeds are fixed, so the
                        # figure itself is reproducible to the digit
 LIMITS = {   # unknown -> (last magnitude that holds, first that fails, the failing side's worst mm)
-    "touch sd": ((BASE, 0.070), (BASE, 0.080), 0.552),
-    "bellows give unequal": ((replace(BASE, give_diff_mm=0.9), 0.030), (replace(BASE, give_diff_mm=1.2), 0.030), 0.553),
+    "touch sd": ((BASE, 0.080), (BASE, 0.085), 0.505),
+    "bellows give unequal": ((replace(BASE, give_diff_mm=1.0), 0.030), (replace(BASE, give_diff_mm=1.1), 0.030), 0.552),
 }
-PAST = {     # a magnitude well past the limit, its worst mm (review of #235 measured 0.66 on its own walls)
-    "touch sd 0.100": ((BASE, 0.100), 0.706),
+PAST = {     # a magnitude well past the limit, its worst mm (before T-0516 0.71 at 0.100 already)
+    "touch sd 0.110": ((BASE, 0.110), 0.583),
 }
 
 
@@ -383,11 +385,11 @@ def in_band(value, figure):
 
 @pytest.mark.parametrize("unknown", LIMITS)
 def test_the_magnitude_at_which_the_bar_stops_holding_is_pinned(unknown):
-    """Touch sd: holds at 0.070 mm (TH-H2's fail line is 0.050), fails at 0.080 (worst 0.55 mm, 2 of 45 finished walls
-    over the bar). Unequal give: holds at +-0.9 mm, fails at +-1.2 (worst 0.55, 2 of 40; 3 of 47 before T-0483). Both told to fw (T-0210) and
-    qa in finding T-0216. If the method improves, move the pair."""
+    """Touch sd: holds at 0.080 mm (TH-H2's fail line is 0.050), fails at 0.085 (worst 0.505 mm, 1 of 48 walls over the bar; 0.541 at
+    0.100). Unequal give: holds at +-1.0 mm, fails at +-1.1 (worst 0.552, 1 of 42 finished). Moved by T-0516's search (0.070 / 0.080 and
+    0.9 / 1.2 before). If the method improves, move the pair."""
     good, bad, figure = LIMITS[unknown]
-    worst, _, finished = judge(*good, range(48), false_stops=2 if unknown == "bellows give unequal" else 0)
+    worst, _, finished = judge(*good, range(48), false_stops=4 if unknown == "bellows give unequal" else 0)
     assert worst <= WORST_MM and finished >= 40
     worst, over, _ = failing_side(bad)
     assert over >= 1, f"{unknown}: the bar held on all 48 walls at the magnitude pinned as its limit"
@@ -404,13 +406,13 @@ def test_the_bar_past_its_limit_is_held_to_its_figure(magnitude):
 # The station's bar (T-0259), pinned on two axes (T-0264, review of #295). It is fitted from its bin, so its error grows
 # with what the fit cannot see: each pocket's own print error, and the touches' own noise. Over 48 walls
 # [computed from assumed]:
-# * pocket print sd: 0.14 holds STATION_MM (worst 0.970), 0.15 fails (1.021, on 2 of 37 finished walls; of 46 before T-0483);
-# * touch sd: 0.085 holds (worst 0.979 over 45 finished walls), 0.090 fails (1.040, on 1 of 45). Past the pocket's
-#   0.5 mm bar there (it fails from 0.080), so the holding side is judged on the station alone.
-# Every other row of SWEEPS keeps the station under 0.81 mm over 48 walls.
+# * pocket print sd: 0.16 holds STATION_MM (worst 0.989 over 34 finished walls), 0.17 fails (1.046, of 30). At the edge of the pocket's
+#   0.5 mm bar there (0.494, then 0.517), so the holding side is judged on the station alone;
+# * touch sd: no pair since T-0516. The station stays under 0.71 mm to sd 0.120, where the pockets' own bar has long failed (it was
+#   0.979 at 0.085 and 1.040 at 0.090: single touches on the land read as a slope, which LAND_MM now keeps out).
+# Every row of SWEEPS but print sd 0.15 (0.932) keeps the station under 0.64 mm over 48 walls.
 STATION_LIMITS = {   # axis -> (last magnitude that holds, first that fails, the station's worst mm on the failing side)
-    "pocket print sd": ((replace(BASE, pocket_sd=0.14), 0.030), (replace(BASE, pocket_sd=0.15), 0.030), 1.021),
-    "touch sd": ((BASE, 0.085), (BASE, 0.090), 1.040),
+    "pocket print sd": ((replace(BASE, pocket_sd=0.16), 0.030), (replace(BASE, pocket_sd=0.17), 0.030), 1.046),
 }
 STATION_LIMIT = STATION_LIMITS["pocket print sd"]    # the name T-0259 gave the first pair
 
@@ -432,10 +434,7 @@ def station_holds(errors, noise, seeds=range(48)):
 @pytest.mark.parametrize("axis", STATION_LIMITS)
 def test_the_magnitude_at_which_the_stations_bar_stops_holding_is_pinned(axis):
     good, bad, figure = STATION_LIMITS[axis]
-    if axis == "touch sd":
-        assert station_holds(*good) >= 40                                # past the pockets' bar: the station alone
-    else:
-        assert judge(*good, range(48), false_stops=8)[2] >= 36           # both bars on every finished wall (39; T-0483)
+    assert station_holds(*good) >= 30                                    # past the pockets' bar: the station alone
     _, _, station = failing_side(bad)
     assert station >= STATION_MM, f"{axis}: the station held its bar at the magnitude pinned as its limit: move the pair"
     assert in_band(station, figure), f"{axis}: the station's worst {station:.3f} mm at the failing magnitude, pinned {figure} +-{BAND:.0%}"
@@ -460,9 +459,9 @@ def test_a_method_ten_percent_worse_leaves_every_pinned_figure(figure):
 # the affine fit; the joint-aware fit (T-0216) stops on as many, and where it finishes it holds the bar (worst 0.36 mm
 # against the affine fit's 0.49 at +-0.45, over 48 walls a case).
 JOINT_STOPS = {   # (columns, joint mm) -> walls of 24 the job stops on
-    (2, 0.0): 0, (2, 0.15): 0, (2, -0.15): 0, (2, 0.45): 8, (2, -0.45): 4,
-    (3, 0.0): 0, (3, 0.15): 3, (3, -0.15): 2, (3, 0.45): 12, (3, -0.45): 10,
-    (4, 0.0): 1, (4, 0.15): 3, (4, -0.15): 2, (4, 0.45): 18, (4, -0.45): 18,
+    (2, 0.0): 0, (2, 0.15): 0, (2, -0.15): 0, (2, 0.45): 9, (2, -0.45): 4,
+    (3, 0.0): 0, (3, 0.15): 2, (3, -0.15): 2, (3, 0.45): 12, (3, -0.45): 10,
+    (4, 0.0): 1, (4, 0.15): 2, (4, -0.15): 2, (4, 0.45): 16, (4, -0.45): 17,
 }
 
 
@@ -633,6 +632,167 @@ def test_cads_scan_agrees_on_which_walls_the_posts_block():
     assert blocked and all(k.startswith("x, end wall") for k in blocked)
 
 
+# ---- the whole head at every touch (T-0516) -----------------------------------------------------------------------
+
+FILLS = {"empty": lambda rng: 0, "part-filled": lambda rng: rng.randint(0, 100), "full": lambda rng: P.POCKET_CAPACITY}
+LIPS = {"as swept": B.ASSUMED.lip_r, "as drawn": (P.CUP_LIP_RADIUS_MM,) * 2}
+
+
+def filled(fill, lip, seed):
+    t = twin(replace(BASE, lip_r=LIPS[lip]), seed=seed, noise=0.030)
+    rng = random.Random(seed)
+    for p in t.pockets:
+        if p not in t.layout.trays:
+            t.load(p, ["card"] * FILLS[fill](rng))
+    t.home(), t.measure_wall()
+    return t
+
+
+def worst_pocket(t):
+    return max(v for p, v in C.errors(t).items() if p not in t.layout.station)
+
+
+class FromMidSlope(C.Job):
+    """The search before T-0516: from the drawn mid-slope toward the wall until a touch lands on the slope."""
+
+    def edge(self, pid, axis, side, top, floor=None):
+        if axis == "x" and self.post_lands(pid, side):
+            return None
+        at = lambda s: self.touch(pid, s if axis == "x" else 0.0, s if axis == "y" else 0.0)  # noqa: E731
+        s = side * C.start(axis)
+        for _ in range(8):
+            z = at(s)
+            if z is None:
+                return None
+            kind = self.kind(z, top, floor)
+            if kind == "slope":
+                break
+            s += side * C.STEP if kind == "floor" else -side * C.STEP
+        else:
+            return None
+        s2 = s - side * C.PAIR if z > top - C.LEAD_H / 2 else s + side * C.PAIR
+        z2 = at(s2)
+        if z2 is None or self.kind(z2, top, floor) != "slope":
+            s2 = 2 * s - s2
+            z2 = at(s2)
+        if z2 is None or self.kind(z2, top, floor) != "slope" or abs(z2 - z) < 1e-6:
+            return None
+        return s + (top - C.REF_BELOW_TOP - z) * (s2 - s) / (z2 - z)
+
+
+@pytest.mark.parametrize("lip", LIPS)
+@pytest.mark.parametrize("fill", FILLS)
+def test_the_search_from_mid_slope_fails_on_the_whole_head_and_the_one_from_the_top_does_not(fill, lip):
+    """T-0488's fault, on the twin itself: beside a wall the rest of the head lands before the lip does. The same walls, the
+    same touch noise; only where a search begins differs."""
+    bad = hits = 0
+    for seed in range(8):
+        t = filled(fill, lip, seed)
+        try:
+            FromMidSlope(t).run()
+            bad += worst_pocket(t) > WORST_MM
+        except C.CalibrationStopped:
+            bad += 1
+        hits += len(t.body_hits)
+        for job in (C.Job, SV.Job):
+            t = filled(fill, lip, seed)
+            job(t).run()                                                 # a stop would raise here
+            assert worst_pocket(t) <= WORST_MM and t.body_hits == [], (job, seed, t.body_hits)
+    assert bad >= 7 and hits > 0, f"the old search did well on {8 - bad} of 8 walls, the body on a wall {hits} times"
+
+
+@pytest.mark.parametrize("lip", LIPS)
+@pytest.mark.parametrize("fill", FILLS)
+def test_in_every_touch_of_the_job_the_lip_lands_first(fill, lip):
+    """The wall top, the centre and the walls' searches, of a whole run and of one bin measured again: no other part of the head
+    ever comes down first, and no search comes down on what lies in a pocket (so B-002 step 11c has no touch to stand for)."""
+    for seed in range(6):
+        t = filled(fill, lip, seed)
+        seen, plain = Counter(), t.cal_touch
+
+        def cal_touch(pid, dx, dy):
+            z = plain(pid, dx, dy)
+            which = "top" if abs(dx) == P.PITCH_X_MM / 2 else "wall" if dx or dy else "centre"
+            on = "land" if abs(t._surface_mm + t.pockets[pid].floor_mm - P.POCKET_WALL_TOP_MM) < 3 * BASE.top_sd + 1.5 else "inside"
+            seen[which, t.landed_on if t.landed_on != "lip" else on] += 1
+            return z
+        t.cal_touch = cal_touch
+        first = SV.Job(t).run()
+        bin_ = [p for p, q in t.pockets.items() if (q.column, q.level) == (1, 0)]
+        SV.Job(t, {"r_eff": first.r_eff, "tops": first.tops, "level_dz": first.level_dz}).run(bin_)
+        assert set(seen) == {("top", "land"), ("centre", "inside"), ("wall", "land"), ("wall", "slope")}, (seed, seen)
+
+
+def test_the_cage_on_a_wall_trips_nothing_and_ends_the_job():
+    """In the front row the head's body hangs over the back wall. Beside that wall, over an empty pocket, it lands first: Klipper
+    sees only that nothing tripped, and the job stops and names the pocket. Over a full pocket the lip meets the pile before."""
+    t = twin()
+    t.home(), t.measure_wall()
+    with pytest.raises(T.KlipperError) as e:
+        t.cal_touch(17, 0.0, -39.9)
+    assert e.value.message == T.NO_TRIGGER and t.last_probe_z is None and t.body_hits == [(17, 0.0, -39.9)] and t.landed_on == "cage"
+    t.home()
+    t.load(17, ["card"] * P.POCKET_CAPACITY)
+    assert t.cal_touch(17, 0.0, -39.9) == pytest.approx(t._floor_z(t.pockets[17]) + P.POCKET_CAPACITY * P.CARD_THICKNESS_MM) and t.landed_on == "lip"
+    t = twin()                                                           # a bin 8 mm out of its place: past what the search allows for
+    t.home(), t.measure_wall()
+    t.misplaced.update({p: (0.0, -8.0) for p, q in t.pockets.items() if (q.column, q.level) == (1, 0)})
+    with pytest.raises(C.CalibrationStopped, match="nothing pressed the cup's switch") as stop:
+        C.calibrate(t)
+    assert t.pockets[stop.value.pocket_id].row == 1 and len(t.body_hits) == 1
+
+
+@pytest.mark.parametrize("job", [C.Job, SV.Job], ids=["twin", "service"])
+def test_a_wall_top_is_read_on_the_pockets_own_bin(job):
+    """T-0516: the land right of a bin's third pocket column is half the next bin's, and the lip rests on the higher. With a bin
+    1.5 mm higher next door every pocket's top is still its own; read across the joint, the lower bin's walls are lost."""
+    def run(kind):
+        t = twin()
+        t.built.bin_dz.update({(1, 0): 0.75, (0, 0): -0.75, (2, 0): -0.75})
+        t.home(), t.measure_wall()
+        rec = kind(t).run()
+        nominal = P.travel_z(0) - P.LIFT_REACH_ABOVE_LEVEL_MM + C.LAND_ABOVE_FLOOR
+        assert all(z == pytest.approx(nominal + t._bin_dz(t.pockets[p])) for p, z in rec.tops.items() if t.pockets[p].level == 0)
+        return worst_pocket(t)
+    assert run(job) <= 0.01
+
+    class RightHand(job):
+        def land(self, pid):
+            z = self.touch(pid, P.PITCH_X_MM / 2, 0.0)
+            return self.touch(pid, -P.PITCH_X_MM / 2, 0.0) if z is None else z
+    with pytest.raises((C.CalibrationStopped, AssertionError)):
+        run(RightHand)
+
+
+@pytest.mark.parametrize("job", [C.Job, SV.Job], ids=["twin", "service"])
+def test_trays_pushed_shut_at_any_height_are_found(job):
+    """T-0516: a tray's land is shared with parts that sit higher or lower by up to TH-Y3's 0.5 mm. Read against its own floor
+    every tray is inside the bar; against the land beside it some are not."""
+    def run(kind, seed):
+        t = twin(replace(BASE, tray_z_mm=B.TRAY_Z_MM), seed=seed, noise=0.030)
+        t.home(), t.measure_wall()
+        for p in t.layout.trays:
+            t.push_tray(p)
+        try:
+            kind(t).run()
+        except C.CalibrationStopped:
+            return math.inf
+        return max(C.errors(t)[p] for p in t.layout.trays)
+
+    class ByTheLand(job):
+        def four_walls(self, pid, top, floor):
+            self.rec.walls[pid] = {(a, s): self.edge(pid, a, s, top, floor) for a in ("x", "y") for s in (-1, 1)}
+            return self.rec.walls[pid]
+    assert max(run(job, s) for s in range(12)) <= WORST_MM
+    assert sum(run(ByTheLand, s) > WORST_MM for s in range(12)) >= 1
+    t = twin(BASE, seed=3, noise=0.030)                                  # cards left in the trays: the land counts then, as before
+    for p, n in zip(t.layout.trays, (1, 4, 40)):
+        t.load(p, ["card"] * n)
+    t.home(), t.measure_wall()
+    job(t).run()
+    assert max(C.errors(t)[p] for p in t.layout.trays) <= WORST_MM
+
+
 # ---- a tray's height at each seating (TH-Y3; T-0368) --------------------------------------------------------------
 
 SEATS = replace(B.ASSUMED, tray_z_mm=B.TRAY_Z_MM)
@@ -676,10 +836,12 @@ def test_a_trays_seat_moves_its_floor_its_pile_and_its_walls_and_nothing_else(dz
     def reads(p):
         t.goto_pocket(p)
         t.touch()
-        return [t.touch_z, t.cal_touch(p, 0.0, 0.0), t.cal_touch(p, 36.0, 0.0)]     # the pile twice, the land
+        return [t.touch_z, t.cal_touch(p, 0.0, 0.0), t.cal_touch(p, 29.0, 0.0), t.cal_touch(p, 36.0, 0.0)]     # the pile twice, the slope, the land
     was, other = reads(TRAY), reads(LOW)
     t.push_tray(TRAY, seat_dz=dz)
-    assert reads(TRAY) == pytest.approx([z + dz for z in was]) and reads(LOW) == other
+    *own, land = reads(TRAY)
+    assert own == pytest.approx([z + dz for z in was[:3]]) and reads(LOW) == other
+    assert land == pytest.approx(was[3] + max(dz, 0.0))                             # half of it is the next tray's: the higher one (T-0516)
     t.goto_pocket(TRAY)
     assert t.touch() == pytest.approx(P.CARD_THICKNESS_MM)                          # above the tray's own floor, as before
     t.pull_tray(TRAY)                                                               # out: the bay's floor has no seat

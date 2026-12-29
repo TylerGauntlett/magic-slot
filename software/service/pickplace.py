@@ -2927,7 +2927,8 @@ class Machine:
         if not reads:
             return {}
         missing = could_be(reads, "card_option") + [c for c in old if c not in start]
-        pool = list(dict.fromkeys([*start, *(r["card"] for r in reads), *missing]))
+        left = {c for c, in self.db.execute(f"SELECT card_id FROM move_log WHERE kind = 'remove' AND card_id IN ({','.join('?' * len(start))})", start)}
+        pool = [c for c in dict.fromkeys([*start, *(r["card"] for r in reads), *missing]) if c not in left]   # written off meanwhile: no card any more (T-0498)
         lost = {r["card"] for r in reads if r["step"] == "missing"} | set(missing)
         options = ranks(pool, "card_option")
         ident = {c: (pr, out) for c, pr, out in self.db.execute(
