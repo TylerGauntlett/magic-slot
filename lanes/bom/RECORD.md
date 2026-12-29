@@ -3,6 +3,8 @@
 Status: Proposed
 Reviewed by Tyler: no (ticked in `human/GATES.md`; nothing waits on it)
 
+> **Status note (R-20261229-2135-synthesizer, 2026-12-29, evening).** Merged: T-0502 (partly met), T-0533; T-0534 (mech) changed three lines. **Decision 3's machine total changed, its direction did not; no other headline.** Since the last synthesizer run (`build_bom.py --changes 0e119d7a`): two lines added (S-089, S-090), S-007 swapped (Kamoer's pump for the harnessed set), 14 rows at another seller or price, S-073 two packs. Needed $1,624.37 (+$79.84), everything on the page $1,784.72 for 107 lines at 32 sellers. OP-8 holds until 2027-01-09; T-0540 holds it after that. Ready: T-0540, T-0514 (the magnets' seller; forces from T-0505's table). T-0541 (cad) adds the valve's screws. Next free: S-091.
+
 > **Status note (T-0534, 2026-12-29).** **The pump and the valve are other parts: S-007 is Kamoer's KVP04-1.1-24 ($75.20, iColorPro), S-089 Clippard's EV-3-24
 > ($41.18, AHE), S-090 the valve's three fittings ($10.17, Zoro)**, because the maker of the old pair states no voltage anywhere. With T-0533 below: O-003 $1,784.72 for 107
 > lines (was $1,696.93 for 105), needed $1,624.37, 32 sellers (was 28); machine $1,578.71 for 94 rows; bench subset 62 lines, $1,336.88. No headline changed.

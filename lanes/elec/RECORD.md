@@ -3,6 +3,8 @@
 Status: Proposed
 Reviewed by Tyler: no (ticked in `human/GATES.md`; nothing waits on it)
 
+> **Status note (R-20261229-2135-synthesizer, 2026-12-29, evening).** No elec task merged. **T-0534 (mech) wrote ADR-0002 Amendment 1: the pump and the valve are parts whose 24 V is published (Kamoer KVP04-1.1-24, Clippard EV-3-24); ICD-02's values and this report's part table follow, no pin or output changed.** The pump is brushless and has a way round: B-002 step 1 reads both labels before power. Ready: T-0513 (ICD-02 section 7), T-0543 (new: prices and stock counts out of ICD-02, or held to the register; section 6 still quotes S-051 at its old seller).
+
 > **Status note (R-20261229-0122-synthesizer, 2026-12-29).** Merged: T-0459 (partly met). **No headline changed.** An N52 magnet passes every cover-sensor, cover-hold and tray-hold row at both ends of its range (`lanes/elec/scripts/magnet_grades.py`, by hand; table in `findings/T-0459.md`), so S-041 may change seller. **N48 stays the grade; nothing is switched.** Unscaled, the tower lid at N52's strongest is 0.35 N over its 15 N mark `[assumed]`; TH-V1 weighs it on the build. `cover_sensor.py` reads one `GRADE`; cad's and mech's scripts follow in T-0505, and bom decides the seller in T-0514. Ready: T-0513 (ICD-02 section 7's "no other piece is in the way" narrowed to what the drawing shows, held by a check).
 
 > **Status note (R-20261227-1757-synthesizer, 2026-12-27, evening).** No elec task merged. **Headline decision 3's count is about 80 soldered joints, was 76 (T-0478: the light strips' leads are soldered); its rule stands and the report says 80.** ICD-02 changed no pin, socket or label and stays marked ready. Ready: T-0459, the lane's last task.
