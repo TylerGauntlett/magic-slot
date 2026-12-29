@@ -19,7 +19,7 @@ jobs:
   live:
     name: the client on Moonraker, Klipper and a simulated board
     runs-on: ubuntu-24.04-arm
-    timeout-minutes: 40
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - name: A clean Debian 13 arm64 machine with systemd running   # as fw-pi-install makes it
@@ -42,7 +42,7 @@ jobs:
         run: docker exec -u pi -w /home/pi -e HOME=/home/pi pi magic-slot/release/firmware/install.sh
       - name: The client against them
         run: |
-          docker exec pi sh -c 'systemctl stop klipper moonraker; DEBIAN_FRONTEND=noninteractive apt-get install -y -q --no-install-recommends gcc libc6-dev make curl python3-starlette python3-uvicorn > /dev/null'
+          docker exec pi sh -c 'systemctl stop klipper moonraker; DEBIAN_FRONTEND=noninteractive apt-get install -y -q --no-install-recommends gcc libc6-dev make curl python3-starlette python3-uvicorn python3-numpy python3-opencv python3-pil > /dev/null'
           docker exec -u pi -w /home/pi/magic-slot -e HOME=/home/pi pi software/service/moonraker_live/run.sh
       - name: Logs
         if: failure()

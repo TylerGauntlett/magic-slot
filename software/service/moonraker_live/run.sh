@@ -3,7 +3,7 @@
 # simulated board (T-0353). Leaves the installed folders, configs and services as they are: everything runs from a temporary
 # folder, on its own sockets and port. Needs gcc, make, and Python with pytest. Arguments go to pytest (-k stop, say).
 # Then the shell lines of the first-build page, B-007 (T-0507, first_build.py): these need port 7125 free, as the page names it, port 80,
-# curl, and Debian's python3-starlette and python3-uvicorn.
+# curl, and the service's libraries (release/software/install.sh lists Debian's).
 #   Elsewhere: KLIPPER, MOONRAKER (checkouts), KLIPPER_PY, MOONRAKER_PY (their Python), MOONRAKER_CONF (may be empty).
 set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
