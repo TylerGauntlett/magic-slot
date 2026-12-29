@@ -63,8 +63,8 @@ After B-001 and B-002 have passed. W1 first: it is the piece the machine has mos
 | W2 | 1 × `bin_shell` | black PLA, S-086 | 304 | 8 h 36 |  |
 | W3 | 1 × `bin_shell` | black PLA, S-086 | 304 | 8 h 36 |  |
 | W4 | 1 × `bin_shell` | black PLA, S-086 | 304 | 8 h 36 |  |
-| W5 | 1 × `bin_shell_cam` ⏳ | matte grey PLA, S-081 | 312 | 8 h 56 | The only grey piece in the machine |
-| W6 | 1 × `bin_shell_io` | black PLA, S-086 | 276 | 8 h 08 | supports: `bin_shell_io` |
+| W5 | 1 × `bin_shell_cam` ⏳ | black PLA, S-086 | 312 | 8 h 56 | Black: the card mirrors what lies under it |
+| W6 | 1 × `bin_shell_io` | matte grey PLA, S-081 | 276 | 8 h 08 | **The only grey piece in the machine**: its walls stand round the card in the picture; supports: `bin_shell_io` |
 | W7 | 1 × `bin_tower_base` ⏳ | black PLA, S-086 | 196 | 5 h 50 |  |
 | W8 | 1 × `bin_base_pi` ⏳ | black PLA, S-086 | 283 | 8 h 21 |  |
 | W9 | 1 × `bin_base_board` ⏳ | black PLA, S-086 | 277 | 8 h 08 |  |
@@ -159,8 +159,8 @@ Every other piece prints bare. Never support the thin springy leaf at a base's r
 | `bin_prop` | P-011 | 1 | 1 | S-086 | 27 | 1 h 05 | 100.0 × 30.0 × 59.0 | W16 | `ebda8d05` |
 | `bin_reed_holder` | — | 3 | 3 | S-086 | 0.7 | 12 min | 35.0 × 7.2 × 6.9 | B6, W17 | `7674a0e5` |
 | `bin_shell` | — | 4 | 4 | S-086 | 304 | 8 h 36 | 216.0 × 197.0 × 101.6 | W1, W2, W3, W4 | `e6809341` |
-| `bin_shell_cam` ⏳ | — | 1 | 1 | S-081 | 312 | 8 h 56 | 216.0 × 197.0 × 101.6 | W5 | `fd59e7e5` |
-| `bin_shell_io` | — | 1 | 1 | S-086 | 276 | 8 h 08 | 216.0 × 197.0 × 101.6 | W6 | `6a9e1bcf` |
+| `bin_shell_cam` ⏳ | — | 1 | 1 | S-086 | 312 | 8 h 56 | 216.0 × 197.0 × 101.6 | W5 | `fd59e7e5` |
+| `bin_shell_io` | — | 1 | 1 | S-081 | 276 | 8 h 08 | 216.0 × 197.0 × 101.6 | W6 | `6a9e1bcf` |
 | `bin_strut` ⏳ | P-033 | 3 | 3 | S-086 | 14 | 37 min | 11.0 × 218.4 × 20.0 | W26, W27 | `28d8b960` |
 | `bin_tower` | — | 1 | 1 | S-086 | 119 | 3 h 43 | 120.0 × 247.0 × 101.6 | W11 | `5eb1b48d` |
 | `bin_tower_base` ⏳ | — | 1 | 1 | S-086 | 196 | 5 h 50 | 126.0 × 247.0 × 77.7 | W7 | `1d925fc8` |
@@ -195,13 +195,13 @@ A piece with no P- number goes by its file name, here and in the assembly guide.
 
 | Spool | Machine, g | Bench only, g | Together, g | With a tenth for failed prints and purging | Spools on the parts list |
 | --- | --- | --- | --- | --- | --- |
-| S-086, black PLA | 4,383 | 260 | 4,643 | 5,108 g: 6 of 1 kg | 5 |
-| S-081, matte grey PLA | 312 | 116 | 428 | 471 g: 1 of 1 kg | 1 |
+| S-086, black PLA | 4,418 | 260 | 4,679 | 5,146 g: 6 of 1 kg | 6 |
+| S-081, matte grey PLA | 276 | 116 | 393 | 432 g: 1 of 1 kg | 1 |
 | S-087, black PETG | 81 | 0 | 81 | 89 g: 1 of 1 kg | 1 |
 
 The tests before the order (T1 and T2) take about 551 g more, from filament you own. Supports add at most 29 g over 6 of the 7 pieces that need them (`bin_tower_top` was not sliced with supports): that is what the slicer lays when it places them by itself, which is more than the painted faces ask for.
 
-**The parts list is 1 black spool short by this count**: its 5 spools leave 357 g for failed prints and purging, which one failed bin and a few purge lines use up. **Weigh plate W1.** The slicer says 304 g. If yours is heavier, order the extra spool at once.
+**Weigh plate W1.** The slicer says 304 g. The black spools on the list reach while yours is at most 354 g; if it is heavier, order one more before you go on.
 
 ## Every P- number
 

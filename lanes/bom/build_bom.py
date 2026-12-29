@@ -433,18 +433,18 @@ R = [
   "https://www.sparkfun.com/polyimide-tape-5.html", "$9.99 through CI on 2026-12-25; 'In stock' read in a session by T-0400 on 2026-12-24 (the CI log shows no stock line for it)", "O-003", "yes",
   "machine: switch lugs, cover loop joints, wires held in their grooves", "Adafruit 3057, 1 cm x 33 m, adhesive on one side, $4.95 but 'Out of stock' (through CI 2026-12-25) https://www.adafruit.com/product/3057; Bertech KPT-1/2 at Zoro, 0.5 in x 36 yd, 2.5 mil in all with silicone adhesive, $21.19 (read 2026-12-25) https://www.zoro.com/bertech-high-temperature-kapton-tape-1-mil-thick-12-in-wide-x-36-yards-long-amber-ul-recognized-kpt-12/i/G509844546/"),
  # The photo station's matte mid-grey (ICD-06 section 1a; T-0208, T-0236).
- # Every other print's filament (T-0469). The number of spools is lanes/bom/fill_estimate.py's mass, not a slicer's.
- ("S-086", "PLA filament, black, 1.75 mm, 1 kg spool, Jessie Premium PLA: every printed piece but the photo station's grey ones (S-081) and the five PETG ones (S-087). The number of spools is an estimate: the order page's spares line says from what", 5, "24.99", "Printed Solid", "PS-JPLA-Bl-175",
+ # Every other print's filament (T-0469). The number of spools is the slicer's grams (T-0506): filament_kg().
+ ("S-086", "PLA filament, black, 1.75 mm, 1 kg spool, Jessie Premium PLA: every printed piece but the grey ones (S-081) and the five PETG ones (S-087). The number of spools is counted from a slicer's grams: the order page's spares line says how", 6, "24.99", "Printed Solid", "PS-JPLA-Bl-175",
   "https://www.printedsolid.com/products/jessie-pla-1-75mm-x-1kg-black", "'In stock' and $24.99, through CI on 2026-12-26; a 'Holiday Sale: 15% off every Jessie spool' was on that day and is not counted", "O-003", "yes",
-  "machine: every PLA print but the grey ones",
+  "machine: every PLA print but the grey ones; B-001 (the stand's box) and B-002 (the pick head's pieces, the posts, a tray)",
   "Bambu Lab PLA Basic, $22.99 a 1 kg spool, $16.99 each at 6 or more (read through CI 2026-12-09, a seller the order does not have) https://us.store.bambulab.com/pages/bambu-filament; any other 1.75 mm PLA of one colour does as well"),
  ("S-087", "PETG filament, black, 1.75 mm, 1 kg spool, Jessie Premium PETG: the five pieces near motors and the control board (RK-11): cart_bridge, bin_board_tray, loop_arm, reach_motor_mount, mast_loop_foot; 156 cm3 in all, which one spool holds even printed solid", 1, "24.99", "Printed Solid", "016627551030",
   "https://www.printedsolid.com/products/jessie-premium-petg-1-75mm-x-black", "'In stock' and $24.99, through CI on 2026-12-26; the same sale, not counted", "O-003", "yes",
-  "machine: cart bridge, board tray, reach motor mount, loop arm, mast loop foot",
+  "machine: cart bridge, board tray, reach motor mount, loop arm, mast loop foot; B-002 step 54 prints the reach motor mount and the mast loop foot first",
   "the same PETG in White or Gun Metal Grey, $24.99, 'In stock' (same page and read); Zoro's Creality PETG-1-175-BK is discontinued (read 2026-12-26) https://www.zoro.com/creality-petg-filament-175-mm-black-3d-printer-filament-1kg-spool-22-lbs-petg-1-175-bk/i/G903553952/"),
- ("S-081", "PLA filament, matte mid-grey, 1.75 mm, one 1 kg spool, Creality CR-PLA Matte Grey: the one grey of ICD-06 section 1a, every printed surface round the card in the picture (all grey prints, solid, are about 687 cm3, 851 g)", 1, "31.69", "Zoro", "G306598512 (Creality CR-PLA Matte Grey)",
+ ("S-081", "PLA filament, matte mid-grey, 1.75 mm, one 1 kg spool, Creality CR-PLA Matte Grey: the one grey of ICD-06 section 1a, for the input/output bin, whose pocket walls stand round the card in the picture, and B-001's two card rests", 1, "31.69", "Zoro", "G306598512 (Creality CR-PLA Matte Grey)",
   "https://www.zoro.com/creality-3d-printer-filament-gray-cr-pla-matte-grey/i/G306598512", "no stock wording; read 2026-12-11 by T-0236; its grey level is not published, as the last spool's was not: B-001 A9 checks it", "O-003", "yes",
-  "B-001 Part A (P-001's grey rests, photo_station_frame and photo_station_frame_wide); machine: position 7's walls (bin_shell_cam, or a liner, T-0217) and the pick head's faces in the window",
+  "B-001 Part A (P-001's grey rests, photo_station_frame and photo_station_frame_wide); machine: the input/output bin (bin_shell_io), which holds position 7's walls",
   "Polymaker PolyTerra Fossil Gray, 1 kg cardboard spool, $21.94 at U.S. Plastic 86929, 'In Stock' (the row until T-0214, read 2026-12-13) https://www.usplastic.com/catalog/item.aspx?itemid=151741; Bambu Lab PLA Matte Nardo Gray refill (no spool: needs a reusable spool on the A1), A01-D0-1.75-1000-SPLFREE, GigaParts $15.99 'VIP Price' with an 'After Mail-In Rebate' note, 'In stock' (read 2026-12-11) https://www.gigaparts.com/bambu-lab-pla-matte-nardo-gray-3d-printer-filament-1-75mm-1kg-refill-a01-d0-1-75-1000-splfree.html"),
 ]
 
@@ -504,14 +504,17 @@ def uncounted(rows):
 # --------------------------------------------------------------------------------------------------------------------
 # What one more 1 x 2 column costs (T-0205; Tyler's O-5, ADR-0027). Bought parts at the register's read prices, in two
 # ways: the share of what the one order already buys, and what buying for that column alone costs (whole packs). The
-# printed mass is [assumed] until a slicer runs in CI (cad, proposed): solid volume from cad's manifest times a fill.
+# printed mass is the slicer's (T-0506).
 MANIFEST = ROOT / "cad" / "manifest.lock.json"
 PLA_PER_KG = D(next(r[3] for r in R if r[0] == "S-086"))      # one 1 kg spool at its row's read price
-PLA_DENSITY = D("1.24")      # g/cm3 [assumed], as lanes/cad/RECORD.md
-PRINT_FILL = D("0.53")       # printed mass / solid mass [assumed: fill_estimate.py, 0.87 mm walls and 15 % infill, 2026-12-26; a slicer
-                             # replaces it]. 0.35 until T-0469: most big pieces are thin walls, which print nearly solid
 PRINT_WASTE = D("1.10")      # failed prints, purge lines and supports [assumed]
-GREY_IN_MACHINE = ("bin_shell_cam",)     # printed in the grey spool S-081, not in S-086
+# Grams a piece takes are the slicer's (cad/sliced.json: Bambu Studio's own presets, run by cad/print_slice.py, T-0473). A piece
+# changed since keeps its figure scaled by its volume; only a piece never sliced is guessed, from these two.
+SLICED = ROOT / "cad" / "sliced.json"
+DENSITY = {"S-086": 1.24, "S-081": 1.24, "S-087": 1.27}      # g/cm3 [assumed]
+PRINT_FILL = 0.55            # printed mass / solid mass [derived: cad/sliced.json, the machine's black pieces together, 2026-12-28]
+GREY_IN_MACHINE = ("bin_shell_io",)      # printed in the grey spool S-081: the bin that holds position 7, round the card (ICD-06 section 1a)
+GREY_ON_BENCH = ("photo_station_frame", "photo_station_frame_wide")      # B-001: the rests are grey, the stand's box black
 # The magnets (S-041, 6 x 3 mm, 50 a pack), counted per place [derived from the cited decision; T-0266]:
 MAG_COVER_PAIRS = 2                  # two magnet pairs hold each cover (ADR-0018 "How a cover is held")
 MAG_COVERS_MVP = 8                   # a back cover and a lid plate per column, the tower lid, the cap lid (ADR-0018 table: 8)
@@ -559,13 +562,17 @@ STARTER_PRINTED = {
 PRINTED_LEFT_OUT = {
     "bin_board_tray": "PETG: S-087", "cart_bridge": "PETG: S-087",
     "reach_motor_mount": "PETG: S-087", "loop_arm": "PETG: S-087", "mast_loop_foot": "PETG: S-087",
-    "photo_station": "B-001's stand, in the grey spool S-081", "photo_station_frame": "B-001's stand, in the grey spool S-081",
+    "photo_station": "B-001's stand, its box, in black: S-086", "photo_station_frame": "B-001's stand, in the grey spool S-081",
     "photo_station_frame_wide": "B-001's stand, in the grey spool S-081",
     "peel_post_1": "B-002's other post heights, printed for the bench only", "peel_post_3": "B-002's other post heights, printed for the bench only",
     "pocket_study": "a bench study of the pocket's lead-in (T-0057), not a piece of the machine",
     "sample_tray": "the toolchain's first sample (T-0012), not a piece of the machine",
     "retriever_envelope": "the space the retriever sweeps, a drawing aid that is never printed",
 }
+# What the bench tests print from the bought spools and the machine does not keep: {piece: how many}. cad/print_set.py --check
+# holds it to the plan's plates. The post heights the machine does not take are B-002's, a pair of each.
+BENCH_PRINTED = {"photo_station": 1, "photo_station_frame": 1, "photo_station_frame_wide": 1, "pick_head_mount": 1,
+                 **{p: 2 for p in PRINTED_LEFT_OUT if p.startswith("peel_post_")}}
 ADDON_NOT_PRICED = [
     "two M2 x 5 screws (F-007) for the strut: the one order's pack has them over",
     "four heat-shrink sleeves (S-080): the one order's pack has them over",
@@ -586,26 +593,81 @@ def printed_gaps(manifest=None):
     return out
 
 
-def pla_solid_kg():
-    """The first build's PLA (three columns) if printed solid, from cad's manifest volumes: what S-086 would weigh solid, grey pieces included."""
+def filament(piece):
+    """The register row of the spool a printed piece takes."""
+    if PRINTED_LEFT_OUT.get(piece, "").startswith("PETG"):
+        return "S-087"
+    return "S-081" if piece in GREY_IN_MACHINE + GREY_ON_BENCH else "S-086"
+
+
+def in_machine():
+    """{printed piece: how many the first build holds}, every filament."""
+    out = dict(STARTER_PRINTED)
+    for p, n, _ in ADDON_PRINTED:
+        out[p] = out.get(p, 0) + n
+    out.update({p: 1 for p, why in PRINTED_LEFT_OUT.items() if why.startswith("PETG")})
+    return out
+
+
+def _print_data():
     import json
-    vol = json.loads(MANIFEST.read_text())
-    pieces = list(STARTER_PRINTED.items()) + [(p, n) for p, n, _ in ADDON_PRINTED]
-    return sum(D(str(vol[p]["volume_mm3"])) * n for p, n in pieces) / 1000 * PLA_DENSITY / 1000
+    return json.loads(MANIFEST.read_text()), json.loads(SLICED.read_text())["pieces"]
 
 
-def pla_spools():
-    """(kg, spools) of S-086 for the first build: every PLA piece but the grey ones, printed at PRINT_FILL, with PRINT_WASTE."""
-    import json, math
-    vol = json.loads(MANIFEST.read_text())
-    grey = sum(D(str(vol[p]["volume_mm3"])) * STARTER_PRINTED[p] for p in GREY_IN_MACHINE) / 1000 * PLA_DENSITY / 1000
-    kg = (pla_solid_kg() - grey) * PRINT_FILL * PRINT_WASTE
-    return kg, math.ceil(kg)
+def piece_grams(piece, man, pieces):
+    """(grams, how) of one print: how is '' as sliced, '~' scaled by volume since the piece changed, or never sliced."""
+    got = pieces.get(piece)
+    if got and got["stl_sha256"] == man[piece]["stl_sha256"]:
+        return got["g"], ""
+    if got and got.get("volume_mm3"):
+        return got["g"] * man[piece]["volume_mm3"] / got["volume_mm3"], "~"
+    return man[piece]["volume_mm3"] / 1000 * DENSITY[filament(piece)] * PRINT_FILL, "~"
+
+
+def filament_kg():
+    """{row: kg the machine and the bench tests take}, without waste."""
+    man, pieces = _print_data()
+    out = dict.fromkeys(DENSITY, 0.0)
+    for counts in (in_machine(), BENCH_PRINTED):
+        for p, n in counts.items():
+            if p in man:                        # a name cad does not draw is printed_gaps()'s to report
+                out[filament(p)] += piece_grams(p, man, pieces)[0] * n / 1000
+    return out
+
+
+def spools(kg):
+    """1 kg spools for that much printed filament, with PRINT_WASTE."""
+    import math
+    return math.ceil(kg * float(PRINT_WASTE))
+
+
+def spool_gaps(kg=None):
+    """Messages for a filament row with fewer spools than its prints take. [] = clean (T-0506)."""
+    have = {r["id"]: r["qty"] for r in rows()}
+    return [f"{i}: {have[i]} on the parts list, {spools(k)} needed for {k:.2f} kg of prints and a tenth for waste"
+            for i, k in sorted((kg or filament_kg()).items()) if spools(k) > have[i]]
+
+
+def filament_spares():
+    """The three filament rows' spares lines, from the slicer's grams."""
+    have = {r["id"]: r["qty"] for r in rows()}
+    man, pieces = _print_data()
+    out = {}
+    for i, k in filament_kg().items():
+        n, waste = have[i], k * float(PRINT_WASTE)
+        said = (f"about {k:.1f} kg printed, {waste:.1f} with" if k >= 1 else f"about {k * 1000:.0f} g printed, {waste * 1000:.0f} with")
+        out[i] = (f"{n} spool{'s' if n > 1 else ''} for {said} a tenth for failed prints and purge [derived: a slicer's grams per piece, "
+                  f"cad/sliced.json; the tenth is assumed]: the rest is the spare")
+        if i == "S-086":
+            bin_g = piece_grams("bin_shell", man, pieces)[0]
+            out[i] += (f". Print a storage bin first and weigh it: the slicer says {bin_g:.0f} g, and the spools reach while it is "
+                       f"at most {int(bin_g * n / waste)} g. If it is heavier, order one more")
+    return out
 
 
 def addon_kit():
     """(lines, share, alone, grams): one add-on column's parts; `share` at the one order's prices, `alone` in packs."""
-    import json, math
+    import math
     by_id = {r["id"]: r for r in rows()}
     lines, share, alone = [], D(0), D(0)
     for i, qty, of, unit, used, why in ADDON_BOUGHT:
@@ -621,13 +683,13 @@ def addon_kit():
         a = (ALONE_UNIT.get(i, pack) * math.ceil(qty / of)).quantize(D("0.01"), ROUND_HALF_UP)
         share, alone = share + s, alone + a
         lines.append(f"{i}  {why}: {how} = ${s}; ${a} bought alone")
-    vol = json.loads(MANIFEST.read_text())
-    cm3 = sum(D(str(vol[p]["volume_mm3"])) * n for p, n, _ in ADDON_PRINTED) / 1000
-    grams = (cm3 * PLA_DENSITY * PRINT_FILL).quantize(D("1"))
+    man, pieces = _print_data()
+    grams = D(str(sum(piece_grams(p, man, pieces)[0] * n for p, n, _ in ADDON_PRINTED))).quantize(D("1"))
+    bought = spools(float(grams) / 1000)
     pla = (grams / 1000 * PLA_PER_KG).quantize(D("0.01"), ROUND_HALF_UP)
-    lines.append(f"PLA  {', '.join(f'{n} x {p}' for p, n, _ in ADDON_PRINTED)}: {cm3:.0f} cm3 solid, about {grams} g "
-                 f"printed [assumed fill {PRINT_FILL}]: ${pla} at ${PLA_PER_KG}/kg ({math.ceil(grams / 1000)} spool{"s" if grams > 1000 else ""}, ${PLA_PER_KG} each, bought alone)")
-    return lines, share + pla, alone + PLA_PER_KG * math.ceil(grams / 1000), grams
+    lines.append(f"PLA  {', '.join(f'{n} x {p}' for p, n, _ in ADDON_PRINTED)}: about {grams} g "
+                 f"printed [derived: cad/sliced.json]: ${pla} at ${PLA_PER_KG}/kg ({bought} spool{'s' if bought > 1 else ''}, ${PLA_PER_KG} each, bought alone, a tenth for waste in it)")
+    return lines, share + pla, alone + PLA_PER_KG * bought, grams
 
 
 def machine_total():
@@ -842,9 +904,7 @@ SPARES = {
     "S-056": "1 used (B-001 Part C, then the machine); **1 spare added by T-0231**: $2.50, a flex cable now bench-touched, Adafruit already in the cart",
     "S-078": "two squares: one gives both 5 x 76 mm strips with most of it over, the other the lens piece: the rest is spare",
     "S-079": "1 used; none spare (a tool)",
-    "S-081": "one 1 kg spool for about 450 g printed (687 cm3 solid at 0.53 [assumed: fill_estimate.py]; 851 g if solid): the rest is the spare",
-    "S-086": "five spools for about 4.2 kg printed, 4.6 with a tenth for failed prints and purge [assumed: fill_estimate.py, no slicer has run]: about 0.4 kg over. Print the big shells first: if a storage bin weighs more than about 320 g (290 estimated), order a sixth spool",
-    "S-087": "one spool, about 80 g used, 200 g if printed solid [assumed]: the rest is the spare",
+    **filament_spares(),
     "S-057": "1 used; none spare ($20.50)",
     "S-058": "29 always used, 39 at most (both motor leads fixed and the pump's leads short, ADR-0019 decision 3): 11 spare at 29, one at 39",
     "S-060": "2 used; **1 spare added by T-0204**: $0.57 in the Del City cart already",
@@ -1121,8 +1181,8 @@ def order_page():
         w(f"- **{len(UNPRICED)} decided machine lines have no read price yet** (\"Not priced yet\", below): every total "
           "here is a floor. OP-8 of ADR-0023 is not met until they have rows.")
     else:
-        w("- **Every decided line has a read price** (\"Not priced yet\", below, is empty). The filament's quantity rests on an "
-          "estimate, not on a slicer's figure (S-086).")
+        w("- **Every decided line has a read price** (\"Not priced yet\", below, is empty). The spools of filament are counted "
+          "from a slicer's grams; nothing has been printed yet (S-086, S-081, S-087).")
     w("- Prices are single-unit list prices in USD before shipping and sales tax. Ships to the US, 120 V (C-02).")
     w("")
     w("## What it costs")
@@ -1262,7 +1322,7 @@ def order_page():
             w(f"Left out of the list above: {t[0].lower() + t[1:]}: {why}.")
             w("")
     w("A tool that is to be bought (calipers S-034, the M5 tap S-075, the M3 tap S-082 if you have none, glue S-073) is a "
-      "line of this order instead. Filament is under \"Not priced yet\" until a slicer gives its mass.")
+      "line of this order instead. Filament is S-086, S-081 and S-087.")
     w("")
     w("**For the bench tests** (B-001 and B-002, \"Already yours\"):")
     w("")
@@ -1305,6 +1365,8 @@ def validate():
     assert not gaps, "bench subset: " + "; ".join(gaps)
     gaps = printed_gaps()
     assert not gaps, "printed pieces: " + "; ".join(gaps)
+    gaps = spool_gaps()
+    assert not gaps, "filament: " + "; ".join(gaps)
 
 
 if __name__ == "__main__":
