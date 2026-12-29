@@ -3,13 +3,13 @@ id: T-0498
 title: Give a card's photo, "Write off" and the screen's dim time their screens in the app
 lane: app
 phase: F1
-status: todo
+status: claimed
 priority: 3
 model: opus
 depends_on: []
 needs: none
 outputs: [software/app/web/app.js, software/app/wireframes.html, release/guide/USER_MANUAL.md, lanes/app/findings/T-0498.md]
-claimed_by:
+claimed_by: R-20261229-0416-worker-T-0498
 ---
 
 ## Goal
