@@ -3,13 +3,13 @@ id: T-0539
 title: Draw the gantry plate of the kit that is bought, with its two middle-row holes, and have B-002 step 45 measure what its page leaves out
 lane: cad
 phase: F1
-status: todo
+status: claimed
 priority: 2
 model: opus
 depends_on: [T-0533]
 needs: none
 outputs: [cad/parts/retriever_envelope.py, cad/bought/v_wheel.py, cad/assembly.py, human/bench/B-002-pick-rig.md, lanes/cad/findings/T-0539.md]
-claimed_by:
+claimed_by: R-20261229-2327-worker-T-0539
 ---
 
 ## Goal
