@@ -920,7 +920,7 @@ partial calibration can build on it and the firmware's values are sent again if 
 | `service_pocket_cal` | One per grid position calibrated: `dx`, `dy` as sent with `SET_POCKET_OFFSET`; `top_z` the land beside it, as last touched; `floor_z` the floor kept (below); `floor_top_z` the land that floor was set against | After every job, for the positions it measured; a column left out keeps its row. `dx`, `dy` alone are also taken from the firmware when this table has none for a position the firmware holds (the catalog was lost, not the firmware's file) | `floor_z` seeds the floor table at start-up in place of the drawing's (ICD-03 section 2); `top_z` and the level rows decide a partial job's level heights; **`dx`, `dy` are compared with the firmware's before every count of the wall, and sent again where it has lost them or holds others** (not for an `absent` column) |
 | `service_level_cal` | One per level: `dz` as last sent with `SET_LEVEL_OFFSET` | As soon as the firmware accepts each `SET_LEVEL_OFFSET`, before the job goes on (T-0265): a job that stops or faults after it leaves the row equal to what the firmware holds. A full job sends and writes every level, changed or not (T-0323). Taken from the firmware when this table has no row for a level it holds | A partial job never lowers a level below it; compared and sent again as `dx`, `dy` are |
 | `service_cup_cal` | The cup's effective radius `r` at the reference height (T-0210: kept in the record) | By a full job, by the first, and by a partial job whose own pockets' `r` is more than 0.18 mm from it (`calibration.KEEP_R_MM`: the cup was changed); any other partial job leaves the row as it is (T-0323) | Every other partial job places its pockets with it |
-| `service_track_cal` | One: the firmware's `track_slips` (ICD-03 section 2) the calibration goes by, and since when and why it counts as lost | See "Whether it still stands" below | After every `HOME`, and before every card cycle |
+| `service_track_cal` | One: the firmware's `track_slips` (ICD-03 section 2) the calibration goes by, and since when and why it counts as lost | See "Whether it still stands" below | After every `HOME` and every travel that changed level (T-0519), and before every card cycle |
 
 - **The floor kept** (`floor_z`, and the floor table from it) for a storage or scratch pocket or a tray the job touched, from
   the land beside it (`top_z`, row c) and one touch at its drawn centre (row e). One rule, `Machine.floor_from`
@@ -960,14 +960,14 @@ partial calibration can build on it and the firmware's values are sent again if 
   it did not reach still have none. One bin's calibration, or a new column's, does not make up for the others. A lost catalog gets every `dx` back
   from the firmware, and with them the wall counts as calibrated.
 - **Whether it still stands** (T-0390; `Machine._read_slips`). A jam that stalls the track motor may turn the cart bridge, up to 0.8 mm at the
-  front row `[derived from assumed: finding T-0336]`, and no height shows it (ICD-03 section 4). After every `HOME` the service compares
-  `track_slips` with `slips`. **Higher**: `lost_at` and `cause` `track_stalled` are written. **Lower, or no number kept yet**: `slips` becomes the new one and
+  front row `[derived from assumed: finding T-0336]`, and no height shows it (ICD-03 section 4). After every `HOME`, and after every
+  travel that changed level (the firmware looks on some of them: T-0494, T-0519), the service compares `track_slips` with `slips`. **Higher**: `lost_at` and `cause` `track_stalled` are written. **Lower, or no number kept yet**: `slips` becomes the new one and
   nothing else follows; a `lost_at` that stands goes on standing. **`null`**: not known, nothing is written. A `HOME` that failed with `No trigger
-  on stepper_x` writes `lost_at` at once (`track_not_found`). With no `dx` in `service_pocket_cal` there is no calibration to lose, and the number is just taken.
+  on stepper_x`, and a travel whose look at the track failed, write `lost_at` at once (`track_not_found`). With no `dx` in `service_pocket_cal` there is no calibration to lose, and the number is just taken.
   - `lost_at` holds for every pocket. No row of the other tables is removed: the old offsets are still the best known, and a card on the cup is set
     down by them. No card cycle starts while it is set (`software/service/STATE_MACHINE.md` section 15).
   - Only a calibration of the whole wall clears it, and then `slips` is the number read at the `HOME` that calibration began with, so a stall
-    during it is found by the next `HOME`. One bin, or a new column's check, does not.
+    during it loses it again: the number is read once more when it ends, and at the next `HOME` (T-0519). One bin, or a new column's check, does not.
 - Positions, not bins, as in 3.10: when a middle column is taken and the catalog shifts its cards (`column_shift`),
   these rows do not move; the shifted pockets are touched by `check_columns`, not calibrated again (section 5).
 

@@ -12,7 +12,7 @@ push it in, and work the app, and the machine does what its software decides (AD
 | The picture | The walk-through's own, given frames as the twin takes commands | `demo/template.html`, `play.js` |
 | The app, in the phone | The pages the Pi serves | `software/app/web`; its requests go to the service in the worker |
 | The screen on the tower | The app's Home, drawn from `GET /status` | as in the walk-through (T-0145) |
-| You | Trays, cards, a lid, a stuck or dropped card; a column going on; the plug; arranging what goes wrong next, or how often | `vm.py` `person()`: the twin's `pull_tray`, `push_tray`, `load`, `open_cover`, `clear_jam`, `add_column`, `power_loss`, `force_next`, its fault rates |
+| You | Trays, cards, a lid, a stuck or dropped card; a column going on or coming off; the plug; arranging what goes wrong next, or how often | `vm.py` `person()`: the twin's `pull_tray`, `push_tray`, `load`, `open_cover`, `clear_jam`, `add_column`, `remove_column`, `power_loss`, `force_next`, its fault rates |
 | The cards | Real printings: every printing of the three decklists' 216 names (2,970; basic lands from the decks' own sets only), with set and collector number. Their pictures are not here: the visitor's browser loads each from Scryfall when the card is picked | `cards.py`, from the published index (release `index-20261204`, built by `software/recognition/full_index.py` from Scryfall's bulk file); names from `software/planner_sim/decks` |
 
 ## Which machine
@@ -22,7 +22,7 @@ do" has the links to switch to another.
 
 - **A new machine**: empty, its camera not calibrated. "A first session" below starts here.
 - **A new machine, one column smaller** (T-0440): the starter, two columns wide, which you can add the third column to. The picture is
-  drawn three columns wide (cad's manifest), so a wall that has three already cannot grow here, though a real one takes four.
+  drawn three columns wide (cad's manifest), so a wall that has three already cannot grow here until one has come off, though a real one takes four.
 - **800 cards**, **2,000 cards** (T-0437): a wall that already holds a collection, so that pulling a deck means digging. Every card of
   the three decklists is in both; the camera is calibrated. Go straight to step 4.
 
@@ -61,6 +61,11 @@ mid-job, a lid lifted, a pick that misses or takes two cards ("More you can do")
 drives into the tower and waits. Then the six steps in the left panel, in the order and words of `demo/grow.json`, which also holds the way
 each piece takes in the picture. With the end cap back on, the machine homes, counts three columns, and calibrates and checks the new one.
 
+**Take a column off** (T-0501), on any machine that has three. In the app: More, Columns, **Empty a column**: its cards move to other pockets, the
+retriever parks, and the left panel offers the end cap. Then the same six steps backward (`BACK` in `play.js` has their words, after chapters 14
+and 15 of the user manual), and the machine counts one column fewer. The app asks whether the column is coming back. It goes on again as above.
+A column that still holds cards is not taken off here: the page says how many and where the app moves them. Columns 1 and 2 stay.
+
 **Pull the plug** ("More you can do"). The twin loses its power at that moment, whatever it was doing; a card on the cup falls where
 the head was. The service is gone with it: what it had not written is lost, and a new one starts on the same folder, as on the Pi when
 mains comes back. One press cuts the power and gives it back.
@@ -90,9 +95,10 @@ the bench may show and still pass (`lanes/qa/thresholds.md`). Both sets are `[as
 - **`/events`.** Its feed needs a thread; the app asks `/status` every second here. On the Pi it reads `/events`.
 - **A browser without JSPI** (the page says so when it finds one): requests are answered between two card cycles, so
   the app hears of a card before the picture shows it, and Stop now takes effect after the card in flight.
-- Not in the playground yet: taking a column off ("Empty a column" in the app moves the cards and then waits for hands that cannot; "Leave it
-  on" ends it), and a fourth column. What the service does not answer yet (writing a card off, photos, the screen's dim time) is
-  missing here too.
+- **A column's way off.** The picture plays `demo/grow.json`'s poses from their end. Its steps are fewer than the manual's: the plug at the post's
+  foot, the lid's sensor and the screws have no press of their own. A column taken off with cards in it, which a real machine allows and the
+  service can handle ("not connected"), is refused here, and so is one out of the middle.
+- Not in the playground yet: a fourth column.
 
 ## Speed
 

@@ -2,8 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0450: T-0419, T-0442: both switches wait taped on top of the beam (step 14.8), their pairs already tied at the root block's corner with about 120 mm or more to spare. → see `lanes/docs/findings/T-0450.md`
-- from T-0240: step 14.3's 2 m of tube is right. → see `lanes/elec/findings/T-0240.md`
 - from T-0247: chapter 23: roll the cart in with the tower's lid on, then lift the lid; → see `lanes/mech/findings/T-0247.md`
 - from T-0284: `release/guide/ASSEMBLY.md` can name both parts: the plug lead is S-084 (chapter 1's table, steps 1.2 and 20.11), the polyimide tape is S-085 (every "polyimide tape (S- not allocated)") → see `lanes/bom/findings/T-0284.md`
 - from T-0300: the wording for the `OPEN`s that wait on T-0300 is in this finding's table; → see `lanes/elec/findings/T-0300.md`
@@ -62,3 +60,5 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0488: the manual's and the setup guide's calibration chapters keep their words; → see `lanes/qa/findings/T-0488.md`
 - from T-0498: the manual's three `OPEN` marks are steps now (2.1, 2.2, 6.1 to 6.3, the text of chapter 7); → see `lanes/app/findings/T-0498.md`
 - from T-0516: the manual's chapter 8 gives calibration up to 20 minutes: right for three columns, about 22 for four. → see `lanes/sim/findings/T-0516.md`
+- from T-0501: the page's words for the six steps follow chapters 14 and 15 of the user manual (`BACK` in `demo/play/play.js`); → see `lanes/demo/findings/T-0501.md`
+- from T-0519: nothing to change; → see `lanes/app/findings/T-0519.md`

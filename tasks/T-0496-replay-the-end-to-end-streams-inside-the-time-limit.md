@@ -3,13 +3,13 @@ id: T-0496
 title: Replay the end-to-end suite's command streams on all the runner's cores, so a slow runner does not cancel a required check
 lane: sim
 phase: F1
-status: todo
+status: done
 priority: 3
 model: opus
 depends_on: [T-0492]
 needs: none
 outputs: [.github/workflows/sim-e2e.yml, simulation/klipper/replay.py, lanes/sim/findings/T-0496.md]
-claimed_by:
+claimed_by: R-20261229-0743-worker-T-0496
 ---
 
 ## Goal
@@ -26,10 +26,10 @@ claimed_by:
 
 ## Acceptance criteria
 
-- [ ] The finding says what the replay step does with the runner's cores today, and gives its time before and after from real runs.
-- [ ] Every stream is still replayed and a bad one still fails the job by name: `--self-test` covers the way the streams are now run, a stream whose process dies included.
-- [ ] The job takes at most two thirds of its limit in two real runs, by a faster replay first and a higher limit only for what is left.
-- [ ] `sim e2e`, `sim-klipper` and `board` pass. Finding with evidence tags, Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
+- [x] The finding says what the replay step does with the runner's cores today, and gives its time before and after from real runs.
+- [x] Every stream is still replayed and a bad one still fails the job by name: `--self-test` covers the way the streams are now run, a stream whose process dies included.
+- [x] The job takes at most two thirds of its limit in two real runs, by a faster replay first and a higher limit only for what is left.
+- [x] `sim e2e`, `sim-klipper` and `board` pass. Finding with evidence tags, Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
 
 ## Out of scope
 

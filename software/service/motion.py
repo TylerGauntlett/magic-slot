@@ -50,6 +50,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "simulation" / "twin"))
 
 import params as P  # noqa: E402
+import wall  # noqa: E402
 from twin import COMMANDS, MotionError, Twin  # noqa: E402
 
 # ICD-03 section 3 (a): every name a named command refuses with. Nothing moved; the pump is as it was.
@@ -78,26 +79,35 @@ _NAME = re.compile(r"(?<![A-Z0-9_])E_[A-Z0-9_]*[A-Z0-9]")
 
 class HomeFailed(MotionError):
     """`HOME` failed (ICD-03 section 3 b: "No trigger" or "Endstop … still triggered after retract" in reply to
-    `HOME`). Klipper has switched the motors off and the position is unknown: a person must look. The service raises
-    this around its own `HOME` so the cause is known by the command that failed, not guessed from the text."""
+    `HOME`), or the look at the track that a travel command makes on some level changes did (`LOOKS`, T-0519). Klipper has
+    switched the motors off and the position is unknown: a person must look. Raised by the command that failed, never guessed
+    from the text alone: the same words in reply to `TOUCH` mean the cup's switch."""
 
-    def __init__(self, cause: BaseException):
-        super().__init__(None, f"HOME failed: {text(cause)}")
-        self.cause = cause
+    def __init__(self, cause: BaseException, command: str = "home"):
+        what = "HOME failed" if command == "home" else f"{command.upper()}: the track's home switch was not found"
+        super().__init__(None, f"{what}: {text(cause)}")
+        self.cause, self.command = cause, command
 
 
 # How long the service waits for a command's answer before calling it no answer (`LinkError`, T-0149). One figure for
-# every command [assumed 30 s, STATE_MACHINE.md section 4], except two. `HOME` runs at the homing speeds from wherever the
+# every command [assumed 30 s, STATE_MACHINE.md section 4], with these exceptions. `HOME` runs at the homing speeds from wherever the
 # machine stands: 46.4 s from the far end of a four-column wall [measured: CI job 158810346275, real Klipper, a simulated board;
 # T-0353], and over 30 s from the far pocket of any wall, which is where a probe error leaves it. 60 s allows that with a
 # quarter to spare. The count: `MEASURE_WALL` takes about 18, 49 and 80 s
 # at two, three and four columns and about 112 s with a switch that never trips (every window searched, then `HOME`)
 # [derived from assumed: simulation/twin/TIMES.md, movetime.measure_wall_plan, T-0249]. 150 s allows the longest with
 # more than a quarter to spare (T-0281; `test_the_count_s_timeout_allows_the_longest_measure_wall_with_a_margin`).
+# The commands that may look at the track on a level change (`LOOKS`, T-0494) take 38.6 s at most, when the switch is never found: 5.6 s
+# back to the tower from the far end of a four-column wall, then 33 s of Klipper's search, one and a half times the track's travel at
+# 40 mm/s, whatever the wall's width [derived from assumed: movetime.py, machine.cfg; the 36 s that `live_track.py` measured on a simulated
+# board fits]. 60 s allows that with half as much again (T-0519; `test_the_wait_for_a_travel_is_longer_than_the_longest_look`).
 # A status read or one of Moonraker's endpoints moves nothing and answers at once, or never (ICD-03 section 3 c): 10 s
 # [assumed; the reads in `release/firmware/test-install.sh` use the same]. Every request has a limit (T-0349).
 COMMAND_TIMEOUT_S = 30.0          # [assumed]
-TIMEOUT_S = {"home": 60.0, "measure_wall": 150.0}   # [derived from assumed]
+# The travel commands: with nothing on the cup, every fifth level change homes the track alone, inside the command (ICD-03 section 4, T-0494).
+# `PARK` changes level too and does not look.
+LOOKS = frozenset({"goto_pocket", "goto_station", "tray_release", "cal_touch"})
+TIMEOUT_S = {"home": 60.0, "measure_wall": 150.0} | dict.fromkeys(LOOKS, 60.0)   # [derived from assumed]
 READ_TIMEOUT_S = 10.0             # [assumed]
 
 
@@ -110,7 +120,7 @@ def timeout_s(name: str) -> float:
 
 
 class LinkError(MotionError):
-    """The service got no answer to a motion command: its own timeout per command (`timeout_s`: 30 s, `HOME` 60 s, the count 150 s;
+    """The service got no answer to a motion command: its own timeout per command (`timeout_s`: 30 s, `HOME` and a travel 60 s, the count 150 s;
     STATE_MACHINE.md section 4), a dropped Moonraker connection, or anything else raised that is not the firmware's reply (T-0149).
     Whether the command ran is unknown, so the state machine stops in `FAULT` (`link_lost`) and keeps the journal."""
 
@@ -155,6 +165,11 @@ FIRMWARE_STATES = ("ready", "startup", "error", "shutdown")
 # In reply to `HOME`: the track never found its switch (ICD-03 section 4, "A stalled track motor"; T-0390). A phrase Klipper
 # words otherwise after an upgrade costs one missed doubt when the power goes off before the next `HOME`, which counts it.
 NO_TRACK_SWITCH = "No trigger on stepper_x"
+# In reply to one of `LOOKS`: the look at the track found no switch, or one that stays pressed (ICD-03 section 3 b; T-0519). The head is where it
+# was in the tower and the motors are off, as after a `HOME` that failed.
+LOOK_FAILED = (NO_TRACK_SWITCH, "Endstop stepper_x still triggered")
+HOME_FAILED = ("No trigger on", "still triggered after retract")      # in reply to `HOME`: any of the three switches
+HOMES_OR_TRAVELS = LOOKS | {"home", "park", "measure_wall"}           # after these the head may be on another level
 
 # What in Klipper's `state_message` decides which restart is sent (ICD-03 section 3 c; T-0349). If a Klipper upgrade words the
 # first two otherwise, the service sends one `restart` too many, or stops for a person.
@@ -225,10 +240,30 @@ class Link:
     `LinkError` instead: `SensorError` for the Pi's own sensors, `Cancelled` for a cancelled call, plain `LinkError`
     for everything Moonraker serves. `homed` and `last_probe_z` are values, not calls, so they are wrapped as they are
     read. Every other attribute (`pockets`, `trays`, …) is the twin's, read at the moment it is used, so a test may
-    replace a twin method after the `Machine` is built."""
+    replace a twin method after the `Machine` is built.
 
-    def __init__(self, twin):
+    It also sees every command, the calibration job's too, so it is what knows when the firmware may have looked at the track
+    (T-0519): `looked(None)` is called after every `HOME` that ended and every travel that changed level, and `looked(err)` after one that
+    found no home switch, which is raised as `HomeFailed`, whichever command it was."""
+
+    def __init__(self, twin, looked=None):
         object.__setattr__(self, "_twin", twin)
+        object.__setattr__(self, "_looked", looked or (lambda failed: None))
+        object.__setattr__(self, "_level", None)               # the level the last command left the head on; None: not known
+
+    def _level_after(self, name: str, args: tuple) -> int | None:
+        if name in ("home", "park"):
+            return P.BLOCKS_HIGH - 1
+        if name == "goto_station":
+            return wall.level_of(self._twin.layout.station[0])
+        return wall.level_of(args[0]) if name in LOOKS else None
+
+    def _track(self, name: str, args: tuple) -> None:
+        """A command of `HOMES_OR_TRAVELS` has ended: was it one in which the firmware may have looked?"""
+        before, after = self._level, self._level_after(name, args)
+        object.__setattr__(self, "_level", after)
+        if name == "home" or (name in LOOKS and before != after):
+            self._looked(None)
 
     def __getattr__(self, name: str):
         if name not in LINKED:
@@ -244,11 +279,21 @@ class Link:
 
         def command(*args, **kwargs):
             try:
-                return value(*args, **kwargs)
-            except MotionError:
+                answer = value(*args, **kwargs)
+            except MotionError as err:
+                if name in HOMES_OR_TRAVELS:
+                    object.__setattr__(self, "_level", None)
+                    if any(said in text(err) for said in (HOME_FAILED if name == "home" else LOOK_FAILED if name in LOOKS else ())):
+                        failed = HomeFailed(err, name)
+                        self._looked(failed)
+                        raise failed from err
                 raise
             except (Exception, asyncio.CancelledError) as err:   # noqa: BLE001  not the firmware's answer: no answer at all
+                object.__setattr__(self, "_level", None)
                 raise _wrap(name, err) from err
+            if name in HOMES_OR_TRAVELS:
+                self._track(name, args)
+            return answer
         return command
 
     def __setattr__(self, name: str, value) -> None:
