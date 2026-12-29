@@ -59,9 +59,10 @@ jobs:
         run: python3 simulation/e2e/report.py | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Klipper (pinned tag, Linux-process build, batch mode); the smoke file must run clean
         run: simulation/klipper/run.sh simulation/klipper/config/printer-batch.cfg simulation/klipper/smoke.gcode
-      - name: A deliberately bad stream is failed for exactly what it says, and so is an unknown command inside a macro
+      - name: A deliberately bad stream is failed for exactly what it says; so are an unknown command inside a macro and a stream whose Klipper dies beside others
         run: python3 simulation/klipper/replay.py --self-test
       - name: Every scenario's command stream through Klipper with machine.cfg
+        # As many streams at once as the runner has processors (T-0496). One at a time, this step took 9 to 15 min.
         run: python3 simulation/klipper/replay.py simulation/e2e/.streams/*.gcode --logs klipper-logs --summary "$GITHUB_STEP_SUMMARY"
       - name: Keep the streams and Klipper's logs
         if: always()

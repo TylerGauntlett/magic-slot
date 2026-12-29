@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0256 (own lane, merged, passed): three edge defects in `install.sh` and two test gaps (**T-0213**, amended) → see `sync/runs/R-20261213-1623-synth.md`
 - from T-0258: ICD-06 section 5 cites `install.sh` by line; T-0294 moves it to step names → see `lanes/vision/findings/T-0258.md`
 - from T-0262: pin the two lines above (a one-line follow-up, proposed). → see `lanes/demo/findings/T-0262.md`
 - from T-0267: `release/firmware/README.md:18` still says "power the board, wait, power off"; → see `lanes/docs/findings/T-0267.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0481: B-007 step 3.4 runs the cart by `GOTO_POCKET` in a shell loop; the 1,000-pass script that B-006 step 4.4 waits for could replace it (T-0507 tries the loop on the simulated board); → see `lanes/qa/findings/T-0481.md`
 - from T-0486: `[tmc2209 stepper_x]` `hold_current` must stay, once, in the pin file; → see `lanes/mech/findings/T-0486.md`
 - from T-0488: ICD-03 section 6 (b) step 4 states the start points 27.2 and 39.9, and its paragraph "What lies in a pocket changes no offset" is true of the lip only → see `lanes/qa/findings/T-0488.md`
+- from T-0516: ICD-03 section 6 (b) rewritten in steps 2 and 4, its figures computed again; → see `lanes/sim/findings/T-0516.md`

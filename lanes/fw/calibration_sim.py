@@ -53,10 +53,10 @@ import twin as T  # noqa: E402
 
 BAR_MM = 0.5         # ICD-03 section 6 (b) step 5's bar, as simulation/twin/test_calibration.py WORST_MM
 BAND_MM = 0.06       # [assumed] --compare: the two jobs agree when every statistic is within this. Their difference is
-                     # the order (levels first) and the trays' re-reads, so they draw different touch noise: two runs of
-                     # one job on two noise seeds differ by about 0.03 mm in the worst of 48 walls at touch sd 0.070
-STATION_BAND_MM = 0.15   # [assumed] the station is fitted from two scratch pockets, so its worst of 48 walls swings more
-                         # (0.72 against 0.80 at touch sd 0.070); its bar is 1.0 mm
+                     # the order (levels first) and the trays' re-reads, so they draw different touch noise. On 200 walls
+                     # they are within 0.03 mm (T-0516)
+STATION_BAND_MM = 0.15   # [assumed] the station is fitted from two scratch pockets, so its worst swings more (0.73 against 0.63 at the
+                         # assumed errors); its bar is 1.0 mm
 
 
 def build(errors, noise: float, seed: int, columns: int = 3) -> T.Twin:
@@ -209,10 +209,10 @@ def row(name: str, r: dict) -> str:
 
 COMPARED = {"median": BAND_MM, "p95": BAND_MM, "max": BAND_MM, "x_p95": BAND_MM, "y_p95": BAND_MM, "z_p95": BAND_MM,
             "station": STATION_BAND_MM}
-COMPARE_CASES = {    # the assumed case and the two magnitudes test_calibration.py pins as the last that hold the bar
+COMPARE_CASES = {    # the assumed case and two magnitudes that hold the bar on 200 walls with both jobs (ICD-03 section 6 (b))
     "assumed": sweeps.SWEEPS["assumed"],
     "touch sd 0.070": sweeps.SWEEPS["touch sd 0.070"],
-    "bellows give unequal +-0.9": sweeps.SWEEPS["bellows give unequal +-0.9"],
+    "bellows give unequal +-0.6": sweeps.SWEEPS["bellows give unequal +-0.6"],
 }
 
 
@@ -297,7 +297,7 @@ def main(argv=None) -> int:
     o = a.parse_args(argv)
     walls = 40 if o.quick else o.walls
     if o.compare:
-        return compare(min(walls, 48))
+        return compare(walls)                  # 200: on 48 the two jobs' own noise alone puts a 95th percentile 0.066 apart (T-0516)
     if o.one_bin:
         one_bin(min(walls, 100))
         return 0

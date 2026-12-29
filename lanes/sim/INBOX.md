@@ -2,8 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0313: the twin refuses both ids and `_goto_bare` is gone. → see `lanes/fw/findings/T-0313.md`
-- from T-0322: `collide.py`'s `ACCEPTED` is empty; → see `lanes/cad/findings/T-0322.md`
 - from T-0323: the service reads `Twin.offsets` and `Twin.level_dz` as the firmware's saved variables; → see `lanes/app/findings/T-0323.md`
 - from T-0327: T-0326 names steps 11.6 and 11.7; → see `lanes/docs/findings/T-0327.md`
 - from T-0339: the twin seats a tray at exactly one height; → see `lanes/app/findings/T-0339.md`
@@ -62,3 +60,5 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0487: nothing to change. → see `lanes/app/findings/T-0487.md`
 - from T-0488: `calibrate.Job.edge` holds the search, and `Built.surface` knows only the lip; → see `lanes/qa/findings/T-0488.md`
 - from T-0494: the twin has neither the look nor its time: a job on the machine takes about 13 s per 100 cards longer than the twin says, and a stall on the twin lasts until the next `HOME`, longer than it will on the machine → see `lanes/fw/findings/T-0494.md`
+- from T-0496: `replay.parse_stream` returns three values and `replay.TEXTS` is gone; → see `lanes/sim/findings/T-0496.md`
+- from T-0501: `demo/play/vm.py` calls `Twin.remove_column()` → see `lanes/demo/findings/T-0501.md`

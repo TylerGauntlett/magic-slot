@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0427: B-002 stage 1 does not yet ask for the Pi supply's plug and cord; → see `lanes/docs/findings/T-0427.md`
 - from T-0428: B-002 step 31 still moves the switch "in its slotted holes"; → see `lanes/docs/findings/T-0428.md`
 - from T-0430: `CLEAR_MM` is half of TH-H1 and follows it by itself when B-004 resets it; → see `lanes/app/findings/T-0430.md`
 - from T-0429: T-0355 reads a guide with two new steps in chapter 5, and steps 3.6 and 6.5. → see `lanes/docs/findings/T-0429.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0506: OP-9 leans on `cad / build` for the spools, because `print_plan_problems` still reads only that each piece has a row; → see `lanes/bom/findings/T-0506.md`
 - from T-0493: B-002's held-cart row can check the one assumption under this: pick from a pile with the cart 1.25 mm off and look whether the card hangs 1.25 mm off the cup or whether the cup drags the pile → see `lanes/sim/findings/T-0493.md`
 - from T-0494: B-002's held cart settles `_TRACK.look_every` (5, `[assumed]`) as well as `HOME_EVERY` → see `lanes/fw/findings/T-0494.md`
+- from T-0516: no calibration touch comes down on a pile any more, so B-002 step 11c and TH-P22 have nothing left to stand for. → see `lanes/sim/findings/T-0516.md`

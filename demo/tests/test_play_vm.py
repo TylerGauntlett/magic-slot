@@ -699,6 +699,127 @@ def test_a_column_is_added_through_the_apps_job_and_kept(built, tmp_path):
     assert again.agrees()["counts"]["stored"] == 40 and again.vm.twin.printings() == s.vm.twin.printings()
 
 
+OFF_STEPS = V.COLUMN_STEPS[::-1]
+
+
+def every_card(s):
+    return sorted(card for pile in s.vm.twin.printings().values() for card in pile)
+
+
+def test_a_column_comes_off_through_the_apps_job_and_goes_on_again(built, tmp_path):
+    """T-0501: the app's "Empty a column", a person's six steps backward, and the service's own count: the wall is two columns wide, every
+    card is still in it, and the machine files and brings out. Closed half way through and after it, the machine comes back as it stood.
+    Then the column goes on again in the same session."""
+    ids = [c["id"] for c in built[1]["cards"][:40]]
+    s = Session(tmp_path / "first", built[0])
+    filing(s, ids)
+    s.job({"kind": "intake"})
+    there = [p for p in s.vm.twin.pockets.values() if p.column == 2]
+    had, all_ = sum(len(p.stack) for p in there), every_card(s)
+    assert had and s.vm.bench()["columns"] == 3
+    with pytest.raises(V.Refused, match=f"Column 3 still holds {had} cards.*Empty a column"):
+        s.vm.person("column_off", step="cap_on")
+    assert s.vm.bench()["column_step"] == 0 and not s.vm.bench()["cover_open"]
+    assert s.ask("POST", "/jobs", {"kind": "empty_column", "column": 2})[0] == 201
+    st = s.settle_waiting()
+    assert (st["job"]["kind"], st["state"]) == ("empty_column", "waiting_for_person")
+    assert [i["kind"] for i in s.ask("GET", "/attention")[1]["items"]] == ["take_column_off"] and not any(p.stack for p in there)
+    with pytest.raises(V.Refused):
+        s.vm.person("column_off", step="base_on")                        # the end cap is on
+    at = len(s.frames)
+    for n, step in enumerate(OFF_STEPS):
+        if n == 3:
+            with pytest.raises(V.Refused):
+                s.vm.person("close_cover")                               # the end cap is not a lid
+            assert s.vm.frame("pull", None, send=False)["grow"] == 3     # whatever else is seen meanwhile: the wall as it stands
+            standing, data = s.vm.kept()
+            half = Session(tmp_path / "half", built[0], saved=data, standing=standing)
+            b = half.vm.bench()
+            assert (b["columns"], b["column_step"], b["cover_open"]) == (3, 3, True)
+            for later in OFF_STEPS[3:]:
+                half.vm.person("column_off", step=later)
+                half.vm.turn()
+            put_right(half)
+            assert half.vm.bench()["columns"] == half.vm.twin.wall_columns == 2 and every_card(half) == all_
+        assert s.vm.person("column_off", step=step)["cover_open"] is (n < 5)
+        s.vm.turn()                                                      # hands are slower than the service's watch
+    st = s.settle()
+    steps = [f for f in s.frames[at:] if f["op"] in V.COLUMN_STEPS]
+    assert [(f["op"], f["grow"], f["back"]) for f in steps] == [(op, 6 - n, True) for n, op in enumerate(OFF_STEPS)]
+    assert steps[-1]["wall"] == [2, 0] and s.frames[-1]["grow"] == 0 and "back" not in s.frames[-1]
+    job = s.ask("GET", "/jobs?limit=1")[1]["jobs"][0]
+    assert (job["kind"], job["state"], job["message"]) == ("empty_column", "finished", "The column is off. The wall has 2 columns now.")
+    items = s.ask("GET", "/attention")[1]["items"]
+    assert [i["kind"] for i in items] == ["column_missing"]              # is it coming back? The manual's step 15.5
+    assert s.ask("POST", f"/attention/{items[0]['id']}", {"choice": "gone"})[0] in (200, 202)
+    st = s.settle()
+    assert st["state"] == "idle" and st["wall"]["columns"] == 2 and st["counts"]["stored"] == 40 and st["counts"]["attention"] == 0
+    assert s.agrees() and every_card(s) == all_
+    with pytest.raises(V.Refused, match="columns 1 and 2 are the machine"):
+        s.vm.person("column_off", step="cap_on")
+
+    standing, data = s.vm.kept()
+    again = Session(tmp_path / "again", built[0], saved=data, standing=standing)
+    assert again.settle()["state"] == "idle" and again.vm.bench()["columns"] == again.vm.twin.wall_columns == 2
+    assert again.agrees()["counts"]["stored"] == 40 and again.vm.twin.printings() == s.vm.twin.printings()
+
+    for it in (s, again):                                                # on again, in the session it came off in and after the reload
+        assert it.vm.bench()["may_grow"]
+        assert it.ask("POST", "/jobs", {"kind": "add_column"})[0] == 201
+        it.settle_waiting()
+        for step in V.COLUMN_STEPS:
+            it.vm.person("column", step=step)
+            it.vm.turn()
+        st = it.settle()
+        assert [c["state"] for c in st["wall"]["column_states"]] == ["ready"] * 3 and it.agrees()["counts"]["stored"] == 40
+        it.feed([c["id"] for c in built[1]["cards"][40:70]])
+        it.job({"kind": "intake"})
+        assert it.agrees()["counts"]["stored"] == 70 and any(p.stack for p in it.vm.twin.pockets.values() if p.column == 2)
+
+
+def test_the_starter_stays_and_a_column_is_not_taken_from_under_the_retriever(built, tmp_path):
+    s = Session(tmp_path / "starter", built[0], columns=2)
+    with pytest.raises(V.Refused, match="columns 1 and 2 are the machine"):
+        s.vm.person("column_off", step="cap_on")
+    assert not s.vm.bench()["cover_open"]
+    s = Session(tmp_path / "data", built[0])
+    refused = []
+
+    def pace(seconds):
+        if s.vm.twin.x_mm and not refused:
+            with pytest.raises(V.Refused, match="Empty a column"):
+                s.vm.person("column_off", step="cap_on")
+            refused.append(1)
+    s.vm.pace = pace
+    s.feed([c["id"] for c in built[1]["cards"][:5]])
+    s.job({"kind": "calibrate", "what": "camera"})
+    assert refused
+    s.ask("POST", "/jobs", {"kind": "empty_column", "column": 2})
+    s.settle_waiting()
+    s.vm.person("column_off", step="cap_on")
+    s.vm.turn()
+    b = s.vm.person("close_cover")                                       # changed their mind: the cap goes back where it was
+    assert (b["columns"], b["column_step"], b["cover_open"]) == (3, 0, False) and "grow" not in s.frames[-1]
+    st = s.settle()
+    assert st["state"] == "idle" and st["wall"]["columns"] == 3 and s.vm.twin.wall_columns == 3
+
+
+def test_a_job_is_called_what_the_app_calls_it():
+    """T-0501: the tower's screen in the picture names a job, and what a calibration measures, in the app's own lines."""
+    import re
+    app, page = ((ROOT / p).read_text(encoding="utf-8") for p in ("software/app/web/app.js", "demo/play/play.js"))
+    for theirs, ours in (("KIND", "KIND"), ("bin", "bin"), ("doing", "jobName")):
+        said = [re.search(rf"  const {name} = (.*?);", text, re.S)[1] for name, text in ((theirs, app), (ours, page))]
+        assert said[0] == said[1], theirs
+    assert all(w in app for w in ("Calibrating the camera", "Calibrating the wall"))
+
+
+def test_every_step_has_its_words_backward():
+    page = (PLAY / "play.js").read_text(encoding="utf-8")
+    table = page[page.index("const BACK = {"):page.index("const didWhat")]
+    assert [line.split(":")[0].strip() for line in table.splitlines()[1:7]] == list(OFF_STEPS)
+
+
 def test_the_end_cap_is_taken_off_only_with_the_retriever_in_and_can_go_back(built, tmp_path):
     s = Session(tmp_path / "data", built[0], columns=2)
     refused = []

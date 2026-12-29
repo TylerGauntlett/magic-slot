@@ -346,6 +346,57 @@ def test_a_column_goes_on_the_plug_is_pulled_and_the_rates_are_named(play):
     assert page.evaluate(f"{drawn} === ARRIVES.size") and errors == []
 
 
+def test_a_column_comes_off_and_a_calibration_has_the_apps_name(play):
+    """T-0501, by the page's own buttons and the app's, on a filled machine three columns wide. The app's "Empty a column" moves the cards;
+    only then does the page offer the end cap, and six presses take the column away in the picture too. The app is told it is not coming
+    back; after a reload the wall is two columns wide with every card in it, and the page says that those two stay. The tower's screen
+    calls each calibration what the app's Home calls it."""
+    page, app, errors = play("", choose="small")
+    wait(page, "PLAY.keeping && PLAY.keeping.on")
+    at_rest(page)
+    drawn = "(() => { loop(performance.now() + 1e6); return insts.filter(m => ARRIVES.has(m.userData.inst.id) && m.visible).length; })()"
+    assert page.evaluate("PLAY.bench.columns") == 3 and page.evaluate(f"{drawn} === ARRIVES.size") and page.locator("#columnStep").count() == 0
+    post = """body => cardCatalogBridge('/api/v1/jobs', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)}).then(r => r.status)"""
+    page.locator("#liveSpeed").select_option("16")               # slow enough to be read while it runs
+    assert page.evaluate(post, {"kind": "calibrate", "what": "full"}) == 201
+    wait(page, "PLAY.status && PLAY.status.job && screenState(F[F.length - 1]).job === 'Calibrating the wall'")
+    app.get_by_text("Calibrating the wall").first.wait_for()
+    page.locator("#liveSpeed").select_option("max")
+    wait(page, "!PLAY.status.job && PLAY.status.state === 'idle'", timeout=180_000)
+
+    app.locator('#tabs a[data-tab="more"]').click()
+    app.locator('a[href="#columns"]').click()
+    app.get_by_role("button", name="Empty a column").click()
+    app.get_by_role("button", name="Column 3 ·").click()
+    app.get_by_role("button", name="Start: empty column 3").click()
+    wait(page, "PLAY.status.job && PLAY.status.job.kind === 'empty_column' && PLAY.status.state === 'waiting_for_person'", timeout=180_000)
+    app.get_by_text("Column 3 can come off").first.wait_for()
+    titles = ["End cap off", "Lid and back cover off", "Top rail and frame off", "Two bins out", "Base pulled off", "End cap back on"]
+    page.locator("#columnStep").wait_for()
+    for n, title in enumerate(titles):
+        assert page.locator("#columnStep").inner_text() == title
+        page.locator("#columnStep").click()
+        wait(page, f"PLAY.bench.column_step === {(n + 1) % 6}")
+        if n == 2:
+            wait(page, "F[F.length - 1].grow === 4 && F[F.length - 1].back")
+            before = page.evaluate("(() => { go(1, true); loop(t0); return instById.frame2.visible; })()")
+            assert before and not page.evaluate(f"(() => {{ {drawn}; return instById.frame2.visible; }})()")      # it is there, and then away
+            assert page.evaluate("instById.bin21.visible && instById.base2.visible")
+            page.wait_for_timeout(1200)                          # hands are slower than the service's watch
+    wait(page, "PLAY.bench.columns === 2 && F[F.length - 1].grow === 0", timeout=60_000)
+    assert page.evaluate(drawn) == 0
+    app.get_by_role("button", name="It is not coming back").first.click(timeout=60_000)
+    rest = "PLAY.status && !PLAY.status.job && PLAY.status.state === 'idle' && PLAY.status.wall.columns === 2 && PLAY.status.counts.attention === 0"
+    wait(page, rest, timeout=120_000)
+    assert page.evaluate("[PLAY.status.counts.stored, PLAY.bench.in_machine]") == [60, 60]
+    kept(page, lambda k: k["columns"] == 2 and k["column_step"] == 0)
+    again(page)
+    wait(page, rest, timeout=120_000)
+    assert page.evaluate("[PLAY.start, PLAY.bench.columns, PLAY.bench.may_grow, PLAY.status.counts.stored, PLAY.bench.in_machine]") == ["mine", 2, True, 60, 60]
+    said = page.locator("#column").inner_text()
+    assert page.evaluate(drawn) == 0 and "do not come off" in said and page.locator("#columnStep").inner_text() == "End cap off" and errors == []
+
+
 @pytest.mark.parametrize("broken, says", [
     ("Object.defineProperty(self, 'indexedDB', {value: undefined});", "no storage"),
     ("const put = IDBObjectStore.prototype.put; IDBObjectStore.prototype.put = function (v, k) { const r = put.call(this, v, k); if (k === 'folder') this.transaction.abort(); return r; };",

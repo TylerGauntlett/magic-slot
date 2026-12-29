@@ -13,8 +13,9 @@ twin the ground truth a real machine has and its firmware does not know:
 
 `BuildErrors()` is the drawing (every error zero): a twin built from it touches exactly what it touched before T-0131.
 `ASSUMED` is the range `lanes/fw/calibration_sim.py` sweeps (finding T-0098), all `[assumed]` until B-002, B-003 and
-B-005 report (ICD-03 section 6 d). `Built.surface` is what the cup meets at a point: the one place the lead-ins are
-modelled, read by `Twin.cal_touch`.
+B-005 report (ICD-03 section 6 d). `Built.surface` is what the cup's lip meets at a point of its pocket, and
+`Built.meets` what the whole head does (`head.py`: posts, legs, spring tube, cage), over this pocket and the ones round it
+(T-0516): the one place the lead-ins are modelled, read by `Twin.cal_touch`.
 
 Ground truth only: the service never reads anything here; it learns it all through `CAL_TOUCH`.
 """
@@ -24,6 +25,7 @@ import math
 import random
 from dataclasses import dataclass, field
 
+import head as H
 import params as P
 
 AXES = ("x", "y")
@@ -116,6 +118,68 @@ class Built:
                     h, slope = z, q < P.LEAD_IN_WIDTH_MM
                     give = w.give if slope else 0.0
         return h - give, slope
+
+    def meets(self, pocket_id: int, ux: float, uy: float, floor_mm: float, around: dict) -> tuple[float, str]:
+        """What the WHOLE head meets as it comes down there (T-0516): (the lip's height over this bin's underside when it
+        happens, what landed). `surface` is asked first; then every part of `head.py` is laid over this pocket and the eight
+        round it, each where it really is, and so is the lip over the pockets beyond this one (a higher bin next door).
+
+        * the lip, or a part of the plunger: the switch trips, and the height is what the job is told, whichever it was;
+        * `cage`: it hangs from the carriage, so where it lands before the plunger has risen `H.TRIP_MM` nothing trips. The
+          height is the lip's when the cage stands on the wall.
+
+        `around`: (i, j) -> (pocket_id, cx, cy, dz, inside) for each pocket `i` columns and `j` rows away: its true centre from
+        this one's, how much higher its bin sits, and what lies in it over its own bin's underside. No entry: no pocket, the
+        land goes on (cad's `scan_clearance` takes an end wall so)."""
+        h, slope = self.surface(pocket_id, ux, uy, floor_mm)
+        what = "slope" if slope else "lip"
+        cells = self._cells(pocket_id, floor_mm, around)
+        beyond = [c for c in cells if c[4:6] != (0.0, 0.0)]
+        r = self.lip_r
+        tallest = max(max(P.POCKET_WALL_TOP_MM, c[8]) + c[7] for c in cells)       # nothing stands higher: skip what is over it
+        for name, x0, x1, y0, y1, z in (("lip", -r, r, 0.0, 0.0, 0.0), ("lip", 0.0, 0.0, -r, r, 0.0), *H.PLUNGER):
+            if tallest - z <= h:
+                continue
+            land = _highest(ux + x0, ux + x1, uy + y0, uy + y1, beyond if name == "lip" else cells) - z
+            if land > h + 1e-9:
+                h, what = land, name
+        name, x0, x1, y0, y1, z = H.CAGE
+        stands = _highest(ux + x0, ux + x1, uy + y0, uy + y1, cells) - z
+        return (stands, name) if stands > h - H.TRIP_MM + 1e-9 else (h, what)
+
+    def _cells(self, pocket_id: int, floor_mm: float, around: dict) -> list[tuple]:
+        """This pocket and the ones round it as (x0, x1, y0, y1, cx, cy, walls, dz, inside): each reaches half way to the next,
+        but never over the top edge of this pocket's own wall."""
+        own = self.slopes(pocket_id)
+        lim = {}
+        for axis, k in (("x", 0), ("y", 1)):
+            for side in SIDES:
+                n = around.get((side, 0) if axis == "x" else (0, side))
+                lim[axis, side] = side * math.inf if n is None else side * max(side * n[1 + k] / 2, own[(axis, side)].edge)
+        span = {a: {-1: (-math.inf, lim[a, -1]), 0: (lim[a, -1], lim[a, 1]), 1: (lim[a, 1], math.inf)} for a in AXES}
+        out = [(*span["x"][0], *span["y"][0], 0.0, 0.0, own, 0.0, floor_mm)]
+        for (i, j), (pid, cx, cy, dz, inside) in around.items():
+            out.append((*span["x"][i], *span["y"][j], cx, cy, self.slopes(pid), dz, inside))
+        return out
+
+
+def _highest(x0: float, x1: float, y0: float, y1: float, cells: list) -> float:
+    """The highest thing under a flat box: land, slope, or what lies in a pocket it reaches over. -inf where nothing is."""
+    best = -math.inf
+    for cx0, cx1, cy0, cy1, cx, cy, walls, dz, inside in cells:
+        a, b, c, d = max(x0, cx0), min(x1, cx1), max(y0, cy0), min(y1, cy1)
+        if a > b or c > d:
+            continue
+        z, over = -math.inf, True
+        for axis, lo, hi in (("x", a - cx, b - cx), ("y", c - cy, d - cy)):
+            for side, far, near in ((-1, -lo, -hi), (1, hi, lo)):
+                w = walls[(axis, side)]
+                foot = w.edge - P.LEAD_IN_WIDTH_MM
+                if far > foot:                                   # it reaches past the slope's foot on this side
+                    z = max(z, P.POCKET_WALL_TOP_MM - w.height * max(0.0, w.edge - far) / P.LEAD_IN_WIDTH_MM)
+                over = over and near < foot                      # some of it is still inside the pocket
+        best = max(best, (max(z, inside) if over else z) + dz)
+    return best
 
 
 def _exact_walls() -> dict:
