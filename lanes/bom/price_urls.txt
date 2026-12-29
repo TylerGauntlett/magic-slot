@@ -106,3 +106,5 @@ lumenpnp-releases https://github.com/opulo-inc/lumenpnp/releases/ (?i)(pump|valv
 magcon-pihut https://thepihut.com/collections/new-products-maker/products/diy-magnetic-connector-straight-6-contact-pins-2-2mm-pitch (?i)(units left|in stock|sold out|£)
 # (no line for 5467) magcon-category https://www.adafruit.com/category/659 (?i)(5467|6 Contact|2.2mm)
 camera-wide-ada5658 https://www.adafruit.com/product/5658 (?i)(\$\s?\d|in stock|out of stock)
+gantry-3dpusa https://3dprintingusa.com/products/openbuilds-v-slot-gantry-plate-for-2020-extrusion-with-24mm-pom-v-wheels (?i)(\$\s?\d|in stock|sold out|units)
+gantry-valuehobby https://valuehobby.com/v-slot-gantry-set-20mm.html (?i)(\$\s?\d|in stock|out of stock|wheel|spacer|include)
