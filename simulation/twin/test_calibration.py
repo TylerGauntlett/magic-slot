@@ -265,13 +265,12 @@ def skip_offsets(t):
     t.set_pocket_offset = lambda p, dx, dy: None
 
 
-def judge(errors, noise, seeds, columns=3, seams=0.0, station_mm=STATION_MM, plant=None, false_stops=0):
+def judge(errors, noise, seeds, columns=3, seams=0.0, plant=None, false_stops=0):
     """Run the job on each seed's wall. The 0.5 mm bar is asserted on each finished wall FIRST, before anything else
     (review of #235: a mutation used to trip the station's 1.0 mm assert before the bar), on the offsets the twin holds
     after the job (`calibrate.errors`, T-0259). Every stop must name a pocket that truly sits at the +-3.0 mm
     SET_POCKET_OFFSET can store, or within NEAR_MM of it (NEAR_STATION_MM for the station): a stop is then the method
-    working (section 6 b step 5), not a share of walls allowed to fail. `station_mm` None leaves the station unjudged
-    (the one case pinned past its bar). These walls are sound, so a stop by the last reading's judgement (`still_off`,
+    working (section 6 b step 5), not a share of walls allowed to fail. These walls are sound, so a stop by the last reading's judgement (`still_off`,
     T-0483) is one for nothing: `false_stops` of them are expected, no more and no fewer.
     Returns (worst over the finished walls, the seeds it stopped on, finished)."""
     worst, stops, finished, still_off = 0.0, [], 0, []
@@ -292,8 +291,7 @@ def judge(errors, noise, seeds, columns=3, seams=0.0, station_mm=STATION_MM, pla
         w = max(v for p, v in e.items() if p != station)
         assert w <= WORST_MM, f"seed {seed}: worst pocket {w:.3f} mm from its true centre"
         assert not t.body_hits, f"seed {seed}: the head's body on a wall {t.body_hits}"
-        if station_mm is not None:
-            assert e[station] < station_mm, f"seed {seed}: the station {e[station]:.3f} mm off; it is fitted, not touched, and its view needs far less (ICD-03 section 6)"
+        assert e[station] < STATION_MM, f"seed {seed}: the station {e[station]:.3f} mm off; it is fitted, not touched, and its view needs far less (ICD-03 section 6)"
         worst, finished = max(worst, w), finished + 1
     assert len(still_off) == false_stops, f"sound walls stopped by the last reading (seed, pocket, mm): {still_off}"
     return worst, stops, finished
@@ -360,10 +358,10 @@ BAND = 0.05            # [assumed] +-5 % of the figure: a method 10 % worse (or 
                        # figure itself is reproducible to the digit
 LIMITS = {   # unknown -> (last magnitude that holds, first that fails, the failing side's worst mm)
     "touch sd": ((BASE, 0.080), (BASE, 0.085), 0.505),
-    "bellows give unequal": ((replace(BASE, give_diff_mm=1.0), 0.030), (replace(BASE, give_diff_mm=1.1), 0.030), 0.553),
+    "bellows give unequal": ((replace(BASE, give_diff_mm=1.0), 0.030), (replace(BASE, give_diff_mm=1.1), 0.030), 0.552),
 }
 PAST = {     # a magnitude well past the limit, its worst mm (before T-0516 0.71 at 0.100 already)
-    "touch sd 0.120": ((BASE, 0.120), 0.607),
+    "touch sd 0.110": ((BASE, 0.110), 0.583),
 }
 
 
@@ -388,7 +386,7 @@ def in_band(value, figure):
 @pytest.mark.parametrize("unknown", LIMITS)
 def test_the_magnitude_at_which_the_bar_stops_holding_is_pinned(unknown):
     """Touch sd: holds at 0.080 mm (TH-H2's fail line is 0.050), fails at 0.085 (worst 0.505 mm, 1 of 48 walls over the bar; 0.541 at
-    0.100). Unequal give: holds at +-1.0 mm, fails at +-1.1 (worst 0.553, 1 of 43 finished). Moved by T-0516's search (0.070 / 0.080 and
+    0.100). Unequal give: holds at +-1.0 mm, fails at +-1.1 (worst 0.552, 1 of 42 finished). Moved by T-0516's search (0.070 / 0.080 and
     0.9 / 1.2 before). If the method improves, move the pair."""
     good, bad, figure = LIMITS[unknown]
     worst, _, finished = judge(*good, range(48), false_stops=4 if unknown == "bellows give unequal" else 0)
@@ -408,13 +406,13 @@ def test_the_bar_past_its_limit_is_held_to_its_figure(magnitude):
 # The station's bar (T-0259), pinned on two axes (T-0264, review of #295). It is fitted from its bin, so its error grows
 # with what the fit cannot see: each pocket's own print error, and the touches' own noise. Over 48 walls
 # [computed from assumed]:
-# * pocket print sd: 0.16 holds STATION_MM (worst 0.989 over 34 finished walls), 0.17 fails (1.048, of 30). Past the pocket's 0.5 mm
-#   bar there (0.504 at 0.16), so the holding side is judged on the station alone;
+# * pocket print sd: 0.16 holds STATION_MM (worst 0.989 over 34 finished walls), 0.17 fails (1.046, of 30). At the edge of the pocket's
+#   0.5 mm bar there (0.494, then 0.517), so the holding side is judged on the station alone;
 # * touch sd: no pair since T-0516. The station stays under 0.71 mm to sd 0.120, where the pockets' own bar has long failed (it was
 #   0.979 at 0.085 and 1.040 at 0.090: single touches on the land read as a slope, which LAND_MM now keeps out).
 # Every row of SWEEPS but print sd 0.15 (0.932) keeps the station under 0.64 mm over 48 walls.
 STATION_LIMITS = {   # axis -> (last magnitude that holds, first that fails, the station's worst mm on the failing side)
-    "pocket print sd": ((replace(BASE, pocket_sd=0.16), 0.030), (replace(BASE, pocket_sd=0.17), 0.030), 1.048),
+    "pocket print sd": ((replace(BASE, pocket_sd=0.16), 0.030), (replace(BASE, pocket_sd=0.17), 0.030), 1.046),
 }
 STATION_LIMIT = STATION_LIMITS["pocket print sd"]    # the name T-0259 gave the first pair
 
