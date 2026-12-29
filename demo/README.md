@@ -19,6 +19,9 @@ into the page. It draws cad's assembly manifest (`cad/out/blueprint/assembly.jso
   firmware's `rotation_distance`. Its shape is real whether or not its place is
   designed; the Fidelity view and the click card say which. `--check` fails on a model without tagged dimensions, a
   shaft that names no axis, a model's mesh over 60 kB, all of them over 1.5 MB, or a page over 3 MB.
+  The page packs each mesh for its size (`page_mesh()` in `build.py`, T-0524): every triangle of cad's file, with each corner
+  on a 0.005 mm grid (0.01 mm for a part over 327 mm) and stored once. The build prints what the page is spent on and how many
+  bytes are left, and warns on the pull request below 300,000.
   A part only [`components.json`](components.json) places names its model with a `model` key (T-0133): cad's
   `assembly.py` writes the models listed in `LOOSE` (`cad/bought/__init__.py`) to `meshes/model_*.glb` and lists them
   under the manifest's `models`; the page draws one at the component's place and rotation. A `moved_by` key says which
