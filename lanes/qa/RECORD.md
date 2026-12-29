@@ -3,6 +3,8 @@
 Status: Proposed
 Reviewed by Tyler: no (ticked in `human/GATES.md`; nothing waits on it)
 
+> **Status note (R-20261229-0122-synthesizer, 2026-12-29).** Merged: T-0481. **No headline changed.** `human/bench/B-007-first-build.md` (`Status: requested`): 23 readings at the guides' own steps, each with tool, mark and what a miss changes; four misses stop the build. Rows TH-F1 to TH-F17; check 7 of `release_checks.py` holds the computed marks to `held_card_hang.py`, `bin_placement.py` and `magnet_pull.py`. TH-Y3 is the spread of any two closings. B-002 gained steps 56 and 57 (TH-P20, TH-P21). B-007 waits on the one order, B-001 and B-002. No guide step names it yet (T-0510, docs); its shell lines were never run (T-0507, sim). B-003, B-005 and B-006 still say no slicer runs in an agent session; `print slice` does (inbox). In review: T-0485 (#723). Ready: T-0488.
+
 > **Status note (R-20261227-1757-synthesizer, 2026-12-27, evening).** Merged: T-0394. **No headline changed.** Check 1 of `release_checks.py` no longer counts assumed tags: a tag under `release/` passes when it says what settles it (a bench page, a task, or "the first build"); a bare one fails, except 16 older ones known by their words. Its output is the list of what the release still rests on. T-0481 gained criteria: TH-Y3 as the spread between any two closings (at most 0.55 mm), two short rows for B-002 (a tilt test, the reach motor's hole depth), and that the machine tidies by itself a minute after it idles. **B-002 step 23 is not to be judged by its present mark before T-0481 merges.** T-0485 (the reviewer's): a shallower checkout for `release checks`. Ready: T-0481, T-0485.
 
 > **Status note (R-20261227-0530-synthesizer, 2026-12-27).** Merged: T-0331, T-0355, T-0471. **No headline changed.** B-006 has Parts B and C (TH-J2m to TH-J2r); Part A is untouched. TH-P16 has two marks (1.2 mm; up to 1.5 only where every level's offset is under 0.9 mm), held to mech's script by check 7; B-002 step 38 comes straight after step 10. **By an estimate the drawn head may miss TH-P16 with a flat card: T-0482 (mech, new).** `SETUP.md` had its cold read: the tower's lid stays on for every slide of the mast and Klipper is restarted after the 24 V plug was out (the read was not fully cold; the finding says so). Ready: T-0394, **T-0481 (new: the bench page for the first build, B-007; C-2203)**.
@@ -181,7 +183,7 @@ Three rules hold for every bench test:
 
 What the bench will not cover, on purpose or not: lifetime wear on a card handled hundreds of times (RK-07, partly
 answered by B-002 step 28, 10 cards picked 200 times each); foil cards on the cup (RK-03, a gap); the track's speed
-and acceleration (the lift rig has no track: the first build measures them). The two power supplies switched on in
+and acceleration (the lift rig has no track: the first build measures them, B-007 step 3.4). The two power supplies switched on in
 either order (RK-20) are B-002 step 30 (`docs/risks.md`).
 
 Why: each test is the cheapest thing that can kill or keep one assumption, and the order follows cost and lead
@@ -336,8 +338,8 @@ New in this report (decision 3):
 | B-005 (runnable now; a week of loading) | TH-J1a to TH-J1c: whether the shelf carries a full upper bin | the CAD's estimate with the webs, 0.07 mm full (0.09 mm on the coupon) on `[assumed]` PLA; 0.40 mm without them |
 | The one order (G3), then B-001 and B-002 stage 1 | TH-R1a to TH-R5 on real photographs; TH-P8 to TH-P10 | every recognition and pick mark |
 | The same order, then B-002 stage 2 | TH-P1 to TH-P14, TH-H2 to TH-H5, TH-T4, TH-E1, TH-Y1 to TH-Y7; the touch speed, lift speed and vacuum time that decide TH-T1 | touch repeatability 0.030 mm; doubles 2 %; lift-rig cycle 8 s; the configuration's limits |
-| The first build (F4) | TH-V1 (b, c); the track's speed and acceleration | lid lifts at 7.0 N; the configuration's limits |
-| The built MVP (G4) | The two rate budgets and both time limits (TH-S1 to TH-S5) | 1 in 10,000; 1 in 2,000; 30 min per 100 filed; overnight |
+| The first build (F4), page **B-007** (T-0481) | TH-F1 to TH-F17, TH-V1 (b, c), TH-P16's second mark: what only the whole machine shows, read at the guides' own steps | a bin's lid lifts at 8.8 N; the configuration's limits for the track |
+| The built MVP (G4) | The two rate budgets and both time limits (TH-S1 to TH-S5, B-007 chapter 4) | 1 in 10,000; 1 in 2,000; 30 min per 100 filed; overnight |
 
 The lane itself needs no order. Open work that needs no hardware: the narrower cold read before the order (T-0138),
 the release checks proposed in finding T-0039 (T-0114 puts `check_guides.py` into CI), and whatever the fw tasks

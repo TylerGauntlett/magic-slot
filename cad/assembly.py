@@ -273,8 +273,9 @@ HEAD = {
                           "ramp, the spring's tube and the two post legs; rises 4 mm, the switch trips at 1 mm"),
     "pick_head_mount": ("pick_head_mount", "pick_head_mount", "P-003 mount plate: bolted to the reach carriage's face (b); seats the spring beside "
                         "the carriage and clamps the reach belt's inner strand, both in the band under the flat"),
-    "peel_post_left": ("peel_post_2", "peel_post_2", "P-004 peel post, the 2 mm variant (1 and 3 mm are the bench's other two)"),
-    "peel_post_right": ("peel_post_2", "peel_post_2", None),
+    # one print, two ways round, so two meshes: the page draws translations only (as bin_keeper)
+    "peel_post_left": ("peel_post_2_5_left", "peel_post_2_5", "P-004 peel post, the 2.5 mm variant, tip outward (2 and 3 mm are the bench's other two)"),
+    "peel_post_right": ("peel_post_2_5_right", "peel_post_2_5", "P-004 peel post, the same print as the left one turned half round, tip outward"),
 }
 # The reach guide and drive (T-0168): piece in beam_root.in_place() -> (manifest part, kind, bought model module or None, note).
 # Pieces of one shape share a part. The carriage rides with the head; every other piece rides the lift.
@@ -607,12 +608,12 @@ def _head(bx, parts, instances, solids):
                 parts[name]["replaces_envelope"] = "head"   # not "envelope": the cage is drawn, not a see-through box
         instances.append({"id": piece, "part": name, "module": "retriever", "position_mm": lo, "rotation_deg": [0, 0, 0],
                           "moves_with": RIDES["head"]})
-    for stem in ("peel_post_1", "peel_post_3"):          # B-002's other two variants: printed and listed, not fitted
+    for stem in ("peel_post_2", "peel_post_3"):          # B-002's other two variants: printed and listed, not fitted
         local = PH.PIECES[stem]()
         solids[stem] = local
         parts[stem] = {"kind": "printed", "fidelity": "designed", "mesh": f"meshes/{stem}.glb", "print_file": f"{stem}.stl",
                        "source": "cad/parts/pick_head.py", "bbox_mm": _bbox(local),
-                       "note": f"P-004 peel post, the {stem[-1]} mm variant for bench B-002; not fitted (the wall carries the 2 mm one)"}
+                       "note": f"P-004 peel post, the {stem[-1]} mm variant for bench B-002; not fitted (the wall carries the 2.5 mm one)"}
 
 
 # What holds the lens's film (P-036, T-0472; parts/lens_film_cap.py).

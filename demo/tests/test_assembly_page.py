@@ -200,25 +200,25 @@ def test_the_page_draws_every_placed_instance_and_drops_a_deleted_part(built, tm
     # from b. The head is drawn as five pieces (T-0060), not one envelope; the cup under them is a bought part drawn from
     # components.json, so the lip is tied through the pieces: the cage, which replaces the envelope, is centred on the cup's
     # axis; the mount plate's face (its 3 mm plate's top, cad/parts/pick_head.py CAGE_TOP) is b = lip + HEAD_DROP; the fitted
-    # 2 mm peel posts' tips are 2 mm above the lip. The union of the pieces is centred to 0.2 mm (the plunger's fitting boss).
+    # 2.5 mm peel posts' tips are 2.5 mm above the lip. The union of the pieces is centred to 0.2 mm (the plunger's fitting boss).
     at = page.evaluate("""(() => { go(F.findIndex(f => f.op == 'photo'), true); applyPose(to);
         const all3 = insts.filter(m => m.userData.rides.length == 3), ms = all3.filter(m => m.userData.inst.part != 'reach_carriage');
         const u = new THREE.Box3(), rel = b => {
             const c = b.getCenter(new THREE.Vector3()); return [c.x - M.position.x, -(c.z - M.position.z), b.min.y]; };
         ms.forEach(m => u.expandByObject(m));
         const box = part => new THREE.Box3().setFromObject(ms.find(m => m.userData.inst.part == part));
-        return {union: rel(u), cage: rel(box('pick_head')), mount: rel(box('pick_head_mount')), post: rel(box('peel_post_2')),
+        return {union: rel(u), cage: rel(box('pick_head')), mount: rel(box('pick_head_mount')), post: rel(box('peel_post_2_5_left')),
                 car: rel(new THREE.Box3().setFromObject(all3.find(m => m.userData.inst.part == 'reach_carriage'))),
                 parts: ms.map(m => m.userData.inst.part).sort(), want: [stTop.centre_mm[0], stTop.centre_mm[1], travelZ(stTop.level)]}; })()""")
     cx, cy, lip = at["want"]
-    assert at["parts"] == sorted(["pick_head", "pick_head_plunger", "pick_head_mount", "peel_post_2", "peel_post_2"])
+    assert at["parts"] == sorted(["pick_head", "pick_head_plunger", "pick_head_mount", "peel_post_2_5_left", "peel_post_2_5_right"])
     # the manifest's head and the twin's travel lip are one number since T-0197 (retriever_envelope.TRAVEL_LIP, 43.1)
     assert at["cage"][:2] == pytest.approx([cx, cy], abs=0.01)
     # the reach carriage (T-0168) rides with the head: centred on the cup along the beam, its rail 4.5 mm toward the tower, face at b
     assert at["car"] == pytest.approx([cx - 4.5, cy, lip + build.P.HEAD_DROP_MM], abs=0.01)
     assert at["union"][:2] == pytest.approx([cx, cy], abs=0.2)
     assert at["mount"][2] + 3.0 == pytest.approx(lip + build.P.HEAD_DROP_MM, abs=0.01)
-    assert at["post"][2] == pytest.approx(lip + 2.0, abs=0.01) and at["union"][2] == pytest.approx(lip + 2.0, abs=0.01)
+    assert at["post"][2] == pytest.approx(lip + 2.5, abs=0.01) and at["union"][2] == pytest.approx(lip + 2.5, abs=0.01)
     # a motor's shaft has turned by the twin's travel on its axis over the firmware's travel per turn, about its own axis
     # (ADR-0026), in the direction it states. Checked in a frame where all three axes are away from park, so a shaft that
     # never turned cannot pass on X, Y or Z (T-0134)
