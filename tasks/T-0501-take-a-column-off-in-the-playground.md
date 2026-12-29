@@ -26,12 +26,12 @@ counted again, and the machine goes on with the narrower wall: the whole of R10 
 
 ## Acceptance criteria
 
-- [ ] After "Empty a column" has emptied the last column, the visitor can take it off with a person's steps shown as for adding one; catalog and twin agree afterwards; a reload comes back on the
+- [x] After "Empty a column" has emptied the last column, the visitor can take it off with a person's steps shown as for adding one; catalog and twin agree afterwards; a reload comes back on the
       narrower wall. The starter's two columns cannot be taken off, and the page says why.
-- [ ] Adding it again works in the same session. Tests in `test_play_vm.py` and one in the browser.
-- [ ] The playground's words for a calibration are the app's.
-- [ ] The finding gives the page's size before and after. `demo/play/README.md` lists what is still not real.
-- [ ] `demo` and `board` pass. Finding with evidence tags, Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
+- [x] Adding it again works in the same session. Tests in `test_play_vm.py` and one in the browser.
+- [x] The playground's words for a calibration are the app's.
+- [x] The finding gives the page's size before and after. `demo/play/README.md` lists what is still not real.
+- [x] `demo` and `board` pass. Finding with evidence tags, Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
 
 ## Out of scope
 

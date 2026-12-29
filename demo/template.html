@@ -500,7 +500,7 @@ function growAt(id, fr) {                       // { away } not there yet; { pos
   const now = fr.grow - 1; let got = null;
   for (const mv of growOf[id]) {
     const k = now > mv.s ? 1 : now < mv.s ? -1 : GROW[now].op !== fr.op ? 1 : (growK - mv.t[0]) / (mv.t[1] - mv.t[0]);
-    if (k < 0) break;
+    if (k < 0 || fr.back && k <= 0) break;       // played backward, a piece is gone when it is back at its first pose
     got = { mv, k: smooth(Math.min(1, k)) };
   }
   if (TOOLS.has(id) && (!got || got.k >= 1 && got.mv === growOf[id][growOf[id].length - 1])) return { away: true };
