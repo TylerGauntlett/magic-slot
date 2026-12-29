@@ -314,7 +314,7 @@ def main():
     for dz in OFFSETS:
         g = gap(CARD_Z + dz, THROAT_Z + dz)
         print(f"offset {dz:+.1f}: lens to card {D + dz:.1f} mm, {px_per_mm(D + dz):.2f} px/mm, "
-              f"focus {1000 / (D + dz):.2f} dioptres, gap {g[0]:.2f} x {g[1]:.2f}")
+              f"a flat card at {1000 / (D + dz):.2f} dioptres (the focus: bowed_focus.py), gap {g[0]:.2f} x {g[1]:.2f}")
         ok &= D + dz >= 100.0 and g[0] > TOL
     print("\n## Lowering the card into position 7's narrow part instead")
     down = CARD_Z - THROAT_Z

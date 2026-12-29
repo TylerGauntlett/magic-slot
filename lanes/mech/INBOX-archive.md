@@ -152,3 +152,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0305: ICD-01 section 6: the striker row gains "over Z_bin −15 the leaf starts at Y_bin 230.9"; → see `lanes/cad/findings/T-0305.md`
 - from T-0310: while the last frame is off, the starter's top rail is held by the tower socket and the first frame only; → see `lanes/cad/findings/T-0310.md`
 - from T-0328: `section_check.py`'s "T-0297 cup height" row now holds at 0.05 mm, and a new "T-0328" row holds the screw's reach; → see `lanes/cad/findings/T-0328.md`
+- from T-0332: `section_check.py` has a block "T-0332" (lane file edited because the task asks for the row). → see `lanes/cad/findings/T-0332.md`
