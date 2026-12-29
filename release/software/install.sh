@@ -8,6 +8,8 @@
 #   - the libraries the service uses, from Debian's own packages, the camera's and the pins' from Raspberry Pi's (apt); never with pip
 #   - the service's program in ~/card-catalog-service
 #   - one systemd service, card-catalog, which runs as this user and answers on port 80
+#   - a second one, card-catalog-screen, which shows the app on the panel on the lift tower (T-0521): a browser full screen, its
+#     program in ~/card-catalog-screen. Without a panel on the Pi's DISPLAY socket it is skipped, and the first does not notice
 #   - on Raspberry Pi OS it switches the header's I2C bus on, which the vacuum sensor is on (raspi-config)
 # It downloads neither the recognition index nor the guide pages: the firmware install put them in ~/card-catalog
 # (ICD-06 section 5). The catalog, also in ~/card-catalog, is never touched.
@@ -28,8 +30,10 @@ HERE="$(cd "$(dirname "$0")" && pwd)"
 ROOT="$(cd "$HERE/../.." && pwd)"
 APP="$HOME/card-catalog-service"
 DATA="$HOME/card-catalog"
+SCREEN="$HOME/card-catalog-screen"
 CHECKED="$DATA/motors-checked"  # the name is also in card-catalog.service and in check-motors.py
 UNIT=/etc/systemd/system/card-catalog.service
+SCREEN_UNIT=/etc/systemd/system/card-catalog-screen.service
 # What the program is made of, at the places it has in this repository: the files find each other by them. Of each
 # folder its Python files, without the tests; the three documents hold the pocket table, the catalog's schema and the
 # machine's speeds, which the program reads. The simulated machine (simulation/) is part of it: the service still takes
@@ -41,6 +45,8 @@ FILES=(docs/interfaces/ICD-01-wall.json docs/interfaces/ICD-05-catalog-schema.md
 # (T-0395). The vacuum sensor needs no library.
 PI_PKGS=(python3-picamera2 python3-lgpio)
 PKGS=(python3 python3-numpy python3-opencv python3-pil python3-starlette python3-uvicorn tesseract-ocr tesseract-ocr-eng python3-gpiozero)
+# The machine's own screen: a browser, its sandbox, what gives the browser a screen on a system without a desktop, and letters.
+PKGS+=(chromium chromium-sandbox cage fonts-dejavu-core)
 
 say() { printf '%s\n' "install: $*"; }
 die() { printf '%s\n' "install: FAIL: $*" >&2; exit 1; }
@@ -122,7 +128,18 @@ else
   say "wrote $APP"
 fi
 
-# 3. The systemd service.
+# The screen's program, two small files. The unit starts it anew when one of them, or the app, has changed.
+SCREEN_OWED=.restart-owed
+mkdir -p "$SCREEN"
+if [ ! -e "$APP/$OWED" ] && cmp -s "$HERE/screen.py" "$SCREEN/screen.py" && cmp -s "$HERE/screen.html" "$SCREEN/screen.html"; then
+  say "$SCREEN unchanged"
+else
+  : > "$SCREEN/$SCREEN_OWED"
+  install -m 0644 "$HERE/screen.py" "$HERE/screen.html" "$SCREEN/"
+  say "wrote $SCREEN"
+fi
+
+# 3. The systemd services.
 tmp="$(mktemp)"
 trap 'rm -rf "$APP.new" "$tmp"' EXIT
 groups=
@@ -135,12 +152,20 @@ else
   sudo install -m 0644 "$tmp" "$UNIT"
   say "wrote $UNIT"
 fi
+sed -e "s|@USER@|$(id -un)|g" -e "s|@HOME@|$HOME|g" "$HERE/card-catalog-screen.service" > "$tmp"
+if [ -f "$SCREEN_UNIT" ] && cmp -s "$tmp" "$SCREEN_UNIT"; then
+  say "$SCREEN_UNIT unchanged"
+else
+  : > "$SCREEN/$SCREEN_OWED"
+  sudo install -m 0644 "$tmp" "$SCREEN_UNIT"
+  say "wrote $SCREEN_UNIT"
+fi
 lacking="$(cd "$APP/software/service" && PYTHONDONTWRITEBYTECODE=1 python3 -c 'import hardware; print("\n".join(hardware.MISSING_ON_A_PI))')"
 
 if [ ! -d /run/systemd/system ]; then
   say "WARNING: systemd is not running here, so the service is written but not started"
 else
-  [ ! -e "$APP/$OWED" ] || sudo systemctl daemon-reload
+  if [ -e "$APP/$OWED" ] || [ -e "$SCREEN/$SCREEN_OWED" ]; then sudo systemctl daemon-reload; fi
   if [ -z "$lacking" ] && ! systemctl is-enabled --quiet card-catalog; then
     sudo systemctl enable --quiet card-catalog; say "card-catalog enabled: it starts with the Pi"
   fi
@@ -158,6 +183,23 @@ else
     sudo systemctl start card-catalog; say "card-catalog started"
   fi
   rm -f "$APP/$OWED"
+
+  # The screen last: it opens what the service answers. Nothing here fails the install, because a phone shows the same app.
+  if ! systemctl is-enabled --quiet card-catalog-screen; then
+    sudo systemctl enable --quiet card-catalog-screen; say "card-catalog-screen enabled: it starts with the Pi"
+  fi
+  if [ ! -e "$SCREEN/$SCREEN_OWED" ] && systemctl is-active --quiet card-catalog-screen; then
+    say "card-catalog-screen unchanged, left running"
+  else
+    sudo systemctl reset-failed card-catalog-screen 2> /dev/null || true
+    sudo systemctl restart card-catalog-screen || true   # up to 10 s without a panel: the unit looks for one that long
+    if systemctl is-active --quiet card-catalog-screen; then
+      say "card-catalog-screen started: the app is on the machine's own screen"
+    else
+      say "no screen found on the Pi's DISPLAY socket: use the app on a phone. A screen connected later shows it after a restart of the Pi"
+    fi
+  fi
+  rm -f "$SCREEN/$SCREEN_OWED"
 fi
 
 # 4. What the person should know.

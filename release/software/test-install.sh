@@ -12,6 +12,10 @@
 #      `pi`, under the Pi's own names, with a number the network added too, and no other; exit 1 (the port taken) is tried again;
 #      a stop ends it cleanly
 #   5. a changed program restarts a running service, an unchanged one does not; the catalog is left alone
+#   5b. (T-0521) the machine's own screen, on a stand-in: `cage` draws into memory instead of on a panel, and a folder takes the place of
+#      /sys. No panel: skipped, not failed, not tried again. With one: the start page, then the app's machine page, 360 x 640 at
+#      scale 2, one picture of it kept; the backlight off and on with the page; no port opened; a browser that ends is started again,
+#      five times at most. The real panel, its driver, its touch and the console switch are the first build's
 #   6. what stops the install: root, another user's data folder, a program that does not load, apt failing
 # "restarted": the machine was started again with the unit enabled and no network: the service is up by itself.
 set -euo pipefail
@@ -32,12 +36,15 @@ run_install() {  # run_install [FOLDER]: install.sh as pi; sets out and rc
   sed 's/^/    | /' <<< "$out"
 }
 said() { grep -q "$@" <<< "$out"; }
-state() { find "$APP" "$UNIT" -type f -not -path '*/__pycache__/*' -printf '%p %T@ %i\n' | sort; }
+SCREEN="$H/card-catalog-screen"
+SCREEN_UNIT=/etc/systemd/system/card-catalog-screen.service
+SCREEN_DROP=/etc/systemd/system/card-catalog-screen.service.d
+state() { find "$APP" "$UNIT" "$SCREEN" "$SCREEN_UNIT" -type f -not -path '*/__pycache__/*' -printf '%p %T@ %i\n' | sort; }
 code() { curl -s -m 10 -o /dev/null -w '%{http_code}' "$@" || true; }                    # the HTTP status, 000 for no answer
 answers() { [ "$(code http://localhost/api/v1/status)" = 200 ]; }
 wait_for() { local n="$1"; shift; for _ in $(seq "$n"); do if "$@" > /dev/null 2>&1; then return 0; fi; sleep 1; done; return 1; }
 trays() { curl -s -m 10 http://localhost/api/v1/status | python3 -c 'import json,sys; print(*(t["state"] for t in json.load(sys.stdin)["trays"]))'; }
-finish() { [ "$bad" = 0 ] || { echo "== FAILED"; journalctl -u card-catalog --no-pager -n 60; exit 1; }; echo "== all passed"; exit 0; }
+finish() { [ "$bad" = 0 ] || { echo "== FAILED"; journalctl -u card-catalog -u card-catalog-screen --no-pager -n 150; exit 1; }; echo "== all passed"; exit 0; }
 idle() { grep -q '"state": *"idle"' <<< "$(curl -s -m 10 http://localhost/api/v1/status)"; }
 
 if [ "${1:-}" = restarted ]; then
@@ -45,11 +52,15 @@ if [ "${1:-}" = restarted ]; then
   check "the service is up by itself" wait_for 120 answers
   check "its machine homed and counted" wait_for 120 idle
   is "started again meanwhile" "$(prop NRestarts)" 0
+  is "the screen is on by itself, state" "$(systemctl is-active card-catalog-screen || true)" active
+  shows() { grep -q "screen: shows http://localhost/?screen=machine at 360 x 640, scale 2" <<< "$(journalctl -b -u card-catalog-screen --no-pager)"; }
+  check "and shows the app" wait_for 120 shows
   finish
 fi
 
 echo "== 1. the first run"
-for p in python3-numpy python3-opencv python3-pil python3-starlette python3-uvicorn tesseract-ocr tesseract-ocr-eng python3-gpiozero; do
+for p in python3-numpy python3-opencv python3-pil python3-starlette python3-uvicorn tesseract-ocr tesseract-ocr-eng python3-gpiozero \
+         chromium chromium-sandbox cage fonts-dejavu-core; do
   check "$p from Debian" dpkg -s "$p"
 done
 if [ -f /etc/rpi-issue ]; then
@@ -87,6 +98,12 @@ stop_s="$(cd "$APP/software/service" && PYTHONDONTWRITEBYTECODE=1 python3 -c 'im
 unit_stop="$(sed -n 's/^TimeoutStopSec=//p' "$UNIT")"
 [ "$unit_stop" -ge $((stop_s + 10)) ] && ok "systemd waits $unit_stop s for a stop, the program takes up to $stop_s" || fail "TimeoutStopSec $unit_stop, STOP_S $stop_s"
 
+sprop() { systemctl show -p "$1" --value card-catalog-screen; }
+is "the screen: switched on" "$(systemctl is-enabled card-catalog-screen || true)" enabled
+case " $(sprop After) " in *" card-catalog.service "*) ok "it starts after the service";; *) fail "After: $(sprop After)";; esac
+case " $(sprop Requires) $(prop After) $(prop Wants) $(prop Requires) " in *"card-catalog.service"*|*screen*) fail "one of the two needs the other";; *) ok "neither needs the other";; esac
+is "no panel here: skipped, state, result and starts again" "$(systemctl is-active card-catalog-screen || true) $(sprop Result) $(sprop NRestarts)" "inactive exec-condition 0"
+
 echo "== 1b. no HOME before a person has checked the motors and switches"
 CHECKED="$H/card-catalog/motors-checked"
 started() { prop ExecMainStartTimestampMonotonic; }
@@ -109,11 +126,11 @@ run_install
 is "exit" "$rc" 0
 is "the same process" "$(prop MainPID)" "$pid"
 is "files written by a second run" "$(diff <(echo "$before") <(state) | wc -l)" 0
-said "system packages unchanged" && said "$APP unchanged" && said "$UNIT unchanged" && ok "it says all three are unchanged" || fail "not all said unchanged"
+said "system packages unchanged" && said "$APP unchanged" && said "$UNIT unchanged" && said "$SCREEN unchanged" && said "$SCREEN_UNIT unchanged" && said "no screen found on the Pi's DISPLAY socket" && ok "it says all are unchanged, and that there is no screen" || fail "not all said unchanged"
 said "done: http://" && ! said "NOT SWITCHED ON" && ok "it says where the app is" || fail "does not say where the app is"
-echo "# edited" >> "$APP/software/service/serve.py"; echo "# edited" >> "$UNIT"
+echo "# edited" >> "$APP/software/service/serve.py"; echo "# edited" >> "$UNIT"; echo "# edited" >> "$SCREEN/screen.py"; echo "# edited" >> "$SCREEN_UNIT"
 run_install
-if grep -q "# edited" "$APP/software/service/serve.py" "$UNIT"; then fail "an edited file was kept"; else ok "edited files put back"; fi
+if grep -q "# edited" "$APP/software/service/serve.py" "$UNIT" "$SCREEN/screen.py" "$SCREEN_UNIT"; then fail "an edited file was kept"; else ok "edited files put back"; fi
 is "folders left beside the program" "$(find "$H" -maxdepth 1 -name 'card-catalog-service.*' | wc -l)" 0
 
 echo "== 3. the real machine's program"
@@ -172,6 +189,70 @@ run_install "$H/newer"
 [ "$(prop MainPID)" != "$pid" ] && said "card-catalog restarted" && ok "a new program restarts it" || fail "not restarted"
 check "and it answers" wait_for 60 answers
 is "the catalog file" "$(stat -c %i "$H/card-catalog/catalog.db")" "$db"
+
+echo "== 5b. the machine's own screen, without a panel"
+fake=/var/lib/screen-test   # not under /tmp: it has to outlive the restart
+light="$fake/class/backlight/panel/brightness"
+mkdir -p "$fake/class/drm/card1-DSI-1" "$fake/class/backlight/panel" "$SCREEN_DROP"
+echo disconnected > "$fake/class/drm/card1-DSI-1/status"; echo 200 > "$fake/class/backlight/panel/max_brightness"; echo 7 > "$light"
+chown -R "$U" "$fake"
+# What stands in for the panel, and nothing else of the unit: cage draws into memory, 720 x 1280, with no touch.
+cat > "$fake/panel.sh" <<'EOF'
+#!/bin/sh
+wlr-randr --output HEADLESS-1 --custom-mode 720x1280
+exec "$@"
+EOF
+chmod 755 "$fake/panel.sh"
+cat > "$SCREEN_DROP/no-panel.conf" <<EOF
+[Service]
+Environment=CARD_CATALOG_SYS=$fake WLR_BACKENDS=headless WLR_RENDERER=pixman WLR_LIBINPUT_NO_DEVICES=1
+ExecStart=
+ExecStart=/usr/bin/cage -d -s -- $fake/panel.sh /usr/bin/python3 $SCREEN/screen.py
+EOF
+DEBIAN_FRONTEND=noninteractive apt-get install -y -q --no-install-recommends wlr-randr grim > /dev/null
+systemctl daemon-reload
+log() { journalctl -u card-catalog-screen --since "$since" --no-pager -o cat; }
+logged() { grep -qF "$1" <<< "$(log)"; }
+bright() { [ "$(cat "$light")" = "$1" ]; }
+setting() { is "dark after $1 s, asked" "$(code -X PUT -H 'Content-Type: application/json' -d "{\"screen_dim_after_s\": $1}" http://localhost/api/v1/settings)" 200; }
+since="$(date '+%F %T')"
+systemctl start card-catalog-screen || true
+is "a socket with no panel on it: skipped" "$(systemctl is-active card-catalog-screen || true) $(sprop Result)" "inactive exec-condition"
+echo connected > "$fake/class/drm/card1-DSI-1/status"
+systemctl stop card-catalog
+systemctl start card-catalog-screen
+check "with a panel and no service: the start page" wait_for 60 logged "screen.html at 360 x 640, scale 2"
+is "the light is on" "$(cat "$light")" 200
+systemctl reset-failed card-catalog 2> /dev/null || true; systemctl start card-catalog
+check "the service answers: the app's machine page, 360 x 640 at scale 2" wait_for 120 logged "shows http://localhost/?screen=machine at 360 x 640, scale 2"
+main="$(sprop MainPID)"
+is "its user" "$(ps -o user= -p "$main")" "$U"
+pids="$(cat "/sys/fs/cgroup$(sprop ControlGroup)/cgroup.procs")"
+listening="$(for p in $pids; do find "/proc/$p/fd" -lname 'socket:*' -printf '%l\n' 2> /dev/null; done | tr -dc '0-9\n' | sort -u |
+  { grep -cxFf <(awk '$4 == "0A" {print $10}' /proc/net/tcp /proc/net/tcp6) || true; })"
+is "ports that the browser listens on" "$listening" 0
+wait_for 120 idle || fail "the machine did not become idle"
+sleep 2
+(cd /run/user/"$(id -u "$U")" && sudo -u "$U" env XDG_RUNTIME_DIR="$PWD" WAYLAND_DISPLAY="$(find . -maxdepth 1 -name 'wayland-*' ! -name '*.lock' -printf '%f\n' | head -1)" grim -) > /root/screen.png || fail "no picture of it"
+setting 30
+check "nobody touches it: the backlight goes off" wait_for 60 bright 0
+is "and the page said so" "$(log | grep -c 'screen: backlight off')" 1
+setting 3600
+check "the page is lit again, and the backlight with it" wait_for 10 bright 200
+setting 300
+echo "memory of the screen's processes: $(($(sprop MemoryCurrent) / 1048576)) MB (record only)"
+run_install
+said "card-catalog-screen unchanged, left running" && [ "$(sprop MainPID)" = "$main" ] && ok "the install leaves it running" || fail "the install started it anew"
+pkill -9 -u "$U" -f -- --type=renderer
+check "a page that crashes is opened again" wait_for 30 logged "screen: the page crashed"
+again_after() { [ "$(log | sed -n '/the page crashed/,$p' | grep -c 'shows http://localhost/?screen=machine')" -ge 1 ]; }
+check "and shows the app" wait_for 60 again_after
+printf '[Service]\nEnvironment=CARD_CATALOG_BROWSER=/bin/false\n' > "$SCREEN_DROP/broken.conf"
+systemctl daemon-reload; systemctl reset-failed card-catalog-screen; systemctl restart card-catalog-screen || true
+given_up() { [ "$(systemctl is-active card-catalog-screen || true)" = failed ]; }
+check "a browser that never works is given up" wait_for 90 given_up
+answers && ok "and the service does not notice" || fail "the service went with it"
+rm "$SCREEN_DROP/broken.conf"; systemctl daemon-reload; systemctl reset-failed card-catalog-screen; systemctl start card-catalog-screen   # for "restarted"
 
 echo "== 6. what stops the install"
 if out="$("$H/magic-slot/release/software/install.sh" 2>&1)"; then fail "root is accepted"; else said "not root" && ok "root is refused" || fail "$out"; fi

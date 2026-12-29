@@ -1,0 +1,42 @@
+# The app on the machine's own screen (T-0521, ADR-0025). release/software/install.sh fills in @USER@ and @HOME@ and puts this
+# in /etc/systemd/system; running the script again rewrites it. Changes of your own: sudo systemctl edit card-catalog-screen
+[Unit]
+Description=Card Catalog's own screen: the app, full screen, on the panel on the lift tower
+# After, not Requires: while the service is not there the screen says so, and it shows the app as soon as the service answers.
+After=card-catalog.service systemd-user-sessions.service systemd-logind.service
+Wants=systemd-logind.service
+# A browser that cannot stay up is left alone after 5 starts within 10 minutes, until the Pi is switched off and on.
+StartLimitIntervalSec=600
+StartLimitBurst=5
+
+[Service]
+Type=simple
+User=@USER@
+# Only with a panel on the Pi's DISPLAY socket. Without one the unit is skipped: not failed, and not tried again.
+ExecCondition=/usr/bin/python3 @HOME@/card-catalog-screen/screen.py --connected
+# The backlight belongs to root; this one file is handed to the user, so that nothing of the screen runs as root.
+ExecStartPre=+/bin/sh -c 'for f in /sys/class/backlight/*/brightness; do [ ! -e "$$f" ] || chown @USER@ "$$f"; done'
+ExecStartPre=-+/usr/bin/chvt 7
+# cage shows one program and nothing else. A login session on a console of its own gives it the panel and the touch.
+ExecStart=/usr/bin/cage -d -s -- /usr/bin/python3 @HOME@/card-catalog-screen/screen.py
+PAMName=login
+TTYPath=/dev/tty7
+TTYReset=yes
+TTYVHangup=yes
+TTYVTDisallocate=yes
+StandardInput=tty-fail
+StandardOutput=journal
+StandardError=journal
+UtmpIdentifier=tty7
+UtmpMode=user
+# The browser's profile lies in memory and is new at every start: no "restore pages", nothing to break in a power cut.
+RuntimeDirectory=card-catalog-screen
+Restart=always
+RestartSec=5
+TimeoutStopSec=10
+# When memory or the processor runs short, the machine goes first and the picture of it second.
+OOMScoreAdjust=300
+CPUWeight=50
+
+[Install]
+WantedBy=multi-user.target
