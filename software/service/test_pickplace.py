@@ -7267,6 +7267,283 @@ def test_a_reverify_whose_unread_card_waits_over_the_reject_tray_is_given_up():
     assert m.state == "IDLE" and m.suspect == {S1} and m._count(REJECT) == 1 == len(twin.pockets[REJECT].stack)
 
 
+# ---- the source tray pulled out before a cycle touches it again (STATE_MACHINE.md section 4; T-0487) -------------------
+
+def never_in_the_bay(twin):
+    """From now a touch in the bay of a tray that is out fails the test."""
+    real = twin.touch
+    def touch(*args):
+        assert twin.at not in (INPUT, OUTPUT, REJECT) or twin.tray_seated(twin.at), "touched the bay's floor"
+        return real(*args)
+    twin.touch = touch
+
+
+def no_height(m, tray):
+    return m.db.execute("SELECT 1 FROM service_pocket_height WHERE pocket_id = ?", (tray,)).fetchone() is None
+
+
+def three_on(tray):
+    """Three cards on `tray`, and the call that takes the top one to B."""
+    twin, m = filed(["a", "b", "c"]) if tray != INPUT else setup(["a", "b", "c"])
+    if tray != INPUT:
+        for _ in range(3):
+            m.transfer(A, tray, "deliver")
+    return twin, m, (lambda: m.intake(B)) if tray == INPUT else (lambda: m.transfer(tray, B))
+
+
+@pytest.mark.parametrize("tray", [INPUT, OUTPUT, REJECT])
+@pytest.mark.parametrize("missed", [0, 1, 2, 3])                  # 0: on the way there, before the first touch
+def test_a_source_tray_pulled_between_two_tries_to_pick_waits_and_nothing_is_doubted(missed, tray):
+    """Before: the bay's floor ended the intake as `input_empty`, or put the tray and the pocket before it in doubt."""
+    twin, m, move = three_on(tray)
+    never_in_the_bay(twin)
+    tries, name = [], "goto_pocket" if not missed else "grip"
+    real = getattr(twin, name)
+    def act(*args):
+        if not missed:
+            real(*args)
+            twin.pull_tray(tray)
+            return
+        tries.append(1)
+        twin.force_next("missed")
+        real()
+        if len(tries) == missed:
+            twin.lift()
+            twin.pull_tray(tray)
+    setattr(twin, name, act)
+    logged = moves_logged(m)
+    with pytest.raises(Stop) as stop:
+        move()
+    setattr(twin, name, real)
+    assert (stop.value.kind, stop.value.pocket, m.state) == ("tray_open", tray, "TRAY_OPEN") and len(tries) == missed
+    assert m.suspect == set() == set(doubts(m)) and no_height(m, tray) and m._inflight() is None and moves_logged(m) == logged
+    put_in(twin, m, tray)
+    for _ in range(3):                                            # as if the cycle had never begun
+        move()
+    assert m._count(B) == 3 and m.state == "IDLE" and doubts(m) == [] and catalog.diff(twin, m.db) == {}
+
+
+@pytest.mark.parametrize("tray", [INPUT, OUTPUT])
+def test_a_source_tray_pulled_as_the_cup_comes_down_is_out_not_empty_or_wrong(tray):
+    twin, m, move = three_on(tray)
+    real = twin.touch
+    def touch(*args):
+        twin.pull_tray(tray)
+        return real(*args)
+    twin.touch = touch
+    with pytest.raises(Stop) as stop:
+        move()
+    twin.touch = real
+    assert stop.value.kind == "tray_open" and m.state == "TRAY_OPEN" and not twin.down and no_height(m, tray)
+    put_in(twin, m, tray)
+    move()
+    assert m._count(B) == 1 and doubts(m) == [] and catalog.diff(twin, m.db) == {}
+
+
+@pytest.mark.parametrize("dz, sure", [(-0.45, True), (-0.3, True), (0.0, True), (0.3, False), (0.45, False)])
+@pytest.mark.parametrize("src, dst", [(INPUT, REJECT), (OUTPUT, REJECT), (REJECT, OUTPUT)])
+def test_the_first_card_on_a_tray_put_back_with_its_source_out_is_doubted_only_where_two_would_read_alike(src, dst, dz, sure):
+    """`_settle_seat`. One card on a tray 0.3 mm high reads as two on one that sits right: only the source could say."""
+    twin, m = setup(["a", "b", "c", "d"])
+    if src != INPUT:
+        m.intake(A), m.intake(A)
+        m.transfer(A, src, "deliver"), m.transfer(A, src, "deliver")
+    reseat(twin, m, dst, dz)
+    never_in_the_bay(twin)
+    pull_at(m, twin, "released", src)
+    if src == INPUT:
+        twin.visible_printing = lambda: None                      # to the reject tray
+        m.intake(A)
+    else:
+        m.transfer(src, dst)
+    doubted = set() if sure else {dst} if src == INPUT else {src, dst}      # the feed tray has no catalog to doubt
+    assert m.suspect == doubted and agree(twin, m) and m._count(dst) == 1
+    m._read_tray_switches()
+    assert m.state == "TRAY_OPEN" and no_height(m, src)
+    put_in(twin, m, src)
+    assert m.state == "IDLE" and m.suspect == doubted and agree(twin, m)
+
+
+@pytest.mark.parametrize("dz", (0.0, 0.2, 0.45))
+@pytest.mark.parametrize("src", [INPUT, OUTPUT])
+def test_two_cards_on_a_tray_put_back_with_their_source_out_leave_a_doubt(src, dz):
+    twin, m = setup(["a", "b", "c", "d"])
+    if src == OUTPUT:
+        m.intake(A), m.intake(A)
+        m.transfer(A, src, "deliver"), m.transfer(A, src, "deliver")
+    reseat(twin, m, REJECT, dz)
+    pull_at(m, twin, "released", src)
+    twin.force_next("double")
+    if src == INPUT:
+        twin.visible_printing = lambda: None
+        m.intake(A)
+    else:
+        m.transfer(src, REJECT)
+    assert REJECT in m.suspect and m.suspect <= {src, REJECT} and INPUT not in m.suspect and no_height(m, src)
+    assert not set(catalog.diff(twin, m.db)) - m.suspect          # wrong only where it is doubted
+
+
+@pytest.mark.parametrize("dz", (None, -0.45, 0.0, 0.45))          # None: the reject tray's height is known
+@pytest.mark.parametrize("there", [True, False])
+def test_the_last_card_or_none_with_the_feed_tray_out_is_told_by_the_reject_tray_or_doubted(there, dz):
+    """`_nothing_picked` as the cup is released: a card nobody could read, or vacuum with no card."""
+    twin, m = setup([None] if there else [])
+    if dz is not None:
+        reseat(twin, m, REJECT, dz)
+    else:
+        twin.load(REJECT, ["z"])                                  # one lies there, touched since it was put in
+        m._move(m._new_card("z", 1.0), "intake", None, REJECT, "reject")
+        catalog.rebuild_placement(m.db)
+        m._set_height(REJECT, pickplace.T)
+    before = m._count(REJECT)
+    see, twin.visible_printing = twin.visible_printing, lambda: None
+    if not there:
+        seals_on_nothing(twin, m)
+    never_in_the_bay(twin)
+    seals, once = m.hook, []
+    def hook(name):
+        seals(name)
+        if name == "released" and not once:
+            once.append(1), twin.pull_tray(INPUT)
+    m.hook = hook
+    if dz is None and not there:                                  # touch against touch: the cup came down bare
+        with pytest.raises(Stop) as stop:
+            m.intake(A)
+        assert stop.value.kind == "tray_open" and m._inflight() is None and m._count(REJECT) == before
+    else:
+        m.intake(A)
+        assert m._count(REJECT) == before + 1
+    assert m.suspect == (set() if dz is None else {REJECT}) and no_height(m, INPUT)
+    assert agree(twin, m) if there or dz is None else set(catalog.diff(twin, m.db)) == {REJECT}
+    m.hook = lambda name: None
+    twin.load(INPUT, ["b"])
+    m._read_tray_switches()
+    put_in(twin, m, INPUT)
+    twin.visible_printing = see
+    m.intake(A)
+    assert m._count(A) == 1 and twin.printings()[A] == ["b"]
+
+
+@pytest.mark.parametrize("point", ["at_station", "over_dst"])
+@pytest.mark.parametrize("there", [True, False])
+def test_vacuum_gone_on_the_way_with_the_feed_tray_out_asks_for_a_loose_card(there, point):
+    """Whether there was a card is the feed tray's to say, and it is out: a person looks."""
+    twin, m = setup([None] if there else [])
+    if not there:
+        seals_on_nothing(twin, m, point)
+    never_in_the_bay(twin)
+    seals = m.hook
+    def hook(name):
+        seals(name)
+        if name == point and twin.tray_seated(INPUT):
+            twin.pull_tray(INPUT)
+            if there:
+                twin.at = None
+                twin.release()
+    m.hook = hook
+    with pytest.raises(Stop) as stop:
+        m.intake(A)
+    assert stop.value.kind == "loose" and m.state == "LOOSE" and len(twin.lost) == int(there)
+    m.loose_resolved()
+    assert doubts(m) == [] and moves_logged(m) == 0 and no_height(m, INPUT)
+
+
+@pytest.mark.parametrize("tray", [OUTPUT, REJECT])
+def test_two_cards_off_a_tray_that_is_then_out_stay_in_doubt_at_both_ends(tray):
+    """`_confirm_double`: the second card is really in B and the catalog has it on the tray."""
+    twin, m, move = three_on(tray)
+    never_in_the_bay(twin)
+    go = m._go
+    def then_pulled(state, signal):
+        go(state, signal)
+        if state == "CONFIRM":
+            twin.pull_tray(tray)
+    m._go = then_pulled
+    twin.force_next("double")
+    assert move()["delta"] == 1
+    assert m.trace[-1] == ("CONFIRM", "source_unclear", "IDLE") and m.suspect == {tray, B} == set(catalog.diff(twin, m.db))
+    assert no_height(m, tray)
+
+
+def test_a_double_filed_on_a_tray_that_goes_before_the_second_look_is_doubted():
+    """The touch after a `resolve`. No job files on a tray (`jobs.filing`), and a re-verify's hold and spare are scratch pockets;
+    a caller that did would leave both in doubt."""
+    twin, m = setup(["a", "b", "c"])
+    never_in_the_bay(twin)
+    went = []
+    m.hook = lambda name: name == "released" and (went.append(1), len(went) == 2 and twin.pull_tray(REJECT))
+    twin.force_next("double")
+    m.intake(REJECT, B)
+    assert len(went) == 2 and m.suspect == {REJECT, B} and no_height(m, REJECT)
+    from jobs import filing
+    assert not {p for p in filing(m.db) if p is not None} & m.trays and not set(m.scratch) & m.trays
+
+
+@pytest.mark.parametrize("cards", [["a"], ["a", "b", "c"]])
+@pytest.mark.parametrize("dz", (-0.3, 0.0, 0.4))
+def test_a_feed_pile_changed_while_a_card_waited_over_the_reject_tray_is_not_compared_with_the_old_one(dz, cards):
+    """The feed tray is in again, with another pile. Before: as high as before the pick was read as "no card had left it", and
+    the card just set down was in no catalog; with a pile above the grip's doubt, `_settle_seat` raised a `TypeError`."""
+    twin, m = setup(cards)
+    see, twin.visible_printing = twin.visible_printing, lambda: None
+    pull_at(m, twin, "over_dst", REJECT)
+    held_over(twin, m, lambda: m.intake(A), REJECT)
+    twin.pull_tray(INPUT), m.watch_held_tray()
+    twin.load(INPUT, ["x"]), twin.push_tray(INPUT), m.watch_held_tray()
+    twin.push_tray(REJECT, seat_dz=dz)
+    m.tray_closed(REJECT)
+    assert m.state == "IDLE" and m._count(REJECT) == 1 and agree(twin, m)
+    assert m.suspect == (set() if len(cards) > 1 and dz < 0.3 else {REJECT})
+    twin.visible_printing = see
+    while twin.pockets[INPUT].stack:                              # and the new pile raises no doubt of its own
+        m.intake(A)
+    assert agree(twin, m) and m.suspect <= {REJECT}
+
+
+@pytest.mark.parametrize("cards", [["a"], ["a", "b", "c", "d"]])
+@pytest.mark.parametrize("dz", (-0.4, 0.0, 0.4))
+def test_a_restart_with_an_unread_card_held_over_a_reject_tray_put_back_off_settles_it_at_the_feed_tray(dz, cards):
+    """The restart forgot the feed pile's height, not that of the pick (`src_h0`). Before: a `TypeError` in start-up."""
+    twin, m = setup(cards)
+    reseat(twin, m, REJECT, dz)
+    twin.visible_printing = lambda: None
+    def die(name):
+        if name == "over_dst":
+            raise PowerCut                                        # only the service: the pump holds the card
+    m.hook = die
+    with pytest.raises(PowerCut):
+        m.intake(A)
+    m = Machine(twin, m.db)
+    assert m.state == "IDLE" and m._count(REJECT) == 1 and agree(twin, m) and doubts(m) == []
+
+
+@pytest.mark.parametrize("tries", [1, 2, 3])
+def test_a_tray_pulled_while_the_machine_looks_whether_it_is_empty_is_not_taken_for_emptied(tries):
+    """The look's own second touch. Before: three grips at the bay's floor, and the cards still on the tray were checked out."""
+    twin, m = filed(["a", "b"])
+    m.transfer(A, OUTPUT, "deliver")
+    twin.pull_tray(OUTPUT), m.tray_opened(OUTPUT)
+    grip, n = twin.grip, []
+    def miss():
+        n.append(1)
+        twin.force_next("missed")
+        grip()
+        if len(n) == tries:
+            twin.lift()
+            twin.pull_tray(OUTPUT)
+    twin.grip = miss
+    never_in_the_bay(twin)
+    twin.push_tray(OUTPUT), m.tray_closed(OUTPUT)
+    twin.grip = grip
+    assert m.trace[-1] == ("WALL", "tray_open", "TRAY_OPEN") and len(n) == tries and m._inflight() is None
+    assert owed(m) == 1 and checked_out(m) == set() and catalog.diff(twin, m.db) == {}
+    with pytest.raises(Stop) as stop:
+        m.transfer(A, B)
+    assert stop.value.kind == "tray_open"
+    put_in(twin, m, OUTPUT)
+    assert m.state == "IDLE" and owed(m) == 0 and checked_out(m) == set() and catalog.diff(twin, m.db) == {} and doubts(m) == []
+
+
 # ---- the reject tray after it was out (T-0382) -------------------------------------------------------------------------
 
 def rejected(names):

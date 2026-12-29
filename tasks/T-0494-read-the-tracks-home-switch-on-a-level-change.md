@@ -3,13 +3,13 @@ id: T-0494
 title: Say whether the track's home switch can be read on a level change, to find a stalled track in seconds, and build it if it can
 lane: fw
 phase: F1
-status: todo
+status: done
 priority: 3
 model: opus
 depends_on: []
 needs: none
 outputs: [release/firmware/, docs/interfaces/ICD-03-motion.md, lanes/fw/findings/T-0494.md]
-claimed_by:
+claimed_by: R-20261229-0340-worker-T-0494
 ---
 
 ## Goal

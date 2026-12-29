@@ -230,3 +230,5 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0415: whoever prints `bin_shell_io` first should thread one pair before the switches are fitted, and say whether the filament found its way → see `lanes/cad/findings/T-0415.md`
 - from T-0418: `supports.md` is regenerated; → see `lanes/cad/findings/T-0418.md`
 - from T-0421: at 0.030 mm of touch noise a silent error by this fault is about 1 in 7,700 decisions, at 0.050 mm 1 in 70; → see `lanes/sim/findings/T-0421.md`
+- from T-0417: B-002's print `pick_head_mount` changed again (the ramp, 1.6 mm high): print it from a build after this merge. → see `lanes/mech/findings/T-0417.md`
+- from T-0422: B-002's lift rig: use the pairs' new lengths, and look at whether five per cent of play is enough for the ten wires and the tube in the 7 × 7 mm chain → see `lanes/elec/findings/T-0422.md`

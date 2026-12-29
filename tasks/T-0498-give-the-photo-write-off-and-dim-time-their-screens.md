@@ -3,7 +3,7 @@ id: T-0498
 title: Give a card's photo, "Write off" and the screen's dim time their screens in the app
 lane: app
 phase: F1
-status: review
+status: done
 priority: 3
 model: opus
 depends_on: []

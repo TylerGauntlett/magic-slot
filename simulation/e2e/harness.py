@@ -585,13 +585,15 @@ def cancel_at(world: World, point: str, leg) -> dict:
 
 
 def track_moves(world: World, at: int | None = None, pole_pairs: int = 1, turn_mm: float = P.BRIDGE_TURN_MM,
-                rightward: bool = False) -> dict:
+                rightward: bool = False, carrying: bool | None = None) -> dict:
     """Counts the track's moves from now on (`seen`) and stalls the motor in number `at`, counted from 0 (`Twin.stall_track`; T-0420),
-    or with `rightward` in the first one to the right from there. No command fails. Once it happened the dict has the `held` cards (a list, maybe empty)."""
+    or with `rightward` in the first one to the right from there, and with `carrying` True or False in the first one with a card on the cup
+    or with none (T-0493: only a card in the air then lands off its place). No command fails. Once it happened the dict has the `held` cards (a list, maybe empty)."""
     twin, real, state = world.twin, world.twin._jams, {"seen": 0}
 
     def jams(direction):
-        if at is not None and state["seen"] >= at and "held" not in state and (direction > 0 or not rightward):
+        if at is not None and state["seen"] >= at and "held" not in state and (direction > 0 or not rightward) \
+                and carrying in (None, bool(twin.held)):
             twin.stall_track(pole_pairs, turn_mm)
             state["held"] = list(twin.held)
         state["seen"] += 1

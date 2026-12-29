@@ -400,6 +400,7 @@ class Machine:
         self.trays = {self.input, self.output, self.reject}      # ADR-0015 addendum 2: three front trays
         self._pulls_seen: dict[int, int] = {}                    # tray -> how often it had come out when last asked (`_tray_now`)
         self.trays_open: set[int] = set()                        # trays whose seated switch reads open (ICD-02, read by the Pi)
+        self.not_opened: set[int] = set()                        # trays not seen open since the service started (`_stands`)
         self.hook = lambda name: None                            # tests interrupt a cycle here (power cut, drop)
         self.floors = motion.FloorTable(twin.pockets.values(), self.trays)   # ICD-03 section 2: Z to height above the floor
         self.must_home = False                                   # a probe error or a not-homed refusal: HOME before anything moves
@@ -530,16 +531,19 @@ class Machine:
     def expected(self, pocket: int) -> float | None:
         """Height the next empty-cup touch should read: the last touch adjusted for our own moves; for a
         pocket never touched, the catalog's count; for a tray pocket just closed, nothing."""
-        row = self.db.execute("SELECT height_mm FROM service_pocket_height WHERE pocket_id = ?", (pocket,)).fetchone()
-        if row:
-            return row[0]
+        height = self._stored(pocket)
+        if height is not None:
+            return height
         return None if pocket == self.input else self._count(pocket) * T
 
     def _new_seat(self, pocket: int) -> bool:
         """A catalogued tray with no stored height: nothing has touched it since it was put back, so its floor may lie up
         to SEAT_MM from the one kept (ICD-05 3.8). Its first touch becomes the baseline (`_pick`, `_settle_seat`)."""
-        return pocket in self.trays and pocket != self.input and self.db.execute(
-            "SELECT 1 FROM service_pocket_height WHERE pocket_id = ?", (pocket,)).fetchone() is None
+        return pocket in self.trays and pocket != self.input and self._stored(pocket) is None
+
+    def _stored(self, pocket: int) -> float | None:
+        row = self.db.execute("SELECT height_mm FROM service_pocket_height WHERE pocket_id = ?", (pocket,)).fetchone()
+        return row and row[0]
 
     def _set_height(self, pocket: int, height: float | None) -> None:
         if height is None:
@@ -898,6 +902,7 @@ class Machine:
             self._owe_look(pocket)
         for pocket in self.trays:                                # a tray may have been opened while we were off
             self._set_height(pocket, None)
+        self.not_opened = set(self.trays)
         self._begin()
 
     def _begin(self) -> None:
@@ -1785,6 +1790,7 @@ class Machine:
 
     def tray_opened(self, pocket: int) -> None:
         self.trays_open.add(pocket)
+        self.not_opened.discard(pocket)
         if pocket != self.input:
             self._owe_look(pocket)
         self._set_height(pocket, None)
@@ -1805,7 +1811,7 @@ class Machine:
             self.look_at_tray()
 
     def _tray_in(self, pocket: int) -> bool:
-        """The switch of the tray a held card is about to be lowered onto, read as a level in the middle of a cycle."""
+        """The switch of a tray the head is about to be lowered into, read as a level in the middle of a cycle."""
         seated, pulled = self._tray_now(pocket)
         if seated and not pulled:
             self.trays_open.discard(pocket)
@@ -1813,6 +1819,23 @@ class Machine:
         if pocket not in self.trays_open:
             self.tray_opened(pocket)
         return False
+
+    def _stands(self, src: int) -> bool:
+        """After a pick from `src`: may its pile still be compared with what it was then? Read before every later touch of the
+        source in the cycle (T-0487). Always for a storage or scratch pocket. A tray must be in and not have been out since: the pick
+        stored its height, and only `tray_opened` takes that away (it may be back in with another pile, while the card waited
+        in `TRAY_HELD`), or a restart of the service with the card on the cup, after which a tray that is in is believed as in all
+        of recovery. If not, the tray is not touched, nothing is stored for it, and the caller says what it then knows."""
+        return src not in self.trays or (self._tray_in(src) and (self._stored(src) is not None or src in self.not_opened))
+
+    def _need_source_in(self, ctx: dict) -> None:
+        """In `_pick`, nothing on the cup: a source tray that is out ends the cycle as if it had not begun. Nothing left the tray, so
+        nothing is logged or marked, and the job asks again once it is in (T-0487)."""
+        if ctx["src"] in self.trays and not self._tray_in(ctx["src"]):
+            self.twin.lift()
+            self._clear_journal()
+            self._go("TRAY_OPEN", "tray_open")
+            raise Stop("tray_open", ctx["src"])
 
     def _tray_now(self, pocket: int) -> tuple[bool, bool]:
         """(its switch reads seated, it has come out since the machine last asked). A Pi counts the pulls itself (`pi_inputs.py`,
@@ -1914,8 +1937,8 @@ class Machine:
         self.looking = tray
         try:
             measured, card = self._feel_tray(tray)
-        except Stop:                                             # the card felt fell or jammed on its way back down: the state
-            return                                               # says so, and the look is still owed
+        except Stop:                                             # the card felt fell or jammed on its way back down, or the
+            return                                               # tray went: the state says so, and the look is still owed
         except motion.HomeFailed:
             self._fault("home_failed")
             return
@@ -1946,7 +1969,8 @@ class Machine:
 
     def _feel_tray(self, tray: int, near: float = SEAT_MM) -> tuple[float | None, bool | None]:
         """In `WALL`: touch the tray and, within `near` of its floor, try to pick. Ends in `IDLE`. Returns the
-        height (None: something stands in the mouth) and whether a card came up (None: too high to need trying)."""
+        height (None: something stands in the mouth) and whether a card came up (None: too high to need trying). `Stop` if the
+        tray was pulled out meanwhile."""
         t = self.twin
         self._ready()
         self._to_pocket(tray)
@@ -1968,6 +1992,10 @@ class Machine:
                 self._deliver(dict(self._inflight(), choose_dst=None))
                 return measured, True
             t.release()
+            if not self._tray_in(tray):                           # no card came up because the tray went, cards and all: not
+                self._clear_journal()                             # taken. The look is owed until it is in (T-0487)
+                self._go("TRAY_OPEN", "tray_open")
+                raise Stop("tray_open", tray)
         self._clear_journal()
         self._go("IDLE", "tray_empty")
         return measured, False
@@ -2145,8 +2173,9 @@ class Machine:
             return self._recover(ctx["choose_dst"], err)
 
     def _stopped_kind(self) -> str:
-        """Why a cycle did not finish, for `Stop`: `cover_open` in `COVER`, else `fault` (the state says what next)."""
-        return "cover_open" if self.state == "COVER" else "fault"
+        """Why a cycle did not finish, for `Stop`: `cover_open` in `COVER`, `tray_open` in `TRAY_OPEN` (the look before it found
+        its tray pulled out), else `fault` (the state says what next)."""
+        return {"COVER": "cover_open", "TRAY_OPEN": "tray_open"}.get(self.state, "fault")
 
     def _pick(self, ctx: dict) -> None:
         t, src, kind = self.twin, ctx["src"], ctx["kind"]
@@ -2157,8 +2186,15 @@ class Machine:
             raise CalibrationLost()
         self._to_pocket(src)                                      # counts first after a silent restart (T-0242)
         for attempt in range(PICK_ATTEMPTS):
+            self._need_source_in(ctx)
+            before = self._stored(src)
             known, slack = self.expected(src), SEAT_MM if self._new_seat(src) else MISMATCH_MM
             found, h0, _ = self._touch(src, carrying=0)
+            if src in self.trays and found not in ("match", "unknown"):
+                touched = self._stored(src)
+                self._set_height(src, before)                     # pulled as the cup came down, that was the bay's floor: a look
+                self._need_source_in(ctx)                         # owed must compare with the pile's height, not with it
+                self._set_height(src, touched)
             if (kind == "transfer" and src in self.trays and found in ("floor", "mismatch") and self._count(src)
                     and abs(h0 - known) <= slack):
                 found = "match"                                   # the tray sits higher or lower than before (ICD-05 3.8): the
@@ -2213,6 +2249,7 @@ class Machine:
                 self.retries += 1
                 self._go("TO_SRC", "no_vacuum_retry")
         else:
+            self._need_source_in(ctx)                             # no card came up because the tray went: that says nothing
             self._clear_journal()
             if src == self.input and h0 <= FEED_MM:               # as low as an empty tray may read: this is how intake ends
                 self._go("IDLE", "no_vacuum_input")
@@ -2356,11 +2393,13 @@ class Machine:
         t.release()
         self.hook("released")
         t.lift()
-        self._nothing_picked(ctx)
+        unsure = self._nothing_picked(ctx, None if new_seat else delta)
         was_suspect = src in self.suspect
         source_right = False
-        if found == "mismatch" and new_seat:
-            found, delta, source_right = self._settle_seat(src, dst, measured, delta)
+        if unsure and new_seat:                                   # a card or none, on a tray that may sit a card off, and the feed
+            found, delta = "mismatch", 0                          # tray is out: logged as a card, and doubted (T-0487)
+        elif found == "mismatch" and new_seat:
+            found, delta, source_right = self._settle_seat(ctx, measured, delta)
             if source_right and self._look_owed(dst):              # a person had the tray while the card was held
                 found = "match"                                   # over it: the look asks what they took, no doubt beside it (T-0377)
         if found == "mismatch":
@@ -2369,13 +2408,14 @@ class Machine:
             if delta >= 1 and not source_right:                   # extra cards arrived: they came off the source with this one
                 if src != self.input:
                     self._mark(src, "height_mismatch", ctx["job_id"])
-                if self.expected(src) is not None:
+                if self._stored(src) is not None:                 # not a tray that came out: it keeps no height
                     self._set_height(src, self.expected(src) - delta * T)
         if kind == "transfer" and was_suspect:                    # T-0041 rule (c); only reachable by a forced move
             self._mark(dst, "spread", ctx["job_id"])
         if kind == "resolve" and self.resolve_base is not None:   # one card or two? before the catalog is written (T-0403)
-            at_src = self._probe(src)
-            self._set_height(src, at_src if at_src <= self._mouth(src) else None)
+            at_src = self._probe(src) if self._stands(src) else None      # a tray only if a caller files there: no job does
+            if at_src is not None:
+                self._set_height(src, at_src if at_src <= self._mouth(src) else None)
             ctx["cards"] = self._one_or_two(ctx, at_src)
         card_id = self._log(ctx, delta if found == "mismatch" else 0, measured)
         self._go("IDLE", "placed" if found != "mismatch" else "placed_mismatch")
@@ -2385,33 +2425,51 @@ class Machine:
             return self._carry_on(ctx, placed)
         return placed
 
-    def _nothing_picked(self, ctx: dict) -> None:
+    def _nothing_picked(self, ctx: dict, delta: int | None = None) -> bool:
         """Vacuum with no card (T-0346): the cup sealed on the feed tray's bare floor, or its line is blocked. Only asked of a
         pick made as low as an empty tray may read, and only when no camera reading vouches for a card. The pump is stopped
         and the feed tray touched again: as high as before the pick means nothing left it, so nothing is logged and intake
-        ends. One card lower: there was a card, and this returns. A motion error here is recovered from the journal."""
+        ends. One card lower: there was a card, and this returns. A motion error here is recovered from the journal.
+
+        The feed tray out, now or since the pick (T-0487): it is not touched. `delta` is what the touch that set the card
+        down read against that pocket's stored height, None where there was none: one card lower than it should be is the
+        height from before, so the cup came down bare and nothing is logged. Else True if nobody knows whether there was a card."""
         src, h0 = ctx["src"], ctx["src_h0"]
         if src != self.input or h0 > FEED_MM or ctx["scryfall_id"] is not None:
-            return
+            return False
+        if not self._stands(src):
+            if delta != -1:
+                return delta is None
+            self._clear_journal()
+            self._go("IDLE", "nothing_picked")
+            raise Stop("tray_open", src)                          # not `input_empty`: the pile is with the person
         self.twin.release()
         at_src = self._probe(src)
         if h0 - at_src > T / 2:
-            return
+            return False
         self._set_height(src, at_src)
         self._clear_journal()
         self._go("IDLE", "nothing_picked")
         raise Stop("input_empty", src, FEED_EMPTY)
 
-    def _settle_seat(self, src: int, dst: int, measured: float, delta: int) -> tuple[str, int, bool]:
+    def _settle_seat(self, ctx: dict, measured: float, delta: int) -> tuple[str, int, bool]:
         """The first card on a tray since it was put back read off by more than a touch's scatter: the tray sits
         differently, or two cards came. The source tells them apart (ICD-05 3.8): one empty-cup touch there says how many
         cards left it beyond the one planned. None, and the reading within SEAT_MM of one card: the tray's new baseline, no
         doubt. One or more, and the reading within SEAT_MM of that many: that many, whatever the reading alone would round
         to. Anything else stands as it was read, and the third value says whether the source lost just its one card: then
         only the tray is in doubt. A motion error here is recovered from the journal like any in the cycle:
-        the card is down and not yet logged."""
+        the card is down and not yet logged.
+
+        The source is a tray that is out, now or since the pick (T-0487): only the reading is left. Two cards would read a card
+        higher, so where that is past SEAT_MM of a seat, one came: the baseline, no doubt. Else one card on a tray that sits high
+        and two on one that sits low read alike, and the tray is doubted."""
+        src, dst = ctx["src"], ctx["dst"]
+        if not self._stands(src):
+            off = measured - (self._count(dst) + 1) * T
+            return ("match", 0, False) if -SEAT_MM <= off < T - SEAT_MM else ("mismatch", delta, False)
         at_src = self._probe(src)
-        gone = self.expected(src) - at_src                        # `_pick` stored the height less the one card
+        gone = ctx["src_h0"] - T - at_src                         # beyond the one card
         extra = round(gone / T)
         off = measured - (self._count(dst) + 1 + extra) * T
         whole = abs(gone - extra * T) <= MISMATCH_MM
@@ -2419,7 +2477,7 @@ class Machine:
             return ("mismatch", extra, False) if extra else ("match", 0, True)
         return "mismatch", delta, whole and extra == 0
 
-    def _one_or_two(self, ctx: dict, at_src: float) -> int | None:
+    def _one_or_two(self, ctx: dict, at_src: float | None) -> int | None:
         """A `resolve` has taken the top card (or the pair again) off a pocket that read one card high; `at_src` is that
         pocket's touch since. As high as before it received anything (`resolve_base`): nothing is left of what it received,
         so 1, the catalog's one row for it moves on. One card higher: the first card is still there, so 2, the one just moved
@@ -2428,6 +2486,8 @@ class Machine:
         `resolve_base` is itself one noisy touch, and one read too low is how a single card comes to look like two, here
         again. The camera shares none of that. One card cannot be read as two different ones: None. And two cards it cannot
         tell apart must read nearly the whole card higher (COPY_MM), since one card seen twice looks the same."""
+        if at_src is None:                                       # a tray that is out: not touched
+            return None
         above = at_src - self.resolve_base
         alike = ctx["scryfall_id"] is None or self._seen_again(ctx)
         if abs(above) <= MISMATCH_MM:
@@ -3040,6 +3100,9 @@ class Machine:
         self._go("CONFIRM", "one_high_after_transfer")
         want = self.expected(src)                                 # already lowered for the suspected second card
         try:
+            if not self._stands(src):                             # a tray that is out: not touched, both stay suspect (T-0487)
+                self._go("IDLE", "source_unclear")
+                return
             at_src, lost = self._probe_between(src, want, want + T)
         except WallUncounted:                                     # a silent restart, and then no usable count (T-0242)
             self._fault("wall_count")

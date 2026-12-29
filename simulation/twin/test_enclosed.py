@@ -146,16 +146,16 @@ def test_a_card_from_a_tray_left_out_is_that_much_further_along_in_the_picture()
 
 @pytest.mark.parametrize("sign", (1, -1))
 def test_a_misplaced_wall_is_unreadable_until_it_is_calibrated(sign):
-    """T-0335: a wall 2.9 mm to one side is past what the station keeps in view across and inside what a stored offset can
-    take (3.0 mm). Its cards are unreadable before calibration, read after it, and unreadable again once the station's
-    offset is lost."""
+    """T-0335: a wall 2.9 mm to one side of its feed tray is past what the station keeps in view across and inside what a stored
+    offset can take (3.0 mm). Its cards are unreadable before calibration, read after it, and unreadable again once the station's
+    offset is lost. With the feed tray off by the same 2.9 mm the card hangs off by it too, and is read uncalibrated (T-0493)."""
     off = sign * 2.9
     assert P.STATION_CARD_IN_VIEW_MM[0] < abs(off) < P.MAX_POCKET_OFFSET_MM
 
-    def reads(calibrated, lost=False):
+    def reads(calibrated, lost=False, feed=0.0):
         t = machine(cards=())
         t.params.place_error_mm = 0.0
-        t.misplaced = {position: (off, 0.0) for position in (*t.pockets, *L.station)}
+        t.misplaced = {position: (off, 0.0) for position in (*t.pockets, *L.station)} | {FEED: (feed, 0.0)}
         if calibrated:
             calibrate.calibrate(t)                                # the machine's own job, tried on the twin (T-0131)
             assert t.offsets[STATION] == pytest.approx((off, 0.0), abs=0.05)
@@ -168,6 +168,7 @@ def test_a_misplaced_wall_is_unreadable_until_it_is_calibrated(sign):
         return t.visible_printing()
 
     assert reads(calibrated=False) is None
+    assert reads(calibrated=False, feed=off) == "c"
     assert reads(calibrated=True) == "c"
     assert reads(calibrated=True, lost=True) is None
 

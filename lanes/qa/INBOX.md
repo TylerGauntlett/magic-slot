@@ -2,8 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0417: B-002's print `pick_head_mount` changed again (the ramp, 1.6 mm high): print it from a build after this merge. → see `lanes/mech/findings/T-0417.md`
-- from T-0422: B-002's lift rig: use the pairs' new lengths, and look at whether five per cent of play is enough for the ten wires and the tube in the 7 × 7 mm chain → see `lanes/elec/findings/T-0422.md`
 - from T-0427: B-002 stage 1 does not yet ask for the Pi supply's plug and cord; → see `lanes/docs/findings/T-0427.md`
 - from T-0428: B-002 step 31 still moves the switch "in its slotted holes"; → see `lanes/docs/findings/T-0428.md`
 - from T-0430: `CLEAR_MM` is half of TH-H1 and follows it by itself when B-004 resets it; → see `lanes/app/findings/T-0430.md`
@@ -62,3 +60,5 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0482: TH-P16 is unchanged; by the estimate a flat card reads 0.6 mm at most with the fitted posts, and B-002 step 38 has a new reading, how far the bellows closes; → see `lanes/mech/findings/T-0482.md`
 - from T-0486: B-007 step 3.4 (TH-F14) gets one line, no new mark: whenever `track_slips` has gone up or a `HOME` failed on X, pull the 24 V plug and push the cart by hand one column each way; → see `lanes/mech/findings/T-0486.md`
 - from T-0506: OP-9 leans on `cad / build` for the spools, because `print_plan_problems` still reads only that each piece has a row; → see `lanes/bom/findings/T-0506.md`
+- from T-0493: B-002's held-cart row can check the one assumption under this: pick from a pile with the cart 1.25 mm off and look whether the card hangs 1.25 mm off the cup or whether the cup drags the pile → see `lanes/sim/findings/T-0493.md`
+- from T-0494: B-002's held cart settles `_TRACK.look_every` (5, `[assumed]`) as well as `HOME_EVERY` → see `lanes/fw/findings/T-0494.md`

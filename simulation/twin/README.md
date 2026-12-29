@@ -183,6 +183,10 @@ station), position forgotten; every move is `E_NOT_HOMED` until `home()`.
   pole pair short of where the firmware has it until `home()`, which adds 1 to `track_slips` as `machine.cfg` does, and the cart bridge stays turned,
   `turn_mm` at the front row and a sixth of that at the rear, until the pockets are calibrated again. How a real motor stalls and how a real bridge
   turns are not modelled: the two numbers are given to it.
+- **A held card hangs where it was picked** (T-0493, `hang_mm`): with the cup d off the pocket's real centre at the pick (a stall, a turned
+  bridge, a pocket not calibrated, a rack joint) the card hangs d off the cup the other way, over the camera and into the next pocket. So a
+  stall jams only the card that was in the air; every later one goes in. The pick's chance error (`place_error_mm`) is not in it, and the pile is
+  taken to lie in the middle of its pocket [assumed].
 - Idle (`wait`) follows `machine.cfg`'s `[idle_timeout]`: lights off and motors off after 600 s whether or not the
   machine is homed, once until the next command, never with the pump on.
 
@@ -217,7 +221,7 @@ A real controller has only the first column. Tests may read the second to judge 
 
 | Signals (use in software under test) | Ground truth (tests only) |
 | --- | --- |
-| `touch()` height, `last_probe_z`, `z_mm`, `homed`, `vacuum_kpa()` / `vacuum_ok()`, `visible_printing()`, `tray_seated(pocket_id)`, `MotionError` / `KlipperError` | `stacks()`, `printings()`, `held`, `lost`, `pockets[n].lodged`, `trays` (mm out), `carry_offset_mm`, `card_in_view()`, `misplaced`, `at_station`, `level`, `events`, `count()` |
+| `touch()` height, `last_probe_z`, `z_mm`, `homed`, `vacuum_kpa()` / `vacuum_ok()`, `visible_printing()`, `tray_seated(pocket_id)`, `MotionError` / `KlipperError` | `stacks()`, `printings()`, `held`, `lost`, `pockets[n].lodged`, `trays` (mm out), `carry_offset_mm`, `hang_mm`, `card_in_view()`, `misplaced`, `at_station`, `level`, `events`, `count()` |
 
 `stacks()` returns the same shape as ICD-05's `replay()`: `{pocket_id: [ids, bottom first]}`.
 `catalog.diff(twin, db)` compares pockets; `catalog.lost_diff(twin, db)` compares the cards dropped away from any pocket

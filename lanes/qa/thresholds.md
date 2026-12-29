@@ -170,6 +170,7 @@ the reach drawn back with a card held, and the finding touch at 20 mm/s.)*
 | TH-P19 | "A card is held": the cup line's pressure against the air **as measured with the pump off** (`params.vacuum_ok_below_kpa`, 10 kPa under it); B-002 steps 4 and 6: cup open with the pump gripping, cup blocked, a card on the cup, three each | cup open **at most 5 kPa** under the air; blocked and with a card **at least 20 kPa** under it, every reading | — (T-0239) | The service believes a card is there when the line is more than 10 kPa under the air (`software/service/pi_inputs.py`, `[assumed]`). The two marks put that line a factor of two from either side, so that a leaky card or a slow pump does not cross it `[assumed]`. A miss is a changed number, not a changed head: `app` moves the line to midway between the largest open and the smallest held reading. The head fails only if the two are under 10 kPa apart |
 | TH-P20 | A printed piece on the kit's anodized plate, tilted until it slides, three times (B-002 step 56) | slides at **10° or more**, every time | — (T-0372) | tan 10° is 0.176. The root block and the cart's bridge are held by friction counted at 0.2 `[assumed]`; the block holds a stall down to 0.174 `[derived from assumed: finding T-0372]`. A miss → `mech`: a pin or a higher pull |
 | TH-P21 | The reach motor's four screw holes, by the depth rod (B-002 step 57) | each **2.2 mm or deeper** | — (T-0372) | The sheet says 4.0, from a reseller. 2.2 mm of thread is what the screws need `[derived from assumed: finding T-0372]`; under 4.0 a screw may meet the bottom before its head clamps, so the reading also goes to `mech` |
+| TH-P22 | Touches at the edge of a pile of 100, lip 0.9 mm from the wall, pump off, 20 at a long side and 20 at a short one (B-002 step 11c): the top card left standing on the slope or wall, tilted, or lifted with the cup | **0 of 40** | — (T-0488) | A card left like that is what the next place or pick jams on, and nothing looks at the pocket after calibration. 0 of 40 shows only a rate below 7.2 % `[derived: 1 − 0.05^(1/40)]`, and one calibration of a full wall makes 41 to 70 such touches `[computed from assumed: lanes/qa/pile_edge_points.py, 1.32 to 2.26 a pocket, 31 pockets]`: it finds a habit, not a rare event. A card that only slides stays inside its pocket, 0.95 mm a side at most, so the slide is record only. A miss → `app`: walls searched from the land inward. Not a roller-feeder trigger |
 
 **Roller-feeder triggers (ADR-0002), restated.** After two rounds of post, lip and vacuum changes, over a 500-cycle
 run: (1) any miss of TH-P1; (2) more than 10 doubles; (3) more than 5 picks failing after three attempts; (4) any
@@ -381,6 +382,8 @@ A request with stages (B-002) carries a second line, `Stages:`, saying where eac
 stage 1 result cannot turn the lift, mast and cart green. A "record only" row never fails a request.
 
 ## 10. Edits this page asked of other files
+
+Made by T-0488: TH-P22, B-002 step 11c and its Record row (a touch at the edge of a pile, from the calibration job's own search points).
 
 Made by T-0481: B-007 (the first build) and rows TH-F1 to TH-F17; TH-V1 (b) with the lids' drawn figures; TH-Y3 as the spread of any two
 closings, here and in B-002; TH-P20 and TH-P21 with B-002 steps 56 and 57 (T-0372). Check 7 of `release_checks.py` holds B-007's computed marks.
