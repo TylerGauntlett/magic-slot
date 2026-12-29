@@ -408,6 +408,7 @@ is in [`human/calls/CALLS.md`](calls/CALLS.md).
 | **C-2470** | How strict the check on an owner cell is (T-0504) | The cell must hold exactly one lane name and nothing else, and a document may have one row | Count only names in code marks, so a note beside the owner passes | One line in `demo/build.py` |
 | **C-2471** | How newer card data reaches the machine (T-0500) | Only with a newer release of the software and its install, until after the first build | A "Check for an update" button in the app now | One app session and an ADR; nothing made here is in its way, and two sentences in the guides and one in the app change |
 | **C-2472** | Where the app says it (T-0500) | A line under the card data's date on the More screen, always there | Only in the manual | One line in `app.js` |
+| **C-2473 to C-2475** | Where the magnets' grade is stated, what the seller's pull stands for, and the covers' weights held by a test (T-0505) | See [`CALLS.md`](calls/CALLS.md) | – | A few lines |
 
 <!-- calls:previous -->
 The run before: C-2396 to C-2437, in [`human/calls/CALLS.md`](calls/CALLS.md).

@@ -3,13 +3,13 @@ id: T-0505
 title: Read the magnets' grade from one place in the three scripts that use it, and the covers' weights from the drawing
 lane: cad
 phase: F1
-status: todo
+status: done
 priority: 3
 model: opus
 depends_on: [T-0459]
 needs: none
 outputs: [lanes/cad/magnet_pull.py, lanes/mech/cover_check.py, lanes/elec/scripts/cover_sensor.py, lanes/elec/scripts/magnet_grades.py, lanes/cad/findings/T-0505.md]
-claimed_by:
+claimed_by: R-20261229-1704-worker-T-0505
 ---
 
 ## Goal

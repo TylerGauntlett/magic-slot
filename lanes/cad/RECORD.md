@@ -197,7 +197,7 @@ back covers (tilt the top back about the foot, lift off). Everything else carrie
 | | Drawn | Tag |
 | --- | --- | --- |
 | What holds a cover | Two pairs of 6 × 3 mm disc magnets per cover, 32 in the machine (one pack of 50). The magnets retain; they locate nothing and carry nothing | size [verified: apexmagnets.com, 2026-12-05]; register row S-041 proposed |
-| Lid plate | Lies on the bin's front and on the top guide rail's top face; a rib in the rail's slot locates it; a lip under its rear edge overlaps the back covers' heads on the inside. Its partner magnets sit in printed keepers under the rail slot's lips: 2.1 mm apart, about 2.8 N a pair; 8.8 N to lift a lid | [derived from assumed: `lanes/cad/magnet_pull.py`] |
+| Lid plate | Lies on the bin's front and on the top guide rail's top face; a rib in the rail's slot locates it; a lip under its rear edge overlaps the back covers' heads on the inside. Its partner magnets sit in printed keepers under the rail slot's lips: 2.1 mm apart, about 2.8 N a pair; 8.6 N to lift the heavier lid plate | [derived from assumed: `lanes/cad/magnet_pull.py`] |
 | Back cover | Stands on the base's rear wall, on two tongues; two bosses at its head bear on the rail's back face, with magnets opposite keepers in the rail's rear slot; stops 1.0 mm under the lid, so the lid never lands on it; 5.5 N to pull off | [measured in CAD]; force [derived from assumed] |
 | Tower and cap lids | Lie on their segment's walls; partners in a boss on the outer wall, 1.0 mm apart; about 12 N to lift | [derived from assumed] |
 | Seams between back covers | Plain butt joints with a 0.4 mm slit: an overlap would trap one neighbour | [measured in CAD] |

@@ -119,3 +119,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0322: the page and the model now draw the Pololu 2688 that register row S-021 names since T-0320; → see `lanes/cad/findings/T-0322.md`
 - from T-0328: F-007 (M2 × 5) is used 15 times, not 14; → see `lanes/cad/findings/T-0328.md`
 - from T-0330: `human/orders/order-03-one-order.md`'s hex key line gives the 2.5 mm key to the wall-end switch; → see `lanes/mech/findings/T-0330.md`
+- from T-0336: T-0337 registers 1 × M5 × 20 button head (ISO 7380, Zoro G1777072) and 1 × M5 nut (Zoro G5337832) for the bridge. → see `lanes/mech/findings/T-0336.md`

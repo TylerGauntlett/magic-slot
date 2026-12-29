@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0336: T-0337 registers 1 × M5 × 20 button head (ISO 7380, Zoro G1777072) and 1 × M5 nut (Zoro G5337832) for the bridge. → see `lanes/mech/findings/T-0336.md`
 - from T-0327: the wires' tape is `S- not allocated` in step 11.10; → see `lanes/docs/findings/T-0327.md`
 - from T-0332: `bin_strut` is added to `build_bom.py`'s two printed lists. → see `lanes/cad/findings/T-0332.md`
 - from T-0338: no change beyond T-0318's: 2 × M4 × 10 button heads and 2 × M4 nuts are now drawn, and T-0337 (#430) has since given them register rows → see `lanes/cad/findings/T-0338.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0474: **S-081 (grey) is assigned to `bin_shell_cam` (`GREY_IN_MACHINE` in `build_bom.py`, and S-081's "used for"), but the grey walls round the card are in `bin_shell_io`; → see `lanes/vision/findings/T-0474.md`
 - from T-0477: nothing to change. → see `lanes/docs/findings/T-0477.md`
 - from T-0503: S-076's note says 54 used, 38 over (was 49 and 43), edited here with the order page; → see `lanes/docs/findings/T-0503.md`
+- from T-0505: T-0514 reads its forces from this table, not T-0459's: the tower lid at N52's strongest is 13.3 N of 15, was 13.7. → see `lanes/cad/findings/T-0505.md`
