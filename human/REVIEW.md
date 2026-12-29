@@ -400,6 +400,9 @@ is in [`human/calls/CALLS.md`](calls/CALLS.md).
 | **C-2454** | Whether TH-H5's limits loosen now that the simulation holds 0.5 mm to sd 0.080 (T-0522) | No: 0.050 pass, the band to 0.070 only on a re-run at the measured values, fail above | Pass outright to 0.070: only 0.04 mm would be left there, on inputs nobody has measured | One row in each of two files |
 | **C-2455** | TH-F12's 20 minutes with four columns at about 22 (T-0522) | The mark stays and says it is for up to three columns, the first build | Raise it to 25 for every wall, which would hide a slow three-column run | One row |
 | **C-2456** | Whether to correct B-006's joint figures here (T-0522) | Yes: they come from the same job and Tyler can run B-006 Part A now | Leave them for a task of their own | None |
+| **C-2457** | Whether a card may be settled in a check where another card could not be read (T-0499) | Yes, when the unread card lay exactly where the one missing from the readings was; about one card a run fewer to review | Never, as before: safer only if someone took a card out and a stray that cannot be read came to lie at the very same place | One line in `_rematch` (`whole`) |
+| **C-2458** | What happens to the row of a card that came back unread (T-0499) | It goes `missing` and a person names the new card on the reject tray, as before | Take the unread card for the one left over at its place (proposed above) | A task of its own |
+| **C-2459** | How a `none` is stored (T-0499) | Step `new` with no printing | A step name of its own, `none`, which changes the table's `CHECK` too | One migration step |
 
 <!-- calls:previous -->
 The run before: C-2396 to C-2437, in [`human/calls/CALLS.md`](calls/CALLS.md).

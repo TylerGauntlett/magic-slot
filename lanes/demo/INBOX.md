@@ -2,8 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0385: new pictures, as numbered now: `A-1.2`, `A-1.5`, `A-1.8`, `A-1.10`, `A-1.11`, `A-1.12`, `A-2.9`, `A-18.11`, `A-20.11`; every other `A-n.m` with n from 1 on is `A-(n+1).m`; → see `lanes/docs/findings/T-0385.md`
-- from T-0399: new pictures `A-4.1` to `A-4.12` → see `lanes/docs/findings/T-0399.md`
 - from T-0400: `w-trays` is drawn as one wire on GPIO 17 at y 100; → see `lanes/elec/findings/T-0400.md`
 - from T-0406: the page rolls any part that carries `loop`; → see `lanes/cad/findings/T-0406.md`
 - from T-0410: `demo/components.json` has an exclusion line for F-028, like the other fasteners; → see `lanes/bom/findings/T-0410.md`
@@ -63,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0498: the playground's app shows the photos (through the bridge), and its machine view goes dark after 5 minutes without a touch → see `lanes/app/findings/T-0498.md`
 - from T-0516: `simulation/twin/head.py` is a new file in the playground's `machine.zip`; → see `lanes/sim/findings/T-0516.md`
 - from the synthesizer (R-20261229-1125-synthesizer): the (proposed) line from T-0303 on the `pictures` job is **T-0526** (new): red at 42bd9b45, f6196cd2 and 74aa089a (C-2436) → see `sync/runs/R-20261229-1125-synthesizer.md`
+- from T-0499: catalogs that an older playground left in browsers are changed at the first start (`service_reverify_read` made again); → see `lanes/app/findings/T-0499.md`

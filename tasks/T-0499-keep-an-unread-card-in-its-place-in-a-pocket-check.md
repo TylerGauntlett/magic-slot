@@ -3,7 +3,7 @@ id: T-0499
 title: Keep an unread card in its place among a pocket check's readings, and let the floor's match take the job's new cards
 lane: app
 phase: F1
-status: review
+status: done
 priority: 3
 model: opus
 depends_on: []
