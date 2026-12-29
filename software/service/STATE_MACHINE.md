@@ -503,8 +503,8 @@ that are out. What nothing can tell apart, and what the service does:
   any card misread for the first time.
 
 At a floor an old misreading costs less than a missing card in the pocket itself, and more than every other card already catalogued when
-its card is lost. A stray read as the old misreading may take the corrected card first, whose own right reading then makes a new card. So where a
-reading fits an old misreading, the job's new cards join the match of the next section: one given to another reading takes that
+its card is lost. A stray read as the old misreading may take the corrected card first, whose own right reading then makes a new card. So the
+job's new cards join the match of the next section (T-0446; in every re-verify since T-0499): one given to another reading takes that
 reading's identity, and one no reading needs is removed (`remove`, reason `rematch`). Tests: `test_corrections.py`, from
 `test_a_corrected_card_misread_as_before_stays_that_card` on.
 
@@ -512,9 +512,11 @@ reading's identity, and one no reading needs is removed (`remove`, reason `remat
 `p`, read `q`, lie in one pocket and a person named both. Read the same way again, each reading is the other card's printing now, and
 the two rows changed places in silence (section 9, fifth table). So when nothing is lost or added, an old misreading
 costs less than one step of the stack's order (`KEPT_COST`) at the card's own place. At another place an `exact` reading of it costs what it does
-on a `name_only` card, `PASS_COST`, or the corrected card would take the sure reading of an unsettled one. With another number of readings (a card read as `none`,
-lost or added) the places prove nothing and the order above holds. Tests:
+on a `name_only` card, `PASS_COST`, or the corrected card would take the sure reading of an unsettled one. With another number of readings (a card
+lost or added) the places prove nothing and the order above holds. A card read as `none` counts as read, and its reading keeps its place among the others
+(T-0499; before, every place below it was one off). Tests:
 `test_two_corrected_cards_that_are_each_others_old_misreading_keep_their_places`,
+`test_two_corrected_cards_keep_their_places_under_a_card_that_could_not_be_read`,
 `test_a_corrected_card_does_not_take_the_sure_reading_of_an_unsettled_card`.
 
 **Matched as a whole at the floor (T-0280).** The two passes still left wrong settles, and silent ones: 1.15 a run at
@@ -529,8 +531,11 @@ settles nothing; at the floor `_rematch` matches the readings again, all at once
    pocket's cards when the job began plus every missing card a reading could be (T-0291: before, only the missing
    cards the job took, so a lost `name_only` card whose lost partner was not read had no rival and was settled; seed
    37 of the physical soak at 100 %, `test_a_lost_name_only_card_is_not_settled_because_its_lost_partner_was_not_read`).
-   A reading that took a card from another suspect pocket, or made a new card, keeps it (a new card only while no
-   reading fits a corrected card's old misreading, T-0446).
+   A reading that took a card from another suspect pocket keeps it. One that made a new card takes part with that card, which costs
+   more than any other (T-0499; since T-0446 only where a reading fitted a corrected card's old misreading): a `name_only` reading may have taken
+   an exact card's row, and that card's own reading then made a new card. The one no reading needs is removed
+   (`test_a_card_made_because_another_reading_took_its_row_is_removed_at_the_floor`). A new card a person named meanwhile stays. A reading of
+   `none` is matched to nothing: it only keeps its place (`service_reverify_read` with no printing).
 2. **One minimum-cost assignment** (`pickplace.assign`, the Hungarian method, standard library only; a pocket holds
    at most 100 cards). A reading and a card must share a printing. The cost is lexicographic: an `exact` reading on a
    card not `exact` as its printing (T-0241's second pass); then a missing card rather than one of the pocket's (the
@@ -547,7 +552,8 @@ settles nothing; at the floor `_rematch` matches the readings again, all at once
    `name_only` card settles it only when all three hold:
    - every card the pocket held when the job began was read (a card taken away unseen shifts every place above it,
      so the stack's order is no evidence; then only a margin of a whole step without it decides: an `exact` card, a
-     lost card, or no other possible match);
+     lost card, or no other possible match). A card no reading took counts as read when the reading at its own place was `none` (T-0499,
+     `test_a_card_is_settled_beside_one_that_could_not_be_read_at_its_own_place`); a `none` at any other place may be a stray;
    - every other complete match that gives that reading another card costs at least one step of the stack's order
      more, or is impossible;
    - the ranks do not prefer another card for it: without the stack's order, the best complete match that gives it
