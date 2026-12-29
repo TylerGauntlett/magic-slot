@@ -3,7 +3,7 @@ id: T-0484
 title: Give the lever connectors in the bases' combs their real height, standing on end, in the base layout check
 lane: mech
 phase: F1
-status: review
+status: done
 priority: 3
 model: opus
 depends_on: [T-0478]
