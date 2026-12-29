@@ -3,7 +3,7 @@ id: T-0485
 title: Fetch only the commits the release checks need, so a slow checkout does not cancel a required check
 lane: qa
 phase: F1
-status: claimed
+status: review
 priority: 3
 model: opus
 depends_on: []
@@ -25,12 +25,12 @@ claimed_by: R-20261229-0100-worker-T-0485
 
 ## Acceptance criteria
 
-- [ ] The job fetches the pull request's head and the base commit only (or a history without file contents), and the baseline step still compares with the base. It must not pass silently because the base is missing: on a
+- [x] The job fetches the pull request's head and the base commit only (or a history without file contents), and the baseline step still compares with the base. It must not pass silently because the base is missing: on a
       pull request, a base that cannot be read fails the step, except when the file did not exist there.
-- [ ] The finding gives the checkout's time before and after from real runs, and the time limit leaves room for a slow day.
-- [ ] Shown once on the pull request, then taken back: a raised baseline still fails.
-- [ ] Any other workflow that needlessly fetches everything is changed the same way, or the finding says there is none.
-- [ ] `release checks` and `board` pass. Finding with evidence tags, Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
+- [x] The finding gives the checkout's time before and after from real runs, and the time limit leaves room for a slow day.
+- [x] Shown once on the pull request, then taken back: a raised baseline still fails.
+- [x] Any other workflow that needlessly fetches everything is changed the same way, or the finding says there is none.
+- [x] `release checks` and `board` pass. Finding with evidence tags, Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
 
 ## Out of scope
 
