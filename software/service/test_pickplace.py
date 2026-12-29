@@ -1151,12 +1151,14 @@ def test_a_reverify_reading_goes_to_a_lost_exact_card_before_a_name_only_card_in
 
 def scripted(twin, answers):
     """The station answers from `answers` in order (each a list of printings, best first: one is `exact`, two or more
-    `name_only`), keeping the twin's own view as `last_seen` for `record_creation`. Then the oracle again, exact."""
+    `name_only`, none of them `none`), keeping the twin's own view as `last_seen` for `record_creation`. Then the oracle again, exact."""
     real = twin.oracle = getattr(twin, "oracle", twin.visible_printing)   # scripted twice: still the twin's own view
     queue = list(answers)
     def read():
         seen = twin.last_seen = real()
         ids = queue.pop(0) if queue else [seen]
+        if not ids:
+            return {"outcome": "none", "id": None, "candidates": []}
         return {"outcome": "exact" if len(ids) == 1 else "name_only", "id": ids[0],
                 "confidence": 0.9 if len(ids) == 1 else 0.5, "candidates": ids}
     twin.visible_printing = read

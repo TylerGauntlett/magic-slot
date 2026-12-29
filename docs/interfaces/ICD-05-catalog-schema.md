@@ -323,7 +323,7 @@ CREATE TABLE service_reverify_read (  -- its readings so far, in the order the c
   seq         INTEGER PRIMARY KEY,
   card_id     INTEGER NOT NULL,             -- the card it was placed as, one reading at a time (3.4)
   step        TEXT NOT NULL CHECK (step IN ('pocket','missing','suspect','new')),
-  scryfall_id TEXT NOT NULL,
+  scryfall_id TEXT,                         -- NULL: read as `none`; kept for its place among the others (T-0499)
   confidence  REAL,
   candidates  TEXT,                         -- as in service_inflight: NULL for an `exact` reading
   read_reason TEXT,                         -- ICD-06's `reason` for that reading, as `ident_log.reason` keeps it (T-0383)

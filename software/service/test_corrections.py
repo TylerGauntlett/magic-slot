@@ -5,6 +5,7 @@ held to `openapi.yaml`, a field it does not list failing too.
 """
 import csv
 import io
+import re
 import time
 
 import pytest
@@ -340,6 +341,77 @@ def test_two_corrected_cards_that_are_each_others_old_misreading_keep_their_plac
     say(m, cards[0], "q"), say(m, cards[1], "p")
     check(twin, m, reads)
     assert catalog.replay(m.db)[A] == cards and catalog.diff(twin, m.db) == {} and count(m, "card") == 2 and count(m, "missing") == 0
+
+
+NONE = []                                                         # `scripted`: the camera reads nothing
+
+
+@pytest.mark.parametrize("stops", [False, True])
+def test_two_corrected_cards_keep_their_places_under_a_card_that_could_not_be_read(stops):
+    """T-0499: as above, with a third card on top that comes back as `none`. Its reading is kept for its place, so the two below it are
+    not one place off; also when the service starts again after it. The unread card is a new one on the reject tray, as ever."""
+    twin, m, cards = fed(["q", "p", "z"], [["p"], ["q"], ["z"]])
+    say(m, cards[0], "q"), say(m, cards[1], "p")
+    m._mark(A, "user")
+    scripted(twin, [NONE, ["q"], ["p"]])
+    if stops:
+        m.reverify_begin(A, *m.scratch[:2])
+        assert m.reverify_one() == 1
+        assert m.db.execute("SELECT step, scryfall_id FROM service_reverify_read").fetchall() == [("new", None)]
+        m = Machine(twin, m.db)
+    assert m.reverify(A) == 3 - stops
+    assert catalog.replay(m.db)[A] == cards[:2] and [c for c, in m.db.execute("SELECT card_id FROM missing")] == [cards[2]]
+    assert catalog.replay(m.db)[m.reject] == [4] and identity(m, 4)[1] == "none" and count(m, "card") == 4
+    assert count(m, "service_reverify_read") == 0 and m.suspect == set()
+
+
+def test_a_card_is_settled_beside_one_that_could_not_be_read_at_its_own_place():
+    """T-0499: two unsettled `x` or `y`, a card between them read as `none`. Every card of the pocket was read, so the order is evidence.
+    With the `none` a stray on top, and the card between them taken away unseen, it is none: nothing is settled."""
+    for stray in (False, True):
+        twin, m, (low, mid, top) = fed(["x", "z", "y"], [["x", "y"], ["z"], ["y", "x"]])
+        if stray:
+            del twin.pockets[A].stack[1]
+            twin.load(A, ["s"])
+        check(twin, m, [NONE, ["y"], ["x"]] if stray else [["y"], NONE, ["x"]])
+        assert [identity(m, c)[1] for c in (low, top)] == ["name_only" if stray else "exact"] * 2, stray
+        assert catalog.replay(m.db)[A] == [low, top] and [c for c, in m.db.execute("SELECT card_id FROM missing")] == [mid]
+
+
+def test_a_card_made_because_another_reading_took_its_row_is_removed_at_the_floor():
+    """T-0499, with no corrected card at all: `y`, sure when it was filed, is read `x` or `y` and takes the row of the `x` under it, whose
+    own reading then makes a new card. The floor gives both their rows, and the new card was never one."""
+    twin, m, cards = fed(["x", "y"], [["x"], ["y"]])
+    check(twin, m, [["x", "y"], ["x"]])
+    assert catalog.replay(m.db)[A] == cards and cards_in(m) == 2 and count(m, "card") == 3 and count(m, "missing") == 0
+    assert m.db.execute("SELECT kind, reason FROM move_log WHERE card_id = 3 ORDER BY seq DESC").fetchone() == ("remove", "rematch")
+    assert [identity(m, c)[:2] for c in cards] == [("x", "exact"), ("y", "exact")]
+    twin.load(A, ["w"])                                           # a card nobody cataloged stays the new card it is
+    check(twin, m, [["w"], ["x", "y"], ["x"]])
+    assert catalog.diff(twin, m.db) == {} and cards_in(m) == 3 and count(m, "missing") == 0
+
+
+def test_a_catalog_whose_readings_had_no_place_for_none_still_opens():
+    """`service_reverify_read.scryfall_id` was NOT NULL before T-0499. A check that had stopped then goes on, its readings kept, and the next
+    card read as `none` is kept too."""
+    twin, m, cards = fed(["q", "p", "z", "w"], [["p"], ["q"], ["z"], ["w"]])
+    say(m, cards[0], "q"), say(m, cards[1], "p")
+    m._mark(A, "user")
+    scripted(twin, [["w"], NONE, ["q"], ["p"]])
+    m.reverify_begin(A, *m.scratch[:2])
+    m.reverify_one()
+    read = m.db.execute("SELECT * FROM service_reverify_read").fetchall()
+    ddl, = m.db.execute("SELECT sql FROM sqlite_master WHERE name = 'service_reverify_read'").fetchone()
+    old = re.sub(r"scryfall_id TEXT, .*", "scryfall_id TEXT NOT NULL,", ddl)
+    assert old != ddl
+    with m.db:
+        m.db.execute("DROP TABLE service_reverify_read")
+        m.db.execute(old)
+        m.db.execute(f"INSERT INTO service_reverify_read VALUES ({','.join('?' * len(read[0]))})", read[0])
+    m = Machine(twin, m.db)
+    assert m.db.execute("SELECT * FROM service_reverify_read").fetchall() == read
+    assert m.db.execute("SELECT sql FROM sqlite_master WHERE name = 'service_reverify_read'").fetchone()[0].split("(", 1)[1] == ddl.split("(", 1)[1]
+    assert m.reverify(A) == 3 and catalog.replay(m.db)[A] == [*cards[:2], cards[3]]
 
 
 def test_a_corrected_card_does_not_take_the_sure_reading_of_an_unsettled_card():

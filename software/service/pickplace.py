@@ -173,7 +173,7 @@ CREATE TABLE IF NOT EXISTS service_reverify_read (  -- its readings so far, in t
   seq         INTEGER PRIMARY KEY,
   card_id     INTEGER NOT NULL,             -- the card it was placed as, one reading at a time (3.4)
   step        TEXT NOT NULL CHECK (step IN ('pocket','missing','suspect','new')),
-  scryfall_id TEXT NOT NULL,
+  scryfall_id TEXT,                         -- NULL: read as `none`; kept for its place among the others (T-0499)
   confidence  REAL,
   candidates  TEXT,                         -- as in service_inflight: NULL for an `exact` reading
   read_reason TEXT,                         -- ICD-06's `reason` for that reading, as `ident_log.reason` keeps it (T-0383)
@@ -2633,6 +2633,14 @@ class Machine:
             if "photo" not in {r[1] for r in self.db.execute(f"PRAGMA table_info({table})")}:      # T-0454
                 with self.db:
                     self.db.execute(f"ALTER TABLE {table} ADD COLUMN photo TEXT")
+        if any(r[1] == "scryfall_id" and r[3] for r in self.db.execute("PRAGMA table_info(service_reverify_read)")):
+            columns = ", ".join(r[1] for r in self.db.execute("PRAGMA table_info(service_reverify_read)"))
+            with self.db:                              # T-0499: no statement takes a NOT NULL off, so the table is made again, every reading kept
+                self.db.execute("BEGIN IMMEDIATE")
+                self.db.execute("ALTER TABLE service_reverify_read RENAME TO service_reverify_read_old")
+                self.db.execute(re.search(r"CREATE TABLE IF NOT EXISTS service_reverify_read .*?\n\);", SERVICE_DDL, re.S)[0])
+                self.db.execute(f"INSERT INTO service_reverify_read ({columns}) SELECT {columns} FROM service_reverify_read_old ORDER BY seq")
+                self.db.execute("DROP TABLE service_reverify_read_old")
         have = {r[1] for r in self.db.execute("PRAGMA table_info(service_pocket_cal)")}
         if "floor_top_z" not in have:                  # a record made before T-0268: rule 2 reads its top_z instead
             with self.db:
@@ -2801,6 +2809,8 @@ class Machine:
                 elif candidates is None:                          # a name_only reading never downgrades a catalogued identity
                     self._ident_known(card_id, printing, ctx["confidence"], why)
                 self._move(card_id, "intake", None, dst, how, job)
+                if printing is None and kind in ("reverify", "resolve"):       # matched to nothing, but it had its place in the pocket (T-0499)
+                    self._keep_read(ctx["origin"], card_id, "new", None, None, None, why, photo, kind == "resolve")
             else:
                 card_id = self._log_found(ctx["origin"], printing, dst, ctx["confidence"], job, candidates, lay_on=kind == "resolve", why=why, photo=photo)
             if photo and card_id is not None and not self.db.execute(
@@ -2832,11 +2842,15 @@ class Machine:
         jam, a fault or a restart: if the re-verify goes on, its floor has that one too (T-0306)."""
         ids = self._options(printing, candidates)
         card_id, step = self._pick_found(origin, printing, dst, ids, candidates, confidence, job, why)
+        self._keep_read(origin, card_id, step, printing, confidence, candidates, why, photo, lay_on)
+        # Placed card by card it settles nothing: only the floor's match may settle (T-0291).
+        return card_id
+
+    def _keep_read(self, origin, card_id, step, printing, confidence, candidates, why, photo, lay_on) -> None:
+        """In the caller's transaction: one more reading of the re-verify of `origin`, if one is open."""
         if self.db.execute("SELECT 1 FROM service_reverify JOIN service_reverify_start USING (pocket_id) WHERE pocket_id = ?", (origin,)).fetchone():
             self.db.execute("INSERT INTO service_reverify_read (card_id, step, scryfall_id, confidence, candidates, read_reason, photo, lay_on) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
                             (card_id, step, printing, confidence, candidates, why, photo, lay_on))
-        # Placed card by card it settles nothing: only the floor's match may settle (T-0291).
-        return card_id
 
     def _pick_found(self, origin, printing, dst, ids, candidates, confidence, job, why=None) -> tuple:
         """`_log_found`'s rule, step by step; writes the move. Returns (card_id, step): pocket, missing, suspect, new.
@@ -2891,18 +2905,21 @@ class Machine:
         that ends up under another reading moves to where that reading's card lies (`rematch` corrections); a card no
         reading takes goes outside (`missing`), as the floor would make it. Then an exact reading on a `name_only` card
         settles it where `_decided` says the evidence decides it. A reading that took a card from another suspect pocket
-        keeps it, and so does one that made a new card, unless a reading could be a corrected card's old misreading (T-0446):
-        then another card's reading may have taken that card first, and the corrected card's own reading made a new one. So
-        there the new cards take part too: one given to another reading takes that reading's identity, and one no reading
-        needs was never a card and is removed. Returns, by the card each matched reading had, the card it has now."""
+        keeps it. One that made a new card takes part with that card (T-0446, T-0499): another reading may have taken this
+        one's card first. A new card given to another reading takes that reading's identity, and one no reading needs was
+        never a card and is removed. A reading of `none` is matched to nothing and only counts for the places (T-0499).
+        Returns, by the card each matched reading had, the card it has now."""
         for k, r in enumerate(self.reads):
             r["place"] = k                                        # read k-th from the top of the pocket
             if k and r["lay_on"]:                                 # but of two that came up together the camera saw the lower one first (T-0306)
                 self.reads[k - 1]["place"], r["place"] = k, k - 1
         where = {c: (p, i) for c, p, i in self.db.execute("SELECT card_id, pocket_id, position FROM placement")}
-        every = [r for r in self.reads if r["step"] != "suspect" and r["card"] in where]   # one a later step moved out stays as it is
-        reads = [r for r in every if r["step"] != "new"]
-        if not every:
+        unread = {r["place"] for r in self.reads if r["printing"] is None}   # the places of the cards nothing could be read from
+        every = [r for r in self.reads if r["place"] not in unread and r["step"] != "suspect" and r["card"] in where]   # one a later step moved out stays as it is
+        answered = {c for c, in self.db.execute("SELECT card_id FROM ident_log WHERE source = 'user'")}
+        reads = [r for r in every if r["step"] != "new" or r["card"] not in answered]   # a person named that one already
+        new = {r["card"] for r in reads if r["step"] == "new"}
+        if not reads:
             return {}
         # Every missing card a reading could be takes part, not only those the readings took card by card: a lost
         # `name_only` card whose partner was lost too must not be settled because its partner was not offered (T-0291).
@@ -2918,14 +2935,6 @@ class Machine:
                 out[c][printing] = min(rank, out[c].get(printing, rank))
             return out
         old = ranks([*start, *could_be(every, MISREAD)], MISREAD)   # corrected cards by what the camera said of them (T-0446)
-        said = set().union(*(o.keys() for o in old.values()))
-        new = set()
-        if any(p in said for r in every for p in r["ids"]):
-            answered = {c for c, in self.db.execute("SELECT card_id FROM ident_log WHERE source = 'user'")}
-            reads = [r for r in every if r["step"] != "new" or r["card"] not in answered]   # a person named that one already
-            new = {r["card"] for r in reads if r["step"] == "new"}
-        if not reads:
-            return {}
         missing = could_be(reads, "card_option") + [c for c in old if c not in start]
         left = {c for c, in self.db.execute(f"SELECT card_id FROM move_log WHERE kind = 'remove' AND card_id IN ({','.join('?' * len(start))})", start)}
         pool = [c for c in dict.fromkeys([*start, *(r["card"] for r in reads), *missing]) if c not in left]   # written off meanwhile: no card any more (T-0498)
@@ -2938,7 +2947,7 @@ class Machine:
             """The scores of `r` being corrected card `c`, misread as before (`_said_before` for a lost one)."""
             return [old[c][p] + rank for rank, p in enumerate(r["ids"])
                     if p in old.get(c, ()) and not (c in lost and r["exact"] and old[c][p])]
-        here = self.KEPT_COST if len(every) == len(start) else self.MISREAD_COST   # none lost, none added: the places count (T-0451)
+        here = self.KEPT_COST if len(every) + len(unread) == len(start) else self.MISREAD_COST   # none lost, none added: the places count (T-0451)
         def cost(r, c, places=True):
             if c in new:
                 return self.NEW_COST
@@ -2967,8 +2976,9 @@ class Machine:
         if any(a != b for a, b in moves.items()):
             self._reseat({where[a]: b for a, b in moves.items()}, set(moves) - set(moves.values()), job, new)
         # The stack's order is evidence for a settle only when every card the pocket held at the start was read: a card
-        # taken away unseen shifts every place above it (T-0291).
-        whole = set(start) <= {pool[j] for j in pick}
+        # taken away unseen shifts every place above it (T-0291). A card no reading took was read too if nothing could be
+        # read from the card at its own place (T-0499).
+        whole = {depth[c] for c in set(start) - {pool[j] for j in pick}} <= unread
         for i, (r, j) in enumerate(zip(reads, pick)):           # settle only what the evidence decides (section 6)
             if pool[j] in new:
                 if pool[j] != r["card"]:                          # made for another reading: it is what this one says
@@ -3065,7 +3075,7 @@ class Machine:
 
     def _kept_reads(self) -> list[dict]:
         return [dict(card=card, step=step, ids=self._options(printing, candidates), printing=printing, confidence=confidence,
-                     candidates=candidates, exact=candidates is None, lay_on=lay_on, why=why, photo=photo)
+                     candidates=candidates, exact=candidates is None and printing is not None, lay_on=lay_on, why=why, photo=photo)
                 for card, step, printing, confidence, candidates, lay_on, why, photo in self.db.execute(
                     "SELECT card_id, step, scryfall_id, confidence, candidates, lay_on, read_reason, photo FROM service_reverify_read ORDER BY seq")]
 
