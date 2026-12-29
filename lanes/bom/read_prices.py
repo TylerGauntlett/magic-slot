@@ -80,12 +80,17 @@ def read(label, url, want=None):
                 keep.append(ctx)
     for k in keep[:25]:
         print("line:", k[:280])
+    # The product's own stock box (Magento, WooCommerce, BigCommerce themes): a shop's menu can fill the 25 lines above (SparkFun).
+    for m in list(re.finditer(r'(?is)<(?:div|span|p|link)[^>]+(?:class|id|title)="[^"]*(?:stock|availability|backorder)[^"]*"[^>]*>(.{0,400})', page))[:12]:
+        t = re.sub(r"\s+", " ", html.unescape(re.sub(r"(?s)<[^>]*>?", " ", m.group(1)))).strip()
+        if t:
+            print("stock box:", t[:160])
     if want:  # a third field in the list: a regex for the lines this page must be searched for
         rx = re.compile(want)
         hits = [" | ".join(lines[max(0, i - 2): i + 3]) for i, l in enumerate(lines) if rx.search(l)]
         for h in hits[:15]:
             print("want:", h[:400])
-        for m in list(rx.finditer(page))[:8]:  # also in the raw page (prices held in scripts)
+        for m in list(rx.finditer(page))[:4]:  # also in the raw page (prices held in scripts)
             print("raw:", re.sub(r"\s+", " ", page[max(0, m.start() - 150): m.end() + 150]))
     print()
 
@@ -104,7 +109,9 @@ if __name__ == "__main__":
         for ids, url, rs in register():
             for r in rs:
                 print(f"--- {r['id']} register: {r['unit_price_usd']} read {r['date_verified']} | {r['part'][:90]}")
-            read(ids, url)
+            # Show the page's text round the register's own price and the seller's part number, so a log line proves the row.
+            keys = {r["unit_price_usd"] for r in rs} | {r["vendor_part_no"] for r in rs if len(r["vendor_part_no"]) > 3}
+            read(ids, url, "|".join(re.escape(k) for k in sorted(keys)))
         sys.exit()
     for raw in open(sys.argv[1]):
         raw = raw.strip()
