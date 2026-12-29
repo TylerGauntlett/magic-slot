@@ -8,7 +8,7 @@ priority: 2
 model: opus
 depends_on: [T-0502]
 needs: none
-outputs: [docs/decisions/ADR-0002-singulation.md, release/bom/bom.csv, lanes/elec/RECORD.md, lanes/mech/findings/T-0534.md]
+outputs: [docs/decisions/ADR-0002-pick-head.md, release/bom/bom.csv, lanes/elec/RECORD.md, lanes/mech/findings/T-0534.md]
 claimed_by:
 ---
 
