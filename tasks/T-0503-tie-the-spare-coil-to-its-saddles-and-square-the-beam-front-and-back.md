@@ -3,13 +3,13 @@ id: T-0503
 title: Tell the builder to tie the spare motor cable to its three saddles, and to square the beam in front as well as behind
 lane: docs
 phase: F1
-status: todo
+status: claimed
 priority: 3
 model: opus
 depends_on: [T-0456]
 needs: none
 outputs: [release/guide/ASSEMBLY.md, lanes/docs/findings/T-0503.md]
-claimed_by:
+claimed_by: R-20261229-1344-worker-T-0503
 ---
 
 ## Goal
