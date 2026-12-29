@@ -2718,13 +2718,13 @@ check("T-0338 print between an M4's bore and the axle head's pocket over it, cor
 PIN_FILE = Path(__file__).resolve().parents[2] / "simulation" / "klipper" / "config" / "mcu-skr-mini-e3-v3.cfg"     # the file install.sh puts on the Pi
 
 
-def pin_file_run_a(text, stepper="stepper_z"):
-    """The run_current (A) a Klipper pin file asks for on one TMC2209. Exactly one section with exactly one such line, or it stops:
-    a check that found nothing must not go on with an old number (T-0372)."""
+def pin_file_run_a(text, stepper="stepper_z", key="run_current"):
+    """The run_current (A) a Klipper pin file asks for on one TMC2209, or its hold_current. Exactly one section with exactly one such
+    line, or it stops: a check that found nothing must not go on with an old number (T-0372)."""
     secs = re.findall(rf"^\[tmc2209 {stepper}\][^\n]*\n(.*?)(?=^\[|\Z)", text, re.M | re.S)
-    vals = [v for sec in secs for v in re.findall(r"^run_current\s*[:=]\s*([\d.]+)\s*(?:[#;].*)?$", sec, re.M)]
+    vals = [v for sec in secs for v in re.findall(rf"^{key}\s*[:=]\s*([\d.]+)\s*(?:[#;].*)?$", sec, re.M)]
     if len(secs) != 1 or len(vals) != 1:
-        sys.exit(f"section check: {PIN_FILE.name} has {len(secs)} sections [tmc2209 {stepper}] and {len(vals)} run_current lines; one of each is needed")
+        sys.exit(f"section check: {PIN_FILE.name} has {len(secs)} sections [tmc2209 {stepper}] and {len(vals)} {key} lines; one of each is needed")
     return float(vals[0])
 
 
@@ -3687,6 +3687,82 @@ for who, sink in (("socket head", 0.0), ("countersunk", CSK_CLEAR / 2)):
 
 print()
 for name, value, limit, verdict, note in rows[_rows_0372:]:
+    print(f"{name:<92}{value:9.2f}{limit:9.2f}  {verdict}" + (f"  ({note})" if note else ""))
+
+# ---- T-0486: the side load on the track motor's shaft when the cart jams -------------------------------------------------
+# The rack pushes the pinion along the wall by the motor's force and away from the curb by the teeth's slope: the shaft feels both. The
+# motor's sheet allows 21 N at 20 mm of shaft. The pinion sits a little nearer the motor, where the same bearings take a little more.
+_rows_0486 = len(rows)
+TR_SHEET_N, TR_SHEET_AT = 21.0, 20.0    # N, mm: "DYNAMIC RADIAL LOAD @ SHAFT LENGTH 20mm: 21N MAX" [verified: https://files.omc-stepperonline.com/17HS15-1504S1_Full_Datasheet.pdf, 2026-12-27, by T-0372]; from the mounting face [assumed]
+TR_OTHER = ((16.5, 30.0), (24.0, 21.0)) # mm, N: another maker's size 17 with a 5 mm shaft, "20,000 Hour L10 Bearing Life" [verified: https://logicbus.com.mx/pdf/276/Stepper-Motor-Life-data-110817.pdf, 2026-12-29]
+TR_OTHER_H = 20000.0                    # h [verified: same]
+TR_STATIC_N = 660.0                     # N a 625 bearing's static rating, the lower of two [verified: https://kramp.com/shop-us/en/p/deep-groove-ball-bearing-5x16x5mm-ina-fag--625, 2026-12-29; RS 0146094 gives 670]; that the motor has a 625 is [assumed]
+TR_SPAN = 20.0                          # mm [assumed] least distance between the motor's two bearings; its body is 39
+TR_YIELD = 350.0                        # MPa [assumed] the shaft's yield: a plain medium-carbon steel; no sheet names the steel
+_tm_pin = [_tm["FACE_Z"] - z for z in _tm["PIN_TEETH_Z"]]           # 23 and 13 mm: the teeth's far and near end from the motor's face, as cad draws them
+tr_at, tr_far = sum(_tm_pin) / 2, max(_tm_pin)                      # 18, 23
+_khk = cad_part("../bought/khk_ss1_20a.py")[1]
+tr_r = _khk["PITCH_D"] / 2                                          # 10 mm, the bought pinion as drawn
+tr_slope = 1 / math.cos(math.radians(PRESSURE_DEG))                 # 1.064
+
+
+def tr_allow(at):
+    """N the sheet's 21 N at 20 mm comes to at `at` mm, for the same load on the front bearing. The bearings' distance is taken as the
+    whole body's length, more than it can be: so the gain from sitting nearer the motor is the least it can be."""
+    return TR_SHEET_N * (TR_SHEET_AT + TM_LEN) / (at + TM_LEN)
+
+
+def tr_push(asked_a, peak=False):
+    """N at the pitch line at a stall for a current asked of Klipper. The rated current read as RMS, or (peak) as a peak: 1.41 times more."""
+    amp = LCUR.klipper_choice(asked_a)[0] * (math.sqrt(2) if peak else 1.0)
+    return TM_NM * min(1.0, amp / TM_AMP) / (tr_r / 1000.0)
+
+
+TRACK_RUN_A, TRACK_HOLD_A = (pin_file_run_a(PIN_FILE.read_text(encoding="utf-8"), "stepper_x", k) for k in ("run_current", "hold_current"))     # 0.8, 0.4 [read from the pin file]
+tr_lim = tr_allow(tr_at)                                            # 21.7
+tr_jam, tr_jam_hi = (tr_push(TRACK_RUN_A, p) * tr_slope for p in (False, True))     # 25.4, 35.9 [derived from assumed]
+(_x1, _f1), (_x2, _f2) = TR_OTHER
+tr_other = _f1 + (_f2 - _f1) * (tr_at - _x1) / (_x2 - _x1)          # 28.2, on the line between its two points
+check("T-0486 track motor's shaft, cart jammed at run current: side load against its sheet's (N)", tr_jam, tr_lim, tr_jam > tr_lim,
+      f"does NOT hold: {tr_push(TRACK_RUN_A):.1f} N along the wall at {TRACK_RUN_A:g} A, {tr_at:g} mm down the shaft; up to {tr_jam_hi:.1f} if the maker's current is a peak. Accepted: a jam lasts seconds and the figure is one for running")
+check("T-0486 the same against another maker's figure for 20,000 h of running (N)", tr_jam, tr_other, tr_jam <= tr_other, "this row turns red if the run current is raised")
+tr_work = need_x * tr_slope
+check("T-0486 the same in service: speeding up, the drag added (N)", tr_work, tr_lim / 2, tr_work <= tr_lim / 2, f"{tr_lim / tr_work:.1f} times inside the sheet, {tr_allow(tr_far) / tr_work:.1f} with the load all at the teeth's far end")
+tr_hold = tr_push(TRACK_HOLD_A, True) * tr_slope
+check("T-0486 the same once the move has ended, held at hold current, at most (N)", tr_hold, tr_lim, tr_hold <= tr_lim, f"so the load over the sheet ends with the move, whoever clears the jam and when; {tr_push(TRACK_HOLD_A) * tr_slope:.1f} as rated")
+_x_max = float(re.search(r"^position_max:\s*([\d.]+)", _x_sec, re.M).group(1))
+tr_s = 1.5 * _x_max / XH_SPEED                                      # 33 s: Klipper drives a homing axis 1.5 times its range before it gives up [derived: the rule T-0466 measured on the lift with Klipper's own code]
+tr_life = (tr_jam_hi / tr_other) ** 3 * tr_s / 3600 / TR_OTHER_H    # share of L10 life, load to the third power (ball bearings)
+check("T-0486 the longest one command pushes at a jam: HOME that never finds its switch (s)", tr_s, 40.0, tr_s <= 40.0,
+      f"[assumed limit]; then HOME fails and the service stops. A move to a pocket ends within {_x_max / MW_TRAVEL + 0.2:.1f} s. It uses 1 part in {1 / tr_life / 1e3:.0f} thousand of a bearing's life at {tr_jam_hi:.0f} N")
+
+if __name__ == "__main__":
+    # A jammed motor slips: 50 times a turn the rotor falls back across the backlash and is thrown at the teeth again. One mass (the
+    # rotor, at the pitch line), a spring (teeth, mount, cart), the motor's pull toward where Klipper has told it to be; the cart stands.
+    TR_J = 57.0                         # g cm2 the rotor [assumed]: the usual figure for a 39 mm size 17. From 27 to 68 the peak moves by a few percent
+    TR_K = np.array([50.0, 150.0, 400.0, 1000.0])                       # N/mm [assumed] from a loose cart to little but the teeth and the shaft
+
+    def tr_slip(top, speed, k, damp=ST_DAMP, dt=1e-5):
+        """Largest force between the teeth (N), either flank, over ten slips."""
+        m, cyc, v, k, gap = TR_J * 1e-7 / (tr_r / 1000) ** 2, PIN_T * RACK_PITCH / 50 / 1000, speed / 1000, k * 1000, BACKLASH_NOM / 1000
+        x, u, most, c = np.zeros_like(k), np.full_like(k, v), np.zeros_like(k), 2 * damp * np.sqrt(k * m)
+        for i in range(int(10 * cyc / v / dt)):
+            f = np.where(x > 0, np.maximum(0, k * x + c * u), np.where(x < -gap, np.minimum(0, k * (x + gap) + c * u), 0))
+            u = u + dt * (top * np.sin(2 * np.pi * (v * i * dt - x) / cyc) - f) / m
+            x = x + dt * u
+            most = np.maximum(most, np.abs(f))
+        return most
+
+    tr_pk = np.maximum(*(tr_slip(tr_push(TRACK_RUN_A, True), v, TR_K) for v in (XH_SPEED, MW_TRAVEL))) * tr_slope
+    tr_front = tr_pk[-1] * (tr_at + TR_SPAN) / TR_SPAN
+    check("T-0486 the blow at a slip: the motor's front bearing against its static rating (N)", tr_front, TR_STATIC_N, tr_front <= TR_STATIC_N,
+          f"{tr_pk[0]:.0f} to {tr_pk[-1]:.0f} N at the teeth from the softest to the stiffest, {tr_jam_hi:.0f} steady: no dents")
+    tr_mpa = max(tr_pk[-1] * tr_at / (math.pi / 32 * 5.0 ** 3), tr_pk[-1] * (tr_at - (TM_SHAFT - 15.0)) / (math.pi / 32 * 4.5 ** 3))
+    check("T-0486 the same: the shaft's bending at the motor's face, or where its flat begins (MPa)", tr_mpa, TR_YIELD, tr_mpa <= TR_YIELD,
+          f"{tr_mpa * tr_far / tr_at:.0f} if the teeth met at their far end only; {tr_jam_hi * tr_far / (math.pi / 32 * 5.0 ** 3):.0f} steady")
+
+print()
+for name, value, limit, verdict, note in rows[_rows_0486:]:
     print(f"{name:<92}{value:9.2f}{limit:9.2f}  {verdict}" + (f"  ({note})" if note else ""))
 
 if fails:
