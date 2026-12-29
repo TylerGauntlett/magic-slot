@@ -95,14 +95,15 @@ every part by how settled it is (concept, designed, proven), and clicking a part
   **Where cad places a part, cad's position wins (T-0110).** `cad/assembly.py`'s manifest (rails, track motor, idler,
   belt) and `cad/parts/retriever_envelope.py` (cart, mast, motors, screw, carriage, beam, head) state where those
   parts are; `demo/cad_sync.py` copies their boxes into the generated `cad_positions.json`, and a part's `cad` entry
-  in `components.json` names its box and how it sits in it (`at`, a fraction of the box; `offset_mm`; a tagged
-  placement). `build.py` works out its position, the axis it rides and its fidelity from that; stating any of them
-  differently in `components.json` fails `--check`. To move such a part, change cad and run `python3 demo/cad_sync.py`
+  in `components.json` names its box and how it sits in it (`at`, a fraction of the box; `flush`, a side of the part
+  against the box's; `offset_mm`; a tagged placement). `build.py` works out its position, the axis it rides and its fidelity from that; an axis or a fidelity that
+  differs fails `--check`, and so does any position typed beside a `cad` entry, right or wrong (`demo/stated_once.py`,
+  T-0475: the order point's line OP-5). To move such a part, change cad and run `python3 demo/cad_sync.py`
   in the same pull request (the `cad-positions` job, and `--check` against `assembly.json`, fail until someone does).
   **Every other part: edit `components.json`.** A part placed from a manifest instance is drawn by the manifest; one
   placed from a retriever envelope is drawn by the component and the manifest's older placeholder is hidden
-  (`stated_twice` in `blueprint.json` pairs them; one centred outside the manifest's box is listed as a conflict). A run
-  (a cable chain) names cad's room for it and, under `cad.points`, the stretch of its points that must lie in that room;
+  (`same_part` in `blueprint.json` pairs the two names, and holds no position). A run
+  (a cable chain) names cad's room for it and, under `cad.points`, the stretch of its points that lie in that room, each given as `at` and `offset_mm` in it;
   the rest is its feed and lead, stated here (T-0134). A part's level is cad's word for its place: in a room the
   manifest calls placeholder it is concept.
   A part that does not fit the box cad gives it, and every conflict the collision sweep accepts for now (`ACCEPTED` in
@@ -200,7 +201,7 @@ Nothing in the panel is typed into the page. `build.py` reads, at build time:
 
 `demo/blueprint.json` holds only what cannot be read elsewhere: where the non-ICD numbers live, the rule for who owns
 a part (drawn: `cad`; not designed yet: `mech`; a few overrides by name), which bench request proves which kind of
-part, friendlier labels, the Shell-off list and the `stated_twice` table. `--check` fails if a lane has no
+part, friendlier labels, the Shell-off list and the `same_part` table. `--check` fails if a lane has no
 deliverable, a source of shared numbers or a part has no owner lane, or the file names a part, source file or bench
 request that does not exist. A file in `cad/parts` that is not in the manifest is listed on the page, not failed.
 

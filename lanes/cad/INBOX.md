@@ -2,8 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0336: T-0319 can draw the bridge from the table above; → see `lanes/mech/findings/T-0336.md`
-- from T-0327: T-0309 also decides whether the rail can be lowered with the wires on: today the posts would pinch them. → see `lanes/docs/findings/T-0327.md`
 - from T-0337: a new printed piece in `cad/manifest.lock.json` now turns the `bom` workflow red until it is in `ADDON_PRINTED`, `STARTER_PRINTED` or `PRINTED_LEFT_OUT`; → see `lanes/bom/findings/T-0337.md`
 - from T-0130: `default_pockets(P.ENCLOSED_ROLES)` still returns all 36 positions; → see `lanes/sim/findings/T-0130.md`
 - from T-0338: T-0319 lowers `FOOT_TOP` to −35.7, empties `OPEN_GAPS`, and turns the row "lift plate over the foot" round. → see `lanes/cad/findings/T-0338.md`
@@ -62,3 +60,5 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0442: T-0456 names guide step 14.10 (the ruler on the left column): it is step 14.7 now. → see `lanes/docs/findings/T-0442.md`
 - from T-0459: `magnet_pull.py` types N48, and its `BR` does nothing when changed alone; → see `lanes/elec/findings/T-0459.md`
 - from T-0473: every change to a part now also needs `python3 cad/print_set.py --write`; → see `lanes/cad/findings/T-0473.md`
+- from T-0474: the print plan (T-0473) prints `bin_shell_io` in S-081 and `bin_shell_cam`, `lens_film_cap` and `lens_film_ring` in S-086. → see `lanes/vision/findings/T-0474.md`
+- from T-0475: moving a chain, the reach belt, the beam band or a wheel needs only `python3 demo/cad_sync.py`; → see `lanes/demo/findings/T-0475.md`

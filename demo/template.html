@@ -376,7 +376,7 @@ function rollLoop(m, d) {
   }
 }
 // a manifest placeholder for a bought part that components.json places from a retriever envelope is drawn by the component (T-0110)
-const HIDDEN = new Set(A.stated_twice.filter(t => t.drawn_by === "component").map(t => t.instance));
+const HIDDEN = new Set(A.same_part.filter(t => t.drawn_by === "component").map(t => t.instance));
 for (const inst of A.instances) {
   if (!inst.position_mm || HIDDEN.has(inst.id)) continue;   // listed without a place: named in the left panel, not drawn at a guessed place
   const part = A.parts[inst.part], ph = !part.mesh_data, { geo, edges } = partGeo(inst.part);
@@ -683,7 +683,7 @@ function drawStacks(fr) {
 const CP = DATA.components;
 const CAT_COLORS = { "motion": 0x5b8def, "electronics": 0x49b36b, "power": 0xe0734f, "pneumatics": 0xc77dd8, "light/camera": 0xe8d15a, "switches": 0xf08fb0, "wiring": 0xaab3bf };
 const TWICE = {}, twinsOf = {};
-for (const t of A.stated_twice) if (t.drawn_by === "manifest") { TWICE[t.component] = t; (twinsOf[t.instance] = twinsOf[t.instance] || []).push(t); }
+for (const t of A.same_part) if (t.drawn_by === "manifest") { TWICE[t.component] = t; (twinsOf[t.instance] = twinsOf[t.instance] || []).push(t); }
 const moved = t => t.drawn_by !== "inside" && !t.inside_box && t.offset_mm.some(v => Math.abs(v) > 0.05);   // a piece inside cad's room, or a run in it, is not a second statement (T-0134)
 const catOn = Object.fromEntries(CP.categories.map(c => [c, true]));
 const partMeshes = [], pathMeshes = [], contextMeshes = [], byPart = {};
@@ -880,7 +880,7 @@ const confEl = document.getElementById("conflicts"), allConf = CP.interferences.
   .concat(CP.known_conflicts.map(c => ({ id: c.parts.find(p => byPart[p]) || c.parts[0], html: `<b>${c.parts.join(", ")}</b> (${c.owner}, ${c.task}): ${c.what}` })))
   .concat(CP.misfits.map(c => ({ id: c.id, html: `<b>${c.id}</b> ${c.what}` })))
   .concat(CP.cad_conflicts.map(c => ({ id: c.moving, html: `<b>${c.moving}</b> runs into <b>${c.standing}</b> (collision sweep, ${c.task}): ${c.what}` })))
-  .concat(A.stated_twice.filter(moved).map(t => ({ id: t.component, html: `<b>${t.instance}</b>: ${twiceText(t)}` })));
+  .concat(A.same_part.filter(moved).map(t => ({ id: t.component, html: `<b>${t.instance}</b>: ${twiceText(t)}` })));
 document.getElementById("confHead").textContent = `Conflicts reported (${allConf.length})`;
 confEl.innerHTML = allConf.map((c, i) => `<div class="conf" data-i="${i}">${c.html}</div>`).join("") || `<p class="note">None.</p>`;
 confEl.onclick = ev => { const el = ev.target.closest(".conf"); if (!el) return; const c = allConf[el.dataset.i], o = c.inst ? instById[c.inst] : byPart[c.id]; if (o) show(o); };

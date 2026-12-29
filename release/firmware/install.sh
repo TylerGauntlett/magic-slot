@@ -613,7 +613,9 @@ for f in "$INCOMING"/*; do [ ! -f "$f" ] || left+=("${f##*/}"); done
 [ "${#left[@]}" -eq 0 ] || say "$INCOMING holds ${#left[@]} file(s) this run did not use (no pinned file needed has their SHA256): ${left[*]}"
 let_go
 
-say "done. Check: HOME from the app; Klipper must report $KLIPPER_REF-0-g${KLIPPER_COMMIT:0:7} on the host and the board"
+# What comes next on this machine. Nothing may send HOME before a person has seen every switch and motor (T-0448, T-0480).
+say "done. Check: Klipper must report $KLIPPER_REF-0-g${KLIPPER_COMMIT:0:7} on the host and the board (setup guide, steps 4.1 to 4.4)$(
+  [ -f "$CC/motors-checked" ] || echo "; then, before anything moves, the switches and motors (steps 4.7 to 4.12): $HERE/check-motors.py switches")"
 if [ "${#missed[@]}" -gt 0 ]; then
   for m in "${missed[@]}"; do say "NOT DONE: $m"; done
   exit 3

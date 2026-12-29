@@ -15,6 +15,7 @@ on:
     paths: ["software/recognition/**", "simulation/camera/**", "docs/interfaces/ICD-06-vision.md",
             "release/firmware/install.sh", "release/firmware/versions.env", ".github/workflows/vision-index.yml",   # test_icd06.py holds ICD-06 section 5 to these (T-0294)
             "lanes/vision/station_geometry.py", "cad/parts/pocket_study.py", "docs/interfaces/ICD-01-mechanical.md",   # this line and the next: what station_geometry.py reads (T-0455)
+            "cad/parts/photo_station.py", "cad/bought/camera_module3.py",   # and these two: the camera's cable (T-0474)
             "docs/interfaces/ICD-01-wall.json", "simulation/twin/params.py", "simulation/twin/movetime.py", "simulation/klipper/config/machine.cfg",
             ".github/workflows/vision-real.yml"]
   push:
@@ -22,6 +23,7 @@ on:
     paths: ["software/recognition/**", "simulation/camera/**", "docs/interfaces/ICD-06-vision.md",
             "release/firmware/install.sh", "release/firmware/versions.env", ".github/workflows/vision-index.yml",   # test_icd06.py holds ICD-06 section 5 to these (T-0294)
             "lanes/vision/station_geometry.py", "cad/parts/pocket_study.py", "docs/interfaces/ICD-01-mechanical.md",   # this line and the next: what station_geometry.py reads (T-0455)
+            "cad/parts/photo_station.py", "cad/bought/camera_module3.py",   # and these two: the camera's cable (T-0474)
             "docs/interfaces/ICD-01-wall.json", "simulation/twin/params.py", "simulation/twin/movetime.py", "simulation/klipper/config/machine.cfg",
             ".github/workflows/vision-real.yml"]
   workflow_dispatch:
@@ -53,7 +55,7 @@ jobs:
           pip install -q numpy opencv-python-headless Pillow requests pytest pyyaml   # pyyaml: test_vision_real_workflow.py runs this file's scoring steps
       - name: Unit tests (stand-in cards)
         run: python3 -m pytest software/recognition -q
-      - name: Station geometry (the drawn bridge against ICD-01, and the bar outside the window; T-0455)
+      - name: Station geometry (the drawn bridge against ICD-01, the bar outside the window, the camera's cable against cad; T-0455, T-0474)
         run: python3 lanes/vision/station_geometry.py
       - name: Restore cached Scryfall sample
         id: cache

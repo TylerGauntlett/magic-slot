@@ -1,6 +1,6 @@
 # ADR-0023: One order, at the order point — what "integration tested and plans final" is checked by
 
-Status: Proposed (T-0118, 2026-12-05; Amendment 1, T-0220, 2026-12-25: how OP-6, OP-8 and OP-10 are read). Carries out Tyler's decision of 2026-12-04; replaces the synthesizer's working reading C-122
+Status: Proposed (T-0118, 2026-12-05; Amendment 1, T-0220, 2026-12-25: how OP-6, OP-8 and OP-10 are read; Amendment 2, T-0475, 2026-12-28: how OP-5 is read). Carries out Tyler's decision of 2026-12-04; replaces the synthesizer's working reading C-122
 Lanes affected: all. `sim`, `qa` and `bom` have report statements that no longer fit (listed in finding T-0118)
 Tier: **headline** for lane `sys` (its report's decision 3, the build stages, is rewritten). Tyler can override any
 part of it; what is his own decision and what is this lane's reading of it are kept apart below.
@@ -81,7 +81,7 @@ Every line names the gate, CI check or file that shows it. "Today" is `main` at 
 | OP-2 | The hardware gate is green at one commit of `main` | Check runs **at the declared commit** for `board`, `cad`, `sim twin`, `sim-klipper`, `service`, `vision real`, `demo` (jobs `build` and `collide`) and the end-to-end suite | No: the suite is not built (T-0045). Three of these run only when their own files change `[verified: paths filters in .github/workflows/sim-twin.yml, service.yml, sim-klipper.yml, 2026-12-05]`, so one commit seldom carries them all: a workflow that runs every one on demand is proposed (finding) |
 | OP-3 | No part is a box: every instance in cad's manifest is `designed` | `python3 demo/build.py --check` reports 0 "not designed yet"; `demo/components.json` places no part the manifest does not | No: 15 of 68 placed instances are hatched boxes, the whole retriever among them `[measured: finding T-0080]` (T-0112) |
 | OP-4 | Every bought part is drawn as the part it is | Every bought instance in the manifest has a `model` (ADR-0026) whose `register row` exists in `release/bom/bom.csv` | No: ADR-0026 and its first family are in review (T-0127) |
-| OP-5 | Every position is stated once | `stated_twice` in `demo/blueprint.json` is empty | No: 11 entries `[measured: this session]` (T-0110, in review) |
+| OP-5 *(read with Amendment 2)* | Every position is stated once | `stated_twice` in `demo/blueprint.json` is empty | No: 11 entries `[measured: this session]` (T-0110, in review) |
 | OP-6 *(read with Amendment 1)* | The full clearance sweep passes | `collide` green with the retriever's drawn parts in place of its envelopes and with bought parts as obstacles | No: envelopes; bought parts are not obstacles (proposed after T-0110 and T-0112) |
 | OP-7 | The blueprint shows every headline decision and everything Tyler has asked for | Every task made from an override in `human/REVIEW.md` section 0 is `done`; no lane report carries a "not yet shown in the blueprint" note; the digest's watch list has no "blueprint is behind" line | No: four overrides of 2026-12-05 are open |
 | OP-8 *(read with Amendment 1)* | One priced parts list | Every bought part of the machine and of B-001 and B-002 is a row of `release/bom/bom.csv` with `date_verified` no more than 30 days before the declaration and a substitute; every bought instance in the manifest maps to a row and every machine row to an instance; the one order under `human/orders/` is generated from the register (T-0120) | No: 30 rows, bench parts only; no list for the machine (T-0086, T-0102, T-0120) |
@@ -257,3 +257,19 @@ real Pi is B-002's setup K and L (`human/bench/B-002-pick-rig.md`), after the or
 (`GUIDE_TAG`), which the Pi installs, is what `release/guide/` builds at the commit.** `lanes/fw/guide_pin.py` compares them in the
 `order point` workflow and `meta/order_point.py` reads its result: a page that differs, or a comparison that was not made, is not met.
 Every guide edit puts the pin behind, so the guide is published and pinned again as the last change before the order point.]*
+
+## Amendment 2 (T-0475, R-20261228-2031-worker-T-0475, 2026-12-28): how OP-5 is read
+
+"`stated_twice` in `demo/blueprint.json` is empty" could never be met. That table did not list positions: it paired cad's name for a bought
+part with the parts list's name for it, so that the page draws the part once and its card shows the register's row. It grew with every
+part cad drew (11 entries on 2026-12-05, 29 on 2026-12-28), and emptying it would draw those parts twice. It is now called `same_part`.
+
+**OP-5 reads: no position is typed twice.** A part or run of `demo/components.json` that names cad's box (`cad.ref`) carries no coordinate of
+the wall frame, right or wrong; it may say only how it sits in that box. Every component named in `same_part` names cad's box.
+`demo/stated_once.py` lists what breaks this; `demo/build.py --check` fails on it on every pull request, and `meta/order_point.py` reads the
+line from it. A missing or renamed file or table is not met.
+
+Not judged by this line, and named here so that nobody reads more into it: the eight parts in the bases (control board, pump, valve, tee, Pi,
+vacuum sensor, light regulator, 24 V jack) and the track's home switch have no instance in cad's manifest. `demo/components.json` types their
+places, and cad's seats and `lanes/mech/section_check.py` give them too. `lanes/mech/base_layout.py` holds the pairs together in the `cad`
+workflow: the eight to 0.000001 mm, the switch to 0.05 mm. Two numbers that cannot disagree on `main` do not hold up the order.
