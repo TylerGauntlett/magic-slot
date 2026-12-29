@@ -129,3 +129,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0291: ICD-05's freeze row for T-0291 can close; → see `lanes/app/findings/T-0291.md`
 - from T-0307: a `cad / build` that ends `cancelled` carries an annotation saying whether it was the time limit or a newer push; → see `lanes/qa/findings/T-0307.md`
 - from T-0285: ADR-0012 section 7 still lacks P-032, so `release_checks.py` rejects it in the register; → see `lanes/bom/findings/T-0285.md`
+- from T-0317: `sync/DIGEST.md`'s watch line on `collide`'s 8 min limit (T-0317) can go; → see `lanes/qa/findings/T-0317.md`

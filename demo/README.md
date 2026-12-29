@@ -12,11 +12,11 @@ leads to the other.
 **The picture is the design (T-0080, ADR-0017 decision 2.1).** Nothing about a part's shape, size or place is typed
 into the page. It draws cad's assembly manifest (`cad/out/blueprint/assembly.json`) and meshes:
 
-- every placed instance is drawn where the manifest puts it, from the part's own mesh (the 51 printed pieces and the
-  two rails today). Take a part out of the manifest and it leaves the picture;
-- a bought part with a model in `cad/bought/` is drawn **as it really is** (ADR-0026): today the two rails and the
-  mast (the 2020 V-slot section) and the three motors (frame, pilot, mounting holes, and a shaft that turns by the
-  twin's travel on its axis over the firmware's `rotation_distance`). Its shape is real whether or not its place is
+- every placed instance is drawn where the manifest puts it, from the part's own mesh (50 printed parts and
+  51 bought ones today). Take a part out of the manifest and it leaves the picture;
+- a bought part with a model in `cad/bought/` (a few are in `cad/parts/`) is drawn **as it really is** (ADR-0026): 42 of the 55 today.
+  A motor has its frame, pilot, mounting holes, and a shaft that turns by the twin's travel on its axis over the
+  firmware's `rotation_distance`. Its shape is real whether or not its place is
   designed; the Fidelity view and the click card say which. `--check` fails on a model without tagged dimensions, a
   shaft that names no axis, a model's mesh over 60 kB, all of them over 1.5 MB, or a page over 3 MB.
   A part only [`components.json`](components.json) places names its model with a `model` key (T-0133): cad's
@@ -25,11 +25,11 @@ into the page. It draws cad's assembly manifest (`cad/out/blueprint/assembly.jso
   state of the twin's frame moves it (`down`, a tray's `slide`, or a command `op`): the switches' levers and the
   springs' lengths (`demo/tests/test_models.py`). `--check` fails on an unknown model, a box that is not the model's
   outline, a `moved_by` without such a state or a tag, and the same size budget.
-  The other bought parts are still coloured envelopes; the families and their tasks are in `lanes/demo/RECORD.md`;
+  The other 13 are still coloured envelopes; the families and their tasks are in `lanes/demo/RECORD.md`;
 - a part the manifest lists without a mesh is **not designed yet** and is drawn as a hatched amber box with those
-  words on it, at the box the manifest gives. Today that is the whole retriever (11 boxes) and four fixed parts;
-- an instance the manifest lists without a position (tray hooks, eject springs, seated switches) is named in the
-  left panel and not drawn: no guessed places;
+  words on it, at the box the manifest gives. Today there is none;
+- an instance the manifest lists without a position is named in the left panel and not drawn: no guessed places. Today
+  that is only the printed prop, a tool seen while a column goes on;
 - the moving instances follow the twin's replay along the axes the manifest names for them (`moves_with`): the
   retriever by where the cup is, a tray by how far the twin says it is out;
 - piles of cards sit where the manifest's pocket table puts each pocket (`--check` holds it against the twin's).
@@ -132,7 +132,7 @@ every part by how settled it is (concept, designed, proven), and clicking a part
   `pip install -r demo/guide/requirements.txt`, then `python3 demo/guide/build_guide.py build --out demo/dist/guide`.
 - **Owner.** `demo` lane (ADR-0022; was `sim` under ADR-0014). `sim` still owns the twin the demo replays. Any lane whose change alters what the machine looks like or does keeps the demo truthful.
 - **Not shown yet**: fasteners, connectors, and the two wires of a pair one by one (a pair is one round run); the belt
-  does not run with its pulley. A lever that rides something (the lift's home switch) is drawn at one angle in every
+  does not run with its pulley. The whole list is in `lanes/demo/RECORD.md`, "What it does not show yet". A lever that rides something (the lift's home switch) is drawn at one angle in every
   frame (`moved_by` `held`), cad's angle, copied into `cad_positions.json` by `cad_sync.py`.
 - **Collisions (T-0081).** The `collide` job in `demo.yml` runs `simulation/blueprint/collide.py`: the retriever's
   envelopes from `cad/parts/retriever_envelope.py` are swept through every motion command of this session (each frame

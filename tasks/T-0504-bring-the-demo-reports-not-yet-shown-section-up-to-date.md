@@ -3,13 +3,13 @@ id: T-0504
 title: Bring the demo report's "What it does not show yet" up to date, and fail the build on a shared number's source with two owners
 lane: demo
 phase: F1
-status: todo
+status: done
 priority: 3
 model: opus
 depends_on: [T-0458]
 needs: none
 outputs: [lanes/demo/RECORD.md, demo/build.py, demo/tests/, lanes/demo/findings/T-0504.md]
-claimed_by:
+claimed_by: R-20261229-1351-worker-T-0504
 ---
 
 ## Goal

@@ -747,22 +747,29 @@ def numbers_from_bom(text: str) -> list[dict]:
     return out
 
 
-def blueprint(asm: dict | None = None) -> tuple[dict, list[str]]:
-    """The panel's data and the problems `--check` fails on. `asm` is cad's assembly manifest: the part table."""
+def blueprint(asm: dict | None = None, index: str | None = None) -> tuple[dict, list[str]]:
+    """The panel's data and the problems `--check` fails on. `asm` is cad's assembly manifest: the part table. `index` is
+    the text of the interfaces index, read from docs/interfaces/README.md unless a test plants another."""
     cfg = json.loads((ROOT / "demo" / "blueprint.json").read_text())
     all_lanes, problems = sorted(board.lanes()), []
     tasks, _ = board.load()
 
     # sources of shared numbers: every ICD (owner and consumers from the interfaces index), then the listed files
     sources = []
-    index = (ROOT / "docs" / "interfaces" / "README.md").read_text()
+    index = (ROOT / "docs" / "interfaces" / "README.md").read_text() if index is None else index
     for path in sorted((ROOT / "docs" / "interfaces").glob("ICD-*.md")):
         text, icd = path.read_text(), path.name[:6]
-        row = next((_cells(l) for l in index.splitlines() if l.startswith(f"| [{icd}]")), None)
+        rows = [_cells(l) for l in index.splitlines() if l.startswith(f"| [{icd}]")]
+        row = rows[0] if rows else None
         if row is None:
             problems.append(f"{path.name} is not in docs/interfaces/README.md, so its shared numbers have no owner")
             continue
         owner, consumers = re.findall(r"`(\w+)`", row[2]), re.findall(r"`(\w+)`", row[3])
+        # one source, one owner (T-0504): the first name used to be taken without a word
+        if len(rows) > 1:
+            problems.append(f"docs/interfaces/README.md has {len(rows)} rows for {path.name}: its shared numbers need one row and one owner")
+        if owner and not re.fullmatch(r"`\w+`", row[2].strip()):
+            problems.append(f"docs/interfaces/README.md must name exactly one owner for {path.name} (got {row[2].strip()!r})")
         stated = re.search(r"Owner(?: lane)?: `(\w+)`", text)
         if stated and owner and stated.group(1) != owner[0]:
             problems.append(f"{path.name} says its owner is {stated.group(1)}; the interfaces index says {owner[0]}")

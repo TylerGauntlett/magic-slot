@@ -238,3 +238,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0429: T-0355 reads a guide with two new steps in chapter 5, and steps 3.6 and 6.5. → see `lanes/docs/findings/T-0429.md`
 - from T-0441: the workflow `service` has a second job, `app`, which must be green too. → see `lanes/app/findings/T-0441.md`
 - from T-0196: `release_checks.py` `DECIDED_SCRATCH` equals the drawn pair now and can go, with the self-test's line "the twin uses 8 and 9"; → see `lanes/sim/findings/T-0196.md`
+- from T-0424: B-002's lift rig could try step 14.4: a tube and ten wires pressed through the small chain's slits → see `lanes/docs/findings/T-0424.md`
