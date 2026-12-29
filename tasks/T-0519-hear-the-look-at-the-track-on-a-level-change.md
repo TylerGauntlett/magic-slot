@@ -3,7 +3,7 @@ id: T-0519
 title: Let the service hear a stall the firmware finds on a level change, and name the right switch when the track is not found
 lane: app
 phase: F1
-status: claimed
+status: review
 priority: 2
 model: opus
 depends_on: [T-0494]
@@ -27,12 +27,12 @@ and files every `No trigger on` that does not answer `HOME` under the cup's swit
 
 ## Acceptance criteria
 
-- [ ] `No trigger on stepper_x` or `Endstop stepper_x still triggered after retract` in reply to `GOTO_POCKET`, `GOTO_STATION`, `TRAY_RELEASE` or `CAL_TOUCH` is treated as a failed `HOME` (the calibration counts as lost, a `HOME` is owed) and never named as the cup's switch, to the person or in the log. A test for each command.
-- [ ] The wait for a travel command that may change level is longer than the longest such search on the widest wall, with its margin stated and tagged; the other commands keep theirs. A test holds the two against each other.
-- [ ] `track_slips` is read after a travel that changed level, by the same rule as after a `HOME`, so a stall found there is acted on before the next pick. A test holds that it is counted once.
-- [ ] `STATE_MACHINE.md` section 15 says when a stall is known now, and that only the card in the air at the stall lands beside its pocket (T-0493), not every card after it.
+- [x] `No trigger on stepper_x` or `Endstop stepper_x still triggered after retract` in reply to `GOTO_POCKET`, `GOTO_STATION`, `TRAY_RELEASE` or `CAL_TOUCH` is treated as a failed `HOME` (the calibration counts as lost, a `HOME` is owed) and never named as the cup's switch, to the person or in the log. A test for each command.
+- [x] The wait for a travel command that may change level is longer than the longest such search on the widest wall, with its margin stated and tagged; the other commands keep theirs. A test holds the two against each other.
+- [x] `track_slips` is read after a travel that changed level, by the same rule as after a `HOME`, so a stall found there is acted on before the next pick. A test holds that it is counted once.
+- [x] `STATE_MACHINE.md` section 15 says when a stall is known now, and that only the card in the air at the stall lands beside its pocket (T-0493), not every card after it.
 - [ ] `service`, `service moonraker`, `sim e2e` and `sim pi parity` pass on the pull request.
-- [ ] Finding with evidence tags, Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
+- [x] Finding with evidence tags, Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
 
 ## Out of scope
 

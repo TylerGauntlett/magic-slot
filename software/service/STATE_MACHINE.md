@@ -1408,8 +1408,8 @@ finds the new ones.
   level (T-0519), because the firmware homes the track alone on every fifth level change with an empty cup (T-0494). `motion.Link` sees every
   command, the calibration job's too, and tells the machine (`_track_looked`). The mark is in the catalog, so it survives a restart.
   **Between the stall and the next look or `HOME` nothing knows**: at most 12 cards of a filing, up to 36 of a list `[computed from assumed: finding
-  T-0494]`. Only the card in the air at the stall lands beside its pocket; those after it are picked and set down by the same
-  shifted cart and go in, each lying up to a pole pair or two off `[computed from assumed: finding T-0493]`.
+  T-0494]`. Only the card in the air at the stall lands beside its pocket, and may jam. Every card after it is picked
+  as far off as it is set down, so it goes into its pocket and nothing shows the stall `[computed from assumed: finding T-0493]`.
 - **A stall found on the way to a card** ends that cycle before anything is touched (`calibration_lost`, `TO_SRC` to `IDLE`), and it starts over with the
   calibration. Found on the way to a pocket that is only touched, it waits for the next card, as below. The wall's calibration reads the number once
   more as it ends: a stall during it makes it again, within `CAL_TRIES` (T-0519).
