@@ -782,6 +782,23 @@ def test_a_card_that_is_out_or_missing_is_written_off_after_one_question(chromiu
     app.close()
 
 
+def test_more_says_how_old_the_card_data_is_and_where_newer_data_comes_from(chromium, idle):
+    """T-0500: the app has no button that fetches card data, so the screen that shows its date says how it is renewed."""
+    app, data = App(chromium, idle, "carddata"), {"loaded": True, "date": "2026-12-04", "printings": 101510}
+    app.page.route("**/api/v1/events", lambda route: route.abort())
+    app.page.route("**/api/v1/status", lambda route: (lambda got: route.fulfill(response=got, json={**got.json(), "card_data": data}))(route.fetch()))
+    app.page.reload()
+    app.go("more")
+    app.see("101,510 printings · 2026-12-04")
+    app.see("Newer card data comes with a newer release of the machine's software. The user manual, chapter 10, says how to put it on.")
+    app.shot("loaded")
+    data = {"loaded": False, "date": None, "printings": None, "why": "none"}
+    app.page.reload()
+    app.see("Without card data the machine cannot name a card. The setup guide, chapter 6, says how to put it on.")
+    assert app.page.get_by_text("Newer card data comes").count() == 0
+    app.close()
+
+
 def test_the_machine_s_screen_goes_dark_after_the_time_set_on_a_phone(chromium, idle):
     from test_jobs import ask
     r, app = idle, App(chromium, idle, "dark")

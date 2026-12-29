@@ -3,7 +3,7 @@ id: T-0500
 title: Fetch newer card data from the app, or decide that it comes only with a new install and say so in both guides
 lane: app
 phase: F1
-status: claimed
+status: review
 priority: 3
 model: opus
 depends_on: []
