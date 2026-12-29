@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0186: the X home switch has no seat; → see `lanes/mech/findings/T-0186.md`
 - from T-0289: T-0309 draws two 3.0 × 1.5 mm runs in each base, floor groove at x0 + 210 and up the rear wall to the post's front channel. → see `lanes/elec/findings/T-0289.md`
 - from T-0292: P-027 to P-033 are not in ADR-0012's table, so the guide must write "P- not allocated" for the bridge, the mount and the root block → see `lanes/docs/findings/T-0292.md`
 - from T-0345: the first builder must steer two leads of each of three struts into the bins' grooves while the whole rail is lowered. → see `lanes/docs/findings/T-0345.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0506: a change to a part's volume, or new figures in `cad/sliced.json`, can now make the order page stale or fail on spools: run `python3 lanes/bom/build_bom.py` as well as `python3 cad/print_set.py --write`. → see `lanes/bom/findings/T-0506.md`
 - from T-0488: `scan_clearance()` should also cover a try that misses the lead-in. → see `lanes/qa/findings/T-0488.md`
 - from T-0516: a change of the posts, legs, spring tube, cage or trip turns `sim twin` red until `python3 simulation/twin/test_head.py --write` is run → see `lanes/sim/findings/T-0516.md`
+- from T-0522: T-0517's last criterion (P-005's outside against step 11c's outer peel post) no longer matters: no bench step puts the head beside a pocket wall over a pile. → see `lanes/qa/findings/T-0522.md`

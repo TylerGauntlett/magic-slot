@@ -31,13 +31,13 @@ print can answer, and two of them decide whether a four-column wall can calibrat
 | Half | What it is | What it does to the pockets | Four-column wall: calibration starts to stop at | Pass mark here |
 | --- | --- | --- | --- | --- |
 | **Base gap** `g` | The next base sits further along, *with* its rack | Nothing adds up: pockets move with the teeth the pinion is on. Only the pockets placed from the next rack (each column's third pocket column) see one gap | **0.35 mm** a joint on built walls (2 of 24 stop, against 1 of 24 with no joint error); never on a wall as drawn: the wall count refuses first, at about 2.4 mm a joint | **TH-J2c: ≤ 0.30 mm** |
-| **Tooth spacing** `s` | The next base's teeth are off *relative to that base* | Adds up along the wall: the last pocket of four columns sits behind four of them | **0.12 mm** a joint on built walls (2 of 24 stop); **0.75 mm** on a wall as drawn | **TH-J2d: within ±0.10 mm** |
+| **Tooth spacing** `s` | The next base's teeth are off *relative to that base* | Adds up along the wall: the last pocket of four columns sits behind four of them | **0.15 mm** a joint on built walls (2 of 24 stop, against 1 with no joint error); **0.75 mm** on a wall as drawn | **TH-J2d: within ±0.10 mm** |
 
 All `[computed from assumed]`: the twin's walls built at the assumed print errors, touch noise 0.030 mm, 24 seeds,
 every joint off the same way, `SET_POCKET_OFFSET`'s ±3.0 mm limit (`python3 lanes/qa/joint_split_sweep.py`; the
-tooth-spacing column reproduces `test_calibration.py`'s `JOINT_STOPS`, 18 of 24 at ±0.45 mm). ADR-0027 allows
+tooth-spacing column reproduces `test_calibration.py`'s `JOINT_STOPS`, 16 and 17 of 24 at ±0.45 mm; run again by T-0522). ADR-0027 allows
 0.45 mm a joint for the two together `[assumed]`. At that figure a joint that is all tooth spacing stops calibration
-on 18 of 24 four-column walls; one that is all base gap, on 3 to 6. So the two are read apart, from the same teeth,
+on 16 or 17 of 24 four-column walls; one that is all base gap, on 3 to 5. So the two are read apart, from the same teeth,
 with the calipers: once with the bases latched and once with them strapped tight.
 
 What else this request answers, and who asked:
@@ -632,10 +632,10 @@ this request (`thresholds.md` section 9).
 Why these lines:
 
 - **TH-J2c, 0.30 mm; TH-J2d, ±0.10 mm.** Just inside where the twin's calibration starts to stop more four-column
-  walls than it does with perfect joints (0.35 and 0.12 mm, table above). The two halves are read apart because
-  ADR-0027's 0.45 mm for both together is 18 of 24 stopped walls if it is all tooth spacing and 3 to 6 if it is all
-  gap. At three columns the marks sit right at the edge rather than inside it: tooth spacing starts to stop at
-  0.12 mm (1 of 24, from 0) and base gap at 0.30 mm (2 of 24) `[computed from assumed: --columns 3]`, so a
+  walls than it does with perfect joints (0.35 and 0.15 mm, table above). The two halves are read apart because
+  ADR-0027's 0.45 mm for both together is 16 or 17 of 24 stopped walls if it is all tooth spacing and 3 to 5 if it is all
+  gap. At three columns the base gap's mark sits right at the edge rather than inside it: base gap starts to stop
+  at 0.30 mm (2 of 24, from 0), tooth spacing at 0.15 mm (2 of 24) `[computed from assumed: --columns 3]`, so a
   reading at either mark is a near miss for `sim` to re-run on the measured figures, not a pass with room.
 - **What a fail means.** TH-J2c failing points at the latch (draw it in, C-588). TH-J2d failing does not condemn the
   joint: it says `max_offset` ±3.0 mm or a per-column offset (fw, finding T-0177) must change before a fourth column.

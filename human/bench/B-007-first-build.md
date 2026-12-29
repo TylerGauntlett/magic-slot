@@ -195,7 +195,7 @@ ask() { curl -s "http://127.0.0.1:7125/printer/objects/query?$1"; echo; }
 
 - **When:** S-7.2 to S-7.3
 - **Do:** Note the time when you tap the button and when Home says that it finished.
-- **Check:** It finishes without naming a pocket, in **20 minutes or less** `[assumed: the time the manual's chapter 8 allows]`. Pass mark: **TH-F12**.
+- **Check:** It finishes without naming a pocket, in **20 minutes or less** `[assumed: the time the manual's chapter 8 allows]`; about 16 is expected at three columns `[computed from assumed: ICD-03 section 6 (b)]`. Pass mark: **TH-F12**.
 - **If not:** If it stopped at a pocket, do what S-7.3 says, and write down the pocket. If it took longer, `docs` and `app` change the figure they tell.
 
 ### Step 3.3 · Read what the calibration found
