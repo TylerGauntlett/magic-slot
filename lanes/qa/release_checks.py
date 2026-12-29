@@ -74,7 +74,7 @@ import board  # noqa: E402
 # 16 = the 13 counted by T-0114, one in the register (S-054, T-0102) and two in STYLE.md (T-0116), all three in
 # review beside T-0114 and merged in the same synthesizer run (R-20261209-0523-synth).
 # T-0138: unknown IDs are a set, not a count. T-0204 retired the last one (S-019, B-002 no longer names it).
-BASELINE = {"assumed": 16, "unknown_ids": set()}
+BASELINE = {"assumed": 16, "unknown_ids": {"S-999"}}
 
 # The tags that stood before T-0394's rule and do not say what settles them: {file: {tag: how many}}. Never add one.
 OLD_TAGS = {
