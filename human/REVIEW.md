@@ -354,6 +354,9 @@ is in [`human/calls/CALLS.md`](calls/CALLS.md).
 | # | Call | Chose | Alternative | Cost to switch later |
 | --- | --- | --- | --- | --- |
 | **C-2396** | How tall a comb's connectors are taken (T-0484) | Every cell holds the taller type (18.8 mm), since the deck comb's connectors are not assigned yet | Each comb its own type (0.2 mm less where only 221-413s stand) | One line |
+| **C-2397** | Which commit the baseline is compared with (T-0485) | The base GitHub merged the pull request into (the merge's first parent), as `demo.yml` does | The base commit named in the event, fetched on its own: one more fetch that can fail | A few lines of the workflow |
+| **C-2398** | How long the job may take (T-0485) | 10 minutes | 5 minutes, enough on the numbers of an ordinary day | One number |
+| **C-2399** | A base whose `release_checks.py` has no `BASELINE` line (T-0485) | Fails: the line was renamed or reshaped, and the guard would be off without anyone noticing. Moving the line then takes a change to the step in the same pull request | Pass, as before | One line |
 
 <!-- calls:previous -->
 The run before: C-2346 to C-2395, in [`human/calls/CALLS.md`](calls/CALLS.md).
