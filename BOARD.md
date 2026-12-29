@@ -23,25 +23,33 @@ Gates ticked: G0, G1, G2
 
 ## Ready
 
-- `T-0517` [cad] P2 — Check the pick head's clearance at every place the calibration may come down, not only on the slopes
-- `T-0519` [app] P2 — Let the service hear a stall the firmware finds on a level change, and name the right switch when the track is not found
-- `T-0521` [app] P2 — Open the app full screen on the tower's screen when the Pi starts, and turn its backlight off while the page is dark
-- `T-0522` [qa] P2 — Take the touch at a pile's edge out of B-002, and retire the script behind it
-- `T-0499` [app] P3 — Keep an unread card in its place among a pocket check's readings, and let the floor's match take the job's new cards
-- `T-0500` [app] P3 — Fetch newer card data from the app, or decide that it comes only with a new install and say so in both guides
-- `T-0502` [bom] P3 — Re-read every price that passes 30 days before the order point, and the order page's "Re-read before ordering" list
-- `T-0503` [docs] P3 — Tell the builder to tie the spare motor cable to its three saddles, and to square the beam in front as well as behind
-- `T-0504` [demo] P3 — Bring the demo report's "What it does not show yet" up to date, and fail the build on a shared number's source with two owners
-- `T-0505` [cad] P3 — Read the magnets' grade from one place in the three scripts that use it, and the covers' weights from the drawing
+- `T-0524` [demo] P2 — Make room in the walk-through's page before the next piece makes it too large
+- `T-0539` [cad] P2 — Draw the gantry plate of the kit that is bought, with its two middle-row holes, and have B-002 step 45 measure what its page leaves out
+- `T-0540` [bom] P2 — Read the four rows that pass 30 days by 2027-01-10 and those due by 2027-01-25, or move them to pages that can be read
+- `T-0541` [cad] P2 — Draw the valve's two screw holes in the board deck and move the pump's collars in, from the published sizes, and put the screws in the register
 - `T-0507` [sim] P3 — Run the commands of the first-build page on the simulated machine, as they are printed
 - `T-0508` [vision] P3 — Set the photo station's focus for a card the pick head has bowed, and check the reader on one
 - `T-0509` [mech] P3 — Say whether the top guide rail stays up with both struts beside one column off, and whether tape is enough to hold the posts
+- `T-0510` [docs] P3 — Name the first-build bench page at the nine guide steps it reads, and close chapter 0's two open marks on the print plan
 - `T-0511` [sys] P3 — Bring the release manifest's status column up to date, and hold it by a check so it cannot go stale before the order point
+- `T-0512` [sys] P3 — Let the order point's OP-7 read a lane report's "not yet shown" note in every wording in use
 - `T-0513` [elec] P3 — Narrow ICD-02 section 7's assumed "no other piece is in the way" to what the drawing now shows, and keep it true by a check
+- `T-0514` [bom] P3 — Decide whether the cover magnets (S-041) move to a seller already in the order, now that a stronger grade passes the cover sums
 - `T-0515` [mech] P3 — Hold the printed rack's teeth against the steady push at a jam and the blow when the track motor slips
 - `T-0518` [sim] P3 — Count the pick's chance error and a tray's own 2 mm, with its sign, in where the twin's held card hangs
-- `T-0524` [demo] P3 — Make room in the walk-through's page before the next piece makes it too large
+- `T-0520` [sim] P3 — Give the twin the firmware's look at the track on every fifth level change, and say whether HOME every 50 cards may grow
+- `T-0523` [app] P3 — Say how long the calibration takes now, wherever a person or the app reads it
+- `T-0525` [qa] P3 — Put the held cart's three open questions into B-002 and B-007, and say what TH-F12 asks at four columns
 - `T-0526` [demo] P3 — Keep the README pictures' job from running out of time on a screenshot
+- `T-0527` [qa] P3 — Send B-002's touch on a slope to a pocket that has a slope, and say how far its wall may reach
+- `T-0528` [cad] P3 — Draw P-005, the pick rig's test pocket for 100 cards with the machine's lead-in
+- `T-0529` [qa] P3 — Put the tower's screen into the first build's bench page, and run B-001's browser the way the machine does
+- `T-0530` [app] P3 — Return the tower's screen to Home after two minutes without a touch, as the wireframes say
+- `T-0531` [qa] P3 — Hold the calibration figures that the bench pages and thresholds quote to their sources, by a check
+- `T-0532` [app] P3 — Give a card the camera could not read its own row back at the pocket's floor, when only one card can be it
+- `T-0538` [fw] P3 — Warn when the pinned card data falls behind the newest published index, and move the pin when there is a newer one
+- `T-0543` [elec] P3 — Take prices and stock counts out of ICD-02, or hold them to the register by a check
+- `T-0544` [vision] P3 — Say whether a 2 GB Pi still holds recognition beside the screen's browser, now that the browser's size is measured in CI
 
 ## F0
 
@@ -445,7 +453,7 @@ Gates ticked: G0, G1, G2
 | [T-0410](tasks/T-0410-add-the-idlers-shim-to-the-register.md) | bom | done |  | Add the 3 x 5 x 0.5 mm shim under the reach's idlers to the parts register |
 | [T-0411](tasks/T-0411-pull-the-belts-clamp-and-weigh-the-belt-on-the-bench.md) | qa | done |  | Write the bench rows that pull the reach belt's printed clamp and weigh the belt |
 | [T-0412](tasks/T-0412-hold-the-board-tray-and-open-the-pi-cords-slot.md) | cad | done |  | Hold the control board's tray without a screw through the floor, and open the Pi cord's slot for its plug |
-| [T-0413](tasks/T-0413-seat-the-pump-as-measured.md) | cad | todo | needs bench:B-002 | Give the vacuum pump and the valve seats drawn for the measured parts |
+| [T-0413](tasks/T-0413-seat-the-pump-as-measured.md) | cad | todo | waits on T-0541 | Give the vacuum pump and the valve seats drawn for the measured parts |
 | [T-0414](tasks/T-0414-write-the-tubes-and-join-the-pump-valve-and-regulator.md) | docs | todo | needs bench:B-002 | Write the assembly guide's steps for the air tubes and for the pump's, the valve's and the regulator's wires |
 | [T-0415](tasks/T-0415-open-the-input-output-bin-for-the-trays-wires.md) | cad | done |  | Open the input/output bin's lintel for the tray switches' wires |
 | [T-0416](tasks/T-0416-close-the-guides-wiring-openings.md) | docs | done |  | Close the assembly guide's wiring openings: taped lugs, the power terminal's screws, the fan leads' plus, the tray joins and the loop's new lengths |
@@ -527,33 +535,49 @@ Gates ticked: G0, G1, G2
 | [T-0496](tasks/T-0496-replay-the-end-to-end-streams-inside-the-time-limit.md) | sim | done |  | Replay the end-to-end suite's command streams on all the runner's cores, so a slow runner does not cancel a required check |
 | [T-0497](tasks/T-0497-name-the-right-cover-in-the-stuck-card-prompt.md) | app | done |  | Name the right cover in the prompts for a stuck and a dropped card |
 | [T-0498](tasks/T-0498-give-the-photo-write-off-and-dim-time-their-screens.md) | app | done |  | Give a card's photo, "Write off" and the screen's dim time their screens in the app |
-| [T-0499](tasks/T-0499-keep-an-unread-card-in-its-place-in-a-pocket-check.md) | app | ready |  | Keep an unread card in its place among a pocket check's readings, and let the floor's match take the job's new cards |
-| [T-0500](tasks/T-0500-fetch-newer-card-data-from-the-app-or-say-it-comes-with-an-install.md) | app | ready |  | Fetch newer card data from the app, or decide that it comes only with a new install and say so in both guides |
+| [T-0499](tasks/T-0499-keep-an-unread-card-in-its-place-in-a-pocket-check.md) | app | done |  | Keep an unread card in its place among a pocket check's readings, and let the floor's match take the job's new cards |
+| [T-0500](tasks/T-0500-fetch-newer-card-data-from-the-app-or-say-it-comes-with-an-install.md) | app | done |  | Fetch newer card data from the app, or decide that it comes only with a new install and say so in both guides |
 | [T-0501](tasks/T-0501-take-a-column-off-in-the-playground.md) | demo | done |  | Take a column off in the playground, and name each calibration there as the app does |
-| [T-0503](tasks/T-0503-tie-the-spare-coil-to-its-saddles-and-square-the-beam-front-and-back.md) | docs | ready |  | Tell the builder to tie the spare motor cable to its three saddles, and to square the beam in front as well as behind |
-| [T-0504](tasks/T-0504-bring-the-demo-reports-not-yet-shown-section-up-to-date.md) | demo | ready |  | Bring the demo report's "What it does not show yet" up to date, and fail the build on a shared number's source with two owners |
-| [T-0505](tasks/T-0505-read-the-magnets-grade-and-the-covers-weights-from-one-place.md) | cad | ready |  | Read the magnets' grade from one place in the three scripts that use it, and the covers' weights from the drawing |
+| [T-0503](tasks/T-0503-tie-the-spare-coil-to-its-saddles-and-square-the-beam-front-and-back.md) | docs | done |  | Tell the builder to tie the spare motor cable to its three saddles, and to square the beam in front as well as behind |
+| [T-0504](tasks/T-0504-bring-the-demo-reports-not-yet-shown-section-up-to-date.md) | demo | done |  | Bring the demo report's "What it does not show yet" up to date, and fail the build on a shared number's source with two owners |
+| [T-0505](tasks/T-0505-read-the-magnets-grade-and-the-covers-weights-from-one-place.md) | cad | done |  | Read the magnets' grade from one place in the three scripts that use it, and the covers' weights from the drawing |
 | [T-0506](tasks/T-0506-order-the-black-filament-the-slicer-counts.md) | bom | done |  | Count the filament spools from the slicer's grams, so the parts list holds the black PLA the print plan needs |
 | [T-0507](tasks/T-0507-run-the-first-build-pages-commands-on-the-simulated-machine.md) | sim | ready |  | Run the commands of the first-build page on the simulated machine, as they are printed |
 | [T-0508](tasks/T-0508-set-the-focus-and-check-the-reader-on-a-bowed-card.md) | vision | ready |  | Set the photo station's focus for a card the pick head has bowed, and check the reader on one |
 | [T-0509](tasks/T-0509-say-whether-the-top-rail-stays-up-with-both-struts-beside-a-column-off.md) | mech | ready |  | Say whether the top guide rail stays up with both struts beside one column off, and whether tape is enough to hold the posts |
-| [T-0510](tasks/T-0510-name-b-007-at-the-guides-steps-and-close-chapter-0s-print-plan-marks.md) | docs | todo | waits on T-0503 | Name the first-build bench page at the nine guide steps it reads, and close chapter 0's two open marks on the print plan |
+| [T-0510](tasks/T-0510-name-b-007-at-the-guides-steps-and-close-chapter-0s-print-plan-marks.md) | docs | ready |  | Name the first-build bench page at the nine guide steps it reads, and close chapter 0's two open marks on the print plan |
 | [T-0511](tasks/T-0511-bring-the-release-manifests-status-column-up-to-date.md) | sys | ready |  | Bring the release manifest's status column up to date, and hold it by a check so it cannot go stale before the order point |
-| [T-0512](tasks/T-0512-let-op-7-read-a-reports-not-yet-shown-note-in-any-wording.md) | sys | todo | waits on T-0504 | Let the order point's OP-7 read a lane report's "not yet shown" note in every wording in use |
+| [T-0512](tasks/T-0512-let-op-7-read-a-reports-not-yet-shown-note-in-any-wording.md) | sys | ready |  | Let the order point's OP-7 read a lane report's "not yet shown" note in every wording in use |
 | [T-0513](tasks/T-0513-narrow-icd-02-section-7s-assumed-for-the-drawn-way-out-of-the-bins.md) | elec | ready |  | Narrow ICD-02 section 7's assumed "no other piece is in the way" to what the drawing now shows, and keep it true by a check |
-| [T-0514](tasks/T-0514-decide-whether-the-magnets-move-to-a-seller-already-in-the-order.md) | bom | todo | waits on T-0505 | Decide whether the cover magnets (S-041) move to a seller already in the order, now that a stronger grade passes the cover sums |
+| [T-0514](tasks/T-0514-decide-whether-the-magnets-move-to-a-seller-already-in-the-order.md) | bom | ready |  | Decide whether the cover magnets (S-041) move to a seller already in the order, now that a stronger grade passes the cover sums |
 | [T-0515](tasks/T-0515-hold-the-printed-racks-teeth-at-a-slip.md) | mech | ready |  | Hold the printed rack's teeth against the steady push at a jam and the blow when the track motor slips |
 | [T-0516](tasks/T-0516-search-each-wall-from-its-top-with-the-whole-head-in-the-twin.md) | sim | done |  | Search each pocket wall from its top inward when calibrating, and let the twin's touch meet the whole head |
-| [T-0517](tasks/T-0517-check-the-head-at-every-place-the-calibration-may-come-down.md) | cad | ready |  | Check the pick head's clearance at every place the calibration may come down, not only on the slopes |
+| [T-0517](tasks/T-0517-check-the-head-at-every-place-the-calibration-may-come-down.md) | cad | done |  | Check the pick head's clearance at every place the calibration may come down, not only on the slopes |
 | [T-0518](tasks/T-0518-count-the-picks-chance-error-and-a-trays-own-offset-in-the-hang.md) | sim | ready |  | Count the pick's chance error and a tray's own 2 mm, with its sign, in where the twin's held card hangs |
-| [T-0519](tasks/T-0519-hear-the-look-at-the-track-on-a-level-change.md) | app | ready |  | Let the service hear a stall the firmware finds on a level change, and name the right switch when the track is not found |
-| [T-0520](tasks/T-0520-give-the-twin-the-look-at-the-track-on-a-level-change.md) | sim | todo | waits on T-0519 | Give the twin the firmware's look at the track on every fifth level change, and say whether HOME every 50 cards may grow |
-| [T-0521](tasks/T-0521-open-the-app-on-the-towers-screen-when-the-pi-starts.md) | app | ready |  | Open the app full screen on the tower's screen when the Pi starts, and turn its backlight off while the page is dark |
-| [T-0522](tasks/T-0522-take-the-touch-at-a-piles-edge-out-of-b-002.md) | qa | ready |  | Take the touch at a pile's edge out of B-002, and retire the script behind it |
-| [T-0523](tasks/T-0523-say-how-long-the-calibration-takes-now-wherever-a-person-reads-it.md) | app | todo | waits on T-0519 | Say how long the calibration takes now, wherever a person or the app reads it |
+| [T-0519](tasks/T-0519-hear-the-look-at-the-track-on-a-level-change.md) | app | done |  | Let the service hear a stall the firmware finds on a level change, and name the right switch when the track is not found |
+| [T-0520](tasks/T-0520-give-the-twin-the-look-at-the-track-on-a-level-change.md) | sim | ready |  | Give the twin the firmware's look at the track on every fifth level change, and say whether HOME every 50 cards may grow |
+| [T-0521](tasks/T-0521-open-the-app-on-the-towers-screen-when-the-pi-starts.md) | app | done |  | Open the app full screen on the tower's screen when the Pi starts, and turn its backlight off while the page is dark |
+| [T-0522](tasks/T-0522-take-the-touch-at-a-piles-edge-out-of-b-002.md) | qa | done |  | Take the touch at a pile's edge out of B-002, and retire the script behind it |
+| [T-0523](tasks/T-0523-say-how-long-the-calibration-takes-now-wherever-a-person-reads-it.md) | app | ready |  | Say how long the calibration takes now, wherever a person or the app reads it |
 | [T-0524](tasks/T-0524-make-room-in-the-walk-throughs-page.md) | demo | ready |  | Make room in the walk-through's page before the next piece makes it too large |
-| [T-0525](tasks/T-0525-put-the-held-carts-three-open-questions-into-b-002-and-b-007.md) | qa | todo | waits on T-0522 | Put the held cart's three open questions into B-002 and B-007, and say what TH-F12 asks at four columns |
+| [T-0525](tasks/T-0525-put-the-held-carts-three-open-questions-into-b-002-and-b-007.md) | qa | ready |  | Put the held cart's three open questions into B-002 and B-007, and say what TH-F12 asks at four columns |
 | [T-0526](tasks/T-0526-keep-the-readme-pictures-job-from-timing-out-on-a-screenshot.md) | demo | ready |  | Keep the README pictures' job from running out of time on a screenshot |
+| [T-0527](tasks/T-0527-send-b-002s-slope-touch-to-a-pocket-that-has-a-slope.md) | qa | ready |  | Send B-002's touch on a slope to a pocket that has a slope, and say how far its wall may reach |
+| [T-0528](tasks/T-0528-draw-the-pick-rigs-test-pocket.md) | cad | ready |  | Draw P-005, the pick rig's test pocket for 100 cards with the machine's lead-in |
+| [T-0529](tasks/T-0529-put-the-towers-screen-into-the-first-build-and-b-001.md) | qa | ready |  | Put the tower's screen into the first build's bench page, and run B-001's browser the way the machine does |
+| [T-0530](tasks/T-0530-return-the-towers-screen-to-home-when-nobody-touches-it.md) | app | ready |  | Return the tower's screen to Home after two minutes without a touch, as the wireframes say |
+| [T-0531](tasks/T-0531-hold-the-calibration-figures-on-the-bench-pages-to-their-sources.md) | qa | ready |  | Hold the calibration figures that the bench pages and thresholds quote to their sources, by a check |
+| [T-0532](tasks/T-0532-give-an-unread-card-its-own-row-back-at-the-floor.md) | app | ready |  | Give a card the camera could not read its own row back at the pocket's floor, when only one card can be it |
+| [T-0534](tasks/T-0534-settle-what-the-pump-and-valve-run-on.md) | mech | done |  | Settle what the pump and the valve run on, or name a pair whose 24 V rating is published, before the one order |
+| [T-0535](tasks/T-0535-draw-the-boards-and-the-power-parts-as-they-are.md) | demo | todo | waits on T-0524 | Draw the boards and the power parts on the page as they are, not as boxes |
+| [T-0536](tasks/T-0536-draw-the-air-parts-as-they-are.md) | demo | todo | waits on T-0524 | Draw the air parts on the page as they are, with the pump and valve recognisable at their published sizes |
+| [T-0537](tasks/T-0537-have-the-order-point-count-the-bought-parts-cad-does-not-place.md) | sys | todo | waits on T-0512 | Have the order point count the bought parts that only the demo's list places |
+| [T-0538](tasks/T-0538-warn-when-the-card-datas-pin-falls-behind-the-newest-index.md) | fw | ready |  | Warn when the pinned card data falls behind the newest published index, and move the pin when there is a newer one |
+| [T-0539](tasks/T-0539-draw-the-gantry-kit-that-is-bought.md) | cad | ready |  | Draw the gantry plate of the kit that is bought, with its two middle-row holes, and have B-002 step 45 measure what its page leaves out |
+| [T-0541](tasks/T-0541-draw-the-valves-screws-and-the-pumps-collars.md) | cad | ready |  | Draw the valve's two screw holes in the board deck and move the pump's collars in, from the published sizes, and put the screws in the register |
+| [T-0542](tasks/T-0542-hold-the-chapter-numbers-the-app-names-to-the-guides-headings.md) | docs | todo | waits on T-0510 | Hold the chapter numbers the app names to the guides' headings, by a check |
+| [T-0543](tasks/T-0543-take-prices-and-stock-out-of-icd-02-or-hold-them-to-the-register.md) | elec | ready |  | Take prices and stock counts out of ICD-02, or hold them to the register by a check |
+| [T-0544](tasks/T-0544-say-whether-a-2-gb-pi-still-holds-recognition-beside-the-screens-browser.md) | vision | ready |  | Say whether a 2 GB Pi still holds recognition beside the screen's browser, now that the browser's size is measured in CI |
 
 ## F2
 
@@ -568,4 +592,6 @@ Gates ticked: G0, G1, G2
 | Task | Lane | Status | Waiting on | Title |
 | --- | --- | --- | --- | --- |
 | [T-0044](tasks/T-0044-check-picker-clearance-across-the-whole.md) | sim | dropped |  | Check picker clearance across the whole wall |
-| [T-0502](tasks/T-0502-re-read-every-price-that-passes-30-days.md) | bom | ready |  | Re-read every price that passes 30 days before the order point, and the order page's "Re-read before ordering" list |
+| [T-0502](tasks/T-0502-re-read-every-price-that-passes-30-days.md) | bom | done |  | Re-read every price that passes 30 days before the order point, and the order page's "Re-read before ordering" list |
+| [T-0533](tasks/T-0533-find-stock-for-the-gantry-kits-and-the-joint-contacts.md) | bom | done |  | Find a source in stock for the lift's gantry kits and the joint contacts, and re-read the rows that pass 30 days by 2027-01-10 |
+| [T-0540](tasks/T-0540-read-the-rows-that-pass-30-days-in-january.md) | bom | ready |  | Read the four rows that pass 30 days by 2027-01-10 and those due by 2027-01-25, or move them to pages that can be read |
