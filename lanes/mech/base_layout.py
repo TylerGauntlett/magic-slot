@@ -179,10 +179,17 @@ SENSOR = (25.4, 25.4, 8.0)
 PUMP_FEET_H = 5.0                                 # mm rubber feet [assumed]
 
 
+LEVER_TALL, LEVER_NAME = max((max(_comb[2], d), n) for n, (_, _, d) in B.LEVER_BODY.items())   # 18.8, 221-412: either type may stand in any cell
+LEVER_TAG = (f"three cells for WAGO 221-412 or 221-413, each connector standing on end on its closed end, wires up: {LEVER_TALL} tall, the {LEVER_NAME}'s depth "
+             f"[verified: the maker's two sheets, 2026-12-27, their addresses beside cad's LEVER_BODY (T-0478)] (the comb's own wall is {_comb[2]:g}); {B.LEVER_WIRE:g} above for the wires to turn over [assumed: cad LEVER_WIRE]")
+
+
 def comb(which):
+    """A comb with a connector standing on end in every cell: the comb's outline, as tall as the tallest connector (T-0484).
+    That a connector fits its cell across and along, and is held by the wall, is cad's to check (`lever_checks()`)."""
     x0, y0, n, deck = B.LEVER_RACKS[which]
-    cw, cd, ch, t = _comb
-    return on(((x0, x0 + n * (cw + t) + t), (y0, y0 + cd + 2 * t)), ch, DECK_TOP if deck else FLOOR_Z)
+    cw, cd, _, t = _comb
+    return on(((x0, x0 + n * (cw + t) + t), (y0, y0 + cd + 2 * t)), LEVER_TALL, DECK_TOP if deck else FLOOR_Z)
 
 
 # --- the parts ----------------------------------------------------------------------------------------------------
@@ -218,8 +225,8 @@ PARTS = {
     "light regulator": ("base 1", *seat((*_reg, FLOOR_Z + B.REG_FEET, FLOOR_Z + B.REG_FEET + 17.5)), (10, 10, 0.5, 1, 2, 5),
                         "DDR-15G-5, 90 x 54.5 x 17.5 [assumed: as ADR-0019 reads DigiKey's page]; 10 mm of terminal room each end [assumed]",
                         "front compartment floor, on two rails (cad REG_BODY)"),
-    "lever connectors, floor comb": ("base 1", *comb("pi"), (0, 0, 0, 0, 0, 20), "three WAGO 221-413 cells [assumed]; 20 for the wires standing out [assumed]", "beside the regulator (cad LEVER_RACKS)"),
-    "lever connectors, deck comb": ("base 2", *comb("board"), (0, 0, 0, 0, 0, 20), "three WAGO 221-413 cells [assumed]; 20 for the wires standing out [assumed]", "on base 2's deck (cad LEVER_RACKS)"),
+    "lever connectors on end, floor comb": ("base 1", *comb("pi"), (0, 0, 0, 0, 0, B.LEVER_WIRE), LEVER_TAG, "beside the regulator (cad LEVER_RACKS)"),
+    "lever connectors on end, deck comb": ("base 2", *comb("board"), (0, 0, 0, 0, 0, B.LEVER_WIRE), LEVER_TAG, "on base 2's deck (cad LEVER_RACKS)"),
     "24 V jack": ("tower base", *seat(B.JACK_BODY, -TOWER, DZ), (0, 2, 3, 3, 1.5, 1.5),
                   "38 x 14 x 12 body [assumed]; barrel 2.5 x 5.5 [verified: https://parts-express.com/2.5-x-5.5mm-Power-Jack-to-Screw-Terminals-335-373, 2026-12-04, via components.json]",
                   "through the tower base's left (outer) wall, on its cradle (cad JACK_BODY)"),
@@ -484,7 +491,7 @@ print()
 print("Layout (bin frame, body box; keep-clear box grows it by the plug and air room):")
 for n, (base, size, centre, grow, tag, why) in PARTS.items():
     b = bodies[n]
-    print(f"  {n:<28} {base:<10} centre ({centre[0]:7.2f}, {centre[1]:6.2f}, {centre[2]:6.2f})  x {b[0]:7.2f}..{b[1]:7.2f}  "
+    print(f"  {n:<34} {base:<10} centre ({centre[0]:7.2f}, {centre[1]:6.2f}, {centre[2]:6.2f})  x {b[0]:7.2f}..{b[1]:7.2f}  "
           f"y {b[2]:6.2f}..{b[3]:6.2f}  z {b[4]:6.2f}..{b[5]:6.2f}  {why}. Size: {tag}")
 floor_used = sum((c[1] - c[0]) * (c[3] - c[2]) for n, c in clear.items() if "Pi " not in n and "button" not in n) / 100.0
 print(f"Floor and deck used by the parts with their room: {floor_used:.0f} cm2; ADR-0027 section 5 budgeted 270 of 517. A figure, not a check: checks 1 to 3 decide what fits")

@@ -20,11 +20,11 @@ jobs:
   release:
     name: release checks
     runs-on: ubuntu-24.04
-    timeout-minutes: 5
+    timeout-minutes: 10                    # about 1 min; the room is for a day when GitHub is slow (T-0485)
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 0
+          fetch-depth: 2                   # the pull request merged into its base, and its two parents: base, head
       - uses: actions/setup-python@v5
         with:
           python-version: "3.13"
@@ -40,21 +40,33 @@ jobs:
         run: python3 lanes/qa/release_checks.py --test
       - name: The baseline only goes down
         if: github.event_name == 'pull_request'
-        env:
-          BASE: ${{ github.event.pull_request.base.sha }}
         run: |
           python3 - <<'PY'
-          import os, re, subprocess
+          import re, subprocess
+          FILE = "lanes/qa/release_checks.py"
+          def git(*args):   # a git that fails stops the step: a base that cannot be read must not read as "no baseline"
+              r = subprocess.run(["git", *args], capture_output=True, text=True)
+              if r.returncode:
+                  raise SystemExit(f"::error::cannot read the base commit: git {' '.join(args)}: {r.stderr.strip()}")
+              return r.stdout
           def baseline(text):
               m = re.search(r"^BASELINE = (\{.*\})$", text, re.M)
               return eval(m.group(1), {}) if m else None
-          now = baseline(open("lanes/qa/release_checks.py").read())
-          old = subprocess.run(["git", "show", f"{os.environ['BASE']}:lanes/qa/release_checks.py"],
-                               capture_output=True, text=True)
-          before = baseline(old.stdout) if old.returncode == 0 else None
-          if before is None:
-              print("no baseline on the base branch yet; nothing to compare")
+          # GitHub checks out the merge of the pull request into its base; the first parent is the base it was merged with
+          parents = git("rev-list", "--parents", "-n", "1", "HEAD").split()[1:]
+          if len(parents) != 2:
+              raise SystemExit(f"::error::HEAD is not a merge into the base branch (parents: {parents}); nothing to compare with")
+          base = parents[0]
+          now = baseline(open(FILE).read())
+          if now is None:
+              raise SystemExit(f"::error::no BASELINE line in {FILE}")
+          if not git("ls-tree", "--name-only", base, "--", FILE).strip():
+              print(f"{FILE} does not exist at the base {base}; nothing to compare")
               raise SystemExit(0)
+          before = baseline(git("show", f"{base}:{FILE}"))
+          if before is None:
+              raise SystemExit(f"::error::no BASELINE line in {FILE} at the base {base}")
+          print(f"base {base}")
           def rose(old, new):   # a count may not rise; a set (unknown IDs, T-0138) may not gain a member
               if isinstance(new, set):
                   return bool(new - old) if isinstance(old, set) else len(new) > old

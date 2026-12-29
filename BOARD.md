@@ -23,19 +23,7 @@ Gates ticked: G0, G1, G2
 
 ## Ready
 
-- `T-0455` [vision] P3 — Make the real-images scoring job fail on a certain and wrong answer, as the station-camera job does
-- `T-0456` [cad] P3 — Give the motor cables' spare length a drawn place in the bases
-- `T-0458` [sys] P3 — Settle the sys report's "not yet shown in the blueprint" note against the panel that was built
-- `T-0459` [elec] P3 — Run the cover sensor and the cover-hold sums for an N52 magnet, and say whether the magnets may change seller
-- `T-0462` [docs] P3 — Write "Open column 2" in the user manual, and say how a silent controller and an unread sensor are put right
-- `T-0470` [sys] P3 — Bring the architecture's parts figures and the lock sweep's stated period up to what is true, and hold the first to the register
-- `T-0473` [cad] P3 — Build the print set and the print plan in the release folder (order-point line OP-9)
-- `T-0474` [vision] P3 — Settle whether the camera's pale flat cable over the photo bay must be blackened or covered
-- `T-0475` [demo] P3 — State every position once, so the order point's line OP-5 can be met, or say what the line should read
-- `T-0477` [docs] P3 — Say in the guide that the thread locker is brushed on and dries before the screw goes in
-- `T-0480` [fw] P3 — Let the motor check say what the setup guide says after the 24 V plug was out, and run the reader's own commands in CI
-- `T-0481` [qa] P3 — Write the bench page for the first build, with a pass mark for everything the design left to the first machine
-- `T-0482` [mech] P3 — Choose the peel posts' set-back and spacing for how far a held card hangs, as well as for doubles
+- `T-0506` [bom] P1 — Count the filament spools from the slicer's grams, so the parts list holds the black PLA the print plan needs
 - `T-0484` [mech] P3 — Give the lever connectors in the bases' combs their real height, standing on end, in the base layout check
 - `T-0485` [qa] P3 — Fetch only the commits the release checks need, so a slow checkout does not cancel a required check
 - `T-0486` [mech] P3 — Hold the track motor's radial load at a jam against what its sheet allows, and say what happens if it is over
@@ -49,6 +37,14 @@ Gates ticked: G0, G1, G2
 - `T-0500` [app] P3 — Fetch newer card data from the app, or decide that it comes only with a new install and say so in both guides
 - `T-0501` [demo] P3 — Take a column off in the playground, and name each calibration there as the app does
 - `T-0502` [bom] P3 — Re-read every price that passes 30 days before the order point, and the order page's "Re-read before ordering" list
+- `T-0503` [docs] P3 — Tell the builder to tie the spare motor cable to its three saddles, and to square the beam in front as well as behind
+- `T-0504` [demo] P3 — Bring the demo report's "What it does not show yet" up to date, and fail the build on a shared number's source with two owners
+- `T-0505` [cad] P3 — Read the magnets' grade from one place in the three scripts that use it, and the covers' weights from the drawing
+- `T-0507` [sim] P3 — Run the commands of the first-build page on the simulated machine, as they are printed
+- `T-0508` [vision] P3 — Set the photo station's focus for a card the pick head has bowed, and check the reader on one
+- `T-0509` [mech] P3 — Say whether the top guide rail stays up with both struts beside one column off, and whether tape is enough to hold the posts
+- `T-0511` [sys] P3 — Bring the release manifest's status column up to date, and hold it by a check so it cannot go stale before the order point
+- `T-0513` [elec] P3 — Narrow ICD-02 section 7's assumed "no other piece is in the way" to what the drawing now shows, and keep it true by a check
 
 ## F0
 
@@ -490,14 +486,14 @@ Gates ticked: G0, G1, G2
 | [T-0452](tasks/T-0452-read-op-8-as-adr-0023-amendment-1-has-it.md) | qa | done |  | Read OP-8 as ADR-0023 Amendment 1 has it, so the order point can be met |
 | [T-0453](tasks/T-0453-name-the-register-row-of-the-last-small-parts.md) | cad | done |  | Name the register row of the magnets, reeds, shim and pins, and draw the joint contacts, pump feet and polarising film |
 | [T-0454](tasks/T-0454-build-the-four-routes-icd-04-has-and-the-service-has-not.md) | app | done |  | Build the four routes ICD-04 has and the service has not, and test that every path has one |
-| [T-0455](tasks/T-0455-hold-the-real-images-job-to-no-wrong-certain-answer.md) | vision | ready |  | Make the real-images scoring job fail on a certain and wrong answer, as the station-camera job does |
-| [T-0456](tasks/T-0456-give-the-motor-cables-spare-length-a-place.md) | cad | ready |  | Give the motor cables' spare length a drawn place in the bases |
+| [T-0455](tasks/T-0455-hold-the-real-images-job-to-no-wrong-certain-answer.md) | vision | done |  | Make the real-images scoring job fail on a certain and wrong answer, as the station-camera job does |
+| [T-0456](tasks/T-0456-give-the-motor-cables-spare-length-a-place.md) | cad | done |  | Give the motor cables' spare length a drawn place in the bases |
 | [T-0457](tasks/T-0457-make-a-red-scheduled-run-reach-the-next-session.md) | sys | done |  | Make a red scheduled run reach the next session, and say who looks at the first monthly index refresh |
-| [T-0458](tasks/T-0458-settle-the-sys-reports-not-yet-shown-note.md) | sys | ready |  | Settle the sys report's "not yet shown in the blueprint" note against the panel that was built |
-| [T-0459](tasks/T-0459-try-an-n52-magnet-in-the-cover-sums.md) | elec | ready |  | Run the cover sensor and the cover-hold sums for an N52 magnet, and say whether the magnets may change seller |
+| [T-0458](tasks/T-0458-settle-the-sys-reports-not-yet-shown-note.md) | sys | done |  | Settle the sys report's "not yet shown in the blueprint" note against the panel that was built |
+| [T-0459](tasks/T-0459-try-an-n52-magnet-in-the-cover-sums.md) | elec | done |  | Run the cover sensor and the cover-hold sums for an N52 magnet, and say whether the magnets may change seller |
 | [T-0460](tasks/T-0460-lead-in-the-lids-at-the-towers-seam.md) | cad | done |  | Lead in the two edges at the lift tower's seam by 2.5 mm over the lift's home line |
 | [T-0461](tasks/T-0461-write-the-boards-firmware-and-start-the-pi-on-the-open-bases.md) | docs | done |  | Move the board's firmware and the Pi's first start into the assembly guide, on the open bases |
-| [T-0462](tasks/T-0462-write-open-column-2-in-the-user-manual.md) | docs | ready |  | Write "Open column 2" in the user manual, and say how a silent controller and an unread sensor are put right |
+| [T-0462](tasks/T-0462-write-open-column-2-in-the-user-manual.md) | docs | done |  | Write "Open column 2" in the user manual, and say how a silent controller and an unread sensor are put right |
 | [T-0463](tasks/T-0463-say-in-the-app-what-the-wireframes-say-on-faults-and-the-camera.md) | app | done |  | Say in the app what the wireframes say on faults, the camera's calibration and Stop now |
 | [T-0464](tasks/T-0464-make-homes-first-raise-safe-where-the-switch-has-nothing-over-it.md) | mech | done |  | Make HOME's first raise safe where the lift's home switch has nothing over it |
 | [T-0465](tasks/T-0465-draw-the-bridge-under-position-7-and-the-seams.md) | cad | done |  | Draw the bridge across position 7's opening and the 1.0 mm lead-ins at the bin seams |
@@ -505,19 +501,19 @@ Gates ticked: G0, G1, G2
 | [T-0467](tasks/T-0467-tell-the-person-to-slide-the-cart-into-the-tower.md) | app | done |  | Tell the person to slide the cart into the tower when finding home fails |
 | [T-0468](tasks/T-0468-find-the-card-with-the-bridge-in-the-picture.md) | vision | done |  | Check that the card is still found with the bridge across position 7 in the picture |
 | [T-0469](tasks/T-0469-price-the-three-unpriced-lines.md) | bom | done |  | Price the three decided lines that have no price, and settle F-002 and the plug lead's own page |
-| [T-0470](tasks/T-0470-bring-the-architectures-parts-figures-and-the-sweeps-period-up-to-date.md) | sys | ready |  | Bring the architecture's parts figures and the lock sweep's stated period up to what is true, and hold the first to the register |
+| [T-0470](tasks/T-0470-bring-the-architectures-parts-figures-and-the-sweeps-period-up-to-date.md) | sys | done |  | Bring the architecture's parts figures and the lock sweep's stated period up to what is true, and hold the first to the register |
 | [T-0471](tasks/T-0471-bring-th-p16-to-the-room-under-a-held-card.md) | qa | done |  | Bring the bench mark for a hanging card (TH-P16) to the room ICD-01 leaves under a held card |
 | [T-0472](tasks/T-0472-draw-what-holds-the-lenss-polarising-film.md) | cad | done |  | Draw what holds the lens's polarising film, so it turns, stays and clears the lens as it focuses |
-| [T-0473](tasks/T-0473-build-the-print-set-and-the-print-plan.md) | cad | ready |  | Build the print set and the print plan in the release folder (order-point line OP-9) |
-| [T-0474](tasks/T-0474-settle-the-cameras-pale-cable-over-the-photo-bay.md) | vision | ready |  | Settle whether the camera's pale flat cable over the photo bay must be blackened or covered |
-| [T-0475](tasks/T-0475-state-every-position-once.md) | demo | ready |  | State every position once, so the order point's line OP-5 can be met, or say what the line should read |
+| [T-0473](tasks/T-0473-build-the-print-set-and-the-print-plan.md) | cad | done |  | Build the print set and the print plan in the release folder (order-point line OP-9) |
+| [T-0474](tasks/T-0474-settle-the-cameras-pale-cable-over-the-photo-bay.md) | vision | done |  | Settle whether the camera's pale flat cable over the photo bay must be blackened or covered |
+| [T-0475](tasks/T-0475-state-every-position-once.md) | demo | done |  | State every position once, so the order point's line OP-5 can be met, or say what the line should read |
 | [T-0476](tasks/T-0476-write-chapter-21-the-photo-station.md) | docs | done |  | Write chapter 21 of the assembly guide, the photo station's camera, lights and polarising films |
-| [T-0477](tasks/T-0477-brush-the-thread-locker-on-and-let-it-dry.md) | docs | ready |  | Say in the guide that the thread locker is brushed on and dries before the screw goes in |
+| [T-0477](tasks/T-0477-brush-the-thread-locker-on-and-let-it-dry.md) | docs | done |  | Say in the guide that the thread locker is brushed on and dries before the screw goes in |
 | [T-0478](tasks/T-0478-give-the-strips-clips-and-the-camera-screws-their-place.md) | cad | done |  | Give the light strips' clips, the lights' two connectors and the camera's screws a place in the photo station |
 | [T-0479](tasks/T-0479-start-adding-and-emptying-a-column-from-the-app.md) | app | done |  | Let a person start "Add a column" and "Empty a column" from the app, and say a missing column and a lost calibration in ICD-04's words |
-| [T-0480](tasks/T-0480-let-the-motor-check-say-what-the-setup-guide-says.md) | fw | ready |  | Let the motor check say what the setup guide says after the 24 V plug was out, and run the reader's own commands in CI |
-| [T-0481](tasks/T-0481-write-the-bench-page-for-the-first-build.md) | qa | ready |  | Write the bench page for the first build, with a pass mark for everything the design left to the first machine |
-| [T-0482](tasks/T-0482-choose-the-peel-posts-for-the-hang-as-well-as-for-doubles.md) | mech | ready |  | Choose the peel posts' set-back and spacing for how far a held card hangs, as well as for doubles |
+| [T-0480](tasks/T-0480-let-the-motor-check-say-what-the-setup-guide-says.md) | fw | done |  | Let the motor check say what the setup guide says after the 24 V plug was out, and run the reader's own commands in CI |
+| [T-0481](tasks/T-0481-write-the-bench-page-for-the-first-build.md) | qa | done |  | Write the bench page for the first build, with a pass mark for everything the design left to the first machine |
+| [T-0482](tasks/T-0482-choose-the-peel-posts-for-the-hang-as-well-as-for-doubles.md) | mech | done |  | Choose the peel posts' set-back and spacing for how far a held card hangs, as well as for doubles |
 | [T-0483](tasks/T-0483-judge-the-last-reading-of-the-calibrations-check.md) | app | done |  | Stop the calibration at a pocket whose last reading is still too far from its bin's fit, and name it |
 | [T-0484](tasks/T-0484-give-the-lever-connectors-their-real-height-in-the-base-layout.md) | mech | ready |  | Give the lever connectors in the bases' combs their real height, standing on end, in the base layout check |
 | [T-0485](tasks/T-0485-fetch-only-the-commits-the-release-checks-need.md) | qa | ready |  | Fetch only the commits the release checks need, so a slow checkout does not cancel a required check |
@@ -537,6 +533,18 @@ Gates ticked: G0, G1, G2
 | [T-0499](tasks/T-0499-keep-an-unread-card-in-its-place-in-a-pocket-check.md) | app | ready |  | Keep an unread card in its place among a pocket check's readings, and let the floor's match take the job's new cards |
 | [T-0500](tasks/T-0500-fetch-newer-card-data-from-the-app-or-say-it-comes-with-an-install.md) | app | ready |  | Fetch newer card data from the app, or decide that it comes only with a new install and say so in both guides |
 | [T-0501](tasks/T-0501-take-a-column-off-in-the-playground.md) | demo | ready |  | Take a column off in the playground, and name each calibration there as the app does |
+| [T-0503](tasks/T-0503-tie-the-spare-coil-to-its-saddles-and-square-the-beam-front-and-back.md) | docs | ready |  | Tell the builder to tie the spare motor cable to its three saddles, and to square the beam in front as well as behind |
+| [T-0504](tasks/T-0504-bring-the-demo-reports-not-yet-shown-section-up-to-date.md) | demo | ready |  | Bring the demo report's "What it does not show yet" up to date, and fail the build on a shared number's source with two owners |
+| [T-0505](tasks/T-0505-read-the-magnets-grade-and-the-covers-weights-from-one-place.md) | cad | ready |  | Read the magnets' grade from one place in the three scripts that use it, and the covers' weights from the drawing |
+| [T-0506](tasks/T-0506-order-the-black-filament-the-slicer-counts.md) | bom | ready |  | Count the filament spools from the slicer's grams, so the parts list holds the black PLA the print plan needs |
+| [T-0507](tasks/T-0507-run-the-first-build-pages-commands-on-the-simulated-machine.md) | sim | ready |  | Run the commands of the first-build page on the simulated machine, as they are printed |
+| [T-0508](tasks/T-0508-set-the-focus-and-check-the-reader-on-a-bowed-card.md) | vision | ready |  | Set the photo station's focus for a card the pick head has bowed, and check the reader on one |
+| [T-0509](tasks/T-0509-say-whether-the-top-rail-stays-up-with-both-struts-beside-a-column-off.md) | mech | ready |  | Say whether the top guide rail stays up with both struts beside one column off, and whether tape is enough to hold the posts |
+| [T-0510](tasks/T-0510-name-b-007-at-the-guides-steps-and-close-chapter-0s-print-plan-marks.md) | docs | todo | waits on T-0503, T-0506 | Name the first-build bench page at the nine guide steps it reads, and close chapter 0's two open marks on the print plan |
+| [T-0511](tasks/T-0511-bring-the-release-manifests-status-column-up-to-date.md) | sys | ready |  | Bring the release manifest's status column up to date, and hold it by a check so it cannot go stale before the order point |
+| [T-0512](tasks/T-0512-let-op-7-read-a-reports-not-yet-shown-note-in-any-wording.md) | sys | todo | waits on T-0504 | Let the order point's OP-7 read a lane report's "not yet shown" note in every wording in use |
+| [T-0513](tasks/T-0513-narrow-icd-02-section-7s-assumed-for-the-drawn-way-out-of-the-bins.md) | elec | ready |  | Narrow ICD-02 section 7's assumed "no other piece is in the way" to what the drawing now shows, and keep it true by a check |
+| [T-0514](tasks/T-0514-decide-whether-the-magnets-move-to-a-seller-already-in-the-order.md) | bom | todo | waits on T-0505 | Decide whether the cover magnets (S-041) move to a seller already in the order, now that a stronger grade passes the cover sums |
 
 ## F2
 

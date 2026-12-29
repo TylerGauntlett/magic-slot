@@ -3,13 +3,13 @@ id: T-0484
 title: Give the lever connectors in the bases' combs their real height, standing on end, in the base layout check
 lane: mech
 phase: F1
-status: todo
+status: done
 priority: 3
 model: opus
 depends_on: [T-0478]
 needs: none
 outputs: [lanes/mech/base_layout.py, lanes/mech/findings/T-0484.md]
-claimed_by:
+claimed_by: R-20261229-0033-worker-T-0484
 ---
 
 ## Goal
@@ -25,10 +25,10 @@ is 18.6 to 18.8 mm tall, with its wires turning over above it.
 
 ## Acceptance criteria
 
-- [ ] Both rows take their height from `LEVER_BODY` and the room for the wires from `LEVER_WIRE`, not from a second copy of the numbers; the rows' words say that a connector stands on end.
-- [ ] The layout check passes with the taller bodies, or the finding names what is in the way and what was moved.
-- [ ] Any table that prints these rows is regenerated, and the workflow that runs the script passes.
-- [ ] Finding with evidence tags, Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
+- [x] Both rows take their height from `LEVER_BODY` and the room for the wires from `LEVER_WIRE`, not from a second copy of the numbers; the rows' words say that a connector stands on end.
+- [x] The layout check passes with the taller bodies, or the finding names what is in the way and what was moved.
+- [x] Any table that prints these rows is regenerated, and the workflow that runs the script passes.
+- [x] Finding with evidence tags, Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
 
 ## Out of scope
 
