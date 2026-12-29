@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0267: `release/firmware/README.md:18` still says "power the board, wait, power off"; → see `lanes/docs/findings/T-0267.md`
 - from T-0279: `GOTO_POCKET` 7 and 1 are accepted by machine.cfg and a following `TOUCH` probes where there is no floor. → see `lanes/sim/findings/T-0279.md`
 - from T-0288: TH-H6's mark now follows mech's relief and `MARGIN_WANTED`; → see `lanes/qa/findings/T-0288.md`
 - from T-0287: `RELIEF_BIN` and `BAND_Y` are untouched top-level literals. → see `lanes/mech/findings/T-0287.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0516: ICD-03 section 6 (b) rewritten in steps 2 and 4, its figures computed again; → see `lanes/sim/findings/T-0516.md`
 - from T-0519: a change of `[stepper_x]` `position_max` or `homing_speed`, or a new macro that goes by way of `_GOTO`, fails `test_track_look.py` until the service's limit or list follows → see `lanes/app/findings/T-0519.md`
 - from T-0521: `check-motors.py start` needs no change: the screen goes from "Not set up yet" to the app by itself when the service answers → see `lanes/app/findings/T-0521.md`
+- from T-0503: the pinned guide release is one edit further behind (OP-10; → see `lanes/docs/findings/T-0503.md`

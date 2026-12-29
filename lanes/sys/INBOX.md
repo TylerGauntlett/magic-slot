@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0317: `sync/DIGEST.md`'s watch line on `collide`'s 8 min limit (T-0317) can go; → see `lanes/qa/findings/T-0317.md`
 - from T-0290: ADR-0003's lift row and its line on taking out backlash still name an anti-backlash nut; → see `lanes/mech/findings/T-0290.md`
 - from T-0294: `docs/interfaces/README.md` rows 8 and 18 still read "open" though ICD-06 sections 1a and 3 settled both; → see `lanes/vision/findings/T-0294.md`
 - from T-0297: `.github/workflows/sim-klipper.yml` now also runs when ICD-01 changes, because it imports `section_check.py`, which reads ICD-01. → see `lanes/mech/findings/T-0297.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0485: the digest's list of CI limits can carry `release checks` 10 min; → see `lanes/qa/findings/T-0485.md`
 - from T-0496: `sim e2e` is no longer near its 20 min limit; → see `lanes/sim/findings/T-0496.md`
 - from T-0521: `release/MANIFEST.md`'s row "Pi software" can name the screen's service; → see `lanes/app/findings/T-0521.md`
+- from T-0504: OP-7 by hand is not met while 13 bought parts are boxes (ADR-0026, O-4). → see `lanes/demo/findings/T-0504.md`
