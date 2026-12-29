@@ -929,6 +929,121 @@ def camera_report(tall, groups, make, ident, wrong, info):
     return "\n".join(L)
 
 
+# ---------------------------------------------------------------- bowed (T-0508)
+#
+# The same real cards held in the station of ICD-06 section 1a, flat and bent by the pick head (`synth.StationBow`: further from the
+# lens, foreshortened, out of focus where it leaves the focus), found through a station calibration as on the machine. Every row has
+# the same cards, poses, noise and light, so a photo is compared with itself.
+
+BOWED_LEVELS = ("expected", "harsh")
+BOWED_CALIBRATIONS = 10      # station calibrations a row, each from five cards; each serves a tenth of the photos
+BOWED_NAME_LOSS = 0.03       # share of names a bowed row may lose against the flat one at "expected" [assumed]: 3 of 100, inside TH-R3's 10
+
+
+def bowed_job(job):
+    """One calibration and the photos that use it: [(row, level, card, Result)]."""
+    row, level, k, cards, cal_cards = job
+    _, bow, cal_bows = synth.BOWED_ROWS[row]
+    li = BOWED_LEVELS.index(level)
+
+    def master(i):
+        r = _WORK["rows"][i]
+        return cv2.resize(cv2.imread(str(_WORK["data"] / "large" / face_file(r, r["face"]))), (synth.MW, synth.MH), interpolation=cv2.INTER_CUBIC)
+
+    def shoot(i, seed, b):
+        return synth.station_photo(master(i), np.random.default_rng(seed), level=level, margin=1.36, bridge=synth.StationBridge(), bow=b)
+    for five in cal_cards:                              # `calibrate` refused the pictures: five others, as the machine's user is told
+        shots = [shoot(i, (508, li, k, j), cal_bows[(k + j) % len(cal_bows)]) for j, i in enumerate(five)]
+        try:
+            cal = recog.calibrate(shots[0][1], [s[0] for s in shots], synth.PX_PER_MM)
+            break
+        except ValueError as err:
+            print(f"bowed: calibration {k} of row {row}, {level}, refused: {err}", file=sys.stderr, flush=True)
+    else:
+        raise RuntimeError("no calibration from three sets of cards")
+    out = []
+    for i in cards:
+        res = _WORK["index"].identify(shoot(i, (509, li, i), bow)[0], station=cal)
+        res.timings, res.candidates = {}, list(res.candidates)[:13]
+        out.append((row, level, i, res))
+    return out
+
+
+def cmd_bowed(a):
+    data = pathlib.Path(a.data)
+    cv2.setNumThreads(1)
+    os.environ["OMP_THREAD_LIMIT"] = "1"
+    sample, _, _, _ = load_sample(data, a.extra)
+    rows, index, _, _ = build_index(data, sample)
+    _WORK.update(rows=rows, index=index, data=data)
+    order = [int(i) for i in np.random.default_rng(508).permutation(len(rows))]
+    cards, spare = order[:a.n], order[a.n:] or order                    # the calibration's cards are others, when there are any
+    five = recog.CALIBRATION_CARDS
+    jobs = [(row, level, k, cards[k::BOWED_CALIBRATIONS], [[spare[(five * (k + BOWED_CALIBRATIONS * again) + j) % len(spare)] for j in range(five)] for again in range(3)])
+            for level in BOWED_LEVELS for row in range(len(synth.BOWED_ROWS)) for k in range(BOWED_CALIBRATIONS)]
+    t = time.perf_counter()
+    workers, results = a.workers or os.cpu_count() or 1, []
+    import multiprocessing
+    with multiprocessing.get_context("fork").Pool(workers) as pool:
+        for n, r in enumerate(pool.imap_unordered(bowed_job, jobs), 1):
+            results += r
+            print(f"bowed: {n}/{len(jobs)} calibrations, {time.perf_counter() - t:.0f} s", file=sys.stderr, flush=True)
+    found = {(row, level, i): res for row, level, i, res in results}
+    print(bowed_report(found, rows, time.perf_counter() - t, workers))
+    if a.check:
+        exit_on(bowed_faults(bowed_tallies(found, rows)))
+
+
+def bowed_tallies(found, rows):
+    tall = collections.defaultdict(Tally)
+    for (row, level, i), res in found.items():
+        tall[row, level].add(res, rows[i])
+    return tall
+
+
+def bowed_faults(tall):
+    """Why the run must not be green: an empty row, a certain answer that is wrong, nothing certain, or a bow that costs names."""
+    want = [(row, level) for level in BOWED_LEVELS for row in range(len(synth.BOWED_ROWS))]
+    faults = [f for row, level in want for f in tally_faults(f"{level}, {synth.BOWED_ROWS[row][0]}", tall.get((row, level)))]
+    if faults:
+        return faults
+    if not any(tall[k].conf for k in want):
+        return ["no photo was reported confident, so 0 confident and wrong shows nothing"]
+    flat = tall[0, "expected"]
+    return [f"expected, {synth.BOWED_ROWS[row][0]}: name right {pct(t.name, t.n)}, flat {pct(flat.name, flat.n)}: more than {BOWED_NAME_LOSS:.0%} lost"
+            for row in range(1, len(synth.BOWED_ROWS)) for t in [tall[row, "expected"]] if t.name / t.n < flat.name / flat.n - BOWED_NAME_LOSS]
+
+
+def bowed_report(found, rows, wall, workers):
+    run_url = "local run, not CI"
+    if os.environ.get("GITHUB_RUN_ID"):
+        run_url = f"{os.environ['GITHUB_SERVER_URL']}/{os.environ['GITHUB_REPOSITORY']}/actions/runs/{os.environ['GITHUB_RUN_ID']}"
+    tall = bowed_tallies(found, rows)
+    n = max((t.n for t in tall.values()), default=0)
+    L = ["# Real cards, flat and bowed by the pick head\n",
+         "Generated by `software/recognition/real_eval.py bowed` in the `vision real` workflow (T-0508). Do not edit by hand.",
+         f"Run: {run_url}, {time.strftime('%Y-%m-%d', time.gmtime())}. Real card scans, drawn into the photo station with [assumed] light, noise and bend: "
+         "**computed, not measured**.\n",
+         f"{n} cards, {len(rows):,} index rows, {BOWED_CALIBRATIONS} station calibrations a row, each from {recog.CALIBRATION_CARDS} cards (flat ones for the first row, "
+         "cards bowed by 0, 2 and 4.3 mm in turn for the others). Lost and gained count single photos against the first row of the level. The scans hold about "
+         "7.6 px/mm, a quarter of the camera's, so fewer printings are certain here than the station should give: compare rows, not levels with the bench.\n",
+         "| Level | The card | Focus beyond a flat card | Name right | Names lost / gained | Exact printing right | Reported confident | Confident lost / gained | "
+         "Confident and wrong printing | …of which wrong card name | No card |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |"]
+    for level in BOWED_LEVELS:
+        for row, (name, bow, _) in enumerate(synth.BOWED_ROWS):
+            t = tall.get((row, level))
+            if not t:
+                continue
+            moved = []
+            for good in (lambda q, i: q.name == rows[i]["name"], lambda q, i: q.confident):
+                pair = [(good(found[0, level, i], i), good(q, i)) for (r, lv, i), q in found.items() if (r, lv) == (row, level)]
+                moved.append("—" if row == 0 else f"{sum(p and not q for p, q in pair)} / {sum(q and not p for p, q in pair)}")
+            L.append(f"| {level} | {name} | {bow.focus_mm:g} mm | {pct(t.name, t.n)} | {moved[0]} | {pct(t.exact, t.n)} | {pct(t.conf, t.n)} | {moved[1]} | "
+                     f"{t.conf_wrong} | {t.conf_wrong_name} | {t.none} |")
+    L.append(f"\n{sum(t.n for t in tall.values()):,} photos in {wall:.0f} s on {workers} processes.")
+    return "\n".join(L)
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -946,6 +1061,11 @@ def main():
     c.add_argument("--check", action="store_true",
                    help="after the report, exit 1 if a certain answer was wrong or nothing was scored")
     c.set_defaults(fn=cmd_camera)
+    b = sub.add_parser("bowed"); b.add_argument("--data", required=True); b.add_argument("--extra", default=None)
+    b.add_argument("--n", type=int, default=250, help="cards per row"); b.add_argument("--workers", type=int, default=0)
+    b.add_argument("--check", action="store_true",
+                   help="after the report, exit 1 if a certain answer was wrong, nothing was scored, or the bow costs names")
+    b.set_defaults(fn=cmd_bowed)
     a = ap.parse_args()
     a.fn(a)
 

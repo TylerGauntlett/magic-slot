@@ -16,6 +16,7 @@ on:
             "release/firmware/install.sh", "release/firmware/versions.env", ".github/workflows/vision-index.yml",   # test_icd06.py holds ICD-06 section 5 to these (T-0294)
             "lanes/vision/station_geometry.py", "cad/parts/pocket_study.py", "docs/interfaces/ICD-01-mechanical.md",   # this line and the next: what station_geometry.py reads (T-0455)
             "cad/parts/photo_station.py", "cad/bought/camera_module3.py",   # and these two: the camera's cable (T-0474)
+            "lanes/vision/bowed_focus.py", "lanes/mech/peel_posts.py", "lanes/qa/held_card_hang.py", "lanes/mech/lift_tolerance.py", "lanes/fw/home_overtravel.py", "cad/parts/pick_head.py",   # how the head bows a card (T-0508)
             "docs/interfaces/ICD-01-wall.json", "simulation/twin/params.py", "simulation/twin/movetime.py", "simulation/klipper/config/machine.cfg",
             ".github/workflows/vision-real.yml"]
   push:
@@ -24,6 +25,7 @@ on:
             "release/firmware/install.sh", "release/firmware/versions.env", ".github/workflows/vision-index.yml",   # test_icd06.py holds ICD-06 section 5 to these (T-0294)
             "lanes/vision/station_geometry.py", "cad/parts/pocket_study.py", "docs/interfaces/ICD-01-mechanical.md",   # this line and the next: what station_geometry.py reads (T-0455)
             "cad/parts/photo_station.py", "cad/bought/camera_module3.py",   # and these two: the camera's cable (T-0474)
+            "lanes/vision/bowed_focus.py", "lanes/mech/peel_posts.py", "lanes/qa/held_card_hang.py", "lanes/mech/lift_tolerance.py", "lanes/fw/home_overtravel.py", "cad/parts/pick_head.py",   # how the head bows a card (T-0508)
             "docs/interfaces/ICD-01-wall.json", "simulation/twin/params.py", "simulation/twin/movetime.py", "simulation/klipper/config/machine.cfg",
             ".github/workflows/vision-real.yml"]
   workflow_dispatch:
@@ -57,6 +59,8 @@ jobs:
         run: python3 -m pytest software/recognition -q
       - name: Station geometry (the drawn bridge against ICD-01, the bar outside the window, the camera's cable against cad; T-0455, T-0474)
         run: python3 lanes/vision/station_geometry.py
+      - name: The focus for a bowed card (the drawn bow against the head's posts; T-0508)
+        run: python3 lanes/vision/bowed_focus.py
       - name: Restore cached Scryfall sample
         id: cache
         uses: actions/cache/restore@v4
@@ -157,6 +161,53 @@ jobs:
         with:
           name: vision-real-camera-results
           path: results-camera.md
+  bowed-cards:
+    # T-0508: the same real cards held in the photo station flat and bowed by the pick head. Runs beside the other jobs and
+    # downloads nothing. Red when a certain answer is wrong, when nothing was scored, or when the bow costs names.
+    name: recognition on real cards bowed by the pick head
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Install tesseract and Python packages
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q tesseract-ocr
+          pip install -q numpy opencv-python-headless Pillow
+      - name: Restore cached Scryfall sample
+        id: cache
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ env.DATA }}
+          key: ${{ env.CACHE_KEY }}
+      - name: Restore cached printed-line fields
+        id: lines
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ env.LINES }}
+          key: ${{ env.LINES_KEY }}
+      - name: Score real cards bowed by the pick head
+        env:
+          SAMPLE_HIT: ${{ steps.cache.outputs.cache-hit }}
+          LINES_HIT: ${{ steps.lines.outputs.cache-hit }}
+        run: |
+          set -o pipefail
+          if [ "$SAMPLE_HIT" != "true" ] || [ "$LINES_HIT" != "true" ]; then
+            echo "::error::Nothing was scored: the Scryfall sample or its printed-line fields are not in the cache. The job 'recognition on real card images' saves them; when it has finished, re-run this failed job." | tee results-bowed.md
+            cat results-bowed.md >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+          rc=0
+          python3 software/recognition/real_eval.py bowed --check --data "$DATA" --extra "$LINES" | tee results-bowed.md || rc=$?
+          cat results-bowed.md >> "$GITHUB_STEP_SUMMARY"
+          [ "$rc" -eq 0 ] || exit "$rc"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: vision-real-bowed-results
+          path: results-bowed.md
   renumber-audit:
     # T-0101: which sets do not print Scryfall's collector number? Fields from Default Cards pick the candidates;
     # the printed line is read from Scryfall's scans (in memory, a pause after every file, nothing kept). The reads
