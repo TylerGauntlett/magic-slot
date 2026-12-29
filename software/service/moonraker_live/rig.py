@@ -48,7 +48,7 @@ def until(what, seconds: float, every: float = 0.05):
 
 
 class Rig:
-    def __init__(self, folder: Path):
+    def __init__(self, folder: Path, port: int = 7126):       # 7125 is an installed Moonraker's own
         self.folder = Path(folder)
         for part in ("comms", "config", "logs"):
             (self.folder / part).mkdir(parents=True, exist_ok=True)
@@ -63,7 +63,7 @@ class Rig:
             f"[mcu]\nserial: {self.port}\nrestart_method: command\n[save_variables]\nfilename: {self.variables}\n")
         installed = os.environ.get("MOONRAKER_CONF")
         text = Path(installed).read_text() if installed else "[server]\nhost: 127.0.0.1\nport: 7125\nklippy_uds_address: x\n"
-        text = re.sub(r"(?m)^port:.*", "port: 7126", re.sub(r"(?m)^klippy_uds_address:.*", f"klippy_uds_address: {self.klippy}", text))
+        text = re.sub(r"(?m)^port:.*", f"port: {port}", re.sub(r"(?m)^klippy_uds_address:.*", f"klippy_uds_address: {self.klippy}", text))
         (self.folder / "config" / "moonraker.conf").write_text(text)
         state = self.folder / "board.state"
         state.write_bytes(bytes(ctypes.sizeof(State)))

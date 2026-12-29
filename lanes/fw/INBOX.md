@@ -2,8 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0288: TH-H6's mark now follows mech's relief and `MARGIN_WANTED`; → see `lanes/qa/findings/T-0288.md`
-- from T-0287: `RELIEF_BIN` and `BAND_Y` are untouched top-level literals. → see `lanes/mech/findings/T-0287.md`
 - from T-0294: `test_icd06.py` now fails on a changed folder, reserved name, pin name, index format, exit code or manifest field in `install.sh` or `versions.env`; → see `lanes/vision/findings/T-0294.md`
 - from T-0314: `test_macros.py` has one more check, so the count of them in ICD-03's table of checks (63, line 448) is one short. → see `lanes/sim/findings/T-0314.md`
 - from T-0318: the lift's `run_current` stays at 0.31 A. → see `lanes/mech/findings/T-0318.md`
@@ -62,3 +60,5 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0521: `check-motors.py start` needs no change: the screen goes from "Not set up yet" to the app by itself when the service answers → see `lanes/app/findings/T-0521.md`
 - from T-0503: the pinned guide release is one edit further behind (OP-10; → see `lanes/docs/findings/T-0503.md`
 - from T-0500: `INDEX_TAG` is now the only way newer card data reaches a person, so it has to follow the published index. → see `lanes/app/findings/T-0500.md`
+- from T-0534: nothing changes: `machine.cfg`'s "1 = cup connected to the pump" is how the valve works when it is plumbed `IN` to the pump. → see `lanes/mech/findings/T-0534.md`
+- from T-0507: a changed `max_accel` in `machine.cfg` turns `service moonraker` red until B-007's "When done" line has the new value → see `lanes/sim/findings/T-0507.md`

@@ -2,10 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0443: P-028 and P-029 changed again. → see `lanes/cad/findings/T-0443.md`
-- from T-0448: T-0355 reads a guide with six new steps in chapter 4, and B-002's rig uses the same motors: `check-motors.py` shows their directions there too, if the bench page wants it. → see `lanes/fw/findings/T-0448.md`
-- from T-0220: `manifest_rows` in `lanes/qa/release_checks.py` should read OP-8 as ADR-0023 Amendment 1 has it (drawn by cad, drawn in `demo/components.json`, or excluded there with one of five first words). → see `lanes/sys/findings/T-0220.md`
-- from T-0221: TH-R1a and TH-R1b are now enforced on the station-camera photos in CI, at every level, not only reported. → see `lanes/vision/findings/T-0221.md`
 - from T-0222: OP-6's four fields are in `collide.json` under the names `meta/order_point.py` asks for; → see `lanes/demo/findings/T-0222.md`
 - from T-0450: B-002's lift rig could try steps 14.6 to 14.8: whether a tie closes round tube and wires beside the belt → see `lanes/docs/findings/T-0450.md`
 - from T-0240: B-002 stage 1 could count the strands of S-068 and try the motor cable's six-pin end in a motor → see `lanes/elec/findings/T-0240.md`
@@ -62,3 +58,7 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0503: two new figures wait for the first build or B-002: the strip's 0.35 to 0.45 mm (step 14.7) and the coil's size (step 17.10) → see `lanes/docs/findings/T-0503.md`
 - from T-0504: `op3()` and `op4()` in `meta/order_point.py` read cad's manifest only, so 12 parts placed by `demo/components.json` alone, 11 of them boxes, never count; → see `lanes/demo/findings/T-0504.md`
 - from T-0505: B-007 and TH-V1 (b) now read 8.6, 12.1 and 11.4 N; → see `lanes/cad/findings/T-0505.md`
+- from T-0533: B-002's parts table calls S-024 "Unavailable" at its seller; → see `lanes/bom/findings/T-0533.md`
+- from T-0534: B-002 steps 1, 3 and 4, D to F and the part rows follow; → see `lanes/mech/findings/T-0534.md`
+- from T-0507: `thresholds.md` row TH-F14 says "about 10 min" for the 110 round trips; → see `lanes/sim/findings/T-0507.md`
+- from T-0508: B-001 rows A3 and A4 have a sentence more; → see `lanes/vision/findings/T-0508.md`

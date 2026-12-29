@@ -1,4 +1,4 @@
-"""T-0221: a green `vision real` must mean the cards were scored. These tests run the shell text of the workflow's two
+"""T-0221: a green `vision real` must mean the cards were scored. These tests run the shell text of the workflow's three
 scoring steps under the shell GitHub uses, with a stand-in for `python3`, and check that each fails when it should."""
 import os
 import pathlib
@@ -10,7 +10,8 @@ import yaml
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 WORKFLOW = ROOT / ".github" / "workflows" / "vision-real.yml"
 STEPS = {"real-images": ("Score degraded copies of real cards", "results-real.md"),
-         "station-camera": ("Score real cards through the station camera", "results-camera.md")}
+         "station-camera": ("Score real cards through the station camera", "results-camera.md"),
+         "bowed-cards": ("Score real cards bowed by the pick head", "results-bowed.md")}
 
 
 def run_step(tmp_path, job, python_exit, sample="true", lines="true"):
@@ -54,7 +55,7 @@ def test_a_crash_or_a_failed_check_reddens_the_step_and_keeps_the_report(tmp_pat
     assert "the report" in summary
 
 
-@pytest.mark.parametrize("job, command", [("real-images", "eval"), ("station-camera", "camera")])
+@pytest.mark.parametrize("job, command", [("real-images", "eval"), ("station-camera", "camera"), ("bowed-cards", "bowed")])
 def test_a_scoring_step_asks_for_the_check(tmp_path, job, command):
     _, _, args, _ = run_step(tmp_path, job, 0)
     assert f"real_eval.py {command} " in args and "--check" in args.split()
@@ -71,17 +72,19 @@ def test_the_report_is_uploaded_when_the_check_fails(tmp_path, job):
         assert (tmp_path / path).exists(), path
 
 
-def test_the_station_geometry_is_checked():
-    """T-0455: no other workflow runs it. A step of its own, so its exit code is the step's."""
+@pytest.mark.parametrize("script", ["station_geometry.py", "bowed_focus.py"])
+def test_the_station_geometry_is_checked(script):
+    """T-0455, T-0508: no other workflow runs them. A step of its own, so its exit code is the step's."""
     steps = yaml.safe_load(WORKFLOW.read_text())["jobs"]["real-images"]["steps"]
-    step, = [s for s in steps if "station_geometry.py" in s.get("run", "")]
-    assert step["run"].strip() == "python3 lanes/vision/station_geometry.py"
+    step, = [s for s in steps if script in s.get("run", "")]
+    assert step["run"].strip() == f"python3 lanes/vision/{script}"
     assert not step.get("continue-on-error") and "if" not in step
 
 
+@pytest.mark.parametrize("job", ["station-camera", "bowed-cards"])
 @pytest.mark.parametrize("sample, lines", [("", "true"), ("true", ""), ("false", "false")])
-def test_a_cache_miss_fails_the_camera_step_and_says_why(tmp_path, sample, lines):
-    code, out, args, summary = run_step(tmp_path, "station-camera", 0, sample, lines)
+def test_a_cache_miss_fails_the_camera_step_and_says_why(tmp_path, sample, lines, job):
+    code, out, args, summary = run_step(tmp_path, job, 0, sample, lines)
     assert code != 0 and args is None
     assert "::error::Nothing was scored" in out and "re-run" in out
     assert "Nothing was scored" in summary

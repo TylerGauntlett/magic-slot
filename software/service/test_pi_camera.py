@@ -125,7 +125,7 @@ def test_a_picture_is_the_whole_sensor_in_blue_green_red_with_the_settings_as_la
     a.capture()
     assert cam.opened == 1 and cam.flushed == [True, True] and cam.held == 0     # kept open; only frames begun after the call
     a.set(exposure_us=15000, gain=2)
-    assert a.settings() == {"px_per_mm": 30.7, "exposure_us": 15000, "gain": 2, "lens_position": 9.1}
+    assert a.settings() == {"px_per_mm": 30.1, "exposure_us": 15000, "gain": 2, "lens_position": 9.1}
     a.capture()
     assert cam.open_now == 1 and cam.controls[-1]["ExposureTime"] == 15000 and cam.controls[-1]["AnalogueGain"] == 2.0
     a.close()

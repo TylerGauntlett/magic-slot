@@ -243,6 +243,85 @@ class StationMirror:
         return 230 * ((np.maximum(card, 0) / 230) ** 2.2 + self.light * there) ** (1 / 2.2)
 
 
+@dataclass(frozen=True)
+class StationBow:
+    """How the head holds a card over the lens (T-0508; ADR-0006 Amendment 1): the bellows draws its middle up, away from the
+    lens, against two posts either side of the cup. The card bends about its long middle line only, flat under the cup's lip,
+    free outside the posts: `lanes/mech/peel_posts.py`'s strip with the lip holding it, the case that bows most.
+    `lanes/vision/bowed_focus.py` holds the typed figures to that file. All [derived from assumed].
+
+    bow_mm      the card's middle over its long edges: 0, or up to 4.3 with the bellows fully closed
+    held_mm     how far beyond a flat card on the relaxed lip (DISTANCE_MM) the posts' tips hold it
+    focus_mm    where the lens is focused, beyond DISTANCE_MM; None draws no defocus"""
+    bow_mm: float = 4.3
+    held_mm: float = 2.5
+    focus_mm: float | None = 0.0
+
+    DISTANCE_MM = 112.8                # lens to a flat card on the relaxed lip (ICD-06 section 1)
+    POST_MM, LIP_MM, HALF_MM = 17.0, 5.2, 31.5         # half the tips' spacing, the lip's radius, half a card's short side
+    APERTURE_MM = 4.74 / 1.8           # focal length over f-number (ADR-0006)
+
+    def height(self, x_mm):
+        """mm beyond DISTANCE_MM of the card's face, x_mm across from the cup's middle."""
+        x, span = np.abs(np.asarray(x_mm, np.float64)), self.POST_MM - self.LIP_MM
+        t = np.clip((x - self.LIP_MM) / span, 0, 1)
+        drop = 1.5 * t ** 2 - 0.5 * t ** 3 + 1.5 / span * np.clip(x - self.POST_MM, 0, None)      # from the middle, 1 at the posts
+        over = self.bow_mm / (1 + 1.5 / span * (self.HALF_MM - self.POST_MM))                      # the middle over the tips
+        return self.held_mm + over * (1 - drop)
+
+    def sigma_mm(self, height_mm):
+        """The defocus of a face at this height as a Gaussian, mm on the card: a disc of the aperture's cone, over 4."""
+        if self.focus_mm is None:
+            return np.zeros_like(height_mm)
+        return self.APERTURE_MM * np.abs(height_mm - self.focus_mm) / (self.DISTANCE_MM + self.focus_mm) / 4
+
+    def lines(self, x_mm):
+        """For each x of the picture (mm at DISTANCE_MM): (place on the card laid flat, mm across; how much larger the picture
+        is there than what it shows, along; the face's height)."""
+        x = np.linspace(-45, 45, 9001)                                  # where the face is, seen from above
+        h = self.height(x)
+        arc = np.concatenate([[0], np.cumsum(np.hypot(np.diff(x), np.diff(h)))])
+        arc -= arc[len(x) // 2]
+        seen = x * self.DISTANCE_MM / (self.DISTANCE_MM + h)
+        return np.interp(x_mm, seen, arc), 1 + np.interp(x_mm, seen, h) / self.DISTANCE_MM, np.interp(x_mm, seen, h)
+
+    def __call__(self, img, m, size):
+        """`img` laid into a picture of `size` (width, height) px by the affine `m`, as `cv2.warpAffine` does for a flat card,
+        but bent, seen from the lens and out of focus. The cup stands at the picture's middle, whatever the card's own place."""
+        W, H = size
+        across, larger, h = self.lines((np.arange(W) - W / 2) / PX_PER_MM)
+        y = (np.arange(H) - H / 2)[:, None] * larger[None, :] + H / 2
+        x = np.broadcast_to(across * PX_PER_MM + W / 2, y.shape)
+        back = cv2.invertAffineTransform(m)
+        out = cv2.remap(img, *((back[i, 0] * x + back[i, 1] * y + back[i, 2]).astype(np.float32) for i in range(2)), cv2.INTER_LINEAR)
+        # A few tenths of a pixel of blur, by column. OpenCV's sampled Gaussian does nothing at such widths, so its variance is laid on by
+        # passes of a three-point kernel, which has exactly the variance asked for.
+        var = (self.sigma_mm(h) * PX_PER_MM).astype(np.float32) ** 2
+        out = out.astype(np.float32)
+        passes = int(np.ceil(var.max() / 0.5))
+        v = var.reshape((1, W) + (1,) * (img.ndim - 2)) / max(1, passes)
+        for _ in range(passes):
+            for axis in (0, 1):
+                pad = np.pad(out, [(1, 1) if k == axis else (0, 0) for k in range(out.ndim)], mode="edge")
+                before, after = (pad[:-2], pad[2:]) if axis == 0 else (pad[:, :-2], pad[:, 2:])
+                out = out * (1 - v) + (before + after) * (v / 2)
+        return out
+
+
+# What `real_eval.py bowed` compares (T-0508): (name, the card, the calibration's cards in turn, the px/mm the calibration is told).
+# "As set for a flat card" is the machine until T-0508: focus and px/mm for 112.8 mm, while the head holds the card higher.
+FOCUS_MM = 2.0                         # where the lens is focused beyond a flat card (lanes/vision/bowed_focus.py)
+HELD_PX_PER_MM = PX_PER_MM * StationBow.DISTANCE_MM / (StationBow.DISTANCE_MM + StationBow.held_mm)      # at the posts' tips
+_FLAT = StationBow(0.0, 0.0, 0.0)      # what was assumed until T-0508: a flat card on the relaxed lip, in focus
+_SET, _UNSET = (tuple(StationBow(b, focus_mm=f) for b in (0.0, 2.0, 4.3)) for f in (FOCUS_MM, 0.0))
+BOWED_ROWS = (("flat, on the relaxed lip", _FLAT, (_FLAT,), PX_PER_MM),
+              ("flat, drawn up to the posts", _SET[0], _SET, HELD_PX_PER_MM),
+              ("bowed 2 mm", _SET[1], _SET, HELD_PX_PER_MM),
+              ("bowed 4.3 mm", _SET[2], _SET, HELD_PX_PER_MM),
+              ("flat, drawn up to the posts; camera as set for a flat card", _UNSET[0], _UNSET, PX_PER_MM),
+              ("bowed 4.3 mm; camera as set for a flat card", _UNSET[2], _UNSET, PX_PER_MM))
+
+
 def _camera(img, p, rng, gain, tint):
     img = img * gain * (1 + tint)
     if p["blur"] > 0:
@@ -255,7 +334,7 @@ def _camera(img, p, rng, gain, tint):
 
 def station_photo(master_bgr, rng, tol_mm=1.45, rot_deg=2.0, gap_level=20, wall=110, outside=60, level="expected",
                   margin=1.6, frame=None, bridge=None, falloff=None, card_at_mm=(0.0, 0.0), walls_at_mm=(0.0, 0.0),
-                  mirror=None):
+                  mirror=None, bow=None):
     """(photo, empty, nominal): one picture of a card held in the station, a picture of the empty station taken with
     the same camera settings (own noise; the photo's brightness varies by the level's gain, the empty one's does
     not), and the card's nominal outline in the frame. The card is anywhere within +-tol_mm each way and +-rot_deg,
@@ -265,7 +344,8 @@ def station_photo(master_bgr, rng, tol_mm=1.45, rot_deg=2.0, gap_level=20, wall=
     1 = brightest, linear), for a card lit less at its corners; None is even light. `card_at_mm`, `walls_at_mm`: how far
     (across, along) the place the card is held at, and the walls with the bridge, stand from the middle of the picture
     (T-0325); they too draw nothing from `rng`, and `nominal` goes with the card. `mirror`: a StationMirror
-    the card reflects (T-0474), in the photo only; nothing from `rng` either."""
+    the card reflects (T-0474), in the photo only; nothing from `rng` either. `bow`: a StationBow, how the head bends the card
+    (T-0508); None is a flat card in focus at the height the picture's scale is for. Nothing from `rng` either."""
     p = dict(LEVELS[level])
     H, W = frame if frame else (int(MH * margin), int(MW * margin * 1.05))
     gap_px = (STATION_GAP_MM[0] * PX_PER_MM, STATION_GAP_MM[1] * PX_PER_MM)
@@ -281,8 +361,8 @@ def station_photo(master_bgr, rng, tol_mm=1.45, rot_deg=2.0, gap_level=20, wall=
     m = cv2.getRotationMatrix2D((MW / 2, MH / 2), ang, rng.uniform(0.995, 1.005))
     m[0, 2] += (W - MW) / 2 + (rng.uniform(-tol_mm, tol_mm) + card_at_mm[0]) * PX_PER_MM
     m[1, 2] += (H - MH) / 2 + (rng.uniform(-tol_mm, tol_mm) + card_at_mm[1]) * PX_PER_MM
-    wc = cv2.warpAffine(master_bgr, m, (W, H), flags=cv2.INTER_LINEAR)
-    wa = cv2.warpAffine(alpha, m, (W, H), flags=cv2.INTER_LINEAR)
+    lay = bow if bow is not None else lambda img, m, size: cv2.warpAffine(img, m, size, flags=cv2.INTER_LINEAR)
+    wc, wa = lay(master_bgr, m, (W, H)), lay(alpha, m, (W, H))
     wa[:y0], wa[y1:], wa[:, :x0], wa[:, x1:] = 0, 0, 0, 0
     a = (wa.astype(np.float32) / 255)[..., None]
     if falloff is not None:
