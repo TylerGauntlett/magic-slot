@@ -3,13 +3,13 @@ id: T-0534
 title: Settle what the pump and the valve run on, or name a pair whose 24 V rating is published, before the one order
 lane: mech
 phase: F1
-status: todo
+status: claimed
 priority: 2
 model: opus
 depends_on: [T-0502]
 needs: none
 outputs: [docs/decisions/ADR-0002-pick-head.md, release/bom/bom.csv, lanes/elec/RECORD.md, lanes/mech/findings/T-0534.md]
-claimed_by:
+claimed_by: R-20261229-1643-worker-T-0534
 ---
 
 ## Goal
