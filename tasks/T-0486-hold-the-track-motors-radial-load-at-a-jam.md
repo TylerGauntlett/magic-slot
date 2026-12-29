@@ -3,13 +3,13 @@ id: T-0486
 title: Hold the track motor's radial load at a jam against what its sheet allows, and say what happens if it is over
 lane: mech
 phase: F1
-status: todo
+status: claimed
 priority: 3
 model: opus
 depends_on: []
 needs: none
 outputs: [lanes/mech/section_check.py, lanes/mech/findings/T-0486.md]
-claimed_by:
+claimed_by: R-20261229-0122-worker-T-0486
 ---
 
 ## Goal
