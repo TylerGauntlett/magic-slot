@@ -3,6 +3,8 @@
 Status: Proposed
 Reviewed by Tyler: no (ticked in `human/GATES.md`; nothing waits on it)
 
+> **Status note (R-20261229-2135-synthesizer, 2026-12-29, evening).** Merged: T-0534. **Headline P1 of ADR-0002 is amended (Amendment 1): the air pair is a Kamoer pump and a Clippard valve with published 24 V ratings, $96.55 more than the set that is no longer sold.** The 0.15 s to grip leaves the valve and its fittings out (T-0541, cad, checks the valve's flow); the pump's ports, plug and starting current are `[assumed]` until B-002 steps 1 and 3. Ready: T-0509 (the top rail with column 2 open), T-0515 (the rack's teeth at a slip).
+
 > **Status note (R-20261229-1125-synthesizer, 2026-12-29, midday).** Merged: T-0484, T-0486. **No headline changed.** `base_layout.py` takes both combs' connectors at their real height, standing on end, from cad's `LEVER_BODY` and the wires' room from `LEVER_WIRE` (`[assumed]` until the first build); nothing moved, the deck comb is the tight one. `section_check.py` block "T-0486" holds the side load on the track motor's shaft: at a jam it is over the motor's sheet where the pinion sits and **accepted (C-2400)** because it lasts only while a command pushes; held afterwards it is inside the sheet. **That row passes because the load is over the limit (the file's "does NOT hold" pattern): "section check passed" does not mean the shaft is inside its sheet.** The acceptance rests on assumed terms the finding names (the sheet's figure as one for running life, the shaft's steel, the stiffness behind the blow). No part, current or bench mark changed. Ready: T-0509, T-0515 (the printed rack's teeth at a slip).
 
 > **Status note (R-20261229-0122-synthesizer, 2026-12-29).** Merged: T-0482 (partly met). **No headline changed.** The peel posts stand 34 mm apart with tips 2.5 mm behind the cup's lip (were 30 and 2): `cad/parts/pick_head.py`, insert `peel_post_2_5`. `lanes/mech/peel_posts.py` (in `cad.yml`) keeps a held card's hang inside TH-P16's first mark even with the bellows fully closed. "Doubles are not made worse" holds in 14 of 24 computed cases; in the other 10 a second card is bent off less hard, geometry only: B-002 steps 5 to 8 decide, with the 2 mm pair next. ADR-0006 Amendment 1: the camera sees a card bowed by up to 4.3 mm (T-0508, vision). ICD-01 section 4 gained a sentence. In progress: T-0486 (#725). In review: T-0484 (#722). Ready: T-0509 (does the top rail stay up with both struts beside a column off; ADR-0016 Amendment 3 C7 item 8's "drop").
@@ -164,7 +166,7 @@ Picking two cards at once is the main risk. Three defences, in order:
 
 A vacuum sensor confirms that a card is on the cup and that it has let go.
 
-**Why:** a cup has no part that wears against the card, one head serves every pocket, and the same pneumatic chain
+**Why:** a cup has no part that wears against the card, one head serves every pocket, and the same kind of pneumatic chain
 runs in an open-hardware pick-and-place machine (ADR-0002). **Fallback:** a roller feeder per pocket (ADR-0001,
 option D) if B-002 fails any of the five conditions listed in ADR-0002.
 
@@ -304,7 +306,7 @@ card is 63.5 mm wide where the space is 47 mm [derived]. So:
 | Tray lip (T-0165) | Stands 4 mm proud of the bin face: 251 mm deep over the lips | Flush lip: impossible without moving the pocket block back 4 mm (3 mm wall and a 0.85 mm neck behind the face), which makes every bin 4 mm deeper | Reprint the input/output bin and trays |
 | Seated switch setting (T-0165) | Switch fixed in the lintel; a grub screw in the lip sets the trip from the front | Slotted switch: its screws would be reached only from under the lintel with the tray out | Reprint the lip and bin front |
 | Z home lever at travel height (T-0228; T-0255) | Rides the ceiling, pressed; may trip there (0.55 at worst) but never past its overtravel, and fw reads it only while homing; lead-ins on every edge it crosses | A printed keeper holding it down: must hold the tip within 0.5 mm of each switch's own trip, set by hand | A keeper and its set-up step; the lead-ins stay harmless |
-| Pump and valve | 24 V pair | 5 to 6 V hobby pair, about $28 cheaper, needs a second supply rail | Two parts and a regulator |
+| Pump and valve | 24 V pair with published ratings: Kamoer KVP04, Clippard EV-3-24 (T-0534) | 5 to 6 V hobby pair, about $110 cheaper, not rated to run for hours, needs a second supply rail | Two parts and a regulator |
 | Design card | 63.5 × 88.9 mm until measured | 63 × 88 mm | Pocket constants; no reprint if changed before printing |
 | What carries an upper bin (T-0093) | The front shelf cad drew, plus webs on the pocket lands and a rule that a carried card crosses the wall only over the rear row | The shelf as drawn: no rule, but a filling bin reads as a miscount | One function in the CAD, three lines of firmware; free until bins are printed |
 | Top guide rail (T-0093) | Carried at its ends by the tower and cap; rail goes in first, lids press on | Lid plates joined into one lid that carries the rail | Two small seats in the CAD; one assembly chapter |

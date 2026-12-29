@@ -352,7 +352,7 @@ def test_a_stale_snapshot_of_cad_is_caught():
 def tagged(entry_id, tag):
     doc = copy.deepcopy(DOC)
     next(e for e in doc["components"] + doc["paths"] if e["id"] == entry_id)["size_tag"] = tag
-    return build.tag_problems(doc, today="2026-12-24")       # the newest page read in the inventory (the cable chains, T-0406)
+    return build.tag_problems(doc, today="2026-12-29")       # the newest page read in the inventory (the pump and the valve, T-0534)
 
 
 def test_every_verified_tag_cites_a_page_and_a_date():
