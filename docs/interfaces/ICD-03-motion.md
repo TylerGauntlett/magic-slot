@@ -377,8 +377,8 @@ the head, so one number serves the wall; a per-pocket radius was worse (finding 
 pockets only** (one bin again, a new column) **places them with the record's *r* and leaves the record's as it is, unless
 its own pockets' *r* is more than 0.18 mm from it**: then the cup was changed, and it uses its own and writes that over
 the record's (T-0323). With the same cup a bin's own *r* differs from the wall's by 0.11 mm at the 95th percentile and
-0.17 at worst, and the bin's worst pocket is 0.25 mm at the 95th percentile with the wall's *r* against 0.28 with its
-own. With a cup changed by 0.1 to 0.5 mm, 2 of about 2,000 bins end past 0.5 mm (0.53 at worst); a limit of 0.25 lets 43
+0.16 at worst, and the bin's worst pocket is 0.23 mm at the 95th percentile with the wall's *r* against 0.27 with its
+own. With a cup changed by 0.1 to 0.5 mm, 3 of about 2,000 bins end past 0.5 mm (0.53 at worst); a limit of 0.25 lets 43
 past `[computed from assumed: python3 lanes/app/part_run_r.py, 100 walls a case]`. **After changing the cup, run a full
 calibration**: a part run corrects only its own pockets.
 
@@ -448,8 +448,8 @@ the right side of this limit.
      several are). One between 0.5 and 0.8 mm goes into the fit as it is. The stop is wider than the 0.5 mm because one
      pocket against a fit of the other five scatters more than the final fit: `[computed from assumed: python3
      lanes/sim/check_last_reading.py, 200 walls a case]` 0.5 would stop 4 sound walls of 200 at the assumed errors, 0.8 stops
-     none. With one lead-in or one pocket out of place the worst pocket still accepted is **0.81 mm**; without this stop it
-     was 1.96. A damaged wall that the job never reads (the table above) is not noticed.
+     none. With one lead-in or one pocket out of place the worst pocket still accepted is **0.76 mm**; without this stop it
+     is 1.94. A damaged wall that the job never reads (the table above) is not noticed.
    - **Fit.** The bin's measured pockets fitted to the drawing: least-squares affine from three or more, shift, turn
      and scale from two, a shift from one. Where the bin's pockets lie on two racks and there are five or more X
      readings (centres, and the second pockets' right-hand walls), X also takes **the joint's step** as one more
