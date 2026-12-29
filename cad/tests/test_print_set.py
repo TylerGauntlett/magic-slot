@@ -50,3 +50,16 @@ def test_a_changed_piece_keeps_a_marked_figure_until_it_is_sliced_again():
     assert ps.figures("bin_clip", man, sl) == (2.0, 20.0, "~")
     sl["pieces"]["bin_clip"]["stl_sha256"] = "new"
     assert ps.figures("bin_clip", man, sl) == (1.0, 10.0, "")
+
+
+def test_a_spool_too_few_on_the_parts_list_fails_by_name(monkeypatch):
+    rows = [dict(r, qty=5) if r["id"] == ps.BLACK else r for r in ps.bom.rows()]
+    monkeypatch.setattr(ps.bom, "rows", lambda: rows)
+    assert any("more filament than the parts list has: S-086: 5 on the parts list, 6 needed" in p for p in ps.problems()), ps.problems()
+
+
+def test_a_bench_print_the_register_does_not_count_fails(monkeypatch):
+    plates = copy.deepcopy(ps.PLATES)
+    next(p for p in plates if p.id == "B1").pieces["photo_station"] = 2
+    monkeypatch.setattr(ps, "PLATES", plates)
+    assert any(p.startswith("photo_station: 2 on the plates for the bench only, 1 in") for p in ps.problems()), ps.problems()

@@ -8,31 +8,31 @@
 
 - **The order point is not reached** (ADR-0023: gate G3; `human/REVIEW.md` section 3 names the unmet lines). Until then agents change, add and drop lines as the design moves, and each change is shown to Tyler as a change to this list, never as a request.
 - **Prices were read between 2026-12-04 and 2026-12-26**, each on the seller's page; each line's link and read date are below and in `bom.csv` (`[verified: <url>, <date_verified>]`). **The oldest read passes 30 days on 2027-01-03**: from that day every line read more than 30 days before the order is re-read before ordering (ADR-0023, OP-8); "Re-read before ordering" below lists the lines already more than 30 days older than the newest read.
-- **Every decided line has a read price** ("Not priced yet", below, is empty). The filament's quantity rests on an estimate, not on a slicer's figure (S-086).
+- **Every decided line has a read price** ("Not priced yet", below, is empty). The spools of filament are counted from a slicer's grams; nothing has been printed yet (S-086, S-081, S-087).
 - Prices are single-unit list prices in USD before shipping and sales tax. Ships to the US, 120 V (C-02).
 
 ## What it costs
 
 | Kind of line | Lines | Parts total |
 | --- | --- | --- |
-| Machine: in the finished machine (most also serve a bench test first) | 90 | $1,454.78 |
+| Machine: in the finished machine (most also serve a bench test first) | 90 | $1,479.77 |
 | Bench only: used by a bench test or as a tool, not in the machine | 2 | $12.56 |
 | Alternates the bench chooses between (ADR-0023 decision 7.4) | 2 | $52.20 |
 | Only if you do not own one | 3 | $23.25 |
 | Optional | 8 | $137.10 |
-| **Everything in this order** | **105** | **$1,679.89** `[derived: build_bom.py, the sum of the lines below]` |
+| **Everything in this order** | **105** | **$1,704.88** `[derived: build_bom.py, the sum of the lines below]` |
 | Shipping | 27 sellers, 3 of them free at these carts (Printed Solid, SparkFun, Zoro) | about $240.00 `[assumed: $10.00 a paid parcel]` |
 | Sales tax | | not included |
 | Already yours, not bought | 3 | $103.45 if bought |
 | Not priced yet | 0 | not in any total |
 
-The machine total the register prints (`use` machine, including the cord and wire set) is **$1,467.33** over 92 rows `[derived: build_bom.py]`.
+The machine total the register prints (`use` machine, including the cord and wire set) is **$1,492.32** over 92 rows `[derived: build_bom.py]`.
 
 ## The bench subset: what to order alone to run B-001 and B-002 first
 
 ADR-0023 decision 5: if Tyler chooses to order the bench parts sooner, these lines are that order and nothing else changes. They are marked **⚑** in the tables below. Most of them also go into the machine afterwards.
 
-**58 lines, $1,085.02, from 23 sellers** `[derived: lines whose used_in names B-001 or B-002]`: F-001, F-003, F-004, F-005, F-008, F-009, F-010, F-020, S-002, S-003, S-004, S-005, S-006, S-007, S-008, S-009, S-011, S-012, S-013, S-014, S-015, S-016, S-017, S-018, S-020, S-021, S-022, S-023, S-024, S-025, S-026, S-030, S-031, S-032, S-033, S-034, S-035, S-041, S-042, S-043, S-047, S-049, S-050, S-051, S-055, S-056, S-058, S-059, S-064, S-068, S-070, S-075, S-076, S-077, S-078, S-079, S-081, S-083.
+**60 lines, $1,259.95, from 23 sellers** `[derived: lines whose used_in names B-001 or B-002]`: F-001, F-003, F-004, F-005, F-008, F-009, F-010, F-020, S-002, S-003, S-004, S-005, S-006, S-007, S-008, S-009, S-011, S-012, S-013, S-014, S-015, S-016, S-017, S-018, S-020, S-021, S-022, S-023, S-024, S-025, S-026, S-030, S-031, S-032, S-033, S-034, S-035, S-041, S-042, S-043, S-047, S-049, S-050, S-051, S-055, S-056, S-058, S-059, S-064, S-068, S-070, S-075, S-076, S-077, S-078, S-079, S-081, S-083, S-086, S-087.
 
 Every bought ID the two bench pages cite is in it, is already yours, or is named here as not bought for the bench (`build_bom.py --check` fails otherwise, T-0266):
 
@@ -93,17 +93,17 @@ Every bought ID the two bench pages cite is in it, is already yours, or is named
 | S-075 | [Hand tap M5 x 0.8, HSS, 4-flute taper](https://zoro.com/drill-america-m5x8-hss-metric-4-flute-taper-hand-tap-tap-thread-size-m5-x-08-tat5x8/i/G1857100) | G1857100 (Drill America T/AT5X.8) | 1 | $8.69 | $8.69 | 2026-12-11 | bench only | ⚑ B-002 | a tool; none spare | — |
 | S-076 | [Cable ties, 4 in long, 3/32 in wide, 18 lb, black …](https://www.zoro.com/gardner-bender-cable-tie-4-in-l-1316-in-max-bundle-dia-black-nylon-66-18-lb-strength-100-pk-46-104uvb/i/G4879826/) | G4879826 (Gardner Bender 46-104UVB) | 1 | $3.75 | $3.75 | 2026-12-11 | machine | ⚑ B-002 | pack of 100, 49 used in the machine, counted from the guide's Parts lines (chapter 3: 2, 4: 10, 6: 8, 7: 2, 14: 1, 16: 11, 17: 13, 20: 2), 8 on the bench: 43 over. The cable chains' ends take 12 of them, because one tie closes round 65 mm and the way round the track chain and what holds it is about 74 to 78 | — |
 | S-078 | [Polarising film, two 3 x 3 in](https://www.zoro.com/united-scientific-polarizing-film-3x-3-pk-2-plf030/i/G6394343/) | G6394343 (MFR PLF030) | 1 | $14.59 | $14.59 | 2026-12-11 | machine | ⚑ B-001 | two squares: one gives both 5 x 76 mm strips with most of it over, the other the lens piece: the rest is spare | B-001 |
-| S-081 | [PLA filament, matte mid-grey, 1.75 mm, one 1 kg spool, …](https://www.zoro.com/creality-3d-printer-filament-gray-cr-pla-matte-grey/i/G306598512) | G306598512 (Creality CR-PLA Matte Grey) | 1 | $31.69 | $31.69 | 2026-12-11 | machine | ⚑ B-001 | one 1 kg spool for about 450 g printed (687 cm3 solid at 0.53 [assumed: fill_estimate.py]; 851 g if solid): the rest is the spare | — |
+| S-081 | [PLA filament, matte mid-grey, 1.75 mm, one 1 kg spool, …](https://www.zoro.com/creality-3d-printer-filament-gray-cr-pla-matte-grey/i/G306598512) | G306598512 (Creality CR-PLA Matte Grey) | 1 | $31.69 | $31.69 | 2026-12-11 | machine | ⚑ B-001 | 1 spool for about 393 g printed, 432 with a tenth for failed prints and purge [derived: a slicer's grams per piece, cad/sliced.json; the tenth is assumed]: the rest is the spare | — |
 | S-082 | [Hand tap M3 x 0.5, high speed steel, 3-flute taper](https://www.zoro.com/drill-america-m3-x-5-hss-3-flute-taper-tap-dwtt3x5/i/G1847687/) | G1847687 (Drill America DWTT3X.5) | 2 | $5.35 | $10.70 | 2026-12-23 | bench only, if not owned | — | a tool, sold in pairs: the second is the spare | — |
 | S-088 | [Reusable thread locker, Vibra-Tite VC-3 Threadmate, 5 ml …](https://www.zoro.com/vibra-tite-reusable-threadlocker-vibra-tite-vc-3-red-high-liquid-016-fl-oz-tube-21305/i/G6282127/) | G6282127 (Vibra-Tite 21305) | 1 | $6.69 | $6.69 | 2026-12-26 | machine, if not owned | — | 5 ml for five screws: its own spare. It dries on the screw before the screw goes in; ordinary liquid thread locker is not the same thing, it can crack printed plastic | — |
 
-### Printed Solid — $193.94, 3 lines · ships free at $50.00 [verified: https://www.printedsolid.com/, 2026-12-25] (contiguous US; whether 1.5 m bars count is not said): met
+### Printed Solid — $218.93, 3 lines · ships free at $50.00 [verified: https://www.printedsolid.com/, 2026-12-25] (contiguous US; whether 1.5 m bars count is not said): met
 
 | ID | Part (link) | Seller's no. | Qty | Unit | Line | Read on | Mark | Bench | Spares | At risk if |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | S-023 | [2020 V-slot extrusion, 1.5 m bar, silver; cut by hand](https://www.printedsolid.com/products/v-slot-extrusion) | V-Rail 2020 1.5 m | 2 | $22.00 | $44.00 | 2026-12-09 | machine | ⚑ B-002 | two 1.5 m bars, 1,754 mm of cuts: about 1.2 m of offcut [derived: the cut list in the part name] | — |
-| S-086 | [PLA filament, black, 1.75 mm, 1 kg spool, Jessie Premium PLA](https://www.printedsolid.com/products/jessie-pla-1-75mm-x-1kg-black) | PS-JPLA-Bl-175 | 5 | $24.99 | $124.95 | 2026-12-26 | machine | — | five spools for about 4.2 kg printed, 4.6 with a tenth for failed prints and purge [assumed: fill_estimate.py, no slicer has run]: about 0.4 kg over. Print the big shells first: if a storage bin weighs more than about 320 g (290 estimated), order a sixth spool | — |
-| S-087 | [PETG filament, black, 1.75 mm, 1 kg spool, Jessie Premium PETG](https://www.printedsolid.com/products/jessie-premium-petg-1-75mm-x-black) | 016627551030 | 1 | $24.99 | $24.99 | 2026-12-26 | machine | — | one spool, about 80 g used, 200 g if printed solid [assumed]: the rest is the spare | — |
+| S-086 | [PLA filament, black, 1.75 mm, 1 kg spool, Jessie Premium PLA](https://www.printedsolid.com/products/jessie-pla-1-75mm-x-1kg-black) | PS-JPLA-Bl-175 | 6 | $24.99 | $149.94 | 2026-12-26 | machine | ⚑ B-001, B-002 | 6 spools for about 4.7 kg printed, 5.1 with a tenth for failed prints and purge [derived: a slicer's grams per piece, cad/sliced.json; the tenth is assumed]: the rest is the spare. Print a storage bin first and weigh it: the slicer says 304 g, and the spools reach while it is at most 354 g. If it is heavier, order one more | — |
+| S-087 | [PETG filament, black, 1.75 mm, 1 kg spool, Jessie Premium PETG](https://www.printedsolid.com/products/jessie-premium-petg-1-75mm-x-black) | 016627551030 | 1 | $24.99 | $24.99 | 2026-12-26 | machine | ⚑ B-002 | 1 spool for about 81 g printed, 89 with a tenth for failed prints and purge [derived: a slicer's grams per piece, cad/sliced.json; the tenth is assumed]: the rest is the spare | — |
 
 ### SparkFun — $181.24, 8 lines · ships free at $100.00 [verified: https://www.sparkfun.com/shipping-policy, 2026-12-25] (contiguous US, logged in): met
 
@@ -388,7 +388,7 @@ Not bought in this order.
 - A strip of printer paper, about 15 mm wide and 60 mm long: Setting the screw behind the top guide rail (chapter 24)
 - A computer with a microSD card reader, Raspberry Pi Imager (version 2 or later) installed, and a command window (Terminal on a Mac or Linux, PowerShell on Windows); your home Wi-Fi's name and password, and the computer on that network: The control board's firmware (chapter 9); the Pi's card and its first start (chapter 10); the setup guide
 
-A tool that is to be bought (calipers S-034, the M5 tap S-075, the M3 tap S-082 if you have none, glue S-073) is a line of this order instead. Filament is under "Not priced yet" until a slicer gives its mass.
+A tool that is to be bought (calipers S-034, the M5 tap S-075, the M3 tap S-082 if you have none, glue S-073) is a line of this order instead. Filament is S-086, S-081 and S-087.
 
 **For the bench tests** (B-001 and B-002, "Already yours"):
 

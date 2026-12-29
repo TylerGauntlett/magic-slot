@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0344: a plate 65.0 mm wide most likely reads 12.65 mm from edge to hole, so T-0319 should leave the pads' line (`GR_EDGE`) one constant to move. → see `lanes/qa/findings/T-0344.md`
 - from T-0172: T-0309's channel must take whatever `elec` chooses at the post's foot, plug included → see `lanes/docs/findings/T-0172.md`
 - from T-0357: draw the arm, neck and root on the root block from C8 (names `NA_*` in `section_check.py`), replace the "lift nut arm" box with three, and turn `beam_root`'s print to its cap side. → see `lanes/mech/findings/T-0357.md`
 - from T-0186: the X home switch has no seat; → see `lanes/mech/findings/T-0186.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0481: `magnet_pull.py`'s lid figures and `bin_placement.py`'s sums are quoted on B-007 and in `thresholds.md`: whoever moves one corrects both pages in the same pull request (`release checks` check 7 fails by name); → see `lanes/qa/findings/T-0481.md`
 - from T-0482: the posts and the plunger are off the print plan's waiting list; → see `lanes/mech/findings/T-0482.md`
 - from T-0484: `LEVER_BODY` and `LEVER_WIRE` are read by `base_layout.py`; → see `lanes/mech/findings/T-0484.md`
+- from T-0506: a change to a part's volume, or new figures in `cad/sliced.json`, can now make the order page stale or fail on spools: run `python3 lanes/bom/build_bom.py` as well as `python3 cad/print_set.py --write`. → see `lanes/bom/findings/T-0506.md`

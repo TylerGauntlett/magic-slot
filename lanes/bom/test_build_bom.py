@@ -232,11 +232,48 @@ class BenchSubset(unittest.TestCase):
 class Filament(unittest.TestCase):
     """T-0469 (T-0320 before it): the filament rows' quantities stay true of cad's manifest."""
 
-    def test_the_pla_row_buys_the_spools_the_first_build_takes(self):
-        kg, spools = b.pla_spools()
-        row = next(r for r in b.rows() if r["id"] == "S-086")
-        self.assertEqual(row["qty"], spools, f"{kg:.2f} kg with waste: change S-086's quantity and its spares line")
-        self.assertIn(f"about {kg / b.PRINT_WASTE:.1f} kg printed, {kg:.1f} with", b.SPARES["S-086"])
+    def test_each_row_buys_the_spools_its_prints_take(self):
+        have = {r["id"]: r["qty"] for r in b.rows()}
+        for i, kg in b.filament_kg().items():
+            self.assertEqual(have[i], b.spools(kg), f"{i}: {kg:.2f} kg printed, change its quantity")
+        self.assertEqual(b.spool_gaps(), [])
+
+    def test_a_spool_too_few_fails_by_name(self):
+        kg = b.filament_kg()
+        have = {r["id"]: r["qty"] for r in b.rows()}
+        for i in kg:
+            gaps = b.spool_gaps(dict(kg, **{i: have[i] * 1.0}))        # a full spool each and nothing for waste
+            self.assertEqual([g[:5] for g in gaps], [i])
+        row = next(k for k, r in enumerate(b.R) if r[0] == "S-086")
+        saved = b.R[row]
+        try:
+            b.R[row] = saved[:2] + (5,) + saved[3:]                    # what the list held before T-0506
+            with self.assertRaisesRegex(AssertionError, "filament: S-086: 5 on the parts list, 6 needed"):
+                b.validate()
+        finally:
+            b.R[row] = saved
+
+    def test_the_print_plans_table_asks_for_no_more_than_the_list_has(self):
+        """The page as committed: the table a reader compares with his spools."""
+        import re
+        plan = (b.ROOT / "release" / "print" / "print-plan.md").read_text()
+        table = re.findall(r"^\| (S-\d{3}), .*: (\d+) of 1 kg \| (\d+) \|$", plan, re.M)
+        have = {r["id"]: r["qty"] for r in b.rows()}
+        self.assertEqual({i for i, _, _ in table}, set(b.DENSITY))
+        for i, asks, says in table:
+            self.assertLessEqual(int(asks), have[i], f"{i}: the print plan asks for more spools than the register has")
+            self.assertEqual(int(says), have[i], f"{i}: the plan is stale, run cad/print_set.py --write")
+
+    def test_the_stands_box_is_black_and_its_rests_are_grey(self):
+        self.assertEqual([b.filament(p) for p in ("photo_station", "photo_station_frame", "photo_station_frame_wide")],
+                         ["S-086", "S-081", "S-081"])
+
+    def test_one_more_column_counts_the_same_grams(self):
+        man, pieces = b._print_data()
+        g = sum(b.piece_grams(p, man, pieces)[0] * n for p, n, _ in b.ADDON_PRINTED)
+        lines, _, _, grams = b.addon_kit()
+        self.assertEqual(int(grams), round(g))
+        self.assertIn(f"about {grams} g printed", next(x for x in lines if x.startswith("PLA")))
 
     def test_one_petg_spool_holds_its_pieces_even_solid(self):
         import json

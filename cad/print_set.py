@@ -25,9 +25,7 @@ import build_bom as bom  # noqa: E402
 BLACK, GREY, PETG = "S-086", "S-081", "S-087"
 FOLDER = {BLACK: "black-pla", GREY: "grey-pla", PETG: "black-petg"}
 SPOOL = {BLACK: "black PLA", GREY: "matte grey PLA", PETG: "black PETG"}
-DENSITY = {BLACK: 1.24, GREY: 1.24, PETG: 1.27}      # g/cm3 [assumed], used only for a piece that was never sliced
 NEVER = {"retriever_envelope", "sample_tray", "pocket_study"}      # in cad's manifest, on no plate (PRINTED_LEFT_OUT says why)
-STAND_GREY = {"photo_station_frame", "photo_station_frame_wide"}   # B-001: the rests are grey, the box (`photo_station`) black
 BRIM = {"beam_root"}                                                # its PRINT_NOTE; no other piece gets one
 
 # Every P- number (ADR-0012 section 7): what it is, its files. No file: not drawn, and the reason.
@@ -93,8 +91,8 @@ PLATES = [
     Plate("W2", "W", {"bin_shell": 1}),
     Plate("W3", "W", {"bin_shell": 1}),
     Plate("W4", "W", {"bin_shell": 1}),
-    Plate("W5", "W", {"bin_shell_cam": 1}, "The only grey piece in the machine"),
-    Plate("W6", "W", {"bin_shell_io": 1}),
+    Plate("W5", "W", {"bin_shell_cam": 1}, "Black: the card mirrors what lies under it"),
+    Plate("W6", "W", {"bin_shell_io": 1}, "**The only grey piece in the machine**: its walls stand round the card in the picture"),
     Plate("W7", "W", {"bin_tower_base": 1}),
     Plate("W8", "W", {"bin_base_pi": 1}),
     Plate("W9", "W", {"bin_base_board": 1}),
@@ -147,9 +145,7 @@ def printed():
 
 def row(piece):
     """The register row of the filament a piece takes."""
-    if bom.PRINTED_LEFT_OUT.get(piece, "").startswith("PETG"):
-        return PETG
-    return GREY if piece in bom.GREY_IN_MACHINE or piece in STAND_GREY else BLACK
+    return bom.filament(piece)
 
 
 def plastic(piece):
@@ -158,11 +154,7 @@ def plastic(piece):
 
 def needed():
     """{piece: how many the machine holds}, from the register's own lists."""
-    out = dict(bom.STARTER_PRINTED)
-    for p, n, _ in bom.ADDON_PRINTED:
-        out[p] = out.get(p, 0) + n
-    out.update({p: 1 for p, why in bom.PRINTED_LEFT_OUT.items() if why.startswith("PETG")})
-    return out
+    return bom.in_machine()
 
 
 def supports():
@@ -191,13 +183,11 @@ def sliced():
 
 def figures(piece, man, sl):
     """(grams, minutes or None, how): how is '' as sliced, '~' scaled by volume since the piece changed or never sliced."""
+    g, how = bom.piece_grams(piece, man, sl["pieces"])
     got = sl["pieces"].get(piece)
-    if got and got["stl_sha256"] == man[piece]["stl_sha256"]:
-        return got["g"], got["min"], ""
-    if got and got.get("volume_mm3"):
-        k = man[piece]["volume_mm3"] / got["volume_mm3"]
-        return got["g"] * k, got["min"] * k, "~"
-    return man[piece]["volume_mm3"] / 1000 * DENSITY[row(piece)] * float(bom.PRINT_FILL), None, "~"
+    if not got:
+        return g, None, how
+    return g, got["min"] * (man[piece]["volume_mm3"] / got["volume_mm3"] if how else 1), how
 
 
 def plate_figures(p, man, sl):
@@ -239,6 +229,16 @@ def problems(assembly=None):
     want = needed()
     out += [f"{n}: {have.get(n, 0)} on the plates for the machine, {want.get(n, 0)} counted in build_bom.py"
             for n in sorted(set(have) | set(want)) if have.get(n, 0) != want.get(n, 0)]
+    bench = {}
+    for p in PLATES:
+        for n, c in p.pieces.items():
+            if p.stage != "T" and c > p.used().get(n, 0):
+                bench[n] = bench.get(n, 0) + c - p.used().get(n, 0)
+    out += [f"{n}: {bench.get(n, 0)} on the plates for the bench only, {bom.BENCH_PRINTED.get(n, 0)} in build_bom.BENCH_PRINTED"
+            for n in sorted(set(bench) | set(bom.BENCH_PRINTED)) if bench.get(n, 0) != bom.BENCH_PRINTED.get(n, 0)]
+    mass = totals(man, sl)[0]
+    out += [f"the plan needs more filament than the parts list has: {x}"
+            for x in bom.spool_gaps({r: (m["machine"] + m["bench"]) / 1000 for r, m in mass.items()})]
     ids = [p.id for p in PLATES]
     out += [f"plate {i} twice" for i in sorted({i for i in ids if ids.count(i) > 1})]
     known = set(re.findall(r"^\|\s*(P-\d{3})\s*\|", (ROOT / "docs" / "decisions" / "ADR-0012-f1-reconciliation.md").read_text(), re.M))
@@ -289,20 +289,10 @@ def totals(man=None, sl=None):
 
 
 def spools_text(mass, by_id, ref):
-    """Whether the parts list's spools reach, and what the first shell's weight says about it."""
-    short = {}
-    for r in (BLACK, GREY, PETG):
-        kg = (mass[r]["machine"] + mass[r]["bench"]) * float(bom.PRINT_WASTE) / 1000
-        if kg > by_id[r]["qty"]:
-            short[r] = math.ceil(kg) - by_id[r]["qty"]
-    head = "**Weigh plate W1.** " + f"The slicer says {grams(*ref[::2])} g. "
-    if BLACK in short:
-        bare = (mass[BLACK]["machine"] + mass[BLACK]["bench"]) / 1000
-        spare = by_id[BLACK]["qty"] - bare
-        return (f"**The parts list is {short[BLACK]} black spool short by this count**: its {by_id[BLACK]['qty']} spools leave {spare * 1000:,.0f} g for failed prints and purging"
-                f"{', which one failed bin and a few purge lines use up' if 0 < spare < 0.5 else ''}. " + head + "If yours is heavier, order the extra spool at once.")
-    room = by_id[BLACK]["qty"] * 1000 / ((mass[BLACK]["machine"] + mass[BLACK]["bench"]) * float(bom.PRINT_WASTE)) - 1
-    return head + f"The black spools on the list reach while yours is at most {100 * room:.0f} % heavier; over that, order one more before you go on."
+    """What the first shell's weight says about the black spools. That the list has enough by the slicer's grams, problems() checks."""
+    room = by_id[BLACK]["qty"] * 1000 / ((mass[BLACK]["machine"] + mass[BLACK]["bench"]) * float(bom.PRINT_WASTE))
+    return (f"**Weigh plate W1.** The slicer says {grams(*ref[::2])} g. The black spools on the list reach while yours is at most {int(ref[0] * room):,} g; "
+            "if it is heavier, order one more before you go on.")
 
 
 def render():
@@ -380,7 +370,7 @@ def render():
           "| --- | --- | --- | --- | --- | --- |"]
     for r in (BLACK, GREY, PETG):
         a, b = mass[r]["machine"], mass[r]["bench"]
-        o.append(f"| {r}, {SPOOL[r]} | {a:,.0f} | {b:,.0f} | {a + b:,.0f} | {(a + b) * float(bom.PRINT_WASTE):,.0f} g: {math.ceil((a + b) * float(bom.PRINT_WASTE) / 1000)} of 1 kg | {by_id[r]['qty']} |")
+        o.append(f"| {r}, {SPOOL[r]} | {a:,.0f} | {b:,.0f} | {a + b:,.0f} | {(a + b) * float(bom.PRINT_WASTE):,.0f} g: {bom.spools((a + b) / 1000)} of 1 kg | {by_id[r]['qty']} |")
     up = {n: v["g_auto_support"] - v["g"] for n, v in sl["pieces"].items() if v.get("g_auto_support")}
     left = [f"`{n}`" for n in sorted(where) if n in printed() and n not in up]
     no_up = f" ({', '.join(left)} was not sliced with supports)" if left else ""

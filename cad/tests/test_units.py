@@ -42,6 +42,16 @@ def test_the_mvp_is_a_starter_one_add_on_and_the_cap(built):
     assert [i["id"] for i in manifest["instances"] if i["unit"] is None] == ["prop"]       # a tool, in no unit
 
 
+def test_the_grey_bin_is_the_one_that_holds_position_7(built):
+    """ICD-06 section 1a: position 7's walls stand round the card in the picture (grey); bay 1, under the card, is black (T-0506)."""
+    import bin_shell
+    import print_set
+    part = {i["id"]: i["part"] for i in built[0]["instances"]}
+    (c7, l7, *_), (c1, l1, *_) = bin_shell.station_pockets()
+    assert print_set.row(part[f"bin{c7}{l7}"]) == print_set.GREY and print_set.row(part[f"bin{c1}{l1}"]) == print_set.BLACK
+    assert [n for n in print_set.needed() if print_set.row(n) == print_set.GREY] == [part[f"bin{c7}{l7}"]]        # and no other piece of the machine
+
+
 def test_an_add_on_column_is_seventeen_printed_pieces_two_rail_pieces_ten_magnets_two_reeds_and_two_contact_halves(built):
     manifest, _ = built
     addon = _unit(manifest, "addon-1")
