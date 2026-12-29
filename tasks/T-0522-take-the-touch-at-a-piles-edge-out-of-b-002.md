@@ -3,7 +3,7 @@ id: T-0522
 title: Take the touch at a pile's edge out of B-002, and retire the script behind it
 lane: qa
 phase: F1
-status: review
+status: done
 priority: 2
 model: opus
 depends_on: [T-0516]
