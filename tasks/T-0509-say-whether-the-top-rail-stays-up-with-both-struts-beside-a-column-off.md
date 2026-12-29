@@ -3,12 +3,12 @@ id: T-0509
 title: Say whether the top guide rail stays up with both struts beside one column off, and whether tape is enough to hold the posts
 lane: mech
 phase: F1
-status: claimed
+status: review
 priority: 3
 model: opus
 depends_on: []
 needs: none
-outputs: [lanes/mech/findings/T-0509.md]
+outputs: [lanes/mech/rail_open.py, lanes/mech/findings/T-0509.md]
 claimed_by: R-20261229-1941-worker-T-0509
 ---
 

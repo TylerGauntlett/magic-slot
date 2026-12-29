@@ -896,7 +896,7 @@ and does not change; the thin plate and the wheels take the root from 500 to 209
 (was 0.09) and the touch height scatters 12.6 µm (was 7.8, limit 15).
 
 *Order, on the bench:* wheels on the plate, eccentrics on the tower side; block on, two M3; two M4 from the front, each nut with a **flat
-toward the spacer over it** and a drop of thread locker; then onto the column, and set the eccentrics.
+toward the spacer over it** and a dry coat of thread locker on its screw (T-0477; this said "a drop"); then onto the column, and set the eccentrics.
 **Corrected 2026-12-23 (T-0357):** the tower-side M4 goes in **last**, after the eccentrics are set. Its nut leaves 1.5 mm under that spacer, too
 little for a spanner's jaw. On the column its own nut is still reached from the tower side, below the nut arm.
 
