@@ -184,3 +184,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0344: a plate 65.0 mm wide most likely reads 12.65 mm from edge to hole, so T-0319 should leave the pads' line (`GR_EDGE`) one constant to move. → see `lanes/qa/findings/T-0344.md`
 - from T-0172: T-0309's channel must take whatever `elec` chooses at the post's foot, plug included → see `lanes/docs/findings/T-0172.md`
 - from T-0357: draw the arm, neck and root on the root block from C8 (names `NA_*` in `section_check.py`), replace the "lift nut arm" box with three, and turn `beam_root`'s print to its cap side. → see `lanes/mech/findings/T-0357.md`
+- from T-0186: the X home switch has no seat; → see `lanes/mech/findings/T-0186.md`

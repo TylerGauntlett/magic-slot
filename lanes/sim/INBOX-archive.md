@@ -144,3 +144,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0322: `collide.py`'s `ACCEPTED` is empty; → see `lanes/cad/findings/T-0322.md`
 - from T-0323: the service reads `Twin.offsets` and `Twin.level_dz` as the firmware's saved variables; → see `lanes/app/findings/T-0323.md`
 - from T-0327: T-0326 names steps 11.6 and 11.7; → see `lanes/docs/findings/T-0327.md`
+- from T-0339: the twin seats a tray at exactly one height; → see `lanes/app/findings/T-0339.md`

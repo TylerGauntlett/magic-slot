@@ -1,6 +1,6 @@
 # B-002: Pick rig — does one suction cup lift exactly one card?
 
-Requested by: T-0010, extended by T-0054, brought into line with O-001 and the thresholds by T-0090; stage 2's parts brought to the register by R-20261205-0802-synth; steps 11b, 33, 34, the leak-down and the travel check added by T-0113; M3 fasteners added by T-0136; the pump hold, the board checks, the trip setting, steps 29b and 35 to 39 and the bench's sensor (S-049) added by T-0161; step 40 (rail readings) added by T-0146; the switch sort (41), the ride test (42), the cover loop (43, 44), the meter check at the jack, the low-current press count and the homing speed ceiling added by T-0234; register rows named, the reuse of the cover parts and the place of the press count settled by T-0277; the cover loop's marks for a 15 mm lift at each cover's own place, the 12 mm/s ceiling, step 41's 6.0 floor, step 45 (the cart plate) and the head's supports by T-0288; step 45 brought to the bridge's settled grip (nothing is drilled) and step 39 (c), the lift's push at a stall, by T-0344; steps 46 to 48 (the reach belt's weight, note and clamp), the head's own screws and the look at the clamp's ribs in the slicer by T-0411; the lift's limit at 5.8 kg, the bought lift parts read before the root block is printed (49), the machine's own sensor file and the tray switches (50), the bare tray floor (51), the restart's time (52), the floor over the track motor (53), the mast loop (54) and a stop with a card held (55) by T-0239; the touch at a pile's edge (11c) by T-0488 · Status: requested
+Requested by: T-0010, extended by T-0054, brought into line with O-001 and the thresholds by T-0090; stage 2's parts brought to the register by R-20261205-0802-synth; steps 11b, 33, 34, the leak-down and the travel check added by T-0113; M3 fasteners added by T-0136; the pump hold, the board checks, the trip setting, steps 29b and 35 to 39 and the bench's sensor (S-049) added by T-0161; step 40 (rail readings) added by T-0146; the switch sort (41), the ride test (42), the cover loop (43, 44), the meter check at the jack, the low-current press count and the homing speed ceiling added by T-0234; register rows named, the reuse of the cover parts and the place of the press count settled by T-0277; the cover loop's marks for a 15 mm lift at each cover's own place, the 12 mm/s ceiling, step 41's 6.0 floor, step 45 (the cart plate) and the head's supports by T-0288; step 45 brought to the bridge's settled grip (nothing is drilled) and step 39 (c), the lift's push at a stall, by T-0344; steps 46 to 48 (the reach belt's weight, note and clamp), the head's own screws and the look at the clamp's ribs in the slicer by T-0411; the lift's limit at 5.8 kg, the bought lift parts read before the root block is printed (49), the machine's own sensor file and the tray switches (50), the bare tray floor (51), the restart's time (52), the floor over the track motor (53), the mast loop (54) and a stop with a card held (55) by T-0239; the touch at a pile's edge (11c), added by T-0488, taken out by T-0522 · Status: requested
 
 Stages: stage 1 (hand rig) waits on bought parts (O-003, the one order) and on printed parts: the pick head and its
 posts are drawn (T-0060), the test pocket, lip inserts and handle are not. Stage 2 (lift rig) waits on bought parts
@@ -522,7 +522,7 @@ the machine's whole stroke and every step fits:
 
 | Steps | Travel the step uses | Fits about 150 mm? |
 | --- | --- | --- |
-| 11, 11b, 11c, 12 to 17, 21, 22, 27, 28, 32, 33 | From clear of a pocket's rim down to its empty floor: about 45 mm (the machine's plunge from travel height to an empty floor is 41.3 mm, `machine.cfg` `_CC`) | Yes, if P-010 stands the pockets so their floors are inside the stroke |
+| 11, 11b, 12 to 17, 21, 22, 27, 28, 32, 33 | From clear of a pocket's rim down to its empty floor: about 45 mm (the machine's plunge from travel height to an empty floor is 41.3 mm, `machine.cfg` `_CC`) | Yes, if P-010 stands the pockets so their floors are inside the stroke |
 | 19 | Mid travel, about 75 mm from either end | Yes |
 | 20 | A full-speed move down from the top, stopped at mid travel: about 75 mm. At 50 mm/s and 300 mm/s² the lift is at full speed after 4.2 mm `[derived: 50² ÷ (2 × 300)]` | Yes: about 70 mm at full speed before the stop |
 | 23 to 25, 31 | The tray floor: about 45 mm below the bin's top edge, as for a pocket (step 26 is withdrawn) | Yes, if P-010 stands the bin so the floor is inside the stroke |
@@ -706,26 +706,7 @@ but the flashed board, so it can run as soon as J to L are done, before the lift
     slope. 30 touches, cup empty; log each height. Move the coupon so the lip lands at the same place on the
     opposite slope, and 30 more. Report the standard deviation of each 30, and the difference between the two
     walls' mean heights (the switch's give on a slope, both sides). Note if the cup slid along the slope.
-    11c. **Touch at the edge of a pile** (TH-P22; finding T-0488). When the machine measures its pockets with cards in them, the cup sometimes comes
-    down on the pile close to a wall, not on the wall. Does that move the top card? Here the pump stays off.
-    *Set up.* Take the pocket with the sloped mouth out of the shuttle and put **100 loose cards** in it (not fewer than 90: lower down, the
-    head's body meets the wall before the cup meets the cards). Tape it under the head, off centre: first with the cup near the middle of a
-    **long** side, then near the middle of the **short side that faces the lift's column** (not the opposite one: there the spring's tube meets
-    the wall first). To place it, lower the head by small moves until the lip is just above the top card, and slide the pocket until the
-    lip clears the wall by **three cards' thickness, about 0.9 mm**. The cup's middle is then about 26.3 mm (long side) or 39.0 mm (short
-    side) from the pocket's middle `[computed from assumed: python3 lanes/qa/pile_edge_points.py, lip radius 5.2]`. Raise the head and look
-    along the long side's wall: the outer peel post must pass **outside** the pocket. If it would come down on the wall, do the short side only and write that down.
-    *Touch.* From clear above the pocket: `PROBE PROBE_SPEED=20`, then `G91`, `G1 Z2 F3000`, `G90`, then `PROBE`, then raise the head clear.
-    That is the machine's own touch: 20 mm/s to find the pile, up 2 mm, 5 mm/s to measure it `[derived: machine.cfg, TOUCH and _TOUCH_MEASURE]`.
-    **20 touches at each side**, 40 in all. Before each one square the pile and push the top card away from that wall. For the
-    last 10 at each side put a curled card on top, its ends up.
-    *Look* after each one. Is the top card still flat on the pile? Or does an edge stand on the slope or the wall, is it tilted, or did it go up with
-    the cup? Write down also how far it slid, and whether the 5 mm/s height is within 0.15 mm of the first touch at that side.
-    *If any card is left standing, tilted or lifted*, do the rest of the 40 all the same and write down which side and whether that card was curled. It
-    does not stop stage 2 and it is no fault of the head. `app` then makes the calibration job search each wall from its top inward, so
-    that it never comes down on a pile (finding T-0488 has it worked out); `sim` and `fw` follow in the twin and in ICD-03 section 6 (b).
-    Emptying the pockets first is **not** a way round it: over an empty pocket the same search drives the head's body onto the wall. If that
-    change is already in when you read this, skip this step and write "not needed".
+    *(There is no step 11c. It tried touches at the edge of a pile of cards; since T-0516 the calibration makes none there, so T-0522 took it out.)*
 12. Run the 500-cycle script: pick from pocket A, lift, place into pocket B; when A is empty, swap. A pick that
     shows no vacuum is tried again, up to three attempts in all. For every cycle the script logs: touch height,
     attempts, time from valve switch to vacuum threshold, vacuum during the lift, time to vent, cycle time, and the
@@ -1081,8 +1062,7 @@ Added by T-0239. Steps 52 and 53 need the flashed board (setup J to L) and no li
 | --- | --- | --- | --- |
 | TH-H2 | Step 11: standard deviation of 50 touch heights at 5 mm/s, cup empty; with one card on the cup (mm) | ≤ 0.030 mm each. 0.030 to 0.050 mm: passes only if every touch is a three-sample touch and the firmware accepts one at that noise (since T-0137 it refuses 0.7 % of them at 0.050 mm, `[derived from assumed]`). Above 0.050 mm: fail | |
 | — | Step 11: standard deviation at 10 mm/s and at 20 mm/s, cup empty (mm) | record only: the fastest that meets TH-H2 becomes the touch speed | |
-| TH-H5 | Step 11b: standard deviation of 30 touches on each lead-in slope (mm); difference of the two walls' means (mm); did the cup slide | ≤ 0.050 mm each: **0.050 mm is the line calibration rests on** (findings T-0210 and T-0260: worst pocket 0.440 mm of 200 builds at 0.050, 0.553 at 0.070 `[derived from assumed: lanes/fw/calibration_sim.py]`). 0.050 to 0.070 mm: passes only if `lanes/fw/calibration_sim.py` at the measured sd and give leaves no pocket over 0.5 mm in 200 builds. Above 0.070 mm: fail. The difference is record only | |
-| TH-P22 | Step 11c: of 20 touches at the long side and 20 at the short side, how many left the top card standing on the slope or wall, tilted, or lifted; the farthest it slid (mm); heights more than 0.15 mm from the first | **0 of 40** left standing, tilted or lifted. The slide and the heights are record only. A miss: `app` changes the calibration's search, as step 11c says; it is no reason to change the head. "Not needed" (the search already changed) counts as met | |
+| TH-H5 | Step 11b: standard deviation of 30 touches on each lead-in slope (mm); difference of the two walls' means (mm); did the cup slide | ≤ 0.050 mm each: **0.050 mm is the line calibration rests on** (ICD-03 section 6 (b); finding T-0522: worst pocket 0.42 mm of 200 builds at 0.050, 0.46 at 0.070, against 0.5 `[computed from assumed: lanes/fw/calibration_sim.py]`). 0.050 to 0.070 mm: passes only if `lanes/fw/calibration_sim.py` at the measured sd and give leaves no pocket over 0.5 mm in 200 builds. Above 0.070 mm: fail. The difference is record only | |
 | — | Step 12: largest distance between where a touch tripped and where it was expected (mm) | record only: how far the service's expectation is off. It no longer sets a firmware value (T-0137 removed `touch_margin`) | |
 | TH-P1 | Doubles or drops **not flagged** by the sensor or the touch height (hand count against the log) | 0 in the 500 cycles and 0 in the 300 condition cycles (steps 14, 15) | |
 | TH-P2 | Double picks, all, flagged or not | ≤ 10 in 500; ≤ 2 in each 100-cycle condition run | |

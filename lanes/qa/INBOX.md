@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0429: T-0355 reads a guide with two new steps in chapter 5, and steps 3.6 and 6.5. → see `lanes/docs/findings/T-0429.md`
 - from T-0441: the workflow `service` has a second job, `app`, which must be green too. → see `lanes/app/findings/T-0441.md`
 - from T-0196: `release_checks.py` `DECIDED_SCRATCH` equals the drawn pair now and can go, with the self-test's line "the twin uses 8 and 9"; → see `lanes/sim/findings/T-0196.md`
 - from T-0424: B-002's lift rig could try step 14.4: a tube and ten wires pressed through the small chain's slits → see `lanes/docs/findings/T-0424.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0516: no calibration touch comes down on a pile any more, so B-002 step 11c and TH-P22 have nothing left to stand for. → see `lanes/sim/findings/T-0516.md`
 - from the synthesizer (R-20261229-1125-synthesizer): the lines above from T-0486, T-0493 and T-0494 are **T-0525** (new, after T-0522), with what TH-F12 asks at four columns (T-0516) → see `sync/runs/R-20261229-1125-synthesizer.md`
 - from T-0517: B-002 step 11b sends Tyler to a coupon without a slope. → see `lanes/cad/findings/T-0517.md`
+- from T-0521: B-007 has no step for the tower's screen; → see `lanes/app/findings/T-0521.md`
