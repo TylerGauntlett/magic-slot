@@ -144,3 +144,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0340: `save_variables` is served as T-0323 assumed. → see `lanes/fw/findings/T-0340.md`
 - from T-0130: one sentence of `software/service/STATE_MACHINE.md` (section on the soak) reworded to "the run on the layout before T-0092". → see `lanes/sim/findings/T-0130.md`
 - from T-0162: chapters 5 to 8 cannot be followed until the service has an install script; → see `lanes/docs/findings/T-0162.md`
+- from T-0352: T-0353's motion client must take `emergency_stop` from another thread while a command of the machine's thread waits for its answer, and that command must then fail. → see `lanes/app/findings/T-0352.md`
