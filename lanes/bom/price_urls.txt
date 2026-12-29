@@ -139,7 +139,8 @@ pihut-delivery https://thepihut.com/pages/delivery (?i)(united states|USA|intern
 sb-delivery https://shop.sb-components.co.uk/pages/delivery (?i)(united states|USA|international|£|days)
 # T-0533: other sellers for the rows no reader could open (F-004, F-007 to F-010, F-014 to F-016, S-011, S-033, S-073).
 m2shcs-monster https://monsterbolts.com/products/m2-socket-head-cap-screws-stainless-steel-a2-18-8 (?i)(free shipping|ships|DIN)
-m3shcs-monster https://monsterbolts.com/products/socket-cap-b12-9-m3 (?i)(stainless|12\.9)
+m3shcs-a2-monster https://monsterbolts.com/products/socket-cap-a2-m3 (?i)(DIN 912|A2)
+monster-shipping https://monsterbolts.com/pages/shipping-returns (?i)(\$\s?\d|free|business day)
 nut-monster https://monsterbolts.com/products/nuts-din934-a2 (?i)(DIN 934|M2)
 m2set-monster https://monsterbolts.com/products/socket-set-cup-a2-m2 (?i)(DIN 916|cup)
 pin3x10-aft https://www.aftfasteners.com/m3-x-10-mm-dowel-pins-stainless-steel-iso-2338-100-pkg/ (?i)(\$\s?\d|in stock|out of stock)
