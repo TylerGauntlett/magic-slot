@@ -10,12 +10,12 @@ Section 6 (b) as written, with the revisions the reach and the head force (findi
 walls, the last column does not reach its right-hand X wall; finding T-0060: the peel posts land first on the outer
 side walls of the first and last columns, so the first column's left-hand wall is not touched either):
 
-1. Wall top: one `CAL_TOUCH` on the land beside the pocket (DX = half a pitch, toward the wall's inside if the other way
-   is out of reach).
+1. Wall top: one `CAL_TOUCH` on the land beside the pocket (DX = half a pitch to the right; to the left for a bin's third
+   pocket column, whose right-hand land is half the next bin's: T-0516).
 2. Floor: one `CAL_TOUCH` at the drawn centre (also step e's empty floor).
-3. Each wall the reach gets to: step out from the drawn mid-slope start (27.2 mm in X, 39.9 mm in Y) 1.25 mm at a time
-   until a touch lands on the slope, take a second 0.8 mm away, and read where the line through them is 0.5 mm under
-   the wall top.
+3. Each wall the reach gets to: start on its top, 3.75 mm outside the drawn mid-slope (30.95 mm in X, 43.65 mm in Y), and
+   step inward 1.25 mm at a time until a touch lands on the slope (T-0516; before, from mid-slope outward), take a second
+   0.8 mm away, and read where the line through them is 0.5 mm under the wall top.
 4. Centre on an axis = midpoint of its two walls. **Where only one wall can be touched** (every Y, and X in the first
    and last columns), centre = that wall less the half-width the cup sees, `H_ref - r_eff`: the drawing's half-width at the
    reference height less the cup's effective radius, which every pocket with both X walls measures (half their span
@@ -38,8 +38,10 @@ import params as P
 import twin as T
 
 LEAD_H = P.LEAD_IN_WIDTH_MM / math.tan(math.radians(P.LEAD_IN_ANGLE_DEG))   # 4.33 [derived from assumed]
-CUP_R_DRAWN = 6.5          # [verified via ADR-0002: the 13 mm pad] ICD-03 section 6 b's start points use it: 27.2 and 39.9 mm
+CUP_R_DRAWN = 6.5          # [verified via ADR-0002: the 13 mm pad] ICD-03 section 6 b's start points use it: mid-slope at 27.2 and 39.9 mm
 STEP = P.LEAD_IN_WIDTH_MM / 2  # 1.25: half the slope's width, so a step cannot jump it (ICD-03 section 6 b)
+OUT = 3 * STEP              # 3.75 [computed from assumed: finding T-0516] same: each wall is searched from its top inward, so the first touch is this
+                           # much further out than mid-slope
 PAIR = 0.8                 # [assumed] ICD-03 section 6 b: the second touch on the slope
 REF_BELOW_TOP = 0.5        # [assumed] same: the wall is read where its slope is this far under the measured wall top
 CHECK_MM = 0.5             # [assumed] same, step 5: a pocket this far from its bin's fit of the others is measured again
@@ -51,7 +53,7 @@ LAND_ABOVE_FLOOR = P.POCKET_WALL_TOP_MM - P.POCKET_FLOOR_MM   # 37.8 [derived] l
 
 
 def start(axis: str) -> float:
-    """ICD-03 section 6 b's start: the lip at mid-slope on the drawing. 27.2 (X), 39.9 (Y)."""
+    """The lip at mid-slope on the drawing: 27.2 (X), 39.9 (Y). Section 6 b's searches start OUT further out."""
     return P.POCKET_HALF_INSIDE_MM[axis] + P.LEAD_IN_WIDTH_MM / 2 - CUP_R_DRAWN
 
 
@@ -130,11 +132,14 @@ class Job:
         return z
 
     def land(self, pid: int) -> float:
-        for dx in (P.PITCH_X_MM / 2, -P.PITCH_X_MM / 2):
-            z = self.touch(pid, dx, 0.0)
-            if z is not None:
-                return z
-        raise CalibrationStopped(pid, "no land within the reach")
+        """The wall top: the land to the pocket's right, or to its left for a bin's third pocket column, whose right-hand land
+        is shared with the next bin: there the lip rests on the higher of the two bins (T-0516). The last column's right-hand
+        land is out of reach too."""
+        side = -1 if self.t.wall.position(pid)[0] % P.POCKET_COLS_PER_BLOCK == P.POCKET_COLS_PER_BLOCK - 1 else 1
+        z = self.touch(pid, side * P.PITCH_X_MM / 2, 0.0)
+        if z is None:
+            raise CalibrationStopped(pid, "no land within the reach")
+        return z
 
     @staticmethod
     def kind(z: float, top: float, floor: float | None = None) -> str:
@@ -148,24 +153,38 @@ class Job:
 
     def edge(self, pid: int, axis: str, side: int, top: float, floor: float | None = None) -> float | None:
         """Where, from the drawn centre along `axis`, the lip meets this wall REF_BELOW_TOP under the wall top. None if
-        the wall is out of reach or no slope was found."""
+        the wall is out of reach or no slope was found.
+
+        T-0516: from the wall's top inward. The first touch is OUT past mid-slope, on the land; one that is not (a pocket
+        far off its drawing) goes outward until the land is met. Then inward to the first touch on the slope. Coming the
+        other way, the lip passes beside the wall and the rest of the head comes down on it (finding T-0488): a post or the
+        spring's tube gives a wrong height, and the cage gives none. A touch here that trips nothing is that, and ends the job."""
         def at(s):
             return self.touch(pid, s if axis == "x" else 0.0, s if axis == "y" else 0.0)
 
         if axis == "x" and self.post_lands(pid, side):
             return None
-        s = side * start(axis)
-        first = None
+        s = side * (start(axis) + OUT)
+        first, on_land = None, False
         for _ in range(8):
             z = at(s)
             if z is None:
                 return None
+            if math.isinf(z):
+                raise CalibrationStopped(pid, "nothing pressed the cup's switch at its wall, where the wall itself should have: the head's body may "
+                                              f"stand on it. It is in {place(self.t, pid)}. Take that column's lid off and look whether its bin sits "
+                                              "in its place, and whether the cup is on the head.")
             k = self.kind(z, top, floor)
-            if k == "slope":
+            if k == "land":
+                on_land = True
+            elif k == "slope":
                 first = (s, z)
+            elif on_land:
+                return None                    # past the slope without meeting it: no try goes down beside the wall
+            if on_land and first is not None:
                 break
-            s += side * STEP if k == "floor" else -side * STEP
-        if first is None:
+            s += -side * STEP if on_land else side * STEP
+        if first is None or not on_land:
             return None
         s1, z1 = first
         up = (z1 - (top - LEAD_H)) / LEAD_H

@@ -256,6 +256,8 @@ class Twin:
         self.cal_down = False             # machine.cfg `_CC.at == 4`: down at a CAL_TOUCH's trip; the travel commands rise first
         self.last_probe_z: float | None = None   # Z_motion where the switch last tripped (probe.last_probe_position, ICD-03 section 2)
         self.idle_s = 0.0                 # seconds since the last command (ICD-03 section 4)
+        self.landed_on = ""               # ground truth: the part of the head the last CAL_TOUCH came down on (`Built.meets`)
+        self.body_hits: list[tuple] = []  # ground truth: (pocket, dx, dy) of every CAL_TOUCH that put the head's body on a wall (T-0516)
         self._surface_mm = 0.0            # ground truth: noise-free height of what the cup last came down on, above the floor
         self.time_by: dict[str, float] = {}   # clock_s split by cause: track, reach, lift, touch, grip, release, photo, press, home
         self.well_trips = 0               # level changes made, each a detour through the well
@@ -941,7 +943,9 @@ class Twin:
         in ICD-03's Z_motion, as the firmware leaves it in `_CC.touch_z` (also `touch_z` here).
 
         What it meets is the wall as built (`as_built.py`): the floor or the stack, a lead-in slope (where the switch trips
-        `give` lower) or the land, at the bin's real height, with the touch noise of `Params.touch_noise_mm`.
+        `give` lower) or the land, at the bin's real height, with the touch noise of `Params.touch_noise_mm`. The whole head
+        comes down, not the lip alone (T-0516): a post, leg or the spring's tube that lands first trips the switch and its
+        height is returned as the lip's; the cage landing first trips nothing: Klipper's "No trigger", and `body_hits`.
 
         Refuses, in machine.cfg's order: `E_COVER_OPEN`; `E_NOT_HOMED`; `E_UNKNOWN_POCKET` (not a pocket: the photo
         station's two grid positions have no floor to touch; a pocket beyond the counted wall, or before a count beyond the
@@ -978,11 +982,14 @@ class Twin:
             self.cal_down = False
             return self._probe_failed(TRIGGERED_PRIOR)
         mx, my = self.misplaced.get(pocket_id, (0.0, 0.0))
-        inside = pocket.mouth_mm if pocket.lodged else len(pocket.stack) * P.CARD_THICKNESS_MM
         x_true = x - self.seam_shift_mm(x) + self.backlash_lag_mm() + self._cart_off_mm()
-        height, _ = self.built.surface(pocket_id, x_true - (nx + mx), y - (ny + my), pocket.floor_mm + inside)
+        height, self.landed_on = self.built.meets(pocket_id, x_true - (nx + mx), y - (ny + my), pocket.floor_mm + self._inside_mm(pocket),
+                                                  self._around(pocket))
         hit = round(P.travel_z(pocket.level) - P.LIFT_REACH_ABOVE_LEVEL_MM + height - P.POCKET_FLOOR_MM + self._bin_dz(pocket), 6)
         trips = fault != NO_TRIGGER and not self._draw("no_trigger")
+        if self.landed_on == "cage":                     # T-0516: the head's body stands on the wall, the switch is free, and
+            self.body_hits.append((pocket_id, dx, dy))   # the lift pushes on to the bound: Klipper only sees that nothing tripped
+            trips = False
         if trips and hit > start - 1e-9:                 # pressed already where the probe starts
             self.cal_down = False
             return self._probe_failed(TRIGGERED_PRIOR)
@@ -1186,6 +1193,30 @@ class Twin:
     def _tz(self, level: int) -> float:
         """Where the firmware puts `level`'s travel height: the drawing's plus its SET_LEVEL_OFFSET (ICD-03 section 5)."""
         return round(P.travel_z(level) + self._level_dz.get(level, 0.0), 6)
+
+    @staticmethod
+    def _inside_mm(pocket: Pocket) -> float:
+        """Ground truth: how high what lies in the pocket reaches over its floor: its cards, or one lodged in the mouth."""
+        return pocket.mouth_mm if pocket.lodged else len(pocket.stack) * P.CARD_THICKNESS_MM
+
+    def _around(self, pocket: Pocket) -> dict:
+        """Ground truth for `Built.meets`: the pockets round this one on its level. The photo station's two places have no
+        floor and are open; an empty pocket's floor stands for theirs (nothing of the head reaches so deep beside its pocket)."""
+        out = {}
+        mx, my = self.misplaced.get(pocket.pocket_id, (0.0, 0.0))
+        for i in (-1, 0, 1):
+            for j in (-1, 0, 1):
+                col, row = pocket.col + i, pocket.row + j
+                if not (i or j) or not (0 <= col < self.wall.pocket_cols and 0 <= row < P.POCKET_ROWS_PER_BLOCK):
+                    continue
+                pid = self.wall.pocket_id(col, row, pocket.level)
+                q = self.pockets.get(pid)
+                qx, qy = self.misplaced.get(pid, (0.0, 0.0))
+                dz = self.built.bin_dz.get((col // P.POCKET_COLS_PER_BLOCK, pocket.level), self.built.level_dz.get(pocket.level, 0.0)) \
+                    if q is None else self._bin_dz(q)
+                out[i, j] = (pid, i * P.PITCH_X_MM + qx - mx, j * P.PITCH_Y_MM + qy - my, dz - self._bin_dz(pocket),
+                             P.POCKET_FLOOR_MM if q is None else q.floor_mm + self._inside_mm(q))
+        return out
 
     def _bin_dz(self, pocket: Pocket) -> float:
         """Ground truth: how far this pocket's bin (floor and wall tops) sits above the drawing (`as_built.py`),
