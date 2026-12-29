@@ -3,7 +3,7 @@ id: T-0502
 title: Re-read every price that passes 30 days before the order point, and the order page's "Re-read before ordering" list
 lane: bom
 phase: F3
-status: claimed
+status: review
 priority: 3
 model: opus
 depends_on: []
