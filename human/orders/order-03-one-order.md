@@ -338,7 +338,7 @@ Re-read for stock or lead time whatever its date:
 - **S-007**: the page states no voltage: ask Opulo whether pump and valve are 24 V and the valve 3-way before ordering, and put both in the cart (two products, one line here)
 - **S-015**: ten at $3.82 at Mouser; Newark showed $3.07 at 10: worth the move only if another line goes to Newark
 - **S-023**: end-of-life ('Last Chance'); cut by hand (T-0205, restated by T-0266): OpenBuilds cuts to order with no fee printed, but sells each piece as the next standard length up at a price no reader could get on 2026-12-13; if its rail prices can be read by then, five standard lengths cut to 543, 543, 236, 216 and 216 mm are the swap
-- **S-024**: measure one kit before anything is printed round it (B-002 step 45): the page gives the plate, spacers and screws but no wheel size, no wheel material and no hole places
+- **S-024**: measure one kit before anything is printed round it (B-002 step 45): the page gives the plate, spacers and screws but no wheel size, no wheel material and no hole places (its photographs show the drawn pattern)
 - **S-026**: the price is the page's $9.62 plus $3.47 for US stock (34 there on 2026-12-29); S-048 the same way, $10.27 plus $3.63 (38)
 - **S-033**: Parts Express' own shop has the same jack at $0.77 (2026-12-04) but answers no reader: open it in a browser, it may be the cheaper parcel
 - **S-039**: 2 to 3 weeks to ship; in the cart, try 32 links instead of the 50 priced, and see the shipping charge and any small-order charge (none is stated on the page)
