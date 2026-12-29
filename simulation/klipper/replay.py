@@ -353,7 +353,7 @@ runpy.run_path(klippy, run_name="__main__")
 """ % 0.000001   # simulation/twin/movetime.py SWITCH_EPS_MM: the twin meets the striker the same way
 
 
-STREAM_LIMIT_S = 300   # a klippy that has not ended by then is killed (T-0496); the longest stream takes a few seconds
+STREAM_LIMIT_S = 300   # a klippy that has not ended by then is killed (T-0496); the longest takes about 20 s alone
 
 
 NOT_BUILT = f"no Klipper in {WORK}: run simulation/klipper/run.sh config/printer-batch.cfg smoke.gcode first"
