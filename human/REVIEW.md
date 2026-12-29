@@ -53,7 +53,7 @@ Everything else is for you to look at when you like and override if you disagree
    off the tray goes out with no deck, and nothing tells you (T-0425; C-2302, C-2303).
 5. **The parts lists did not change (section 3).** Everything on the page is still **$1,679.89** for 105 lines.
    **The design has not reached the point you named** ("fully integration tested and plans finalized"), and it
-   is nearer: @@OP0@@ This page will say at the top when all fourteen are met.
+   is nearer: **11 of the 14 order-point lines are met** (yesterday: 8), 1 is not, and 2 are read by a person at the end. The one not met is the guide pages pinned for the Pi, which are published once more as the last change. Before the two hand-read lines can be read, the black spool and the two bins' colours (T-0506), the guides' open steps (T-0503, T-0510) and the wire channels after your B-006 Part A (T-0309) come first. This page will say at the top when all fourteen are met.
 6. **Calls you may want to look at first (`human/calls/CALLS.md`; section 5 lists only the newest):** C-2389
    (which posts the head is drawn with), C-2360 (tape holds the rail while column 2 is open), C-2359 (the
    cards stay in the bins while it is open), C-2370 to C-2372 (the camera's cable and plain black prints),
@@ -146,7 +146,9 @@ Everything else is for you to look at when you like and override if you disagree
 
 **https://tylergauntlett.github.io/magic-slot/** — also at the top of the main `README.md`. **To use the machine instead of
 watching it: https://tylergauntlett.github.io/magic-slot/play/ (section 0, item 9).** Both are published from
-`main` by the `demo` workflow. @@DEMO@@
+`main` by the `demo` workflow. Its newest finished run built and published them at commit fe909191 (run 52418871604,
+2026-12-29), every job green; the run for the newest commit was still going. One run in between (at 42bd9b45)
+failed to render the README's pictures and the next was green (C-2395).
 **The three guides are beside them: https://tylergauntlett.github.io/magic-slot/guide/** (T-0303). This run
 could not open the pages (the session's network refuses the address). A daily check opens the published
 playground from the outside, as a visitor does (T-0490).
@@ -260,11 +262,29 @@ multimeter, feeler gauges (0.15, 0.9 and 1.0 mm), a hacksaw, a mitre box, a file
 1.5 mm, calipers; the order page's tool list is generated from the guide.
 
 **Has the design reached the point you named? No, and it is nearer.** The point (ADR-0023, C-147) is fourteen
-lines that must all hold at one commit. @@OP3@@
+lines that must all hold at one commit. The hand-started job that reads them ran again at the head of
+`main`, commit a0dd7186 ([run 52424728628](https://github.com/TylerGauntlett/magic-slot/actions/runs/52424728628)): every automatic check
+green at that one commit, **11 lines met, 1 not met, 2 left to a person** (yesterday 8, 4 and 2). The job now
+ends red on purpose while any line is unmet. **Not met: OP-10**, closed by one publish at the end.
+**Still the longest road:** the wire channels in the bases (after your B-006 Part A), the guides' open steps and
+their cold read, and the list of what stays unproven (OP-14), written when the rest holds.
 
 | | Line | Now |
 | --- | --- | --- |
-@@OPTABLE@@
+| OP-1 | Interfaces frozen and the whole process passing in simulation (gate G2) | **met:** G2 ticked, the six interface documents frozen (C-2344) |
+| OP-2 | Every automatic check green at one commit, the end-to-end run included | **met at commit a0dd7186 in this run**; run again at the commit that is declared |
+| OP-3 | No part is a box | **met: all 199 drawn things are designed.** Still to draw: the channels and plug pockets in the bases (T-0309, after B-006 Part A). The pump's seat follows the order (C-2205) |
+| OP-4 | Every bought part drawn as the part it is | **met:** all 51 bought parts have a model and a parts-list line |
+| OP-5 | Every position stated once | **met since this run:** all 47 parts and runs the drawing places take their place from it (T-0475). Nine parts the drawing's list holds no instance of are still typed in two places and held equal by a check (C-2378) |
+| OP-6 | The full collision check, bought parts included | **met:** green on the drawn parts with 93 bought parts as obstacles, no interference, no accepted exception |
+| OP-7 | The demo shows everything you asked for | **met since this run, by the script:** all 31 tasks from your changes are done and no report carries a "behind" note (T-0458). By hand one stale list in the demo's own report is still to be brought up to date (T-0504) |
+| OP-8 | One priced parts list, read within 30 days | **met:** 108 rows, nothing unpriced, every bought part has its row. The oldest price read passes 30 days on 2027-01-03; the re-read is a task (T-0502) |
+| OP-9 | Print files and a print plan | **met since this run** (T-0473). Read it with care until T-0506 merges: two bins in each other's colour and one black spool short, which the check does not see |
+| OP-10 | Firmware and Pi software at draft in the release folder | **not met:** both installs on the Pi OS image are green, but the guide pages pinned for the Pi (`guide-20261226`) differ from today's guides in all four pages, further with every guide change. Closed by publishing and pinning the pages once more, as the last change before the order point |
+| OP-11 | The three guides cover every part; a cold read finds no missing part or tool | by hand, read when the other lines are met. Written since yesterday: the thread locker's steps (T-0477), "Open column 2" (T-0462). Not written or behind an open mark: the air tubes (T-0414, after the order), what T-0309 draws, the spare motor cable's saddles (T-0503), B-007 and the print plan in the guides (T-0510). The assembly guide and the manual have had no cold read |
+| OP-12 | The bench tests can start the day parts arrive | **met:** both pages name only parts on the list. Left for the day itself: their six scripts have run only against stand-ins, not on a Pi; the lift rig needs two seats from cad and a config file from fw |
+| OP-13 | Every bench result you have sent is used | met: none sent yet (seven pages, all requested) |
+| OP-14 | What stays unproven is written down for you, with the order lines each item puts at risk | by hand; partly: the parts page marks the lines each bench test puts at risk (T-0120); written in full when the other thirteen are met. It will carry the pump's seat (C-2205) |
 
 ## 4. Bench work you can do any time (nothing to buy)
 
@@ -333,55 +353,9 @@ is in [`human/calls/CALLS.md`](calls/CALLS.md).
 
 | # | Call | Chose | Alternative | Cost to switch later |
 | --- | --- | --- | --- | --- |
-| **C-2346** | Which certain answers turn the real-images job red (T-0455) | A wrong printing or a wrong card name, in every scenario, harsh and hash-only included, as the camera job does | Only wrong printings, or only expected conditions, where `thresholds.md` sets its CI mark | A few lines of `eval_faults` |
-| **C-2347** | When "nothing was certain" is a fault (T-0455) | When no scenario had a certain answer | Each scenario on its own: stricter, but a harsher scenario added later may rightly be certain of nothing | One line |
-| **C-2348** | Where the station's geometry is checked (T-0455) | A step of `vision real`, as the task asks, so an edit of ICD-01 or the twin's parameters starts the whole 20 min workflow | A small workflow of its own: under a minute, but one more check to list and read | About 20 lines of workflow and a row in `PROTOCOL.md` |
-| **C-2349** | Where the spare motor cable lies (T-0456) | Along the board deck's front edge, right behind the motor sockets | The deck's right end, as the guide has it: 26 mm wide, and the chain's ties and the air tube are there | The deck printed again (about 28 cm³) |
-| **C-2350** | The valve and the tee (T-0456) | 6 mm further back, so the coil fits between them and the board; no room to spare behind them for a valve deeper than 22 mm | Leave them and split the coil in two | The deck printed again; B-002 measures the valve before it is printed |
-| **C-2351** | How the coil is held (T-0456) | Three saddles with a curved way for a tie, two hooked ties each | Printed clips: no ties, but they would have to fit a cable nobody has measured | The deck printed again |
-| **C-2352** | How the beam is set square (T-0456) | A 0.4 mm strip in front, the ruler behind; the root block stays as drawn | A longer face on the root block for the ruler | One more face on a block not printed yet |
-| **C-2353** | Whether the panel is enough to call "which lane owns which part and number" shown, given the two gaps (T-0458) | Yes; the report names both gaps | Keep the note, and OP-7 unmet, until the build catches two owners and doubled numbers | Put one paragraph back in the sys report |
-| **C-2354** | A printed piece shows under `cad`, also where `mech` decides how it works (T-0458) | Accept it: cad draws it, and the report says so | Show the deciding lane for each printed piece | A list of owners in `demo/blueprint.json`; no design change |
-| **C-2355** | Which pull the lids are judged by (T-0459) | The model scaled to the seller's figure, as every hold in the repo is; K&J's N52 figure agrees with it | The model unscaled, by which N52's tower lid is 0.35 N over the 15 N mark at its strongest | None; TH-V1 weighs it on the first build. A deeper seat in the tower lid if it is too stiff |
-| **C-2356** | Whether to switch the design to N52 now (T-0459) | No: N48 stays the grade; N52 is allowed | Switch at once and edit ICD-02 | One word in `cover_sensor.py` and five figures in ICD-02 |
-| **C-2357** | The comparison script in CI (T-0459) | Not run by a workflow: it takes 100 s and answers one purchase; `cad` runs `cover_sensor.py --test` at the grade in use | A step in `elec cables` | One step and its paths |
-| **C-2358** | Where the column's chapters stand (T-0462) | At the end, 19 to 21, so no step number changes | After chapter 11, beside the faults that lead there | Renumbering seven chapters and their references |
-| **C-2359** | The cards while the column is open (T-0462) | They stay in the bins, which are carried level | Take every card out first: safer against a spill, but the machine then has to check every pocket | Two sentences |
-| **C-2360** | How the rail is held with both struts off (T-0462) | A strip of polyimide tape from each post to the lid beside it | A printed clamp, or nothing until `mech` has answered | One step (19.8) and the words that peel it off |
-| **C-2361** | What follows once the column is closed (T-0462) | A full calibration of the wall, as the setup guide asks after a bin was taken off | "Calibrate one bin" twice: a few minutes instead of about ten, but it does not see the rail or the photo station | One paragraph and one table row |
-| **C-2362** | Which way the machine is told of cards that moved (T-0462) | The person marks the pocket on the wall map | Check all twelve pockets every time | One paragraph |
-| **C-2363** | How the architecture gives the machine's cost (T-0470) | It points at the order page and states no amount | The total and row count, with a check in `board` that holds them to the register | One sentence and a small check; every price change would then edit the architecture |
-| **C-2364** | Whether the lock sweep also starts on pushes to `main` (T-0470) | No: only the label is late, and it could cancel pull requests' `run lock` checks | A `push` trigger, in a concurrency group of its own | Two lines in `lock-sweep.yml` |
-| **C-2365** | Whether the print files are committed under `release/print/` (T-0473) | No: the `cad` workflow builds them as an artifact and the plan says where to get them | Commit 2.5 MB of files: no login, but every change of a part adds binary files that two pull requests cannot merge | One script line; history cannot be made smaller again, which is why not now |
-| **C-2366** | Which slicer and settings (T-0473) | Bambu Studio's stock 0.20 mm A1 preset with "Generic" filaments, as the guide says | Stronger or faster presets, or Bambu's own filament preset | Two names in `print_slice.py` and a run |
-| **C-2367** | `P-` numbers for the shell's pieces (P-012 to P-026 are reserved) (T-0473) | None given: they go by file name, as the guide already does | Number all of them, and change the guide | A column in the plan and the guide's table |
-| **C-2368** | The order of the plates (T-0473) | Tests, bench, wall, then what moves; one big piece a plate, so a failure costs one piece | Fuller plates: fewer visits to the printer, more lost when one fails | A list in `print_set.py` |
-| **C-2369** | B-006's two test bases (T-0473) | Printed from filament he owns, as its page says, and not counted in the order | Count 551 g more in the order | One word in the plan |
-| **C-2370** | The camera's pale cable (T-0474) | Leave it as it comes | Matte black tape or paint on the 40 mm that shows, or a printed cover: safer for bowed foil cards, one more step and one more thing near the folds | A strip of tape, by hand, from the open bay |
-| **C-2371** | The black prints under the card (T-0474) | Plain black PLA, the spool already in the list | A matte black spool, or matte paint: about six times darker by the sum, no gain on the stand-ins | One more spool and a reprint of the camera bin, or a can of paint |
-| **C-2372** | Which case decides (T-0474) | A flat card, ordinary or foil | The bowed foil card, which does lose about 5 in 100 (they are asked about or handed back, not misfiled) | None: the tape above |
-| **C-2373** | Where the five screws are coated (T-0477) | One step at the end of chapter 2, all five at once, kept in a bag until chapters 3, 11 and 15 | A step at the head of chapters 3 and 11 (chapter 3 is full at 12 steps, so it would renumber or join steps) | Move one step |
-| **C-2374** | How long they dry (T-0477) | Overnight, with 30 minutes named as the least | The maker's 24 hours for critical uses as the rule | One sentence |
-| **C-2375** | A builder who has ordinary liquid thread locker (T-0477) | May use it, with the drop put inside the nut or the plate's hole instead of on the screw, because every screw passes through a print | Forbid it and ask for S-088 ($6.69) | One paragraph |
-| **C-2376** | What OP-5 asks for (T-0475) | No coordinate typed beside cad's; the table of names is not counted (ADR-0023 Amendment 2) | Empty the table: the page would draw 29 parts twice, or lose the parts list's row on their cards | One function and the amendment |
-| **C-2377** | Restating cad's own value (T-0475) | Fails the build too | Allow it, as before: it goes stale the day cad moves the part | One line |
-| **C-2378** | The nine parts with no instance in cad's manifest (T-0475) | Named in the amendment, not counted against OP-5: a check in `cad` holds each pair equal | Hold the order point until cad's seats are copied over (the task proposed above) | One task |
-| **C-2379** | A test in sim's folder (T-0475) | Changed one tolerance (0.001 to 0.021 mm, the sweep's own cut) in the same pull request | Leave the cart wheels on the older envelope, 0.25 mm off the axles cad draws | One line |
-| **C-2380** | The table's name (T-0475) | `same_part`, since "stated twice" said something untrue | Keep the name and explain it | A rename in five files |
-| **C-2381** | Who brings the firmware back after the 24 V plug was out, during the motor check (T-0480) | The script, by itself; it says so while it waits | Keep the typed command in the guide and have the script name it | A few lines in the script, one paragraph of the guide |
-| **C-2382** | Any stopped firmware is started once, not only one whose words name a lost board (T-0480) | Yes, after printing Klipper's own words | Match Klipper's phrases, and miss one it words otherwise | One condition in `ready()` |
-| **C-2383** | The script repeats the guide's "Way round" lines word for word (T-0480) | Yes, though a reader sees them twice | Shorter reminders of the script's own, held to the guide by a looser test | The table `BEFORE` and one test |
-| **C-2384 to C-2388** | B-007, the first-build page: which misses stop the build, who tries what, where the fuse and the track's limits are read, chapter 4 for G4 (T-0481) | See [`CALLS.md`](calls/CALLS.md) | – | A few lines |
-| **C-2389** | Which posts the machine is drawn with (T-0482) | Tips 34 mm apart, 2.5 mm behind the lip | The 3 mm posts at 30 mm, already drawn: also pass, but bend a second card off less hard in 23 of 24 cases. Or the old posts, which bend it harder in 10 of 24 and miss the mark if the bellows closes fully | Two small prints and two constants; the plunger takes either |
-| **C-2390** | How the tips get to 34 mm (T-0482) | The insert is cranked 2 mm outward; it can be put in the wrong way round, which the guide and B-002 check with a ruler | Move the plunger's legs, which would then stand outside the cage | One constant for the insert; a new plunger and cage for the legs |
-| **C-2391** | How much to keep under TH-P16 (T-0482) | 0.2 mm, with the bellows taken as fully closed | Trust the sheet's 1.2 N, which would have passed the old posts | One constant in `peel_posts.py` |
-| **C-2392** | Which three posts B-002 prints (T-0482) | 2, 2.5 and 3 mm | Keep the 1 mm, which misses the mark at the sheet's own pull | A 12 minute print |
-| **C-2393** | Which follow-ups of the 13 notes become tasks now (synthesizer) | Six: T-0509 (mech, the top rail with both struts beside a column off), T-0510 (docs, B-007 named in the guides and chapter 0's print plan marks; after T-0503 and T-0506), T-0511 (sys, the release manifest's status column), T-0512 (sys, OP-7 reads every wording; after T-0504), T-0513 (elec, ICD-02 section 7 narrowed and held by a check), T-0514 (bom, whether S-041 moves seller; after T-0505). The reviewer had made T-0503 to T-0508 | Make none until a lane drains (elec and sys had drained); or also make tasks for how column 1 is opened, a cancelled run-lock run, the pinion and belt in same_part, and the print set as a pinned release (kept as proposals: each waits on the first build or the order point, or its lane holds two ready) | Low: a task file is deleted in one commit |
-| **C-2394** | Start the order point job again at a0dd7186 (synthesizer) | Yes: holders of OP-5, OP-7 and OP-9 merged (T-0475, T-0458, T-0473), which is C-2254's condition | Wait until OP-10 can also be met; the job costs CI minutes only | None: it changes nothing on main |
-| **C-2395** | The demo run on main at 42bd9b45 was red in its pictures job (synthesizer) | No task: the two finished runs after it (2fb4c8d5, and 57f1577a before it) are green; a screenshot timeout becomes a demo task at the third red in a row | A demo task now | Low |
 
 <!-- calls:previous -->
-The run before: C-2302 to C-2345, in [`human/calls/CALLS.md`](calls/CALLS.md).
+The run before: C-2346 to C-2395, in [`human/calls/CALLS.md`](calls/CALLS.md).
 
 <!-- calls:end -->
 
