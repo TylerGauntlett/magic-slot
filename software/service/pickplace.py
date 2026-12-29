@@ -390,7 +390,7 @@ class WallUncounted(Exception):
 
 class Machine:
     def __init__(self, twin, db=None, calibrate=None, station=None, announce=None, pause=None):
-        self.twin = motion.Link(twin)                            # no answer to a command is a LinkError, never a raw exception (T-0149)
+        self.twin = motion.Link(twin, self._track_looked)        # no answer to a command is a LinkError, never a raw exception (T-0149)
         self.db = db or catalog.new_db(twin.pockets.values())
         self.db.executescript(SERVICE_DDL)
         self._migrate()
@@ -646,21 +646,29 @@ class Machine:
         person has a cover off (T-0298). Both are raised as they are."""
         try:
             self.twin.home()
-        except motion.LinkError:
+        except (motion.LinkError, motion.HomeFailed):
             raise
         except MotionError as err:
             if motion.classify(err) == motion.COVER_OPEN:
                 raise
-            if motion.NO_TRACK_SWITCH in motion.text(err):       # kept now: the machine may be switched off before the next one
-                self._lose_calibration("track_not_found")
             raise motion.HomeFailed(err) from err
         self.must_home, self.home_due, self.moved = False, False, 0
-        self._read_slips()
 
     # ---- the track motor's stalls (ICD-03 section 4; STATE_MACHINE.md section 15; T-0390) ---------------------------
 
+    def _track_looked(self, failed: motion.HomeFailed | None) -> None:
+        """`motion.Link` calls this when the firmware has, or may have, looked at the track: after every `HOME` and every travel that
+        changed level (T-0494, T-0519). `failed`: it did not find the switch. That is kept now, because the firmware counts it only at the next
+        `HOME` and the machine may be switched off before; and a `HOME` is owed, whatever the firmware says of itself."""
+        if failed is None:
+            self._read_slips()
+            return
+        self.must_home = True
+        if failed.command in motion.LOOKS or motion.NO_TRACK_SWITCH in motion.text(failed):
+            self._lose_calibration("track_not_found")
+
     def _read_slips(self) -> None:
-        """After every `HOME`, the only thing that counts a stall: `track_slips` against the number the calibration goes by.
+        """What the firmware counted of the track's stalls: `track_slips` against the number the calibration goes by.
         Higher: the calibration is lost. Lower (the variables file was lost), or none kept yet: the new number is taken and
         nothing follows from it; a calibration already lost stays lost. `null`: not known, and nothing follows either."""
         slips = self.twin.track_slips
@@ -689,12 +697,13 @@ class Machine:
                             "cause = COALESCE(cause, excluded.cause), lost_at = COALESCE(lost_at, excluded.lost_at)", (now(), cause))
         return True
 
-    def _calibration_stands(self) -> None:
-        """The whole wall is calibrated. It goes by the number read at the `HOME` it began with, so a stall during it is found
-        by the next one."""
+    def _calibration_stands(self, began: int | None) -> None:
+        """The whole wall is calibrated. It goes by `began`, the number read at the `HOME` it began with. A stall the firmware counted
+        since then shifted a part of what was measured: the number is read once more, and the calibration is lost again (T-0519)."""
         with self.db:
             self.db.execute("INSERT INTO service_track_cal (one, slips) VALUES (1, ?1) ON CONFLICT (one) DO UPDATE SET "
-                            "slips = COALESCE(?1, slips), lost_at = NULL, cause = NULL", (self.slips_seen,))
+                            "slips = COALESCE(?1, slips), lost_at = NULL, cause = NULL", (began,))
+        self._read_slips()
 
     def calibration_lost(self, db=None) -> dict | None:
         """ICD-04 `Wall.calibration_lost`; None while the calibration stands. `waits_for_person`: the service will not begin
@@ -703,12 +712,11 @@ class Machine:
         return row and {"since": row[0], "cause": row[1], "waits_for_person": self.cal_tries >= CAL_TRIES}
 
     def _calibrate_lost(self, job_id) -> None:
-        """In `IDLE`, before a card cycle: a lost calibration is made again there and then, as a part of the job. Returns with
-        it done; else raises `Stop`: `wall_uncalibrated` in `IDLE`, or what the state says."""
-        lost = self.calibration_lost()
-        if lost is None:
-            return
-        if not lost["waits_for_person"]:
+        """In `IDLE`, before a card cycle: a lost calibration is made again there and then, as a part of the job, and once more if the
+        motor stalled during it. Returns with it done; else raises `Stop`: `wall_uncalibrated` in `IDLE`, or what the state says."""
+        while lost := self.calibration_lost():
+            if lost["waits_for_person"]:
+                break
             self.cal_tries += 1
             self._in_cycle, self.calibration_error = True, None
             try:
@@ -717,8 +725,10 @@ class Machine:
                 self._in_cycle = False
             if self.state != "IDLE":
                 raise Stop(self._stopped_kind())
-            if self.calibration_lost() is None:
-                return
+            if self.calibration_error is not None:               # it stopped at a pocket: not tried again under the same card
+                break
+        if lost is None:
+            return
         self._go("IDLE", "refused_calibration")
         raise Stop("wall_uncalibrated")
 
@@ -1611,9 +1621,10 @@ class Machine:
         self.must_home = self.must_home or pockets is None       # a stall since the last `HOME` would shift all it measures (T-0390)
         try:
             self._ready()
+            began = self.slips_seen
             self.calibrate(pockets)                              # None: the whole wall, levels set from their own tops
             if pockets is None:
-                self._calibration_stands()
+                self._calibration_stands(began)
                 if not (self._in_cycle or self.own_job):         # a person had it made: the service has its tries again
                     self.cal_tries = 0
         except Stop:                                             # cancelled (`checkpoint`): no pocket's offset was sent
@@ -2185,6 +2196,9 @@ class Machine:
             self._go("IDLE", "calibration_lost")
             raise CalibrationLost()
         self._to_pocket(src)                                      # counts first after a silent restart (T-0242)
+        if self.calibration_lost():                               # the look on that level change found a stall (T-0519): nothing touched yet
+            self._go("IDLE", "calibration_lost")
+            raise CalibrationLost()
         for attempt in range(PICK_ATTEMPTS):
             self._need_source_in(ctx)
             before = self._stored(src)

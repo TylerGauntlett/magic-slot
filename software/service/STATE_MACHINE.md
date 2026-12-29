@@ -186,7 +186,7 @@ journal says it is in the air.
 | `TO_SRC` | `touch_floor_empty` | `IDLE` | `floor` where the catalog also has no card, or during `resolve`/forced | `LIFT`; job gets `empty` | `test_a_forced_move_that_finds_the_floor_stops_with_empty` |
 | `TO_SRC` | `wall_count` | `FAULT` | The move to a source beyond the starter read `_CC.wall_columns` 0 (the firmware restarted since the cycle began, and nothing reported it), and the count that followed gave nothing the service can use (T-0242) | Nothing is in flight and nothing more is sent; as `WALL`'s `wall_count`. `fault_cleared` homes and counts | `test_a_silent_restart_before_the_grip_with_no_count_to_be_had_ends_in_fault_wall_count` |
 | `TO_SRC` | `motion_error` | `RECOVER` | A command failed (the first `HOME` included) | Section 7 | `test_motion_error_before_anything_is_gripped_just_rehomes`, `test_a_failed_home_stops_until_a_person_clears_it` |
-| `TO_SRC` | `calibration_lost` | `IDLE` | The cycle's own `HOME`, owed after the motors let go or by section 15's rule, found a stall nobody had asked about (section 15; T-0390) | Nothing was touched: the cycle starts over, and calibrates first | `test_a_stall_the_idle_timeout_counted_is_found_before_the_next_pick` |
+| `TO_SRC` | `calibration_lost` | `IDLE` | The cycle's own `HOME`, owed after the motors let go or by section 15's rule, or the look on the way to the source (T-0519) found a stall nobody had asked about (section 15; T-0390) | Nothing was touched: the cycle starts over, and calibrates first | `test_a_stall_the_idle_timeout_counted_is_found_before_the_next_pick` |
 | `GRIP` | `vacuum_ok` | `CARRY` | Vacuum present after `LIFT` | Lower the source's stored height by one card; journal `carrying` | `test_retrieve_digs_delivers_and_restores` |
 | `GRIP` | `no_vacuum_retry` | `TO_SRC` | No vacuum; fewer than 3 attempts [assumed] | `RELEASE`; `TOUCH` again | `test_missed_pick_is_retried_then_stops_and_marks_the_pocket` |
 | `GRIP` | `tray_open` | `TRAY_OPEN` | No vacuum on the third attempt, and the source is a tray whose switch reads out | As `TO_SRC`'s `tray_open`: neither `no_vacuum_final` nor `no_vacuum_input` | `test_a_source_tray_pulled_between_two_tries_to_pick_waits_and_nothing_is_doubted` |
@@ -268,7 +268,7 @@ Specified here but not in the model, because the model runs one command at a tim
 | Stop button | `POST /printer/emergency_stop` (finding T-0015), then exactly the `motion_error` path |
 | A tray opens while the card is on its way down onto it | `TOUCH` cannot be cut short. The switch is read again after it (`tray_open_held`, above) |
 | A tray opens during a cycle that does not set a card down on it (the feed tray always) | Finish the cycle, then `TRAY_OPEN`. If it is the source, it is not touched again (section 5, "A source tray that is out"; T-0487) |
-| A firmware command does not return | The service's own timeout per command (`motion.timeout_s`: [assumed 30 s; T-0015 could not find Moonraker's]; `HOME` 60 s, because from a far pocket it takes longer than 30 (T-0353); `MEASURE_WALL` 150 s [derived from assumed: its longest run, about 112 s, with a quarter to spare], T-0281; a status read or an endpoint 10 s [assumed], T-0349) raises `TimeoutError`; `motion.Link` turns it into `LinkError`, then the `motion_error` path ends in `FAULT` (`link_lost`). The model checks the path, not the timer (`test_a_dropped_connection_while_carrying_ends_in_fault_with_the_card_held`) |
+| A firmware command does not return | The service's own timeout per command (`motion.timeout_s`: [assumed 30 s; T-0015 could not find Moonraker's]; `HOME` 60 s, because from a far pocket it takes longer than 30 (T-0353); a travel 60 s, because its look at the track may take 38.6 [derived from assumed] (T-0519); `MEASURE_WALL` 150 s [derived from assumed: its longest run, about 112 s, with a quarter to spare], T-0281; a status read or an endpoint 10 s [assumed], T-0349) raises `TimeoutError`; `motion.Link` turns it into `LinkError`, then the `motion_error` path ends in `FAULT` (`link_lost`). The model checks the path, not the timer (`test_a_dropped_connection_while_carrying_ends_in_fault_with_the_card_held`) |
 | A status read does not return (`toolhead.homed_axes`, `_CC.touch_z`) | The same timeout and the same path: `LinkError`, `FAULT` (`link_lost`) (T-0156; `test_no_answer_to_the_homed_read_during_intake_ends_in_fault`) |
 | A Pi sensor read raises (vacuum on I2C, a tray switch, the camera) | `SensorError`, `FAULT` (`sensor_failed`) (T-0156). How long the service waits on each before it raises is the real driver's (`pi_inputs.py`, `pi_camera.py`); the model raises at once. The vacuum sensor is also read before every `GRIP`, to measure the air with the pump off: if that fails, nothing is gripped (T-0395) |
 
@@ -1247,7 +1247,7 @@ takes the next twelve ids and nothing filed is renumbered. `wall.py` beside this
   query; only a 0 costs a count. `MEASURE_WALL` takes about 18, 49 and 80 s at two, three and four columns, and about
   112 s with a switch that never trips (every window searched, then `HOME`) `[derived from assumed: ICD-03 section 1,
   simulation/twin/TIMES.md, movetime.measure_wall_plan, T-0249]`, so the service does not count before every job, and
-  its wait for the count's answer is 150 s, not the 30 s of the other commands (60 s for `HOME`, T-0353; `motion.timeout_s`, T-0281); a status read or an endpoint has 10 s (T-0349).
+  its wait for the count's answer is 150 s, not the 30 s of the other commands (60 s for `HOME`, T-0353, and for a travel, T-0519; `motion.timeout_s`, T-0281); a status read or an endpoint has 10 s (T-0349).
 - **The count is the service's.** `wall.columns_from_travel` is ADR-0027's formula, the same as the twin's and the
   firmware's (`test_the_service_counts_as_the_twin_and_the_adr_do`). Until T-0169 merges, `MEASURE_WALL` is in the twin
   as a proposed command, and the twin returns no travel where the firmware will refuse with a name: both end in
@@ -1404,9 +1404,18 @@ A cart that jams stalls its motor and no command fails. The next `HOME` finds th
 `[derived from assumed: finding T-0336]` against 0.75 mm for placing a card. The pockets' offsets are then wrong, and only a calibration of the whole wall
 finds the new ones.
 
-- **When it is known.** After every `HOME` the service reads the number (`_read_slips`; the rule is ICD-05 3.11's). A `HOME` that failed with
-  `No trigger on stepper_x` counts at once, because the firmware forgets it when the power goes. The mark is in the catalog, so it survives a restart.
-  **Between the stall and the next `HOME` nothing knows**: cards are placed beside their pockets until one jams or a touch reads wrong.
+- **When it is known.** The service reads the number (`_read_slips`; the rule is ICD-05 3.11's) after every `HOME`, and after every travel that changed
+  level (T-0519), because the firmware homes the track alone on every fifth level change with an empty cup (T-0494). `motion.Link` sees every
+  command, the calibration job's too, and tells the machine (`_track_looked`). The mark is in the catalog, so it survives a restart.
+  **Between the stall and the next look or `HOME` nothing knows**: at most 12 cards of a filing, up to 36 of a list `[computed from assumed: finding
+  T-0494]`. Only the card in the air at the stall lands beside its pocket, and may jam. Every card after it is picked
+  as far off as it is set down, so it goes into its pocket and nothing shows the stall `[computed from assumed: finding T-0493]`.
+- **A stall found on the way to a card** ends that cycle before anything is touched (`calibration_lost`, `TO_SRC` to `IDLE`), and it starts over with the
+  calibration. Found on the way to a pocket that is only touched, it waits for the next card, as below. The wall's calibration reads the number once
+  more as it ends: a stall during it makes it again, within `CAL_TRIES` (T-0519).
+- **A track switch that is not found** counts as a stall at once, because the firmware forgets it when the power goes: `No trigger on stepper_x` in reply to `HOME`,
+  or that or `Endstop stepper_x still triggered after retract` in reply to a travel (`motion.LOOKS`). A travel that answers so is a failed `HOME`
+  (`motion.HomeFailed`): `FAULT` (`home_failed`), a `HOME` owed, and never `switch_failed`, which sends a person to the cup (T-0519).
 - **When `HOME` is sent to look for one** (T-0489). No command fails, so the service sends `HOME` where a stall is likely or could go on for long:
   1. **After every answered jam**, before the touch that checks the answer and before any card moves, wherever the jam was (`jam_cleared`). A stall may be
      why it jammed. At a front tray no cover opens, and without this the check set the card down in the same wrong place again and again
