@@ -98,8 +98,7 @@ the bench may show and still pass (`lanes/qa/thresholds.md`). Both sets are `[as
 - **A column's way off.** The picture plays `demo/grow.json`'s poses from their end. Its steps are fewer than the manual's: the plug at the post's
   foot, the lid's sensor and the screws have no press of their own. A column taken off with cards in it, which a real machine allows and the
   service can handle ("not connected"), is refused here, and so is one out of the middle.
-- Not in the playground yet: a fourth column. What the app has no screen for yet (writing a card off, a card's photo, the screen's dim time;
-  the service answers all three) is missing here too, until T-0498.
+- Not in the playground yet: a fourth column.
 
 ## Speed
 

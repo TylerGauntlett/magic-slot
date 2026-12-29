@@ -3,7 +3,7 @@ id: T-0501
 title: Take a column off in the playground, and name each calibration there as the app does
 lane: demo
 phase: F1
-status: review
+status: done
 priority: 3
 model: opus
 depends_on: []

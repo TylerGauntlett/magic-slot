@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0172: "Empty a column" should end parked and holding, and wait for the wall to change, as "Add a column" does; → see `lanes/docs/findings/T-0172.md`
 - from T-0359: T-0360's `retrieve` needs nothing more for its prompts; → see `lanes/app/findings/T-0359.md`
 - from T-0349: T-0353's client must pass `Machine(pause=time.sleep)` (the default does not wait, so start-up would give up at once), hold every request to `motion.timeout_s`, read Moonraker's refusal while Klipper restarts as `startup`, and serve `state`… → see `lanes/app/findings/T-0349.md`
 - from T-0366: T-0306 (resume a stopped re-verify) now edits `Machine.reverify_begin`, `reverify_one` and `reverify_give_up`; → see `lanes/app/findings/T-0366.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0493: `STATE_MACHINE.md` section 15 says that after a stall "cards are placed beside their pockets until one jams"; → see `lanes/sim/findings/T-0493.md`
 - from T-0494: `track_slips` can go up during `GOTO_POCKET`, `GOTO_STATION`, `TRAY_RELEASE` or `CAL_TOUCH`; → see `lanes/fw/findings/T-0494.md`
 - from T-0516: `software/service/calibration.py` shares the new search (`four_walls`); → see `lanes/sim/findings/T-0516.md`
+- from T-0501: the playground now runs `empty_column` to its end, and `column_missing` answered `gone`. → see `lanes/demo/findings/T-0501.md`

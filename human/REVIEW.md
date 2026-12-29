@@ -386,6 +386,10 @@ is in [`human/calls/CALLS.md`](calls/CALLS.md).
 | **C-2426** | Checking the two jobs against each other (T-0516) | 200 walls and the band kept at 0.06 mm | Keep 48 walls and widen the band, which would hide a real difference | One number |
 | **C-2427** | How long one stream's Klipper may take before it is killed and its stream failed (T-0496) | 300 s; the longest stream takes about 20 s alone | No limit, as before: a hang uses up the job's 20 min and names nothing | One number (`STREAM_LIMIT_S`) |
 | **C-2428** | `sim e2e`'s job limit (T-0496) | Left at 20 min | Lower it, so a hang ends sooner | One line |
+| **C-2429** | A column that still holds cards (T-0501) | Refused in the playground, with how many and where the app moves them | Allow it, as a real machine does; its cards are then "not connected" | Keep the detached column's cards in `VM._standing`, and one condition in `_column_off` |
+| **C-2430** | Where the words of the steps backward live (T-0501) | In `play.js`, the only page that shows them | In `demo/grow.json` beside the steps forward; the walk-through's page would carry them too | Move six lines |
+| **C-2431** | How fine the steps are (T-0501) | The six of adding a column | The manual's sixteen, with the plug, the sensor and the screws | New steps and poses in `grow.json` |
+| **C-2432** | When the page offers it (T-0501) | Only while the app waits for a person | Always, on a wall of three | One condition in `play.js` (`mayTake`) |
 
 <!-- calls:previous -->
 The run before: C-2346 to C-2395, in [`human/calls/CALLS.md`](calls/CALLS.md).
