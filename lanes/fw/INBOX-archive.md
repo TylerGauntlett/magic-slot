@@ -125,3 +125,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0256 (own lane, merged, passed): three edge defects in `install.sh` and two test gaps (**T-0213**, amended) → see `sync/runs/R-20261213-1623-synth.md`
 - from T-0258: ICD-06 section 5 cites `install.sh` by line; T-0294 moves it to step names → see `lanes/vision/findings/T-0258.md`
 - from T-0262: pin the two lines above (a one-line follow-up, proposed). → see `lanes/demo/findings/T-0262.md`
+- from T-0267: `release/firmware/README.md:18` still says "power the board, wait, power off"; → see `lanes/docs/findings/T-0267.md`
