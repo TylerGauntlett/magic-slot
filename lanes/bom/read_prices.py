@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
 """T-0102, ladder rung 2: read seller pages from a CI runner and print what each says about price and stock.
 
-Run by .github/workflows/bom-prices.yml. Usage: python3 lanes/bom/read_prices.py lanes/bom/price_urls.txt
+Run by .github/workflows/bom-prices.yml. Usage:
+  python3 lanes/bom/read_prices.py --register              every row of release/bom/bom.csv, on its own page (T-0502)
+  python3 lanes/bom/read_prices.py lanes/bom/price_urls.txt    the list: substitutes, second sellers, pages with a hint
 Prints, per page: HTTP status, title, every JSON-LD / microdata / meta price with its currency and availability,
 Shopify variant prices, and up to 25 page lines that hold a dollar figure or a stock word. It decides nothing:
 a session reads the log and writes what the page said, with the date, into build_bom.py.
 """
-import html, json, re, sys, urllib.request, urllib.error, datetime
+import csv, html, json, pathlib, re, sys, urllib.request, urllib.error, datetime
 
 UA = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36"
 STOCK = re.compile(r"(?i)in stock|out of stock|unavailable|sold out|backorder|on demand|available|ships|lead time|discontinu|notify me")
@@ -78,18 +80,39 @@ def read(label, url, want=None):
                 keep.append(ctx)
     for k in keep[:25]:
         print("line:", k[:280])
+    # The product's own stock box (Magento, WooCommerce, BigCommerce themes): a shop's menu can fill the 25 lines above (SparkFun).
+    for m in list(re.finditer(r'(?is)<(?:div|span|p|link)[^>]+(?:class|id|title)="[^"]*(?:stock|availability|backorder)[^"]*"[^>]*>(.{0,400})', page))[:12]:
+        t = re.sub(r"\s+", " ", html.unescape(re.sub(r"(?s)<[^>]*>?", " ", m.group(1)))).strip()
+        if t:
+            print("stock box:", t[:160])
     if want:  # a third field in the list: a regex for the lines this page must be searched for
         rx = re.compile(want)
         hits = [" | ".join(lines[max(0, i - 2): i + 3]) for i, l in enumerate(lines) if rx.search(l)]
         for h in hits[:15]:
             print("want:", h[:400])
-        for m in list(rx.finditer(page))[:8]:  # also in the raw page (prices held in scripts)
+        for m in list(rx.finditer(page))[:4]:  # also in the raw page (prices held in scripts)
             print("raw:", re.sub(r"\s+", " ", page[max(0, m.start() - 150): m.end() + 150]))
     print()
 
 
+def register(path=pathlib.Path(__file__).resolve().parents[2] / "release" / "bom" / "bom.csv"):
+    """Each register row once, as (IDs, url, row): rows that share a page are read together."""
+    pages = {}
+    for r in csv.DictReader(open(path, newline="")):
+        pages.setdefault(r["url"], []).append(r)
+    return [("+".join(r["id"] for r in rs), url, rs) for url, rs in pages.items()]
+
+
 if __name__ == "__main__":
     print("read at", datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"))
+    if sys.argv[1] == "--register":
+        for ids, url, rs in register():
+            for r in rs:
+                print(f"--- {r['id']} register: {r['unit_price_usd']} read {r['date_verified']} | {r['part'][:90]}")
+            # Show the page's text round the register's own price and the seller's part number, so a log line proves the row.
+            keys = {r["unit_price_usd"] for r in rs} | {r["vendor_part_no"] for r in rs if len(r["vendor_part_no"]) > 3}
+            read(ids, url, "|".join(re.escape(k) for k in sorted(keys)))
+        sys.exit()
     for raw in open(sys.argv[1]):
         raw = raw.strip()
         if raw and not raw.startswith("#"):

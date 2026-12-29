@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<!-- What the machine's own screen shows until the service answers (T-0521; software/app/wireframes.html, section 0). screen.py opens it,
+     with #setup while nobody has checked the motors, and opens the app in its place. It asks for nothing itself. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Card Catalog</title>
+<style>
+  html { cursor: none; }
+  body { margin: 0; height: 100vh; display: flex; flex-direction: column; justify-content: center; box-sizing: border-box; padding: 24px;
+         text-align: center; font: 17px/1.45 system-ui, sans-serif; background: #111; color: #eee; user-select: none; }
+  h1 { font-size: 24px; margin: 0 0 12px; } p { margin: 0 0 12px; color: #bbb; } b { color: #eee; }
+</style>
+</head>
+<body>
+<div id="starting"><h1>Card Catalog</h1><p><b>Starting up…</b></p><p>Keep the covers on while the machine starts.</p></div>
+<div id="setup" hidden><h1>Card Catalog</h1><p><b>Not set up yet</b></p><p>The app opens here once the motors and switches are checked: chapter 4 of the setup guide.</p></div>
+<div id="lost" hidden><h1>Can't reach the machine's software</h1><p>The screen keeps trying. Nothing is moving.</p><p>If this stays, switch the machine off and on.</p></div>
+<script>
+  const show = id => { for (const e of document.querySelectorAll("body > div")) e.hidden = e.id !== id; };
+  if (location.hash === "#setup") show("setup"); else setTimeout(show, 90000, "lost");
+</script>
+</body>
+</html>

@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0088: the station is decided; ICD-06 section 1, the RECORD's station lines and B-001 part A are stale; ±5 mm cannot be had through one pocket → T-0208 → see `lanes/elec/findings/T-0088.md`
 - from T-0108 (own lane, review): merged; no release exists yet → T-0209 (priority 1); the band limit against the ADR → T-0208
 - from T-0128: the hover height at pocket 19 moves with level 1's offset, +0.9 / −2.0 mm → see `lanes/fw/findings/T-0128.md`
 - (proposed) monthly index refresh with a held-out test, after T-0185; index format 2; the empty-station locate and calibrated crop
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0383: a `reason` added or reworded in `recog.py` fails `service` until `catalog_read.WORDS` has its sentence; → see `lanes/app/findings/T-0383.md`
 - from T-0454: `photos.py` uses `recog.locate_on_difference`, `warp`, `hash_card` and `hamming`; → see `lanes/app/findings/T-0454.md`
 - from T-0482: the held card is bowed by up to 4.3 mm over the photo station: its middle up to 4.0 mm further from the lens than a flat card, its lowest edge up to 0.3 mm nearer; **T-0508** (new) decides the focus and checks the reader on it. → see `lanes/mech/findings/T-0482.md`
+- from T-0521: on a 2 GB Pi the browser takes about 510 MB by CI's reading, over ADR-0025's assumed 300 to 500; → see `lanes/app/findings/T-0521.md`

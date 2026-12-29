@@ -86,8 +86,8 @@ def physical(seeds) -> list[str]:
     p3, ...). An exact copy of the wrong guess can now be lost or checked out when the name_only card comes back read
     exact, and a name_only reading can match an exact card of its wrong guess. "wrong best guesses" counts readings, not
     cards. "Wrong settles" (T-0280, `test_pickplace.wrong_settles`): an exact re-read that settled a name_only card as a
-    printing other than the one the physical card had when that catalog card was made. Returns what no run may show: a wrong settle, or a card catalogued
-    twice in silence (`ledger`)."""
+    printing other than the one the physical card had when that catalog card was made. Returns what no run may show: a wrong settle, a card catalogued
+    twice in silence (`ledger`), or one with a second row for no known reason (`judge_answers`, T-0499)."""
     bad = []
     print("| wrong best guess (share of name_only), printings in the wall | cards | name_only readings with a wrong best guess | phantom missing | duplicates | open checkouts | none on the reject tray | settled by an exact re-read | wrong settles | suspect after | storage pockets wrong by candidates |")
     print("| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |")
@@ -103,6 +103,7 @@ def physical(seeds) -> list[str]:
                        wa=len(set(t.option_diff(twin, m.db)) & storage))
             if t.wrong_settles(m) or book["duplicates"] != book["phantom_missing"] + book["open_checkouts"]:
                 bad.append(f"seed {seed} at {share:.0%}: {t.wrong_settles(m)} wrong settles, {book}")
+            bad += [f"seed {seed} at {share:.0%}: {line}" for line in t.judge_answers(twin, m)[1]]
         print(f"| {share:.0%} | " + " | ".join(f"{tot[k] / seeds:.2f}" for k in ("cards", "wg", "pm", "dup", "oc", "nr", "settled", "ws", "sa", "wa")) + " |", flush=True)
     return bad
 

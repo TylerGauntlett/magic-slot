@@ -149,3 +149,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0311: the bases' rear pin is at y 106, z 50 (was 112, 45). → see `lanes/cad/findings/T-0311.md`
 - from T-0312: the mast cap's rear prong prints on a support, on the face that slides 0.2 mm above the column slot's floor; → see `lanes/cad/findings/T-0312.md`
 - from T-0296: how square a rail end must be cut is still open in the guide (`OPEN` under "Cut the bought metal") → see `lanes/docs/findings/T-0296.md`
+- from T-0305: ICD-01 section 6: the striker row gains "over Z_bin −15 the leaf starts at Y_bin 230.9"; → see `lanes/cad/findings/T-0305.md`

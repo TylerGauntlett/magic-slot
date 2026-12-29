@@ -4,7 +4,7 @@
   --warn:#b8580f; --warn-bg:#fdf0e3; --bad:#b3261e; --bad-bg:#fbe9e7; --ok:#2e7d32; --ok-bg:#e8f3e8; --tap:44px; }
 @media (prefers-color-scheme: dark) { :root { --page:#151514; --ink:#ecebe6; --mute:#a3a29b; --line:#3b3a36; --card:#1f1f1d; --scr:#1a1a18;
   --acc:#7aa7f0; --acc-ink:#0d1a30; --warn:#f0a35c; --warn-bg:#3a2a18; --bad:#f08a80; --bad-bg:#3a1d1a; --ok:#8fce92; --ok-bg:#1b2e1c; } }
-html.machine { --tap:48px; }
+html.machine { --tap:48px; cursor:none; }
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; }
 body { background: var(--scr); color: var(--ink); font: 15px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; display: flex; flex-direction: column;

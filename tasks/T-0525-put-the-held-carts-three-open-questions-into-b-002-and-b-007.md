@@ -22,7 +22,7 @@ wall they are for: since T-0516 a first calibration takes about 16 min at three 
 - `lanes/qa/INBOX.md`, the lines "from T-0486", "from T-0493", "from T-0494" (the text to use), and the findings they point at: read only "Impacts on other lanes" of each
 - `lanes/sim/findings/T-0516.md`: the calibration's time by number of columns (grep "minutes"); `lanes/qa/thresholds.md` row TH-F12 and section 9
 - B-002's held-cart row and B-007 steps 3.2 and 3.4: find them with `grep -n`, do not read the pages whole
-- T-0522 (qa, edits B-002 and `thresholds.md`) merges first; T-0523 (app) words the calibration's time for the app and the manual, not for the bench
+- T-0522 is merged and already says in TH-F12 and B-007 step 3.2 that the 20 minutes are for up to three columns, about 16 expected: criterion 4 then only asks whether that wording is enough; T-0523 (app) words the calibration's time for the app and the manual, not for the bench
 
 ## Acceptance criteria
 

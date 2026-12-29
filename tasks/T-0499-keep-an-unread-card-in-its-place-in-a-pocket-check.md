@@ -3,13 +3,13 @@ id: T-0499
 title: Keep an unread card in its place among a pocket check's readings, and let the floor's match take the job's new cards
 lane: app
 phase: F1
-status: todo
+status: done
 priority: 3
 model: opus
 depends_on: []
 needs: none
 outputs: [software/service/pickplace.py, software/service/STATE_MACHINE.md, docs/interfaces/ICD-05-catalog-schema.md, lanes/app/findings/T-0499.md]
-claimed_by:
+claimed_by: R-20261229-1344-worker-T-0499
 ---
 
 ## Goal
@@ -28,11 +28,11 @@ or the finding says, with counts from the soak, why one stays.
 
 ## Acceptance criteria
 
-- [ ] A reading of `none` keeps its place among a re-verify's readings; a catalog written before this change still opens (`_migrate`), by a test.
-- [ ] The floor's match takes the job's new cards, or the finding shows with the soak's ledger why it must not.
-- [ ] The soak's table of the three gaps is regenerated: the two counts are zero or explained. A test each for what changed.
-- [ ] ICD-05 says what changed in the `service_…` table, with its change-log line; `test_icd05.py` passes.
-- [ ] `service`, `sim e2e` and `board` pass. Finding with evidence tags, Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
+- [x] A reading of `none` keeps its place among a re-verify's readings; a catalog written before this change still opens (`_migrate`), by a test.
+- [x] The floor's match takes the job's new cards, or the finding shows with the soak's ledger why it must not.
+- [x] The soak's table of the three gaps is regenerated: the two counts are zero or explained. A test each for what changed.
+- [x] ICD-05 says what changed in the `service_…` table, with its change-log line; `test_icd05.py` passes.
+- [x] `service`, `sim e2e` and `board` pass. Finding with evidence tags, Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
 
 ## Out of scope
 
