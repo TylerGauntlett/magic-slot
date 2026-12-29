@@ -3,13 +3,13 @@ id: T-0486
 title: Hold the track motor's radial load at a jam against what its sheet allows, and say what happens if it is over
 lane: mech
 phase: F1
-status: todo
+status: done
 priority: 3
 model: opus
 depends_on: []
 needs: none
 outputs: [lanes/mech/section_check.py, lanes/mech/findings/T-0486.md]
-claimed_by:
+claimed_by: R-20261229-0122-worker-T-0486
 ---
 
 ## Goal
@@ -27,11 +27,11 @@ service needs 5.8 N. No row checks it, and the motor is a part the one order buy
 
 ## Acceptance criteria
 
-- [ ] The row computes the radial load at a jam from the run current the firmware's pin file sets and from the pinion as drawn, not from a second copy of the numbers, and compares it with the sheet's limit at the distance along the shaft where the pinion really sits. Every figure carries its evidence tag; the sheet's figure is read from the stored sheet or looked up, not recalled.
-- [ ] The finding says which it is: within the limit where the pinion sits; over it but only in a jam that the service ends within a stated time, and accepted with its reason; or over it in a way that needs a change (the pinion nearer the motor's face, a lower run current, an outboard bearing). A change that alters a drawn part or a current is written as a proposed task for its lane, not made here.
-- [ ] If the row is accepted over the limit, B-002's page or T-0481's first-build page gets its line by a routed inbox line to qa (C-2118 applies: the pull request that moves `section_check.py` edits B-002's page and `thresholds.md` itself where a mark changes).
-- [ ] `cad.yml` passes with the new row.
-- [ ] Finding with evidence tags, Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
+- [x] The row computes the radial load at a jam from the run current the firmware's pin file sets and from the pinion as drawn, not from a second copy of the numbers, and compares it with the sheet's limit at the distance along the shaft where the pinion really sits. Every figure carries its evidence tag; the sheet's figure is read from the stored sheet or looked up, not recalled.
+- [x] The finding says which it is: within the limit where the pinion sits; over it but only in a jam that the service ends within a stated time, and accepted with its reason; or over it in a way that needs a change (the pinion nearer the motor's face, a lower run current, an outboard bearing). A change that alters a drawn part or a current is written as a proposed task for its lane, not made here.
+- [x] If the row is accepted over the limit, B-002's page or T-0481's first-build page gets its line by a routed inbox line to qa (C-2118 applies: the pull request that moves `section_check.py` edits B-002's page and `thresholds.md` itself where a mark changes).
+- [x] `cad.yml` passes with the new row.
+- [x] Finding with evidence tags, Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
 
 ## Out of scope
 
