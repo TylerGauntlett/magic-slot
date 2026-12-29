@@ -9,7 +9,7 @@ model: opus
 depends_on: []
 needs: none
 outputs: [release/software/install.sh, release/software/test-install.sh, release/guide/SETUP.md, lanes/app/findings/T-0521.md]
-claimed_by: R-20261229-0915-worker-T-0521
+claimed_by: R-20261229-1124-worker-T-0521
 ---
 
 ## Goal
