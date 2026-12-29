@@ -408,7 +408,7 @@
   }
 
   // ---- a card that is gone for good: only one that is out or missing, asked once (ICD-04 `write_off`) ---------------------------------
-  const offButton = id => S.sure !== "off-" + id && h("button", { class: "small ghost", onclick: () => { S.sure = "off-" + id; paint(); document.querySelector(".asks").scrollIntoView({ block: "nearest" }); } }, "Write off");
+  const offButton = id => S.sure !== "off-" + id && h("button", { class: "small ghost", onclick: () => { S.sure = "off-" + id; paint(); } }, "Write off");
   function offAsk(id, name) {
     if (S.sure !== "off-" + id) return null;
     const yes = async e => {
@@ -742,7 +742,7 @@
     const st = S.status, t = SCREENS[tab()] ? tab() : "home", main = document.getElementById("main");
     document.getElementById("title").textContent = TITLE[t];
     for (const a of document.querySelectorAll("#tabs a")) a.classList.toggle("on", a.dataset.tab === (UNDER[t] || t));
-    const pill = document.getElementById("pill"), banner = document.getElementById("banner");
+    const pill = document.getElementById("pill"), banner = document.getElementById("banner"), barred = !banner.hidden;
     if (!st) {
       pill.textContent = S.reach === false ? "No answer" : "…"; pill.className = "pill quiet"; banner.hidden = true;
       lastSig = "";
@@ -762,9 +762,11 @@
     const sig = JSON.stringify([t, arg(), st, S.attention, S.pull, S.estimate, S.estimateErr, S.mode, S.rows, S.sub, S.lastIntake, S.selPocket, S.reach, S.searchErr, S.ticks, S.fixRows, S.fixPick, S.fixErr, S.ask, S.refused, S.lastWall, S.lastCal, S.camJob, S.sure, S.waits]);
     if (sig === lastSig) return;                                       // nothing on this screen changed: a text box keeps its place
     lastSig = sig;
-    const active = document.activeElement, id = active && active.id, pos = active && active.selectionStart, scroll = main.scrollTop;
+    const active = document.activeElement, id = active && active.id, pos = active && active.selectionStart, scroll = main.scrollTop, asked = main.querySelector(".asks");
     main.replaceChildren(...[SCREENS[t](st)].flat(Infinity).filter(Boolean));
     main.scrollTop = scroll;
+    const asks = main.querySelector(".asks");
+    if (asks && (!asked || barred === banner.hidden)) asks.scrollIntoView({ block: "nearest" });      // it just opened, or the bar at the top came or went
     if (id) { const el = document.getElementById(id); if (el) { el.focus(); try { el.setSelectionRange(pos, pos); } catch { /* not a text box */ } } }
   }
   function openQuiet(t) { setTimeout(() => { if (tab() === t) open(t).catch(() => {}); }, 0); }

@@ -729,12 +729,19 @@ def test_a_card_that_is_out_or_missing_is_written_off_after_one_question(chromiu
     left = lambda card: r.do(lambda m: m.db.execute("SELECT kind FROM move_log WHERE card_id = ? ORDER BY seq DESC LIMIT 1", (card,)).fetchone()[0]) == "remove"
     count = lambda name: r.do(lambda m: m.db.execute(f"SELECT COUNT(*) FROM {name}").fetchone()[0])
     out, lost = count("checkout"), count("missing")
+    app.page.route("**/api/v1/attention", lambda route: route.fulfill(json={"items": []}))
+    app.page.reload()
     app.go("decks")
     app.titles("Missing")
     buttons = app.page.get_by_role("button", name="Write off", exact=True)
     assert buttons.count() == lost > 1
     buttons.first.click()
     app.see("Write off ")
+    assert app.page.locator("#banner").is_hidden()
+    app.page.unroute("**/api/v1/attention")
+    r.do(lambda m: m.tray_opened(m.input))
+    app.page.locator("#banner").wait_for()                         # the bar at the top pushes the page down under the question
+    app.page.wait_for_timeout(300)
     sure = app.page.get_by_role("button", name="Yes, write it off").bounding_box()
     assert sure["y"] + sure["height"] <= app.page.locator("#tabs").bounding_box()["y"]       # the whole question is in sight
     app.shot("missing")
