@@ -154,8 +154,8 @@ you decided on 2026-12-04 to order only after the design is integration tested a
 | Orders are lists | Nothing is ordered by an agent and no page asks for your approval; you order when the order point is declared | `CLAUDE.md`, ADR-0023 |
 
 **Where the parts come from** (the largest carts of O-003; each price `[verified: row url in release/bom/bom.csv,
-its date_verified]`, totals `[derived: build_bom.py, 2026-12-26]`): Zoro $328.39 (38 lines, most of the small fasteners, pins and
-consumables), Printed Solid $193.94 (the rails and the filament), SparkFun $181.24, Adafruit $171.35, DigiKey $109.01 (the reeds and the plug leads), Mouser $70.26, igus $69.20, OpenBuilds $63.98,
+its date_verified]`, totals `[derived: build_bom.py, 2026-12-29]`): Zoro $335.08 (39 lines, most of the small fasteners, pins and
+consumables), Printed Solid $218.93 (the rails and the filament), SparkFun $181.24, Adafruit $171.35, DigiKey $109.01 (the reeds and the plug leads), Mouser $70.26, igus $69.20, OpenBuilds $63.98,
 West3D $51.81, then 18 more sellers under $45 each. **27 sellers, $1,704.88.**
 
 **The honest weak point:** 27 carts. Seven sellers print a free-shipping line; only Zoro's and SparkFun's carts pass it. The
@@ -294,7 +294,7 @@ The "bench subset" ($1,003.91, 54 lines) is a third thing: every line a bench pa
 | --- | --- |
 | Each register row has a price, link and stock note read on its stated date | Read on the seller's page through fetch agents or the `bom-prices` workflow; a price was kept only when it was read in the page (findings T-0022, T-0102) |
 | The CSV and the order page always match the register | `build_bom.py --check` in `.github/workflows/bom.yml` on every change to the register, the order pages or the assembly guide; tests in `lanes/bom/test_build_bom.py` |
-| The totals: machine $1,492.32, the one order $1,704.88 (needed $1,544.53), bench subset $1,259.95 (60 lines), add-on column $77.59 / $126.11 | `python3 lanes/bom/build_bom.py`, run by T-0469 on 2026-12-26 |
+| The totals: machine $1,492.32, the one order $1,704.88 (needed $1,544.53), bench subset $1,259.95 (60 lines), add-on column $77.59 / $126.11 | `python3 lanes/bom/build_bom.py`, run by T-0506 on 2026-12-29 |
 | Zoro has its lines in stock | **Not shown.** Its pages show no stock; the order page lists it under "Re-read before ordering" |
 | The fitting S-012 holds vacuum; the jack S-033 has a 2.5 mm pin | `[assumed]` from the listings; substitutes with stated ratings are in the rows |
 | Shipping of about $250 | `[assumed]`; seven sellers' free-shipping lines were read (T-0214), the rest appear only in the cart |
