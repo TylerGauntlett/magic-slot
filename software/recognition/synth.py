@@ -294,14 +294,18 @@ class StationBow:
         x = np.broadcast_to(across * PX_PER_MM + W / 2, y.shape)
         back = cv2.invertAffineTransform(m)
         out = cv2.remap(img, *((back[i, 0] * x + back[i, 1] * y + back[i, 2]).astype(np.float32) for i in range(2)), cv2.INTER_LINEAR)
-        sigma = self.sigma_mm(h) * PX_PER_MM                            # by column; between two blurred copies where it lies between them
-        steps = np.linspace(0, max(0.05, float(sigma.max())), 5)
-        soft = [out.astype(np.float32)] + [cv2.GaussianBlur(out.astype(np.float32), (0, 0), v) for v in steps[1:]]
-        at = np.clip(sigma / steps[1], 0, 3.9999)
-        w = (at - np.floor(at)).astype(np.float32).reshape((1, W) + (1,) * (img.ndim - 2))
-        low = np.floor(at).astype(int)
-        pick = lambda k: np.stack(soft)[low + k, :, np.arange(W)].swapaxes(0, 1)     # noqa: E731
-        return pick(0) * (1 - w) + pick(1) * w
+        # A few tenths of a pixel of blur, by column. OpenCV's sampled Gaussian does nothing at such widths, so its variance is laid on by
+        # passes of a three-point kernel, which has exactly the variance asked for.
+        var = (self.sigma_mm(h) * PX_PER_MM).astype(np.float32) ** 2
+        out = out.astype(np.float32)
+        passes = int(np.ceil(var.max() / 0.5))
+        v = var.reshape((1, W) + (1,) * (img.ndim - 2)) / max(1, passes)
+        for _ in range(passes):
+            for axis in (0, 1):
+                pad = np.pad(out, [(1, 1) if k == axis else (0, 0) for k in range(out.ndim)], mode="edge")
+                before, after = (pad[:-2], pad[2:]) if axis == 0 else (pad[:, :-2], pad[:, 2:])
+                out = out * (1 - v) + (before + after) * (v / 2)
+        return out
 
 
 # What `lanes/vision/bowed_sweep.py` and `real_eval.py bowed` compare (T-0508): (name, the card, the calibration's cards in turn).

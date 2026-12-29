@@ -53,6 +53,25 @@ def test_a_bowed_card_is_smaller_in_its_middle_and_as_wide_as_the_geometry_says(
     assert 62.0 < wide < 63.3                                                           # foreshortened, not farther away
 
 
+@pytest.mark.parametrize("focus, at", [(2.0, 0.0), (0.0, 0.0), (0.0, 25.0), (-10.0, 0.0), (-30.0, 0.0)])
+def test_the_defocus_drawn_is_the_defocus_computed(focus, at):
+    """A thin line's spread in the picture grows by the variance asked for, a fifth of a pixel as well as two (OpenCV's own
+    Gaussian draws nothing under about 0.3 px: the first runs of T-0508 showed sharp cards)."""
+    line = np.zeros((synth.MH, synth.MW, 3), np.uint8)
+    line[synth.MH // 2 - 2:synth.MH // 2 + 3] = 250
+    m = np.float32([[1, 0, 300], [0, 1, 300]])
+
+    def spread(bow):
+        out = bow(line, m, (synth.MW + 600, synth.MH + 600)).astype(float)[..., 0]
+        c = out[:, int(out.shape[1] / 2 + at * PX)]
+        y = np.arange(len(c)) - (c * np.arange(len(c))).sum() / c.sum()
+        return (c * y ** 2).sum() / c.sum()
+    bow = synth.StationBow(4.3, 2.5, focus)
+    want = (bow.sigma_mm(np.array([float(bow.height(at * (1 + 3 / 112.8)))]))[0] * PX) ** 2
+    assert want > 0.02 or at == 25.0
+    assert spread(bow) - spread(synth.StationBow(4.3, 2.5, None)) == pytest.approx(want, rel=0.06, abs=0.004)
+
+
 def test_a_bow_draws_nothing_from_the_generator():
     """So that a seed gives the same card, place, light and noise bowed and flat."""
     recs, specs = synth.make_collection(1, seed=3)
