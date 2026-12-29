@@ -31,7 +31,7 @@ and files every `No trigger on` that does not answer `HOME` under the cup's swit
 - [x] The wait for a travel command that may change level is longer than the longest such search on the widest wall, with its margin stated and tagged; the other commands keep theirs. A test holds the two against each other.
 - [x] `track_slips` is read after a travel that changed level, by the same rule as after a `HOME`, so a stall found there is acted on before the next pick. A test holds that it is counted once.
 - [x] `STATE_MACHINE.md` section 15 says when a stall is known now, and that only the card in the air at the stall lands beside its pocket (T-0493), not every card after it.
-- [ ] `service`, `service moonraker`, `sim e2e` and `sim pi parity` pass on the pull request.
+- [x] `service`, `service moonraker`, `sim e2e` and `sim pi parity` pass on the pull request.
 - [x] Finding with evidence tags, Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
 
 ## Out of scope
