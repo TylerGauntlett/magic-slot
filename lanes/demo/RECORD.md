@@ -240,7 +240,7 @@ Checked line by line against `main` on 2026-12-29 (T-0504).
 - **13 bought parts are still boxes or cylinders of the part's stated outside size, not the real thing**, though decision 1 above
   (ADR-0026, Tyler's O-4) says every bought part is drawn as it is: the Pi, its card, the control board, the lights
   regulator, the DC jack, the 24 V adapter and the Pi's supply; the cup, its fitting, the tee, the vacuum sensor, the pump
-  and the valve. No open task holds them; finding T-0504 proposes two, after T-0524 has made room in the page. Seven of
+  and the valve. No open task holds them; finding T-0504 proposes two, after T-0524 has made room in the page. Eight of
   those sizes are `[assumed]`; the pump's and the valve's stay so until B-002.
 
 **Details, not headline decisions:**
