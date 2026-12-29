@@ -378,11 +378,11 @@ is in [`human/calls/CALLS.md`](calls/CALLS.md).
 | **C-2381** | Who brings the firmware back after the 24 V plug was out, during the motor check (T-0480) | The script, by itself; it says so while it waits | Keep the typed command in the guide and have the script name it | A few lines in the script, one paragraph of the guide |
 | **C-2382** | Any stopped firmware is started once, not only one whose words name a lost board (T-0480) | Yes, after printing Klipper's own words | Match Klipper's phrases, and miss one it words otherwise | One condition in `ready()` |
 | **C-2383** | The script repeats the guide's "Way round" lines word for word (T-0480) | Yes, though a reader sees them twice | Shorter reminders of the script's own, held to the guide by a looser test | The table `BEFORE` and one test |
-| **C-2384** | Which misses stop the build (T-0481) | Four: a lift switch that cannot be set (A-12.12), the lift tower off by more than 1.1 mm, a raised cover that is not seen, the lift's switch missing the bridge | Every miss, or none | One word a step |
-| **C-2385** | Who tries the "half out of the tower" steps (T-0481) | Somebody who has only the user manual | Tyler, who built it and knows | One sentence |
-| **C-2386** | Where the fuse soak and the track's limits are read (T-0481) | One ten-minute run of the cart with the pump on, before cards are filed | Only watch the first 100 cards filed | One step |
-| **C-2387** | The first 3,000 moves (T-0481) | On this page, as its last chapter | A page of their own for gate G4 | Move four steps and five rows |
-| **C-2388** | "The first build" in the guides' tags (T-0481) | Left as they are; docs may name B-007 | Make the check refuse "the first build" now that B-007 exists | One word in `release_checks.py`, ten tags |
+| **C-2384 to C-2388** | B-007, the first-build page: which misses stop the build, who tries what, where the fuse and the track's limits are read, chapter 4 for G4 (T-0481) | See [`CALLS.md`](calls/CALLS.md) | – | A few lines |
+| **C-2389** | Which posts the machine is drawn with (T-0482) | Tips 34 mm apart, 2.5 mm behind the lip | The 3 mm posts at 30 mm, already drawn: also pass, but bend a second card off less hard in 23 of 24 cases. Or the old posts, which bend it harder in 10 of 24 and miss the mark if the bellows closes fully | Two small prints and two constants; the plunger takes either |
+| **C-2390** | How the tips get to 34 mm (T-0482) | The insert is cranked 2 mm outward; it can be put in the wrong way round, which the guide and B-002 check with a ruler | Move the plunger's legs, which would then stand outside the cage | One constant for the insert; a new plunger and cage for the legs |
+| **C-2391** | How much to keep under TH-P16 (T-0482) | 0.2 mm, with the bellows taken as fully closed | Trust the sheet's 1.2 N, which would have passed the old posts | One constant in `peel_posts.py` |
+| **C-2392** | Which three posts B-002 prints (T-0482) | 2, 2.5 and 3 mm | Keep the 1 mm, which misses the mark at the sheet's own pull | A 12 minute print |
 
 <!-- calls:previous -->
 The run before: C-2302 to C-2345, in [`human/calls/CALLS.md`](calls/CALLS.md).

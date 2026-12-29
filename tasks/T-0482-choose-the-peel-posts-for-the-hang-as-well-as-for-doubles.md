@@ -3,7 +3,7 @@ id: T-0482
 title: Choose the peel posts' set-back and spacing for how far a held card hangs, as well as for doubles
 lane: mech
 phase: F1
-status: review
+status: done
 priority: 3
 model: opus
 depends_on: []
