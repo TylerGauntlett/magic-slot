@@ -104,6 +104,15 @@ jobs:
           docker network disconnect bridge pi
           docker restart pi > /dev/null
           docker exec pi bash /home/pi/magic-slot/release/software/test-install.sh restarted
+      - name: The app as the machine's screen shows it
+        if: always()
+        run: docker cp pi:/root/screen.png "$RUNNER_TEMP/screen.png" || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: screen on ${{ matrix.machine }}
+          path: ${{ runner.temp }}/screen.png
+          if-no-files-found: ignore
       - name: Log
         if: always()
-        run: docker exec pi journalctl -u card-catalog --no-pager -n 80 || true
+        run: docker exec pi journalctl _SYSTEMD_UNIT=card-catalog.service + UNIT=card-catalog.service + UNIT=card-catalog-screen.service + SYSLOG_IDENTIFIER=card-catalog-screen --no-pager -n 150 || true

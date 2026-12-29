@@ -18,6 +18,7 @@ the vacuum sensor is on; if it then says that `/dev/i2c-1` is not there yet, res
 | The libraries it uses | the system's own | Debian's packages, and Raspberry Pi's own for the camera and the pins (`python3-picamera2`, `python3-lgpio`), by `apt`; nothing by `pip` |
 | The program | `~/card-catalog-service/` | this repository: a copy, so updating or deleting the repository's folder does not touch a running service |
 | The service `card-catalog` | `/etc/systemd/system/card-catalog.service` | `card-catalog.service` here, with the user's name filled in |
+| The machine's own screen, `card-catalog-screen` | `/etc/systemd/system/card-catalog-screen.service`, `~/card-catalog-screen/` | `card-catalog-screen.service`, `screen.py` and `screen.html` here; `chromium` and `cage` (which shows one program full screen on a system without a desktop) by `apt` |
 
 The catalog itself (`~/card-catalog/catalog.db`) is never touched by the script. It downloads neither the card data nor the
 guide pages: the firmware install put them in `~/card-catalog/` (ICD-06 section 5), and the script says so if the
@@ -50,10 +51,24 @@ number can change when they are restarted, and the app does not say which machin
 - It is started again 10 s after a failure, at most five times in half an hour. After that it stays off until the Pi is restarted, or
   `sudo systemctl reset-failed card-catalog && sudo systemctl start card-catalog`.
 
+## The machine's own screen
+
+`card-catalog-screen` starts after the service and shows the app's machine page on the panel on the Pi's `DISPLAY` socket: first a page
+of its own ("Starting up", or "Not set up yet" until the motors are checked), then the app as soon as the service answers. It switches
+the panel's light off when the page goes dark, and on again with it. The page tells it so through a pipe between the browser and
+`screen.py`: no port is opened, not even inside the Pi.
+
+- **No panel on that socket:** the unit is skipped, and the service does not notice. A monitor on HDMI is not taken for the machine's screen. After connecting a
+  panel, restart the Pi.
+- **It stays dark or stopped:** `journalctl -t card-catalog-screen` prints what it said (`journalctl -u` finds only the starts and stops). A browser that ends
+  is started again after 5 s, at most five times in ten minutes; then it stays off until the Pi is restarted.
+- **Without it:** `sudo systemctl disable --now card-catalog-screen`; running the install again switches it back on.
+
 ## Files
 
 | File | What |
 | --- | --- |
 | `install.sh` | The install |
 | `card-catalog.service` | The systemd unit it fills in |
-| `test-install.sh` | CI's check of both (workflow `service install`), on arm64 Debian 13 and on the files of the pinned Raspberry Pi OS Lite image |
+| `card-catalog-screen.service`, `screen.py`, `screen.html` | The app on the machine's own screen |
+| `test-install.sh` | CI's check of all of it (workflow `service install`), on arm64 Debian 13 and on the files of the pinned Raspberry Pi OS Lite image |

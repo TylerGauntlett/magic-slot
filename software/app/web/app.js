@@ -772,10 +772,15 @@
   function openQuiet(t) { setTimeout(() => { if (tab() === t) open(t).catch(() => {}); }, 0); }
 
   // The screen on the tower goes dark (ADR-0025, ICD-04 `Settings`). The time is read from every status, so a change on a phone counts at once.
-  // The page can only paint itself black: turning the backlight off is the kiosk's part, which is not built yet.
+  // The page paints itself black and tells the program that shows it on the tower (release/software/screen.py), which switches the backlight.
+  // Only that browser has `machineBacklight`; in any other the page is just black.
   function darkens() {
-    let last = performance.now(), had = null;
-    const dark = h("div", { id: "dark", hidden: true }, "Touch to wake"), show = () => { dark.hidden = !S.status || performance.now() - last < S.status.screen_dim_after_s * 1000; };
+    let last = performance.now(), had = null, lit = null;
+    const dark = h("div", { id: "dark", hidden: true }, "Touch to wake"), show = () => {
+      dark.hidden = !S.status || performance.now() - last < S.status.screen_dim_after_s * 1000;
+      if (dark.hidden !== lit && window.machineBacklight) window.machineBacklight(dark.hidden ? "on" : "off");
+      lit = dark.hidden;
+    };
     const wake = () => { last = performance.now(); show(); };
     // The touch that wakes it lands on the black sheet, which stays until that touch is over: nothing under it is pressed.
     for (const e of ["click", "pointercancel"]) dark.addEventListener(e, wake);
