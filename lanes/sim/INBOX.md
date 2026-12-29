@@ -2,8 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0297: `rail_x0` no longer depends on `ENCLOSURE_ENDCAP_MM`, so moving the twin's cap to 82 mm does not shift the rails' datum. → see `lanes/mech/findings/T-0297.md`
-- from T-0298: the twin forgets where the head is when the loop opens (`_open_cover_now` sets `at` to None), though ICD-03 section 4 says the head holds there. → see `lanes/app/findings/T-0298.md`
 - from T-0305: `collide.py` `RUNS_ON` has a `wall_end_lever` entry; → see `lanes/cad/findings/T-0305.md`
 - from T-0313: the twin refuses both ids and `_goto_bare` is gone. → see `lanes/fw/findings/T-0313.md`
 - from T-0322: `collide.py`'s `ACCEPTED` is empty; → see `lanes/cad/findings/T-0322.md`
@@ -62,3 +60,5 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0451: a re-verify may now take a card's row from a doubted scratch pocket (`correction`, reason `found`) where it made a new card before; → see `lanes/app/findings/T-0451.md`
 - from T-0455: `params.py`, `movetime.py` and `machine.cfg` now start `vision real`, about 20 min beside the other checks. → see `lanes/vision/findings/T-0455.md`
 - from T-0475: one line of `simulation/blueprint/test_collide.py` is changed here, because `collide` is red without it. → see `lanes/demo/findings/T-0475.md`
+- from T-0487: nothing to change. → see `lanes/app/findings/T-0487.md`
+- from T-0488: `calibrate.Job.edge` holds the search, and `Built.surface` knows only the lip; → see `lanes/qa/findings/T-0488.md`
