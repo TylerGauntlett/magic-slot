@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0421: at 0.030 mm of touch noise a silent error by this fault is about 1 in 7,700 decisions, at 0.050 mm 1 in 70; → see `lanes/sim/findings/T-0421.md`
 - from T-0417: B-002's print `pick_head_mount` changed again (the ramp, 1.6 mm high): print it from a build after this merge. → see `lanes/mech/findings/T-0417.md`
 - from T-0422: B-002's lift rig: use the pairs' new lengths, and look at whether five per cent of play is enough for the ten wires and the tube in the 7 × 7 mm chain → see `lanes/elec/findings/T-0422.md`
 - from T-0427: B-002 stage 1 does not yet ask for the Pi supply's plug and cord; → see `lanes/docs/findings/T-0427.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0480: the guide's commands of steps 4.1 to 4.4 are run by CI as printed, which `T-0355` named as run by no job → see `lanes/fw/findings/T-0480.md`
 - from T-0482: TH-P16 is unchanged; by the estimate a flat card reads 0.6 mm at most with the fitted posts, and B-002 step 38 has a new reading, how far the bellows closes; → see `lanes/mech/findings/T-0482.md`
 - from T-0486: B-007 step 3.4 (TH-F14) gets one line, no new mark: whenever `track_slips` has gone up or a `HOME` failed on X, pull the 24 V plug and push the cart by hand one column each way; → see `lanes/mech/findings/T-0486.md`
+- from T-0506: OP-9 leans on `cad / build` for the spools, because `print_plan_problems` still reads only that each piece has a row; → see `lanes/bom/findings/T-0506.md`
