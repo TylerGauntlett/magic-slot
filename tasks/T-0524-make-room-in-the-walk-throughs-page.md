@@ -3,13 +3,13 @@ id: T-0524
 title: Make room in the walk-through's page before the next piece makes it too large
 lane: demo
 phase: F1
-status: todo
+status: claimed
 priority: 2
 model: opus
 depends_on: []
 needs: none
 outputs: [cad/assembly.py, demo/build.py, demo/tests/, lanes/demo/findings/T-0524.md]
-claimed_by:
+claimed_by: R-20261229-2327-worker-T-0524
 ---
 
 ## Goal
