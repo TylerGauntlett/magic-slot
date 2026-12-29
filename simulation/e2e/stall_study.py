@@ -1,7 +1,7 @@
 """How many cards are set down between a stall of the track motor and the `HOME` that finds it, and what a `HOME` every N cards
 buys (T-0420). By hand, not in CI:
 
-    python3 simulation/e2e/stall_study.py [seeds]        # 40 seeds: about 25 minutes on two cores
+    python3 simulation/e2e/stall_study.py [seeds]        # 40 seeds: under 20 minutes on two cores
 
 The real service files 100 cards, or brings out a 40-card list, on the twin. In one track move of the job, drawn at random, the motor
 loses 1, 2 or 3 pole pairs (1.25 mm each) and the cart bridge turns by up to 0.8 mm at the front row (`Twin.stall_track`). Nothing
