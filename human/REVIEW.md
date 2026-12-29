@@ -406,6 +406,10 @@ is in [`human/calls/CALLS.md`](calls/CALLS.md).
 | **C-2472** | Where the app says it (T-0500) | A line under the card data's date on the More screen, always there | Only in the manual | One line in `app.js` |
 | **C-2473 to C-2475** | Where the magnets' grade is stated, what the seller's pull stands for, and the covers' weights held by a test (T-0505) | See [`CALLS.md`](calls/CALLS.md) | – | A few lines |
 | **C-2476 to C-2481** | where twelve order lines are bought now: the gantry kits from VXB, the joint contacts from the UK (about $21 dearer with parcels), white tube, plain stainless screws (T-0533) | See [`CALLS.md`](calls/CALLS.md) | – | Edit one row each |
+| **C-2482** | The pump and valve pair (T-0534) | Kamoer KVP04 and Clippard EV-3-24, both with published 24 V ratings, $96.55 more | Keep Opulo's $30.00 pair and hope it is 24 V, as its predecessor was; or ask the seller | Two register rows and the seats; if Opulo confirms 24 V before the order, going back saves $96.55 |
+| **C-2483** | The pump's seller (T-0534) | iColorPro, $75.20: the one page with this exact part number and a price in dollars | Amazon or AliExpress, likely cheaper, whose prices no agent can read; you can | Edit one row |
+| **C-2484** | The valve (T-0534) | Clippard, $41.18: fits the drawn place, stays cool for hours | SMC VT307V, $24.50 plus about $21 of fittings: does not fit, and not meant for long holding | One row, and a new place in the base |
+| **C-2485** | ICD-02 is another lane's page (T-0534) | Changed its pump and valve lines here, because it said the pump's wires go either way round | Leave it to elec and only report it | Revert three lines |
 
 <!-- calls:previous -->
 The run before: C-2396 to C-2437, in [`human/calls/CALLS.md`](calls/CALLS.md).

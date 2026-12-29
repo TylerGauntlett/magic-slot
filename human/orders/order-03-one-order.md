@@ -15,24 +15,24 @@
 
 | Kind of line | Lines | Parts total |
 | --- | --- | --- |
-| Machine: in the finished machine (most also serve a bench test first) | 90 | $1,469.61 |
+| Machine: in the finished machine (most also serve a bench test first) | 92 | $1,566.16 |
 | Bench only: used by a bench test or as a tool, not in the machine | 2 | $12.56 |
 | Alternates the bench chooses between (ADR-0023 decision 7.4) | 2 | $45.65 |
 | Only if you do not own one | 3 | $23.25 |
 | Optional | 8 | $137.10 |
-| **Everything in this order** | **105** | **$1,688.17** `[derived: build_bom.py, the sum of the lines below]` |
-| Shipping | 31 sellers, 3 of them free at these carts (Printed Solid, SparkFun, Zoro) | about $280.00 `[assumed: $10.00 a paid parcel]` |
+| **Everything in this order** | **107** | **$1,784.72** `[derived: build_bom.py, the sum of the lines below]` |
+| Shipping | 32 sellers, 3 of them free at these carts (Printed Solid, SparkFun, Zoro) | about $290.00 `[assumed: $10.00 a paid parcel]` |
 | Sales tax | | not included |
 | Already yours, not bought | 3 | $103.45 if bought |
 | Not priced yet | 0 | not in any total |
 
-The machine total the register prints (`use` machine, including the cord and wire set) is **$1,482.16** over 92 rows `[derived: build_bom.py]`.
+The machine total the register prints (`use` machine, including the cord and wire set) is **$1,578.71** over 94 rows `[derived: build_bom.py]`.
 
 ## The bench subset: what to order alone to run B-001 and B-002 first
 
 ADR-0023 decision 5: if Tyler chooses to order the bench parts sooner, these lines are that order and nothing else changes. They are marked **⚑** in the tables below. Most of them also go into the machine afterwards.
 
-**60 lines, $1,240.33, from 27 sellers** `[derived: lines whose used_in names B-001 or B-002]`: F-001, F-003, F-004, F-005, F-008, F-009, F-010, F-020, S-002, S-003, S-004, S-005, S-006, S-007, S-008, S-009, S-011, S-012, S-013, S-014, S-015, S-016, S-017, S-018, S-020, S-021, S-022, S-023, S-024, S-025, S-026, S-030, S-031, S-032, S-033, S-034, S-035, S-041, S-042, S-043, S-047, S-049, S-050, S-051, S-055, S-056, S-058, S-059, S-064, S-068, S-070, S-075, S-076, S-077, S-078, S-079, S-081, S-083, S-086, S-087.
+**62 lines, $1,336.88, from 28 sellers** `[derived: lines whose used_in names B-001 or B-002]`: F-001, F-003, F-004, F-005, F-008, F-009, F-010, F-020, S-002, S-003, S-004, S-005, S-006, S-007, S-008, S-009, S-011, S-012, S-013, S-014, S-015, S-016, S-017, S-018, S-020, S-021, S-022, S-023, S-024, S-025, S-026, S-030, S-031, S-032, S-033, S-034, S-035, S-041, S-042, S-043, S-047, S-049, S-050, S-051, S-055, S-056, S-058, S-059, S-064, S-068, S-070, S-075, S-076, S-077, S-078, S-079, S-081, S-083, S-086, S-087, S-089, S-090.
 
 Every bought ID the two bench pages cite is in it, is already yours, or is named here as not bought for the bench (`build_bom.py --check` fails otherwise, T-0266):
 
@@ -53,7 +53,7 @@ Every bought ID the two bench pages cite is in it, is already yours, or is named
 
 ## By seller (one cart each)
 
-### Zoro — $285.51, 33 lines · ships free at $50.00 [verified: https://www.zoro.com/miniature-ball-bearings/c/7607/, 2026-12-25] (after sign-in): met
+### Zoro — $295.68, 34 lines · ships free at $50.00 [verified: https://www.zoro.com/miniature-ball-bearings/c/7607/, 2026-12-25] (after sign-in): met
 
 | ID | Part (link) | Seller's no. | Qty | Unit | Line | Read on | Mark | Bench | Spares | At risk if |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -90,6 +90,7 @@ Every bought ID the two bench pages cite is in it, is already yours, or is named
 | S-081 | [PLA filament, matte mid-grey, 1.75 mm, one 1 kg spool, …](https://www.zoro.com/creality-3d-printer-filament-gray-cr-pla-matte-grey/i/G306598512) | G306598512 (Creality CR-PLA Matte Grey) | 1 | $31.69 | $31.69 | 2026-12-29 | machine | ⚑ B-001 | 1 spool for about 393 g printed, 432 with a tenth for failed prints and purge [derived: a slicer's grams per piece, cad/sliced.json; the tenth is assumed]: the rest is the spare | — |
 | S-082 | [Hand tap M3 x 0.5, high speed steel, 3-flute taper](https://www.zoro.com/drill-america-m3-x-5-hss-3-flute-taper-tap-dwtt3x5/i/G1847687/) | G1847687 (Drill America DWTT3X.5) | 2 | $5.35 | $10.70 | 2026-12-23 | bench only, if not owned | — | a tool, sold in pairs: the second is the spare | — |
 | S-088 | [Reusable thread locker, Vibra-Tite VC-3 Threadmate, 5 ml …](https://www.zoro.com/vibra-tite-reusable-threadlocker-vibra-tite-vc-3-red-high-liquid-016-fl-oz-tube-21305/i/G6282127/) | G6282127 (Vibra-Tite 21305) | 1 | $6.69 | $6.69 | 2026-12-26 | machine, if not owned | — | 5 ml for five screws: its own spare. It dries on the screw before the screw goes in; ordinary liquid thread locker is not the same thing, it can crack printed plastic | — |
+| S-090 | [Push-in fitting, #10-32 male to 5/32 in](https://www.zoro.com/smc-male-adapter-532-in-tubexunf-kq2h03-32a/i/G5000931/) | G5000931 | 3 | $3.39 | $10.17 | 2026-12-29 | machine | ⚑ B-002 | 2 used, one in each port of the valve; 1 spare: $3.39 in the Zoro cart already | B-002 stage 1 |
 
 ### Printed Solid — $218.93, 3 lines · ships free at $50.00 [verified: https://www.printedsolid.com/, 2026-12-25] (contiguous US; whether 1.5 m bars count is not said): met
 
@@ -150,6 +151,12 @@ Every bought ID the two bench pages cite is in it, is already yours, or is named
 | S-032 | [Mains cord, NEMA 5-15P to IEC C13, 18 AWG, 6 ft, Volex 17249 …](https://www.mouser.com/c/wire-cable/cable-assemblies/ac-power-cords/?plug=NEMA+5-15P&receptacle=IEC-320-C13&wire+gauge+-+awg=18+AWG) | 686-17249 | 1 | $5.86 | $5.86 | 2026-12-29 | machine, if not owned | ⚑ B-002 | 1, only if no desktop-PC cord is to hand | — |
 | S-072 | [Rubber bumper feet, pack of 4, about 8 mm across and 4 mm …](https://www.mouser.com/ProductDetail/Adafruit/550?qs=GURawfaeGuDZ2HUJ4kae7A%3D%3D) | 485-550 | 2 | $0.95 | $1.90 | 2026-12-29 | machine | — | 4 used; **1 spare pack added by T-0205**: $0.95 in the Mouser cart already | — |
 
+### iColorPro — $75.20, 1 line
+
+| ID | Part (link) | Seller's no. | Qty | Unit | Line | Read on | Mark | Bench | Spares | At risk if |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| S-007 | [Vacuum pump, 24 V DC, 0.17 A, brushless diaphragm, 1.1 …](https://www.icolorpro.com/products/kvp04-1-1-24-ink-pump) | KVP04-1.1-24 | 1 | $75.20 | $75.20 | 2026-12-29 | machine | ⚑ B-002 | 1 used; none spare ($75.20): a failed pump is a supplement | B-002 stage 1 |
+
 ### igus — $69.20, 2 lines
 
 | ID | Part (link) | Seller's no. | Qty | Unit | Line | Read on | Mark | Bench | Spares | At risk if |
@@ -170,6 +177,12 @@ Every bought ID the two bench pages cite is in it, is already yours, or is named
 | S-045 | [Reach rail, LDO MGN7H-1R-150](https://west3d.com/products/mgn7h-1r-150-linear-rails-with-carriages) | LDO0391 | 1 | $20.99 | $20.99 | 2026-12-29 | machine | — | 1 used; none spare ($20.99) | — |
 | S-053 | [Flanged ball bearing F623-2RS, 3 x 10 x 4 mm, sold singly](https://west3d.com/products/f623-2rs-flange-ball-bearing) | RAI0581 | 8 | $0.79 | $6.32 | 2026-12-29 | machine | — | 6 used; 2 spare, one idler's pair: $0.79 each | — |
 | S-070 | [GT2 timing belt, 2 mm pitch, 6 mm wide, Gates LL-2GT-6 RF](https://west3d.com/products/gates-gt2-open-belt-ll-2gt-6-6mm-wide-voron-v0-v1-v2-switchwire) | GAT0072 | 50 | $0.49 | $24.50 | 2026-12-29 | machine | ⚑ B-002 | 5 m, 0.47 m used in the machine and 0.64 m on the bench: the rest is spare | — |
+
+### AHE — $41.18, 1 line
+
+| ID | Part (link) | Seller's no. | Qty | Unit | Line | Read on | Mark | Bench | Spares | At risk if |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| S-089 | [Air valve, 3-way, normally closed, 24 V DC, 0.67 W, 28 in Hg …](https://aheinfo.com/product/clippard-ev-3-24-elec-valve/) | EV-3-24 (CP14280C) | 1 | $41.18 | $41.18 | 2026-12-29 | machine | ⚑ B-002 | 1 used; none spare ($41.18): a failed valve is a supplement | B-002 stage 1 |
 
 ### PiShop.us — $38.50, 1 line
 
@@ -211,12 +224,6 @@ Every bought ID the two bench pages cite is in it, is already yours, or is named
 | S-021 | [Traveling nut for TR8x8(P2), plain brass, 8 mm lead, flange …](https://www.pololu.com/product/2688) | 2688 | 1 | $9.95 | $9.95 | 2026-12-29 | machine | ⚑ B-002 | 1 used; none spare ($9.95) | B-002 stage 2 |
 | S-055 | [Female JST XH-style cable, 2-pin, 15 cm](https://www.pololu.com/product/1164) | 1164 | 6 | $1.95 | $11.70 | 2026-12-29 | machine | ⚑ B-002 | 6 used; none spare (machine only) | — |
 | S-077 | [Stranded hook-up wire, 28 AWG, black, 90 ft](https://www.pololu.com/product/2610) | 2610 | 1 | $9.95 | $9.95 | 2026-12-29 | machine | ⚑ B-002 | 27.4 m for 10.95 m at three columns, bridges included: 16.4 m over; each added column takes 2.70 m, so a fifth column (16.35 m in all) is covered [derived: ICD-02 section 6] | — |
-
-### Opulo — $30.00, 1 line
-
-| ID | Part (link) | Seller's no. | Qty | Unit | Line | Read on | Mark | Bench | Spares | At risk if |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| S-007 | [24 V vacuum pump and 24 V 3-way valve, harnessed](https://www.opulo.io/products/right-head-wired-vacuum-pump-v4) | ASM-0083 (pump, Right) and PNU-0015 (valve) | 1 | $30.00 | $30.00 | 2026-12-29 | machine | ⚑ B-002 | 1 pump and 1 valve used; none spare ($15 each): a failed pump is a supplement | B-002 stage 1 |
 
 ### Newegg (PISKEKAT) — $29.66, 1 line
 
@@ -317,8 +324,9 @@ Every bought ID the two bench pages cite is in it, is already yours, or is named
 
 Every price is re-read at the order point if it is more than 30 days old (ADR-0023). No line is more than 30 days older than the newest read (2026-12-29).
 
-**Read by a session only** (53 lines, $676.58): these sellers' pages refuse the CI reader, so each price rests on one agent session's read, with no CI log behind it `[derived: build_bom.py SESSION_ONLY]`:
+**Read by a session only** (56 lines, $803.13): these sellers' pages refuse the CI reader, so each price rests on one agent session's read, with no CI log behind it `[derived: build_bom.py SESSION_ONLY]`:
 
+- AHE (answers the CI runner with a script challenge (403)): S-089
 - DigiKey (refuses the CI runner; S-042's page opened for the session on 2026-12-29, S-084's own page did not): S-042, S-084
 - Jameco (answers the CI runner with a script challenge): S-057
 - Mouser (answers the CI runner with 'Access to this page has been denied'): S-009, S-015, S-018, S-032, S-072
@@ -327,15 +335,16 @@ Every price is re-read at the order point if it is more than 30 days old (ADR-00
 - SMC Pneumatics (answers the CI runner with 'Access Denied'): S-006
 - StepperOnline (answers the CI runner with a script challenge): S-026, S-047, S-048
 - ZYLtech (answers the CI runner with a script challenge): S-017, S-052
-- Zoro (answers the CI runner with 403, but for S-076 once on 2026-12-29; its pages show no stock wording): F-003, F-005, F-006, F-011, F-012, F-014, F-015, F-016, F-017, F-018, F-019, F-020, F-021, F-022, F-023, F-024, F-025, F-026, F-027, S-005, S-012, S-014, S-031, S-044, S-071, S-073, S-074, S-075, S-076, S-078, S-081, S-082, S-088
+- Zoro (answers the CI runner with 403, but for S-076 once on 2026-12-29; its pages show no stock wording): F-003, F-005, F-006, F-011, F-012, F-014, F-015, F-016, F-017, F-018, F-019, F-020, F-021, F-022, F-023, F-024, F-025, F-026, F-027, S-005, S-012, S-014, S-031, S-044, S-071, S-073, S-074, S-075, S-076, S-078, S-081, S-082, S-088, S-090
 - eBay (Mr-Label) (refuses the CI runner): S-069
 - eBay (Parts Express) (refuses the CI runner): S-033
+- iColorPro (answers the CI runner with a verification page (403)): S-007
 
 Re-read for stock or lead time whatever its date:
 
 - **F-001**: V-slot is not named on the page: if one does not seat in the rail, buy Rat Rig's (the substitute)
-- **S-005**: Zoro shows no stock on its pages: check this line and every Zoro line in the cart (S-012, F-003, F-005, F-006, F-011, F-012, F-014 to F-027, S-014, S-031, S-044, S-071, S-073 to S-076, S-078, S-081, S-082, S-088)
-- **S-007**: the page states no voltage: ask Opulo whether pump and valve are 24 V and the valve 3-way before ordering, and put both in the cart (two products, one line here)
+- **S-005**: Zoro shows no stock on its pages: check this line and every Zoro line in the cart (S-012, F-003, F-005, F-006, F-011, F-012, F-014 to F-027, S-014, S-031, S-044, S-071, S-073 to S-076, S-078, S-081, S-082, S-088, S-090)
+- **S-007**: the page shows a cart button and no stock count, and says a buyer's mistake is not refunded: the part must read KVP04-1.1-24, the 24 V one
 - **S-015**: ten at $3.82 at Mouser; Newark showed $3.07 at 10: worth the move only if another line goes to Newark
 - **S-023**: end-of-life ('Last Chance'); cut by hand (T-0205, restated by T-0266): OpenBuilds cuts to order with no fee printed, but sells each piece as the next standard length up at a price no reader could get on 2026-12-13; if its rail prices can be read by then, five standard lengths cut to 543, 543, 236, 216 and 216 mm are the swap
 - **S-024**: measure one kit before anything is printed round it (B-002 step 45): the page gives the plate, spacers and screws but no wheel size, no wheel material and no hole places (its photographs show the drawn pattern)
@@ -355,6 +364,7 @@ Re-read for stock or lead time whatever its date:
 - **S-078**: no stock wording on Zoro's page, and the word 'linear' is not on it (read again 2026-12-29): B-001 A11 shows it
 - **S-083**: 2 to 3 weeks to ship; with S-039 from the same seller: try 16 links instead of the 60 priced
 - **S-084**: the US price was read on the sister part's page and the stock (852, again 2026-12-29) on DigiKey's South African page: open this line's own page (not opened on 2026-12-26 or 2026-12-29)
+- **S-089**: call or write first: stock is not shown, a factory order takes 1 to 2 weeks, the seller does not ship to California and does not take it back; Hyspeco ($39.59) had it on back order on 2026-12-29
 
 ## Not priced yet (decided, no row)
 

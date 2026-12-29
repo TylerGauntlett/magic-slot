@@ -98,9 +98,9 @@ adapter.
 | Machine power | Mean Well GST90A24-P1M adapter: 24 V, 3.75 A, 90 W | $30.80 | [verified: https://www.onlinecomponents.com/en/mean-well/gst90a24p1m-48203268.html, 2026-12-01] |
 | Pi power | Official Raspberry Pi USB-C supply: 5.1 V, 3 A | $16.00 | [verified: https://sparkfun.com/products/15448, 2026-12-01] |
 | **Subtotal, this lane's choices** | | **$120.65** | [derived: 44.99 + 3 × 9.62 + 30.80 + 16.00] |
-| Vacuum pump and release valve (chosen by `mech`) | Opulo LumenPnP pump and valve set, both 24 V, leads already attached | $40.00 | [verified: https://www.opulo.io/products/vacuum-pump-and-valve-set, 2026-12-01] |
+| Vacuum pump and release valve (chosen by `mech`) | Kamoer KVP04-1.1-24 and Clippard EV-3-24, both 24 V (ADR-0002 Amendment 1, T-0534; Opulo's $40.00 set is no longer sold) | $75.20 + $41.18 | [verified: https://www.icolorpro.com/products/kvp04-1-1-24-ink-pump, 2026-12-29], [verified: https://aheinfo.com/product/clippard-ev-3-24-elec-valve/, 2026-12-29] |
 | Vacuum sensor ("is a card on the cup?") | Adafruit 3965 MPRLS | $29.95 | [verified: https://www.adafruit.com/products/3965, 2026-12-01] |
-| **Total with the vacuum parts** | | **$190.60** | [derived: 120.65 + 40.00 + 29.95] |
+| **Total with the vacuum parts** | | **$266.98** | [derived: 120.65 + 116.38 + 29.95] |
 
 Before shipping and tax, US prices (call C-02). Not yet priced: mains cord, barrel-plug adapter, USB cable, wire,
 connectors, the light strip's regulator, cable chain. The camera and lights belong to the `vision` report.
@@ -122,8 +122,8 @@ Power budget on the 24 V adapter:
 | Load | Watts | Tag |
 | --- | --- | --- |
 | Three motors, 10 W each | 30 | [assumed] allowance; coil heating alone is 3.2 W each [derived from the verified 1.6 Ω at an assumed 1.0 A] |
-| Pump | 12 | [assumed]; the maker publishes no current |
-| Valve | 5 | [assumed]; same |
+| Pump | 12 | allowance; the pump itself takes 5 W [verified: https://shop12456.sfstatic.io/upload_dir/shop/slangepumper/catalogues/Kamoer-OEM-Catalogue-2025.pdf, 2026-12-29] (p. 30) |
+| Valve | 5 | allowance; the valve itself takes 0.67 W [verified: https://www.clippard.com/part/EV-3-24, 2026-12-29] |
 | Lights | 5 | [assumed] allowance; the chosen strip needs about 1.4 W [derived: ICD-02 section 1, T-0240] |
 | Board | 3 | [assumed] |
 | **Total** | **55 of 90 W** | [derived]; 39 % spare against a target of 25 % |

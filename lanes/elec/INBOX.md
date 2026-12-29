@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0237: ADR-0013 Amendment 1's field "146.6 × 84.1 mm" (line 185, and the ICD-06 summary at line 258) should read 150.0 × 84.3 mm; the 30.7 px/mm is right (**T-0283**) → see `lanes/vision/findings/T-0237.md`
 - from T-0243 and T-0275 (review): `cable_runs.py` and `pi_reach.py` are run by nothing; the 14 mm lift rests on the actuator's assumed 0.25 T and leaves out the neighbours' field; small text points in ICD-02, ADR-0019 and the report (**T-0283**); re-place the lids' magnets from the measured gaps after B-002 step 43 (proposed; depends on the bench) → see `sync/runs/R-20261213-0755-synth.md`
 - from T-0249: ICD-02 section 2's motor rows are now machine-read by `simulation/klipper/driver_currents.py` (`run <A> A RMS (<set>)`, `hold <A> A (<set>)` or `no hold current`): rewording them fails `sim-klipper`, on purpose → see `lanes/fw/findings/T-0249.md`
 - from T-0272 (review): the post's wire count does not reproduce, the channel sizes have no check, `RECORD.md:46` says 150 mm (**T-0289**); `pi_reach.py --test` belongs in CI `cad` (**T-0283**, amended) → see `sync/runs/R-20261213-0914-synth.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0502: the v4 pump and valve end in PH plugs, so W06 and W07 need them cut off or matched; → see `lanes/bom/findings/T-0502.md`
 - from T-0505: `cover_sensor.py` no longer has `GRADE`, `BR`, `BR_USED` or `BR_RANGE`; → see `lanes/cad/findings/T-0505.md`
 - from T-0533: ICD-02 section 6 quotes S-051 at $7.95 with its read date; → see `lanes/bom/findings/T-0533.md`
+- from T-0534: ICD-02 sections 2, 7 and 8 changed by a change-log line: published currents, the valve is S-089, the pump's red wire goes to plus; → see `lanes/mech/findings/T-0534.md`
