@@ -115,4 +115,4 @@ jobs:
           if-no-files-found: ignore
       - name: Log
         if: always()
-        run: docker exec pi journalctl -u card-catalog -u card-catalog-screen --no-pager -n 120 || true
+        run: docker exec pi journalctl _SYSTEMD_UNIT=card-catalog.service + UNIT=card-catalog.service + UNIT=card-catalog-screen.service + SYSLOG_IDENTIFIER=card-catalog-screen --no-pager -n 150 || true

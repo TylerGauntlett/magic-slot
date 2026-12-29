@@ -27,6 +27,9 @@ TTYVTDisallocate=yes
 StandardInput=tty-fail
 StandardOutput=journal
 StandardError=journal
+# The login session is a group of processes of its own, so `journalctl -u` finds only systemd's lines. What the program says:
+# journalctl -t card-catalog-screen
+SyslogIdentifier=card-catalog-screen
 UtmpIdentifier=tty7
 UtmpMode=user
 # The browser's profile lies in memory and is new at every start: no "restore pages", nothing to break in a power cut.
@@ -34,9 +37,8 @@ RuntimeDirectory=card-catalog-screen
 Restart=always
 RestartSec=5
 TimeoutStopSec=10
-# When memory or the processor runs short, the machine goes first and the picture of it second.
+# When memory runs out, the browser is ended before the machine's own programs are.
 OOMScoreAdjust=300
-CPUWeight=50
 
 [Install]
 WantedBy=multi-user.target

@@ -31,7 +31,7 @@ URL = os.environ.get("CARD_CATALOG_URL", "http://localhost")
 APP = URL + "/?screen=machine"
 CHECKED = Path.home() / "card-catalog" / "motors-checked"      # card-catalog.service waits for it (T-0448)
 SCALE = 2                       # 720 × 1280 pixels shown as 360 × 640, a phone's layout (wireframes, "Panel")
-PANEL_WAIT_S = 10               # the panel's driver may come up after this unit [assumed; the first build shows it]
+PANEL_WAIT_S = 10               # the panel's driver may come up after this unit [assumed: how late the driver is; settled by the first build]
 ASK_S = 1                       # between two questions whether the service answers
 BINDING = "machineBacklight"    # the name app.js calls
 

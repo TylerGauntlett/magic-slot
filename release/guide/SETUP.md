@@ -168,8 +168,8 @@ have pushed back in, check a column you added, or measure its pockets again afte
 
         ~/magic-slot/release/software/install.sh
 
-- **Check:** The last line starts with `install: done: the service waits, and no motor turns`. No line has `WARNING`, `FAIL` or `NOT SWITCHED ON` in it. Nothing moves. After step 4.12 the last line starts with `install: done: http://` instead.
-- **If not:** If a line says `WARNING: /dev/i2c-1 is not there yet`, the Pi needs one restart: type the command below, and wait five minutes. Log in again as in step 3.2 and run this step's command once more: that line is gone. For any other line, look in the table "If the service's install stops" at the end of this guide. Running this install again never does harm.
+- **Check:** The last line starts with `install: done: the service waits, and no motor turns`. No line has `WARNING`, `FAIL` or `NOT SWITCHED ON` in it. Nothing moves. The machine's own screen lights up and says **Not set up yet**: the app opens there by itself in step 4.12. After step 4.12 the last line starts with `install: done: http://` instead.
+- **If not:** If a line says `no screen found on the Pi's DISPLAY socket`, go on with this guide on a phone; step 5.3 looks at the screen. If a line says `WARNING: /dev/i2c-1 is not there yet`, the Pi needs one restart: type the command below, and wait five minutes. Log in again as in step 3.2 and run this step's command once more: that line is gone. For any other line, look in the table "If the service's install stops" at the end of this guide. Running this install again never does harm.
 
         sudo reboot
 
@@ -271,8 +271,6 @@ moved.
 
 If the board's version is still wrong after that, `OPEN`: what to look at next → `fw` (after the first build)
 
-> OPEN: the app has a layout for the machine's own screen, but nothing opens it there when the Pi starts, so the screen does not show the app yet; use a phone or laptop wherever this guide offers the machine's own screen → `app` (proposed in finding T-0429)
-
 ### Check the switches and the motors
 <!-- source: release/firmware/check-motors.py (the words it prints; held to these steps by lanes/docs/test_check_guides.py), machine.cfg CHECK_MOTOR and ICD-03 section 1 "The setup check's command"; ICD-01 sections 4 to 6 (where each switch stands, the well); ICD-02 section 8 (the labels); the assembly guide's chapters 24 and 25 (lids, back covers, the cart slid into the lift tower) -->
 
@@ -373,7 +371,7 @@ firmware, in the version this release needs. Steps 4.8 to 4.11 each ended with `
 still in the lift tower.
 
 ## 5. Open the app
-<!-- source: lanes/app/RECORD.md decision 1 (web app served by the Pi on the home network, no install, no account); software/app/web/app.js (the words on the screen); release/software/README.md ("The address", "If it does not answer"); software/service/STATE_MACHINE.md section 12 (a cover off at the start) -->
+<!-- source: lanes/app/RECORD.md decision 1 (web app served by the Pi on the home network, no install, no account); software/app/web/app.js (the words on the screen); release/software/README.md ("The address", "If it does not answer"); software/service/STATE_MACHINE.md section 12 (a cover off at the start); step 5.3: release/software/screen.py, screen.html, lanes/app/findings/T-0521.md -->
 
 The app is a web page that the machine itself serves. On a phone or laptop in the same home network, its address is the machine's
 name or its number:
@@ -403,9 +401,19 @@ answers at `http://card-catalog-2.local`.
 - **Check:** It says **Idle**. Below, the app may already ask for the camera to be calibrated: leave that for chapter 7, where the wall comes first.
 - **If not:** **Starting** means that the machine is finding its home and counting its columns, or waits for a cover: if it stays, close every lid and back cover and the end cap, hands clear, because it moves as soon as the last one is closed. **Tray out**: push in the tray the app names. **Stopped**: tap the message under the page's name and read why. Put that right, take your hands out and press **I've looked: try again**; the machine moves again. **No answer**: look in the table "If setup stops" for "The app does not open".
 
+### Step 5.3 · Look at the machine's own screen
+
+- **Tools:** the login to the Pi, only if the screen stays dark
+- **Picture:** none needed
+- **Do:** Touch the screen on the front of the lift tower once.
+- **Check:** It shows the same Home as your phone, upright, with **Idle** at the top right and the red button **Stop now** near the bottom. From now on it opens this page by itself whenever the Pi starts, and its light goes off when nobody has touched it for 5 minutes.
+- **If not:** The machine works without its screen: use a phone or laptop until it is right. In the login to the Pi, type the command below. If its last line says `no panel on the DISPLAY socket`, the screen's flat cable or its power plug is loose: do steps 4.5 and 4.6, press both ends of each home, and switch on again. If the last line says `shows http://localhost`, the page is there and the panel shows nothing: look at the same two plugs. If it says `the browser ended`, type `sudo reboot`, hands out of the machine. `OPEN`: what to do when the picture stands on its head → `docs` (after B-001 step 18)
+
+        journalctl -t card-catalog-screen -n 20
+
 > OPEN: a QR code on the machine's own screen, to open the app on a phone without typing the address, is not built → `app` (proposed in finding T-0429)
 
-**Chapter check.** The app is open on your phone or laptop, and Home says **Idle**.
+**Chapter check.** The app is open on your phone or laptop and on the machine's own screen, and Home says **Idle** on both.
 
 ## 6. Check the card data
 <!-- source: lanes/vision/findings/T-0108.md (Impacts → docs: no user step on a Pi with internet); release/firmware/install.sh section 6 (only the pinned release's files are taken; a file in incoming/ with another checksum is left and named; the NOT DONE line names the release page); docs/interfaces/ICD-06-vision.md section 5; lanes/fw/findings/T-0256.md; lanes/vision/findings/T-0209.md (the release page); release/firmware/README.md step 4 (index in ~/card-catalog/index/, previous kept, exit 3, incoming/) -->

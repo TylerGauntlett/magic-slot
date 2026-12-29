@@ -44,7 +44,7 @@ code() { curl -s -m 10 -o /dev/null -w '%{http_code}' "$@" || true; }           
 answers() { [ "$(code http://localhost/api/v1/status)" = 200 ]; }
 wait_for() { local n="$1"; shift; for _ in $(seq "$n"); do if "$@" > /dev/null 2>&1; then return 0; fi; sleep 1; done; return 1; }
 trays() { curl -s -m 10 http://localhost/api/v1/status | python3 -c 'import json,sys; print(*(t["state"] for t in json.load(sys.stdin)["trays"]))'; }
-finish() { [ "$bad" = 0 ] || { echo "== FAILED"; journalctl -u card-catalog -u card-catalog-screen --no-pager -n 150; exit 1; }; echo "== all passed"; exit 0; }
+finish() { [ "$bad" = 0 ] || { echo "== FAILED"; journalctl -u card-catalog --no-pager -n 60; journalctl -t card-catalog-screen --no-pager -n 100; exit 1; }; echo "== all passed"; exit 0; }
 idle() { grep -q '"state": *"idle"' <<< "$(curl -s -m 10 http://localhost/api/v1/status)"; }
 
 if [ "${1:-}" = restarted ]; then
@@ -53,7 +53,7 @@ if [ "${1:-}" = restarted ]; then
   check "its machine homed and counted" wait_for 120 idle
   is "started again meanwhile" "$(prop NRestarts)" 0
   is "the screen is on by itself, state" "$(systemctl is-active card-catalog-screen || true)" active
-  shows() { grep -q "screen: shows http://localhost/?screen=machine at 360 x 640, scale 2" <<< "$(journalctl -b -u card-catalog-screen --no-pager)"; }
+  shows() { grep -q "screen: shows http://localhost/?screen=machine at 360 x 640, scale 2" <<< "$(journalctl -b -t card-catalog-screen --no-pager)"; }
   check "and shows the app" wait_for 120 shows
   finish
 fi
@@ -211,7 +211,7 @@ ExecStart=/usr/bin/cage -d -s -- $fake/panel.sh /usr/bin/python3 $SCREEN/screen.
 EOF
 DEBIAN_FRONTEND=noninteractive apt-get install -y -q --no-install-recommends wlr-randr grim > /dev/null
 systemctl daemon-reload
-log() { journalctl -u card-catalog-screen --since "$since" --no-pager -o cat; }
+log() { journalctl -t card-catalog-screen --since "$since" --no-pager -o cat; }
 logged() { grep -qF "$1" <<< "$(log)"; }
 bright() { [ "$(cat "$light")" = "$1" ]; }
 setting() { is "dark after $1 s, asked" "$(code -X PUT -H 'Content-Type: application/json' -d "{\"screen_dim_after_s\": $1}" http://localhost/api/v1/settings)" 200; }
@@ -227,7 +227,9 @@ systemctl reset-failed card-catalog 2> /dev/null || true; systemctl start card-c
 check "the service answers: the app's machine page, 360 x 640 at scale 2" wait_for 120 logged "shows http://localhost/?screen=machine at 360 x 640, scale 2"
 main="$(sprop MainPID)"
 is "its user" "$(ps -o user= -p "$main")" "$U"
-pids="$(cat "/sys/fs/cgroup$(sprop ControlGroup)/cgroup.procs")"
+its_pids() { pgrep -u "$U" -f 'cage|chromium|screen\.py'; }   # the login session holds them, not the unit
+pids="$(its_pids)"
+is "the browser runs among them" "$(ps -o args= -p "$(tr '\n' ',' <<< "$pids" | sed 's/,$//')" | grep -c -- '--remote-debugging-pipe.*--kiosk')" 1
 listening="$(for p in $pids; do find "/proc/$p/fd" -lname 'socket:*' -printf '%l\n' 2> /dev/null; done | tr -dc '0-9\n' | sort -u |
   { grep -cxFf <(awk '$4 == "0A" {print $10}' /proc/net/tcp /proc/net/tcp6) || true; })"
 is "ports that the browser listens on" "$listening" 0
@@ -240,8 +242,9 @@ is "and the page said so" "$(log | grep -c 'screen: backlight off')" 1
 setting 3600
 check "the page is lit again, and the backlight with it" wait_for 10 bright 200
 setting 300
-echo "memory of the screen's processes: $(($(sprop MemoryCurrent) / 1048576)) MB (record only)"
-run_install
+kb=0; for p in $(its_pids); do kb=$((kb + $(awk '/^Pss:/ {print $2}' "/proc/$p/smaps_rollup" 2> /dev/null || echo 0))); done
+echo "memory of the screen's processes, shared parts counted once: $((kb / 1024)) MB (record only)"
+run_install "$H/newer"
 said "card-catalog-screen unchanged, left running" && [ "$(sprop MainPID)" = "$main" ] && ok "the install leaves it running" || fail "the install started it anew"
 pkill -9 -u "$U" -f -- --type=renderer
 check "a page that crashes is opened again" wait_for 30 logged "screen: the page crashed"
@@ -252,6 +255,7 @@ systemctl daemon-reload; systemctl reset-failed card-catalog-screen; systemctl r
 given_up() { [ "$(systemctl is-active card-catalog-screen || true)" = failed ]; }
 check "a browser that never works is given up" wait_for 90 given_up
 answers && ok "and the service does not notice" || fail "the service went with it"
+is "nothing of it is left running" "$(its_pids | wc -l)" 0
 rm "$SCREEN_DROP/broken.conf"; systemctl daemon-reload; systemctl reset-failed card-catalog-screen; systemctl start card-catalog-screen   # for "restarted"
 
 echo "== 6. what stops the install"
