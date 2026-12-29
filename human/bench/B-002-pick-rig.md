@@ -982,9 +982,9 @@ Added by T-0288, rewritten by T-0344 (ADR-0016 Amendment 3 C7 item 9; finding T-
     in the other all five are 5.1 mm. The plate's edge beside the row of five equal holes is the **rear edge**, and that row takes the two plain
     spacers. Photograph the plate square on, with the ruler beside it.
     (a) **Where the rear wheels stand.** In the rear row, from the middle hole to each of the two outer holes, centre to centre: measure between the holes' near sides and between their
-    far sides, and take the average. **20.0 mm** each expected. Measure a wheel too, before it is on its screw: its diameter (23.9 expected) and its thickness, rim to rim across both
-    V flanks (10.2 expected), both `[assumed]`: VXB gives neither. Write down what the wheel is made of, if the bag or the wheel says so; if not, whether a fingernail marks it.
-    (b) **Thickness**, at three places: **3.0 mm** expected. And **the side**, both ways: **65.5 mm** expected. VXB's page says "3mm x 65.5mm x 65.5mm"
+    far sides, and take the average. **20.0 mm** each expected. Measure a wheel's diameter too (23.9 expected), and its thickness, side to side across the
+    whole wheel but not its bearings (10.2 expected). Both are `[assumed]`: VXB gives neither. Write down what the wheel is made of, if the bag or the wheel says so; if nothing says so, write "not stated".
+    (b) **Thickness**, at three places: **3.0 mm** expected. And **the side**, both ways: 65.5 (VXB's page) or 65.5 (the drawing), which agree. The page says "3mm x 65.5mm x 65.5mm"
     `[verified: https://vxb.com/products/black-2020-aluminum-extrusion-v-slot-gantry-suppor, 2026-12-29]`.
     (c) **The middle hole** of the rear row. Does an M5 screw drop through it? Its diameter (5.1 expected), and from the rear edge to its
     centre (to its near side, plus half its diameter): **12.9 mm** expected.
