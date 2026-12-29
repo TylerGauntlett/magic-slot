@@ -4,7 +4,7 @@ name: bom prices
 # session reads through the API. It writes nothing, needs no secrets, and is not a required check.
 on:
   pull_request:
-    paths: [".github/workflows/bom-prices.yml", "lanes/bom/price_urls.txt", "lanes/bom/read_prices.py"]
+    paths: [".github/workflows/bom-prices.yml", "lanes/bom/price_urls.txt", "lanes/bom/read_prices.py", "release/bom/bom.csv"]
   workflow_dispatch:
 permissions:
   contents: read
