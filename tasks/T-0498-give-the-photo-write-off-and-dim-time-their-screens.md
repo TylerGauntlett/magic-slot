@@ -3,13 +3,13 @@ id: T-0498
 title: Give a card's photo, "Write off" and the screen's dim time their screens in the app
 lane: app
 phase: F1
-status: todo
+status: done
 priority: 3
 model: opus
 depends_on: []
 needs: none
 outputs: [software/app/web/app.js, software/app/wireframes.html, release/guide/USER_MANUAL.md, lanes/app/findings/T-0498.md]
-claimed_by:
+claimed_by: R-20261229-0416-worker-T-0498
 ---
 
 ## Goal
@@ -27,12 +27,12 @@ After this task a person can see the machine's picture of a card in Review, writ
 
 ## Acceptance criteria
 
-- [ ] Review shows the machine's photo of the card beside its candidates, and says plainly when there is none.
-- [ ] A card that is out or missing has "Write off", asked once before it is done; the lists that showed it no longer do.
-- [ ] More › Setup has the dim time, within the limits the service accepts; the machine's own screen follows it without a reload.
-- [ ] A browser test for each of the three. The finding says whether a re-verify still lists a written-off card, and corrects it if so.
-- [ ] The wireframes show the three, and the manual's three `OPEN` marks are replaced by steps (merge `main` first if T-0462 is open: it edits the same file).
-- [ ] `service`, `guide pages`, `demo` and `board` pass. Finding with evidence tags, Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
+- [x] Review shows the machine's photo of the card beside its candidates, and says plainly when there is none.
+- [x] A card that is out or missing has "Write off", asked once before it is done; the lists that showed it no longer do.
+- [x] More › Setup has the dim time, within the limits the service accepts; the machine's own screen follows it without a reload.
+- [x] A browser test for each of the three. The finding says whether a re-verify still lists a written-off card, and corrects it if so.
+- [x] The wireframes show the three, and the manual's three `OPEN` marks are replaced by steps (merge `main` first if T-0462 is open: it edits the same file).
+- [x] `service`, `guide pages`, `demo` and `board` pass. Finding with evidence tags, Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
 
 ## Out of scope
 

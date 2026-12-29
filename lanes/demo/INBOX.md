@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0380: four pictures are asked for by new names: `A-1.7`, `A-1.8`, `A-6.2` (the setting) and `A-6.4` (was `A-6.2`, the lift tower segment). → see `lanes/docs/findings/T-0380.md`
 - from T-0378: pictures `A-4.1` to `A-17.12` are now `A-6.1` to `A-19.12`; → see `lanes/docs/findings/T-0378.md`
 - from T-0385: new pictures, as numbered now: `A-1.2`, `A-1.5`, `A-1.8`, `A-1.10`, `A-1.11`, `A-1.12`, `A-2.9`, `A-18.11`, `A-20.11`; every other `A-n.m` with n from 1 on is `A-(n+1).m`; → see `lanes/docs/findings/T-0385.md`
 - from T-0399: new pictures `A-4.1` to `A-4.12` → see `lanes/docs/findings/T-0399.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0477: step 2.10 asks for a picture, `img/A-2.10.png` → see `lanes/docs/findings/T-0477.md`
 - from T-0493: the playground runs this twin, so a stall there now jams at most the card in the air. → see `lanes/sim/findings/T-0493.md`
 - from T-0494: nothing to draw; → see `lanes/fw/findings/T-0494.md`
+- from T-0498: the playground's app shows the photos (through the bridge), and its machine view goes dark after 5 minutes without a touch → see `lanes/app/findings/T-0498.md`

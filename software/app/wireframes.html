@@ -135,13 +135,13 @@ visual design. Task T-0076; finding <code>lanes/app/findings/T-0076.md</code>.</
       <div class="small">If this stays, switch the machine off and on. The phone app will show the same message.</div>
     </div></div></div>
   <div class="dev panel"><div class="cap">Machine · after 5 min without a touch</div><div class="frame">
-    <div class="dim">backlight off<br>(first touch only wakes the screen)</div></div></div>
+    <div class="dim">Touch to wake</div></div></div>
 </div>
 <div class="notes">
 <ul>
 <li><b>Kiosk at boot.</b> The Pi logs in by itself and opens the app's address full screen with no address bar, at a page scale of 2 (the browser's device scale factor), so the panel lays out exactly like a phone. Set up once in Raspberry Pi OS; how is a <code>docs</code> setup step <span class="tag">[ADR-0025 consequences]</span>.</li>
 <li><b>Opens on Home</b>, never on the last screen used: anyone walking up sees what the machine is doing.</li>
-<li><b>Dimming</b> after 5 minutes without a touch <span class="tag">[assumed, ADR-0025]</span>. It wakes on a touch, and by itself when the machine needs a person (an <code>attention</code> event, ICD-04 section 2) or a job finishes. <b>The touch that wakes the screen does nothing else</b>, so a palm on a dark screen cannot press Stop or a prompt answer. After 2 minutes without a touch the screen also returns to Home <span class="tag">[assumed]</span>.</li>
+<li><b>Dimming</b> after 5 minutes without a touch <span class="tag">[assumed, ADR-0025]</span>. It wakes on a touch, and by itself when the machine needs a person (an <code>attention</code> event, ICD-04 section 2), a tray is pulled out or a job finishes. The app paints its page black (T-0498); turning the backlight itself off is the kiosk's part, which is not built yet. <b>The touch that wakes the screen does nothing else</b>, so a palm on a dark screen cannot press Stop or a prompt answer. After 2 minutes without a touch the screen also returns to Home <span class="tag">[assumed]</span>.</li>
 <li>The two start pages are a small local file the kiosk browser opens first; it switches to the app as soon as the service answers, so they need nothing from the service.</li>
 </ul></div>
 
@@ -333,7 +333,7 @@ visual design. Task T-0076; finding <code>lanes/app/findings/T-0076.md</code>.</
   <div class="dev phone"><div class="cap">Phone · one printing's copies: correcting a card (R4)</div><div class="frame">
     <div class="bar">Lightning Bolt · M10 146</div>
     <div class="scr">
-      <div class="small">Your 3 copies of this printing. Tap one to see the machine's photo of it.</div>
+      <div class="small">Your 3 copies of this printing. Each row has the machine's photo of that copy; tap it to see it large. A copy that is out or missing also has "Write off".</div>
       <div class="box"><div class="li tap"><span>Copy 1 · in the machine</span><span class="small">identified exactly</span></div>
         <div class="li tap"><span>Copy 2 · in the machine</span><span class="small">identified exactly</span></div>
         <div class="li tap"><span>Copy 3 · out in e.g. Atraxa</span><span class="small">identified exactly</span></div></div>
@@ -361,7 +361,7 @@ visual design. Task T-0076; finding <code>lanes/app/findings/T-0076.md</code>.</
   <div class="notes">
   <ul>
   <li><b>Correcting a card the machine was sure of</b> (R4; ICD-06 section 3: a confident reading can still be the wrong printing). From a search row, <code>GET /printings/{scryfall_id}/copies</code> lists each copy with where it is and its photo; "Correct it" picks any printing, or another name, and sends <code>POST /cards/{card_id}/identity {scryfall_id}</code>: a <code>source = 'user'</code> row in <code>ident_log</code>, nothing moved, nothing erased (ICD-04, ICD-05 3.4). Review's answers use the same call.</li>
-  <li>The same copies list carries "Write it off" for a missing or checked-out copy, and, from the wall map, "I moved cards in this pocket by hand" (<code>POST /pockets/{id}/suspect</code>).</li>
+  <li>The same copies list carries "Write off" for a missing or checked-out copy, and, from the wall map, "I moved cards in this pocket by hand" (<code>POST /pockets/{id}/suspect</code>).</li>
   <li>On the machine screen the same flow works with the page keyboard; it is drawn on the phone because the photo comparison reads better there.</li>
   </ul></div>
 </div>
@@ -420,13 +420,12 @@ visual design. Task T-0076; finding <code>lanes/app/findings/T-0076.md</code>.</
     <div class="bar">Decks</div>
     <div class="scr">
       <div class="box"><b>e.g. Atraxa</b> <span class="small">· 61 cards · out since 3 Dec</span>
-        <div class="two" style="margin-top:6px"><span class="btn s">See cards</span><span class="btn s">Export list</span></div>
+        <div class="two" style="margin-top:6px"><span class="btn s">Its cards</span><span class="btn s">Export list</span></div>
         <div class="small" style="margin-top:4px">To return it: put the deck on the feed tray and press Add. Each card is matched to the copy that went out.</div></div>
       <div class="box"><b>No deck</b> <span class="small">· 4 cards</span></div>
       <div class="box w"><b>Missing: 1 card</b><br><span class="small">Lost inside the machine and not found yet.</span>
-        <div class="li"><span>Lightning Bolt · STA · 42</span><span class="small">since 4 Dec</span></div>
-        <div class="small">Found it? Put it on the feed tray: it goes back to its own record.</div>
-        <div class="two" style="margin-top:6px"><span class="btn s">Write it off</span></div></div>
+        <div class="small">If you find one, put it on the feed tray: it goes back to its own record.</div>
+        <div class="li"><span>Lightning Bolt<br><span class="small">last in pocket 14</span></span><span class="btn s">Write off</span></div></div>
     </div>
     <div class="tabs"><span>Home</span><span>Add</span><span>Search</span><span>Retrieve</span><span class="on">More</span></div>
   </div></div>
@@ -434,13 +433,12 @@ visual design. Task T-0076; finding <code>lanes/app/findings/T-0076.md</code>.</
   <div class="dev panel"><div class="cap">Machine · write off, confirming</div><div class="frame">
     <div class="bar">Decks</div>
     <div class="scr">
-      <div class="box"><b>e.g. Atraxa</b> · 61 cards</div><div class="box"><b>No deck</b> · 4 cards</div>
-      <div class="box w"><b>Missing: 1 card</b></div>
-      <div class="scrim"><div class="sheet">
-        <b>Write off Lightning Bolt (STA 42)?</b>
-        <div class="small">It leaves the catalog's counts. The history keeps it, and if it is ever fed in again it is added as a new card.</div>
-        <div class="two"><span class="btn s">Keep looking</span><span class="btn r">Write off</span></div>
-      </div></div>
+      <div class="box"><b>e.g. Atraxa</b> <span class="small">· 61 cards out since 3 Dec</span>
+        <div class="li"><span>Lightning Bolt<br><span class="small">STA · 42</span></span></div>
+        <b>Write off Lightning Bolt (STA · 42)?</b>
+        <div class="small">Do this when you will not get the card back. It leaves the catalog for good, and nothing moves. If it is ever fed in again, it is added as a new card.</div>
+        <div class="two" style="margin-top:6px"><span class="btn s">Keep it</span><span class="btn r">Yes, write it off</span></div>
+        <div class="li"><span>Sol Ring<br><span class="small">C21 · 263</span></span><span class="btn s">Write off</span></div></div>
     </div>
   </div></div>
 
@@ -448,7 +446,7 @@ visual design. Task T-0076; finding <code>lanes/app/findings/T-0076.md</code>.</
   <ul>
   <li><code>GET /decks</code>, <code>GET /decks/{id}</code> (ICD-04); each row opens its cards, and "No deck" opens <code>GET /decks/none</code> (T-0383). A checked-out card is never deleted; it is matched back on intake (ICD-05 3.5).</li>
   <li><b>Missing cards live here</b>, as "out of the machine" alongside decks. Write-off is a <code>remove</code> with both pockets empty (ICD-05 3.7, finding T-0075). <b>"Found it" is the feed tray</b>: intake reuses the oldest missing row of that printing, so there is no button to press. Write-off is <code>POST /cards/{card_id}/write_off</code>; the missing list comes with <code>GET /decks</code> (ICD-04).</li>
-  <li>The same list is on the machine screen; write-off asks first.</li>
+  <li>The same list is on the machine screen. "Write off" stands on each card of a deck and each missing card, and asks once, under that card's row (T-0498).</li>
   </ul></div>
 </div>
 
@@ -466,7 +464,7 @@ visual design. Task T-0076; finding <code>lanes/app/findings/T-0076.md</code>.</
           <div><div class="ph cardph">candidate image (not embedded)</div><b>2XM 25</b><span class="small">2020</span></div>
           <div><div class="ph cardph">candidate image (not embedded)</div><b>CMR 51</b><span class="small">2020</span></div>
         </div>
-        <div class="small" style="margin-top:6px">Tap the one that matches. Zoom: touch and hold any picture. The set symbol and the collector line at the bottom left usually decide it.</div>
+        <div class="small" style="margin-top:6px">Tap the one that matches. Tap your card's picture to see it large. The set symbol and the collector line at the bottom left usually decide it.</div>
         <div class="two" style="margin-top:6px"><span class="btn">Confirm STA 10</span></div>
         <div class="two" style="margin-top:6px"><span class="btn s">Skip: leave it "one of these"</span><span class="btn s">Wrong card</span></div>
       </div>
@@ -503,8 +501,8 @@ visual design. Task T-0076; finding <code>lanes/app/findings/T-0076.md</code>.</
   <ul>
   <li><code>GET /review</code> gives <code>{count, items}</code>, each item <code>{card_id, photo_url, outcome, reason, guess?, candidates}</code> (<code>ReviewItem</code>, ICD-04 section 2.1); <code>candidates</code> is a list of Scryfall ids, best guess first (finding T-0073). One answer is <code>POST /cards/{card_id}/identity {scryfall_id}</code>; a page is <code>POST /review {answers}</code>. Each appends a user row to <code>ident_log</code>: nothing is erased.</li>
   <li><b>Size of the queue</b>: about half of new cards <span class="tag">[measured on degraded scans, 51.5 %, finding T-0073]</span>. Of 605 "printing open" items, 232 had two candidates, 347 three to five, 26 six to twelve, and the true printing was in the list every time <span class="tag">[verified: https://github.com/TylerGauntlett/magic-slot/actions/runs/47361482695, 2026-12-04, via T-0073]</span>. Two-choice cards are therefore their own fast lane.</li>
-  <li><b>Bulk confirm</b> confirms the ticked candidate of every row on the page in one <code>POST /review</code>, one identity row per card, all or none. The best guess is ticked, never confirmed silently: a page is confirmed only by a tap. <b>Until the machine keeps photos the app ticks nothing by itself</b> (T-0441): without a picture beside it a ticked guess would be confirmed unseen. A button ticks the guesses, a second one confirms.</li>
-  <li><b>Pictures.</b> "Your card" is the machine's own photo (<code>photo_url</code>). Candidates are shown in the real app from Scryfall's image links at view time, the <code>normal</code> size, 488 × 680 <span class="tag">[verified: https://scryfall.com/docs/api/images, 2026-12-05]</span>, full card, never cropped. Scryfall's rules on showing its images were not found on the page read <span class="tag">[assumed: allowed when uncropped and credited; check before T-0085's UI ships]</span>. <b>This page embeds none</b>: placeholders only.</li>
+  <li><b>Bulk confirm</b> confirms the ticked candidate of every row on the page in one <code>POST /review</code>, one identity row per card, all or none. The best guess is ticked, never confirmed silently: a page is confirmed only by a tap. <b>The app ticks nothing by itself</b> (T-0441), also now that the machine's photo stands beside the printings (T-0498): the printings have no pictures yet to compare it with. A button ticks the guesses, a second one confirms.</li>
+  <li><b>Pictures.</b> "Your card" is the machine's own photo (<code>photo_url</code>); a card without one says "The machine has no picture of this card" in its place (T-0498). The app shows candidates by set and number only; their pictures would come from Scryfall's image links at view time, the <code>normal</code> size, 488 × 680 <span class="tag">[verified: https://scryfall.com/docs/api/images, 2026-12-05]</span>, full card, never cropped. Scryfall's rules on showing its images were not found on the page read <span class="tag">[assumed: allowed when uncropped and credited; check before T-0085's UI ships]</span>. <b>This page embeds none</b>: placeholders only.</li>
   <li>"Wrong card" (the name itself unsure: 13 of the 618 review items, about 1 in 50 <span class="tag">[same CI run: 1,187 of 1,200 names certain, 618 to review]</span>) opens Search to type the name, then corrects the card with <code>POST /cards/{card_id}/identity</code>.</li>
   <li><b>Why it asks</b> is the second half of <code>reason</code>: "They look alike.", "It read the number, but not the set." (T-0383). The app shows the oldest 20 and asks for no more.</li>
   <li>On the machine screen Review offers the phone first (QR code), but still works there.</li>
@@ -566,7 +564,7 @@ visual design. Task T-0076; finding <code>lanes/app/findings/T-0076.md</code>.</
         <div class="li tap"><span>Calibrate one bin</span><span>›</span></div>
         <div class="li tap"><span>Calibrate the camera</span><span>e.g. 12 Dec ✓ ›</span></div>
         <div class="li tap"><span>Wall map and pockets</span><span>›</span></div>
-        <div class="li tap"><span>Machine screen: dim after</span><b>5 min</b></div>
+        <div class="li tap"><span>The machine's screen</span><b>dark after 5 min ›</b></div>
         <div class="li"><span>Software version</span><span class="small">e.g. 0.1.0 · card data e.g. 2026-12</span></div></div>
     </div>
     <div class="tabs"><span>Home</span><span>Add</span><span>Search</span><span>Retrieve</span><span class="on">More</span></div>
@@ -586,7 +584,7 @@ visual design. Task T-0076; finding <code>lanes/app/findings/T-0076.md</code>.</
   <ul>
   <li>Export: <code>GET /export/moxfield.csv</code>, <code>/export/decklist.txt</code>, optional <code>?deck_id=</code>; any known header variant accepted (call C-06, ADR-0011).</li>
   <li>Calibration is <code>POST /jobs {kind:"calibrate", what}</code>, and <code>what</code> is <code>full | bin | camera</code> (ICD-04 section 2.1): the whole wall, one bin, or the camera, one line each. "Calibrate one bin" asks which, one button for each level of each <code>ready</code> column. It runs from the phone or the machine, with every cover on and every tray shut.</li>
-  <li>The dim time is the one machine-screen setting: <code>PUT /settings {screen_dim_after_s}</code>, read back in <code>/status</code>. The version line is <code>/status</code> <code>version</code> (service, app, card data).</li>
+  <li>The dim time is the one machine-screen setting: <code>PUT /settings {screen_dim_after_s}</code>, read back in <code>/status</code>. Its screen offers 30 s, 1, 2, 5, 10 and 30 min and 1 hour (T-0498). The version line is <code>/status</code> <code>version</code> (service, app, card data).</li>
   </ul></div>
 </div>
 

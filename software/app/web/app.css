@@ -54,3 +54,11 @@ textarea { min-height: 150px; resize: vertical; font-family: ui-monospace, SFMon
 .choices { display: flex; flex-wrap: wrap; gap: 8px; } .choices small { font-weight: 400; }
 #fixq { margin-bottom: 10px; }
 .foot { position: sticky; bottom: -16px; background: var(--scr); padding: 4px 0 12px; }
+.beside { display: flex; gap: 12px; align-items: flex-start; } .beside > div:last-child { flex: 1; min-width: 0; } .beside p:first-child { margin-top: 0; }
+button.photo { padding: 0; margin: 0; border: 0; background: none; flex: none; width: 112px; min-height: 0; } button.photo img { display: block; width: 100%; border-radius: 6px; }
+button.photo.thumb { width: 44px; } button.photo.wide { width: 60%; max-width: 260px; margin: 8px auto 12px; }
+div.photo.none { flex: none; width: 112px; aspect-ratio: 5 / 7; border: 1px dashed var(--mute); border-radius: 6px; display: flex; align-items: center; justify-content: center; text-align: center; padding: 8px; color: var(--mute); font-size: 13px; }
+#large { position: fixed; inset: 0; z-index: 8; margin: 0; border: 0; border-radius: 0; background: #000; color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 8px; font-weight: 400; }
+#large img { max-width: 100%; max-height: calc(100% - 36px); object-fit: contain; }
+.asks { padding: 8px 0 12px; }
+#dark { position: fixed; inset: 0; z-index: 9; background: #000; color: #555; display: flex; align-items: center; justify-content: center; font-size: 13px; touch-action: none; user-select: none; } #dark[hidden] { display: none; }
