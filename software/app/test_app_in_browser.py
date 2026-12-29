@@ -788,6 +788,8 @@ def test_the_machine_s_screen_goes_dark_after_the_time_set_on_a_phone(chromium, 
     tower = App(chromium, idle)
     tower.page.set_viewport_size({"width": 360, "height": 640})
     tower.page.clock.install()
+    light = []
+    tower.page.expose_function("machineBacklight", lambda state: light.append(state))   # what release/software/screen.py gives the page on the tower (T-0521)
     tower.page.goto(f"http://127.0.0.1:{r.port}/?screen=machine#home")
     tower.see("Cards stored")
     dark, wait = tower.page.locator("#dark"), lambda s: (tower.page.clock.fast_forward(s * 1000), tower.page.wait_for_timeout(700))
@@ -827,6 +829,8 @@ def test_the_machine_s_screen_goes_dark_after_the_time_set_on_a_phone(chromium, 
     assert dark.is_visible()
     r.do(lambda m: m.tray_opened(m.output))                        # somebody is at the machine
     dark.wait_for(state="hidden")
+    tower.page.wait_for_timeout(200)
+    assert light == ["on", "off"] * 3 + ["on"]                     # the backlight goes with the page, told once each time
     assert tower.page.evaluate("window.stays") is True and app.page.locator("#dark").count() == 0       # a phone never goes dark
     tower.close()
     app.close()
