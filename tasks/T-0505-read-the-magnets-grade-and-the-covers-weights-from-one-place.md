@@ -3,7 +3,7 @@ id: T-0505
 title: Read the magnets' grade from one place in the three scripts that use it, and the covers' weights from the drawing
 lane: cad
 phase: F1
-status: claimed
+status: review
 priority: 3
 model: opus
 depends_on: [T-0459]
