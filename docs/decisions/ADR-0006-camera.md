@@ -145,3 +145,11 @@ its lowest edge **up to 0.3 mm nearer** (3.1 mm with the posts as drawn before T
 `[derived from assumed: lanes/mech/peel_posts.py]`. So the ±2.5 mm asked above is met only about a focus set **1.9 mm beyond** the flat card's distance:
 from there the whole face lies within ±2.2 mm. Focused on the flat card, the middle of the face is 1.5 mm outside. Nothing drawn moves: the camera's focus is a
 setting, and `vision` decides it. B-002 step 38 measures the closing and the hang.
+
+## Amendment 2 (T-0508, 2026-12-29): the focus is set 2.0 mm beyond a flat card
+
+`vision` decides what Amendment 1 left open. Over every case of `lanes/mech/peel_posts.py`, looked at over the whole face and not only at its middle and edges, a held
+card's face lies **0.3 mm nearer to 4.5 mm further** than a flat card on the relaxed lip (the middle of a short end stands a little higher than the card's middle, which
+Amendment 1 did not count). **The lens is focused 2.0 mm beyond the flat card: 114.8 mm, about 8.7 dioptres**, not the 1.9 mm Amendment 1 worked out nor the 9.1 dioptres of
+the Decision above (110 mm) or ADR-0013's 8.9 (112.8 mm). The blur disc is then at most 1.7 px anywhere on the face, inside the 2 px this ADR allows; focused on the flat card it would be
+3.1 `[derived from assumed: lanes/vision/bowed_focus.py]`. ICD-06 section 1 carries the value and how the machine finds it.

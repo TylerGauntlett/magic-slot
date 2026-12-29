@@ -36,7 +36,7 @@ SIZE = (4608, 2592)                    # the whole sensor, width x height (ICD-0
 DEFAULTS = {"px_per_mm": 30.7,         # [derived] ICD-06 section 1, "Field at the card"
             "exposure_us": 20000,      # [assumed] ICD-06 section 1, "Why polarisers"
             "gain": 1.0,               # [assumed] the same row
-            "lens_position": 8.9}      # dioptres [derived] ICD-06 section 1, "Focus"
+            "lens_position": 8.7}      # dioptres [derived] ICD-06 section 1, "Focus": 2.0 mm beyond a flat card, which the head bows (T-0508)
 COLOUR_K = 4000                        # the station's strips (ICD-06 section 1, "Lights")
 LIGHTS_S = 0.3                         # [assumed] Klipper answers `LIGHTS` when the pin's change is queued, not when it is made
 LENS_S = 0.5                           # [assumed] for the lens to arrive after the camera starts with a new position
