@@ -3,7 +3,7 @@ id: T-0516
 title: Search each pocket wall from its top inward when calibrating, and let the twin's touch meet the whole head
 lane: sim
 phase: F1
-status: review
+status: done
 priority: 1
 model: opus
 depends_on: [T-0488]
