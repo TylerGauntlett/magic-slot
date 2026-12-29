@@ -357,6 +357,9 @@ is in [`human/calls/CALLS.md`](calls/CALLS.md).
 | **C-2397** | Which commit the baseline is compared with (T-0485) | The base GitHub merged the pull request into (the merge's first parent), as `demo.yml` does | The base commit named in the event, fetched on its own: one more fetch that can fail | A few lines of the workflow |
 | **C-2398** | How long the job may take (T-0485) | 10 minutes | 5 minutes, enough on the numbers of an ordinary day | One number |
 | **C-2399** | A base whose `release_checks.py` has no `BASELINE` line (T-0485) | Fails: the line was renamed or reshaped, and the guard would be off without anyone noticing. Moving the line then takes a change to the step in the same pull request | Pass, as before | One line |
+| **C-2400** | The track motor's shaft is 17 % over its sheet's side load while a jammed cart is being pushed (T-0486) | Accept it: seconds at a time, a figure for running, and a motor costs about $9 | Run current 0.65 A: inside the sheet as rated (20.5 N), 3.3 times what service needs instead of 4.1; an outboard bearing or a pinion nearer the motor changes drawn parts | One line in the pin file, one in ICD-02; no part changes |
+| **C-2401** | A sixth spool of black PLA (T-0506) (T-0506) | Buy six: the slicer's grams and a tenth for waste pass five | Five, with 321 g left for every failed print and purge line | One number; $24.99 |
+| **C-2402** | The filament in the bench subset (T-0506) (T-0506) | S-086 and S-087 are marked for B-001 and B-002, which print from them: the subset is 60 lines, $1,259.95 (was 58, $1,085.02) | Leave them out and print the bench pieces from filament at hand | Two texts; the one order is the same either way |
 
 <!-- calls:previous -->
 The run before: C-2346 to C-2395, in [`human/calls/CALLS.md`](calls/CALLS.md).
