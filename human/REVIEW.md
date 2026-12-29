@@ -372,6 +372,9 @@ is in [`human/calls/CALLS.md`](calls/CALLS.md).
 | **C-2412** | Three old test cases that no longer hold (T-0493) | Changed them to the truth, listed above | Keep them by leaving build errors out of the rule | The same line |
 | **C-2413** | The chance part of the pick's error (T-0493) | Left out, as the task asks | Count it, as ADR-0003's budget does | One line, and a look at the seeded runs |
 | **C-2414** | How a test that needs a jam gets one (T-0493) | It stalls the motor with a card on the cup | Look for seeds that happen to jam | One word per test |
+| **C-2415** | How often the machine checks its cart on a level change (T-0494) | Every fifth with an empty cup: 13 s per 100 cards filed, a stall found within 12 cards | Every one: about 65 s per 100 cards, found within 7 cards; filing is over your 30 minutes already | One number |
+| **C-2416** | On now, or only once the service uses it (T-0494) | On now: the cart is put right at once, and the lift no longer changes level with the cart stuck outside the tower. Until the app task, a cart that is stuck there may be reported as no answer from the machine | Off until the app task is done | One number (0 is off) |
+| **C-2417** | With a card on the cup (T-0494) | It does not check: a failed search would leave a card on a head nobody can move | Check then too, twice as many chances | One condition |
 
 <!-- calls:previous -->
 The run before: C-2346 to C-2395, in [`human/calls/CALLS.md`](calls/CALLS.md).
