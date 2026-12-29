@@ -3,13 +3,13 @@ id: T-0506
 title: Count the filament spools from the slicer's grams, so the parts list holds the black PLA the print plan needs
 lane: bom
 phase: F1
-status: todo
+status: claimed
 priority: 1
 model: opus
 depends_on: [T-0473, T-0474]
 needs: none
 outputs: [release/bom/bom.csv, lanes/bom/build_bom.py, cad/print_set.py, release/print/print-plan.md, lanes/bom/findings/T-0506.md]
-claimed_by:
+claimed_by: R-20261229-0004-worker-T-0506
 ---
 
 ## Goal
