@@ -21,7 +21,7 @@ then turns `release checks` red until the figures follow.
 
 - `lanes/qa/findings/T-0522.md`: "What was corrected" lists every quoted place; "Proposed next tasks" says how
 - Sources to read, not to recompute: `docs/interfaces/ICD-03-motion.md` section 6 (b)'s tables, `JOINT_STOPS` in `simulation/twin/test_calibration.py` (read as text; `release checks` must not import the twin)
-- Check 7 of `release_checks.py` and its self-test: find both with `git grep -n`. If the file lies elsewhere than `outputs` says, correct `outputs`
+- Check 7 of `release_checks.py` (its rows `(THRESHOLDS, "…", …)`) and its self-test
 - B-006 also quotes sweep points that `JOINT_STOPS` does not hold (0.12, 0.15, 0.35 mm): say which figures stay unheld
 
 ## Acceptance criteria
