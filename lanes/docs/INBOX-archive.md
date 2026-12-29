@@ -194,3 +194,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0445: T-0424: `W11` is cut to 1,900 mm, not 1,950, so T-0422's cutting plan leaves 50 mm more on those two pieces; → see `lanes/cad/findings/T-0445.md`
 - from T-0424: T-0363, T-0414, T-0419: chapters 14 to 22 are 16 to 24 (a step keeps its own number: 21.1 is 23.1, 16.5 is 18.5). → see `lanes/docs/findings/T-0424.md`
 - from T-0446: the manual can say that a corrected card stays corrected when its pocket is checked, unless the camera makes a mistake it had not made before. → see `lanes/app/findings/T-0446.md`
+- from T-0443: T-0424's guide (chapter 14) must change in two places. → see `lanes/cad/findings/T-0443.md`
