@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0371: ADR-0016 Amendment 2's part table still calls the mast cap "next free ID, P-012"; → see `lanes/sys/findings/T-0371.md`
 - from T-0375: (1) nothing tensions the reach belt: no tensioner is drawn and the 15 N a strand is assumed. → see `lanes/docs/findings/T-0375.md`
 - from T-0380: ICD-01 section 6's X home row says "Set with a Magic card between plate and nib"; → see `lanes/docs/findings/T-0380.md`
 - from T-0386: ICD-01 has a data file. → see `lanes/app/findings/T-0386.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0552: `base_layout.py` reads the regulator's and the Pi plug's sizes from `cad/bought/`; → see `lanes/cad/findings/T-0552.md`
 - from T-0555: `base_layout.py` keeps 14 mm each side of the valve for a fitting; → see `lanes/demo/findings/T-0555.md`
 - from T-0556: nothing to change: the pump is still only switched on and off → see `lanes/elec/findings/T-0556.md`
+- from T-0557: the stalled lift's push with a dead cup switch now goes from the plunger straight into the reach carriage, no longer through the cage's lip → see `lanes/cad/findings/T-0557.md`
