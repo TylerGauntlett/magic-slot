@@ -3,7 +3,7 @@ id: T-0527
 title: Send B-002's touch on a slope to a pocket that has a slope, and say how far its wall may reach
 lane: qa
 phase: F1
-status: review
+status: done
 priority: 3
 model: opus
 depends_on: [T-0522]
