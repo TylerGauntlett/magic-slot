@@ -85,7 +85,7 @@ class Plate:
                     cells.append((i, j))
         k, thin = element(STEP, STEP, B.DECK_T), element(STEP, STEP, B.DECK_T - B.STRAP_GROOVE[1])
         grooves = []                                                 # the straps' grooves in the board deck's underside (T-0412)
-        for (sx0, sx1), sy in B.STRAPS if which == "board" and ribs else ():
+        for (sx0, sx1), sy in B.STRAPS[1:] if which == "board" and ribs else ():
             y1 = sum(sy) / 2 + B.STRAP_SLOT[1] / 2
             grooves.append((sx0 - B.STRAP_SLOT[2], sx1 + B.STRAP_SLOT[2], y1 - B.STRAP_GROOVE[0], y1))
         rows, cols, vals = [], [], []

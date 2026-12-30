@@ -1933,7 +1933,7 @@
    "source": "cad/parts/bin_shell.py (T-0183 draws its seat; place from lanes/mech/base_layout.py, T-0089)",
    "model": "kvp04",
    "replaced_by": null,
-   "note": "Base 2's front compartment, long side front to back, on four rubber feet standing in collars printed in the floor (T-0183). How its round motor sits on them: T-0413. Drawn with its ports to the back, the suction port on top; it is round, so it can be laid any way round (T-0536).",
+   "note": "Base 2's front compartment, long side front to back, on four rubber feet standing in collars printed in the floor (T-0183). The collars follow the published 27 x 61 mm (T-0541); how its round motor sits on the feet: T-0413. Drawn with its ports to the back, the suction port on top; it is round, so it can be laid any way round (T-0536).",
    "outside": false
   },
   {
@@ -1969,7 +1969,7 @@
    "source": "cad/parts/bin_shell.py (T-0183 draws its seat; place from lanes/mech/base_layout.py, T-0089)",
    "model": "ev3",
    "replaced_by": null,
-   "note": "Upright on base 2's deck, IN left and OUT right, a fitting S-090 in each (T-0555), its two leads over OUT, vent hole on top. Its two #6-32 screws up through the deck are not drawn (T-0413).",
+   "note": "Upright on base 2's deck, IN left and OUT right, a fitting S-090 in each (T-0555), its two leads over OUT, vent hole on top. It stands on two #6-32 screws up through the deck, cad's instances valve_screw0 and valve_screw1 (T-0541).",
    "outside": false
   },
   {
@@ -4673,6 +4673,10 @@
    "reason": "fastener: the shims under the reach's idlers are not drawn one by one (T-0410 added the row)"
   },
   {
+   "bom_id": "F-029",
+   "reason": "fastener: the valve's two screws are cad's instances, not drawn in this list (T-0541 added the row)"
+  },
+  {
    "bom_id": "S-082",
    "reason": "tool: M3 tap (T-0337 added the row)"
   },
@@ -4690,7 +4694,7 @@
   },
   {
    "bom_id": "S-072",
-   "reason": "small part: the pump's rubber feet are not drawn (T-0205 added the row)"
+   "reason": "small part: the pump's rubber feet are cad's instances, not drawn in this list (T-0205 added the row)"
   },
   {
    "bom_id": "S-073",
