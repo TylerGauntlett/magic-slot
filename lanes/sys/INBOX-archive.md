@@ -135,3 +135,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0297: `.github/workflows/sim-klipper.yml` now also runs when ICD-01 changes, because it imports `section_check.py`, which reads ICD-01. → see `lanes/mech/findings/T-0297.md`
 - from T-0313: ICD-03 is marked "Draft, ready to freeze"; → see `lanes/fw/findings/T-0313.md`
 - from T-0310: `cad.yml` now also runs when `demo/grow.json` changes, because `test_units.py` reads the parked pose from it → see `lanes/cad/findings/T-0310.md`
+- from T-0322: gate G2's first criterion no longer has an accepted sweep exception; → see `lanes/cad/findings/T-0322.md`
