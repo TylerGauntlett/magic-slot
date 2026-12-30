@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0374: T-0365 draws the arm b − 28 to b − 18 from x −66.65 to −43.5 (`NA_STEP_X`, `ARM_Z`), the neck b − 30 to b − 18 (`NA_NECK_Z`), counterbores 3.5 deep; → see `lanes/mech/findings/T-0374.md`
 - from T-0362: T-0309 also draws the plug's pocket in `bin_frame`'s foot: 8 × 4 × 55 mm, x0 + 206 to 214, y 241 to 245, open to the foot and front, left side open only y 241 to 244 with a lip behind, a printed finger across the front. → see `lanes/elec/findings/T-0362.md`
 - from T-0358: T-0365 draws the root block's two M3 counterbores 7.5 mm across and 6.0 deep (`PLATE_BOLT_CB` is 6.2 × 5.5), with an M3 washer under each head. → see `lanes/mech/findings/T-0358.md`
 - from T-0370: a pull request that adds, removes or recounts a printed piece now turns `guide pages` red until its row in `release/guide/ASSEMBLY.md`'s parts table (and "In all") is right; → see `lanes/docs/findings/T-0370.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0533: S-024 is VXB's kit now, so `cad/assembly.py`'s two labels and `cad/bought/v_wheel.py`'s `KIT` name a kit that is not bought; → see `lanes/bom/findings/T-0533.md`
 - from T-0534: T-0413 need not wait for B-002 to draw the valve's seat: two #6-32 screws up through the 2 mm deck at the middle of `STRAPS`' first place, no tie over the vent; → see `lanes/mech/findings/T-0534.md`
 - from T-0508: an edit of `cad/parts/pick_head.py` starts `vision real` (about 30 min) → see `lanes/vision/findings/T-0508.md`
+- from T-0509: a bin lid's front grooves and rail ribs now carry a load the manual rests on; → see `lanes/mech/findings/T-0509.md`

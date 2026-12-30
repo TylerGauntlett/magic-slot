@@ -244,3 +244,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0448: T-0355 reads a guide with six new steps in chapter 4, and B-002's rig uses the same motors: `check-motors.py` shows their directions there too, if the bench page wants it. → see `lanes/fw/findings/T-0448.md`
 - from T-0220: `manifest_rows` in `lanes/qa/release_checks.py` should read OP-8 as ADR-0023 Amendment 1 has it (drawn by cad, drawn in `demo/components.json`, or excluded there with one of five first words). → see `lanes/sys/findings/T-0220.md`
 - from T-0221: TH-R1a and TH-R1b are now enforced on the station-camera photos in CI, at every level, not only reported. → see `lanes/vision/findings/T-0221.md`
+- from T-0222: OP-6's four fields are in `collide.json` under the names `meta/order_point.py` asks for; → see `lanes/demo/findings/T-0222.md`

@@ -370,6 +370,9 @@ is in [`human/calls/CALLS.md`](calls/CALLS.md).
 | **C-2493** | Fix the outline's size here (T-0508) | Two defaults of the camera adapter changed in this pull request, though it is `app`'s file | Propose both to `app` and leave the known loss in until then | One number each |
 | **C-2494** | No bowed step in B-001 (T-0508) | Row A4's range of focus stands for it | A card over two sticks on the stand: about ten minutes more for Tyler, and a bend nobody has measured | One step on the page |
 | **C-2495** | When CI calls the bow too costly (T-0508) | Red at more than 3 names lost in 100 `[assumed]`; lost printings only reported | A mark on certain printings too, which move by several in 100 between runs of different cards | One constant in `real_eval.py` |
+| **C-2496** | Step 19.8's tape, now that the lids are seen to hold the rail (T-0509) | Keep it as a steadying strip until the bench has tried the rail without it | Drop the step now: shorter, but resting on a drawing alone | One step and one sentence |
+| **C-2497** | Where B-006 tries it (T-0509) | Part C, step 4.11, on the built wall: the task said Part B, but no frame may be printed before Part B's last step, and the lids and bins that hold the rail are only there in the wall | A rig of one frame and a lid in Part B: earlier, but it leaves out the socket and column 1's lid | Move one step |
+| **C-2498** | How much room a bin needs past a post's plate (T-0509) | 2.0 mm by the script, 4.0 mm on the bench (measured before the bin moves) | The full 6.0 drawn | One constant and one row |
 
 <!-- calls:previous -->
 The run before: C-2438 to C-2488, in [`human/calls/CALLS.md`](calls/CALLS.md).

@@ -1887,7 +1887,7 @@ cannot be emptied first: a machine whose control board does not answer moves no 
 - **Tools:** none
 - **Screen:** none
 - **Picture:** none needed
-- **Warning:** Leave the lids beside it on: they hold the top guide rail, and the struts will lie on them.
+- **Warning:** Leave every other lid on until both struts are screwed down again (step 21.7). With the struts off, those lids are what holds the top guide rail, column 1's most of all.
 - **Do:** Over column 2, lift the lid straight up off its magnets and set it aside.
 - **Check:** You see the pockets of the upper bin, and a lid or the end cap's lid still lies on either side of the opening.
 - **If not:** If it holds at the back, lift the front edge a little and then the whole lid.
@@ -1928,10 +1928,10 @@ cannot be emptied first: a machine whose control board does not answer moves no 
 - **Screen:** none
 - **Picture:** required (behind each strut's place, a strip from the plate on top of the post to the lid beside it) — `img/U-19.8.png`, not rendered yet
 - **Way round:** The strip runs left to right, close to the back edge of the lid, behind the strut that lies there.
-- **Warning:** Without the struts' screws the posts and the rail lean forward a little by their own weight `[derived from assumed: lanes/mech/section_check.py, about 0.4 N at each post; settled by the first build]`. Do not lean on the rail or hold on to it.
+- **Warning:** The lids beside column 2 hold the rail; the tape only steadies the posts. The rail may lean forward by 1 to 2 mm, which leaves the bins room `[derived from assumed: lanes/mech/rail_open.py; settled by B-006]`. Do not lean on it or hold on to it.
 - **Do:** At each side of column 2, stick a strip of tape from the plate on the post to the lid beside it.
 - **Check:** The rail runs level behind the bins and does not touch them, and it stays there when you let go.
-- **If not:** If it still leans against the upper bin, push it back and use a second strip. `OPEN`: whether tape and the lids beside it hold the rail while the column is open → `mech` (proposed in finding T-0462)
+- **If not:** If it leans further, the lid beside it is not seated: press it down at the front, push the rail back and use a second strip.
 
 **Chapter check.** Column 2 is open at the top and at the back. Every other cover is on, the end cap is on, both posts and the
 rail stand, and both plugs lie out of the wall.
@@ -1966,7 +1966,7 @@ rail stand, and both plugs lie out of the wall.
 - **Screen:** none
 - **Picture:** required (both hands under the bin's ends; straight up between its neighbours) — `img/U-20.3.png`, not rendered yet
 - **Way round:** First write "top" on a strip of tape and stick it on the bin's back. The two bins look alike, and the machine knows each card by the bin it is in.
-- **Warning:** Keep the bin level: tipped, its cards slide out of their pockets. Do not catch the rail behind it.
+- **Warning:** Keep the bin level: tipped, its cards slide out of their pockets. Do not catch the rail behind it: an upward pull of about 300 g lifts it and its posts `[derived from assumed: lanes/mech/rail_open.py; settled by the first build]`.
 - **Do:** With a hand at each end, lift column 2's upper bin straight up and set it down level on the table.
 - **Check:** The bin stands level, every card lies in its pocket, and the rail and both posts stand as before.
 - **If not:** If the bin catches at an edge, a strut is still in its slot (step 19.7). If a card slides out, put it back only if you saw which pocket it left. Keep any other card for the feed tray, and see "If cards moved" below.

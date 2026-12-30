@@ -1015,7 +1015,7 @@ def self_test():
         assert not bad, bad
         settled, bad, gone = judged(guide + step % "[assumed: 3 mm; settled by B-006]")
         assert not bad and gone == gone_now, (bad, gone)
-        f, line, tag = settled["B-006"][-1]
+        f, line, tag = [p for p in settled["B-006"] if p[0] == "release/guide/ASSEMBLY.md"][-1]      # the manual may name B-006 too (T-0509)
         assert tag == "[assumed: 3 mm; settled by B-006]" and step_of(f, line) == "Step 99.1", (tag, step_of(f, line))
         for tag, names in (("[assumed; settled by the first build]", ["the first build"]), ("[assumed; settled by T-0394]", ["T-0394"]),
                            ("[derived from assumed: ICD-02 section 8;\n  settled by B-003 and the first build]", ["B-003", "the first build"])):
