@@ -454,7 +454,7 @@ and never by another Kamoer pump's colours: on the sister pump HDVP1 green is th
 | State of `PWM` | When | How |
 | --- | --- | --- |
 | **A. Open** | the pump runs at full speed so | insulated by itself |
-| **B. To minus** | it runs at full speed only so, as HDVP1 ("full speed to ground" [verified: https://robu-prod-media.s3.ap-south-1.amazonaws.com/products/attachments/xHbzVkhRO13TwQxblQNskqcV9RKdkBMJFhnjy5W0.pdf, 2026-12-30]) | on the **pump's own `GND` wire**, on the pump's side of every join: a 221-413 (S-060, the third of three) in place of `W06`'s 221-412 on the minus lead. **Never to another ground of the board** |
+| **B. To minus** | it runs at full speed only so, as HDVP1 ("full speed to ground" [verified: https://robu-prod-media.s3.ap-south-1.amazonaws.com/products/attachments/xHbzVkhRO13TwQxblQNskqcV9RKdkBMJFhnjy5W0.pdf, 2026-12-30]) | on the **pump's own `GND` wire**, on the pump's side of every join: a 221-413 (S-060, the third of four) in place of `W06`'s 221-412 on the minus lead. **Never to another ground of the board** |
 | **C. To plus** | it runs in neither A nor B, as KZP12 with these same colours, where the maker joins it to plus [verified: https://m.media-amazon.com/images/I/817bPNM4wKL.pdf, 2026-12-30] | on the pump's own `Vm` wire, the same way, **through a 10 kΩ resistor (S-091)** `[assumed: enough to spare an input made for 5 V; settled by B-002 step 3]`: one leg in the 221-413 (S-060) with `Vm`, the other joined to `PWM` by a 221-412 (S-058), the bare legs insulated |
 
 **Why the pump's own `GND` wire:** `E0` switches the minus lead (B-002 setup M). While the pump is off, its `GND` wire is not at 0 V: it floats up toward 24 V.
