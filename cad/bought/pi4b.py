@@ -41,7 +41,7 @@ DARK = {
 }
 AUDIO_NOSE = (54.0, 6.0, 2.5)   # mm x, diameter, how far past the edge  [verified: DRAWING, 2026-12-30] for x; the rest scaled off it
 PINS = (20, 2, 2.54, 0.64, 8.5) # header pins: columns, rows, pitch, square [assumed: the usual 0.1 in header], top [verified: DRAWING, 2026-12-30] "Z=8.5"
-SLOT = (0.6, 12.4, 14.0, 1.6)   # mm the microSD slot under the board: x0, x1, width, depth [assumed] the drawing shows the top side only
+SLOT = (0.6, 14.4, 14.0, 1.6)   # mm the microSD slot under the board: x0, x1, width, depth [assumed] the drawing shows the top side only
 SLOT_Y = WIDTH / 2              # mm its middle [assumed]
 CHANNEL = (11.4, 1.1, 0.2)      # mm the card's way through it: width, height, below the board [assumed]
 
