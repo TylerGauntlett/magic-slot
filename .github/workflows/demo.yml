@@ -135,7 +135,7 @@ jobs:
   collide:
     if: github.event_name != 'schedule'
     runs-on: ubuntu-24.04
-    timeout-minutes: 20     # the slowest runner seen needed 11.5 (2026-12-26, job 160670794832, T-0326), so 8 spare; main takes 6 to 11. Was 15 (T-0317), 8 (T-0135)
+    timeout-minutes: 25     # 12.5 with the bought parts' real shapes (job 163271465398, T-0554), where main took 7.4 to 8.9 that day and a slow runner has needed 11.5. Was 20 (T-0326), 15 (T-0317), 8 (T-0135)
     steps:
       - name: Start the clock (the last step says whether the time limit stopped this job)
         run: echo "T0=$(date +%s)" >> "$GITHUB_ENV"

@@ -260,7 +260,7 @@ RIDERS = {
               "follower-pin", "follower-bearing-1", "follower-bearing-2", "lift-motor", "lift-coupler", "lift-screw"},
     "lift": {"z-home-switch", "lift-plate", "lift-wheel-1", "lift-wheel-2", "lift-wheel-3", "lift-wheel-4", "lift-nut", "reach-motor",
              "reach-pulley", "reach-idler", "beam", "reach-rail", "y-home-switch"},
-    "reach": {"cup", "cup-fitting", "cup-switch", "plunger-spring-1", "plunger-spring-2"},
+    "reach": {"cup", "cup-fitting", "cup-switch", "plunger-spring-1"},
 }
 
 

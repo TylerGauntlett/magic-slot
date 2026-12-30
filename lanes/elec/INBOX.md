@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0274: ICD-02 section 5's camera cable text is out of date. → see `lanes/cad/findings/T-0274.md`
 - from T-0288: step 43 brings back closing and opening gaps for five reeds at the lid place and three at the back cover place, each with its own magnet; → see `lanes/qa/findings/T-0288.md`
 - from T-0311: ICD-02 section 7 names `PI_SHELF`, `PI_STANDOFF`, `SENSOR_*` and `STRAPS` under the bases; → see `lanes/cad/findings/T-0311.md`
 - from T-0305: the lugs face the tower at X +91.3, z −3.3 to −13.5, y 233: `W14`'s wires start there → see `lanes/cad/findings/T-0305.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0536: ICD-02 sections 2, 7 and 8 (`W06`) give the pump two wires; → see `lanes/demo/findings/T-0536.md`
 - from T-0541: ICD-02 section 7's row on the pump, valve and tee names the screws; → see `lanes/cad/findings/T-0541.md`
 - from T-0552: ICD-02 section 7: which way the regulator lies; → see `lanes/cad/findings/T-0552.md`
+- from T-0554: `bins_out.py` reads the same obstacles, so column 2's bins are now also held clear of the real shapes; → see `lanes/sim/findings/T-0554.md`
