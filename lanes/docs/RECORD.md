@@ -180,8 +180,8 @@ Pictures:
 - **Where pictures come from:** a script renders them from the CAD parts and the 3D demo, the project's blueprint
   (ADR-0017): the new part highlighted, everything already built in grey, seen from where you stand. A changed
   part changes its picture. Photographs come only from your first real build.
-- **None exists yet.** The demo does not draw the real parts until T-0079 (running) and T-0080; a render per
-  assembly step is proposed work for lane `demo` after that.
+- **None exists yet.** The real parts are in the demo since T-0080; a render per assembly step is proposed work
+  for lane `demo`.
 
 Each guide carries a status line so nobody mistakes a draft for a tested guide:
 `Skeleton` (headings only) → `Draft` (written from the design) → `Built once` (you followed it; stumbles fixed) →

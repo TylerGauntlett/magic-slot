@@ -396,6 +396,9 @@ is in [`human/calls/CALLS.md`](calls/CALLS.md).
 | **C-2519** | A stop during the machine's first moves (homing, counting) (T-0545) | As any stop: up to 10 s for the move to end, then the program leaves | Cut the first moves short at once | A check inside `Machine`'s start-up; a few lines, and the state machine's document |
 | **C-2520** | A second Ctrl-C while the program is stopping (T-0545) | Ignored; it leaves within the limits above | The second one ends it at once | One line in `stop()` |
 | **C-2521** | A program asked to stop before it was whole (T-0545) | Exit status 0, so systemd does not start it again | A status of its own | One line, and the unit |
+| **C-2522** | Read every wording, or make the reports use one (T-0512) | The script reads them all; no lane rewrites anything | One fixed phrase that `board.py validate` enforces, which would still need these patterns to spot the others | Move the patterns to `board.py`; reports unchanged |
+| **C-2523** | Whether an out-of-date sentence outside the demo report may hold the order point (T-0512) | Yes: a report Tyler reads should not say a drawn part is not drawn | Read only the demo report's section, and let the docs and mech sentences pass | One condition in `not_shown_notes` |
+| **C-2524** | Dated status notes above a report's first section (T-0512) | Never read, even if still true | Read them, and forbid the words there as since 2026-12-29 (C-2437) | One condition in `not_shown_notes` |
 
 <!-- calls:previous -->
 The run before: C-2438 to C-2488, in [`human/calls/CALLS.md`](calls/CALLS.md).

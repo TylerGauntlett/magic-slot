@@ -3,7 +3,7 @@ id: T-0512
 title: Let the order point's OP-7 read a lane report's "not yet shown" note in every wording in use
 lane: sys
 phase: F1
-status: review
+status: done
 priority: 3
 model: opus
 depends_on: [T-0504]
@@ -27,7 +27,7 @@ under another heading, so it passed unseen while stale. After T-0504 has brought
 
 - [x] The finding lists every wording a lane report uses today for "not yet in the blueprint" and where.
 - [x] OP-7 reads all of them, or the reports are brought to one wording that `board.py validate` enforces; one of the two, by judgment, cheapest to reverse.
-- [ ] A test plants a stale note under each wording and OP-7 reads "not met". On `main` it reads not met for the demo report's section while its "Part of a headline decision" list has an entry (13 bought parts drawn as boxes: T-0535, T-0536), and met when that list is empty; the "Details" list never turns it (corrected by R-20261229-1643-reviewer from review of T-0504, #750).
+- [x] A test plants a stale note under each wording and OP-7 reads "not met". On `main` it reads not met for the demo report's section while its "Part of a headline decision" list has an entry (13 bought parts drawn as boxes: T-0535, T-0536), and met when that list is empty; the "Details" list never turns it (corrected by R-20261229-1643-reviewer from review of T-0504, #750).
 - [x] `board` passes (it holds the `order point` workflow's list to the script's).
 - [x] Finding written with Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
 
