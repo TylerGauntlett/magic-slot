@@ -415,6 +415,90 @@ def test_the_documented_command_starts_answers_and_stops(tmp_path):
     assert body["card_data"]["loaded"] and body["state"] in ("starting", "idle")
 
 
+# `serve.main` on the twin, with one line of the start replaced by one that a SIGTERM meets there (T-0545). `systemctl stop` sends the same.
+STOPPED_AT = """
+import asyncio, os, signal, sys, threading, time
+import catalog_file, hardware, serve, uvicorn
+moment = sys.argv.pop(1)
+build, opened, run, started, loop = hardware.build, catalog_file.open_catalog, serve.Server.run, uvicorn.Server.startup, uvicorn.Server.main_loop
+handle, sent = asyncio.Handle._run, []
+
+def stop(at):                                    # from any thread; the main one runs the handler
+    if moment == at and not sent:
+        sent.append(at)
+        print("STOP", flush=True)
+        os.kill(os.getpid(), signal.SIGTERM)
+        time.sleep(0.05)
+
+def building(*a):
+    stop("building")
+    try:                                         # a bare `except:` around an import, as OpenCV's own loader has
+        stop("swallowed")
+    except:
+        pass
+    hw = build(*a)
+    home = hw.motion.home
+    def homing():
+        print("HOMES", flush=True)
+        stop("homing")
+        home()
+    hw.motion.home = homing
+    return hw
+
+def opening(*a):                                 # on the machine's thread, while the main one waits for it
+    stop("opening")
+    return opened(*a)
+
+def running(self, **kw):
+    stop("before uvicorn")
+    if moment == "event loop":
+        asyncio.Handle._run = first
+    return run(self, **kw)
+
+def first(self):                                 # the loop's first step, where asyncio keeps an exception to itself
+    asyncio.Handle._run = handle
+    stop("event loop")
+    return handle(self)
+
+async def starting(self, sockets=None):
+    stop("uvicorn has it")
+    await started(self, sockets)
+    stop("listening")
+
+async def serving(self):
+    stop("serving")
+    await loop(self)
+
+hardware.build, catalog_file.open_catalog, serve.Server.run = building, opening, running
+uvicorn.Server.startup, uvicorn.Server.main_loop = starting, serving
+sys.exit(serve.main())
+"""
+
+
+@pytest.mark.parametrize("moment", ["building", "swallowed", "opening", "homing", "before uvicorn", "event loop", "uvicorn has it",
+                                    "listening", "serving"])
+def test_a_stop_at_any_moment_of_the_start_ends_it(tmp_path, moment):
+    p = subprocess.Popen([sys.executable, "-c", STOPPED_AT, moment, "--hardware", "twin", "--folder", str(tmp_path), "--host", "127.0.0.1",
+                          "--port", "0"], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, env={**os.environ, "PYTHONPATH": str(HERE)})
+    began = None
+    try:
+        said = ""
+        while "STOP" not in said:
+            line = p.stdout.readline()
+            assert line, said
+            said += line
+        began = time.monotonic()
+        rest = p.communicate(timeout=10)[0]                      # today's start takes under 1 s here; systemd kills it after 30 s
+    finally:
+        with contextlib.suppress(OSError):
+            p.kill()
+        p.communicate()
+    assert p.returncode == 0, said + rest
+    assert time.monotonic() - began < 5, said + rest
+    if moment in ("building", "swallowed", "opening"):
+        assert "HOMES" not in said + rest and "listening on" not in said + rest      # nothing moved for a start that was given up
+
+
 def test_the_real_machine_s_program_starts_with_nothing_connected_and_simulates_nothing(tmp_path):
     """No Moonraker, no pins, no sensor, no camera (T-0395): it answers `starting` while it waits for Moonraker."""
     body = started(program("--hardware", "pi", "--folder", str(tmp_path / "data"), "--host", "127.0.0.1", "--port", "0", HOME=str(tmp_path)))
