@@ -3,13 +3,13 @@ id: T-0511
 title: Bring the release manifest's status column up to date, and hold it by a check so it cannot go stale before the order point
 lane: sys
 phase: F1
-status: todo
+status: claimed
 priority: 3
 model: opus
 depends_on: []
 needs: none
 outputs: [release/MANIFEST.md, lanes/sys/findings/T-0511.md]
-claimed_by:
+claimed_by: R-20261230-0017-worker-T-0511
 ---
 
 ## Goal
