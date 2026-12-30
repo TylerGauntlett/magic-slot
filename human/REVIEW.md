@@ -364,6 +364,7 @@ is in [`human/calls/CALLS.md`](calls/CALLS.md).
 
 | # | Call | Chose | Alternative | Cost to switch later |
 | --- | --- | --- | --- | --- |
+| **C-2573** | How long the app says a calibration takes (T-0523) | Up to 30 minutes, whatever the wall's width | "Up to 25", which half of the roughly printed four-column walls pass; or a time for the columns you have (about 10 at two) | One sentence in the app, the wireframes, its test, ICD-04 and the manual |
 
 <!-- calls:previous -->
 The run before: C-2531 to C-2572, in [`human/calls/CALLS.md`](calls/CALLS.md).
