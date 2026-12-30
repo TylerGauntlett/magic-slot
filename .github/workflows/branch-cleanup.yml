@@ -24,6 +24,7 @@ name: branch cleanup
 #   datasheets/48568743034  830e87ba27a9d2cee70b257ae5502f45529640d7  rendered datasheet pages (T-0151; the workflow now force-pushes datasheets/latest)
 #   datasheets/48571031642  26caf15c1d2181413f2667fba3c997ea04297c59  rendered datasheet pages (T-0151; the workflow now force-pushes datasheets/latest)
 #   t0356-planted           6829d529f8e7b2c48de99aa8bfa2b7c8f4169044  T-0356's planted wrong firmware (run 52043645147; it published nothing)
+#   tmp/T-0545-sweep        93a479026b9ab30cf1b6fd0118434f6d006930b2  T-0545's scripts that stop the service at every line and moment of its start
 on:
   push:
     branches: [main]
@@ -58,6 +59,7 @@ jobs:
         datasheets/48568743034
         datasheets/48571031642
         t0356-planted
+        tmp/T-0545-sweep
     steps:
       - name: Delete each listed branch that still exists
         run: |
