@@ -25,6 +25,18 @@ jobs:
           mkdir -p out
           # Omron D2F, Cat. No. B036-E1-08 (cad/bought/d2f.py evidence tag)
           curl -sSL --retry 3 -A "Mozilla/5.0" -o out/d2f.pdf https://www.farnell.com/datasheets/659393.pdf || true
+          # T-0535, the boards and the power parts: the evidence tags of cad/bought/{pi4b,ddr15g5,gst90a24,microsd,pi_supply_15w}.py
+          while read -r name url; do curl -sSL --retry 3 --max-time 90 -A "Mozilla/5.0" -o "out/$name.pdf" "$url" || true; done <<'URLS'
+          pi4 https://pip-assets.raspberrypi.com/categories/545-raspberry-pi-4-model-b/documents/RP-008343-DS-1-raspberry-pi-4-mechanical-drawing.pdf
+          pisupply https://pip-assets.raspberrypi.com/categories/501-raspberry-pi-15w-usb-c-power-supply/documents/RP-008244-DS-1-15w-usb-c-power-supply-product-brief.pdf
+          ddr15 https://www.power-supplies-australia.com.au/sites/default/files/specifications/MEAN%20WELL%20DDR-15%20DATA%20SHEET.pdf
+          gst90a https://www.meanwellaustralia.com.au/sites/default/files/2024-12/MEAN%20WELL%20GST90A%20DATA%20SHEET.pdf
+          microsd https://cdn-shop.adafruit.com/product-files/1294/P1294+C11713-001SDSDQM-008G-Z35+%281%29.pdf
+          URLS
+          # the control board's SIZE drawing, at the commit elec-board.yml reads (T-0159)
+          git clone -q --filter=blob:none --no-checkout https://github.com/bigtreetech/BIGTREETECH-SKR-mini-E3 skr \
+            && ( cd skr && git sparse-checkout set --no-cone '/hardware/*V3.0*/**' && git checkout -q d7fd822006628143222d1c3c8cdea85ffee29e66 ) \
+            && cp "$(find skr/hardware -ipath '*V3.0/*' -iname '*SIZE*.pdf' | head -1)" out/skr_size.pdf || true
           for f in out/*.pdf; do
             [ -s "$f" ] || continue
             file "$f"; pdfinfo "$f" || true
@@ -39,6 +51,13 @@ jobs:
           grep -oE 'https://[^"'"'"' ]+\.(jpe?g|png|webp)' out/s021/page.html | grep -iv 'logo\|icon\|payment' | sed 's/?.*//' | sort -u | head -20 > out/s021/images.txt || true
           cat out/s021/images.txt
           i=0; while read -r u; do i=$((i+1)); curl -sSL --retry 2 -A "Mozilla/5.0" -o "out/s021/img$i.${u##*.}" "$u" || true; done < out/s021/images.txt
+          # the DC jack adapter, register S-033: no page gives its body, so its pictures are looked at (T-0535)
+          mkdir -p out/s033
+          curl -sSL --retry 3 -A "Mozilla/5.0" -o out/s033/page.html https://www.soundimports.eu/en/335-373.html || true
+          grep -oE 'https://[^"'"'"' ]+\.(jpe?g|png|webp)' out/s033/page.html | grep -i '335-373\|power-jack\|products/' | sort -u | head -8 > out/s033/images.txt || true
+          cat out/s033/images.txt
+          i=0; while read -r u; do i=$((i+1)); curl -sSL --retry 2 -A "Mozilla/5.0" -o "out/s033/img$i.${u##*.}" "$u" || true; done < out/s033/images.txt
+          rm -f out/s033/page.html
           python3 - <<'PY' || true
           import html, re
           t = open("out/s021/page.html", encoding="utf-8", errors="replace").read()

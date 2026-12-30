@@ -22,7 +22,8 @@ from pathlib import Path
 
 from build123d import Pos, Rot
 
-from . import coupler_5x8, d2f, khk_ss1_20a, nema11, nema17, nema17_39, s016, t8_nut, t8_screw, vslot2020
+from . import (coupler_5x8, d2f, dc_jack_335_373, ddr15g5, gst90a24, khk_ss1_20a, microsd, nema11, nema17, nema17_39, pi4b, pi_supply_15w, s016,
+               skr_mini_e3, t8_nut, t8_screw, vslot2020)
 
 ROOT = Path(__file__).resolve().parents[2]
 FIRMWARE = ROOT / "simulation" / "klipper" / "config" / "machine.cfg"
@@ -204,6 +205,14 @@ LOOSE = {
     "s016_spring": (s016, "S-016", "Lee Spring CI 010D 13 S316 compression spring"),
     "t8_nut": (t8_nut, "S-021", "T8 x 8 plain flange nut, brass, Pololu 2688 (ADR-0016 C8)"),
     "khk_ss1_20a": (khk_ss1_20a, "S-044", "KHK SS1-20A spur gear, module 1, 20 teeth"),
+    # the boards and the power parts (T-0535): several bodies each, one a colour; none of them moves
+    "pi4b": (pi4b, "S-001", "Raspberry Pi 4 Model B"),
+    "microsd": (microsd, "S-028", "microSD card"),
+    "skr_mini_e3": (skr_mini_e3, "S-017", "BIGTREETECH SKR Mini E3 V3.0"),
+    "ddr15g5": (ddr15g5, "S-057", "Mean Well DDR-15G-5, DIN-rail case"),
+    "dc_jack_335_373": (dc_jack_335_373, "S-033", "DC jack to screw terminals, Parts Express 335-373"),
+    "gst90a24": (gst90a24, "S-018", "Mean Well GST90A24-P1M desktop adapter"),
+    "pi_supply_15w": (pi_supply_15w, "S-029", "Raspberry Pi 15 W USB-C supply, US plug"),
 }
 
 
@@ -211,7 +220,8 @@ def loose():
     """{name: (model block, {body name: (shape, colour)}, moves)} for every model in LOOSE. Any module may be listed: it
     gives `bodies()` ({body name: (shape, colour)}, one of them named "body") and, if something on it moves, `moves()`
     ({body name: how}): a lever turns about its hinge between two angles; a spring is scaled along its axis between its
-    solid and free lengths. A module without `bodies()` is one solid from `build()` (T-0151)."""
+    solid and free lengths. A body that `moves()` does not name is drawn fixed to the others, in its own colour (T-0535).
+    A module without `bodies()` is one solid from `build()` (T-0151)."""
     out = {}
     for name, (module, bom_id, title) in LOOSE.items():
         if hasattr(module, "bodies"):

@@ -1666,7 +1666,7 @@
     56,
     17
    ],
-   "size_tag": "[assumed] 85 x 56 x 17 mm; the maker's product brief was fetched but its dimension page did not extract",
+   "size_tag": "[verified: https://pip-assets.raspberrypi.com/categories/545-raspberry-pi-4-model-b/documents/RP-008343-DS-1-raspberry-pi-4-mechanical-drawing.pdf, 2026-12-30] board 85 x 56 mm; the box's 17 mm of height [assumed]: the USB sockets end 0.5 above it and 3 past the board's end, as drawn",
    "position_mm": [
     60,
     98,
@@ -1690,8 +1690,9 @@
    ],
    "fidelity": "concept",
    "source": "cad/parts/bin_shell.py (T-0183 draws its seat; place from lanes/mech/base_layout.py, T-0089)",
+   "model": "pi4b",
    "replaced_by": null,
-   "note": "Base 1, rotation 0 (USB end toward base 2, USB-C edge toward the front), on four M2.5 standoffs on the Pi shelf and the deck (T-0183, T-0089).",
+   "note": "Base 1, rotation 0 (USB end toward base 2, USB-C edge toward the front), on four M2.5 standoffs on the Pi shelf and the deck (T-0183, T-0089). Drawn from the maker's drawing (T-0535); its sockets stand past the board's edges as they really do.",
    "outside": false
   },
   {
@@ -1797,15 +1798,15 @@
    "category": "electronics",
    "shape": "box",
    "size_mm": [
-    11,
     15,
+    11,
     1
    ],
-   "size_tag": "[verified: https://wikiwand.com/simple/MicroSD, 2026-12-05] every microSD card is 15 x 11 x 1 mm (the standard; register S-028 is one)",
+   "size_tag": "[verified: https://cdn-shop.adafruit.com/product-files/1294/P1294+C11713-001SDSDQM-008G-Z35+%281%29.pdf, 2026-12-30] 15 x 11 x 1 mm, SanDisk's own figure",
    "position_mm": [
-    36,
-    106,
-    -62
+    23,
+    98,
+    -44.75
    ],
    "rotation_deg": [
     0,
@@ -1817,9 +1818,10 @@
     "pi"
    ],
    "fidelity": "concept",
-   "source": "demo/components.json (placed by T-0103 on judgement)",
-   "replaced_by": "T-0089",
-   "note": "",
+   "source": "demo/components.json (T-0535; in the slot under the Pi, as lanes/elec/scripts/base_access.py takes it)",
+   "model": "microsd",
+   "replaced_by": null,
+   "note": "In the slot under the Pi's left end, contacts up, standing about 2 mm out of the board's end [assumed]. Until T-0535 it was drawn on the base's floor, 17 mm below the Pi.",
    "outside": false
   },
   {
@@ -1834,7 +1836,7 @@
     70.25,
     20
    ],
-   "size_tag": "[verified: https://manuals.plus/grobotronics/btt-skr-mini-e3-3d-printer-controller-board-manual, 2026-12-01] (read for ADR-0005) 103.75 x 70.25 mm; 20 mm tall [assumed]",
+   "size_tag": "[verified: https://github.com/bigtreetech/BIGTREETECH-SKR-mini-E3, 2026-12-30] 103.75 x 70.25 mm (the V3.0 SIZE drawing); 20 mm of room with the plugs in [assumed]",
    "position_mm": [
     356,
     45.125,
@@ -1858,8 +1860,9 @@
    ],
    "fidelity": "concept",
    "source": "cad/parts/bin_shell.py (T-0183 draws its seat; place from lanes/mech/base_layout.py, T-0089)",
+   "model": "skr_mini_e3",
    "replaced_by": null,
-   "note": "Base 2's front compartment on a PETG tray (bin_board_tray: four standoffs at its outer holes, ICD-02 section 7), 7 mm over the PLA floor; terminals to the front, POWER end toward the jack (T-0183).",
+   "note": "Base 2's front compartment on a PETG tray (bin_board_tray: four standoffs at its outer holes, ICD-02 section 7), 7 mm over the PLA floor; terminals to the front, POWER end toward the jack (T-0183). Drawn from the maker's SIZE drawing, every height [assumed] (T-0535).",
    "outside": false
   },
   {
@@ -1874,7 +1877,7 @@
     54.5,
     17.5
    ],
-   "size_tag": "[assumed] case 90 x 54.5 x 17.5 mm, laid flat, as ADR-0019 reads the maker's listing (DigiKey 5896-DDR-15G-5-ND, read there 2026-12-06)",
+   "size_tag": "[verified: https://www.power-supplies-australia.com.au/sites/default/files/specifications/MEAN%20WELL%20DDR-15%20DATA%20SHEET.pdf, 2026-12-30] case 90 x 54.5 x 17.5 mm, laid flat; 58.4 deep with its two DIN-rail feet, which stand 3.9 mm out in front of this box",
    "position_mm": [
     95,
     34.25,
@@ -1891,8 +1894,9 @@
    ],
    "fidelity": "concept",
    "source": "cad/parts/bin_shell.py (T-0183 draws its seat; place from lanes/mech/base_layout.py, T-0089)",
+   "model": "ddr15g5",
    "replaced_by": null,
-   "note": "Laid flat in base 1's front compartment on two rails, between four corner stops (ADR-0019, T-0183); terminals at its x ends. T-0089's 25 mm box was the unchosen regulator.",
+   "note": "Laid flat in base 1's front compartment on two rails, between four corner stops (ADR-0019, T-0183); terminals at its x ends. T-0089's 25 mm box was the unchosen regulator. Drawn from the maker's sheet with its printed face to the back (T-0535): the other way round its feet would stand in the rear corner stops.",
    "outside": false
   },
   {
@@ -2045,7 +2049,7 @@
     14,
     12
    ],
-   "size_tag": "[assumed] body; barrel 2.5 x 5.5 x 9 mm [verified: https://parts-express.com/2.5-x-5.5mm-Power-Jack-to-Screw-Terminals-335-373, 2026-12-04]",
+   "size_tag": "[assumed] body, no page read gives it; socket 2.5 x 5.5 x 9 mm [verified: https://www.soundimports.eu/en/335-373.html, 2026-12-30]",
    "position_mm": [
     -98,
     30,
@@ -2063,8 +2067,9 @@
    ],
    "fidelity": "concept",
    "source": "cad/parts/bin_shell.py (T-0183 draws its seat; place from lanes/mech/base_layout.py, T-0089)",
+   "model": "dc_jack_335_373",
    "replaced_by": null,
-   "note": "ADR-0027 Amendment 1 and T-0089: its socket through a 10 mm hole in the tower base's outer wall, the body lying on a cradle along x; the 4 A fuse holder lies in a cradle beside it (ADR-0019), a 16 mm knockout above the cord's grommet waits for a stop button (T-0183).",
+   "note": "ADR-0027 Amendment 1 and T-0089: its socket through a 10 mm hole in the tower base's outer wall, the body lying on a cradle along x; the 4 A fuse holder lies in a cradle beside it (ADR-0019), a 16 mm knockout above the cord's grommet waits for a stop button (T-0183). Its form is as the seller's pictures show it (T-0535).",
    "outside": false
   },
   {
@@ -2079,7 +2084,7 @@
     60,
     32
    ],
-   "size_tag": "[verified: https://www.bravoelectro.com/gst90a24-p1m.html, 2026-12-04] 5.71 x 2.36 x 1.26 in = 145 x 60 x 32 mm; also ADR-0005",
+   "size_tag": "[verified: https://www.meanwellaustralia.com.au/sites/default/files/2024-12/MEAN%20WELL%20GST90A%20DATA%20SHEET.pdf, 2026-12-30] 145 x 60 x 32 mm; also ADR-0005",
    "position_mm": [
     560,
     345,
@@ -2088,7 +2093,7 @@
    "rotation_deg": [
     0,
     0,
-    0
+    180
    ],
    "rides": null,
    "connects_to": [
@@ -2097,8 +2102,9 @@
    ],
    "fidelity": "concept",
    "source": "docs/decisions/ADR-0005-controller-and-power.md",
+   "model": "gst90a24",
    "replaced_by": null,
-   "note": "ADR-0005: sits outside the machine. Drawn on the table behind it; its mains cord is drawn for 0.3 m.",
+   "note": "ADR-0005: sits outside the machine. Drawn on the table behind it, its cord's end toward the jack (turned round in T-0535); its mains cord is drawn for 0.3 m.",
    "outside": true
   },
   {
@@ -2109,15 +2115,15 @@
    "category": "power",
    "shape": "box",
    "size_mm": [
-    47,
-    75,
-    35
+    44,
+    45,
+    45
    ],
-   "size_tag": "[assumed] plug body; 1.5 m captive lead [verified: https://www.sparkfun.com/products/15448, 2026-12-04]",
+   "size_tag": "[verified: https://pip-assets.raspberrypi.com/categories/501-raspberry-pi-15w-usb-c-power-supply/documents/RP-008244-DS-1-15w-usb-c-power-supply-product-brief.pdf, 2026-12-30] case 45 x 45 x 27 mm and 17 mm blades, lying on its side; 1.5 m captive lead",
    "position_mm": [
     36,
     400,
-    -52
+    -47.5
    ],
    "rotation_deg": [
     0,
@@ -2130,6 +2136,7 @@
    ],
    "fidelity": "concept",
    "source": "docs/interfaces/ICD-02-electrical.md",
+   "model": "pi_supply_15w",
    "replaced_by": null,
    "note": "ICD-02: two wall plugs (judgment call C-05). Really at the wall outlet; drawn on the table to stay in view.",
    "outside": true
@@ -2295,23 +2302,23 @@
    "size_tag": "[assumed] 7 mm jacket; 6 ft long [verified: https://www.mouser.com/c/wire-cable/cable-assemblies/ac-power-cords/?plug=NEMA+5-15P&receptacle=IEC-320-C13&wire+gauge+-+awg=18+AWG, 2026-12-04] (register S-032's source)",
    "points_mm": [
     [
-     487.5,
+     632.5,
      345,
      -54
     ],
     [
-     440,
-     360,
+     680,
+     355,
      -64
     ],
     [
-     380,
-     430,
+     740,
+     400,
      -66
     ],
     [
-     260,
-     450,
+     800,
+     480,
      -66
     ]
    ],
@@ -2338,23 +2345,43 @@
    "size_tag": "[verified: https://www.onlinecomponents.com/en/mean-well/gst90a24p1m-48203268.html, 2026-12-01] (read for ADR-0005) 1.2 m lead, part of S-018; 5 mm jacket [assumed]",
    "points_mm": [
     [
-     632.5,
-     345,
+     464.5,
+     337.2,
      -54
     ],
     [
-     660,
-     300,
+     430,
+     325,
      -64
     ],
     [
-     672,
-     262,
-     -50
+     100,
+     300,
+     -66
     ],
     [
-     672,
-     247,
+     -120,
+     240,
+     -66
+    ],
+    [
+     -165,
+     110,
+     -66
+    ],
+    [
+     -165,
+     45,
+     -58
+    ],
+    [
+     -150,
+     30,
+     -46
+    ],
+    [
+     -123,
+     30,
      -45
     ]
    ],
@@ -2369,7 +2396,7 @@
    "fidelity": "concept",
    "source": "demo/components.json (placed by T-0103 on judgement)",
    "replaced_by": null,
-   "note": "Slack not drawn."
+   "note": "Drawn to the jack in the tower's left wall (T-0535); until then it ended behind the wall's right end, where no jack is. Slack not drawn."
   },
   {
    "id": "w-24v",
@@ -2466,9 +2493,9 @@
    "size_tag": "[verified: https://www.sparkfun.com/products/15448, 2026-12-04] 1.5 m captive lead, part of S-029; 4 mm jacket [assumed]",
    "points_mm": [
     [
-     36,
-     362,
-     -52
+     21.0,
+     366.0,
+     -47.5
     ],
     [
      -60,
