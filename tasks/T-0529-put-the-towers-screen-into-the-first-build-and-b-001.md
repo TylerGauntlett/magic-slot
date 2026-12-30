@@ -3,7 +3,7 @@ id: T-0529
 title: Put the tower's screen into the first build's bench page, and run B-001's browser the way the machine does
 lane: qa
 phase: F1
-status: review
+status: done
 priority: 3
 model: opus
 depends_on: [T-0521]

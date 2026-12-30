@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0353: T-0354's service unit starts before Moonraker answers. → see `lanes/app/findings/T-0353.md`
 - from T-0348: a variables file that Klipper refuses is gone after a new Klipper process, and `save_variables` then reads `{}`; → see `lanes/fw/findings/T-0348.md`
 - from T-0369: read `track_slips` from `save_variables` (ICD-03 sections 2 and 4) beside the saved offsets, keep the number with each full calibration, and when it has gone up treat every pocket's calibration as lost. → see `lanes/fw/findings/T-0369.md`
 - from T-0370: the manual promises nothing about backups; → see `lanes/docs/findings/T-0370.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0518: `STATE_MACHINE.md` section 15 stays right ("may jam"). → see `lanes/sim/findings/T-0518.md`
 - from T-0520: `HOME_EVERY` may go to 100 (task below). → see `lanes/sim/findings/T-0520.md`
 - from T-0525: `HOME_EVERY` is settled by B-002 step 58 and B-007 step 4.3 together; → see `lanes/qa/findings/T-0525.md`
+- from T-0529: a miss in reading 3.7 comes to you: one number in `screen.py` for a dimmed light or a longer wait for the panel. → see `lanes/qa/findings/T-0529.md`
