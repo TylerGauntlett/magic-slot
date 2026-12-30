@@ -89,6 +89,9 @@ Rules that make this work:
 9. **Every step a guide mentions exists** ("as in step 6.2", "steps 1.2, 1.3 and 1.4") ✔, every number of a list
    included ✔. A range of steps is written with "to" ("steps 7.1 to 7.4"), never with a dash; a dash between two
    step numbers, or "repeat" followed by a step number, is an error ✔: a repeat is the line of rule 8.
+10. **A reading for the first build** stands after the step's last field, in a line that starts `**First build:**`. It names the reading as
+   "reading 1.7 of B-007", never "step 1.7": the pages turn "step" with a number into a link to this guide's own step. The lines
+   go out once the page's results are in.
 
 The first two rules follow common practice for written instructions: "Use a separate step for each instruction",
 start each with an imperative verb, and make sure readers "know where the action should take place before you

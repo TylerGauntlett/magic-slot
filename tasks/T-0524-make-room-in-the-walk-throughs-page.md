@@ -3,13 +3,13 @@ id: T-0524
 title: Make room in the walk-through's page before the next piece makes it too large
 lane: demo
 phase: F1
-status: todo
+status: done
 priority: 2
 model: opus
 depends_on: []
 needs: none
 outputs: [cad/assembly.py, demo/build.py, demo/tests/, lanes/demo/findings/T-0524.md]
-claimed_by:
+claimed_by: R-20261229-2327-worker-T-0524
 ---
 
 ## Goal
@@ -25,11 +25,11 @@ cad adds turns `demo`, a required check, red on a pull request that did nothing 
 
 ## Acceptance criteria
 
-- [ ] The finding lists what the page's bytes are spent on: the largest meshes, the text, the libraries, measured on a real build.
-- [ ] The page is at most 2,800,000 bytes, by packing the meshes tighter or coarsening the largest ones. No piece or feature that meets another part disappears, and `--check`'s mesh tolerance is not loosened.
-- [ ] The build says how many bytes are left, so the next pull request sees it coming.
-- [ ] The before/after pictures on the pull request show no visible change, or the finding says what changed.
-- [ ] `cad`, `demo` and `board` pass. Finding with evidence tags, Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
+- [x] The finding lists what the page's bytes are spent on: the largest meshes, the text, the libraries, measured on a real build.
+- [x] The page is at most 2,800,000 bytes, by packing the meshes tighter or coarsening the largest ones. No piece or feature that meets another part disappears, and `--check`'s mesh tolerance is not loosened.
+- [x] The build says how many bytes are left, so the next pull request sees it coming.
+- [x] The before/after pictures on the pull request show no visible change, or the finding says what changed.
+- [x] `cad`, `demo` and `board` pass. Finding with evidence tags, Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
 
 ## Out of scope
 
