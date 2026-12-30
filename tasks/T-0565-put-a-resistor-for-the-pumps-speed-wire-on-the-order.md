@@ -3,13 +3,13 @@ id: T-0565
 title: Put a 10 kΩ resistor for the pump's speed wire into the register, before the one order
 lane: bom
 phase: F1
-status: todo
+status: claimed
 priority: 2
 model: opus
 depends_on: [T-0556]
 needs: none
 outputs: [lanes/bom/build_bom.py, release/bom/bom.csv, human/orders/order-03-one-order.md, lanes/bom/findings/T-0565.md]
-claimed_by:
+claimed_by: R-20261230-1337-worker-T-0565
 ---
 
 ## Goal
