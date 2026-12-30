@@ -1,7 +1,7 @@
 """How many cards are set down between a stall of the track motor and the `HOME` or the look that finds it, and what a `HOME` every N
 cards buys (T-0420), on its own and beside the firmware's look on every fifth level change (T-0520). By hand, not in CI:
 
-    python3 simulation/e2e/stall_study.py [seeds]        # 40 seeds: about 25 minutes on two cores
+    python3 simulation/e2e/stall_study.py [seeds]        # 40 seeds: about 45 minutes on two cores
 
 The real service files 100 cards, or brings out a 40-card list, on the twin; or a 40-card list of cards that all lie on the top level, where
 the trays are, so that hardly any travel changes level ("top"). In one track move of the job, drawn at random, the motor
