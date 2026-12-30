@@ -3,7 +3,7 @@ id: T-0555
 title: Draw the valve's two push-in fittings (S-090) at its ports, so every machine row of the parts list has a place in the drawing
 lane: demo
 phase: F1
-status: claimed
+status: review
 priority: 2
 model: opus
 depends_on: [T-0536]
