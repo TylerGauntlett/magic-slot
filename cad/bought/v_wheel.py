@@ -13,31 +13,31 @@ Left out: the V-wheel's slots and lettering, the eccentric spacers' hexagon (bot
 """
 from build123d import Align, Axis, Cylinder, Plane, Polygon, Pos, RegularPolygon, extrude, revolve
 
-WHEEL = "https://us.openbuilds.com/solid-v-wheel"
+WHEEL = "https://us.openbuilds.com/solid-v-wheel"      # another maker's wheel of this type: VXB's page gives no wheel size
 HEAD = "https://makertechstore.com/products/low-profile-m5-screws"
-KIT = "https://us.openbuilds.com/v-slot-gantry-kit-20mm"
+KIT = "https://vxb.com/products/black-2020-aluminum-extrusion-v-slot-gantry-suppor"      # the kit that is bought (T-0533)
 
-OD, W = 23.90, 10.23      # mm the wheel, across and thick          [verified: WHEEL, 2026-12-05] (read by T-0077)
-BEARING_W = 5.0           # mm a 625 bearing, two of them            [verified: WHEEL, 2026-12-05] "5x16x5" (T-0077)
-SHIM = 1.0                # mm the shim between the bearings         [assumed] as lanes/mech/section_check.py WHEEL_HALF_STACK
-BORE = 5.0                # mm the bearings' bore, the M5 axle      [verified: WHEEL, 2026-12-05] same reading
+OD, W = 23.90, 10.23      # mm the wheel, across and thick          [assumed: as WHEEL, read by T-0077; B-002 step 45]
+BEARING_W = 5.0           # mm a 625 bearing, two of them            [assumed: as WHEEL, "5x16x5" (T-0077)]
+SHIM = 1.0                # mm the shim between the bearings         [assumed] as lanes/mech/section_check.py WHEEL_HALF_STACK; the kit has "4 Shims", one a wheel
+BORE = 5.0                # mm the bearings' bore, the M5 axle      [verified: KIT, 2026-12-29] "4 M5 Nuts" for its four screws
 CROWN = 4.46              # mm flat at the wheel's rim               [assumed]: with 45 degree flanks it lies in a 9.16 mm V, 2.35 mm in (vslot2020.V_FACE)
 INNER_D = 7.6             # mm the bearings' inner ring, what the spacer and the nut bear on   [assumed]
-SPACER, SPACER_D = 6.0, 10.0   # mm long                             [verified: KIT, 2026-12-22] "Spacers - 6mm"; 10 across [assumed]
-SCREW_L = 25.0            # mm under the head                        [verified: KIT, 2026-12-22] low profile M5 x 25 (T-0286)
-PLATE_T = 3.0             # mm the plate between head and spacer     [verified: KIT, 2026-12-22] "Thickness: 3mm"
+SPACER, SPACER_D = 6.0, 10.0   # mm long                             [verified: KIT, 2026-12-29] "Spacers (6mm)", plain and eccentric; 10 across [assumed]
+SCREW_L = 25.0            # mm under the head                        [verified: KIT, 2026-12-29] "4 Low Profile Screws (25mm)"
+PLATE_T = 3.0             # mm the plate between head and spacer     [verified: KIT, 2026-12-29] "3mm x 65.5mm x 65.5mm"
 HEAD_D = 10.0             # mm the low head across                   [assumed] as retriever_envelope.AXLE_HEAD_D
 HEAD_K = 1.5              # mm the low head's height                 [verified: HEAD, 2026-12-22] "Head Thickness - 1.5mm", another seller's
 NUT_AF, NUT_M = 8.0, 5.0  # mm M5 lock nut, across flats and height  [assumed] the standard's (DIN 985); the kit's page gives none
-COLOUR = (0.13, 0.13, 0.14, 1.0)    # black Delrin; the metal in it is the same body   [assumed]
+COLOUR = (0.13, 0.13, 0.14, 1.0)    # black, as the page and its pictures show; the metal in it is the same body. The plastic is not named
 
 HALF_STACK = BEARING_W + SHIM / 2           # 5.5: the wheel's middle to its bearings' outer face
 MID = SPACER + HALF_STACK                   # 11.5: the plate's wheel side to the wheel's middle
 BACK = max(SCREW_L - PLATE_T, 2 * HALF_STACK + SPACER + NUT_M)   # 22.0: to the axle's end, which the nut's end is level with
 
-EVIDENCE = (f"wheel {OD:g} mm across, {W:g} mm thick, on two 625 bearings [verified: {WHEEL}, 2026-12-05]; {SPACER:g} mm spacers, {PLATE_T:g} mm plate, low "
-            f"profile M5 x {SCREW_L:g} axles [verified: {KIT}, 2026-12-22, stored copy], their heads {HEAD_K:g} mm high [verified: {HEAD}, 2026-12-22, another seller's]; {CROWN:g} mm crown between 45 degree flanks, {SHIM:g} mm shim, spacer {SPACER_D:g} mm "
-            f"across, head {HEAD_D:g} mm across and lock nut {NUT_AF:g} x {NUT_M:g} mm [assumed]: neither page states them")
+EVIDENCE = (f"{SPACER:g} mm spacers, {PLATE_T:g} mm plate, low profile M5 x {SCREW_L:g} axles [verified: {KIT}, 2026-12-29]; wheel {OD:g} mm across, {W:g} mm thick, on two 625 "
+            f"bearings [assumed: another maker's wheel of this type, {WHEEL}; B-002 step 45]; heads {HEAD_K:g} mm high [verified: {HEAD}, 2026-12-22, another seller's]; {CROWN:g} mm crown between 45 degree flanks, {SHIM:g} mm shim, spacer {SPACER_D:g} mm "
+            f"across, head {HEAD_D:g} mm across and lock nut {NUT_AF:g} x {NUT_M:g} mm [assumed]: no page states them")
 
 _C = (Align.CENTER, Align.CENTER, Align.MIN)
 

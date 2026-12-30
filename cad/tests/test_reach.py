@@ -126,6 +126,23 @@ def test_the_block_meets_holes_the_plate_has():
         assert _common(beam_root.along_y(*good, 4.0, 210.0, 222.0), plate) < EPS < _common(beam_root.along_y(*moved, 4.0, 210.0, 222.0), plate)
 
 
+def test_what_lies_on_the_plates_two_middle_row_holes():
+    """The two 5.1 mm holes 10 mm either side of the bought plate's centre (T-0539) are open in both plates. On the lift nothing printed
+    lies over them; on the cart the bridge's stem covers the edge of the rear one, by the area section_check.py takes out of its seat."""
+    import cart_bridge
+    from build123d import Cylinder, Pos
+    assert sorted(d for _, _, d in R.plate_holes()) == [R.S.KP_HOLE] * 12 + [R.S.KP_ECC] * 3
+    lift, cart, block = R.lift_plate(), R.cart_plate(), beam_root.root_block()
+    zc, r = R.PLATE_TOP - R.LIFT_SIDE / 2, R.S.KP_HOLE / 2
+    on_cart = [Pos(0, R.TRACK_Y + dy, sum(R.CART_Z) / 2) * Cylinder(r - 0.01, 3.0) for dy in (-R.MID_HOLE_X, R.MID_HOLE_X)]
+    for x, bore in zip((-R.MID_HOLE_X, R.MID_HOLE_X), on_cart):
+        assert _common(beam_root.along_y(x, zc, 2 * r - 0.02, *R.PLATE_Y), lift) < EPS and _common(bore, cart) < EPS
+        assert block.distance_to(beam_root.along_y(x, zc, 2 * r, *R.PLATE_Y)) >= 2.5
+    up = Pos(0, 0, 0.05) * cart_bridge.bridge()
+    front, rear = (_common(up, bore) / 0.05 for bore in on_cart)
+    assert front < EPS and 2 * R.S.GR_X * R.S.seat_y - rear == pytest.approx(R.S.seat_mm2, abs=0.05)
+
+
 def test_the_check_bites_when_the_saddle_drops_into_the_plate(monkeypatch):
     monkeypatch.setattr(beam_root, "PLATE_TOP", R.PLATE_TOP - 1.0)       # the hook's underside 1 mm into the plate
     assert _common(beam_root.root_block(), R.solid(R.LIFT["lift plate"])) > EPS
