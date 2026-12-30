@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0472: chapter 21 of `ASSEMBLY.md` is still unwritten and says nothing is drawn; → see `lanes/cad/findings/T-0472.md`
 - from T-0343: nothing must change. → see `lanes/fw/findings/T-0343.md`
 - from T-0350: steps 3.12, 11.6, 11.7 and 15.3 name S-088 (marker only, edited here), but still say "one drop": it must be brushed on and dried first. → see `lanes/bom/findings/T-0350.md`
 - from T-0355: `SETUP.md` chapter 4 now keeps the lift tower's lid on while the mast slides; → see `lanes/qa/findings/T-0355.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0557: `ASSEMBLY.md` steps 13.4 and 13.7 were wrong about the head; corrected in #787's review, nothing left to do. → see `lanes/cad/findings/T-0557.md`
 - from T-0562: T-0414's plumbing: both tubes are laid into the openings in the deck's ribs from above; → see `lanes/cad/findings/T-0562.md`
 - from T-0523: the manual's "After the cart got stuck" says up to 30 minutes, and about 10, 16 and 22 by columns, settled by reading 3.2 of B-007; → see `lanes/app/findings/T-0523.md`
+- from T-0525: B-007 has a new reading, 1.9 (the strip that sets the beam square), so `ASSEMBLY.md` step 14.7 needs its "First build:" line; → see `lanes/qa/findings/T-0525.md`

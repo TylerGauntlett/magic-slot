@@ -313,7 +313,7 @@ pass mark on it is set at the CI rate, to catch a camera that reads the line wor
 | TH-F9 | B-007 step 2.4: the real covers: `cover_loop` with each raised 15 mm, and with all closed | `PRESSED` **8 of 8**; `RELEASED` closed | — (T-0234, T-0178) | ICD-02 section 6 states 15 mm; TH-V2 reads the same reeds one by one on the bench, earlier. A miss stops the build: the machine would move with a cover open |
 | TH-F10 | B-007 step 2.5: the lift's switch over the first pocket column on the bottom level, by hand | clicks before the coupler stiffens, **3 of 3** | — (T-0460, T-0464) | `[measured in CAD: lanes/mech/home_raise.py]` says the bridge is met in time. A miss stops the build: the lift would push the arm into the upper bin |
 | TH-F11 | B-007 step 3.1: `HOME` with the cart half out of the tower on the bottom level | gives up within **40 s**; bin in its clips and whole; the manual's six steps end on Idle | — (T-0464, C-2102) | Klipper gives up after 22 s `[derived: finding T-0466]`; 40 leaves room for a stopwatch and the moves before `[assumed]`. 9 to 29 N on a printed bin `[derived from assumed]` has never been tried |
-| TH-F12 | B-007 step 3.2: the wall's full calibration | finishes, in **20 min or less** | — | `[assumed]`: what the user manual's chapter 8 tells the reader. The simulated job takes about 16 min at three columns and about 22 at four `[computed from assumed: ICD-03 section 6 (b)]`: **the mark is for a wall of up to three columns** |
+| TH-F12 | B-007 step 3.2: the wall's full calibration | finishes, in **20 min or less** | — (T-0525) | `[assumed]`: **for a wall of up to three columns**, the first build's, where the simulated job takes about 16 min; the other 4 are room for a real machine's pace. **A fourth column adds about 6 min** (about 22 in all), so the mark there is **26** `[computed from assumed: ICD-03 section 6 (b)]`. It is not the longest time a person is told, which also has to cover a roughly printed wall |
 | TH-F13 | B-007 step 3.3: the largest pocket offset of the first calibration | **±2.3 mm** along X, **±1.9 mm** along Y | — (T-0247) | `[derived from assumed: lanes/mech/bin_placement.py]`: what a joined bin alone can be off, worst case; 1.05 and 0.68 root-sum-square. The firmware takes 3.0, which also has to hold the home switch and the base gaps |
 | TH-F14 | B-007 step 3.4: 110 round trips of the cart at 200 mm/s and 1,000 mm/s² with the pump on, about 11 min | every command `ok`; `track_slips` unchanged; the 4 A fuse whole; a finger stays on its holder | — (T-0113, T-0161) | ADR-0019's fuse soak and the track's limits in one run: no rig has the track, or the load of three motors and a pump `[assumed]`: 11 min |
 | TH-F15 | B-007 step 3.5: the 24 V pulled with a card carried | the card falls at once; the machine finds it or asks for it | — (T-0349, T-0381, T-0340) | A card lost without a word is a silent error (section 3). Stands for the USB cable too, whose ends cannot be reached |
@@ -383,6 +383,9 @@ A request with stages (B-002) carries a second line, `Stages:`, saying where eac
 stage 1 result cannot turn the lift, mast and cart green. A "record only" row never fails a request.
 
 ## 10. Edits this page asked of other files
+
+Made by T-0525: B-002 step 58 (a pile off its middle, in place of a cart that no rig can hold); B-007 step 1.9 (the strip that sets the beam square), a line
+in step 3.4 (the track motor after a stall) and a count of stalls in step 4.3, all record only. TH-F12 says what a fourth column adds; its 20 min did not move.
 
 Made by T-0515: TH-J2t with B-006 step 4.12 and a look at the teeth in step 3.5 (the printed rack when the track motor slips).
 
