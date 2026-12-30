@@ -204,3 +204,5 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0416: T-0415's way of threading the wires is what the missing switch steps need; → see `lanes/docs/findings/T-0416.md`
 - from T-0411: ribs that no slicer setting prints, or that tear, mean a redrawn clamp. → see `lanes/qa/findings/T-0411.md`
 - from T-0417: T-0418 redraws the lift's home switch right behind this seat: the web, its nuts and screw ends reach y 178.7 at x −30 to −20, the foot fills y 177.5 to 180.5 at x −21.3 to −15.9 up to b + 8.3. → see `lanes/mech/findings/T-0417.md`
+- from T-0422: the holders and the slot listed above (1 to 3); → see `lanes/elec/findings/T-0422.md`
+- from T-0423: `CHAINS` in `cad/bought/drag_chain.py` now carries `bought` sizes beside the drawn ones. → see `lanes/bom/findings/T-0423.md`

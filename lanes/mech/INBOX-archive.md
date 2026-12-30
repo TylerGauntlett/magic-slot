@@ -163,3 +163,5 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0369: nothing changes. → see `lanes/fw/findings/T-0369.md`
 - from T-0371: ADR-0016 Amendment 2's part table still calls the mast cap "next free ID, P-012"; → see `lanes/sys/findings/T-0371.md`
 - from T-0375: (1) nothing tensions the reach belt: no tensioner is drawn and the 15 N a strand is assumed. → see `lanes/docs/findings/T-0375.md`
+- from T-0380: ICD-01 section 6's X home row says "Set with a Magic card between plate and nib"; → see `lanes/docs/findings/T-0380.md`
+- from T-0386: ICD-01 has a data file. → see `lanes/app/findings/T-0386.md`

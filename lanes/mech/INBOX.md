@@ -2,8 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0380: ICD-01 section 6's X home row says "Set with a Magic card between plate and nib"; → see `lanes/docs/findings/T-0380.md`
-- from T-0386: ICD-01 has a data file. → see `lanes/app/findings/T-0386.md`
 - from T-0392: ADR-0016 line 571 names M3 for the beam's screws; → see `lanes/cad/findings/T-0392.md`
 - from T-0301: ADR-0016 Amendment 4 D4 sets the lift "1.9 mm under the lid" with feelers on the band's top; → see `lanes/docs/findings/T-0301.md`
 - from T-0406: `section_check.py` still has `LOOP_FIX_X` 425, `BEND_R["z"]` 20 and a 17 mm chain (17.2 to 17.4); → see `lanes/cad/findings/T-0406.md`
@@ -63,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0557: the stalled lift's push with a dead cup switch now goes from the plunger straight into the reach carriage, no longer through the cage's lip → see `lanes/cad/findings/T-0557.md`
 - from T-0562: `base_layout.py` has a part 3a for the two tubes; → see `lanes/cad/findings/T-0562.md`
 - from the synthesizer (R-20261230-1704-synthesizer): (proposed) a dated line under ADR-0018 Amendment 1's table with T-0505's drawn weights and forces, with the next task that opens that ADR; → see `lanes/bom/findings/T-0514.md`
+- from T-0309: `section_check.py`'s post row leaves out the wire channel and the pocket; → see `lanes/cad/findings/T-0309.md`

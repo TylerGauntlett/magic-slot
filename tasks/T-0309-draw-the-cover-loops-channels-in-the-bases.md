@@ -3,13 +3,13 @@ id: T-0309
 title: Draw the cover loop's wire channels in the bases, from the joint contact to the frame's post
 lane: cad
 phase: F1
-status: todo
+status: done
 priority: 2
 model: opus
 depends_on: [T-0270, T-0289, T-0362]
 needs: none
 outputs: [cad/parts/, cad/tests/test_cover_sensors.py, demo/cad_positions.json, lanes/cad/findings/T-0309.md]
-claimed_by:
+claimed_by: R-20261230-1751-worker-T-0309
 ---
 
 ## Goal

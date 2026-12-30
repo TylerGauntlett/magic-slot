@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0128: the hover height at pocket 19 moves with level 1's offset, +0.9 / −2.0 mm → see `lanes/fw/findings/T-0128.md`
 - (proposed) monthly index refresh with a held-out test, after T-0185; index format 2; the empty-station locate and calibrated crop
 - from T-0158: the install does not fetch the index yet; T-0212 (fw) does, and waits on T-0209's first release → see `lanes/fw/findings/T-0158.md`
 - from T-0061: the stand fits any strip up to 90.3 mm and does not depend on T-0208's answer (T-0208 amended); B-001 part A is rewritten by qa (T-0161 amended) → see `lanes/cad/findings/T-0061.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0482: the held card is bowed by up to 4.3 mm over the photo station: its middle up to 4.0 mm further from the lens than a flat card, its lowest edge up to 0.3 mm nearer; **T-0508** (new) decides the focus and checks the reader on it. → see `lanes/mech/findings/T-0482.md`
 - from T-0521: on a 2 GB Pi the browser takes about 510 MB by CI's reading, over ADR-0025's assumed 300 to 500; → see `lanes/app/findings/T-0521.md`
 - from T-0500: "Check for an update" in ICD-06 section 5 stays "Not built"; → see `lanes/app/findings/T-0500.md`
+- from T-0529: B-001 steps 15 and 16 now have the real page and a service (on a simulated machine) inside the memory reading, so TH-R6's 300 and 450 MB are stricter than meant; → see `lanes/qa/findings/T-0529.md`

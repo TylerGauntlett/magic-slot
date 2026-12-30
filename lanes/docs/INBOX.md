@@ -2,8 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0343: nothing must change. → see `lanes/fw/findings/T-0343.md`
-- from T-0350: steps 3.12, 11.6, 11.7 and 15.3 name S-088 (marker only, edited here), but still say "one drop": it must be brushed on and dried first. → see `lanes/bom/findings/T-0350.md`
 - from T-0355: `SETUP.md` chapter 4 now keeps the lift tower's lid on while the mast slides; → see `lanes/qa/findings/T-0355.md`
 - from T-0476: the upper level is chapter 21 and the photo station 20 (noted in T-0309, T-0363, T-0393, T-0394, T-0414, T-0419, T-0442, T-0462) → see `lanes/docs/findings/T-0476.md`
 - from T-0356: the `OPEN` at the head of assembly chapter 9 is gone. → see `lanes/fw/findings/T-0356.md`
@@ -62,3 +60,5 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0562: T-0414's plumbing: both tubes are laid into the openings in the deck's ribs from above; → see `lanes/cad/findings/T-0562.md`
 - from T-0523: the manual's "After the cart got stuck" says up to 30 minutes, and about 10, 16 and 22 by columns, settled by reading 3.2 of B-007; → see `lanes/app/findings/T-0523.md`
 - from T-0525: B-007 has a new reading, 1.9 (the strip that sets the beam square), so `ASSEMBLY.md` step 14.7 needs its "First build:" line; → see `lanes/qa/findings/T-0525.md`
+- from T-0309: the `OPEN`s that name T-0309 can close, in `ASSEMBLY.md` (two in chapter 2, one each in chapters 6, 23 and 24) and `USER_MANUAL.md` (chapters 13 and 16); → see `lanes/cad/findings/T-0309.md`
+- from T-0529: `SETUP.md` step 5.3 has a "First build" line for reading 3.7. → see `lanes/qa/findings/T-0529.md`
