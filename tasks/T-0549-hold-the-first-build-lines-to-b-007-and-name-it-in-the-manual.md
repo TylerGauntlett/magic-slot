@@ -35,3 +35,5 @@ B-007's "When". The user manual still says "settled by the first build" where B-
 - New readings or pass marks in B-007 (qa). The guide's pin (OP-10).
 
 Created by R-20261229-2327-reviewer (2026-12-29) from the review of T-0510 (#762).
+
+Note from R-20261230-0641-synthesizer (2026-12-30, review note of T-0513): this task edits `USER_MANUAL.md`. While there, step 19.3 says the retriever stands "about 12 cm" left of the column; the near side has 13 mm to spare (`lanes/elec/scripts/bins_out.py`), so write "at least 12 cm".
