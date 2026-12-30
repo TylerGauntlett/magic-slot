@@ -49,3 +49,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0099: the lights output is `LIGHTS=PC7` in the pin file, held to ICD-02 by CI → see `lanes/fw/findings/T-0099.md`
 - from T-0088: the station is decided; ICD-06 section 1, the RECORD's station lines and B-001 part A are stale; ±5 mm cannot be had through one pocket → T-0208 → see `lanes/elec/findings/T-0088.md`
 - from T-0108 (own lane, review): merged; no release exists yet → T-0209 (priority 1); the band limit against the ADR → T-0208
+- from T-0128: the hover height at pocket 19 moves with level 1's offset, +0.9 / −2.0 mm → see `lanes/fw/findings/T-0128.md`

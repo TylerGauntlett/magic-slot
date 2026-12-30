@@ -164,7 +164,7 @@ failure means.** You run them; the lane says what to record and what counts as a
 | Test | The question | Needs | Pass marks | Where it stands |
 | --- | --- | --- | --- | --- |
 | [B-004](../../human/bench/B-004-measure-cards.md) measure cards | How big and how thick is a real card, and how tall is a stack of 100? | nothing; 10 minutes | none: it is a measurement. It re-sets TH-H1 and the pocket size | **runnable now** |
-| [B-003](../../human/bench/B-003-tolerance-coupon.md) tolerance coupon | What clearances does your printer really hold? | filament; about 2 h printing, 30 min measuring | TH-C1 (100 mm within ±0.20 mm), TH-C2 | **runnable now**. Its pocket is also what B-002 step 11b touches |
+| [B-003](../../human/bench/B-003-tolerance-coupon.md) tolerance coupon | What clearances does your printer really hold? | filament; about 2 h printing, 30 min measuring | TH-C1 (100 mm within ±0.20 mm), TH-C2 | **runnable now** |
 | [B-005](../../human/bench/B-005-shelf-joint.md) shelf joint | Does the printed shelf carry a full upper bin, today and after a week? | filament; two printed pieces, 200 cards, a week | TH-J1a, TH-J1b, TH-J1c | **runnable now** |
 | [B-001](../../human/bench/B-001-recognition-bench.md) recognition | Is the picture sharp and glare-free (part A)? Does the Pi name cards from it, fast enough (part B)? | the one order (ADR-0023) | TH-R1a to TH-R5 | readable as written; waits on the order |
 | [B-002](../../human/bench/B-002-pick-rig.md) pick rig, stage 1 | Held by hand: does the cup lift one card and only one? 100 picks per head variant | the one order; five printed parts not drawn yet (T-0060) | TH-P8 to TH-P10 | waits on the order and T-0060 |
@@ -346,7 +346,7 @@ New in this report (decision 3):
 | B-005 (runnable now; a week of loading) | TH-J1a to TH-J1c: whether the shelf carries a full upper bin | the CAD's estimate with the webs, 0.07 mm full (0.09 mm on the coupon) on `[assumed]` PLA; 0.40 mm without them |
 | The one order (G3), then B-001 and B-002 stage 1 | TH-R1a to TH-R5 on real photographs; TH-P8 to TH-P10 | every recognition and pick mark |
 | The same order, then B-002 stage 2 | TH-P1 to TH-P14, TH-H2 to TH-H5, TH-T4, TH-E1, TH-Y1 to TH-Y7; the touch speed, lift speed and vacuum time that decide TH-T1 | touch repeatability 0.030 mm; doubles 2 %; lift-rig cycle 8 s; the configuration's limits |
-| The first build (F4), page **B-007** (T-0481) | TH-F1 to TH-F17, TH-V1 (b, c), TH-P16's second mark: what only the whole machine shows, read at the guides' own steps | a bin's lid lifts at 8.6 N; the configuration's limits for the track |
+| The first build (F4), page **B-007** (T-0481) | TH-F1 to TH-F18, TH-V1 (b, c), TH-P16's second mark: what only the whole machine shows, read at the guides' own steps | a bin's lid lifts at 8.6 N; the configuration's limits for the track |
 | The built MVP (G4) | The two rate budgets and both time limits (TH-S1 to TH-S5, B-007 chapter 4) | 1 in 10,000; 1 in 2,000; 30 min per 100 filed; overnight |
 
 The lane itself needs no order. Open work that needs no hardware: the narrower cold read before the order (T-0138),
