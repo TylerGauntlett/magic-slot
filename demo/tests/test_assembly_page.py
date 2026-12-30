@@ -110,16 +110,55 @@ def test_a_part_with_a_model_is_drawn_by_the_manifest_whoever_else_places_it():
     assert box["drawn_by"] == "component"
 
 
-def test_the_page_inlines_the_same_triangles_in_the_smallest_index_that_holds_them():
-    """T-0270: 16-bit indices for a small mesh, 32-bit for a large one, and the triangles are the file's either way."""
-    path = next((build.ASSEMBLY_DIR / "meshes").glob("bin_lid*.glb"))
-    mesh = build.read_glb(path.read_bytes())
-    want = struct.unpack(f"<{mesh['triangles'] * 3}I", mesh["indices"])
-    for vertices, bits, code in ((mesh["vertices"], 16, "H"), (0xFFFF, 16, "H"), (0x10000, 32, "I")):
-        got = build.page_mesh(dict(mesh, vertices=vertices))
-        assert got["index_bits"] == bits and got["triangles"] == mesh["triangles"]
-        assert struct.unpack(f"<{len(want)}{code}", base64.b64decode(got["indices"])) == want
-        assert base64.b64decode(got["positions"]) == mesh["positions"]
+def test_the_page_inlines_the_same_triangles_on_a_fine_grid():
+    """T-0524: every triangle of every mesh file is on the page, in its order, each corner within half a grid line of where the
+    file has it; and a corner stands once, however many faces meet in it."""
+    coarse = {}
+    for path in sorted((build.ASSEMBLY_DIR / "meshes").glob("*.glb")):
+        mesh = build.read_glb(path.read_bytes())
+        got = build.page_mesh(mesh)
+        corners, idx = build.unpack_mesh(got)
+        v = struct.unpack(f"<{mesh['vertices'] * 3}f", mesh["positions"])
+        want = struct.unpack(f"<{mesh['triangles'] * 3}I", mesh["indices"])
+        assert got["triangles"] == mesh["triangles"] and len(idx) == len(want) and got["index_bits"] == 16, path.name
+        half = 0.5 / got["per_mm"] + 1e-4                                     # the file's own 32-bit rounding on top
+        assert all(abs(corners[a][k] - v[3 * b + k] * 1000) <= half for a, b in zip(idx, want) for k in range(3)), path.name
+        assert len(set(corners)) == len(corners) <= mesh["vertices"], path.name
+        if got["per_mm"] != build.PAGE_GRIDS[0]:
+            coarse[path.stem] = got["per_mm"]
+    # only a part longer than 327 mm leaves the 0.005 mm grid, and none needs more than the next
+    assert set(coarse.values()) <= {build.PAGE_GRIDS[1]}
+
+
+def _mesh(corners, triangles):
+    return {"positions": struct.pack(f"<{3 * len(corners)}f", *(c / 1000 for p in corners for c in p)), "vertices": len(corners),
+            "indices": struct.pack(f"<{3 * len(triangles)}I", *(i for t in triangles for i in t)), "triangles": len(triangles)}
+
+
+def test_a_packed_mesh_keeps_flush_faces_flush_and_refuses_what_it_cannot_hold():
+    """Two parts drawn against one plane meet there on the page too, wherever each begins; and a mesh the grid is too short for or
+    with more corners than 16 bits count is not cut off in silence."""
+    a = build.unpack_mesh(build.page_mesh(_mesh([(-3.21, 0, 0), (12.35, 0, 0), (12.35, 7, 1)], [(0, 1, 2)])))[0]
+    b = build.unpack_mesh(build.page_mesh(_mesh([(12.35, 0, 0), (500.07, 0, 0), (12.35, 7, 1)], [(0, 1, 2)])))[0]
+    assert a[1][0] == b[0][0] == 12.35 and a[0][0] == -3.21 and b[1][0] == 500.07
+    with pytest.raises(ValueError, match="coarsest grid"):
+        build.page_mesh(_mesh([(0, 0, 0), (4000, 0, 0), (0, 1, 0)], [(0, 1, 2)]))
+    many = [(i % 300, i // 300, 0) for i in range(0x10000)]
+    got = build.page_mesh(_mesh(many, [(0, 1, 0xFFFF)]))
+    assert got["index_bits"] == 32 and build.unpack_mesh(got)[1] == [0, 1, 0xFFFF]
+
+
+def test_the_build_says_what_the_page_is_spent_on_and_warns_before_it_is_full(monkeypatch):
+    data = {"assembly": {"parts": {"big": {"mesh_data": {"positions": "x" * 900}}, "box": {"mesh_data": None}},
+                         "loose_models": {"cup": {"bodies": {"body": {"mesh_data": {"positions": "x" * 90}}}}}}, "frames": [1, 2]}
+    html = "<html>\u00b7" + json.dumps(data, separators=(",", ":")) + "</html>"
+    s = build.page_sizes(html, data)
+    assert s["total"] == len(html.encode()) == len(html) + 1 and s["left"] == build.PAGE_MAX_BYTES - s["total"]
+    assert set(s["meshes"]) == {"big", "cup/body"} and s["total"] == s["page"] + sum(s["meshes"].values()) + sum(s["text"].values())
+    lines = build.say_sizes(s)
+    assert len(lines) == 1 and f"{s['left']:,} left" in lines[0] and "big 9" in lines[0]
+    monkeypatch.setenv("GITHUB_ACTIONS", "true")
+    assert build.say_sizes(dict(s, left=build.PAGE_WARN_BYTES - 1))[1].startswith("::warning")
 
 
 def test_a_mesh_read_in_the_wrong_frame_is_caught(tmp_path):
