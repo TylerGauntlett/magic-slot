@@ -3,7 +3,7 @@ id: T-0523
 title: Say how long the calibration takes now, wherever a person or the app reads it
 lane: app
 phase: F1
-status: claimed
+status: review
 priority: 3
 model: opus
 depends_on: [T-0516, T-0519]
