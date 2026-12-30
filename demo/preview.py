@@ -15,12 +15,18 @@ Needs Playwright with Chromium. three.js comes from the first of: --three-dir, $
 local copy is served in place of the CDN by intercepting the two requests, so the page's HTML is not edited. Without a
 local copy and without a route to the CDN it stops and says so, rather than with a JavaScript error (T-0111). The
 pictures go to --out (default: next to the built page, in `demo/dist/`, which is not committed).
+
+The page stands still for its picture (T-0526). Its draw loop never rests, one frame costs the software renderer most of a
+second, and a screenshot of a page that keeps drawing waits for over twenty of them: 16 to 18 s a picture, past
+Playwright's 30 s on a slow runner. So the loop is stopped, each pose is drawn once, and the shot is taken of that frame.
+A picture that still fails is named in the last line of the log.
 """
 from __future__ import annotations
 
 import argparse
 import asyncio
 import os
+import time
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -74,6 +80,37 @@ def three_missing(failed: list, three: Path | None, has_three: bool) -> str | No
     return NO_THREE.format(where=where, why=why)
 
 
+# The page's own loop() asks for the next frame when it has drawn one: with nobody answering, it draws once per call.
+HOLD = "requestAnimationFrame = () => 0"
+# go() with `true` jumps to the frame; loop() then draws it as it stands when the step is over (`now` far past its start).
+POSE = "setShell('{mode}'); go({frame}, true); loop(t0 + 1e6)"
+# The photo step's white flash fades by a timer and a CSS transition, which run on with the loop stopped.
+FLASH_GONE = "getComputedStyle(document.getElementById('flash')).opacity === '0'"
+DRAWN = "renderer.info.render.frame"        # three.js's count of what it drew: it stands still when the page does
+
+
+async def take(page, name: str, mode: str, frame: str, path: Path) -> None:
+    """One picture of a held page (HOLD). Whatever goes wrong, the message names the picture."""
+    from playwright.async_api import Error
+
+    began, doing = time.monotonic(), "posing the page"
+    try:
+        await page.evaluate(POSE.format(mode=mode, frame=frame))
+        doing = "waiting for the camera's flash to fade"
+        await page.wait_for_timeout(500)        # past the flash's own start: before it, the opacity is 0 as well
+        await page.wait_for_function(FLASH_GONE, polling=100)
+        before = await page.evaluate(DRAWN)
+        doing = "taking the screenshot"
+        await page.locator("#stage").screenshot(path=str(path))
+        drawn = await page.evaluate(DRAWN) - before
+    except Error as e:                          # Playwright's TimeoutError is one
+        why = (str(e).splitlines() or [type(e).__name__])[0]
+        raise SystemExit(f"preview: {name} ({mode}) failed after {time.monotonic() - began:.0f} s while {doing}: {why}") from e
+    if drawn:
+        raise SystemExit(f"preview: {name} ({mode}): the page was still drawing during the shot (frame counter +{drawn}); its draw loop was not held (T-0526)")
+    print(f"wrote {path} ({time.monotonic() - began:.1f} s)", flush=True)
+
+
 async def render(dist: Path, out: Path, three_dir: Path | None = None) -> list[Path]:
     from playwright.async_api import async_playwright
 
@@ -95,12 +132,10 @@ async def render(dist: Path, out: Path, three_dir: Path | None = None) -> list[P
             raise SystemExit("preview: " + missing)
         if errors:
             raise SystemExit(f"preview: the page failed to start: {errors[0]}")
+        await page.evaluate(HOLD)
         for name, mode, frame in SHOTS:
-            await page.evaluate(f"setShell('{mode}'); go({frame}, true)")
-            await page.wait_for_timeout(1200)
-            await page.locator("#stage").screenshot(path=str(out / name))
+            await take(page, name, mode, frame, out / name)
             written.append(out / name)
-            print("wrote", out / name)
         await browser.close()
     return written
 

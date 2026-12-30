@@ -3,13 +3,13 @@ id: T-0526
 title: Keep the README pictures' job from running out of time on a screenshot
 lane: demo
 phase: F1
-status: todo
+status: done
 priority: 3
 model: opus
 depends_on: []
 needs: none
 outputs: [demo/preview.py, .github/workflows/demo.yml, lanes/demo/findings/T-0526.md]
-claimed_by:
+claimed_by: R-20261230-1704-worker-T-0526
 ---
 
 ## Goal
