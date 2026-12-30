@@ -43,7 +43,7 @@ ANGULAR_TOL = 0.3           # rad
 COARSE_TOL = {**{n: 0.53 for n in ("track_wheels_front", "track_wheels_rear", "lift_wheels_left", "lift_wheels_right", "coupler", "reach_pulley",
                                    "reach_idler", "beam_root", "bin_base_board", "lens_film_cap", "lens_film_ring",
                                    "kq2t04", "kvp04", "ev3")},   # the last three are loose models, all bodies of each (T-0536)
-              **{n: 0.79 for n in ("track_cart", "lift_carriage", "beam", "contact_plug", "contact_socket", "pump_foot", "follower_bearing")}}
+              **{n: 0.79 for n in ("track_cart", "lift_carriage", "beam", "contact_plug", "contact_socket", "pump_foot", "valve_screw", "follower_bearing")}}
 MAX_TOTAL_BYTES = 10_000_000   # T-0079: the page must stay light enough to load from GitHub Pages
 EPS_MM3 = 0.5               # shared volume above this is an interference (bin_shell.verify() uses 0.01 on the printed wall)
 
@@ -927,10 +927,23 @@ def build():
             parts["pump_foot"] = {"kind": "bought", "fidelity": "designed", "mesh": "meshes/pump_foot.glb", "print_file": None,
                                   "source": "cad/parts/bin_shell.py pump_feet()", "bbox_mm": _bbox(solids["pump_foot"]),
                                   "model": _model("Rubber bumper foot, Adafruit 550", "bumper_foot", "S-072", bumper_foot.EVIDENCE, bumper_foot.ENVELOPE, bumper_foot.COLOUR),
-                                  "note": "one of the pump's four rubber feet, in a printed collar on base 2's floor. The foot is 8 x 4 mm and the collar was drawn for "
-                                          "10 x 5: it has 1.2 mm of play a side and its top is 1 mm under the drawn pump (T-0413)"}
+                                  "note": "one of the pump's four rubber feet, in a printed collar on base 2's floor, on a 1 mm pad: its top is the pump's underside. "
+                                          "The places follow from the pump's published 27 x 61 mm; its shape underneath is not published (T-0413)"}
         solids["@" + tag] = placed
         instances.append({"id": tag, "part": "pump_foot", "module": "base", "position_mm": lo, "rotation_deg": [0, 0, 0], "moves_with": None, "seated_in": holder})
+    # The valve's two screws, up through the board deck from below (T-0541).
+    from bought import flat_6_32
+    for tag, holder, placed in B.valve_fasteners():
+        lo = _bbox(placed)[0]
+        if "valve_screw" not in parts:
+            solids["valve_screw"] = Pos(-lo[0], -lo[1], -lo[2]) * placed
+            parts["valve_screw"] = {"kind": "bought", "fidelity": "designed", "mesh": "meshes/valve_screw.glb", "print_file": None,
+                                    "source": "cad/parts/bin_shell.py valve_fasteners()", "bbox_mm": _bbox(solids["valve_screw"]),
+                                    "model": _model("Flat head screw #6-32 x 1/4 in", "flat_6_32", "F-029", flat_6_32.EVIDENCE, flat_6_32.ENVELOPE, flat_6_32.COLOUR),
+                                    "note": "one of the two screws that hold the vent valve to the board deck, driven up from below before the deck goes in: "
+                                            "its head lies inside the deck's underside, because the cable chain passes 0.6 mm below"}
+        solids["@" + tag] = placed
+        instances.append({"id": tag, "part": "valve_screw", "module": "base", "position_mm": lo, "rotation_deg": [0, 0, 0], "moves_with": None, "seated_in": holder})
     # The assembly prop (P-011): a loose tool used while an upper bin is clipped, not part of the finished machine.
     prop = B.build_prop()
     lo = _bbox(prop)[0]

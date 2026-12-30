@@ -61,6 +61,7 @@ READ_ON.update({"F-024": "2026-12-22"})
 READ_ON.update({i: "2026-12-23" for i in ("F-025", "F-026", "F-027", "S-082")})
 # T-0410: the shim under the reach's idlers (ADR-0016 Amendment 3 C9 item 4, lanes/bom/findings/T-0410.md).
 READ_ON["F-028"] = "2026-12-24"
+READ_ON["F-029"] = "2026-12-30"
 # T-0423: the two cable chains (lanes/bom/findings/T-0423.md).
 READ_ON.update({i: "2026-12-24" for i in ("S-039", "S-083")})
 # T-0214: eight lines moved to a seller already in the order (lanes/bom/findings/T-0214.md). S-081's Zoro page
@@ -400,6 +401,9 @@ R = [
  ("F-028", "Shim ring 3 x 5 x 0.5 mm, DIN 988, stainless, 50 pack: under each of the reach's three idlers, against the bearing's inner ring only (3, ADR-0016 Amendment 3 C9 item 4); an M3 washer (F-022) is too wide and rubs on the shield", 1, "5.89", "KB-3D", "SS-3505-50",
   "https://kb-3d.com/store/inserts-fasteners-adhesives/3009-3x5x05mm-shim-ring-washer-pack-of-50-din988-1635423113345.html", "'In stock 57 Items', 'Ready To Ship'; the title and the body say 3 x 5 x 0.5 mm, a hidden page description says 5 x 7: check the size on the cart", "O-003", "yes",
   "machine: reach idlers (3)", "VXB's 3 x 5 kit, 40 pieces of which 10 are 0.5 mm, A2 stainless, $49.98, from a seller already in the order https://vxb.com/products/shim-washers-stainless-steel-3x5-precision-spacer"),
+ ("F-029", "Flat head machine screw #6-32 x 1/4 in, 82 degree countersunk, Phillips #2, fully threaded, 18-8 stainless, 100 pack (head 6.05 to 6.65 mm across, up to 2.1 high): the valve to the board deck from below, its heads flush, the track chain passes 0.6 mm under them (2, T-0541)", 1, "3.29", "Zoro", "G2598915 (Zoro Select U51300.013.0025)",
+  "https://www.zoro.com/zoro-select-6-32-x-14-in-phillips-flat-machine-screw-plain-18-8-stainless-steel-100-pk-u513000130025/i/G2598915/", "no stock wording on the page", "O-003", "yes",
+  "machine: valve to the board deck (2)", "Albany County Fasteners, the same size sold singly at about $0.03, a parcel of its own (read 2026-12-30) https://www.albanycountyfasteners.com/Phillips-Flat-Head-Machine-Screw-6-32-Stainless-p/1700000.htm; not a pan or button head, which the chain would meet"),
  ("F-014", "Dowel pin 3 x 10 mm, A4 stainless, 10 pack: the reach's tip idler pin, pressed through the flat (T-0168)", 1, "3.19", "Zoro", "G3411759 (Zoro Select M55580.030.0010)",
   "https://www.zoro.com/i/G3411759/", "no stock wording on the page", "O-003", "yes",
   "machine: reach tip idler (1)", "Zoro Select M39070.030.0010, plain steel, 50 pack $5.19 https://www.zoro.com/i/G3424657/"),
@@ -433,9 +437,9 @@ R = [
  ("S-082", "Hand tap M3 x 0.5, high speed steel, 3-flute taper (tap drill 2.5 mm), Drill America DWTT3X.5: cuts two threads in the bought 3 mm aluminium lift plate (ADR-0016 C7 item 8); a tool", 2, "5.35", "Zoro", "G1847687 (Drill America DWTT3X.5)",
   "https://www.zoro.com/drill-america-m3-x-5-hss-3-flute-taper-tap-dwtt3x5/i/G1847687/", "no stock wording on the page; 'Sold in multiples of 2 for $10.70'", "O-003", "if-not-owned",
   "tool: the lift plate's two M3 holes", "Drill America DWTCS3X.5P, a carbon steel plug tap, $2.15 but 'Sold in mult. of 5 for $10.75' (read on a listing, 2026-12-23) https://www.zoro.com/drill-america-m3-x-5-carbon-steel-3-flute-plug-tap-dwtcs3x5p/i/G922702782/"),
- ("S-076", "Cable ties, 4 in long, 3/32 in wide, 18 lb, black UV-resistant nylon 6/6, 100 pack, Gardner Bender 46-104UVB: the valve and the tee through their 3 x 12 mm deck slots (T-0183), the wires at their connectors, the cables and the tube along the lift and the cart (T-0443), and the four ends of the two cable chains, two loops each: a loop at the track chain is two ties hooked together (T-0406, T-0423)", 1, "3.75", "Zoro", "G4879826 (Gardner Bender 46-104UVB)",
+ ("S-076", "Cable ties, 4 in long, 3/32 in wide, 18 lb, black UV-resistant nylon 6/6, 100 pack, Gardner Bender 46-104UVB: the tee through its 3 x 12 mm deck slots (T-0183; the valve has screws, T-0541), the wires at their connectors, the cables and the tube along the lift and the cart (T-0443), and the four ends of the two cable chains, two loops each: a loop at the track chain is two ties hooked together (T-0406, T-0423)", 1, "3.75", "Zoro", "G4879826 (Gardner Bender 46-104UVB)",
   "https://www.zoro.com/gardner-bender-cable-tie-4-in-l-1316-in-max-bundle-dia-black-nylon-66-18-lb-strength-100-pk-46-104uvb/i/G4879826/", "no stock wording on the page", "O-003", "yes",
-  "B-002 (the belt's test pieces, 4; the mast loop's ends, 4); machine, by the guide's steps: valve and tee (5), USB cable (1), wires at the lever connectors (18), cable chains' ends (12), cables along the lift and the cart (12), the motor cables' coil (1)", "Monoprice 5755, 4 in, 100 pack $0.83 but sold in nines ($7.47), width not stated https://www.zoro.com/monoprice-cable-tie-4-in-l-black-nylon-18-lb-strength-100-pk-5755/i/G8788766/"),
+  "B-002 (the belt's test pieces, 4; the mast loop's ends, 4); machine, by the guide's steps: tee (2), USB cable (1), wires at the lever connectors (18), cable chains' ends (12), cables along the lift and the cart (12), the motor cables' coil (1)", "Monoprice 5755, 4 in, 100 pack $0.83 but sold in nines ($7.47), width not stated https://www.zoro.com/monoprice-cable-tie-4-in-l-black-nylon-18-lb-strength-100-pk-5755/i/G8788766/"),
  # The photo station's polarisers and B-001's power meter (T-0231; T-0208, T-0146).
  ("S-078", "Polarising film, two 3 x 3 in (76 mm) squares, United Scientific PLF030 (crossed polarisers, ADR-0013 Amendment 1: two 5 x 75 mm strips cut from one square for the strips' seats, a lens piece from the other; 'linear' not stated by the seller)", 1, "14.59", "Zoro", "G6394343 (MFR PLF030)",
   "https://www.zoro.com/united-scientific-polarizing-film-3x-3-pk-2-plf030/i/G6394343/", "price read 2026-12-11; stock not shown on page; listed '$7.30/ea', pack of 2", "O-003", "yes",
@@ -967,6 +971,7 @@ SPARES = {
     "F-026": "pack of 50, 1 used",
     "F-027": "pack of 50, 1 used",
     "F-028": "pack of 50, 3 used: the smallest pack read in the US",
+    "F-029": "pack of 100, 2 used: the smallest pack read at a seller already in the order",
     "F-014": "pack of 10, 1 used: the smallest pack read",
     "F-015": "pack of 10, 2 used",
     "F-016": "pack of 10, 1 used",
@@ -978,7 +983,7 @@ SPARES = {
     "S-075": "a tool; none spare",
     "S-088": "5 ml for five screws: its own spare. It dries on the screw before the screw goes in; ordinary liquid thread locker is not the same thing, it can crack printed plastic",
     "S-082": "a tool, sold in pairs: the second is the spare",
-    "S-076": "pack of 100, 54 used in the machine, counted from the guide's Parts lines (chapter 3: 2, 4: 10, 6: 8, 7: 2, 14: 1, 16: 11, 17: 18, 21: 2), 8 on the bench: 38 over. The cable chains' ends take 12 of them, because one tie closes round 65 mm and the way round the track chain and what holds it is about 74 to 78; the motor cables' spare coil takes 6, two hooked at each of its three saddles, for the same reason (T-0456, T-0503)",
+    "S-076": "pack of 100, 51 used in the machine, counted from the guide's Parts lines (chapter 3: 2, 4: 7, 6: 8, 7: 2, 14: 1, 16: 11, 17: 18, 21: 2), 8 on the bench: 41 over. The cable chains' ends take 12 of them, because one tie closes round 65 mm and the way round the track chain and what holds it is about 74 to 78; the motor cables' spare coil takes 6, two hooked at each of its three saddles, for the same reason (T-0456, T-0503)",
     "F-006": "two packs of 100 (sold in pairs), 18 used: the deck plates 6 (T-0311), the lift's stop 2 (T-0253), the screen frame 4, the board tray 6 (T-0412); none on the beam (T-0408)",
 }
 
@@ -990,7 +995,7 @@ RECHECK = {
     "S-077": "the page shows no stock count, only 'InStock' in its data",
     "S-007": "the page shows a cart button and no stock count, and says a buyer's mistake is not refunded: the part must read KVP04-1.1-24, the 24 V one",
     "S-089": "call or write first: stock is not shown, a factory order takes 1 to 2 weeks, the seller does not ship to California and does not take it back; Hyspeco ($39.59) had it on back order on 2026-12-29",
-    "S-005": "Zoro shows no stock on its pages: check this line and every Zoro line in the cart (S-012, F-003, F-005, F-006, F-011, F-012, F-014 to F-027, S-014, S-031, S-044, S-071, S-073 to S-076, S-078, S-081, S-082, S-088, S-090)",
+    "S-005": "Zoro shows no stock on its pages: check this line and every Zoro line in the cart (S-012, F-003, F-005, F-006, F-011, F-012, F-014 to F-027, F-029, S-014, S-031, S-044, S-071, S-073 to S-076, S-078, S-081, S-082, S-088, S-090)",
     "S-039": "2 to 3 weeks to ship; in the cart, try 32 links instead of the 50 priced, and see the shipping charge and any small-order charge (none is stated on the page)",
     "S-083": "2 to 3 weeks to ship; with S-039 from the same seller: try 16 links instead of the 60 priced",
     "S-047": "24 left on 2026-12-29, in the seller's China warehouse only: the longest delivery of the three motors",
