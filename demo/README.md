@@ -155,6 +155,8 @@ every part by how settled it is (concept, designed, proven), and clicking a part
   `python3 demo/preview.py` writes them into `demo/dist/`. three.js comes from `--three-dir`, `$THREE_DIR` or
   `demo/node_modules/three` (`npm ci --prefix demo` installs the copy pinned in `demo/package.json`), served in place
   of the CDN; with none of those it uses the CDN, and if that cannot be reached it stops and says so (T-0111).
+  Each picture is taken with the page's draw loop stopped and its pose drawn once (T-0526): a shot of the running page waits
+  for over twenty frames, which timed out on a slow runner. A picture that fails is named in the log's last line.
 - **Blueprint changes on pull requests (ADR-0017 decision 2.5, T-0083).** The `blueprint-diff` job builds the base
   the same way (parts, page, sweep), renders both, and runs `demo/diff.py`: constants in `simulation/twin/params.py`
   (value or evidence tag), the assembly manifest (parts added, removed, resized; instances added, removed, moved more

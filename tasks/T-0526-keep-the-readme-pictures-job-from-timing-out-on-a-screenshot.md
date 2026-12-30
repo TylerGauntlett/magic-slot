@@ -3,7 +3,7 @@ id: T-0526
 title: Keep the README pictures' job from running out of time on a screenshot
 lane: demo
 phase: F1
-status: claimed
+status: review
 priority: 3
 model: opus
 depends_on: []
