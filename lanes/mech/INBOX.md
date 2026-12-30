@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0369: nothing changes. → see `lanes/fw/findings/T-0369.md`
 - from T-0371: ADR-0016 Amendment 2's part table still calls the mast cap "next free ID, P-012"; → see `lanes/sys/findings/T-0371.md`
 - from T-0375: (1) nothing tensions the reach belt: no tensioner is drawn and the 15 N a strand is assumed. → see `lanes/docs/findings/T-0375.md`
 - from T-0380: ICD-01 section 6's X home row says "Set with a Magic card between plate and nib"; → see `lanes/docs/findings/T-0380.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0541: ADR-0002 Amendment 1's 0.15 s to grip leaves the valve out: with it 0.17 s, and about 0.2 s to let go → see `lanes/cad/findings/T-0541.md`
 - from T-0552: `base_layout.py` reads the regulator's and the Pi plug's sizes from `cad/bought/`; → see `lanes/cad/findings/T-0552.md`
 - from T-0555: `base_layout.py` keeps 14 mm each side of the valve for a fitting; → see `lanes/demo/findings/T-0555.md`
+- from T-0556: nothing to change: the pump is still only switched on and off → see `lanes/elec/findings/T-0556.md`

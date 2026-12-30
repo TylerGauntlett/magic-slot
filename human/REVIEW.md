@@ -377,6 +377,14 @@ is in [`human/calls/CALLS.md`](calls/CALLS.md).
 | **C-2546** | Where a tray's own offset is kept (T-0518) | In `hang_mm`, one place for all that makes a card hang; `carry_offset_mm` is gone | Keep it as a second number with a sign | One line in each of three functions |
 | **C-2547** | The two end-to-end tests that need a jam (T-0518) | A stall of four pole pairs, which no chance error can cancel | Keep two pole pairs and look for seeds that jam | One constant |
 | **C-2548** | The twin's chance error on top of the calibration's rest (T-0518) | Left as it is, stricter than ADR-0003's budget | Draw less at each visit, so that both together are 0.75 mm | One parameter, and a look at every seeded run |
+| **C-2549** | How the pump's speed wire is settled (T-0556) | B-002 step 3 tries it: open, then on minus, then plus only if neither runs | Tie it to minus, as its sister's manual says, or to plus, as four others' do | None: one wire moves |
+| **C-2550** | When both open and minus run the pump the same (T-0556) | Leave the wire open and taped | Tie it to minus, so that it cannot pick up noise | One lever connector, already in the order |
+| **C-2551** | How plus is tried (T-0556) | Through a 10 kΩ resistor, a new part of a few cents | Directly, as the maker shows for other pumps, at the risk of a $75.20 pump | Leave the resistor out |
+| **C-2552** | The two wires never used (T-0556) | Taped singly, never joined to the board | Read the speed output, to know that the pump turns | A spare input, a level shift and firmware |
+| **C-2553** | How the pump's speed wire is settled (T-0556) (T-0556) | B-002 step 3 tries it: open, then on minus, then plus only if neither runs | Tie it to minus, as its sister's manual says, or to plus, as four others' do | None: one wire moves |
+| **C-2554** | When both open and minus run the pump the same (T-0556) (T-0556) | Leave the wire open and taped | Tie it to minus, so that it cannot pick up noise | One lever connector, already in the order |
+| **C-2555** | How plus is tried (T-0556) (T-0556) | Through a 10 kΩ resistor, a new part of a few cents | Directly, as the maker shows for other pumps, at the risk of a $75.20 pump | Leave the resistor out |
+| **C-2556** | The two wires never used (T-0556) (T-0556) | Taped singly, never joined to the board | Read the speed output, to know that the pump turns | A spare input, a level shift and firmware |
 
 <!-- calls:previous -->
 The run before: C-2489 to C-2527, in [`human/calls/CALLS.md`](calls/CALLS.md).
