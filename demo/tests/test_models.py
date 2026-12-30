@@ -12,6 +12,7 @@ import copy
 import json
 import sys
 from pathlib import Path
+from unittest import mock
 
 import pytest
 
@@ -84,8 +85,11 @@ def test_the_pump_and_the_valve_stay_inside_their_boxes():
 
 def test_the_valves_fittings_stand_in_its_ports_and_the_tubes_end_in_their_mouths():
     """Each fitting's shoulder lies on the flat its port is in, on the port's axis, and a 4 mm tube ends at its button's face (T-0555)."""
-    sys.path.insert(0, str(build.ROOT / "cad"))
-    from bought import ev3, kq2h03_32a, kq2
+    # only the sizes at the top of the files are read, so build123d, which the demo job does not install, is stood in for
+    with mock.patch.dict(sys.modules, {"build123d": mock.MagicMock()}), mock.patch.object(sys, "path", [str(build.ROOT / "cad"), *sys.path]):
+        for name in [m for m in sys.modules if m.split(".")[0] == "bought"]:
+            del sys.modules[name]
+        from bought import ev3, kq2h03_32a, kq2
     c = comps()
     at, runs = {e["id"]: e for e in c["components"]}, {e["id"]: e for e in c["paths"]}
     x, y, z = at["valve"]["position_mm"]
