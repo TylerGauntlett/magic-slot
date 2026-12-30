@@ -129,6 +129,8 @@ LIFT_SIDE = S.KP_SIDE                                                # 65.5: its
 WHEELS_X = (RAIL / 2, S.KP_COL + S.WHEEL_OD / 2)                     # 10 to 31.8: the lift wheels' outside, axles at x +-19.85
 WHEELS_Z = (S.LC_AXLE[1] - S.WHEEL_OD / 2, S.LC_AXLE[0] + S.WHEEL_OD / 2)     # b - 74.7 to b - 10.8, axles at b - 22.75 and b - 62.75
 B_MIN = FLOOR + CARD_T + HEAD_DROP - TRIP                            # 41.8: lowest lift position, cup on the last card of a bottom pocket
+MID_HOLE_X = 10.0     # mm the two more 5.1 mm holes of the plate's middle row, either side of its centre [assumed: read off the seller's pictures; B-002 step 45]
+PLATE_ROWS = (-S.KP_ROW, -S.KP_ROW / 2, 0.0, S.KP_ROW / 2, S.KP_ROW)     # mm its rows of holes along the rail
 CART_Z = S.CART_PLATE_Z                                              # -9.5 to -6.5: the bought cart plate on the kit's own spacers (T-0286, T-0319)
 
 
@@ -351,11 +353,21 @@ def solid(bx):
     return B.box(*bx)
 
 
+def plate_holes():
+    """[(across the rail, along it, diameter)] of the bought gantry plate's 15 round holes, from its middle: twelve of 5.1 mm and three
+    of 7.2 for the eccentrics. Two columns of five; between them one hole in each of the rows at +-10 and three in the middle row.
+    Places and sizes off the sheet section_check.py cites (block "T-0318"); that S-024's plate has them is [assumed: read off the
+    seller's pictures, finding T-0539; B-002 step 45]. An outer row has a slot (KP_SLOT) between its wheel holes, no hole."""
+    out = [(-S.KP_COL, row, S.KP_ECC if row in (-S.KP_ROW, 0.0, S.KP_ROW) else S.KP_HOLE) for row in PLATE_ROWS]
+    out += [(S.KP_COL, row, S.KP_HOLE) for row in PLATE_ROWS] + [(0.0, row, S.KP_HOLE) for row in PLATE_ROWS[1:4]]
+    return out + [(x, 0.0, S.KP_HOLE) for x in (-MID_HOLE_X, MID_HOLE_X)]
+
+
 def lift_plate(tapped=True):
-    """The bought lift plate with its holes, in the lift's frame (z from b): what the root block must meet (T-0338). Outline, 5 rows
-    of 3 holes, the slot across the rail in each outer row and the R3 corners off the sheet section_check.py cites (block "T-0318";
-    that S-024's plate is the same is [assumed], B-002). The three 7.2 mm holes for the eccentrics stand on the tower side. The two
-    M3 are drilled 2.5 and tapped by the builder and are drawn at 2.5 (`tapped`); the sheet's 3 mm slots are left out."""
+    """The bought lift plate with its holes, in the lift's frame (z from b): what the root block must meet (T-0338). Outline and R3
+    corners off the same sheet as `plate_holes()`. The three 7.2 mm holes for the eccentrics stand on the tower side. The two
+    M3 are drilled 2.5 and tapped by the builder and are drawn at 2.5 (`tapped`); the six 3 mm slots along two edges, which the
+    sheet and the seller's pictures both show, are left out."""
     x1, zc = LIFT_SIDE / 2, PLATE_TOP - LIFT_SIDE / 2
     y0, t, r3 = PLATE_Y[0], PLATE_Y[1] - PLATE_Y[0], 3.0
     across = lambda x, z, d: Pos(x, y0 + t / 2, z) * (Rot(90, 0, 0) * Cylinder(d / 2, t + 0.02))
@@ -363,13 +375,11 @@ def lift_plate(tapped=True):
     for sx in (-1, 1):
         for sz in (-1, 1):
             p += Pos(sx * (x1 - r3), y0 + t / 2, zc + sz * (x1 - r3)) * (Rot(90, 0, 0) * Cylinder(r3, t))
-    for row in (-S.KP_ROW, -S.KP_ROW / 2, 0.0, S.KP_ROW / 2, S.KP_ROW):
-        for x in (-S.KP_COL, 0.0, S.KP_COL):
-            ecc = x < 0 and row in (-S.KP_ROW, 0.0, S.KP_ROW)
-            p -= across(x, zc + row, S.KP_ECC if ecc else S.KP_HOLE)
-        if abs(row) == S.KP_ROW:
-            half, w = S.KP_SLOT
-            p -= B.box(-half, half, y0 - 0.01, y0 + t + 0.01, zc + row - w / 2, zc + row + w / 2)
+    for x, row, d in plate_holes():
+        p -= across(x, zc + row, d)
+    half, w = S.KP_SLOT
+    for row in (-S.KP_ROW, S.KP_ROW):
+        p -= B.box(-half, half, y0 - 0.01, y0 + t + 0.01, zc + row - w / 2, zc + row + w / 2)
     for sx in (-1, 1) if tapped else ():
         p -= across(sx * S.LC_M3[0], S.LC_M3[1], 2.5)
     return p
