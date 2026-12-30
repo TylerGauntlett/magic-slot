@@ -1,0 +1,1375 @@
+     Electronic Valves
+
+
+
+      EV SERIES                              EM SERIES                           ES SERIES
+      • Industry standard for leak-free      • Fast response                     • Close mounting—less than 1" tall
+        operation                                                                  and only 7/8" on center
+                                             • Low power consumption
+      • Quiet operation and fast response                                        • Compact, geometric design allows
+                                             • Close mounting—less than
+                                                                                   for easy mounting
+      • Low power consumption                  3/4" in diameter
+                                                                                 pp. 23-26
+      • Exceptionally long life              p. 22
+      pp. 4-21
+
+
+
+
+      EFB SERIES                             10 & 15 MM VALVES                   MAXIMATIC® SERIES
+      • Compact, robust design               • 2-Way or 3-Way operation          • 2-Way, 3-Way and 4-Way operation
+      • Multiple flow and pressure options   • Variety of circuit features,      • Maximum value, maximum
+                                               manifold options and connectors     performance
+      • Variety of power and connection
+        options                              • Detachable coil and body          • Manifold or in-line mounting
+      p. 36                                  pp. 39-44                           pp. 46-51
+
+
+
+
+2   Electronic Valves
+                                                                                                                         ELECTRONIC VALVES
+7 MM VALVES                                8 MM VALVES                     DV SERIES
+• Extremely small dead volume              • Extremely small dead volume   • Designed to accommodate large
+                                                                             flows with more stroke
+• Low vibration and noise                  • Low vibration and noise
+                                                                           • Fast response time
+• Fast response time                       • Fast response time
+                                                                           • Low heat rise
+• Low power consumption                    • Low power consumption
+                                                                           • Low power consumption
+p. 29                                      p. 30
+                                                                           pp. 32-34
+
+
+
+
+CUSTOM VALVES                              CLEANING CAPABILITIES                       pp. 8-9
+• Custom voltage, connections,             CUSTOM SOLUTIONS                              p. 12
+  flow rates, materials and more           SOLENOID VALVE OVERVOLTAGE                    p. 27
+• Complete integrated solutions            LEAK DETECTION		                              p. 28
+p. 12                                      HIT & HOLD CIRCUITS                           p. 38
+
+
+
+
+Many items also available with metric ports.
+For more information, visit clippard.com/link/metric
+
+
+                                                                                           877-245-6247 | clippard.com      3
+      ORIGINAL EV SERIES MOUSE VALVES
+      2-WAY & 3-WAY, N.O. OR N.C. VALVES
+
+                                                                                       Clippard's original EV series valve design is a deceptively
+                                                                                       simple arrangement featuring a remarkably quiet, low
+                                                                                       power operation. The Clippard "spider" is the only moving
+                                                                                       part, and its motion to operate the valve is a mere 0.007"
+                                                                                       travel. As a result, this valve features an exceptionally
+                                                                                       long life—proven to last over 1,000,000,000+ cycles.
+                                                                                       Low voltage DC inputs move the spider, generating
+                                                                                       extremely fast response times of 5 to 10 milliseconds
+                                                                                       while using only 0.67 watts of power. The EV series is cool
+                                                                                       running and its compact, lightweight design makes it easy
+                                                                                       to mount in small spaces.
+      Valve Type                2-Way or 3-Way, N.O. or N.C.
+      Medium                    Clean, dry air (40 micron filter)                        • 1,000,000,000+ cycle life
+      Pressure Range            Vac. to 105 psig                                         • Low vibration and noise
+      Nominal Power             0.67 watts                                               • 100% tested
+      Response Time             5 to 10 ms                                               • Low power
+      Temperature Range         32 to 180˚F                                              • Fast response time
+      Operating Range           90 to 150% of rated voltage                              • Compact and lightweight
+      Voltage                   12 VDC or 24 VDC
+      Mounting                  In-line or manifold mount
+      Materials                 Nickel-plated brass body; nickel-plated steel
+                                housing, core, and spider
+      Seal Material             Nitrile standard, FKM, EPDM1 and silicone1 available
+      More Details              clippard.com/link/ev
+      1
+       Minimum order quantity for EPDM or silicone seals
+
+
+
+                          Also available in Analytical,
+                      Corrosion-Resistant, Oxygen Clean,
+                            & Proportional versions
+
+      QUICK CONNECT                                                                    EASY MOUNTING
+      Clippard ET valves feature spade lugs for simple, quick                          The complete line of EC, EV, ET and EW electronic valves
+      secure low voltage connections. Wire crimp-on spade                              are available with two mounting options. In-line base
+      lug connectors are available                                                     models have two #6-32 threaded, 7/32” deep mounting
+      separately to adapt electronic                                                   holes. Manifold models are equipped with a bottom
+      wiring where necessary. Clippard                                                 stud, 5/32” long with #10-32 thread, which fits Clippard
+      original EV type valves are available                                            standard and special manifolds, accessory valves and
+      in popular voltages with 18” wire                                                subplates. Spanner holes in the valve body permit
+      leads. The EC model utilizes a                                                   tightening.
+      0.025” square pin connector.
+
+
+4   Electronic Valves
+       Clippard’s Best-Selling EV Series Electronic Valve
+                  Clippard EV series electronic valves are quiet and quick. These valves accept low voltage,
+                   low current signals and convert them into high pressure (100 psig) pneumatic outputs.
+                    Optional low pressure/medium flow (-L) and low pressure/high flow (-H) are available.
+
+
+
+                     Suggested Filtration:
+                                                                                       ETO and similar styles have top
+                     40 micron or better
+                                                                                       #10-32 threaded fitting for N.C.
+
+
+
+
+                                                                                                                                    ELECTRONIC VALVES
+                                                                                       exhaust or N.O. inlet.
+
+
+Low power coil uses only 0.67 watts
+                                                                                       Fittings should be tightened
+at the rated voltage. Standard
+                                                                                       to a maximum of 9 in-lb.
+voltages include 12 and 24 VDC.
+Other voltages are available.
+
+
+
+
+Adjusting ring may be                                                                          Clippard electronic valves are
+loosened for positioning to                                                                    unique, with only one internal
+orient connections but                                                                         moving part that travels
+DO NOT REMOVE                                                                                  a mere 0.007”.
+(parts orientation will be lost
+and warranty voided).
+
+
+                                                                                               Valves are small in size
+                                                                                               with a variety of mounting
+                                                                                               options. Ideal for use in
+                                                                                               biomedical devices, testing
+  Manifold mount base shown                                                                    equipment, computer-directed
+  Permits fast, secure mounting of                                                             systems, and portable machines.
+  electronic valves to manifolds for
+  grouping in compact assemblies.
+  Alternate in-line model has
+  convenient mounting holes.
+
+                                                                                      All Clippard standard ET, EC and EV
+                                                                                      valves and Clippard R-481 and R-482
+                                                                                      valves are recognized under the
+                                                                                      Component Program of Underwriters
+                                                                                      Laboratories, Inc.
+
+                                                                                      File No. MH 13573               ®
+
+
+
+
+Clippard Minimatic electronic valves are precision-              Clippard EV series valves are very quiet in operation and
+built 2-Way or 3-Way control valves, utilizing a unique,         also very cool. The small, compact size of these valves
+patented, valving principle. There are no sliding parts.         make them well suited for a wide range of applications in
+Complete poppet travel is a mere 0.007”. As a result, low        biomedical devices, environmental test equipment, textile
+power consumption and exceptionally long life are major          machines, packaging machinery, computerized industrial
+benefits of this design.                                         automation, and portable systems.
+
+
+                                                                                                      877-245-6247 | clippard.com      5
+      ORIGINAL EV SERIES MOUSE VALVES
+
+                        STANDARD SERIES                                    Nickel-plated
+                                                                           brass fitting
+                        2-Way and 3-Way manifold and in-line
+                        mounting. Normally-Closed and fully-ported         Electroless nickel-
+                        versions.                                          plated steel housing
+                                                                           and core
+                        HIGH FLOW VERSION
+                                                                           Nitrile seals standard
+                        A higher flow version is also available for
+                        2-Way, Normally-Closed applications. Although      Electroless nickel-
+                        manifold mounting is accomplished in the           plated brass body
+                        same fashion, the inlet is the annular port, and   Stainless steel stud
+                        the outlet becomes the center port, through        and nozzle
+                        the convenient stud mount of the valve.
+                                                                           (Manifold style valve shown)
+
+                        More Details:   clippard.com/link/ev
+
+
+
+                        CORROSION-RESISTANT SERIES                         Nickel-plated brass
+                                                                           fitting
+                        Clippard’s Corrosion-Resistant Series (CR-)
+                        incorporates materials and construction that       Stainless steel
+                        provides enhanced protection for valves used       housing and core
+                        with mildly corrosive media such as moisture
+                                                                           Nitrile seals standard
+                        in air or gases. Where stainless steel is not
+                        possible, plating is incorporated to add life to   Electroless nickel-
+                        wear components. A nickel-plated brass valve       plated Spider
+                        body is standard, but stainless steel may be       (Manifold style valve shown)
+                        substituted.
+
+
+                        More Details:   clippard.com/link/cr-ev
+
+
+
+
+                        ANALYTICAL SERIES                                  Integral fitting
+
+                        Clippard’s Analytical Valve (A-) series combines   No anaerobic
+                        the proven features of the “Mouse” series with     sealant used
+                        the specific needs of the analytical industry,     Larger cross section
+                        and for applications where cleanliness is          o-ring improves
+                        especially important. Special materials,           sealing
+                        manufacturing and assembly processes make
+                                                                           Cleaned per Clippard
+                        this valve perfectly suited for applications       Standard ES-3.43
+                        where internal cleanliness, bubble-tight
+                        operation, and long life are imperative.           One-piece base
+                                                                           eliminates many
+                                                                           leak points
+                        More Details:   clippard.com/link/analytical
+                                                                           Outgassed FKM
+                                                                           seals standard
+
+                                                                           (Manifold style valve shown)
+
+
+6   Electronic Valves
+ORIGINAL EV SERIES MOUSE VALVES
+
+                   OXYGEN CLEAN SERIES                              Integral fitting
+
+                   All EV, ET, EC and EW series electronic          No thread sealant
+                   valves with the “O-” part number option are      All wetted parts
+                   available manufactured and assembled for         cleaned per Clippard
+                   use in oxygen-enriched environments for          Standard ES-3.41
+                   applications that are extremely sensitive to
+                                                                    Electroless nickel-
+                   contamination.
+                                                                    plated steel housing
+                                                                    and core
+                    More Details:   clippard.com/link/oxygen
+
+
+
+
+                                                                                                                                  ELECTRONIC VALVES
+                                                                    FKM seals
+
+                                                                    Stainless steel nozzle
+
+• Valves are ultrasonically cleaned, assembled, inspected and       Electroless nickel-
+  tested in a cleanroom with a state-of-the-art positive pressure   plated brass body
+  HEPA filtration system                                                                           Valves are assembled in
+                                                                    Integral stud
+                                                                                                   Clippard’s clean room,
+• Both organic and inorganic contaminants, such as particulate      PFPE lubricant                 which exceeds ISO
+  matter and hydrocarbon oils, are removed                                                         13485 specification for
+                                                                    (Manifold style valve shown)
+                                                                                                   medical devices.
+• No organic sealants, adhesives, or lubricants are used
+  in the manufacturing process
+
+• Component parts are lubricated with oxygen-compatible
+  PFPE grease, only as needed for assembly
+
+• Individual testing and inspection is accomplished utilizing
+  compressed Nitrogen and ultra-violet light
+
+
+
+
+                   ECN, EVN, ETN MOUSE VALVES                       Integral fitting
+
+                   Normally-Open, manifold mount to allow           Armature “spider”
+                   Normally-Closed and Normally-Open valves on      above coil
+                   the same manifold.                               Mounts side-by-side
+                                                                    with Normally-
+                                                                    Closed version
+                    More Details:   clippard.com/link/ecn
+                                                                    (Manifold style valve shown)
+
+
+
+
+                                                                                                         ETN-3M-
+
+
+
+
+                                                                                                    877-245-6247 | clippard.com      7
+      CLEANING CAPABILITIES
+
+                                                                    It's no surprise that the cleaner your valve is, the less it
+                                                                    will leak. However, cleanliness is also important in other
+                                                                    ways, such as for medical applications where fluid flowing
+                                                                    through the valves may be entering a person's body or
+                                                                    for applications in the food and beverage industry. In
+                                                                    these cases, the valves must not only be cleaned of any
+                                                                    particulate matter, but also of any harmful substances
+                                                                    used in the normal machining or assembly process. When
+                                                                    cleanliness matters, you can count on Clippard to provide
+                                                                    the special cleaning, assembly, and testing processes your
+                                                                    demanding applications require.
+
+                                                                    Each of Clippard's manufacturing facilities are equipped
+                                                                    with custom isolation enclosures designed specifically for
+                                                                    the pharmacy and biotech industries. These clean rooms
+                                                                    provide enclosed, controlled environments for the assembly,
+                                                                    inspection, and testing of sensitive valves and equipment.
+                                                                    They help to protect against airborne contaminants,
+                                                                    ultraviolet rays, and temperature fluctuations. Additionally,
+                                                                    the modular nature of these enclosures allows Clippard
+                                                                    to quickly and easily expand capacity to meet special
+                                                                    requirements or increased demand.
+
+
+
+
+      ANALYTICAL SERVICE
+      Valves intended for low-leak, high precision environments,    • Valves are designed with reduced leak paths
+      such a laboratories, often require higher quality cleaning    • Valves are ultrasonically cleaned, assembled, inspected,
+      and handling to limit contamination. Clippard's analytical      and tested in a clean room area
+      "A-" series electronic valves provide a standard valve that
+                                                                    • Seals are cleaned ultrasonically with high purity alcohol,
+      meets these requirements. The assembly standards for            then heated to outgas before assembly
+      these valves can also be applied to customer specials.
+                                                                    • Cleaned parts are inspected under white and ultraviolet
+                                                                      light to insure the absence of particulate and
+                                                                      hydrocarbon contamination
+                                                                    • Components are lubricated with isopropyl alcohol,
+                                                                      only as needed for assembly
+                                                                    • Valves are tested using high purity compressed nitrogen
+                                                                      in place of standard shop air
+                                                                    • Valves are pressure decay leak tested
+                                                                    • Finished valves are double bagged in heat sealed
+                                                                      polyethylene bags to ensure cleanliness
+
+
+
+
+8   Electronic Valves
+                                                             SPECIAL CLEANING REQUIREMENTS
+                                                             Do you have an application which requires
+                                                             special cleaning for its manufacture, assembly
+                                                             or testing? Clippard is able to provide a wide
+                                                             range of special cleaning, inspection, and testing
+                                                             options for components or assemblies.
+
+                                                             Call 877-245-6247 today to discuss how we can
+
+
+
+
+                                                                                                                           ELECTRONIC VALVES
+                                                             accommodate your unique needs, including:
+
+                                                             • Ultrasonic cleaning of component parts
+
+                                                             • Baking of seals in order to outgas chemicals
+                                                             • Inspection of cleaned parts under ultraviolet
+                                                               light to detect oil or fibers
+OXYGEN SERVICE                                               • Inspection of cleaned parts under microscopes
+                                                             • Use of alternate lubricants/sealants
+Due to the high flammability of oxygen, parts
+                                                               or the exclusion of lubricants/sealants from
+used in oxygen-rich environments are extremely                 the assembly process
+sensitive to contamination. Clippard has a number
+of engineering standards in place that dictate strict        • Testing using high purity compressed nitrogen
+                                                               in place of standard shop air
+cleaning requirements for valves rated for oxygen-rich
+environments. This includes the standard oxygen clean        • Helium leak testing for ultra low leak
+"O-" series of electronic valves, but can also be applied      requirements
+to customer special orders upon request.                     • Special packaging of parts to ensure
+                                                               cleanliness
+Clippard's cleaning standards for oxygen service
+include the following:
+
+• Valves are ultrasonically cleaned, assembled, inspected,
+  and tested in a clean room area
+• Cleaned parts are inspected under white and ultraviolet
+  light to insure the absence of organic and inorganic
+  contaminants, such as particulate and hydrocarbon
+  contamination
+• No organic sealants, adhesives, or lubricants
+  are used in the manufacturing process
+• Component parts are lubricated with oxygen-
+  compatible PFPE (perfluoropolyether) grease,
+  only as needed for assembly
+• Valves are tested using high purity compressed nitrogen
+• Finished valves are double bagged in heat sealed
+  polyethylene bags
+
+
+
+
+                                                                                             877-245-6247 | clippard.com      9
+                          ORIGINAL EV SERIES MOUSE VALVES
+                          ELECTRICAL CONNECTION OPTIONS & MOUNTING STYLES
+
+
+
+
+                                          0.025” Pin                                        Spade                                                18” 26 Gauge Wire Leads                      18” Wire Leads
+                                          Connector                                        Terminals		                                            Side (Radial)                                Top (Axial)
+
+
+
+
+                                                                                                       2-WAYPORTED                                 3-WAY                                      FULLY PORTED
+                               2-WAY                         2-WAY 3-WAY                        3-WAY FULLY                                 FULLY PORTED
+                          IN-LINE MOUNT                                                                   3-WAY                                 3-WAY                                             3-WAY
+
+
+                                                                                                                                    N.C. exhaust        N.C. exhaust
+                                                                                                                                                                 N.C. exhaust                                         N.C. exhaust
+                                                                                                                                    N.O. inlet                   exhaust
+                                                                                                                                                        N.O. inlet
+                                                                                                                                                                 N.O. inlet                                           N.O. inlet
+                                                                                exhaust                        exhaust                                                                         exhaust                         exhaust
+
+                              FULLY PORTED                                                                2-WAYPORTED                               3-WAY                                   FULLY PORTED
+                              2-WAY                                3-WAY                                 FULLY
+                                  3-WAY                                                                                                                                                         3-WAY
+                                                                                                             3-WAY
+            IN-LINE                                                                                                                                                                                    #6-32 thd.-7/32 deep
+                                                    N.C. exhaust                                                                                                    #10-32 thd.                        mounting holes
+                                                                                                                            N.C. exhaust                   N.C. exhaust inlet                                        N.C. exhaust
+exhaust                                             N.O. inlet                                                                                                   exhaust                                             N.O. inlet
+                                                                                                                                                                                                                #10-32
+                                                                               exhaust                       exhaust        N.O. inlet                     N.O. inlet                                           thd. outlet
+                                                                                                                        outlet                                      outlet                   exhaust                       outlet
+                                             outlet                          inletoutlet
+                                                                           outlet                              outlet N.C. inlet outlet                     outlet outlet
+t                              inlet
+                                                                                               inlet
+                                                                                                  N.C. inlet                                                                         N.C. inlet outlet                              outlet
+let
+                  inlet                        outletinlet
+                                              inlet                                 inlet                             N.O. N.C. inlet                                 inlet
+                                                                                                                                                                       0.500
+                                                                                                                                                                             0.250
+                                                                                                                                                                                  N.O. exhaust inlet
+                                                                                              N.O. exhaust               N.O. exhaust
+                                                                                                                      exhaust
+                               2-Way                          2-Way                           3-Way                                             3-Way                                                               N.C. exhaust
+           IN-LINE Normally-Closed                                                                                                N.C. exhaust       N.C. exhaust
+                                                                                                                                                             N.C. exhaust                                           N.O. inlet
+                                                          Normally-Closed               Normally-Closed                           N.O. inletFully-Ported     N.O. inlet
+                                                                                                                                                     N.O. inlet
+                                                                                  exhaust In-Line Mount exhaust                                                      exhaust
+                           In-Line Mount                     High Flow                                                                   In-Line Mount                                      0.875
+                                                                                                                                                                                               exhaust                           exhaust
+  outlet                                    outlet      outlet                                                   outlet     outlet                                 outlet                                                 outlet
+                  N.C. inlet
+                                                                            inletoutlet                                            outlet
+                                                                                                                            N.C. inlet                        outlet              N.C. inlet outlet
+             inlet                            outletinlet                          inlet      inlet
+                                                                                                 N.C. inlet                 N.O.     inlet
+              N.O. exhaust
+         MANIFOLD                                                                                                                                                    inlet     N.O. exhaust
+                                                                                             N.O. exhaust                   exhaust
+                                                  N.C. exhaust
+                          MANIFOLD MOUNT
+                                   N.O. inlet                                                                                    N.C. exhaust
+                                                                                                                                 N.O. inlet
+                                                                                                                                                        N.C. exhaust
+                                                                                                                                                                                                                  N.C. exhaust
+                                                                                                                                                                                                                  N.O. inlet
+  exhaust                                                                                                     exhaust                                   N.O. inlet exhaust
+                                                                                 exhaust                                                                                                     exhaust
+
+
+
+        MANIFOLD
+                                                                                                        N.C. inlet            N.C. inletN.C. inlet                                          N.C. inlet
+                                                                                                                          outlet                                  outlet                 N.O. exhaust        outlet
+                                         outlet                         outlet outlet                      outlet         N.O.outletN.O. exhaustoutlet
+                                                                                                                                                 inlet          outlet
+         outlet
+                              inlet
+                           inlet                            outlet inlet inlet
+                                                           inlet                               inlet N.O.inlet
+                                                                                                          exhaust              exhaust                                                       outlet                  outlet
+                                                                                                                                                                                      inlet            0.218   inlet
+                                                                                                                                                                                                                outlet
+                                                                               exhaust                                                                            exhaust
+                                                                                                                                                                     #10-32 thd.
+                                                                                                              exhaust
+                                                                                                                                                                             inlet
+
+
+                              N.C. inlet                                                                                                                                                   N.C. inlet
+utlet                      N.O. exhaust outlet outlet                                                   N.C. inlet      outlet N.C. inlet                    outlet                                              outlet
+                                                                         inletoutlet                      outlet
+                                                                                                   N.O.inlet
+                                                                                                         exhaust            outlet
+                                                                                                                          N.O.  exhaust               outlet
+                                                                                                                                                   inlet                                N.O. exhaust
+                             inlet                         outlet inlet ETN                                                                                                                 outlet
+                          ETN                                                                     inlet
+                                                                                                                                                                                     inlet
+xhaust                         2-Way                          2-Way                             3-Way                                      3-Way                 exhaust
+                                                                         exhaust
+                           Normally-Closed                Normally-Closed                   Normally-Closed                             Fully-Ported
+                           Manifold Mount                    High Flow                      Manifold Mount                             Manifold Mount
+                                                          Manifold Mount
+
+                                                                       ETN
+                                        outlet                                                                          outlet                     inlet         outlet
+                            inlet                        inlet   inletoutlet outlet          inlet     inlet
+                                                                                                          outlet
+
+
+
+                                                                                                              2-WAY                                     3-WAY                                 E C -3 M
+                                2-WAY                        2-WAY 3-WAY                         3-WAY
+         10         Electronic Valves
+    PROBLEM
+It’s no surprise that the cleaner your valve is,
+the less it will leak. However, cleanliness is also
+important for medical applications where fluid
+flowing through the valves may be entering
+a person’s body. This requires valves to not
+only be cleaned of any particulate matter, but
+also of any harmful substances used in the
+normal machining or assembly process. In this
+
+
+
+
+                                                                                                      ELECTRONIC VALVES
+instance, the OEM’s primary concern was that
+their equipment was not consistently meeting
+the standards they had set for cleanliness. They
+were also interested in re-designing the unit to
+make it smaller.
+
+
+    SOLUTION
+Each of Clippard’s manufacturing facilities are
+equipped with custom isolation enclosures
+for the assembly, inspection, and testing of
+sensitive valves and equipment. To eliminate
+the contamination issues the OEM had been
+experiencing, their system’s valves were replaced
+with Clippard Oxygen Clean Series EV valves.
+This line conforms to Clippard’s rigorous ES-3.41
+cleaning specification which includes ultrasonic
+cleaning as well as special assembly processes, UV
+inspection, and high purity compressed nitrogen
+testing. This insures the absence of any organic
+or inorganic contaminants. Additionally, because
+Clippard’s valves are 100% tested and calibrated,
+they also served to increase the system’s
+reliability by providing consistent flow rates.
+
+A standard Clippard manifold allowed the new
+valves to be closely mounted with a small,
+compact footprint. This freed up additional           WHAT CAN CLIPPARD DO FOR YOU?
+space within the unit which contributed to
+the OEM being able to reduce its overall size.
+Additionally, the OEM was pleasantly surprised to
+                                                          877-245-6247
+find that the valves—a standard catalog product,
+manufactured here in the USA—were always
+available and shipped quickly, thus eliminating
+the backorder delays they had been experiencing
+with their previous supplier.
+
+
+
+
+                                                                        877-245-6247 | clippard.com   11
+       CUSTOM SOLUTIONS
+
+                                                                     Clippard understands that often, a standard catalog
+                                                                     product may be close but not exactly what your
+                                                                     application requires. We frequently provide modifications
+                                                                     and custom designs to better suit specific application
+                                                                     requirements, and we love a good challenge! Clippard
+                                                                     takes great pride in helping customers like you design
+                                                                     better products. Smaller, faster, lighter—what are you
+                                                                     trying to accomplish? We can help with anything from
+                                                                     modified standard products to special manifolds to
+                                                                     completely custom products designed for specific,
+                                                                     unique applications.
+
+
+
+       CONNECTING ENGINEERS WITH ENGINEERS
+       Our sales team and distributors are invaluable, but our
+       engineers don’t like having to relay information through
+       other people any more than yours do. Whenever possible,
+       we prefer to get your technical people speaking directly
+       to ours. This enables more efficient communication and
+       has proven to be one of the best ways to shorten project
+       timelines and ensure mutual success.
+
+
+
+               Your Application                                                                     Production Run
+
+                                                                  Test
+         Define the Requirements                                                                  Develop Processes
+
+
+
+                   Brainstorm                        Design              Prototype                      Approve
+
+
+       BENEFITS                     OPTIONS                                              CAPABILITIES
+
+                                    • Special seal                                       • Designing compact,
+       • 100% tested
+                                      materials                                            easy-to-install assemblies
+         sub-assemblies
+                                    • Flow and                                           • Customizing ports and connectors
+       • Less component inventory
+                                      pressure ranges                                    • Developing integrated solutions
+       • Fewer vendors
+         and purchase orders        • Voltage and power                                  • Manufacturing special manifolds
+                                      requirements
+       • Less manufacturing time                                                         • Designing pneumatic circuits
+                                    • Electrical connections
+       • Increased production                                                            • Integrating control boxes and
+         efficiency                 • Ports and connectors                                 fitting/tubing harnesses
+       • Specialized support        • Mounting configurations                            • Assembling and kitting components
+       • Overall cost reduction     • Oxygen service                                     • Performing specialized testing
+                                      applications
+                                                                                         • Providing KanBan services
+                                    • Pressure decay testing
+                                      and helium leak detection
+
+12   Electronic Valves
+ORIGINAL EV SERIES MOUSE VALVES
+FLOW CHART & ELECTRICAL SPECIFICATIONS
+
+
+                                                                    TYPICAL AIR FLOW
+               40
+
+                           ECR, ETR, EWR -H Series                             ECN, EVN, ETN Series
+                           ECR, ETR, EWR -L Series                             EC, EM, ES, ET, EV, EW -L Series
+               35
+                           ECR, ETR, EWR Series                                EC, EM, ES, ET, EV, EW Series
+                           EC, EM, ES, ET, EV, EW -H Series
+
+
+               30
+
+
+
+
+                                                                                                                                                                        ELECTRONIC VALVES
+               25
+Flow (l/min)
+
+
+
+
+               20
+
+
+
+               15
+
+
+
+               10
+
+
+
+               5
+
+
+
+
+                   0
+                       0    10               20               30          40                50               60   70                80          90                100
+                                                                                    Pressure (psig)
+
+ELECTRICAL SPECIFICATIONS
+  Series                                     Voltage               Nominal Current                Resistance            Power               Working Range
+
+  Standard                                    12 VDC                 0.055 amps                     218 ohms
+                                                                                                                                           90 to 150% of rated
+  Oxygen Clean                                                                                                         0.67 watts
+                                                                                                                                           voltage (cont. duty)
+  Analytical                                  24 VDC                 0.028 amps                     864 ohms
+
+                                              12 VDC                 0.098 amps                     122 ohms                               90 to 110% of rated
+  Corrosion-Resistant                                                                                                  1.2 watts
+                                              24 VDC                 0.049 amps                     486 ohms                               voltage (cont. duty)
+
+  EM Series                                   12 VDC                 0.083 amps                     144 ohms                               90 to 120% of rated
+                                                                                                                        1.0 watt
+  ES Series                                   24 VDC                 0.042 amps                     576 ohms                               voltage (cont. duty)
+
+
+
+Custom Solutions
+Many people shy away from asking for custom products, fearing
+higher prices and longer lead times. However, the reality may surprise
+you. Clippard’s electronic valve production consists of nearly 50%
+customized products. From simple tweaks to complex challenges,
+Clippard excels at providing solutions for a wide range of applications.
+
+Contact your local distributor or call 877-245-6247 today
+to discuss your specific needs.
+                                                                                                                                     877-245-6247 | clippard.com        13
+       ORIGINAL EV SERIES MOUSE VALVES
+       2-WAY N.C. VALVES, IN-LINE & MANIFOLD MOUNT
+
+
+
+
+               1.560
+
+
+
+
+                                                                                     g
+                                                                                 psi
+
+                                                                                           sig
+
+                                                                                                    sig
+                                            0.156
+
+
+
+
+                                                                              05
+
+                                                                                         0p
+
+                                                                                                  5p
+                                                                            o1
+
+                                                                                     o5
+
+                                                                                                o2
+
+
+                                                                                                            C
+                       In-Line Mount                Manifold Mount
+
+
+
+
+                                                                                                                      C
+                                                                                                          VD
+                                                                          c. t
+
+
+
+
+                                                                                                                    VD
+                                                                                   c. t
+
+                                                                                            c. t
+
+
+                                                                                                        12
+                                                                        Va
+
+                                                                                 Va
+
+
+
+
+                                                                                                                 24
+                                                                                           Va
+                                                                        Pressure Range     Voltage  In-Line Mount                                  Manifold Mount
+                                                                       •			 •		EC-2-12                                                             EC-2M-12
+                                                                       •				 •                      EC-2-24                                        EC-2M-24
+                                                                               •		 •		EC-2-12-L                                                    EC-2M-12-L
+                                                                               •			 •               EC-2-24-L                                      EC-2M-24-L
+                                                      0.025” Pin        		             •  •		       EC-2-12-H                                      EC-2M-12-H
+                                                      Connector         		             •		        • EC-2-24-H                                      EC-2M-24-H
+                                                                       •			 •		ET-2-12                                                             ET-2M-12
+                                                                       •				 •                      ET-2-24                                        ET-2M-24
+                                                                               •		 •		ET-2-12-L                                                    ET-2M-12-L
+                                                                               •			 •               ET-2-24-L                                      ET-2M-24-L
+                                                        Spade           		             •  •		       ET-2-12-H                                      ET-2M-12-H
+                                                      Terminals         		             •		        • ET-2-24-H                                      ET-2M-24-H
+                                                                       •			 •		EV-2-12                                                             EV-2M-12
+                                                                       • 				                     • EV-2-24                                        EV-2M-24
+                                                                               •		        •		       EV-2-12-L                                      EV-2M-12-L
+                                                        Wire                   •			               • EV-2-24-L                                      EV-2M-24-L
+                                                     Leads Side         		             •  •		       EV-2-12-H                                      EV-2M-12-H
+                                                      (Radial)          		             •		        • EV-2-24-H                                      EV-2M-24-H
+                                                                       • 			              •		       EW-2-12                                        EW-2M-12
+                                                                       •				 •                      EW-2-24                                        EW-2M-24
+                                                                               •		        •		       EW-2-12-L                                      EW-2M-12-L
+                                                                               •			               • EW-2-24-L                                      EW-2M-24-L
+                                                     Wire Leads         		             •  •		       EW-2-12-H                                      EW-2M-12-H
+                                                     Top (Axial)         		            •		        • EW-2-24-H                                      EW-2M-24-H
+
+       Medium                    Clean, dry air (40 micron filter)                              Valve Series Prefix                       Options Suffix
+                                                                                                Oxygen Clean               O-             Nitrile Seals3            (blank)
+       Power Consumption         0.67 watts; Corrosion-Resistant: 1.2 watts
+                                                                                                Analytical2                A-             FKM Seals                 -V
+       Temperature Range         32 to 180˚F; Corrosion-Resistant: 32 to 150˚F                  Corrosion-Resistant        CR-            EPDM Seals1, 3            -E
+                                                                                                                                          Silicone Seals1           -S
+       Response Time             5 to 10 ms (nominal)                                                                                     Diode4                    -D
+       Operating Range           90 to 150% of rated voltage
+                                 Corrosion-Resistant: 90 to 110%                                Pressure Range             Air Flow                    Options Suffix
+                                                                                                28" Hg Vac. to 105 psig    17 l/min @ 100 psig         (blank)
+       Ports                     #10-32
+                                                                                                28" Hg Vac. to 50 psig     14 l/min @ 50 psig          -L
+       Seals                     Nitrile standard; FKM, EPDM1, and silicone1 available          28" Hg Vac. to 25 psig     12.5 l/min @ 25 psig        -H
+                                 Oxygen Clean: FKM only
+                                 Analytical2: FKM standard; EPDM1, silicone1 available      Example Part Numbers: ET-2M-12-V; CR-ET-2-12
+
+       More Details              clippard.com/link/ev
+                                                                                            1
+                                                                                              Minimum order quantity required for EPDM or silicone seals
+                                                                                            2
+                                                                                              Analytical series valves available in manifold mount only
+       See p. 10 for mounting option schematics                                             3
+                                                                                              Not available for Oxygen Clean or Analytical series valves
+                                                                                            4
+                                                                                              Available on EC (pin connector) models only
+
+14   Electronic Valves
+HIGH FLOW MOUSE VALVES
+2-WAY N.C. HIGH FLOW VALVES, IN-LINE & MANIFOLD MOUNT
+
+
+
+
+                                                                            g
+                                                                        psi
+
+                                                                                   sig
+
+                                                                                            sig
+                                                                      05
+
+                                                                                 0p
+
+                                                                                          5p
+
+
+                                                                                                     C
+
+                                                                                                               C
+                                                                                                   VD
+                                                                    o1
+
+
+
+
+                                                                                                             VD
+                                                                            o5
+
+                                                                                        o2
+                                       0.156
+
+
+
+
+                                                                                                                                                                     ELECTRONIC VALVES
+                                                                                                  12
+                                                                  0t
+
+                                                                           0t
+
+                                                                                    0t
+
+
+
+
+                                                                                                         24
+               In-Line Mount           Manifold Mount
+                                                                  Pressure Range                  Voltage          In-Line Mount             Manifold Mount
+                                                                 •			 •		ECR-2-12                                                           ECR-2M-12
+                                                                 •				 •                                           ECR-2-24                 ECR-2M-24
+                                                                          •		 •		ECR-2-12-L                                                 ECR-2M-12-L
+                                                                          •			 •                                   ECR-2-24-L               ECR-2M-24-L
+                                               0.025” Pin
+                                               Connector         		                 •          •		                 ECR-2-12-H               ECR-2M-12-H
+                                                                 		                 •		                  •         ECR-2-24-H               ECR-2M-24-H
+                                                                 •			 •		ETR-2-12                                                           ETR-2M-12
+                                                                 •				 •                                           ETR-2-24                 ETR-2M-24
+                                                                          •		 •		ETR-2-12-L                                                 ETR-2M-12-L
+                                                                          •			 •                                   ETR-2-24-L               ETR-2M-24-L
+                                                 Spade
+                                               Terminals          		                •          •		                 ETR-2-12-H               ETR-2M-12-H
+                                                                  		                •		                  •         ETR-2-24-H               ETR-2M-24-H
+                                                                 • 			                         •		                 EWR-2-12                 EWR-2M-12
+                                                                 •				 •                                           EWR-2-24                 EWR-2M-24
+                                                                          •		                  •		                 EWR-2-12-L               EWR-2M-12-L
+                                                                          •			                           •         EWR-2-24-L               EWR-2M-24-L
+                                               Wire Leads         		                •          •		                 EWR-2-12-H               EWR-2M-12-H
+                                               Top (Axial)
+                                                                   		               •		                  •         EWR-2-24-H               EWR-2M-24-H
+
+
+Medium                   Clean, dry air (40 micron filter)                              Valve Series Prefix                        Options Suffix
+                                                                                        Analytical2                 A-             Nitrile Seals3          (blank)
+Power Consumption        1.2 watts
+                                                                                                                                   FKM Seals               -V
+Temperature Range        32 to 150˚F                                                                                               EPDM Seals1             -E
+                                                                                                                                   Silicone Seals1         -S
+Response Time            5 to 10 ms (nominal)                                                                                      Diode4                  -D
+Operating Range          90 to 110% of rated voltage
+                                                                                        Pressure Range              Air Flow                   Options Suffix
+Ports                    #10-32
+                                                                                        0 to 100 psig               39.5 l/min @ 100 psig      (blank)
+Seals                    Nitrile standard; FKM, EPDM1, and silicone1 available          0 to 50 psig                31 l/min @ 50 psig         -L
+                         Analytical2: FKM standard; EPDM1, silicone1 available          0 to 25 psig                27 l/min @ 25 psig         -H
+More Details             clippard.com/link/ev                                       Example Part Numbers: ECR-2-12-V; A-EWR-2M-12
+See p. 10 for mounting option schematics                                            1
+                                                                                      Minimum order quantity required for EPDM or silicone seals
+                                                                                    2
+                                                                                      Analytical series valves available in manifold mount only
+                                                                                    3
+                                                                                      Not available for Analytical series valves
+                                                                                    4
+                                                                                      Available on EC (pin connector) models only
+                                                                                                                                     877-245-6247 | clippard.com     15
+       ORIGINAL EV SERIES MOUSE VALVES
+       3-WAY N.C. VALVES, IN-LINE & MANIFOLD
+
+                             exhaust                          exhaust
+
+
+
+
+               1.560
+
+
+
+
+                                                                                         g
+                                                                                     psi
+
+                                                                                               sig
+
+                                                                                                        sig
+                                                                                   05
+
+                                                                                             0p
+
+                                                                                                      5p
+                                                 0.156
+
+
+
+
+                                                                                 o1
+
+                                                                                         o5
+
+                                                                                                 o2
+
+
+                                                                                                                C
+
+                                                                                                                        C
+                                                                                                              VD
+                                                                              c. t
+                       In-Line Mount                 Manifold Mount
+
+
+
+
+                                                                                                                      VD
+                                                                                       c. t
+
+                                                                                                c. t
+
+                                                                                                           12
+                                                                             Va
+
+                                                                                     Va
+
+
+
+
+                                                                                                                    24
+                                                                                               Va
+                                                                             Pressure Range     Voltage  In-Line Mount                                 Manifold Mount
+                                                                            •			 •		EC-3-12                                                            EC-3M-12
+                                                                            •				 •                      EC-3-24                                       EC-3M-24
+                                                                                    •		 •		EC-3-12-L                                                   EC-3M-12-L
+                                                                                    •			 •               EC-3-24-L                                     EC-3M-24-L
+                                                          0.025” Pin         		             •  •		       EC-3-12-H                                     EC-3M-12-H
+                                                          Connector          		             •		        • EC-3-24-H                                     EC-3M-24-H
+                                                                            •			 •		ET-3-12                                                            ET-3M-12
+                                                              EC-3M         •				 •                      ET-3-24                                       ET-3M-24
+                                                                                    •		 •		ET-3-12-L                                                   ET-3M-12-L
+                                                                                    •			 •               ET-3-24-L                                     ET-3M-24-L
+                                                            Spade            		             •  •		       ET-3-12-H                                     ET-3M-12-H
+                                                          Terminals          		             •		        • ET-3-24-H                                     ET-3M-24-H
+                                                                            •			 •		EV-3-12                                                            EV-3M-12
+                                                                            • 				                     • EV-3-24                                       EV-3M-24
+                                                                                    •		        •		       EV-3-12-L                                     EV-3M-12-L
+                                                            Wire                    •			               • EV-3-24-L                                     EV-3M-24-L
+                                                         Leads Side          		             •  •		       EV-3-12-H                                     EV-3M-12-H
+                                                          (Radial)           		             •		        • EV-3-24-H                                     EV-3M-24-H
+                                                                            • 			              •		       EW-3-12                                       EW-3M-12
+                                                                            •				 •                      EW-3-24                                       EW-3M-24
+                                                                                    •		        •		       EW-3-12-L                                     EW-3M-12-L
+                                                                                    •			               • EW-3-24-L                                     EW-3M-24-L
+                                                         Wire Leads          		             •  •		       EW-3-12-H                                     EW-3M-12-H
+                                                         Top (Axial)          		            •		        • EW-3-24-H                                     EW-3M-24-H
+
+
+       Medium                          Clean, dry air (40 micron filter)                             Valve Series Prefix                       Options Suffix
+                                                                                                     Oxygen Clean               O-             Nitrile Seals3           (blank)
+       Power Consumption               0.67 watts; Corrosion-Resistant: 1.2 watts
+                                                                                                     Analytical2                A-             FKM Seals                -V
+       Temperature Range               32 to 180˚F; Corrosion-Resistant: 32 to 150˚F                 Corrosion-Resistant        CR-            EPDM Seals1, 3           -E
+                                                                                                                                               Silicone Seals1, 3       -S
+       Response Time                   5 to 10 ms (nominal)                                                                                    Diode4                   -D
+       Operating Range                 Standard: 90 to 150% of rated voltage
+                                       Corrosion-Resistant: 90 to 110%                               Pressure Range             Air Flow                    Options Suffix
+                                                                                                     28" Hg Vac. to 105 psig    17 l/min @ 100 psig         (blank)
+       Ports                           #10-32
+                                                                                                     28" Hg Vac. to 50 psig     14 l/min @ 50 psig          -L
+       Seals                           Nitrile standard; FKM, EPDM1, and silicone1 available         28" Hg Vac. to 25 psig     12.5 l/min @ 25 psig        -H
+                                       Oxygen Clean: FKM only
+                                       Analytical2: FKM standard; EPDM1, silicone1 available     Example Part Numbers: ET-3-12-S; O-EW-3-24
+
+       More Details                    clippard.com/link/ev
+                                                                                                 1
+                                                                                                   Minimum order quantity required for EPDM or silicone seals
+                                                                                                 2
+                                                                                                   Analytical series valves available in manifold mount only
+       See p. 10 for mounting option schematics                                                  3
+                                                                                                   Not available for Oxygen Clean or Analytical series valves
+                                                                                                 4
+                                                                                                   Available on EC (pin connector) models only
+
+16   Electronic Valves
+ORIGINAL EV SERIES MOUSE VALVES
+3-WAY FULLY-PORTED VALVES, IN-LINE & MANIFOLD
+
+                      #10-32                       #10-32
+                      thd.                         thd.
+
+
+
+
+    1.810
+
+
+
+
+                                                                             g
+                                                                         psi
+
+                                                                                   sig
+
+                                                                                           sig
+                                                                      05
+
+                                                                                 0p
+
+                                                                                         5p
+                                0.156
+
+
+
+
+                                                                   o1
+
+                                                                            o5
+
+                                                                                     o2
+
+
+                                                                                                     C
+
+                                                                                                              C
+                                                                                                   VD
+                                                                  c. t
+
+
+
+
+                                                                                                            VD
+                                                                           c. t
+
+                                                                                    c. t
+            In-Line Mount            Manifold Mount
+
+
+
+
+                                                                                                 12
+                                                                 Va
+
+                                                                         Va
+
+
+
+
+                                                                                                          24
+                                                                                    Va
+
+
+
+
+                                                                                                                                                                          ELECTRONIC VALVES
+                                                                  Pressure Range     Voltage   In-Line Mount                                Manifold Mount
+                                                                •			 •		ECO-3-12                                                            ECO-3M-12
+                                                                •				 •                       ECO-3-24                                      ECO-3M-24
+                                                                         •		 •		ECO-3-12-L                                                  ECO-3M-12-L
+                                                                         •			 •               ECO-3-24-L                                    ECO-3M-24-L
+                                           0.025” Pin            		              •  •		       ECO-3-12-H                                    ECO-3M-12-H
+                                           Connector             		              •		        • ECO-3-24-H                                    ECO-3M-24-H
+                                                                •			 •		ETO-3-12                                                            ETO-3M-12
+                                                                •				 •                       ETO-3-24                                      ETO-3M-24
+                                                                         •		 •		ETO-3-12-L                                                  ETO-3M-12-L
+                                                                         •			 •               ETO-3-24-L                                    ETO-3M-24-L
+                                            Spade                		              •  •		       ETO-3-12-H                                    ETO-3M-12-H
+                                          Terminals              		              •		        • ETO-3-24-H                                    ETO-3M-24-H
+                                                                •			 •		EVO-3-12                                                            EVO-3M-12
+                                                                • 				                      • EVO-3-24                                      EVO-3M-24
+                                                                         •		        •		       EVO-3-12-L                                    EVO-3M-12-L
+                                             Wire                        •			               • EVO-3-24-L                                    EVO-3M-24-L
+                                          Leads Side             		              •  •		       EVO-3-12-H                                    EVO-3M-12-H
+                                           (Radial)              		              •		        • EVO-3-24-H                                    EVO-3M-24-H
+                                                                • 			               •		       EWO-3-12                                      EWO-3M-12
+                                                                •				 •                       EWO-3-24                                      EWO-3M-24
+                                                                         •		        •		       EWO-3-12-L                                    EWO-3M-12-L
+        EVO-3                                                            •			               • EWO-3-24-L                                    EWO-3M-24-L
+                                          Wire Leads             		              •  •		       EWO-3-12-H                                    EWO-3M-12-H
+                                          Top (Axial)             		             •		        • EWO-3-24-H                                    EWO-3M-24-H
+
+
+Medium                      Clean, dry air (40 micron filter)                                Valve Series Prefix                       Options Suffix
+                                                                                             Oxygen Clean               O-             Nitrile Seals3           (blank)
+Power Consumption           0.67 watts; Corrosion-Resistant: 1.2 watts
+                                                                                             Analytical2                A-             FKM Seals                -V
+Temperature Range           32 to 180˚F; Corrosion-Resistant: 32 to 150˚F                    Corrosion-Resistant        CR-            EPDM Seals1              -E
+                                                                                                                                       Silicone Seals1          -S
+Response Time               5 to 10 ms (nominal)                                                                                       Diode4                   -D
+Operating Range             90 to 150% of rated voltage
+                            Corrosion-Resistant: ±10%                                        Pressure Range             Air Flow                    Options Suffix
+                                                                                             28" Hg Vac. to 105 psig    17 l/min @ 100 psig         (blank)
+Ports                       #10-32
+                                                                                             28" Hg Vac. to 50 psig     14 l/min @ 50 psig          -L
+Seals                       Nitrile standard; FKM, EPDM1, and silicone1 available            28" Hg Vac. to 25 psig     12.5 l/min @ 25 psig        -H
+                            Oxygen Clean: FKM only
+                            Analytical2: FKM standard; EPDM1, silicone1 available        Example Part Numbers: ETO-3M-24-D; CR-EVO-3-12
+
+More Details                clippard.com/link/ev
+                                                                                         1
+                                                                                           Minimum order quantity required for EPDM or silicone seals
+                                                                                         2
+                                                                                           Analytical series valves available in manifold mount only
+See p. 10 for mounting option schematics                                                 3
+                                                                                           Not available for Oxygen Clean or Analytical series valves
+                                                                                         4
+                                                                                           Available on EC (pin connector) models only
+                                                                                                                                          877-245-6247 | clippard.com     17
+       ECN, ETN, EVN SERIES MOUSE VALVES
+       2-WAY & 3-WAY N.O. VALVES, MANIFOLD
+
+                                       (3-way
+                                       only)
+
+
+
+
+                      1.724
+                                                            1.724
+
+
+
+
+                                                                                    C
+
+                                                                                              C
+                                                                                  VD
+                      0.156
+
+
+
+
+                                                                                            VD
+                                                             0.156
+
+
+
+
+                                                                                12
+
+                                                                                        24
+                                                                               Voltage 2-Way			                                    3-Way
+                                                                               		
+                                                                               •		 ECN-2M-12		 ECN-3M-12
+
+
+                                                            0.025” Pin                  •             ECN-2M-24		 ECN-3M-24
+                                                            Connector
+                                                                               		
+                                                                               •		 ETN-2M-12		 ETN-3M-12
+
+
+                                                              Spade                     •             ETN-2M-24		 ETN-3M-24
+                                                            Terminals
+
+
+
+                                                                               •		 EVN-2M-12		 EVN-3M-12
+
+
+                                                           Wire Leads                   •             EVN-2M-24		 EVN-3M-24
+                                                          Side (Radial)
+
+
+
+
+       Medium                   Clean, dry air (40 micron filter)                               Pressure Range                Air Flow
+                                                                                                28" Hg Vac. to 105 psig       25 l/min @ 100 psig
+       Power Consumption        0.67 watts
+       Temperature Range        32 to 180˚F                                                     Options Suffix
+       Response Time            5 to 10 ms (nominal)                                            Nitrile Seals                 (blank)
+                                                                                                FKM Seals                     -V
+       Operating Range          90 to 150% of rated voltage                                     EPDM Seals1                   -E
+       Voltage                  12 VDC or 24 VDC; other voltages available                      Silicone Seals1               -S
+                                                                                                Diode2                        -D
+       Ports                    #10-32
+       Seals                    Nitrile standard; FKM, EPDM1, and silicone1 available       Example Part Numbers: EVN-2M-12-V; ETN-3M-24
+
+       More Details             clippard.com/link/ecn
+                                                                                            1
+                                                                                                Minimum order quantity required for EPDM or silicone seals
+                                                                                            2
+                                                                                                Diode available on ECN (pin connector) models only
+       See p. 10 for mounting option schematics
+
+
+
+
+18   Electronic Valves
+INTRINSICALLY SAFE MOUSE VALVES
+2-WAY & 3-WAY N.C. VALVES, IN-LINE & MANIFOLD
+                                                  #10-32 thd. inlet
+
+
+
+
+                             1.810
+
+
+
+
+                                                                                                      g
+                             0.156
+
+
+
+
+                                                                                                  psi
+
+
+
+
+                                                                                                                    sig
+                                                                                                            sig
+                                                                                               05
+
+
+
+
+                                                                                                                  5p
+                                                                                                          0p
+                                                                                             o1
+      2-Way N.C.             3-Way Fully-Ported
+
+
+
+
+                                                                                                                  o2
+                                                                                                      o5
+                                                                                           c. t
+
+
+
+
+                                                                                                             c. t
+                                                                                                    c. t
+    In-Line Mount              Manifold Mount
+
+
+
+
+                                                                                          Va
+
+
+
+
+                                                                                                            Va
+                                                                                                  Va
+
+
+
+
+                                                                                                                                                                      ELECTRONIC VALVES
+                                                                                            Pressure Range             In-Line Mount       Manifold Mount
+                                                                                         •			EI-2-15.5                                      EI-2M-15.5
+                                                                                                    •		 EI-2-15.5-L                         EI-2M-15.5-L
+                                                                      0.025” Pin
+        2-Way
+                                                                      Connector          		                  •          EI-2-15.5-H         EI-2M-15.5-H
+        Normally-
+        Closed                                                                           •			 EI-2-15.5-C                                   EI-2M-15.5-C
+                                                                                                    •		 EI-2-15.5-LC                        EI-2M-15.5-LC
+                                         ECO-3M                       18 Gauge
+                                                                       Leads             		 •                           EI-2-15.5-HC        EI-2M-15.5-HC
+
+                                                                                         •			EI-3-15.5                                      EI-3M-15.5
+
+                                                                      0.025” Pin                    •		 EI-3-15.5-L                         EI-3M-15.5-L
+        3-Way
+                                                                      Connector          		                  •          EI-3-15.5-H         EI-3M-15.5-H
+        Normally-
+        Closed                                                                           •			 EI-3-15.5-C                                   EI-3M-15.5-C
+                                                                                                    •		 EI-3-15.5-LC                        EI-3M-15.5-LC
+                                                                      18 Gauge
+                                                                       Leads             		 •                           EI-3-15.5-HC        EI-3M-15.5-HC
+
+                                                                                         •			EIO-3-15.5                                     EIO-3M-15.5
+
+                                                                                                   •		 EIO-3-15.5-L                         EIO-3M-15.5-L
+        3-Way                                                         0.025” Pin
+        Fully-                                                        Connector           		                 •          EIO-3-15.5-H        EIO-3M-15.5-H
+        Ported
+                                                                                         •			 EIO-3-15.5-C                                  EIO-3M-15.5-C
+
+                                                                                                   •		 EIO-3-15.5-LC                        EIO-3M-15.5-LC
+                                                                       18 Gauge
+                                                                                         		                  •          EIO-3-15.5-HC       EIO-3M-15.5-HC
+                                                                        Leads
+
+Medium                   Clean, dry air (40 micron filter)                             Pressure Range               Air Flow                   Options Suffix
+                                                                                       28" Hg Vac. to 105 psig      17 l/min @ 100 psig        (blank)
+Power Consumption        0.67 watts
+                                                                                       28" Hg Vac. to 50 psig       14 l/min @ 50 psig         -L
+Temperature Range        32 to 104˚F                                                   28" Hg Vac. to 25 psig       12.5 l/min @ 25 psig       -H
+Response Time            5 to 10 ms (nominal)
+                                                                                       Options Suffix
+Operating Range          90 to 150% of rated voltage
+                                                                                       Nitrile Seals                (blank)
+Voltage                  15.5 VDC                                                      FKM Seals                    -V
+                                                                                       EPDM Seals1                  -E
+Ports                    #10-32 and manifold mount
+Seals                    Nitrile standard; FKM and EPDM1 available                 Example Part Numbers: EIO-3-15.5-LC; EI-2-15.5
+
+More Details             clippard.com/link/analytical                              1
+                                                                                       Minimum order quantity required for EPDM seals
+See p. 10 for mounting option schematics
+                                                                                                                                        877-245-6247 | clippard.com   19
+

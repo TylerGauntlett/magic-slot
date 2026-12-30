@@ -1,0 +1,143 @@
+               EV SERIES ELECTRONIC VALVES
+
+
+                                                                                               Coil Resistance             218 (12V), 864 (24V)
+                                                                                               Connection                  Pin connector, spade terminals, radial wire leads,
+                                                                                                                           or axial wire leads
+                                                                                               Current                     0.055A (12V), 0.028A (24V)
+                                                                                               Cycle Life                  >1,000,000,000 (ideal applications)
+                                                                                               Filtration                  40 micron filter (recommended)
+                                                                                               Function                    2-way normally-open or normally-closed; 3-way
+                                                                                                                           normally-open, normally-closed, or fully ported
+                                                                                               Leak Rate                   0.1 sccm
+                                                                                               Material, Body              Nickel-plated brass, ENP carbon steel, nickel iron
+               Clippard's original EV series valve design is a deceptively                                                 alloy, 300 series stainless steel
+               simple arrangement featuring a remarkably quiet, low                            Material, Seals             Nitrile standard; FKM, EPDM1 and silicone1 available
+               power operation. The Clippard "spider" is the only moving
+                                                                                               Material, Spring            Nickel alloy
+               part, and its motion to operate the valve is a mere 0.007"
+                                                                                               Material, Wetted            ENP brass, nickel alloy, stainless steel, ENP steel
+               travel. As a result, this valve features an exceptionally
+               long life—proven to last over 1,000,000,000+ cycles.                            Max. Flow                   17 l/min @ 100 psig (7 bar), 14 l/min @ 50 psig
+               Low voltage DC inputs move the spider, generating                                                           (3.4 bar), or 12.5 l/min @ 25 psig (1.7 bar)
+               extremely fast response times of 5 to 10 milliseconds while                     Max. psig                   105 (7.2 bar)
+               using only 0.67 watts of power. The EV series is cool running                   Medium                      Clean, dry air and compatible gases
+               and its compact, lightweight design makes it easy to mount
+                                                                                               Mount                       In-line or manifold
+               in small spaces.
+                                                                                               Number of Ports             2 or 3
+                                                                                               Operating Pressure          25, 50, or 100 psig (7, 3.4, or 1.7 bar)
+               Also available in high flow, oxygen clean, analytical,
+               corrosion-resistant, N.O. manifold, and proportional                            Operating Temp. Range       32 to 180˚F (0 to 82˚C)
+               versions.                                                                       Orifice                     0.060", 0.040", or 0.025" (1.52, 1.02, or 0.64 mm)
+                                                                                               Port, Exhaust               #10-32 or M5 (3-way)
+                                          TYPICAL FLOW                                         Port, Inlet                 Manifold: #10-32 or M5 male stud
+               20                                                                                                          In-Line: #10-32 or M5 female
+
+                0
+                                                                                               Port, Outlet                #10-32 or M5 (in-line)
+                                                                                               Response Time               5 to 10 ms (nominal) @ 25 psig (1.7 bar)
+               15
+Flow (l/min)
+
+
+
+
+                                                                                               Voltage                     12 or 24 VDC
+                0
+                                                                                               Voltage Operating Range 90 to 150%
+               10                                                                              Wattage                     0.67 watts (nominal)
+
+                0                                                                              More Details                clippard.com/link/ev-series
+
+                5                                       17 l/min @ 100 psig                   Minimum order quantity required
+                                                                                               1
+
+
+                                                        14 l/min @ 50 psig (L)
+
+                0                                       12.5 l/min @ 25 psig (H)              Does your application have requirements beyond what
+                                                                                               is listed? Contact Clippard to discuss how this valve can be
+                0
+                     0    10    20   30    40   50    60      70       80           90   100
+                                                                                               modified to meet your specific needs.
+
+                                          Pressure (psig)
+                    EV Series
+                               Inline Mount                                                                  Manifold Mount
+                  2-Way, 3-Way, and 3-Way Fully-Ported                                             2-Way, 3-Way, and 3-Way Fully-Ported
+
+                                                          3-Way Fully-Ported:                                                                  3-Way Fully-Ported:
+                                                          N.O. Inlet                                                                           N.O. Inlet
+                                             3                                                                                   3
+                                                          N.C. Exhaust                                                                         N.C. Exhaust                 2-Way
+                                                          3-Way: Exhaust                                                                       3-Way: Exhaust
+
+                                                                                                                                                                                       1                2
+
+                           1.722”                                                                                1.722”
+                   1.560” (43.7)                                                                         1.560” (43.7)
+                  (39.6)                                                                                (39.6)
+
+
+2-Way                                                           Outlet 2                2-Way
+& 3-Way:                                                                                & 3-Way:                                                                            3-Way
+Inlet         1                                                                         Inlet
+                                                                                                                                                0.151” (3.8)
+                                     0.870” (22.1) dia.                                                                                                                                1                2
+3-Way                                                                                   3-Way
+Fully-Ported:                                                                           Fully-Ported:                     0.870” (22.1) dia.
+N.O. Exhaust,                                                                           N.O. Exhaust,
+                                                                                                                                                               2-Way
+                                                                                                                                                                                       3
+N.C. Inlet                                                                              N.C. Inlet
+                                                                                                                                                               & 3-Way: 1
+                                                                                                    2 outlet                                                   Inlet
+                          0.500”
+                          (12.7)                                                                                                                               3-Way
+                                                                                                                                                               Fully-Ported:
+                                                          #6-32 (M3x0.5) Thd. x 0.218” (5.5)                                                                   N.O. Exhaust,
+                                                          Deep Mtg. Holes                               0.215” (5.5)                                           N.C. Inlet
+
+
+
+
+Dimensions shown are in inches (millimeters listed in parentheses).
+Visit clippard.com for more detailed 2D and 3D drawings.
+                                                                                                                                                                                              Myriad Pro, 10 pt & 7pt
+                                                                                                                                                                                              Black, 0.5 stroke
+
+
+
+                                                                      ORDERING INFORMATION
+
+    ❑                  E                ❑                   ❑                -            ❑                  ❑                   -               ❑                  ❑                  ❑               ❑
+                                                                                                             Mounting                                                          Seals
+                Connection                                                                                   (blank) In-Line (#6-32 or M3)                                     (blank) Nitrile
+                C         Pin Connector                                      Function                        M       Manifold                                                  V       FKM
+                T         Spade Terminals                                                                                                                                      E       EPDM1
+                                                                             2         2-Way
+                V         Radial Wire Leads                                                                                                                                    S       Silicone1
+                                                                             3         3-Way                              Voltage
+                W         Axial Wire Leads                                                                                                                                     F       FFKM
+                                                                                                                          12 12 VDC
+    Units                                            Top Port                                                             24 24 VDC                                               Options
+    (blank) Imperial                                 (blank) No Top Port                                                                                                          (blank) None
+    M-      Metric                                   O       #10-32 or M5 Female                                                                                                  D       Diode2
+                                                                                                        Pressure Range                                                            K       Krytox Lube
+                                                                                                        (blank) Vac. to 105 psig - 17 l/min @ 100 psig (7 bar)
+                                                                                                        L       Vac. to 50 psig - 14 l/min @ 50 psig (3.4 bar)
+                                1
+                                    Minimum order quantity required                                     H       Vac. to 25 psig - 12.5 l/min @ 25 psig (1.7 bar)
+                                2
+                                    Available on pin connector (EC) models only
+
+
+
+         Example Part Number:                                                                                                                       For more info, scan the
+         EC-3-12                                                                                                                                    QR code or visit
+                                                                                                                                                    clippard.com/link/ev-series
+
+
+TDS EV-01, Rev. 011524 (2/2)                                                                                                                                           877-245-6247 | clippard.com
+
