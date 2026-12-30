@@ -1,9 +1,11 @@
 """The twin's stalled track motor (T-0390): lost steps, `track_slips` as machine.cfg's `_TRACK` keeps it (T-0369), a turned bridge."""
 import random
+import re
 from pathlib import Path
 
 import pytest
 
+import movetime as M
 import params as P
 import twin as T
 
@@ -116,6 +118,146 @@ def test_the_wall_is_counted_right_by_a_cart_that_lags():
 def test_the_twins_limit_is_the_firmwares():
     text = (Path(__file__).resolve().parents[1] / "klipper/config/machine.cfg").read_text()
     assert f"variable_slip_steps: {round(P.TRACK_SLIP_MM / P.TRACK_POLE_PAIR_MM * 64)}" in text
+    assert re.findall(r"^variable_look_every: (\d+)$", text, re.M) == [str(P.TRACK_LOOK_EVERY)] == [str(machine().look_every)]
+
+
+# ---- the look on a level change (T-0494, T-0520; ICD-03 section 4) ------------------------------------------------------
+
+LOW, HIGH = 3, 20                                                 # storage on the bottom and the top level, a neighbour on each side
+
+
+def changes(t, n):
+    """`n` changes of level, each by a GOTO_POCKET."""
+    for _ in range(n):
+        t.goto_pocket(HIGH if t.level == 0 else LOW)
+
+
+def test_the_two_pockets_are_on_two_levels():
+    t = machine()
+    assert (t.pockets[LOW].level, t.pockets[HIGH].level) == (0, 1)
+
+
+def test_every_fifth_level_change_with_the_pump_off_looks_and_no_other_travel():
+    t = machine()
+    for n in range(1, 16):
+        changes(t, 1)
+        t.goto_pocket(t.at + 1), t.goto_pocket(t.at - 1)          # on one level: not counted
+        assert t.track_looks == n // P.TRACK_LOOK_EVERY
+    assert t.track_slips == 0 and t.time_by["look"] == pytest.approx(3 * M.look_s())
+    t.look_every = 0
+    changes(t, 12)
+    assert t.track_looks == 3
+
+
+def test_a_look_takes_what_was_measured_on_the_simulated_board():
+    assert M.look_s() == pytest.approx(1.24) and M.track_search_s() == pytest.approx(33.0)
+    clocks = []
+    for every in (1, 0):
+        t = machine()
+        t.look_every, before = every, t.clock_s
+        t.goto_pocket(LOW)
+        clocks.append(t.clock_s - before)
+        assert t.path[0][2] == 1 and t.path[-1][2] == 0
+    assert clocks[0] - clocks[1] == pytest.approx(M.look_s())
+
+
+def test_a_change_with_a_card_on_the_cup_neither_looks_nor_counts_and_park_does_not_either():
+    t = machine()
+    t.load(LOW, ["a", "b"])
+    changes(t, P.TRACK_LOOK_EVERY - 1)                            # an even number: the lift is at the top, the next change is the fifth
+    t.goto_pocket(HIGH - 1), t.park()
+    t.look_every += 1
+    pick(t, LOW)                                                  # that one, with the pump off: the next is due
+    t.look_every -= 1
+    assert t.track_looks == 0
+    changes(t, 6)
+    assert t.track_looks == 0, "a held card"
+    assert place(t, LOW) == "in"
+    t.park()
+    assert t.track_looks == 0 and t.level == 1, "PARK changes level by itself"
+    t.goto_pocket(LOW)
+    assert t.track_looks == 1
+
+
+@pytest.mark.parametrize("count", ["home", "restart", "look", "idle"])
+def test_any_count_starts_the_five_again(count):
+    t = machine()
+    changes(t, P.TRACK_LOOK_EVERY - 1)
+    if count == "home":
+        t.home()
+    elif count == "restart":
+        t.firmware_restart(), t.home()
+    elif count == "idle":
+        t.wait(P.IDLE_TIMEOUT_S), t.home()
+    else:
+        changes(t, 1)
+    before = t.track_looks
+    changes(t, P.TRACK_LOOK_EVERY - 1)
+    assert t.track_looks == before
+    changes(t, 1)
+    assert t.track_looks == before + 1
+
+
+@pytest.mark.parametrize("pairs", [1, 3])
+def test_the_look_ends_a_stall_and_counts_it_once_and_leaves_the_bridge_turned(pairs):
+    t = machine()
+    jam(t, pairs, 0.4, pocket=HIGH)
+    changes(t, P.TRACK_LOOK_EVERY - 1)
+    assert t.track_slips == 0 and t.track_off_mm != 0.0
+    changes(t, 1)
+    assert t.track_slips == 1 and t.track_off_mm == 0.0 and t.homed and t.bridge_turn_mm == -0.4
+    changes(t, 2 * P.TRACK_LOOK_EVERY)
+    t.home()
+    assert t.track_slips == 1
+
+
+def test_a_stall_on_the_way_to_the_tower_is_found_there_and_one_on_the_way_out_is_not():
+    for skip, slips in ((0, 1), (1, 0)):
+        t = machine()
+        t.goto_pocket(HIGH)
+        t.look_every = 1
+        real = t._jams
+        t._jams = lambda direction, left=[skip]: real(direction) if not left[0] else left.__setitem__(0, left[0] - 1)
+        t.stall_track(2, 0.0)
+        t.goto_pocket(LOW)
+        assert (t.track_slips, abs(t.track_off_mm)) == (slips, 0.0 if slips else 2 * P.TRACK_POLE_PAIR_MM)
+
+
+@pytest.mark.parametrize("message, seconds", [(T.HOME_NO_TRIGGER_X, M.track_search_s()), (T.HOME_STILL_TRIGGERED_X, M.look_s())])
+@pytest.mark.parametrize("name", T.LOOK_COMMANDS)
+def test_a_look_that_does_not_find_the_switch_fails_the_travel_with_the_lift_where_it_was(name, message, seconds):
+    t = machine()
+    to = {"goto_station": t.layout.station[0], "tray_release": t.layout.trays[0]}.get(name, HIGH)
+    level = t.wall.position(to)[2]
+    args = {"goto_station": (), "cal_touch": (to, 0.0, 0.0)}.get(name, (to,))
+    t.goto_pocket(LOW if level else HIGH)
+    t.fail_next(name, message)
+    if name == "goto_pocket":                                     # a call that does not look leaves it waiting
+        t.goto_pocket(LOW + 1)
+        assert t.homed
+    t.look_every, was, clock = 1, t.level, t.clock_s
+    with pytest.raises(T.KlipperError) as err:
+        getattr(t, name)(*args)
+    assert err.value.code is None and err.value.message == message
+    assert t.level == was != level and t.x_mm == 0.0 and t.path[-1][2] == was and not t.homed and t.state == "ready"
+    assert t.at is None and not t.at_station and not t.over_pocket and t.clock_s - clock > seconds and t.track_slips == 0
+    with pytest.raises(T.MotionError) as refused:
+        t.goto_pocket(LOW)
+    assert refused.value.code == "E_NOT_HOMED"
+    t.home()
+    assert t.track_slips == 1, "the next HOME that ends counts it (ICD-03 section 3 b)"
+    getattr(t, name)(*args)                                       # once only
+    assert t.level == level
+
+
+def test_only_the_commands_of_goto_can_fail_at_a_look():
+    t = machine()
+    for name in ("park", "measure_wall", "touch"):
+        with pytest.raises(ValueError):
+            t.fail_next(name, T.HOME_NO_TRIGGER_X)
+    for message in (T.HOME_NO_TRIGGER, T.HOME_STILL_TRIGGERED):   # the lift's switch is not looked at
+        with pytest.raises(ValueError):
+            t.fail_next("goto_pocket", message)
 
 
 def pick(t, pocket):
