@@ -1201,7 +1201,7 @@
     13,
     26
    ],
-   "size_tag": "[verified: https://www.zoro.com/schmalz-bellow-suction-cup-15-10010600086/i/G911938482, 2026-12-04] pad 13 mm, overall height 26 mm",
+   "size_tag": "[verified: https://media.schmalz.com/MAM_Library/Dokumente/Datenblatt_Artikel/1/100/10010600086/12de301843bf_Datasheet_Article_10.01.06.00086_en-EN.pdf, 2026-12-30] 21 mm to the nut's shoulder and 5 mm of M5 thread, 13 mm across with the bellows pressed (relaxed it is drawn slimmer)",
    "position_mm": null,
    "rotation_deg": [
     0,
@@ -1212,8 +1212,9 @@
     "cup-fitting"
    ],
    "source": "docs/decisions/ADR-0002-pick-head.md",
+   "model": "fsga11",
    "replaced_by": "T-0060 (head)",
-   "note": "bom.csv has two: one on the head, one spare.",
+   "note": "bom.csv has two: one on the head, one spare. Drawn relaxed in every frame (T-0536).",
    "outside": false,
    "cad": {
     "ref": "envelope:head",
@@ -1236,17 +1237,17 @@
    "name": "Push-in fitting, M5 to 4 mm tube, SMC KQ2H04-M5A",
    "lane": "mech",
    "category": "pneumatics",
-   "shape": "cyl",
+   "shape": "box",
    "size_mm": [
-    8,
-    8,
+    9.24,
+    10,
     14.7
    ],
-   "size_tag": "[verified: https://www.smcpneumatics.com/newKQ2Hmetric-m-r.html, 2026-12-05] KQ2H04-M5A row of SMC's table: 8 across flats (H), 17.7 overall with the M5 thread (L), 14.7 above the thread (A); the table states no unit and SMC's tables are in mm; drawn 8 x 8 x 14.7 (was 10 x 10 x 12)",
+   "size_tag": "[verified: https://docs.rs-online.com/35f3/A700000013284524.pdf, 2026-12-30] p. 9, KQ2H04-M5: 8 mm across flats (9.24 over the corners), release button 7.7 x 10, 14.7 long over the thread; 3 mm of thread go into the plunger",
    "position_mm": null,
    "rotation_deg": [
     0,
-    0,
+    90,
     0
    ],
    "connects_to": [
@@ -1254,8 +1255,9 @@
     "w-loop-beam"
    ],
    "source": "demo/components.json (placed by T-0103 on judgement)",
+   "model": "kq2h04_m5a",
    "replaced_by": "T-0060",
-   "note": "bom.csv has two: one here, one with the spare cup.",
+   "note": "bom.csv has two: one here, one with the spare cup. Its thread is in the plunger's side, pointing along +x, as cad/parts/pick_head.py has it (HUB_X, PORT_Z); until T-0536 it was drawn upright over the cup.",
    "outside": false,
    "cad": {
     "ref": "envelope:head",
@@ -1265,11 +1267,11 @@
      0
     ],
     "offset_mm": [
+     12.65,
      0,
-     0,
-     32
+     31.2
     ],
-    "tag": "[assumed] where the part sits in cad's box: this lane's placement (T-0110)."
+    "tag": "[assumed] cad's own place for it in the head: its shoulder on the hub's face, 5.3 from the cup's axis, 31.2 over the lip (cad/parts/pick_head.py; T-0536)"
    }
   },
   {
@@ -1907,7 +1909,7 @@
     61,
     27
    ],
-   "size_tag": "[verified: https://shop12456.sfstatic.io/upload_dir/shop/slangepumper/catalogues/Kamoer-OEM-Catalogue-2025.pdf, 2026-12-29] p. 30: 61 x 27 x 27; ports' place [assumed]",
+   "size_tag": "[verified: https://shop12456.sfstatic.io/upload_dir/shop/slangepumper/catalogues/Kamoer-OEM-Catalogue-2025.pdf, 2026-12-29] p. 30: 61 x 27 x 27; its form and its ports [assumed] until B-002 (cad/bought/kvp04.py)",
    "position_mm": [
     262.5,
     41.5,
@@ -1925,8 +1927,9 @@
    ],
    "fidelity": "concept",
    "source": "cad/parts/bin_shell.py (T-0183 draws its seat; place from lanes/mech/base_layout.py, T-0089)",
+   "model": "kvp04",
    "replaced_by": null,
-   "note": "Base 2's front compartment, long side front to back, on four rubber feet standing in collars printed in the floor (T-0183). How its round motor sits on them: T-0413.",
+   "note": "Base 2's front compartment, long side front to back, on four rubber feet standing in collars printed in the floor (T-0183). How its round motor sits on them: T-0413. Drawn with its ports to the back, the suction port on top; it is round, so it can be laid any way round (T-0536).",
    "outside": false
   },
   {
@@ -1960,8 +1963,9 @@
    ],
    "fidelity": "concept",
    "source": "cad/parts/bin_shell.py (T-0183 draws its seat; place from lanes/mech/base_layout.py, T-0089)",
+   "model": "ev3",
    "replaced_by": null,
-   "note": "Upright on base 2's deck, ports left and right, vent hole on top. Its two #6-32 screws up through the deck are not drawn (T-0413).",
+   "note": "Upright on base 2's deck, IN left and OUT right, its two leads over OUT, vent hole on top. Its two #6-32 screws up through the deck are not drawn (T-0413).",
    "outside": false
   },
   {
@@ -1976,7 +1980,7 @@
     25,
     10
    ],
-   "size_tag": "[assumed] 37 x 25 x 10 mm",
+   "size_tag": "[assumed] 37 x 25 x 10 mm is the room cad keeps on the deck for a tee lying down; the tee itself is 30.6 long, 8.2 thick and 20.3 from the deck to its third mouth [verified: https://docs.rs-online.com/35f3/A700000013284524.pdf, 2026-12-30] p. 19",
    "position_mm": [
     372.5,
     111,
@@ -1995,8 +1999,9 @@
    ],
    "fidelity": "concept",
    "source": "cad/parts/bin_shell.py (T-0183 draws its seat; place from lanes/mech/base_layout.py, T-0089)",
+   "model": "kq2t04",
    "replaced_by": null,
-   "note": "On base 2's deck, held by a cable tie through two slots (T-0183); 34 mm from the track loop's fixed end at x 425.",
+   "note": "On base 2's deck; cad's two slots are for one cable tie along it (T-0183). Drawn standing, its third mouth up, 10.3 mm out of the room cad keeps: lying down, a tube bent at 10 mm has no way out of that mouth between the cables' coil in front and the track trough behind (T-0536). 34 mm from the track loop's fixed end at x 425.",
    "outside": false
   },
   {
@@ -2011,7 +2016,7 @@
     25.4,
     8.0
    ],
-   "size_tag": "[assumed] 25.4 x 25.4 x 8 mm board: the page's board drawing is an image this session could not read; sensor 5 x 5 mm [verified: https://learn.sparkfun.com/tutorials/sparkfun-qwiic-micropressure-hookup-guide/hardware-overview, 2026-12-09], port for a 2.5 mm tube [verified: https://www.sparkfun.com/sparkfun-qwiic-micropressure-sensor.html, 2026-12-09]",
+   "size_tag": "[verified: https://learn.sparkfun.com/tutorials/sparkfun-qwiic-micropressure-hookup-guide/all, 2026-12-30] board 25.4 mm square; the box's 8 mm of height [assumed]: the port ends 7.5 over the board's underside, as drawn; port 2.5 mm across [verified: https://www.farnell.com/datasheets/2548296.pdf, 2026-12-30]",
    "position_mm": [
     162.5,
     107.5,
@@ -2029,6 +2034,7 @@
    ],
    "fidelity": "concept",
    "source": "cad/parts/bin_shell.py (T-0183 draws its seat; place from lanes/mech/base_layout.py, T-0089)",
+   "model": "sen16476",
    "replaced_by": null,
    "note": "On base 1's deck on two M2.5 bosses 3 mm tall (T-0183, T-0412), 60 mm from the Pi's I2C pins. ADR-0019: replaces the Adafruit MPRLS breakout (S-010, now bench only).",
    "outside": false
@@ -2594,9 +2600,14 @@
    "size_tag": "[assumed] four thin wires in one 3 mm bundle; the cable is 150 mm long (register S-050)",
    "points_mm": [
     [
-     155,
+     150.3,
      107.5,
-     -36
+     -41
+    ],
+    [
+     140,
+     110,
+     -38
     ],
     [
      120,
@@ -2863,13 +2874,18 @@
     ],
     [
      300,
-     60,
+     45,
      -28
     ],
     [
-     270,
-     45,
-     -36
+     275,
+     14,
+     -30
+    ],
+    [
+     262.5,
+     11.5,
+     -40
     ]
    ],
    "closed": false,
@@ -2901,24 +2917,24 @@
      -38
     ],
     [
-     334,
-     80,
+     338,
+     84,
      -20
     ],
     [
-     330,
-     86,
-     -7
-    ],
-    [
-     324,
+     334,
      98,
-     -7
+     -12
     ],
     [
-     320,
-     106,
-     -16
+     330,
+     109,
+     -12
+    ],
+    [
+     326.1,
+     111,
+     -15.3
     ]
    ],
    "closed": false,
@@ -3384,18 +3400,28 @@
    "points_mm": [
     [
      262.5,
-     68,
-     -38
+     72,
+     -38.5
     ],
     [
-     280,
-     94,
-     -22
+     262.5,
+     84,
+     -38.5
     ],
     [
-     304,
+     272,
+     100,
+     -40
+    ],
+    [
+     290,
      111,
-     -42
+     -42.6
+    ],
+    [
+     305.6,
+     111,
+     -42.6
     ]
    ],
    "closed": false,
@@ -3419,15 +3445,15 @@
    "category": "pneumatics",
    "kind": "tube",
    "diameter_mm": 4,
-   "size_tag": "[verified: https://www.zoro.com/zoro-select-tubing-poly-4mm-od-200-psi-red-pu04mar/i/G0334485/, 2026-12-05] (Zoro Select PU04MAR, register S-011 since T-0136) 4 mm outside diameter",
+   "size_tag": "[verified: https://pneumaticdepot.com/u-5-32-2-5-100f-w.html, 2026-12-29] (U 5/32-2.5, white, register S-011 since T-0533) 4 mm outside diameter",
    "points_mm": [
     [
-     326,
+     324.4,
      111,
-     -42
+     -42.6
     ],
     [
-     354,
+     357.2,
      111,
      -42
     ]
@@ -3453,17 +3479,22 @@
    "category": "pneumatics",
    "kind": "tube",
    "diameter_mm": 4,
-   "size_tag": "[verified: https://www.zoro.com/zoro-select-tubing-poly-4mm-od-200-psi-red-pu04mar/i/G0334485/, 2026-12-05] (Zoro Select PU04MAR, register S-011 since T-0136) 4 mm outside diameter",
+   "size_tag": "[verified: https://pneumaticdepot.com/u-5-32-2-5-100f-w.html, 2026-12-29] (U 5/32-2.5, white, register S-011 since T-0533) 4 mm outside diameter",
    "points_mm": [
     [
-     354,
-     106,
-     -40
+     372.5,
+     111,
+     -26.7
     ],
     [
-     346,
-     101,
-     -32
+     372.5,
+     111,
+     -20
+    ],
+    [
+     364,
+     104,
+     -11
     ],
     [
      342,
@@ -3487,13 +3518,23 @@
     ],
     [
      200,
-     95,
-     -25
+     92,
+     -20
     ],
     [
      176,
-     105,
-     -38
+     104,
+     -20
+    ],
+    [
+     164.5,
+     107.5,
+     -24
+    ],
+    [
+     162.5,
+     107.5,
+     -36.5
     ]
    ],
    "closed": false,
@@ -3517,10 +3558,10 @@
    "category": "pneumatics",
    "kind": "tube",
    "diameter_mm": 4,
-   "size_tag": "[verified: https://www.zoro.com/zoro-select-tubing-poly-4mm-od-200-psi-red-pu04mar/i/G0334485/, 2026-12-05] (Zoro Select PU04MAR, register S-011 since T-0136) 4 mm outside diameter; 2.0 m pump to cup (ADR-0002)",
+   "size_tag": "[verified: https://pneumaticdepot.com/u-5-32-2-5-100f-w.html, 2026-12-29] (U 5/32-2.5, white, register S-011 since T-0533) 4 mm outside diameter; 2.0 m pump to cup (ADR-0002)",
    "points_mm": [
     [
-     391,
+     387.8,
      111,
      -42
     ],
@@ -3639,7 +3680,7 @@
    "category": "wiring",
    "kind": "tube",
    "diameter_mm": 4,
-   "size_tag": "[verified: https://www.zoro.com/zoro-select-tubing-poly-4mm-od-200-psi-red-pu04mar/i/G0334485/, 2026-12-05] (Zoro Select PU04MAR, register S-011 since T-0136) 4 mm outside diameter; the wires beside and under it are not drawn",
+   "size_tag": "[verified: https://pneumaticdepot.com/u-5-32-2-5-100f-w.html, 2026-12-29] (U 5/32-2.5, white, register S-011 since T-0533) 4 mm outside diameter; the wires beside and under it are not drawn",
    "points_mm": [
     [
      24.0,
@@ -3880,7 +3921,7 @@
    "category": "wiring",
    "kind": "tube",
    "diameter_mm": 4,
-   "size_tag": "[verified: https://www.zoro.com/zoro-select-tubing-poly-4mm-od-200-psi-red-pu04mar/i/G0334485/, 2026-12-05] (Zoro Select PU04MAR, register S-011 since T-0136) 4 mm outside diameter; the wires beside it are not drawn",
+   "size_tag": "[verified: https://pneumaticdepot.com/u-5-32-2-5-100f-w.html, 2026-12-29] (U 5/32-2.5, white, register S-011 since T-0533) 4 mm outside diameter; the wires beside it are not drawn",
    "points_mm": [
     [
      34.0,
@@ -4169,9 +4210,19 @@
      ]
     },
     [
-     -37,
+     -9,
+     150,
+     81
+    ],
+    [
+     -6,
      155.5,
-     82
+     77
+    ],
+    [
+     -17,
+     155.5,
+     74.3
     ]
    ],
    "closed": false,
@@ -4192,7 +4243,7 @@
    "fidelity": "designed",
    "source": "docs/interfaces/ICD-02-electrical.md",
    "replaced_by": "T-0071, T-0060",
-   "note": "Not a chain: the tube and the cup switch pair lie on the beam's flat (ADR-0016 Amendment 3), from the root (point 0) to over the head (point 2), then drop to the fitting. No register row of its own: the tube is S-011.",
+   "note": "Not a chain: the tube and the cup switch pair lie on the beam's flat (ADR-0016 Amendment 3), from the root (point 0) to over the head (point 2), then turn round into the fitting's mouth, which points along +x (cad/parts/pick_head.py; how the tube really turns back there is not drawn by cad). No register row of its own: the tube is S-011.",
    "cad": {
     "ref": "envelope:beam band",
     "points": [

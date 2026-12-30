@@ -22,7 +22,8 @@ from pathlib import Path
 
 from build123d import Pos, Rot
 
-from . import coupler_5x8, d2f, khk_ss1_20a, nema11, nema17, nema17_39, s016, t8_nut, t8_screw, vslot2020
+from . import (coupler_5x8, d2f, ev3, fsga11, khk_ss1_20a, kq2h04_m5a, kq2t04, kvp04, nema11, nema17, nema17_39, s016, sen16476, t8_nut, t8_screw,
+               vslot2020)
 
 ROOT = Path(__file__).resolve().parents[2]
 FIRMWARE = ROOT / "simulation" / "klipper" / "config" / "machine.cfg"
@@ -204,6 +205,13 @@ LOOSE = {
     "s016_spring": (s016, "S-016", "Lee Spring CI 010D 13 S316 compression spring"),
     "t8_nut": (t8_nut, "S-021", "T8 x 8 plain flange nut, brass, Pololu 2688 (ADR-0016 C8)"),
     "khk_ss1_20a": (khk_ss1_20a, "S-044", "KHK SS1-20A spur gear, module 1, 20 teeth"),
+    # the air parts (T-0536): several bodies each, one a colour; the pump's and the valve's sizes wait for B-002, each in its one file
+    "fsga11": (fsga11, "S-005", "Schmalz FSGA 11 SI-55 M5-AG bellows suction cup"),
+    "kq2h04_m5a": (kq2h04_m5a, "S-012", "SMC KQ2H04-M5A push-in fitting, M5 to 4 mm tube"),
+    "kq2t04": (kq2t04, "S-014", "SMC KQ2T04-00A push-in tee, 4 mm tube"),
+    "sen16476": (sen16476, "S-049", "SparkFun Qwiic MicroPressure SEN-16476"),
+    "kvp04": (kvp04, "S-007", "Kamoer KVP04-1.1-24 vacuum pump"),
+    "ev3": (ev3, "S-089", "Clippard EV-3-24 three-way valve"),
 }
 
 
