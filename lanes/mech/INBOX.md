@@ -2,8 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0379: ICD-01 section 6 has the two rows and the trough keep-out names the exception, so **T-0247** need not add them. → see `lanes/cad/findings/T-0379.md`
-- from T-0365: `PLATE_BOLT_CB` is 7.5 × 6.0 and `LC_M3_CB` is the head's seat, 5.5; → see `lanes/cad/findings/T-0365.md`
 - from T-0369: nothing changes. → see `lanes/fw/findings/T-0369.md`
 - from T-0371: ADR-0016 Amendment 2's part table still calls the mast cap "next free ID, P-012"; → see `lanes/sys/findings/T-0371.md`
 - from T-0375: (1) nothing tensions the reach belt: no tensioner is drawn and the 15 N a strand is assumed. → see `lanes/docs/findings/T-0375.md`
@@ -62,3 +60,5 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0512: `lanes/mech/RECORD.md` lines 287 and 292 say "Not drawn" of parts that are drawn; → see `lanes/sys/findings/T-0512.md` (corrected in the review of #776; nothing left)
 - from T-0536: `base_layout.py`'s tee is 37 × 25 × 10 `[assumed]`; → see `lanes/demo/findings/T-0536.md`
 - from T-0541: ADR-0002 Amendment 1's 0.15 s to grip leaves the valve out: with it 0.17 s, and about 0.2 s to let go → see `lanes/cad/findings/T-0541.md`
+- from T-0552: `base_layout.py` reads the regulator's and the Pi plug's sizes from `cad/bought/`; → see `lanes/cad/findings/T-0552.md`
+- from T-0555: `base_layout.py` keeps 14 mm each side of the valve for a fitting; → see `lanes/demo/findings/T-0555.md`

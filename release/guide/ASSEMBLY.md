@@ -982,15 +982,15 @@ Nothing is plugged into the wall in this chapter. The Pi's power cord comes in l
 - **Check:** As in step 4.3: flat, no rocking, and an empty space under its whole length.
 - **If not:** As in step 4.3.
 
-### Step 4.9 · Lay the regulator between its four corners
+### Step 4.9 · Lay the regulator between its stops
 
 - **Parts:** 1 × regulator from 24 V to 5 V (S-057)
 - **Tools:** none
-- **Picture:** required (the regulator on its side, the end with the input terminals at the left, the groove for the rail toward the back) — `img/A-4.9.png`, not rendered yet
-- **Way round:** Flat on one of its two large sides, its long edge along the front wall. The end with the input terminals is at the left, the output end at the right: read the print beside the terminals. The groove for a metal rail faces back.
-- **Do:** In front of the Pi deck, lay the regulator down on the two low rails, between the four printed corners.
-- **Check:** It does not slide left, right or back, and air can pass under it. The lane along the front wall is free.
-- **If not:** If it does not go down, look for strings of plastic at the corners. Nothing holds it at the front or from above. That is meant: it comes out again when its wires are screwed on.
+- **Picture:** required (the regulator on its side, the printed face toward the front wall, the end with the input terminals at the left, the groove for the rail toward the back) — `img/A-4.9.png`, not rendered yet
+- **Way round:** Flat on one of its two large sides. The narrow face with the print looks to the front wall, the groove for a metal rail to the back. The end with the input terminals (`-Vin`, `+Vin`) is at the left, the output end at the right: read the print beside the terminals.
+- **Do:** In front of the Pi deck, lay the regulator down on the two low rails, between the printed stops.
+- **Check:** It lies flat on both rails and does not slide in any direction. Air can pass under it. The lane along the front wall is free.
+- **If not:** If it does not go down, it lies the wrong way round: it fits only with the print to the front and the input at the left. If it does lie so, look for strings of plastic at the stops. Nothing holds it from above. That is meant: it comes out again when its wires are screwed on.
 
 ### Step 4.10 · Screw the Pi to its deck
 
@@ -1099,10 +1099,10 @@ can see how far the wire goes. It takes 11 mm of bare wire
 - **Parts:** none
 - **Tools:** none
 - **Picture:** required (from inside: the jack in its cradle, the socket in the round hole, its terminals toward the bins) — `img/A-5.6.png`, not rendered yet
-- **Way round:** From inside the lift tower base. The hole is in the outer wall, near the front, 10 mm across. Below it is a cradle with two low cheeks. The terminals point toward the bins.
-- **Do:** Inside the lift tower base, push the socket into the round hole and lay the jack's body between the cheeks.
+- **Way round:** From inside the lift tower base. The hole is in the outer wall, near the front, 11 mm across, with three small ribs inside. Below it is a cradle with two low cheeks. The terminals point toward the bins.
+- **Do:** Inside the lift tower base, push the socket between the ribs of the round hole and lay the jack's body between the cheeks.
 - **Check:** From outside you can see into the socket, and the jack does not turn. It has no nut: the wall and the cradle hold it.
-- **If not:** If the socket does not go in, look for strings of plastic in the hole.
+- **If not:** If the socket does not go in, look for strings of plastic in the hole. The three ribs may be pressed flat, so push firmly; if it still stops, scrape them lower with a knife, a little at a time.
 
 ### Step 5.7 · Lay the fuse holder in its cradle
 
@@ -1202,7 +1202,7 @@ either side: a switch has no plus and minus.
 
 **A lever connector sits only where its wires are held on both sides and do not bend.** None goes into a cable chain.
 
-> OPEN: the valve, the pump and the regulator are in place since chapter 4, but `W06` to `W08` are not joined yet. `W06`, the pump: the plug at the end of its wires and their length, and so what is cut off before they go into the board's terminal `E0`; the pump's maker says its two wires may go either way round. `W07`, the valve: the same, and whether it has a plus. `W08`, the regulator: nothing is missing but its steps; the wire you mark + in step 6.8 goes to its plus, and it is lifted out of its corners for its wires → B-002 step 1 (`W06`, `W07`), T-0414 (the steps)
+> OPEN: the valve, the pump and the regulator are in place since chapter 4, but `W06` to `W08` are not joined yet. `W06`, the pump: the plug at the end of its wires and their length, and so what is cut off before they go into the board's terminal `E0`; the pump's maker says its two wires may go either way round. `W07`, the valve: the same, and whether it has a plus. `W08`, the regulator: nothing is missing but its steps; the wire you mark + in step 6.8 goes to its plus, and it is lifted out of its stops for its wires → B-002 step 1 (`W06`, `W07`), T-0414 (the steps)
 
 The pairs `W11` to `W14` reach the board through the cable chain of the cart. They are joined in chapter 17.
 
@@ -2926,10 +2926,10 @@ Keep the input/output bin, the one with three tray openings, for chapters 19 and
 - **Parts:** none
 - **Tools:** small flat screwdriver
 - **Picture:** required (the regulator's output end with the print beside its terminals; red at plus, black at minus) — `img/A-18.2.png`, not rendered yet
-- **Way round:** Lift the regulator out of its four corners in the Pi base. The output is the end that lay at the right. Read the print beside its terminals: red goes to plus, black to minus, each with its 6 mm end.
+- **Way round:** Lift the regulator straight up out of its stops in the Pi base. The output is the end that lay at the right. Read the print beside its terminals: red goes to plus, black to minus, each with its 6 mm end.
 - **Warning:** The other end is the input, for 24 V. The lights take 5 V: on 24 V they burn out.
 - **Do:** In the two output terminals of the regulator, screw down the red wire at plus and the black wire at minus.
-- **Check:** Neither wire comes out when you pull. Lay the regulator back between its corners, the output at the right again: the lane along the front wall is still free.
+- **Check:** Neither wire comes out when you pull. Lay the regulator back between its stops, print to the front and the output at the right again: the lane along the front wall is still free.
 - **If not:** If the print is hard to read, look at the drawing that came with the regulator. If a wire comes out, twist its strands, put it back and tighten the screw again.
 
 ### Step 18.3 · Fold the camera's flat cable twice

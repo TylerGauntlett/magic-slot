@@ -2,8 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0294: `test_icd06.py` now fails on a changed folder, reserved name, pin name, index format, exit code or manifest field in `install.sh` or `versions.env`; → see `lanes/vision/findings/T-0294.md`
-- from T-0314: `test_macros.py` has one more check, so the count of them in ICD-03's table of checks (63, line 448) is one short. → see `lanes/sim/findings/T-0314.md`
 - from T-0318: the lift's `run_current` stays at 0.31 A. → see `lanes/mech/findings/T-0318.md`
 - from T-0323: ICD-03 gains one status row (`save_variables`) and new text for Restore, step 3 and the part run's *r*. → see `lanes/app/findings/T-0323.md`
 - from T-0324: the service settles `.index.*` and `.guide.*` at start, so a service start during a running install can remove a half-built `.index.new`, and that install run then fails. → see `lanes/app/findings/T-0324.md`
@@ -63,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0534: nothing changes: `machine.cfg`'s "1 = cup connected to the pump" is how the valve works when it is plumbed `IN` to the pump. → see `lanes/mech/findings/T-0534.md`
 - from T-0507: a changed `max_accel` in `machine.cfg` turns `service moonraker` red until B-007's "When done" line has the new value → see `lanes/sim/findings/T-0507.md`
 - from the synthesizer (R-20261230-0641-synthesizer): **T-0553** (new): `fw-pi-install` run 52620024647 was red on a git `index.lock` in step 8a of `test-install.sh`, inside the order point's reading → see `sync/runs/R-20261230-0641-synthesizer.md`
+- from T-0515: B-006 step 4.12 sends `FORCE_MOVE STEPPER=stepper_x DISTANCE=2000 VELOCITY=40 ACCEL=1000`, by hand at the console; → see `lanes/mech/findings/T-0515.md`
