@@ -62,3 +62,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0500: `INDEX_TAG` is now the only way newer card data reaches a person, so it has to follow the published index. → see `lanes/app/findings/T-0500.md`
 - from T-0534: nothing changes: `machine.cfg`'s "1 = cup connected to the pump" is how the valve works when it is plumbed `IN` to the pump. → see `lanes/mech/findings/T-0534.md`
 - from T-0507: a changed `max_accel` in `machine.cfg` turns `service moonraker` red until B-007's "When done" line has the new value → see `lanes/sim/findings/T-0507.md`
+- from the synthesizer (R-20261230-0641-synthesizer): **T-0553** (new): `fw-pi-install` run 52620024647 was red on a git `index.lock` in step 8a of `test-install.sh`, inside the order point's reading → see `sync/runs/R-20261230-0641-synthesizer.md`

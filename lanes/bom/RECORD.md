@@ -3,6 +3,8 @@
 Status: Proposed
 Reviewed by Tyler: no (ticked in `human/GATES.md`; nothing waits on it)
 
+> **Status note (R-20261230-0641-synthesizer, 2026-12-30, morning).** No bom task merged since the note of T-0540 below. **No headline changed.** Since the last synthesizer run (`build_bom.py --changes 97d4cd8`): one row changed, S-069 (the cable labels) at their maker's own shop, $24.99 (was $34.29); nothing added, dropped or swapped. Needed $1,615.07 (−$9.30), everything on the page $1,775.42 for 107 lines at 32 sellers. OP-8's dates hold until 2027-01-25 (S-088 first; nearly every other row on 2027-01-28); the whole register is read again in the week before the order, no task. The `order point` reading at eb9c9292 named S-090 as neither drawn nor exempt: T-0536 (demo, in review #775) places it. Queued lines: the valve's screws (T-0541, #777). Ready: T-0514. Next free: S-091.
+
 > **Status note (T-0540, 2026-12-29).** **No price passes 30 days before 2027-01-25 (was 2027-01-09).** 23 rows were read again on their sellers' pages; 22 cost the
 > same. The cable labels (S-069) come from their maker's own shop, $24.99 (was $34.29 on eBay). O-003 $1,775.42 for 107 lines (was $1,784.72), needed $1,615.07,
 > 32 sellers; machine $1,569.41 for 94 rows; bench subset unchanged. No headline changed. Finding `lanes/bom/findings/T-0540.md`.

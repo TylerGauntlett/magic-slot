@@ -62,3 +62,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0499: a check may now make a card and remove it at its floor (`remove`, `rematch`) without any corrected card: a scenario that counts `card` rows must leave removed ones out → see `lanes/app/findings/T-0499.md`
 - from T-0545: the two red `service install` runs of T-0507 are explained and fixed; → see `lanes/app/findings/T-0545.md`
 - from T-0513: `bins_out.py` uses `join_check._carry()`, `join_check._stands_on()`, `collide.obstacles()` and `collide._placed_solid()`; → see `lanes/elec/findings/T-0513.md`
+- from the synthesizer (R-20261230-0641-synthesizer): **T-0554** (new, P2, after T-0536 and T-0552): the sweep takes each bought part as its box; T-0535 found the regulator larger than its box by a script that was not committed → see `lanes/demo/findings/T-0535.md`
