@@ -118,10 +118,12 @@ def test_the_deck_parts_stand_on_the_deck_and_the_pump_on_its_feet(decks):
     for cid in ("valve", "tee"):
         assert abs(_box(COMPONENTS[cid])[4] - (B.DECK_TOP - B.BASE_H)) < 1e-6
     pump = _box(COMPONENTS["pump"])
-    assert abs(pump[4] - (-B.BASE_H + B.SHELL + 5.0)) < 1e-6                     # 5 mm rubber feet [assumed]
-    for x, y in B.PUMP_FEET:
-        assert pump[0] < x < pump[1] and pump[2] < y < pump[3]
-    for (bx0, bx1), (by0, by1) in B.STRAPS:                                         # a strap slot each side, through the deck
+    assert (pump[1] - pump[0], pump[3] - pump[2]) == pytest.approx(B.PUMP_BODY)
+    for (x, y), (_, _, foot) in zip(B.PUMP_FEET, B.pump_feet()):
+        f = foot.bounding_box()
+        assert f.max.Z == pytest.approx(pump[4])                                     # the pump lies on the feet's tops
+        assert pump[0] <= f.min.X and f.max.X <= pump[1] and pump[2] <= f.min.Y and f.max.Y <= pump[3]    # each foot whole under it
+    for (bx0, bx1), (by0, by1) in B.STRAPS[1:]:                                     # a strap slot each side, through the deck
         for x in (bx0 - B.STRAP_SLOT[2] - B.STRAP_SLOT[0] / 2, bx1 + B.STRAP_SLOT[2] + B.STRAP_SLOT[0] / 2):
             probe = B.box(x - 0.5, x + 0.5, (by0 + by1) / 2 - 0.5, (by0 + by1) / 2 + 0.5, B.DECK_TOP - B.DECK_T, B.DECK_TOP)
             assert B._vol(decks["board"] & (B.Pos(-B.W, 0, 0) * probe)) < 1e-6
@@ -294,12 +296,40 @@ def test_the_straps_lie_inside_the_deck(decks):
     under, (gw, gd) = B.DECK_TOP - B.DECK_T, B.STRAP_GROOVE
     sw, sl, gap = B.STRAP_SLOT
     assert gd >= 1.1 and gw >= 2.4 + 1.0 and B.DECK_T - gd >= 0.8                  # the tie (S-076) and four layers over it
-    for (x0, x1), ys in B.STRAPS:
+    for (x0, x1), ys in B.STRAPS[1:]:
         y1 = sum(ys) / 2 + sl / 2
         strap = B.box(x0 - gap - sw - B.W, x1 + gap + sw - B.W, y1 - gw / 2 - 1.2, y1 - gw / 2 + 1.2, under, under + 1.1)
         assert B._vol(decks["board"] & strap) < 1e-6
         roof = B.box(x0 - B.W, x1 - B.W, y1 - gw, y1, under + gd, B.DECK_TOP)
         assert B._vol(decks["board"] & roof) == pytest.approx(roof.volume, rel=1e-6)
+
+
+def test_the_valves_screws_hold_it_and_stay_inside_the_deck(layout, decks):
+    """T-0541: two #6-32 flat heads from below. Whatever head of the published range is in the box, it stays out of the chain's way,
+    is stopped by the plastic, and its thread ends inside the valve's 7/32 in."""
+    from bought import flat_6_32 as F
+    under, top = B.DECK_TOP - B.DECK_T, B.DECK_TOP
+    hole, mouth, angle, length = B.VALVE_SCREW
+    slope = math.tan(math.radians(angle / 2))
+    assert (length, angle) == (F.L, F.ANGLE) and hole >= F.D + 0.25
+    (xa, ya), (xb, yb) = B.valve_screws()
+    assert math.hypot(xb - xa, yb - ya) == pytest.approx(B.VALVE_HOLES)
+    body = layout["bodies"]["valve"]
+    assert ((xa + xb) / 2, (ya + yb) / 2) == pytest.approx(((body[0] + body[1]) / 2, (body[2] + body[3]) / 2))
+    for head in (F.HEAD_D_MIN, F.HEAD_D):
+        deep = (mouth - head) / 2 / slope                                            # how far the head lies inside the underside
+        assert deep >= 0.1, "the head stands out under the deck"
+        assert deep + (head - hole) / 2 / slope <= B.DECK_T - 0.1, "the countersink goes right through"
+        into = length + deep - B.DECK_T
+        assert 3 * 25.4 / 32 <= into <= B.VALVE_DEEP - 0.5, f"{into:.2f} mm of screw in the valve"
+    for (x, y), (_, _, screw) in zip(B.valve_screws(), B.valve_fasteners()):
+        s = B.Pos(-B.W, 0, B.BASE_H) * screw
+        assert B._vol(decks["board"] & s) < 1e-3 and s.bounding_box().min.Z >= under
+        assert B._vol(decks["board"] & (B.Pos(0, 0, 0.3) * s)) > 1.0, "the plastic does not stop the head"
+        assert B._vol(decks["board"] & B._cyl_z(x - B.W, y, top - 0.5, top, 8.0)) > 60.0, "no plate round the screw"
+    for (bx0, bx1), (by0, by1) in B.STRAPS[:1]:                                         # no slot is left for a tie over the vent
+        x = bx0 - B.STRAP_SLOT[2] - B.STRAP_SLOT[0] / 2 - B.W
+        assert B._vol(decks["board"] & B.box(x - 0.5, x + 0.5, (by0 + by1) / 2 - 0.5, (by0 + by1) / 2 + 0.5, under, top)) == pytest.approx(B.DECK_T, rel=1e-6)
 
 
 # --- the motor cables' spare length on the board deck (T-0456) ---------------------------------------------------------

@@ -196,3 +196,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0371: whoever gives out a `P-` ID adds its row to ADR-0012 section 7 in the same pull request; → see `lanes/sys/findings/T-0371.md`
 - from T-0375: the pick head cage's third screw needs about 14 mm or a counterbore; → see `lanes/docs/findings/T-0375.md`
 - from T-0378: no step or drawing lays the cable chains with their wires; → see `lanes/docs/findings/T-0378.md`
+- from T-0385: T-0309 decides three `OPEN`s here (now after steps 2.9 and 20.11, and in chapter 19). → see `lanes/docs/findings/T-0385.md`

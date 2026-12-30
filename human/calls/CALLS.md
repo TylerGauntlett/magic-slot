@@ -2557,3 +2557,5 @@ Smaller calls, each cheap to reverse; the finding named has the alternative and 
 | **C-2533** | The pump's ports, which its maker does not publish (T-0536) | Those of the maker's sister pump, marked `[assumed]` | Plain stubs, or none until B-002 | Three numbers in `kvp04.py` |
 | **C-2534** | The gap between cup and plunger (T-0536) | Shown: the lip stays where the twin and cad have it | Close it by lifting the cup 1 mm, away from cad's figures | One offset; goes away when cad corrects the thread |
 | **C-2535** | The clear silicone cup (T-0536) | Drawn solid, pale | See-through, which needs a new kind of colour on the page | A few lines in `demo/template.html` |
+| **C-2536** | What holds the valve (T-0541) | Two countersunk screws from below, 100 for $3.29, two used | A printed clip round its body: no screws to buy, but one more shape to try, and close to the vent hole | One plate printed again |
+| **C-2537** | The pump's collars before anyone has seen the pump (T-0541) | Moved to its published size now | Wait for B-002, and print a base known to be wrong | The board base printed again, about the same either way |

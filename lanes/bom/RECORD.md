@@ -3,6 +3,9 @@
 Status: Proposed
 Reviewed by Tyler: no (ticked in `human/GATES.md`; nothing waits on it)
 
+> **Status note (T-0541, 2026-12-30).** One line added: **F-029**, 100 flat head screws #6-32 × 1/4 in ($3.29, Zoro), two of which hold the valve to the board deck.
+> O-003 $1,778.71 for 108 lines (was $1,775.42 for 107), needed $1,618.36, 32 sellers; machine $1,572.70 for 95 rows. No headline changed.
+
 > **Status note (R-20261230-0641-synthesizer, 2026-12-30, morning).** No bom task merged since the note of T-0540 below. **No headline changed.** Since the last synthesizer run (`build_bom.py --changes 97d4cd8`): one row changed, S-069 (the cable labels) at their maker's own shop, $24.99 (was $34.29); nothing added, dropped or swapped. Needed $1,615.07 (−$9.30), everything on the page $1,775.42 for 107 lines at 32 sellers. OP-8's dates hold until 2027-01-25 (S-088 first; nearly every other row on 2027-01-28); the whole register is read again in the week before the order, no task. The `order point` reading at eb9c9292 named S-090 as neither drawn nor exempt: T-0536 (demo, in review #775) places it. Queued lines: the valve's screws (T-0541, #777). Ready: T-0514. Next free: S-091.
 
 > **Status note (T-0540, 2026-12-29).** **No price passes 30 days before 2027-01-25 (was 2027-01-09).** 23 rows were read again on their sellers' pages; 22 cost the
@@ -204,7 +207,7 @@ rule, which parts are alternates, and accepting many parcels for now (finding T-
 | `B-nnn` | A bench request, never a part | the task that writes the request | B-002, the pick rig |
 
 IDs are never reused or renumbered. Things you already own that are not part of the machine (a ruler, test cards)
-get no ID. S-001 to S-090 and F-001 to F-028 are allocated (F-013 is retired); the next free ones are **S-091** and **F-029** `[verified: lanes/bom/build_bom.py, 2026-12-24]`. Screws, nuts and dowel pins are `F-`; tools and consumables are `S-`. The demo draws bought parts from the
+get no ID. S-001 to S-090 and F-001 to F-029 are allocated (F-013 is retired); the next free ones are **S-091** and **F-030** `[verified: lanes/bom/build_bom.py, 2026-12-30]`. Screws, nuts and dowel pins are `F-`; tools and consumables are `S-`. The demo draws bought parts from the
 assembly manifest under these same IDs (ADR-0017).
 
 **Why:** before this, the two bench requests used four overlapping schemes and `B-` meant both a bench request and
@@ -222,15 +225,15 @@ that is what you read at the bench; T-0066 corrects the ADR.
 **Chosen:** one machine total, computed by the register from read prices and bought quantities, with every decided
 part that has no read price named beside it rather than estimated (T-0102).
 
-**The machine total is $1,569.41** in parts, before shipping and sales tax `[derived: python3 lanes/bom/build_bom.py,
-2026-12-29, from rows verified on 2026-12-10 to 2026-12-29]`. **That is past this report's own re-approval line of
+**The machine total is $1,572.70** in parts, before shipping and sales tax `[derived: python3 lanes/bom/build_bom.py,
+2026-12-30, from rows verified on 2026-12-10 to 2026-12-30]`. **That is past this report's own re-approval line of
 about $600**. The filament is in it since T-0469.
 
 | Block | Amount | Tag |
 | --- | --- | --- |
-| **Machine total**: 94 rows whose `use` is machine, the cord (if not owned) among them | **$1,569.41** | `[derived from verified rows]` |
+| **Machine total**: 95 rows whose `use` is machine, the cord (if not owned) among them | **$1,572.70** | `[derived from verified rows]` |
 | Bench only and alternates, not in the machine total: the second camera, the MPRLS sensor ADR-0019 replaced, three comparison parts, the fallback screw, the barbed tees, the bench wire, calipers, the M5 tap, the M3 tap (if not owned), the USB-C meter, the strip clips | $206.01 | same: this is `build_bom.py`'s "use 'bench only'" figure, every row whose `use` is bench only; the order page's "Bench only" line ($8.69, one line) leaves out the alternates and the optional lines, which it counts in their own lines (T-0266) |
-| **The one order (O-003)**: both of the above | **$1,775.42** over 107 lines | same |
+| **The one order (O-003)**: both of the above | **$1,778.71** over 108 lines | same |
 | Owned, not in any total: Pi 4, card, supply | $103.45 if bought | you own a 4 GB Pi 4 |
 | **Not priced: nothing** (T-0469). The filament has rows, S-086 (6 spools of black PLA), S-081 (1 of grey) and S-087 (1 of PETG); the cord grommet is not a part any more, a printed bung closes that slot (T-0412) | — | the spools' prices `[verified]`, their number `[derived: cad/sliced.json, a slicer's grams; a tenth for waste assumed]` |
 
