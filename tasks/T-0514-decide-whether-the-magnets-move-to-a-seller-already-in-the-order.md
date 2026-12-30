@@ -25,10 +25,10 @@ Make it: move or stay. Nothing is ordered either way; the register is a proposal
 
 ## Acceptance criteria
 
-- [ ] The candidate's page is looked up (search first, fetch a returned URL): price, stock, pack size, grade, and which of 6 and 3 mm is the diameter. Each with `[verified: <url>, <date>]`. If the page cannot settle diameter against thickness, the answer is "stay" and the finding says so.
-- [ ] The finding weighs the saving against the tower lid's margin and against changing five figures in a Frozen document, and decides. Cheapest to reverse wins when it is close.
-- [ ] If it moves: the register, the order page (`build_bom.py`), `GRADE`, ICD-02 section 6, ADR-0018 and ICD-01's pull change in this one pull request, each ICD with a change-log line; `bom`, `cad`, `elec cables` and `release checks` pass. If it stays: `human/REVIEW.md` section 3's queued line is named in the finding as closed.
-- [ ] Finding written with Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
+- [x] The candidate's page is looked up (search first, fetch a returned URL): price, stock, pack size, grade, and which of 6 and 3 mm is the diameter. Each with `[verified: <url>, <date>]`. If the page cannot settle diameter against thickness, the answer is "stay" and the finding says so.
+- [x] The finding weighs the saving against the tower lid's margin and against changing five figures in a Frozen document, and decides. Cheapest to reverse wins when it is close.
+- [x] If it moves: the register, the order page (`build_bom.py`), `GRADE`, ICD-02 section 6, ADR-0018 and ICD-01's pull change in this one pull request, each ICD with a change-log line; `bom`, `cad`, `elec cables` and `release checks` pass. If it stays: `human/REVIEW.md` section 3's queued line is named in the finding as closed.
+- [x] Finding written with Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
 
 ## Out of scope
 

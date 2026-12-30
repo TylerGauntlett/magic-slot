@@ -360,6 +360,10 @@ is in [`human/calls/CALLS.md`](calls/CALLS.md).
 | # | Call | Chose | Alternative | Cost to switch later |
 | --- | --- | --- | --- | --- |
 | **C-2531** | Where the cover magnets are bought (T-0514) | Stay at Apex, N48, $10.99 and a parcel of its own | West3D's N52 disc, about $1.49 less, with stiffer lids and a diameter nobody has confirmed | One register row, one word (`GRADE`), five figures in ICD-02, and ICD-01 and ADR-0018, any time before the order |
+| **C-2532** | How the tee is drawn (T-0536) | Standing, where its tube can get out, though it is taller than the room cad keeps | Lying in that room, with a tube through the cable coil | One line in `kq2t04.py`, one tube in `demo/components.json`; cad's holder decides it |
+| **C-2533** | The pump's ports, which its maker does not publish (T-0536) | Those of the maker's sister pump, marked `[assumed]` | Plain stubs, or none until B-002 | Three numbers in `kvp04.py` |
+| **C-2534** | The gap between cup and plunger (T-0536) | Shown: the lip stays where the twin and cad have it | Close it by lifting the cup 1 mm, away from cad's figures | One offset; goes away when cad corrects the thread |
+| **C-2535** | The clear silicone cup (T-0536) | Drawn solid, pale | See-through, which needs a new kind of colour on the page | A few lines in `demo/template.html` |
 
 <!-- calls:previous -->
 The run before: C-2489 to C-2527, in [`human/calls/CALLS.md`](calls/CALLS.md).
