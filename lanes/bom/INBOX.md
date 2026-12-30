@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0357: one printed piece fewer once drawn, the root block 11 cm³ larger. → see `lanes/mech/findings/T-0357.md`
 - from T-0289: S-077's text: 13.00 m at three columns (was 12.90 or 12.75), 3.40 m an add-on, 16.40 m at four; → see `lanes/elec/findings/T-0289.md`
 - from T-0292: the order page's tool list is regenerated: a Phillips screwdriver and 7, 8 and 10 mm spanners are new, `TOOLS_OWNED` and `TOOLS_DROPPED` are empty. → see `lanes/docs/findings/T-0292.md`
 - from T-0345: polyimide tape is used in steps 10.5, 10.8, 10.12, 11.10, 11.11 and 12.8, still `S- not allocated` (T-0284). → see `lanes/docs/findings/T-0345.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0535: S-057's depth is 58.4 mm over the feet; → see `lanes/demo/findings/T-0535.md`
 - from T-0514: S-041 stays at Apex; → see `lanes/bom/findings/T-0514.md`
 - from T-0541: F-029 is new, S-076 counts 51 ties in the machine; → see `lanes/cad/findings/T-0541.md`
+- from T-0556: one 10 kΩ, 1/4 W resistor (or the smallest pack) is proposed as a row, for B-002 step 3 state C and then the machine; → see `lanes/elec/findings/T-0556.md`

@@ -3,13 +3,13 @@ id: T-0555
 title: Draw the valve's two push-in fittings (S-090) at its ports, so every machine row of the parts list has a place in the drawing
 lane: demo
 phase: F1
-status: todo
+status: done
 priority: 2
 model: opus
 depends_on: [T-0536]
 needs: none
 outputs: [cad/bought/, demo/components.json, lanes/demo/RECORD.md, lanes/demo/findings/T-0555.md]
-claimed_by:
+claimed_by: R-20261230-0812-worker-T-0555
 ---
 
 ## Goal
@@ -24,12 +24,12 @@ The order point's OP-8 is not met for one row: S-090, the fittings in the valve'
 
 ## Acceptance criteria
 
-- [ ] Two instances with `bom_id` S-090 and a model stand in the valve's ports; sizes `[verified: <url>, <date>]`, or `[assumed]` with the page looked for named in the finding.
-- [ ] The tubes at the valve end in the fittings' mouths; `demo/build.py --check` shows no new overlap, misfit or conflict, and no accepted exception is added.
-- [ ] `python3 meta/order_point.py` no longer lists S-090 among the rows the blueprint neither draws nor exempts.
-- [ ] `lanes/demo/RECORD.md` (the counts, family 7, the detail line about S-090) and `demo/README.md` say what is true; the list under "Part of a headline decision" still opens "None".
-- [ ] `cad`, `demo`, `release checks`, `board` pass.
-- [ ] Finding with evidence tags, Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
+- [x] Two instances with `bom_id` S-090 and a model stand in the valve's ports; sizes `[verified: <url>, <date>]`, or `[assumed]` with the page looked for named in the finding.
+- [x] The tubes at the valve end in the fittings' mouths; `demo/build.py --check` shows no new overlap, misfit or conflict, and no accepted exception is added.
+- [x] `python3 meta/order_point.py` no longer lists S-090 among the rows the blueprint neither draws nor exempts.
+- [x] `lanes/demo/RECORD.md` (the counts, family 7, the detail line about S-090) and `demo/README.md` say what is true; the list under "Part of a headline decision" still opens "None".
+- [x] `cad`, `demo`, `release checks`, `board` pass.
+- [x] Finding with evidence tags, Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
 
 ## Out of scope
 

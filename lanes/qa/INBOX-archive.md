@@ -252,3 +252,5 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0284: B-002 step 43's text says the machine uses about 13.0 m of S-077; → see `lanes/bom/findings/T-0284.md`
 - from T-0300: at the first build, try the four reaches from the tower (card, pins, power plug, phone at the lights) and write down which work → see `lanes/elec/findings/T-0300.md`
 - from T-0460: no bench print changes; → see `lanes/cad/findings/T-0460.md`
+- from T-0461: T-0355 reads assembly chapters 9 and 10 too; → see `lanes/docs/findings/T-0461.md`
+- from T-0464: until T-0465 is printed, do not command `HOME` with the cart over the first pocket column on the bottom level. → see `lanes/mech/findings/T-0464.md`

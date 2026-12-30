@@ -3,7 +3,8 @@
 The wall is built off its drawing and calibrated by the service's own job. Then the cart jams in one track move of a job, drawn at
 random: the motor loses whole pole pairs, the cart bridge turns, no command fails. Two ways it is found:
 
-* **by a jam**: the card in the air when the motor stalls comes down off its pocket by all of it and lodges in the mouth. The person frees it and says so, and the service
+* **by a jam**: the card in the air when the motor stalls comes down off its pocket by all of it and lodges in the mouth, if that and the
+  chance errors of its pick and its place come to more than the lead-in (T-0518). The person frees it and says so, and the service
   sends `HOME` before it checks the answer (T-0489), reads one stall more in `track_slips`, calibrates the whole wall inside the running job
   and ends it;
 * **by a `HOME` nothing asked for**, when nothing was on the cup, however large the stall: every later card is picked as far off as it is
@@ -34,6 +35,8 @@ WORST_MM = 0.5                  # [derived from assumed] ICD-03 section 6 b step
 STATION_MM = 1.0                # [assumed] what the fitted station is held to there and in simulation/twin/test_calibration.py
 BUILD_SEED = 4                  # a build every bin of which stays within 3.0 mm with the bridge turned 0.8 mm either way
 BUILD_AT_THE_LIMIT = 1          # one bin is so far off that a turn to the left puts it past 3.0 mm
+JAMS_FOR_SURE = 4               # pole pairs, 5.0 mm: past the 2.5 mm lead-in also when the pick's and the place's chance errors (0.75 mm each)
+                                # both take from it (T-0518). Two pole pairs jam the card in the air in about 5 of 6 runs only
 SEEDS = (1, 2)
 
 
@@ -72,11 +75,11 @@ def jams_somewhere(world: World, seed: int, card_moves: int, **stall) -> dict:
 
 @pytest.mark.parametrize("seed", SEEDS)
 def test_a_track_that_stalls_in_a_list_is_calibrated_again_and_the_list_comes_out(columns, seed):
-    """Two pole pairs and the bridge turned as far as a jam may turn it, with a card on the cup: 3.3 mm at the front row and 2.6 mm at the
-    rear, past the 2.5 mm lead-in."""
+    """Four pole pairs and the bridge turned as far as a jam may turn it, with a card on the cup: 5.8 mm at the front row and 5.1 mm at the
+    rear, past the 2.5 mm lead-in whatever the two visits' chance errors are (T-0518)."""
     world, asked = calibrated(columns, seed)
     deck = a_deck(world, seed)
-    state = jams_somewhere(world, seed, world.estimate(deck)["moves"], pole_pairs=2, carrying=True)
+    state = jams_somewhere(world, seed, world.estimate(deck)["moves"], pole_pairs=JAMS_FOR_SURE, carrying=True)
     answers = world.bring(deck)
     assert state["held"] and world.twin.bridge_turn_mm != 0 and world.stops.get("jammed", 0) == world.person.asked["jam"] == 1
     assert world.twin.track_slips == 1 and asked == [None], "one stall, one calibration, of the whole wall"
@@ -115,7 +118,7 @@ def test_a_stall_no_card_shows_is_found_by_the_idle_timeout_and_calibrated_befor
 def test_a_bridge_turned_too_far_to_calibrate_waits_for_a_person_and_the_list_comes_out_afterwards(columns):
     world, asked = calibrated(columns, 3, build=BUILD_AT_THE_LIMIT)
     m, deck = world.m, a_deck(world, 3)
-    jams_somewhere(world, 3, world.estimate(deck)["moves"], pole_pairs=2, rightward=True, carrying=True)
+    jams_somewhere(world, 3, world.estimate(deck)["moves"], pole_pairs=JAMS_FOR_SURE, rightward=True, carrying=True)
     answer = world.ask(deck)
     assert world.twin.bridge_turn_mm == -P.BRIDGE_TURN_MM and world.twin.track_slips == 1
     assert (answer["state"], answer["stopped_because"]) == ("failed", "wall_uncalibrated") and asked == [None, None]

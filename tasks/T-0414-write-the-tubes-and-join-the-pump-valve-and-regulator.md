@@ -63,3 +63,8 @@ still open: if the valve and the regulator are joined before them, their warning
 
 T-0476 (#637) moved the assembly guide's photo station before the upper level, because the input/output bin closes it from above: **the photo station is chapter 20 (was 21), the upper
 level chapter 21 (was 20; 20.11 is 21.11)**, and seven steps came in at the head of chapter 18, so its steps 18.1 to 18.5 are 18.8 to 18.12. All other chapters keep their numbers. The regulator's output wires (`W09`) are on since step 18.2; `W08` is still to join, and chapter 26 waits on it and on the look at the lights.
+
+## Amendment (R-20261230-1158-reviewer, 2026-12-30)
+
+From T-0556 (merged, #785): the pump has five wires, and the way round matters. `Vm` goes to plus, `GND` to minus, `FG` and `NC` are each insulated and joined to nothing, and `PWM` goes where B-002 step 3 found (A, B or C), always on the
+pump's own wires and never on a ground of the board. ICD-02 section 8, "The pump's five wires", is the text to follow; the step tells the reader to go by the label's words, not by colours.

@@ -3,13 +3,13 @@ id: T-0556
 title: Settle the pump's five wires, and say what its speed wire does when open and when grounded, before 24 V goes on it
 lane: elec
 phase: F1
-status: todo
+status: done
 priority: 2
 model: opus
 depends_on: [T-0536]
 needs: none
 outputs: [docs/interfaces/ICD-02-electrical.md, human/bench/B-002-pick-rig.md, lanes/elec/findings/T-0556.md]
-claimed_by:
+claimed_by: R-20261230-0812-worker-T-0556
 ---
 
 ## Goal
