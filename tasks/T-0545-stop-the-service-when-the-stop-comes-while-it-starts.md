@@ -3,13 +3,13 @@ id: T-0545
 title: Stop the service when the stop comes while it is starting, and have the install test wait for the screen's unit
 lane: app
 phase: F1
-status: todo
+status: claimed
 priority: 2
 model: opus
 depends_on: [T-0507]
 needs: none
 outputs: [software/service/serve.py, software/service/, release/software/test-install.sh, lanes/app/findings/T-0545.md]
-claimed_by:
+claimed_by: R-20261230-0002-worker-T-0545
 ---
 
 ## Goal
