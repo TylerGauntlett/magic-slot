@@ -313,7 +313,7 @@ input, and `check_pins.py` fails CI when the two part.
   (stock partly through a page summary), read 2026-12-10]; DigiKey showed 0 in stock, 1 expected 2027-03-01 (page
   summary, same day). Nothing is ordered (ADR-0023).
 - `cad`: a seat for the fuse holder in the tower base, a flat clip for the regulator (17.5 × 54.5 mm footprint laid
-  on its side is 90 × 54.5, 17.5 tall) in base 1, a place for the lever connectors at the track loop's fixed end and
+  on its side is 90 × 54.5, 17.5 tall; *2026-12-30, T-0552: 58.4 over its rail feet*) in base 1, a place for the lever connectors at the track loop's fixed end and
   clamp points either side of any join on the cart or lift carriage, the 16 mm knockout. The sensor must sit within
   150 mm of the Pi's header (its cable length).
 - `fw`: five pins lost their `!` (decision 11, T-0244); `lights` stays on/off (decision 10).
