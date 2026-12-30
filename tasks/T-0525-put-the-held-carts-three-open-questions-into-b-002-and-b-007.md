@@ -3,13 +3,13 @@ id: T-0525
 title: Put the held cart's three open questions into B-002 and B-007, and say what TH-F12 asks at four columns
 lane: qa
 phase: F1
-status: todo
+status: claimed
 priority: 3
 model: opus
 depends_on: [T-0522]
 needs: none
 outputs: [human/bench/B-002-pick-rig.md, human/bench/B-007-first-build.md, lanes/qa/thresholds.md, lanes/qa/findings/T-0525.md]
-claimed_by:
+claimed_by: R-20261230-1517-worker-T-0525
 ---
 
 ## Goal
