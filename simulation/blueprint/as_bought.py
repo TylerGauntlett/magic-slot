@@ -42,7 +42,7 @@ PRESSES = {
 _THREAD = "a thread in its hole, both drawn as plain cylinders"
 # (component, body, what it shares volume with) -> (most mm3, owner, why)
 THREADS = {
-    ("cup", "nipple", "pick_head_plunger"): (24.0, "cad", f"{_THREAD}: M5, 5 mm long, cut into the print"),
+    ("cup", "nipple", "pick_head_plunger"): (29.0, "cad", f"{_THREAD}: M5, 5 mm long, in a 4.2 mm bore: 28.9 when all of it is in, 23.1 until T-0557"),
     ("cup-fitting", "body", "pick_head_plunger"): (18.0, "cad", f"{_THREAD}: M5, cut into the print"),
     ("valve", "metal", "valve_screw*"): (16.0, "cad", f"{_THREAD}: #6-32"),
     ("valve-fitting-*", "body", "valve: metal"): (16.0, "demo", f"{_THREAD}: #10-32"),

@@ -99,6 +99,24 @@ def test_the_lifts_switch_goes_through_the_moves_pressed_by_its_ceiling(mine):
     assert A._box(lever.in_moves)[5] < lever.box[5] - 1.0
 
 
+def test_the_page_has_the_heads_and_the_trays_small_parts_where_cad_has_them(mine):
+    """The page placed the cup switch, the plunger's spring and the tray switches by judgement and drew them inside the prints (T-0554)."""
+    import bin_shell
+    import pick_head as H
+    from bought import d2f
+    comp = {e["id"]: e for e in C.placed_components()["components"]}
+    cup = comp["cup"]["position_mm"]
+    lip = C._comp_box(comp["cup"])[4]
+    at = {"cup-switch": (*H.SW_C,), "plunger-spring-1": (*H.SPRING_XY, (H.TUBE_Z0 + H.TUBE_FLOOR + H.SPRING_SEAT_TOP) / 2)}
+    for ident, (x, y, z) in at.items():
+        assert comp[ident]["position_mm"] == pytest.approx([cup[0] + x, cup[1] + y, lip + z], abs=0.02), ident
+    assert comp["plunger-spring-1"]["size_mm"][2] == pytest.approx(H.SPRING_FITTED, abs=0.05)
+    for k in range(3):
+        body = next(p for p in mine if p.name == f"tray-switch-{10 + k}: body")
+        case, _ = bin_shell.seated_switch(C.R.COL_X[k])
+        assert body.box[:4] == pytest.approx(A._box(case)[:4], abs=0.02), body.name
+
+
 def test_the_plungers_rise_is_looked_at(mine):
     """A fitting that is clear of the cage at rest and meets it as the plunger rises is found: planted 1.5 mm higher in its side."""
     got = _changed(mine, "cup-fitting", _shift(0, 0, 1.5))
