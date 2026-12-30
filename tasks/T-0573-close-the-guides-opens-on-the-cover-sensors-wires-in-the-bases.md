@@ -3,7 +3,7 @@ id: T-0573
 title: Say in both guides how the cover sensors' wires lie in the bases and how the plug goes into the post's foot
 lane: docs
 phase: F1
-status: claimed
+status: review
 priority: 2
 model: opus
 depends_on: [T-0309]
@@ -26,12 +26,12 @@ the builder does, so the cold read for the order point (T-0570) can start.
 
 ## Acceptance criteria
 
-- [ ] No `OPEN` in `release/guide/` names T-0309. Chapter 1 or 2 has the lead go in from behind before its joints are soldered; the joints lie in front of y 82; the wires are taped down where the groove is open, and a straight edge
+- [x] No `OPEN` in `release/guide/` names T-0309. Chapter 1 or 2 has the lead go in from behind before its joints are soldered; the joints lie in front of y 82; the wires are taped down where the groove is open, and a straight edge
       over the tape between the rack's curb and the back wall shows nothing standing up (the track motor's shaft turns 1.0 mm above the floor there).
-- [ ] The post goes on with the lead in its notch and not under the foot (assembly step 24.2, manual step 13.2); the plug and its spare lead go into the pocket behind the three bars, before the back cover, with the mast parked elsewhere
+- [x] The post goes on with the lead in its notch and not under the foot (assembly step 24.2, manual step 13.2); the plug and its spare lead go into the pocket behind the three bars, before the back cover, with the mast parked elsewhere
       (24.11 and the manual's step), and nothing stands in front of the post's front face.
-- [ ] `W15`'s way across the front of the base is said, or its `OPEN` stays under another task with the reason.
-- [ ] Any picture a changed step needs comes from the drawn parts. `guide pages`, `release checks` and `board` pass. Evidence tags; finding with Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
+- [x] `W15`'s way across the front of the base is said, or its `OPEN` stays under another task with the reason.
+- [x] Any picture a changed step needs comes from the drawn parts. `guide pages`, `release checks` and `board` pass. Evidence tags; finding with Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
 
 ## Out of scope
 
