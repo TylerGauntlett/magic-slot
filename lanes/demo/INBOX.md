@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0410: `demo/components.json` has an exclusion line for F-028, like the other fasteners; → see `lanes/bom/findings/T-0410.md`
 - from T-0412: the bung is drawn and named; → see `lanes/cad/findings/T-0412.md`
 - from T-0409: pictures to render: chapter 12's are renumbered as the table above says; → see `lanes/docs/findings/T-0409.md`
 - from T-0415: `w-trays` is three pairs now, on the route of T-0400 and T-0415; → see `lanes/cad/findings/T-0415.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0499: catalogs that an older playground left in browsers are changed at the first start (`service_reverify_read` made again); → see `lanes/app/findings/T-0499.md`
 - from T-0503: `A-17.10` is a picture to render now (the coil on its saddles, one saddle cut open); → see `lanes/docs/findings/T-0503.md`
 - from T-0534: the pump and the valve in `components.json` have verified sizes; → see `lanes/mech/findings/T-0534.md`
+- from T-0510: nothing changes on the guide pages' build. → see `lanes/docs/findings/T-0510.md`

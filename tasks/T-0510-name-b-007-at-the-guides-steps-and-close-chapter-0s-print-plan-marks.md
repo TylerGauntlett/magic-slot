@@ -3,13 +3,13 @@ id: T-0510
 title: Name the first-build bench page at the nine guide steps it reads, and close chapter 0's two open marks on the print plan
 lane: docs
 phase: F1
-status: todo
+status: done
 priority: 3
 model: opus
 depends_on: [T-0503, T-0506]
 needs: none
 outputs: [release/guide/ASSEMBLY.md, release/guide/SETUP.md, lanes/docs/findings/T-0510.md]
-claimed_by:
+claimed_by: R-20261229-1951-worker-T-0510
 ---
 
 ## Goal
@@ -26,11 +26,11 @@ And the assembly guide's chapter 0 still says the print plan does not exist; it 
 
 ## Acceptance criteria
 
-- [ ] Each of the nine steps ends by naming the B-007 step to read there. A step whose number has moved since T-0481 is found by its content, and the finding lists old and new.
-- [ ] Tags under `release/guide/` that say "settled by the first build" name B-007 and its step where one exists.
-- [ ] Chapter 0's two `OPEN` marks on the print plan are closed: it points at `release/print/print-plan.md` and says where the print files come from. Figures are read from the plan, or the chapter states none; `test_check_guides.py` or `print_set.py --check` holds whatever it states.
-- [ ] No step is renumbered. `check_guides.py`, `release checks`, `bom` and `guide pages` pass.
-- [ ] Finding written with Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
+- [x] Each of the nine steps ends by naming the B-007 step to read there. A step whose number has moved since T-0481 is found by its content, and the finding lists old and new.
+- [x] Tags under `release/guide/` that say "settled by the first build" name B-007 and its step where one exists.
+- [x] Chapter 0's two `OPEN` marks on the print plan are closed: it points at `release/print/print-plan.md` and says where the print files come from. Figures are read from the plan, or the chapter states none; `test_check_guides.py` or `print_set.py --check` holds whatever it states.
+- [x] No step is renumbered. `check_guides.py`, `release checks`, `bom` and `guide pages` pass.
+- [x] Finding written with Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
 
 ## Out of scope
 

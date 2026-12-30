@@ -1,6 +1,6 @@
 # Assembly guide
 
-Status: Draft (T-0106, T-0115, T-0206, T-0257, T-0296, T-0327, T-0292, T-0345, T-0375, T-0378, T-0380, T-0385, T-0399, T-0301, T-0416, T-0409, T-0428, T-0424, T-0450, T-0461, T-0476, T-0419, T-0477, 2026-12-28). Chapters 1, 2, 18, 19 and 21 to 25 are written from the shell as drawn (`cad/parts/bin_shell.py`): three bin columns, two levels, the bases joined by pins and a snap latch (T-0187). Chapters 3, 7, 8 and 11 to 15 are written from the retriever as drawn (T-0168, T-0060, T-0305, T-0319, T-0338, T-0365, T-0392, T-0408), and so are 16 and 17, the cable chains (T-0406, T-0422, T-0423, T-0445). Chapters 0, 5 and 6 are written from the wiring as designed (ADR-0019, ICD-02 section 8), chapter 4 from the bases as drawn (T-0183, T-0311) and ICD-02 section 7, chapters 9 and 10 from the firmware's own route (T-0117) and what the closed machine hides (T-0300). Nothing has been printed, so every fit is `[assumed]`. Chapter 20 is written from the photo station as drawn (T-0217, T-0274, T-0472). The last chapter is open. The chapters were last numbered anew on 2026-12-27 (T-0476): the photo station, which was chapter 21, is chapter 20, before the upper level that covers it, now chapter 21; and steps 18.1 to 18.5 are 18.8 to 18.12. The same day (T-0419) steps 0.4 to 0.11 became 0.5 to 0.12, and 25.1 to 25.5 became 25.8, 25.7 and 25.10 to 25.12. Steps follow `STYLE.md` and pass `python3 lanes/docs/check_guides.py`. The wall is drawn as a starter of two columns and one column added to it (ADR-0027, T-0192); this guide builds all three at once. The top guide rail's steps follow the rail as cut per column (T-0252).
+Status: Draft (T-0106, T-0115, T-0206, T-0257, T-0296, T-0327, T-0292, T-0345, T-0375, T-0378, T-0380, T-0385, T-0399, T-0301, T-0416, T-0409, T-0428, T-0424, T-0450, T-0461, T-0476, T-0419, T-0477, T-0503, T-0510, 2026-12-29). Chapters 1, 2, 18, 19 and 21 to 25 are written from the shell as drawn (`cad/parts/bin_shell.py`): three bin columns, two levels, the bases joined by pins and a snap latch (T-0187). Chapters 3, 7, 8 and 11 to 15 are written from the retriever as drawn (T-0168, T-0060, T-0305, T-0319, T-0338, T-0365, T-0392, T-0408), and so are 16 and 17, the cable chains (T-0406, T-0422, T-0423, T-0445). Chapters 0, 5 and 6 are written from the wiring as designed (ADR-0019, ICD-02 section 8), chapter 4 from the bases as drawn (T-0183, T-0311) and ICD-02 section 7, chapters 9 and 10 from the firmware's own route (T-0117) and what the closed machine hides (T-0300). Nothing has been printed, so every fit is `[assumed]`. Chapter 20 is written from the photo station as drawn (T-0217, T-0274, T-0472). The last chapter is open. The chapters were last numbered anew on 2026-12-27 (T-0476): the photo station, which was chapter 21, is chapter 20, before the upper level that covers it, now chapter 21; and steps 18.1 to 18.5 are 18.8 to 18.12. The same day (T-0419) steps 0.4 to 0.11 became 0.5 to 0.12, and 25.1 to 25.5 became 25.8, 25.7 and 25.10 to 25.12. Steps follow `STYLE.md` and pass `python3 lanes/docs/check_guides.py`. The wall is drawn as a starter of two columns and one column added to it (ADR-0027, T-0192); this guide builds all three at once. The top guide rail's steps follow the rail as cut per column (T-0252).
 
 ## Before you start
 <!-- source: STYLE.md (reader, directions, how to read a step); release/MANIFEST.md "How the pieces combine" steps 1-3 -->
@@ -18,6 +18,16 @@ frame, at the lift tower, 21 mm proud of their front
 `[derived from CAD: demo/cad_positions.json, "wall", "frame0", "tray0" and "screen_frame"; end cap 82 mm, T-0191]`.
 Build it on a flat table where it can stay.
 
+### Readings for the first build
+<!-- source: human/bench/B-007-first-build.md (chapter 1 and the table "When"); lanes/qa/findings/T-0481.md -->
+
+Nobody has built this machine yet. Some of its figures can only be read while the first one is built, each at one moment. Bench page
+B-007 has these readings, numbered 1.1, 1.2 and so on: they are the steps of that page, not of this guide. A step here that has one ends with
+a line that starts **First build:** and gives its number. Look for that line before you start a step: one reading is taken while a screw is still
+going in. A missed mark stops the build only where B-007 says "stop".
+
+> OPEN: B-007 lives in `human/bench/`, outside `release/`, so a builder holding only this folder cannot take the readings → `sys`, `qa` (with B-001 and B-002, below; proposed in finding T-0115)
+
 ### Bench first, then print the wall
 <!-- source: docs/decisions/ADR-0023-one-order-at-the-order-point.md, Decision point 5; lanes/sys/findings/T-0118.md -->
 
@@ -28,9 +38,12 @@ the wall's printed pieces (the table below counts them).
 > OPEN: the bench procedures B-001 and B-002 live in `human/bench/`, outside `release/`, so a builder holding only this folder cannot run them → `sys`, `qa` (proposed in finding T-0115)
 
 ### What you need on the table
-<!-- source: release/bom/bom.csv, release/print/print-plan.md (does not exist yet) -->
+<!-- source: release/bom/bom.csv; release/print/print-plan.md, made by cad/print_set.py (T-0473, T-0506) -->
 
-> OPEN: the full list comes from the print plan, which does not exist, and most printed pieces have no `P-` ID yet → `cad`, `bom` (proposed in finding T-0106)
+The bought parts are in the parts list, `release/bom/bom.csv`. The printed ones are in the **print plan**, `release/print/print-plan.md`: it says where
+the print files come from, what goes on each plate and in what order, and for each piece its filament, its grams and its hours. The files are one
+download, called `print-set`, with a folder for each filament. **Take every piece of the machine from one print set**: the pieces are
+drawn to fit each other as they are in that set. A piece with no `P-` number goes by its file name, here and in the plan.
 
 Every printed piece of the drawn machine, by the name of its file in `cad/parts/`, with the chapter that uses it
 `[derived: counts from cad/assembly.py, as listed in demo/cad_positions.json; check_guides.py compares them both ways]`.
@@ -87,13 +100,15 @@ Every printed piece of the drawn machine, by the name of its file in `cad/parts/
 
 The joint frame is two pieces, screwed together in chapter 22; chapters 23 and 24 handle it as one.
 
-**Do not print the cart bridge yet.** It is drawn for one seller's cart plate; B-002 step 45 reads yours first. The
+**Some pieces wait for a bench reading.** The print plan marks them, and its table "What waits" says what each one waits for: do not print
+one before that. The cart bridge is one of them: it is drawn for one seller's cart plate, and B-002 step 45 reads yours first. The
 bridge needs supports at three places: under the shelf, the stem and the stem's root. Keep them out of the hexagonal
 nut pocket in the stem `[derived from CAD: PRINT_NOTE in cad/parts/cart_bridge.py]`. The beam root block prints
 on its cap side, the flat face opposite the arm, with a brim. It needs supports at three places: under both columns and
 under the thin ear beside them. Its arm and its grooves need none `[derived from CAD: PRINT_NOTE in cad/parts/beam_root.py]`.
 
-**Print every piece the way its file opens**, with the slicer's stock 0.20 mm profile and no brim but the beam root block's. Most pieces
+**Print every piece the way its file opens**, with the slicer's stock 0.20 mm profile. Set the slicer's **Brim type** to
+**No-brim** for all but the beam root block, which gets **Outer brim only**: with a brim all round, the bases and lids do not fit the plate. Most pieces
 need no supports. These seven do, at the places named and nowhere else
 `[derived: lanes/qa/supports.md, a scan of the drawn pieces; nothing has been printed]`:
 
@@ -110,9 +125,10 @@ need no supports. These seven do, at the places named and nowhere else
 In Bambu Studio tick **Enable support**, set **Type** to **tree(manual)**, and paint only these faces as **enforcer**: supports then
 grow only there `[verified: https://wiki.bambulab.com/en/software/bambu-studio/support, 2026-12-22]`. Slice, and look at the
 preview before you print. Never support the thin springy leaf at a base's right-hand end: a support would weld it to the
-piece. The board tray is printed in PETG.
+piece.
 
-> OPEN: the filament for each other piece, and how many hours and grams the set takes → `cad` (the print plan, order point line OP-9)
+**Print each piece in the filament the print plan names for it**, colour included. A few pieces are PETG and not PLA. The colours
+matter near the camera: a shiny card mirrors what lies under it.
 
 ### Tools you must own
 <!-- source: release/guide/STYLE.md "Who we write for"; ADR-0019 section 6 and decision 8; ADR-0016 Amendment 3 (finding T-0164) and Amendment 4 (D3, D4); findings T-0147, T-0187 (the 2 mm release), T-0205 (hand cuts, the M5 tap), T-0228 (the 0.15 mm feeler) -->
@@ -691,7 +707,7 @@ step 11.6, one at step 11.7 and one at step 15.3. Three things are different abo
 
 - It turns stiffly all the way in, from the first turn in the metal thread. That is the coat, not a crossed thread.
 - The light pull a step asks for comes only after the head sits. Until then the stiffness says nothing about how tight it is
-  `[assumed: enough of the pull still reaches the head in steps 3.12, 11.6, 11.7 and 15.3; settled by the first build]`.
+  `[assumed: enough of the pull still reaches the head in steps 3.12, 11.6, 11.7 and 15.3; settled by B-007, reading 1.1]`.
 - It may come out and go back up to five times on one coat; after that, coat it again and let it dry
   `[verified: https://docs.wcproducts.com/welcome/shop-accessories/vibra-tite-vc-3/application/applying-vc-3, 2026-12-28]`.
 
@@ -855,6 +871,8 @@ between its bearings and one against the spacer. The kit's seller does not say s
 - **Do:** With both pads held against the plate's edge, drive the screw down through the plate's middle rear hole into the nut.
 - **Check:** Both pads still touch the edge. The bridge does not turn on the plate when you push its left end back and forth.
 - **If not:** If a pad has moved off, loosen the screw, push both pads home and tighten it again. If the screw pushes the nut down instead of catching, hold the nut up from below with another key.
+
+**First build:** take reading 1.1 of B-007 here, for this M5 screw, while its head is still 2 mm off the plate. If it already sits, turn it back that far. The weight hangs from the key's long arm. Then tighten the screw as above.
 
 **Chapter check.** Two pieces lie on the bench. The track motor on its mount: the pinion turns with the shaft and the
 switch clicks when you press its lever. The cart: four free wheels, and the bridge square on its plate.
@@ -1808,8 +1826,10 @@ If Imager offers anything else, such as Raspberry Pi Connect, leave it off: the 
 
         ls /dev/serial/by-id/
 
-- **Check:** It prints a name that starts with `usb-Klipper_`. The Pi reads its card, the board has taken its firmware, and the USB cable carries data. `[assumed: the name shows before the machine's own software is installed; settled by the first build]`
+- **Check:** It prints a name that starts with `usb-Klipper_`. The Pi reads its card, the board has taken its firmware, and the USB cable carries data. `[assumed: the name shows before the machine's own software is installed; settled by B-007, reading 1.2]`
 - **If not:** If it prints `No such file or directory`, look at the board's red power light. Then pull the 24 V plug, push both USB plugs home, put the 24 V plug back, and type the command again. Try another USB socket of the Pi next. If that does not help, or if another name shows, the board has not taken its firmware. Do steps 10.10 and 10.11, and chapter 9 again. With a second microSD card for it, the Pi's card stays as it is, and you go on from step 10.5. With this one card, do chapter 10 again as well.
+
+**First build:** this check is reading 1.2 of B-007. Write down whether the name showed.
 
 ### Step 10.10 · Switch the Pi off
 
@@ -1932,6 +1952,8 @@ bearing and goes on **wet**, one small drop, in the step itself. Keep it off the
 - **Check:** The block lies flat on the plate: no gap at the hook or the lip. The upper wheels' screw heads have gone into its two round pockets.
 - **If not:** If the block stands off, an upper wheel's screw is not fully in, or the hook's underside is not flat.
 
+**First build:** take reading 1.1 of B-007 here, for one of these two M3 screws, while its head is still 2 mm off its washer. If it already sits, turn it back that far. Then tighten it as above.
+
 ### Step 11.7 · Screw the lip's right-hand side to the plate
 
 - **Parts:** 1 × button head screw M4 × 10 (F-024), 1 × nut M4 (F-025), the screw's thread locker (S-088) dry since step 2.10
@@ -1941,6 +1963,8 @@ bearing and goes on **wet**, one small drop, in the step itself. Keep it off the
 - **Do:** From the front, drive the screw through the lip and the plate into the nut behind.
 - **Check:** The head is sunk in the lip and the nut lies flat on the plate. The wheel above it still spins.
 - **If not:** If the nut will not lie flat, turn it until a flat side, not a corner, faces the spacer.
+
+**First build:** take reading 1.1 of B-007 here, for this M4 screw, while its head is still 2 mm off the lip. If it already sits, turn it back that far. Then tighten it as above.
 
 ### Step 11.8 · Push two nuts up into the root block's slots
 
@@ -2131,10 +2155,12 @@ over the column. The switch is only fitted here; it is set in chapter 25, under 
 - **Parts:** 1 × the switch marked `Z` with the wires `W12` from chapter 0 (S-015), 2 × socket head screw M2 × 10 (F-008), polyimide tape (S-085)
 - **Tools:** 1.5 mm hex key
 - **Picture:** required (from the left: the switch behind the ear, its lever on top with the hinge at the back; the two screw heads on the ear; one wire leaving at the back, the other at the front and round the ear's front end) — `img/A-12.12.png`, not rendered yet
-- **Way round:** Lever on top, its hinge to the back, toward the lift plate; its free end to the front. Bend the wires flat first: there is room for one wire under the switch, not for two. The one at the hinge's end leaves at the back. The other leaves at the front, goes round the ear's front end and comes back along the ear's foot, below the screws `[assumed: a wire fits through the 1.8 mm there; settled by the first build]`. Let the switch down between the ear and the nuts as far as it goes. The screws' heads are on the ear's left side.
+- **Way round:** Lever on top, its hinge to the back, toward the lift plate; its free end to the front. Bend the wires flat first: there is room for one wire under the switch, not for two. The one at the hinge's end leaves at the back. The other leaves at the front, goes round the ear's front end and comes back along the ear's foot, below the screws `[assumed: a wire fits through the 1.8 mm there; settled by B-007, reading 1.3]`. Let the switch down between the ear and the nuts as far as it goes. The screws' heads are on the ear's left side.
 - **Do:** From the left, drive the two screws through the ear's slots and the switch into the nuts, until it only just slides.
 - **Check:** The switch slides about 3 mm up and down with its two screws and stays where you leave it. Push it fully down and leave it there. Its lever clicks under a fingertip.
 - **If not:** If a screw finds no thread, the switch is not fully down: the nuts wait at the slots' low end. If the switch rocks or does not go down, a wire lies under the other one's lug: lead each out at its own end.
+
+**First build:** take reading 1.3 of B-007 here: whether the front wire fits round the ear. If the switch does not slide and click, stop here. The reading comes once more at step 14.9.
 
 Roll the switch's wires into a coil, tape the coil together and lay it at the left of the block. They get their way in chapter 16.
 
@@ -2393,6 +2419,8 @@ The way to set the switch and its figures are design values that nobody has trie
 - **Do:** From the front, drive the two screws through the switch and the wall's slots into the nuts, until it only just slides.
 - **Check:** The switch slides about 3 mm to the left and right and stays where you leave it. Push it fully left. The front wire of `W12` still moves when you pull it lightly, and the lift's switch still slides up and down: push that one fully down again.
 - **If not:** If the wire of `W12` does not move, a screw's end presses on it: turn the screw back, press the wire further down and drive the screw again. If a screw finds no thread, its nut has slid away from it: push it back along the groove with the key's tip.
+
+**First build:** take reading 1.3 of B-007 once more, for the lift's switch, now that this one stands in front of it.
 
 ### Step 14.10 · Slide the switch toward the beam until it clicks
 
@@ -2707,6 +2735,8 @@ the cables go this way:
 - **Do:** From the foot down, close the three ties over the cables one after the other and pull them tight.
 - **Check:** The cables stand flat against the back of the tab, and none touches the switch's lugs or its lever. The switch still clicks. No tie's head shows at the right of the foot or behind the cables. Cut the tails off.
 - **If not:** If you do not reach a tie, pull its end up with a bent wire. If a cable touches the lever, it runs too far right: cut the upper tie and lay it again.
+
+**First build:** write down whether your hand reached the ties: it is one row of the table in reading 2.2 of B-007.
 
 ### Step 16.11 · Tie the cables down on the loop arm's foot
 
@@ -3734,6 +3764,8 @@ left end stays loose, and the pick head stands at a slightly different height ea
 - **Check:** Each strut lies flat on the bins' fronts, the leads of its sensor lie in the groove at its left, its post stands on the bases' back walls, and the rail does not lift out of the socket.
 - **If not:** A strut that stands high has a tab beside its slot, or a lead under it. For a tab, slide the frame a little along the rail. For a lead, undo that strut's two screws, lift its front end, lay the leads in the groove and screw it down again as in step 22.3. If the left end stands on the socket's stop, slide the rail right. If the rail stays about 3 mm high at the mast, rock the mast's top until its roller enters the slot underneath `[derived from CAD: demo/cad_positions.json, "mast_cap" and "top_guide_rail"]`.
 
+**First build:** take reading 1.4 of B-007 here: how many struts lay flat at once, before you put any of them right.
+
 ### Step 24.3 · Push the rail toward the lift tower until it stops
 
 - **Parts:** none
@@ -3835,6 +3867,8 @@ left end stays loose, and the pick head stands at a slightly different height ea
 - **Check:** The magnets pull the cover's head onto the rail, and its top edge sits under the lid's rear lip.
 - **If not:** A cover that will not close has its foot off the tongues: tip it back, reseat the foot and close it again. If its middle stays out, the reed clip is too far along the slot: check it as in step 23.9.
 
+**First build:** take readings 1.5 and 1.6 of B-007 here, with every cover on: the pull that lifts each lid, and the third column's sensor.
+
 **Chapter check.** The machine is closed on all six sides. Lift any lid straight up and set it back: it lands in the
 same place. Tip any back cover open and closed: the rail and the lids do not move.
 
@@ -3856,7 +3890,7 @@ Two rules hold for the whole chapter:
   height of the lift.
 
 The figures here are design values that nobody has tried yet. The switch can only be set once the lids are on, so do this chapter without a
-break `[derived from assumed: ADR-0016 Amendment 4 D4, ICD-01 section 4; settled by the first build]`.
+break `[derived from assumed: ADR-0016 Amendment 4 D4, ICD-01 section 4; settled by B-007, reading 1.7]`.
 
 ### Step 25.1 · Take off the first two back covers
 
@@ -3927,7 +3961,7 @@ break `[derived from assumed: ADR-0016 Amendment 4 D4, ICD-01 section 4; settled
 - **Warning:** Stop when the cart meets its own home switch at the end. Behind that one stand thin legs that break.
 - **Do:** With the lift tower's lid on, slide the mast from behind into the lift tower until the cart's home switch clicks.
 - **Check:** On the whole way you heard one click only, low down and at the very end: the cart's.
-- **If not:** If the lift's switch clicks on the way, up under the lids, the lift tower stands about 1 mm lower than the first bin `[derived from assumed: ICD-01 section 4; settled by the first build]`. Press the lift tower's segments and its lid down onto each other, look for a wire or a crumb between them, and slide in again. If the mast stops early, look for a wire in its way.
+- **If not:** If the lift's switch clicks on the way, up under the lids, the lift tower stands about 1 mm lower than the first bin `[derived from assumed: ICD-01 section 4; settled by B-007, reading 1.7]`. Press the lift tower's segments and its lid down onto each other, look for a wire or a crumb between them, and slide in again. If the mast stops early, look for a wire in its way.
 
 ### Step 25.8 · Lift the lid off the lift tower again
 
@@ -3955,7 +3989,7 @@ break `[derived from assumed: ADR-0016 Amendment 4 D4, ICD-01 section 4; settled
 - **Picture:** none needed
 - **Do:** With the feeler lying on the lever's tip, press the stop slowly down until the switch clicks.
 - **Check:** You stopped at the click, and the stop went down by 1.5 mm at most.
-- **If not:** If you went past the click, push the stop fully up again and come down anew: never set it on the way up. If it has not clicked with the stop at its lowest, the lift tower stands a little higher than the first bin: hold the stop down there and tighten it in step 25.11. If you cannot hear the click, rest a fingertip on the switch's case while you lower the stop, and feel for it `[assumed: a fingertip feels it; settled by the first build]`.
+- **If not:** If you went past the click, push the stop fully up again and come down anew: never set it on the way up. If it has not clicked with the stop at its lowest, the lift tower stands a little higher than the first bin: hold the stop down there and tighten it in step 25.11. If you cannot hear the click, rest a fingertip on the switch's case while you lower the stop, and feel for it `[assumed: a fingertip feels it; settled by B-007, reading 2.2]`.
 
 ### Step 25.11 · Tighten the lift stop's two screws
 
@@ -3975,6 +4009,8 @@ break `[derived from assumed: ADR-0016 Amendment 4 D4, ICD-01 section 4; settled
 - **Do:** Over the lift tower, lower the lid straight down onto the three walls.
 - **Check:** The lid lies flat: the stop's plate fits into the hollow in its underside, and the magnets pull it down.
 - **If not:** If it rocks, it is turned end for end, or the stop stands crooked: look at step 25.11 again.
+
+**First build:** after the chapter check below, take readings 1.7 and 1.8 of B-007: how high the lift tower stands beside the first bin, and whether the covers stay on when the closed machine is tipped. The second one takes two people.
 
 **Chapter check.** With the lift tower's lid on, the cart rolls out of the lift tower and back in, and only its own switch clicks. Put the two
 back covers on again. All lids lie at one height.
