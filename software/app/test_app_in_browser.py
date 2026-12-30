@@ -851,3 +851,93 @@ def test_the_machine_s_screen_goes_dark_after_the_time_set_on_a_phone(chromium, 
     assert tower.page.evaluate("window.stays") is True and app.page.locator("#dark").count() == 0       # a phone never goes dark
     tower.close()
     app.close()
+
+
+def test_the_machine_s_screen_goes_home_when_nobody_touches_it_and_a_phone_does_not(chromium, idle):
+    """T-0530: two minutes, or the moment it goes dark; a page that tells somebody at the machine what to do stays."""
+    from test_jobs import ask
+    r, pages = idle, []
+    for query in ("?screen=machine", ""):
+        app = App(chromium, r)
+        app.page.set_viewport_size({"width": 360, "height": 640})
+        app.page.clock.install()
+        app.page.goto(f"http://127.0.0.1:{r.port}/{query}#home")
+        app.see("Cards stored")
+        pages.append(app)
+    tower, phone = pages
+    dark, at = tower.page.locator("#dark"), lambda app=tower: app.page.evaluate("location.hash")
+    tab = lambda name, app=tower: app.page.locator(f'#tabs a[data-tab="{name}"]').click()
+
+    def wait(seconds, app=tower):
+        app.page.clock.fast_forward(seconds * 1000)
+        app.page.wait_for_timeout(700)
+
+    for app in pages:                                              # somebody searches and walks away
+        tab("search", app)
+        app.page.locator("#q").fill("sol")
+        app.see("No card of that name")
+        wait(110, app)
+        assert at(app) == "#search"
+    tower.page.locator("#q").press("End")                          # a key counts as a touch
+    wait(110)
+    assert at() == "#search"
+    for app in pages:
+        wait(15, app)
+    tower.see("Cards stored")
+    assert at() == "#home" and dark.is_hidden()
+    tab("search")
+    assert tower.page.locator("#q").input_value() == ""            # nor is the last person's search one tap away
+    wait(125)
+    assert at() == "#home"
+    wait(600, phone)
+    assert at(phone) == "#search" and phone.page.locator("#q").input_value() == "sol"
+
+    # dark sooner than that: Home lies behind the black sheet
+    ask(r, "PUT", "/settings", {"screen_dim_after_s": 30})
+    tab("more")
+    tower.see("dark after 30 s")
+    wait(35)
+    assert dark.is_visible() and at() == "#home"
+    dark.click()
+    dark.wait_for(state="hidden")
+    tower.see("Cards stored")
+    ask(r, "PUT", "/settings", {"screen_dim_after_s": 3600})
+
+    # what stays: the steps at a tray that is out, and what the machine asks; a doubted pocket can wait for weeks and does not
+    tab("add")
+    r.hw.motion.pull_tray(10)
+    tower.see("Feed: out")
+    wait(600)
+    assert at() == "#add"
+    r.hw.motion.push_tray(10)
+    tower.see("Feed: shut")
+    wait(125)
+    assert at() == "#home"
+    pocket, = r.do(lambda m: m.db.execute("SELECT pocket_id FROM pocket WHERE role = 'storage' LIMIT 1").fetchone())
+    ask(r, "POST", f"/pockets/{pocket}/suspect")
+    tower.page.locator("#banner").click()
+    tower.titles("Pocket not trusted")
+    wait(125)
+    assert at() == "#home"
+    ask(r, "POST", "/stop", want=202)
+    r.until(lambda s: s["state"] == "fault")
+    tower.page.locator("#banner", has_text="The machine is stopped").click()
+    tower.titles("The machine is stopped")
+    wait(600)
+    assert at() == "#attention"
+    for app in pages:
+        app.close()
+
+
+def test_a_page_opened_while_the_app_starts_is_not_emptied_again(chromium, idle):
+    """T-0530: the first `/status` came after a tap had opened a page with a list; the list was taken away and asked for a second time."""
+    app = App(chromium, idle)
+    app.page.add_init_script("""window.asked = 0; const real = window.fetch.bind(window);
+        window.fetch = async (url, how) => { if (url.endsWith("/decks")) asked++; const r = await real(url, how); if (url.endsWith("/status")) await new Promise(ok => setTimeout(ok, 500)); return r; };""")
+    app.page.reload()
+    app.go("decks")
+    app.see("No cards are out")
+    app.page.wait_for_timeout(1000)
+    assert app.page.evaluate("asked") == 1
+    app.see("No cards are out")
+    app.close()
