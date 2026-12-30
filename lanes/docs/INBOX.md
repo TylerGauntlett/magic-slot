@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0303: the three guides are now public as drafts and follow `main`; → see `lanes/demo/findings/T-0303.md`
 - from T-0464: the manual's `home_failed` row (in T-0467); → see `lanes/mech/findings/T-0464.md`
 - from T-0306: a check that was stopped goes on when it is asked for again, from either of the two pockets it left in doubt; → see `lanes/app/findings/T-0306.md`
 - from T-0465: the parts table's row for the input/output bin says the strip belongs there; → see `lanes/cad/findings/T-0465.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0534: assembly step 4.2 names S-089 and its `OPEN` says why the tie no longer suits the valve; → see `lanes/mech/findings/T-0534.md`
 - from T-0509: chapter 19 says the lids hold the rail; → see `lanes/mech/findings/T-0509.md`
 - from T-0511: a guide whose `Status:` word changes (Draft, Built once, Released) changes the same word in its row of `release/MANIFEST.md` in the same pull request; → see `lanes/sys/findings/T-0511.md`
+- from T-0540: the labels (S-069) are made for cables from 6.1 mm; → see `lanes/bom/findings/T-0540.md`

@@ -7,7 +7,7 @@
 ## Where it stands
 
 - **The order point is not reached** (ADR-0023: gate G3; `human/REVIEW.md` section 3 names the unmet lines). Until then agents change, add and drop lines as the design moves, and each change is shown to Tyler as a change to this list, never as a request.
-- **Prices were read between 2026-12-10 and 2026-12-29**, each on the seller's page; each line's link and read date are below and in `bom.csv` (`[verified: <url>, <date_verified>]`). **The oldest read passes 30 days on 2027-01-09**: from that day every line read more than 30 days before the order is re-read before ordering (ADR-0023, OP-8); "Re-read before ordering" below lists the lines already more than 30 days older than the newest read.
+- **Prices were read between 2026-12-26 and 2026-12-29**, each on the seller's page; each line's link and read date are below and in `bom.csv` (`[verified: <url>, <date_verified>]`). **The oldest read passes 30 days on 2027-01-25**: from that day every line read more than 30 days before the order is re-read before ordering (ADR-0023, OP-8); "Re-read before ordering" below lists the lines already more than 30 days older than the newest read.
 - **Every decided line has a read price** ("Not priced yet", below, is empty). The spools of filament are counted from a slicer's grams; nothing has been printed yet (S-086, S-081, S-087).
 - Prices are single-unit list prices in USD before shipping and sales tax. Ships to the US, 120 V (C-02).
 
@@ -15,18 +15,18 @@
 
 | Kind of line | Lines | Parts total |
 | --- | --- | --- |
-| Machine: in the finished machine (most also serve a bench test first) | 92 | $1,566.16 |
+| Machine: in the finished machine (most also serve a bench test first) | 92 | $1,556.86 |
 | Bench only: used by a bench test or as a tool, not in the machine | 2 | $12.56 |
 | Alternates the bench chooses between (ADR-0023 decision 7.4) | 2 | $45.65 |
 | Only if you do not own one | 3 | $23.25 |
 | Optional | 8 | $137.10 |
-| **Everything in this order** | **107** | **$1,784.72** `[derived: build_bom.py, the sum of the lines below]` |
+| **Everything in this order** | **107** | **$1,775.42** `[derived: build_bom.py, the sum of the lines below]` |
 | Shipping | 32 sellers, 3 of them free at these carts (Printed Solid, SparkFun, Zoro) | about $290.00 `[assumed: $10.00 a paid parcel]` |
 | Sales tax | | not included |
 | Already yours, not bought | 3 | $103.45 if bought |
 | Not priced yet | 0 | not in any total |
 
-The machine total the register prints (`use` machine, including the cord and wire set) is **$1,578.71** over 94 rows `[derived: build_bom.py]`.
+The machine total the register prints (`use` machine, including the cord and wire set) is **$1,569.41** over 94 rows `[derived: build_bom.py]`.
 
 ## The bench subset: what to order alone to run B-001 and B-002 first
 
@@ -57,25 +57,25 @@ Every bought ID the two bench pages cite is in it, is already yours, or is named
 
 | ID | Part (link) | Seller's no. | Qty | Unit | Line | Read on | Mark | Bench | Spares | At risk if |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| F-003 | [Socket head cap screw M3 x 0.5 x 10 mm, DIN 912, 316 …](https://zoro.com/zoro-select-m3-050-socket-head-cap-screw-plain-stainless-steel-10-mm-length-50-pk-m550500300010/i/G3276777) | G3276777 (Zoro Select M55050.030.0010) | 1 | $3.89 | $3.89 | 2026-12-22 | machine | ⚑ B-002 | pack of 50, 11 used in the machine (the lift motor 3, through a washer and the bridge's 6 mm shelf: about 3.5 mm into holes 4.5 deep; the lift nut 4; the pick head's cage 2; the beam 2): 39 over for the bench and spare | — |
-| F-005 | [Thin hex nut M3 x 0.5, DIN 439B, A2 stainless, 5.5 mm across …](https://zoro.com/zoro-select-thin-hex-nut-m3-050-a2-stainless-steel-not-graded-plain-180-mm-ht-100-pk-m510900300001/i/G1843031) | G1843031 (Zoro Select M51090.030.0001) | 1 | $4.19 | $4.19 | 2026-12-22 | machine | ⚑ B-002 | pack of 100, 8 used in the machine (pick head cage 2, the bridge's lug 2, the beam's two screws 2, the loop arm 2): 92 over for the bench and spare | — |
-| F-006 | [Thread-forming screw M3-0.5 x 8 mm, pan head, Torx, zinc …](https://www.zoro.com/boltsandnutscom-thread-forming-screw-m3-05-x-8-mm-zinc-plated-pan-head-torx-drive-100-pk-m3c08sdphtfsz-100/i/G714476198) | G714476198 (M3C08SDPHTFSZ-100) | 2 | $8.15 | $16.30 | 2026-12-22 | machine | — | two packs of 100 (sold in pairs), 18 used: the deck plates 6 (T-0311), the lift's stop 2 (T-0253), the screen frame 4, the board tray 6 (T-0412); none on the beam (T-0408) | — |
-| F-011 | [Phillips flat](https://www.zoro.com/zoro-select-m25-045-x-6-mm-phillips-flat-machine-screw-plain-18-8-stainless-steel-100-pk-m513000250006/i/G9903750/) | G9903750 (Zoro Select M51300.025.0006) | 1 | $4.49 | $4.49 | 2026-12-22 | machine | — | pack of 100, 2 used | — |
+| F-003 | [Socket head cap screw M3 x 0.5 x 10 mm, DIN 912, 316 …](https://zoro.com/zoro-select-m3-050-socket-head-cap-screw-plain-stainless-steel-10-mm-length-50-pk-m550500300010/i/G3276777) | G3276777 (Zoro Select M55050.030.0010) | 1 | $3.89 | $3.89 | 2026-12-29 | machine | ⚑ B-002 | pack of 50, 11 used in the machine (the lift motor 3, through a washer and the bridge's 6 mm shelf: about 3.5 mm into holes 4.5 deep; the lift nut 4; the pick head's cage 2; the beam 2): 39 over for the bench and spare | — |
+| F-005 | [Thin hex nut M3 x 0.5, DIN 439B, A2 stainless, 5.5 mm across …](https://zoro.com/zoro-select-thin-hex-nut-m3-050-a2-stainless-steel-not-graded-plain-180-mm-ht-100-pk-m510900300001/i/G1843031) | G1843031 (Zoro Select M51090.030.0001) | 1 | $4.19 | $4.19 | 2026-12-29 | machine | ⚑ B-002 | pack of 100, 8 used in the machine (pick head cage 2, the bridge's lug 2, the beam's two screws 2, the loop arm 2): 92 over for the bench and spare | — |
+| F-006 | [Thread-forming screw M3-0.5 x 8 mm, pan head, Torx, zinc …](https://www.zoro.com/boltsandnutscom-thread-forming-screw-m3-05-x-8-mm-zinc-plated-pan-head-torx-drive-100-pk-m3c08sdphtfsz-100/i/G714476198) | G714476198 (M3C08SDPHTFSZ-100) | 2 | $8.15 | $16.30 | 2026-12-29 | machine | — | two packs of 100 (sold in pairs), 18 used: the deck plates 6 (T-0311), the lift's stop 2 (T-0253), the screen frame 4, the board tray 6 (T-0412); none on the beam (T-0408) | — |
+| F-011 | [Phillips flat](https://www.zoro.com/zoro-select-m25-045-x-6-mm-phillips-flat-machine-screw-plain-18-8-stainless-steel-100-pk-m513000250006/i/G9903750/) | G9903750 (Zoro Select M51300.025.0006) | 1 | $4.49 | $4.49 | 2026-12-29 | machine | — | pack of 100, 2 used | — |
 | F-012 | [Thread-cutting screw for plastic, M2.5 x 6 mm, pan head, …](https://www.zoro.com/zoro-select-thread-cutting-screw-m25-x-6-mm-trivalent-clear-chromate-zinc-steel-pan-head-torx-drive-25-pk-1py19/i/G0661936/) | G0661936 (Zoro Select 1PY19) | 1 | $10.15 | $10.15 | 2026-12-29 | machine | — | pack of 25, 6 used | — |
-| F-014 | [Dowel pin 3 x 10 mm, A4 stainless, 10 pack](https://www.zoro.com/i/G3411759/) | G3411759 (Zoro Select M55580.030.0010) | 1 | $3.19 | $3.19 | 2026-12-11 | machine | — | pack of 10, 1 used: the smallest pack read | — |
-| F-015 | [Dowel pin 3 x 16 mm, A4 stainless, 10 pack](https://www.zoro.com/i/G3411725/) | G3411725 (Zoro Select M55580.030.0016) | 1 | $3.35 | $3.35 | 2026-12-11 | machine | — | pack of 10, 2 used | — |
-| F-016 | [Dowel pin 2 x 10 mm, stainless](https://zoro.com/zoro-select-pin-stainless-steel-a2-2mm-dia-pk10-m515800200010/i/G3414148) | G3414148 (Zoro Select M51580.020.0010) | 1 | $2.75 | $2.75 | 2026-12-11 | machine | — | pack of 10, 1 used | — |
-| F-017 | [Phillips flat](https://zoro.com/zoro-select-m25-045-x-10-mm-phillips-flat-machine-screw-plain-18-8-stainless-steel-100-pk-m513000250010/i/G9903629) | G9903629 (Zoro Select M51300.025.0010) | 1 | $4.99 | $4.99 | 2026-12-22 | machine | — | pack of 100, 2 used: the smallest order read | — |
-| F-018 | [Thin hex nut M2.5 x 0.45, DIN 439B, 18-8 stainless, 5 mm …](https://www.zoro.com/zoro-select-jam-nut-m25-045-gr-a2-ss-plain-pk50-6cb38/i/G2041155/) | G2041155 (Zoro Select JN9X00250-050P1) | 1 | $2.99 | $2.99 | 2026-12-22 | machine | — | pack of 50, 2 used | — |
-| F-019 | [Socket head cap screw M2.5 x 0.45 x 6 mm, DIN 912, black …](https://www.zoro.com/zoro-select-m25-045-cylindrical-socket-head-cap-screw-6-mm-l-100-pk-m070000250006/i/G1272765/) | G1272765 (Zoro Select M07000.025.0006) | 1 | $4.25 | $4.25 | 2026-12-22 | machine | — | pack of 100, 2 used | — |
-| F-020 | [Socket head cap screw M5 x 0.8 x 20 mm, DIN 912, 18-8 …](https://www.zoro.com/zoro-select-m5-080-socket-head-cap-screw-socket-plain-18-8-stainless-steel-20-mm-length-50-pk-m510500500020/i/G5346853/) | G5346853 (Zoro Select M51050.050.0020) | 1 | $3.79 | $3.79 | 2026-12-22 | machine | ⚑ B-002 | pack of 50, 2 used in the machine: 48 over for the rig's tee nuts and spare (T-0469) | — |
-| F-021 | [Socket head cap screw M3 x 0.5 x 8 mm, DIN 912, 18-8 …](https://zoro.com/zoro-select-m3-050-socket-head-cap-screw-plain-stainless-steel-8-mm-length-50-pk-m510500300008/i/G5337324) | G5337324 (Zoro Select M51050.030.0008) | 1 | $1.29 | $1.29 | 2026-12-22 | machine | — | pack of 50, 4 used | — |
-| F-022 | [Flat washer M3, DIN 125-1A, 18-8 stainless, 50 pack](https://zoro.com/zoro-select-flat-washer-for-screw-size-m3-stainless-steel-plain-finish-50-pk-m514200300001/i/G5355725) | G5355725 (Zoro Select M51420.030.0001) | 1 | $1.39 | $1.39 | 2026-12-22 | machine | — | pack of 50, 7 used (the lift motor 3, the root block 2, the beam 2): 43 spare | — |
-| F-023 | [Flat washer M5, DIN 125-1A, 18-8 stainless, 50 pack](https://zoro.com/zoro-select-flat-washer-for-screw-size-m5-stainless-steel-plain-finish-50-pk-m514200500001/i/G5355752) | G5355752 (Zoro Select M51420.050.0001) | 1 | $1.59 | $1.59 | 2026-12-22 | machine | — | pack of 50, 2 used | — |
-| F-024 | [Button head socket cap screw M4 x 0.7 x 10 mm, ISO 7380, …](https://www.zoro.com/zoro-select-m4-070-button-socket-head-cap-screw-10-mm-l-100-pk-m071510400010/i/G2651367) | G2651367 (Zoro Select M07151.040.0010) | 1 | $5.89 | $5.89 | 2026-12-22 | machine | — | pack of 100, 2 used: the smallest pack read | — |
-| F-025 | [Hex nut M4 x 0.7, 18-8 stainless, 7 mm across flats, 3.2 mm …](https://www.zoro.com/zoro-select-hex-nut-m4-070-18-8-stainless-steel-not-graded-plain-320-mm-ht-50-pk-m510800400001/i/G5337595) | G5337595 (Zoro Select M51080.040.0001) | 1 | $1.15 | $1.15 | 2026-12-23 | machine | — | pack of 50, 2 used | — |
-| F-026 | [Button head socket cap screw M5 x 0.8 x 20 mm, ISO 7380, …](https://www.zoro.com/zoro-select-m5-080-socket-head-cap-screw-button-plain-18-8-stainless-steel-20-mm-length-50-pk-m510300500020/i/G1777072) | G1777072 (Zoro Select M51030.050.0020) | 1 | $3.59 | $3.59 | 2026-12-23 | machine | — | pack of 50, 1 used | — |
-| F-027 | [Hex nut M5 x 0.8, DIN 934, A2 stainless, 8 mm across flats, …](https://www.zoro.com/zoro-select-hex-nut-m5-080-a2-stainless-steel-not-graded-plain-4-mm-ht-50-pk-m510800500001/i/G5337832/) | G5337832 (Zoro Select M51080.050.0001) | 1 | $2.69 | $2.69 | 2026-12-23 | machine | — | pack of 50, 1 used | — |
+| F-014 | [Dowel pin 3 x 10 mm, A4 stainless, 10 pack](https://www.zoro.com/i/G3411759/) | G3411759 (Zoro Select M55580.030.0010) | 1 | $3.19 | $3.19 | 2026-12-29 | machine | — | pack of 10, 1 used: the smallest pack read | — |
+| F-015 | [Dowel pin 3 x 16 mm, A4 stainless, 10 pack](https://www.zoro.com/i/G3411725/) | G3411725 (Zoro Select M55580.030.0016) | 1 | $3.35 | $3.35 | 2026-12-29 | machine | — | pack of 10, 2 used | — |
+| F-016 | [Dowel pin 2 x 10 mm, stainless](https://zoro.com/zoro-select-pin-stainless-steel-a2-2mm-dia-pk10-m515800200010/i/G3414148) | G3414148 (Zoro Select M51580.020.0010) | 1 | $2.75 | $2.75 | 2026-12-29 | machine | — | pack of 10, 1 used | — |
+| F-017 | [Phillips flat](https://zoro.com/zoro-select-m25-045-x-10-mm-phillips-flat-machine-screw-plain-18-8-stainless-steel-100-pk-m513000250010/i/G9903629) | G9903629 (Zoro Select M51300.025.0010) | 1 | $4.99 | $4.99 | 2026-12-29 | machine | — | pack of 100, 2 used: the smallest order read | — |
+| F-018 | [Thin hex nut M2.5 x 0.45, DIN 439B, 18-8 stainless, 5 mm …](https://www.zoro.com/zoro-select-jam-nut-m25-045-gr-a2-ss-plain-pk50-6cb38/i/G2041155/) | G2041155 (Zoro Select JN9X00250-050P1) | 1 | $2.99 | $2.99 | 2026-12-29 | machine | — | pack of 50, 2 used | — |
+| F-019 | [Socket head cap screw M2.5 x 0.45 x 6 mm, DIN 912, black …](https://www.zoro.com/zoro-select-m25-045-cylindrical-socket-head-cap-screw-6-mm-l-100-pk-m070000250006/i/G1272765/) | G1272765 (Zoro Select M07000.025.0006) | 1 | $4.25 | $4.25 | 2026-12-29 | machine | — | pack of 100, 2 used | — |
+| F-020 | [Socket head cap screw M5 x 0.8 x 20 mm, DIN 912, 18-8 …](https://www.zoro.com/zoro-select-m5-080-socket-head-cap-screw-socket-plain-18-8-stainless-steel-20-mm-length-50-pk-m510500500020/i/G5346853/) | G5346853 (Zoro Select M51050.050.0020) | 1 | $3.79 | $3.79 | 2026-12-29 | machine | ⚑ B-002 | pack of 50, 2 used in the machine: 48 over for the rig's tee nuts and spare (T-0469) | — |
+| F-021 | [Socket head cap screw M3 x 0.5 x 8 mm, DIN 912, 18-8 …](https://zoro.com/zoro-select-m3-050-socket-head-cap-screw-plain-stainless-steel-8-mm-length-50-pk-m510500300008/i/G5337324) | G5337324 (Zoro Select M51050.030.0008) | 1 | $1.29 | $1.29 | 2026-12-29 | machine | — | pack of 50, 4 used | — |
+| F-022 | [Flat washer M3, DIN 125-1A, 18-8 stainless, 50 pack](https://zoro.com/zoro-select-flat-washer-for-screw-size-m3-stainless-steel-plain-finish-50-pk-m514200300001/i/G5355725) | G5355725 (Zoro Select M51420.030.0001) | 1 | $1.39 | $1.39 | 2026-12-29 | machine | — | pack of 50, 7 used (the lift motor 3, the root block 2, the beam 2): 43 spare | — |
+| F-023 | [Flat washer M5, DIN 125-1A, 18-8 stainless, 50 pack](https://zoro.com/zoro-select-flat-washer-for-screw-size-m5-stainless-steel-plain-finish-50-pk-m514200500001/i/G5355752) | G5355752 (Zoro Select M51420.050.0001) | 1 | $1.59 | $1.59 | 2026-12-29 | machine | — | pack of 50, 2 used | — |
+| F-024 | [Button head socket cap screw M4 x 0.7 x 10 mm, ISO 7380, …](https://www.zoro.com/zoro-select-m4-070-button-socket-head-cap-screw-10-mm-l-100-pk-m071510400010/i/G2651367) | G2651367 (Zoro Select M07151.040.0010) | 1 | $5.89 | $5.89 | 2026-12-29 | machine | — | pack of 100, 2 used: the smallest pack read | — |
+| F-025 | [Hex nut M4 x 0.7, 18-8 stainless, 7 mm across flats, 3.2 mm …](https://www.zoro.com/zoro-select-hex-nut-m4-070-18-8-stainless-steel-not-graded-plain-320-mm-ht-50-pk-m510800400001/i/G5337595) | G5337595 (Zoro Select M51080.040.0001) | 1 | $1.15 | $1.15 | 2026-12-29 | machine | — | pack of 50, 2 used | — |
+| F-026 | [Button head socket cap screw M5 x 0.8 x 20 mm, ISO 7380, …](https://www.zoro.com/zoro-select-m5-080-socket-head-cap-screw-button-plain-18-8-stainless-steel-20-mm-length-50-pk-m510300500020/i/G1777072) | G1777072 (Zoro Select M51030.050.0020) | 1 | $3.59 | $3.59 | 2026-12-29 | machine | — | pack of 50, 1 used | — |
+| F-027 | [Hex nut M5 x 0.8, DIN 934, A2 stainless, 8 mm across flats, …](https://www.zoro.com/zoro-select-hex-nut-m5-080-a2-stainless-steel-not-graded-plain-4-mm-ht-50-pk-m510800500001/i/G5337832/) | G5337832 (Zoro Select M51080.050.0001) | 1 | $2.69 | $2.69 | 2026-12-29 | machine | — | pack of 50, 1 used | — |
 | S-005 | [Bellows suction cup Schmalz 10.01.06.00086](https://www.zoro.com/schmalz-bellow-suction-cup-15-10010600086/i/G911938482) | G911938482 | 2 | $15.19 | $30.38 | 2026-12-29 | machine | ⚑ B-002 | 1 used; 1 spare: the cup is the part B-002 wears | B-002 stage 1 |
 | S-012 | [Push-in fitting, M5 male to 4 mm tube, SMC KQ2H04-M5A](https://www.zoro.com/smc-push-fit-adapter-fitting-push-to-connect-x-male-metric-4mm-tube-od-5-mm-pipe-size-brass-kq2h04-m5a/i/G5001026/) | G5001026 | 2 | $1.79 | $3.58 | 2026-12-29 | machine | ⚑ B-002 | 1 used (the cup); 1 spare | B-002 stage 1 |
 | S-014 | [Push-in union tee, 4 mm, SMC KQ2T04-00A](https://www.zoro.com/smc-union-tee-4mm-tubextube-kq2t04-00a/i/G5047743/) | G5047743 | 2 | $3.25 | $6.50 | 2026-12-29 | machine | ⚑ B-002 | 1 used; **1 spare added by T-0120**: $3.25 in the Zoro cart already | B-002 stage 1 |
@@ -88,7 +88,7 @@ Every bought ID the two bench pages cite is in it, is already yours, or is named
 | S-076 | [Cable ties, 4 in long, 3/32 in wide, 18 lb, black …](https://www.zoro.com/gardner-bender-cable-tie-4-in-l-1316-in-max-bundle-dia-black-nylon-66-18-lb-strength-100-pk-46-104uvb/i/G4879826/) | G4879826 (Gardner Bender 46-104UVB) | 1 | $3.75 | $3.75 | 2026-12-29 | machine | ⚑ B-002 | pack of 100, 54 used in the machine, counted from the guide's Parts lines (chapter 3: 2, 4: 10, 6: 8, 7: 2, 14: 1, 16: 11, 17: 18, 21: 2), 8 on the bench: 38 over. The cable chains' ends take 12 of them, because one tie closes round 65 mm and the way round the track chain and what holds it is about 74 to 78; the motor cables' spare coil takes 6, two hooked at each of its three saddles, for the same reason (T-0456, T-0503) | — |
 | S-078 | [Polarising film, two 3 x 3 in](https://www.zoro.com/united-scientific-polarizing-film-3x-3-pk-2-plf030/i/G6394343/) | G6394343 (MFR PLF030) | 1 | $14.59 | $14.59 | 2026-12-29 | machine | ⚑ B-001 | two squares: one gives both 5 x 76 mm strips with most of it over, the other the lens piece: the rest is spare | B-001 |
 | S-081 | [PLA filament, matte mid-grey, 1.75 mm, one 1 kg spool, …](https://www.zoro.com/creality-3d-printer-filament-gray-cr-pla-matte-grey/i/G306598512) | G306598512 (Creality CR-PLA Matte Grey) | 1 | $31.69 | $31.69 | 2026-12-29 | machine | ⚑ B-001 | 1 spool for about 393 g printed, 432 with a tenth for failed prints and purge [derived: a slicer's grams per piece, cad/sliced.json; the tenth is assumed]: the rest is the spare | — |
-| S-082 | [Hand tap M3 x 0.5, high speed steel, 3-flute taper](https://www.zoro.com/drill-america-m3-x-5-hss-3-flute-taper-tap-dwtt3x5/i/G1847687/) | G1847687 (Drill America DWTT3X.5) | 2 | $5.35 | $10.70 | 2026-12-23 | bench only, if not owned | — | a tool, sold in pairs: the second is the spare | — |
+| S-082 | [Hand tap M3 x 0.5, high speed steel, 3-flute taper](https://www.zoro.com/drill-america-m3-x-5-hss-3-flute-taper-tap-dwtt3x5/i/G1847687/) | G1847687 (Drill America DWTT3X.5) | 2 | $5.35 | $10.70 | 2026-12-29 | bench only, if not owned | — | a tool, sold in pairs: the second is the spare | — |
 | S-088 | [Reusable thread locker, Vibra-Tite VC-3 Threadmate, 5 ml …](https://www.zoro.com/vibra-tite-reusable-threadlocker-vibra-tite-vc-3-red-high-liquid-016-fl-oz-tube-21305/i/G6282127/) | G6282127 (Vibra-Tite 21305) | 1 | $6.69 | $6.69 | 2026-12-26 | machine, if not owned | — | 5 ml for five screws: its own spare. It dries on the screw before the screw goes in; ordinary liquid thread locker is not the same thing, it can crack printed plastic | — |
 | S-090 | [Push-in fitting, #10-32 male to 5/32 in](https://www.zoro.com/smc-male-adapter-532-in-tubexunf-kq2h03-32a/i/G5000931/) | G5000931 | 3 | $3.39 | $10.17 | 2026-12-29 | machine | ⚑ B-002 | 2 used, one in each port of the valve; 1 spare: $3.39 in the Zoro cart already | B-002 stage 1 |
 
@@ -131,7 +131,7 @@ Every bought ID the two bench pages cite is in it, is already yours, or is named
 | ID | Part (link) | Seller's no. | Qty | Unit | Line | Read on | Mark | Bench | Spares | At risk if |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | S-042 | [Cover reed sensor, Littelfuse 59010-1-T-02-F](https://www.digikey.com/en/products/detail/littelfuse-inc/59010-1-T-02-F/59010-1-T-02-F-ND/1237229) | 59010-1-T-02-F-ND | 10 | $9.629 | $96.29 | 2026-12-29 | machine | ⚑ B-002 | 8 used (2N + 2); 2 spare, which is one add-on column's pair: ten is the price break ($96.29; eight at $11.03 would be $88.24) | — |
-| S-084 | [Plug lead for the cover loop, Molex 2181130204](https://www.digikey.com/en/products/detail/molex/2181130204/14309353) | 900-2181130204-ND (Molex 2181130204) | 4 | $3.18 | $12.72 | 2026-12-25 | machine | — | 3 used; 1 spare: an added column's, or one for a cut that goes wrong | — |
+| S-084 | [Plug lead for the cover loop, Molex 2181130204](https://www.digikey.com/en/products/detail/molex/2181130204/14309353) | 900-2181130204-ND (Molex 2181130204) | 4 | $3.18 | $12.72 | 2026-12-29 | machine | — | 3 used; 1 spare: an added column's, or one for a cut that goes wrong | — |
 
 ### VXB — $89.95, 3 lines
 
@@ -145,7 +145,7 @@ Every bought ID the two bench pages cite is in it, is already yours, or is named
 
 | ID | Part (link) | Seller's no. | Qty | Unit | Line | Read on | Mark | Bench | Spares | At risk if |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| S-009 | [Comparison valve, 6 V 3-way, DFRobot DFR0866](https://www.mouser.com/ProductDetail/DFRobot/DFR0866?qs=7D1LtPJG0i2ZE1p1nuYT5w%3D%3D) | 426-DFR0866 | 1 | $4.00 | $4.00 | 2026-12-25 | alternate, optional | ⚑ B-002 | comparison only; none spare | B-002 stage 1 |
+| S-009 | [Comparison valve, 6 V 3-way, DFRobot DFR0866](https://www.mouser.com/ProductDetail/DFRobot/DFR0866?qs=7D1LtPJG0i2ZE1p1nuYT5w%3D%3D) | 426-DFR0866 | 1 | $4.00 | $4.00 | 2026-12-29 | alternate, optional | ⚑ B-002 | comparison only; none spare | B-002 stage 1 |
 | S-015 | [Contact switch, Omron/Aratas D2F-01FL-D](https://www.mouser.com/ProductDetail/Omron-Electronics/D2F-01FL-D?qs=u4%252BeTlRBLCTNsINgPCvsPQ%3D%3D) | 653-D2F-01FLD | 10 | $3.82 | $38.20 | 2026-12-29 | machine | ⚑ B-002 | 8 used (cup, three home, three trays, wall end; T-0071); 2 spare | — |
 | S-018 | [24 V 3.75 A 90 W desktop adapter, Mean Well GST90A24-P1M](https://www.mouser.com/ProductDetail/MEAN-WELL/GST90A24-P1M?qs=V113mesSgrh2Q0V5eYIB5A%3D%3D) | 709-GST90A24-P1M | 1 | $30.80 | $30.80 | 2026-12-29 | machine | ⚑ B-002 | 1 used; none spare ($30.80) | — |
 | S-032 | [Mains cord, NEMA 5-15P to IEC C13, 18 AWG, 6 ft, Volex 17249 …](https://www.mouser.com/c/wire-cable/cable-assemblies/ac-power-cords/?plug=NEMA+5-15P&receptacle=IEC-320-C13&wire+gauge+-+awg=18+AWG) | 686-17249 | 1 | $5.86 | $5.86 | 2026-12-29 | machine, if not owned | ⚑ B-002 | 1, only if no desktop-PC cord is to hand | — |
@@ -211,12 +211,6 @@ Every bought ID the two bench pages cite is in it, is already yours, or is named
 | S-047 | [Stepper motor NEMA 17, StepperOnline 17HS15-1504S1](https://www.omc-stepperonline.com/nema-17-bipolar-45ncm-63-74oz-in-1-5a-42x42x39mm-4-wires-w-1m-cable-connector-17hs15-1504s1) | 17HS15-1504S1 | 1 | $9.13 | $9.13 | 2026-12-29 | machine | ⚑ B-002 | 1 used; none spare ($9.13) | — |
 | S-048 | [Stepper motor NEMA 11, StepperOnline 11HS20-0674S](https://omc-stepperonline.com/nema-11-bipolar-1-8deg-12ncm-17oz-in-0-67a-6-2v-28x28x51mm-4-wires.html) | 11HS20-0674S | 1 | $13.90 | $13.90 | 2026-12-29 | machine | — | 1 used; none spare ($13.90) | — |
 
-### eBay (Mr-Label) — $34.29, 1 line
-
-| ID | Part (link) | Seller's no. | Qty | Unit | Line | Read on | Mark | Bench | Spares | At risk if |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| S-069 | [Self-laminating wrap-around cable labels, US Letter sheets …](https://ebay.com/itm/144401842492) | item 144401842492 (MPN LA500070) | 1 | $34.29 | $34.29 | 2026-12-10 | machine | — | 800 labels, 46 used: the sheets are their own spare | — |
-
 ### Pololu — $31.60, 3 lines · ships free at $100.00 [verified: https://www.pololu.com/ordering, 2026-12-25] (Pololu-branded items): not met
 
 | ID | Part (link) | Seller's no. | Qty | Unit | Line | Read on | Mark | Bench | Spares | At risk if |
@@ -229,7 +223,13 @@ Every bought ID the two bench pages cite is in it, is already yours, or is named
 
 | ID | Part (link) | Seller's no. | Qty | Unit | Line | Read on | Mark | Bench | Spares | At risk if |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| S-064 | [Stepper motor cables, 4 pcs, 2 m, XH2.54 4-pin to 6-pin, …](https://www.newegg.com/p/0PY-012A-002J8) | 9SIB38FKCG4253 | 1 | $29.66 | $29.66 | 2026-12-19 | machine | ⚑ B-002 | pack of 4, 3 used: 1 spare | — |
+| S-064 | [Stepper motor cables, 4 pcs, 2 m, XH2.54 4-pin to 6-pin, …](https://www.newegg.com/p/0PY-012A-002J8) | 9SIB38FKCG4253 | 1 | $29.66 | $29.66 | 2026-12-29 | machine | ⚑ B-002 | pack of 4, 3 used: 1 spare | — |
+
+### Mr-Label — $24.99, 1 line
+
+| ID | Part (link) | Seller's no. | Qty | Unit | Line | Read on | Mark | Bench | Spares | At risk if |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| S-069 | [Self-laminating wrap-around cable labels, US Letter sheets …](https://mr-label.com/product/mr-label-self-laminating-wrap-around-cable-labels-us-letter-sheets-letter-sheet-laser-printer-only-for-wire-marking-identification) | LA500070 | 1 | $24.99 | $24.99 | 2026-12-29 | machine | — | 800 labels, 46 used: the sheets are their own spare | — |
 
 ### Del City — $24.18, 4 lines
 
@@ -324,7 +324,7 @@ Every bought ID the two bench pages cite is in it, is already yours, or is named
 
 Every price is re-read at the order point if it is more than 30 days old (ADR-0023). No line is more than 30 days older than the newest read (2026-12-29).
 
-**Read by a session only** (56 lines, $803.13): these sellers' pages refuse the CI reader, so each price rests on one agent session's read, with no CI log behind it `[derived: build_bom.py SESSION_ONLY]`:
+**Read by a session only** (55 lines, $768.84): these sellers' pages refuse the CI reader, so each price rests on one agent session's read, with no CI log behind it `[derived: build_bom.py SESSION_ONLY]`:
 
 - AHE (answers the CI runner with a script challenge (403)): S-089
 - DigiKey (refuses the CI runner; S-042's page opened for the session on 2026-12-29, S-084's own page did not): S-042, S-084
@@ -336,7 +336,6 @@ Every price is re-read at the order point if it is more than 30 days old (ADR-00
 - StepperOnline (answers the CI runner with a script challenge): S-026, S-047, S-048
 - ZYLtech (answers the CI runner with a script challenge): S-017, S-052
 - Zoro (answers the CI runner with 403, but for S-076 once on 2026-12-29; its pages show no stock wording): F-003, F-005, F-006, F-011, F-012, F-014, F-015, F-016, F-017, F-018, F-019, F-020, F-021, F-022, F-023, F-024, F-025, F-026, F-027, S-005, S-012, S-014, S-031, S-044, S-071, S-073, S-074, S-075, S-076, S-078, S-081, S-082, S-088, S-090
-- eBay (Mr-Label) (refuses the CI runner): S-069
 - eBay (Parts Express) (refuses the CI runner): S-033
 - iColorPro (answers the CI runner with a verification page (403)): S-007
 
@@ -356,10 +355,10 @@ Re-read for stock or lead time whatever its date:
 - **S-053**: the page does not give the flange: 11.5 x 1.0 mm is drawn
 - **S-057**: '262 ship on Jan. 4' on 2026-12-29; one line at this seller: if Mouser's own page shows a live price by then (about $20.10, a stored copy of 2026-10-26), move it to the Mouser cart and save the parcel
 - **S-063**: 35 in stock on 2026-12-29; minimum order and shipping from China not read; one line from this seller
-- **S-064**: a marketplace seller with no stock wording, read on a stored copy of 2026-12-19; check the 6-pin end fits the motors' socket (ADR-0019 assumes a detachable 6-pin socket)
+- **S-064**: a marketplace seller with no stock wording; check the 6-pin end fits the motors' socket (ADR-0019 assumes a detachable 6-pin socket)
 - **S-066**: the seller showed 4 units again on 2026-12-29; 2 are needed
 - **S-068**: count the strands when it arrives: 26 or more, because the pairs bend with every move (ICD-02 section 8); the page gives no count
-- **S-069**: label size is not printed on the listing ('25 Sheets (800 Labels)'); '5 available' on a stored copy of unknown date, 2026-12-29
+- **S-069**: choose '25 Sheets, 800 Labels' (LA500070, $24.99; the page also sells up to 250 sheets at $169.99) and look at the shipping cost in the cart: the page states none, and the maker's eBay listing is $34.29 with shipping free
 - **S-077**: the page shows no stock count, only 'InStock' in its data
 - **S-078**: no stock wording on Zoro's page, and the word 'linear' is not on it (read again 2026-12-29): B-001 A11 shows it
 - **S-083**: 2 to 3 weeks to ship; with S-039 from the same seller: try 16 links instead of the 60 priced
