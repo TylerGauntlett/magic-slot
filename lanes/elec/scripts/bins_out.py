@@ -111,7 +111,7 @@ def test():
              ("the rail 26 mm further forward", shift("top_guide_rail", 0, -26, 0), (), "bin11", "top_guide_rail"),
              ("the next bin 0.5 mm into the column", shift("bin00", 0.5, 0, 0), (), "bin10", "bin00"),
              ("the left strut left in its place", None, ("left strut onto the lid beside it",), "bin11", "strut0"),
-             ("the retriever left in the column", lambda here: here.__setitem__("mast", Pos(170, 0, 0) * here["mast"]), (), "bin10", "mast")]
+             ("the retriever left in the column, its arm over the bin", shift("beam", 170, 0, 0), (), "bin10", "beam")]
     wrong = []
     for name, plant, skip, moving, still in cases:
         bad = way_out(2, plant, skip, only=[what for what, _, ids, poses, _ in OPENING if moving in ids])
