@@ -505,7 +505,7 @@ LANE_Y, LANE_Z = 3.0, FLOOR_TOP + 1.5  # the floor wire lane along the front wal
 _N0, _N1, _NH = cad_value("WIRE_NOTCH")                 # 10 x 6 mm notch at floor level through each facing side wall
 NOTCH_Y = (_N0 + _N1) / 2                               # 35: y 30 to 40, not on the lane (T-0089 put them at y 0 to 6)
 JOG = cad_value("FIT_RESERVE")                          # 12: wires leave the lane this far from a joint wall, clear of
-                                                        # the regulator (x 50), the comb (to x 190), the pump (x 243)
+                                                        # the regulator (x 47), the comb (to x 190), the pump (x 243)
 JOINT_X = (0.0, COL_W)                                  # the notched walls the two pairs cross: tower | base 1 | base 2
 _jx0, _jx1, _jy0, _jy1, _jz0, _jz1 = cad_value("JACK_BODY")   # tower-base frame
 JACK = (_jx0 - P.ENCLOSURE_TOWER_MM + (_jx1 - _jx0) / 2, (_jy0 + _jy1) / 2,
