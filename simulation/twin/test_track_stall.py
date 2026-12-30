@@ -1,4 +1,5 @@
 """The twin's stalled track motor (T-0390): lost steps, `track_slips` as machine.cfg's `_TRACK` keeps it (T-0369), a turned bridge."""
+import random
 from pathlib import Path
 
 import pytest
@@ -179,12 +180,90 @@ def test_the_card_hangs_off_over_the_camera_too_and_a_calibrated_turn_leaves_it_
     assert t.hang_mm == pytest.approx((0.0, 0.0)), "the stored offset answers the turn: the cup is over the pile's middle"
 
 
-def test_the_chance_part_of_the_picks_error_is_left_out():
-    """With no build error and no stall a card hangs straight, whatever the pick's own chance error (ADR-0003: +-0.75 mm a visit)."""
+def at_most(t, x, y):
+    """The next visit's chance error, as if drawn: (x, y) of its most."""
+    e, t.params.place_error_mm = t.params.place_error_mm, 0.0
+
+    def goto(pocket):
+        type(t).goto_pocket(t, pocket)
+        t.xy_error_mm = tuple(off + e * s for off, s in zip(t.xy_error_mm, (x, y)))
+        t.params.place_error_mm = e
+        del t.goto_pocket
+    t.goto_pocket = goto
+
+
+def test_the_picks_own_chance_error_is_in_the_hang_and_draws_nothing():
+    """T-0518: the card hangs off by all the cup was off at that visit (ADR-0003: +-0.75 mm), by the number already drawn for it."""
     t = machine(place_error=0.75)
     t.load(2, ["a", "b"])
     t.goto_pocket(2)
-    assert t.xy_error_mm != (0.0, 0.0)
+    x, y = t.xy_error_mm
+    assert x and y and max(abs(x), abs(y)) <= 0.75
     t.touch(), t.grip()
+    stream = t.rng.getstate(), t._station_rng.getstate()
+    t.pockets[2].stack.pop(0)                                     # one card: no draw for a double
     t.lift()
-    assert t.hang_mm == (0.0, 0.0)
+    assert t.held and t.hang_mm == pytest.approx((-x, -y), abs=1e-6)
+    twin = random.Random()
+    twin.setstate(stream[0])
+    twin.random()                                                 # the pick's one draw is the missed pick's, as before
+    assert t.rng.getstate() == twin.getstate() and t._station_rng.getstate() == stream[1]
+
+
+@pytest.mark.parametrize("x, y", [(1, 1), (1, -1), (-1, 1), (-1, -1)])
+def test_two_visits_both_off_by_their_most_the_opposite_way_still_go_in_on_a_sound_wall(x, y):
+    """T-0518: 2 x 0.75 = 1.5 mm is inside the 2.5 mm lead-in and inside what the camera keeps in view."""
+    t = machine(place_error=0.75)
+    t.load(2, ["a"])
+    at_most(t, x, y)
+    pick(t, 2)
+    at_most(t, -x, -y)
+    t.goto_pocket(14)
+    off = [e + h for e, h in zip(t.xy_error_mm, t.hang_mm)]
+    assert off == pytest.approx([-1.5 * x, -1.5 * y]) and 1.5 < t.params.lead_in_mm and 1.5 < min(P.STATION_CARD_IN_VIEW_MM)
+    t.touch(), t.release(), t.lift()
+    assert not t.pockets[14].lodged and len(t.pockets[14].stack) == 1
+
+
+def left_out(t, tray):
+    t.pull_tray(tray)
+    t.force_next("unseated")
+    assert not t.push_tray(tray)
+
+
+def test_a_card_put_back_into_the_tray_it_came_from_counts_0_off_however_far_that_stands_out():
+    """T-0518: the pile and the mouth are as far out as each other, so only what changed since the pick counts."""
+    t = machine()
+    tray, other = t.layout.trays[:2]
+    t.load(tray, ["a", "b"])
+    left_out(t, tray)
+    pick(t, tray)
+    assert t.hang_mm == (0.0, P.TRAY_UNSEATED_MM)                 # to the front, the way the reach grows
+    t.goto_pocket(tray)
+    assert [e + h for e, h in zip(t._over_pile_mm(t.pockets[tray]), t.hang_mm)] == [0.0, 0.0]
+    t.touch(), t.release(), t.lift()
+    assert not t.pockets[tray].lodged and len(t.pockets[tray].stack) == 2
+    t.trays[tray] = P.TRAY_POP_MM                                 # further out than any lead-in: still the same pile and mouth
+    pick(t, tray)
+    assert place(t, tray) == "in"
+    t.trays[tray] = P.TRAY_UNSEATED_MM
+    left_out(t, other)
+    pick(t, tray)
+    assert place(t, other) == "in", "two trays out by as much are in line too"
+
+
+@pytest.mark.parametrize("out_at", ["pick", "place"])
+@pytest.mark.parametrize("cup, went", [(0.6, {"pick": "jam", "place": "in"}), (-0.6, {"pick": "in", "place": "jam"})])
+def test_a_trays_own_offset_has_a_sign_at_the_pick_and_the_opposite_one_at_the_place(out_at, cup, went):
+    """T-0518: 2 mm out at the pick puts the card 2 mm to the front of the cup; at the place it puts the mouth there. A cup 0.6 mm to the front
+    adds to the first and takes from the second (lead-in 2.5 mm)."""
+    t = machine()
+    tray = t.layout.trays[1]
+    src, dst = (tray, 14) if out_at == "pick" else (2, tray)
+    t.load(src, ["a"])
+    left_out(t, tray)
+    pick(t, src)
+    t.goto_pocket(dst)
+    t.xy_error_mm = (0.0, cup)
+    t.touch(), t.release(), t.lift()
+    assert ("jam" if t.pockets[dst].lodged else "in") == went[out_at]
