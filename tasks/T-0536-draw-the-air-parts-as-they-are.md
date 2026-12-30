@@ -3,7 +3,7 @@ id: T-0536
 title: Draw the air parts on the page as they are, with the pump and valve recognisable at their published sizes
 lane: demo
 phase: F1
-status: claimed
+status: review
 priority: 2
 model: opus
 depends_on: [T-0524]
