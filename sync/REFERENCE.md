@@ -276,6 +276,19 @@ Figures live in the files named here; read the file, do not copy from this page.
   connectors at real height in `base_layout.py` (T-0484). **Parts list:** filament rows counted from `cad/sliced.json`, six black spools;
   `bin_shell_io` is the grey bin (T-0506). **CI:** `sim e2e` replays one Klipper per processor, 6 to 7 of its 20 min (T-0496);
   `release checks` has 10 min and fails when its baseline cannot be read (T-0485).
+- **Settled by the 12 merges of 2026-12-29 night and 2026-12-30 morning (detail in each lane's newest RECORD status note):** **Camera:**
+  focused 2.0 mm beyond a flat card (ADR-0006 Amendment 2, ICD-06 section 1; `lanes/vision/bowed_focus.py`); the reader gets a held
+  card's scale (`software/service/pi_camera.py`); job `bowed-cards` of `vision real` (T-0508). **Top rail:** stays up with column 2 open
+  and both struts off, held by the lids (`lanes/mech/rail_open.py` in `cad.yml`; B-006 step 4.11, TH-J2s; T-0509). **Guides:** B-007's
+  readings are `**First build:**` lines at their steps; "reading n of B-007", never "step" (`STYLE.md` rule 10; T-0510). **Release
+  index:** `release/MANIFEST.md` types no figure; `lanes/sys/check_manifest.py` in `release checks` (T-0511). **Order point:** OP-7 reads
+  every wording of a report's note and, in the demo report, only "Part of a headline decision" (T-0512). **Column 2's bins:** leave past
+  every drawn piece (`lanes/elec/scripts/bins_out.py`, job of `elec cables`, which starts on any `cad/` change; T-0513). **Page:** each
+  corner once, 16 bits on a 0.005 mm grid; 1.87 of 3 MB; bought parts' models live in `cad/bought/`, 60 kB a part (T-0524, T-0535).
+  **Gantry plate:** VXB's, 15 round holes, places `[assumed]` until B-002 step 45 (`cad/tests/test_reach.py`; T-0539). **Prices:** no
+  row passes 30 days before 2027-01-25; S-069 at Mr-Label's own shop (T-0540). **Service:** a stop during the start ends it with status 0
+  (`serve.py`, nine moments in `test_serve.py`; T-0545). **First build's commands:** run on real Moonraker and Klipper by `service
+  moonraker` (`software/service/moonraker_live/first_build.py`; about 33 of 45 min; T-0507).
 - **Settled by the 12 merges of 2026-12-29, afternoon and evening (detail in each lane's newest RECORD status note):** **Air:** the pump
   is Kamoer KVP04-1.1-24 (S-007, brushless: its wires have a way round), the valve Clippard EV-3-24 (S-089) with three fittings (S-090);
   ADR-0002 Amendment 1, ICD-02 values, B-002 step 1 (T-0534). The valve's screws and the pump's collars are T-0541. **Parts list:** 107

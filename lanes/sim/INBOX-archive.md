@@ -146,3 +146,5 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0327: T-0326 names steps 11.6 and 11.7; → see `lanes/docs/findings/T-0327.md`
 - from T-0339: the twin seats a tray at exactly one height; → see `lanes/app/findings/T-0339.md`
 - from T-0340: the twin has no state `error` with a reason, and its `firmware_restart` always answers; → see `lanes/fw/findings/T-0340.md`
+- from T-0341: `sim-pi-parity.yml` installs `python3-starlette`, `python3-uvicorn`, `python3-yaml` and `python3-jsonschema` and also runs when `software/app/openapi.yaml` changes; → see `lanes/app/findings/T-0341.md`
+- from T-0346: `simulation/e2e/test_e2e.py` and `harness.py` changed in this task (two assertions and one returned field, above); → see `lanes/app/findings/T-0346.md`
