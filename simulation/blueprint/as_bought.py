@@ -48,9 +48,7 @@ THREADS = {
     ("valve-fitting-*", "body", "valve: metal"): (16.0, "demo", f"{_THREAD}: #10-32"),
 }
 # The pull request that clears a misfit takes its line out here: an entry nothing meets fails, and so does one whose task is done.
-KNOWN: dict[tuple[str, str, str], tuple[float, str, str]] = {
-    ("cup-fitting", "button", "pick_head"): (0.2, "T-0557", "at the plunger's hard stop the 10 mm release button meets the cage's slot, cut for the 9.24 mm nut (T-0536)"),
-}
+KNOWN: dict[tuple[str, str, str], tuple[float, str, str]] = {}      # empty since T-0557 cleared the cup fitting's button
 HELPERS = {"kq2": "what the three SMC fittings share; no part of its own"}      # modules of cad/bought/ that are no part
 
 # Models whose only [assumed] words are about something inside their outline: not named by rests_on().

@@ -101,3 +101,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0251: the joint frame's post is drawn without the reed wires' channel; cad draws it in T-0270 at ICD-02's 4.2 × 1.5 mm → see `lanes/cad/findings/T-0251.md`
 - from T-0270: the frame's channels are drawn **on the seam (x0 + 216)**, not at `cable_runs.py` `POST_X` = x0 + 210 (there the strut's channel would cut the root of the frame's left hook tab, x0 + 206.2 to 213.8), and the post's channel is on the post's… → see `lanes/cad/findings/T-0270.md`
 - from T-0274: ICD-02 section 5's camera cable text is out of date. → see `lanes/cad/findings/T-0274.md`
+- from T-0288: step 43 brings back closing and opening gaps for five reeds at the lid place and three at the back cover place, each with its own magnet; → see `lanes/qa/findings/T-0288.md`

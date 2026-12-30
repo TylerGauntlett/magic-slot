@@ -118,9 +118,12 @@ def test_the_page_has_the_heads_and_the_trays_small_parts_where_cad_has_them(min
 
 
 def test_the_plungers_rise_is_looked_at(mine):
-    """A fitting that is clear of the cage at rest and meets it as the plunger rises is found: planted 1.5 mm higher in its side."""
-    got = _changed(mine, "cup-fitting", _shift(0, 0, 1.5))
+    """A fitting that is clear of the cage at rest and meets it as the plunger rises is found: its release button planted 1.5 mm larger, so
+    wider than the slot T-0557 cut for it. The slot's narrow edges are up at the cage's rim, where only the risen button comes."""
+    grown = _grown(1.5)
+    got = _changed(mine, "cup-fitting", lambda p: grown(p) if p.body == "button" else p.solid)
     assert any(h.when.startswith("the plunger risen 4") and h.other.startswith("pick_head") for h in got), got
+    assert not [h for h in got if h.when == "standing" and h.other.startswith("pick_head")], got
 
 
 def test_an_entry_allows_no_more_than_it_says_and_does_not_outlive_its_reason():

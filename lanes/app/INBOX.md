@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0213: the service's install (T-0354) can copy the Pi OS machine in `fw-pi-install.yml`, and must itself pass `PIP_CONFIG_FILE=/dev/null` or accept piwheels; → see `lanes/fw/findings/T-0213.md`
 - from T-0362: the cover prompt's other causes of an open loop gain one: a post's plug left apart → see `lanes/elec/findings/T-0362.md`
 - from T-0353: T-0354's service unit starts before Moonraker answers. → see `lanes/app/findings/T-0353.md`
 - from T-0348: a variables file that Klipper refuses is gone after a new Klipper process, and `save_variables` then reads `{}`; → see `lanes/fw/findings/T-0348.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0507: `service install` was red on two of this branch's pushes, on two different timing faults in files this task does not touch. → see `lanes/sim/findings/T-0507.md`
 - from T-0508: a new machine's camera starts at `lens_position` 8.7 and `px_per_mm` 30.1. → see `lanes/vision/findings/T-0508.md`
 - from T-0518: `STATE_MACHINE.md` section 15 stays right ("may jam"). → see `lanes/sim/findings/T-0518.md`
+- from T-0520: `HOME_EVERY` may go to 100 (task below). → see `lanes/sim/findings/T-0520.md`

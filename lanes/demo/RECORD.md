@@ -3,6 +3,8 @@
 Status: Proposed
 Reviewed by Tyler: no (ticked in `human/GATES.md`; nothing waits on it)
 
+> **Status note (R-20261230-1704-synthesizer, 2026-12-30, evening).** Merged: T-0536, T-0555. **No headline changed; headline decision 1 is now fully shown.** The six air parts are models in `cad/bought/`, so all 55 bought parts the page places are drawn as they are, and the list under "Part of a headline decision" is empty in the form `meta/order_point.py` reads. The valve's two fittings (S-090) stand in its ports and are out of `excluded`. T-0559 is dropped: T-0554 (sim) put the cup switch, the one spring and the tray switches where cad has them. In progress: T-0526 (#800). Ready: T-0560 (`W08` at the regulator's ends), T-0563 (the round type of fitting and tee), T-0564 (the fixed tubes against cad's solids in CI). The look's 5 mm out of the tower is in the twin's clock and not in `Twin.path`, so the page does not draw it.
+
 > **Status note (R-20261230-0641-synthesizer, 2026-12-30, morning).** Merged: T-0524, T-0535. **No headline changed.** The page stores each corner once in 16 bits on a 0.005 mm grid (`page_mesh()`, `meshGeo()`), keeps every triangle, and stands at 1.87 of ADR-0026's 3 MB; the build warns on a pull request below 300,000 bytes left. Seven boards and power parts are models in `cad/bought/` read from the makers' drawings (49 of 55 bought parts are models); `demo/build.py --check` holds 60 kB to the part. The microSD card sits in the Pi's slot and the 24 V adapter is turned so its lead reaches the jack. **The six air parts are T-0536 (in review #775); it must empty this report's list under "Part of a headline decision" or write "None.", keep both labels (T-0512), place S-090 and correct the eight wheels' tags.** The sweep in CI still takes each bought part as its box: T-0554 (sim, new). Run 52690469433 was red in `pictures` only (T-0526). Ready: T-0526.
 
 > **Status note (R-20261229-2135-synthesizer, 2026-12-29, evening).** Merged: T-0504. **No headline changed.** "What it does not show yet" was checked line by line against `main`. **13 of the 55 bought parts are boxes of the right size, against ADR-0026 (O-4): T-0535 (the seven boards and power parts) and T-0536 (the six air parts, now the Kamoer pump and the Clippard valve), both after T-0524, which this run raised to P2 because the order point's OP-7 by hand waits on all three.** Ready: T-0524, T-0526 (the `pictures` timeout; run 52575130972 on `main` failed there again). Pictures A-4.2, A-14.7 and A-17.10 of the guide are still proposals.
@@ -245,14 +247,10 @@ Checked line by line against `main` on 2026-12-29 (T-0504).
 
 **Details, not headline decisions:**
 
-- The two tubes at the valve pass through two of the board deck's ribs (x 285 to 287 and 343.5 to 345.5), which cad has not opened for them,
-  and the last bend into the valve is 7.3 mm where the tube's maker allows 10. The page's checks look at parts, not at tubes, so
-  its Conflicts list does not name this (finding T-0555; proposed to `cad`).
 - The cup's fitting and the tee are drawn with SMC's oval release buttons; the numbers bought are its round type (finding T-0555, proposed).
 - The pump's ports and the lengths of its parts are `[assumed]` until B-002: its maker publishes the outside box only (T-0536).
 - The tee stands on the deck, 10.3 mm higher than the room cad and the collision sweep keep for it; nothing moves there. How it is
   held, and how the tube turns into the fitting on the head, are not drawn by cad (finding T-0536).
-- The cup is drawn with its lip where cad has it; its real thread is 1 mm longer than cad's, which shows as a 1 mm gap under the plunger (finding T-0536).
 - Heights on the control board, the DC jack's body and the Pi's microSD slot are `[assumed]` in their models: no page read gives them (T-0535).
 - The lights regulator's DIN-rail feet and the Pi's sockets stand outside the boxes the collision sweep keeps for them, by up to 3.9 mm
   (finding T-0535: no move comes near either).

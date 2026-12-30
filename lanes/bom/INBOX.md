@@ -62,3 +62,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0514: S-041 stays at Apex; → see `lanes/bom/findings/T-0514.md`
 - from T-0541: F-029 is new, S-076 counts 51 ties in the machine; → see `lanes/cad/findings/T-0541.md`
 - from T-0556: one 10 kΩ, 1/4 W resistor (or the smallest pack) is proposed as a row, for B-002 step 3 state C and then the machine; → see `lanes/elec/findings/T-0556.md`
+- from the synthesizer (R-20261230-1704-synthesizer): (proposed) West3D's 6 × 3 mm N52 disc as S-041's named fallback in the register's note, with the next task that opens the row; → see `lanes/bom/findings/T-0514.md`
