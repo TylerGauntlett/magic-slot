@@ -69,3 +69,22 @@ jobs:
             echo "$u" | cat - page.txt > page2.txt
             note "vendor $(basename $u)" page2.txt
           done
+  pump:
+    # T-0556: how Kamoer's brushless pumps want their PWM wire. The older catalogue's KVP04 table and wiring lines, with their layout.
+    name: read the pump's pages
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils > /dev/null
+      - name: Print the pages that name the pump or a PWM wire
+        run: |
+          curl -sSL --retry 3 --max-time 120 -o cat.pdf https://robu-prod-media.s3.ap-south-1.amazonaws.com/uploads/2021/12/kamoer-catalog-1-32-92.pdf || true
+          file cat.pdf; n=$(pdfinfo cat.pdf | awk '/^Pages/{print $2}'); echo "pages: $n"
+          for p in $(seq 1 "${n:-0}"); do
+            pdftotext -f "$p" -l "$p" -layout cat.pdf p.txt
+            if grep -qE 'KVP04|KVP 04|PWM.*(wire|line)|(wire|line)s? .*(pole|PWM)' p.txt; then
+              echo "=== page $p"; grep -v '^ *$' p.txt | sed 's/   */   /g' | cut -c1-260
+              body=$(grep -v '^ *$' p.txt | sed 's/   */   /g; s/%/%25/g' | head -c 3800 | awk '{printf "%s%%0A", $0}')
+              echo "::notice title=kamoer catalogue page $p::$body"
+            fi
+          done
