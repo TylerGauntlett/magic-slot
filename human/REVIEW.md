@@ -369,6 +369,8 @@ is in [`human/calls/CALLS.md`](calls/CALLS.md).
 | **C-2575** | Step 58's distances (T-0525) | The rig's spacers 1.0, 1.5 and 2.5 mm, either side of 1.25 | A 1.25 mm spacer of its own | One small print, one line |
 | **C-2576** | TH-F12 at four columns (T-0525) | 26 minutes: the same mark plus what the column adds | No mark for four columns, or a figure per column | Two table rows and a sentence |
 | **C-2577** | The new reading's number (T-0525) | 1.9, standing between 1.3 and 1.4 | Renumber 1.4 to 1.8 and every guide line that names them | Five lines in `ASSEMBLY.md` and B-007's tables |
+| **C-2578** | How the shot is made safe (T-0526) | Stop the page's loop and take the still frame | Try a timed-out shot again, or a longer limit (T-0303's other remedy): both keep the 16 to 18 s and the luck | One function in `demo/preview.py` |
+| **C-2579** | A page that draws during a shot (T-0526) | Fails the job, naming the picture | Take the picture anyway and warn | One line |
 
 <!-- calls:previous -->
 The run before: C-2531 to C-2572, in [`human/calls/CALLS.md`](calls/CALLS.md).
