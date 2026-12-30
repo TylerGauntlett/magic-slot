@@ -7,7 +7,7 @@
 ## Where it stands
 
 - **The order point is not reached** (ADR-0023: gate G3; `human/REVIEW.md` section 3 names the unmet lines). Until then agents change, add and drop lines as the design moves, and each change is shown to Tyler as a change to this list, never as a request.
-- **Prices were read between 2026-12-26 and 2026-12-29**, each on the seller's page; each line's link and read date are below and in `bom.csv` (`[verified: <url>, <date_verified>]`). **The oldest read passes 30 days on 2027-01-25**: from that day every line read more than 30 days before the order is re-read before ordering (ADR-0023, OP-8); "Re-read before ordering" below lists the lines already more than 30 days older than the newest read.
+- **Prices were read between 2026-12-26 and 2026-12-30**, each on the seller's page; each line's link and read date are below and in `bom.csv` (`[verified: <url>, <date_verified>]`). **The oldest read passes 30 days on 2027-01-25**: from that day every line read more than 30 days before the order is re-read before ordering (ADR-0023, OP-8); "Re-read before ordering" below lists the lines already more than 30 days older than the newest read.
 - **Every decided line has a read price** ("Not priced yet", below, is empty). The spools of filament are counted from a slicer's grams; nothing has been printed yet (S-086, S-081, S-087).
 - Prices are single-unit list prices in USD before shipping and sales tax. Ships to the US, 120 V (C-02).
 
@@ -15,18 +15,18 @@
 
 | Kind of line | Lines | Parts total |
 | --- | --- | --- |
-| Machine: in the finished machine (most also serve a bench test first) | 92 | $1,556.86 |
+| Machine: in the finished machine (most also serve a bench test first) | 93 | $1,560.15 |
 | Bench only: used by a bench test or as a tool, not in the machine | 2 | $12.56 |
 | Alternates the bench chooses between (ADR-0023 decision 7.4) | 2 | $45.65 |
 | Only if you do not own one | 3 | $23.25 |
 | Optional | 8 | $137.10 |
-| **Everything in this order** | **107** | **$1,775.42** `[derived: build_bom.py, the sum of the lines below]` |
+| **Everything in this order** | **108** | **$1,778.71** `[derived: build_bom.py, the sum of the lines below]` |
 | Shipping | 32 sellers, 3 of them free at these carts (Printed Solid, SparkFun, Zoro) | about $290.00 `[assumed: $10.00 a paid parcel]` |
 | Sales tax | | not included |
 | Already yours, not bought | 3 | $103.45 if bought |
 | Not priced yet | 0 | not in any total |
 
-The machine total the register prints (`use` machine, including the cord and wire set) is **$1,569.41** over 94 rows `[derived: build_bom.py]`.
+The machine total the register prints (`use` machine, including the cord and wire set) is **$1,572.70** over 95 rows `[derived: build_bom.py]`.
 
 ## The bench subset: what to order alone to run B-001 and B-002 first
 
@@ -53,7 +53,7 @@ Every bought ID the two bench pages cite is in it, is already yours, or is named
 
 ## By seller (one cart each)
 
-### Zoro — $295.68, 34 lines · ships free at $50.00 [verified: https://www.zoro.com/miniature-ball-bearings/c/7607/, 2026-12-25] (after sign-in): met
+### Zoro — $298.97, 35 lines · ships free at $50.00 [verified: https://www.zoro.com/miniature-ball-bearings/c/7607/, 2026-12-25] (after sign-in): met
 
 | ID | Part (link) | Seller's no. | Qty | Unit | Line | Read on | Mark | Bench | Spares | At risk if |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -76,6 +76,7 @@ Every bought ID the two bench pages cite is in it, is already yours, or is named
 | F-025 | [Hex nut M4 x 0.7, 18-8 stainless, 7 mm across flats, 3.2 mm …](https://www.zoro.com/zoro-select-hex-nut-m4-070-18-8-stainless-steel-not-graded-plain-320-mm-ht-50-pk-m510800400001/i/G5337595) | G5337595 (Zoro Select M51080.040.0001) | 1 | $1.15 | $1.15 | 2026-12-29 | machine | — | pack of 50, 2 used | — |
 | F-026 | [Button head socket cap screw M5 x 0.8 x 20 mm, ISO 7380, …](https://www.zoro.com/zoro-select-m5-080-socket-head-cap-screw-button-plain-18-8-stainless-steel-20-mm-length-50-pk-m510300500020/i/G1777072) | G1777072 (Zoro Select M51030.050.0020) | 1 | $3.59 | $3.59 | 2026-12-29 | machine | — | pack of 50, 1 used | — |
 | F-027 | [Hex nut M5 x 0.8, DIN 934, A2 stainless, 8 mm across flats, …](https://www.zoro.com/zoro-select-hex-nut-m5-080-a2-stainless-steel-not-graded-plain-4-mm-ht-50-pk-m510800500001/i/G5337832/) | G5337832 (Zoro Select M51080.050.0001) | 1 | $2.69 | $2.69 | 2026-12-29 | machine | — | pack of 50, 1 used | — |
+| F-029 | [Flat head machine screw #6-32 x 1/4 in, 82 degree …](https://www.zoro.com/zoro-select-6-32-x-14-in-phillips-flat-machine-screw-plain-18-8-stainless-steel-100-pk-u513000130025/i/G2598915/) | G2598915 (Zoro Select U51300.013.0025) | 1 | $3.29 | $3.29 | 2026-12-30 | machine | — | pack of 100, 2 used: the smallest pack read at a seller already in the order | — |
 | S-005 | [Bellows suction cup Schmalz 10.01.06.00086](https://www.zoro.com/schmalz-bellow-suction-cup-15-10010600086/i/G911938482) | G911938482 | 2 | $15.19 | $30.38 | 2026-12-29 | machine | ⚑ B-002 | 1 used; 1 spare: the cup is the part B-002 wears | B-002 stage 1 |
 | S-012 | [Push-in fitting, M5 male to 4 mm tube, SMC KQ2H04-M5A](https://www.zoro.com/smc-push-fit-adapter-fitting-push-to-connect-x-male-metric-4mm-tube-od-5-mm-pipe-size-brass-kq2h04-m5a/i/G5001026/) | G5001026 | 2 | $1.79 | $3.58 | 2026-12-29 | machine | ⚑ B-002 | 1 used (the cup); 1 spare | B-002 stage 1 |
 | S-014 | [Push-in union tee, 4 mm, SMC KQ2T04-00A](https://www.zoro.com/smc-union-tee-4mm-tubextube-kq2t04-00a/i/G5047743/) | G5047743 | 2 | $3.25 | $6.50 | 2026-12-29 | machine | ⚑ B-002 | 1 used; **1 spare added by T-0120**: $3.25 in the Zoro cart already | B-002 stage 1 |
@@ -85,7 +86,7 @@ Every bought ID the two bench pages cite is in it, is already yours, or is named
 | S-073 | [Instant adhesive](https://www.zoro.com/loctite-glue-gel-007-oz-tube-2-pk-1255800/i/G4436890/) | G4436890 (Loctite 1255800) | 2 | $4.59 | $9.18 | 2026-12-29 | machine | — | four tubes for about 50 small joints: two are spare | — |
 | S-074 | [Retaining compound, Loctite 641](https://www.zoro.com/loctite-retaining-compound-641-1700-psi-10ml-233546/i/G6219927) | G6219927 (Loctite 233546) | 1 | $38.69 | $38.69 | 2026-12-29 | machine | — | 10 ml for three drops: its own spare | — |
 | S-075 | [Hand tap M5 x 0.8, HSS, 4-flute taper](https://zoro.com/drill-america-m5x8-hss-metric-4-flute-taper-hand-tap-tap-thread-size-m5-x-08-tat5x8/i/G1857100) | G1857100 (Drill America T/AT5X.8) | 1 | $8.69 | $8.69 | 2026-12-29 | bench only | ⚑ B-002 | a tool; none spare | — |
-| S-076 | [Cable ties, 4 in long, 3/32 in wide, 18 lb, black …](https://www.zoro.com/gardner-bender-cable-tie-4-in-l-1316-in-max-bundle-dia-black-nylon-66-18-lb-strength-100-pk-46-104uvb/i/G4879826/) | G4879826 (Gardner Bender 46-104UVB) | 1 | $3.75 | $3.75 | 2026-12-29 | machine | ⚑ B-002 | pack of 100, 54 used in the machine, counted from the guide's Parts lines (chapter 3: 2, 4: 10, 6: 8, 7: 2, 14: 1, 16: 11, 17: 18, 21: 2), 8 on the bench: 38 over. The cable chains' ends take 12 of them, because one tie closes round 65 mm and the way round the track chain and what holds it is about 74 to 78; the motor cables' spare coil takes 6, two hooked at each of its three saddles, for the same reason (T-0456, T-0503) | — |
+| S-076 | [Cable ties, 4 in long, 3/32 in wide, 18 lb, black …](https://www.zoro.com/gardner-bender-cable-tie-4-in-l-1316-in-max-bundle-dia-black-nylon-66-18-lb-strength-100-pk-46-104uvb/i/G4879826/) | G4879826 (Gardner Bender 46-104UVB) | 1 | $3.75 | $3.75 | 2026-12-29 | machine | ⚑ B-002 | pack of 100, 51 used in the machine, counted from the guide's Parts lines (chapter 3: 2, 4: 7, 6: 8, 7: 2, 14: 1, 16: 11, 17: 18, 21: 2), 8 on the bench: 41 over. The cable chains' ends take 12 of them, because one tie closes round 65 mm and the way round the track chain and what holds it is about 74 to 78; the motor cables' spare coil takes 6, two hooked at each of its three saddles, for the same reason (T-0456, T-0503) | — |
 | S-078 | [Polarising film, two 3 x 3 in](https://www.zoro.com/united-scientific-polarizing-film-3x-3-pk-2-plf030/i/G6394343/) | G6394343 (MFR PLF030) | 1 | $14.59 | $14.59 | 2026-12-29 | machine | ⚑ B-001 | two squares: one gives both 5 x 76 mm strips with most of it over, the other the lens piece: the rest is spare | B-001 |
 | S-081 | [PLA filament, matte mid-grey, 1.75 mm, one 1 kg spool, …](https://www.zoro.com/creality-3d-printer-filament-gray-cr-pla-matte-grey/i/G306598512) | G306598512 (Creality CR-PLA Matte Grey) | 1 | $31.69 | $31.69 | 2026-12-29 | machine | ⚑ B-001 | 1 spool for about 393 g printed, 432 with a tenth for failed prints and purge [derived: a slicer's grams per piece, cad/sliced.json; the tenth is assumed]: the rest is the spare | — |
 | S-082 | [Hand tap M3 x 0.5, high speed steel, 3-flute taper](https://www.zoro.com/drill-america-m3-x-5-hss-3-flute-taper-tap-dwtt3x5/i/G1847687/) | G1847687 (Drill America DWTT3X.5) | 2 | $5.35 | $10.70 | 2026-12-29 | bench only, if not owned | — | a tool, sold in pairs: the second is the spare | — |
@@ -322,9 +323,9 @@ Every bought ID the two bench pages cite is in it, is already yours, or is named
 
 ## Re-read before ordering
 
-Every price is re-read at the order point if it is more than 30 days old (ADR-0023). No line is more than 30 days older than the newest read (2026-12-29).
+Every price is re-read at the order point if it is more than 30 days old (ADR-0023). No line is more than 30 days older than the newest read (2026-12-30).
 
-**Read by a session only** (55 lines, $768.84): these sellers' pages refuse the CI reader, so each price rests on one agent session's read, with no CI log behind it `[derived: build_bom.py SESSION_ONLY]`:
+**Read by a session only** (56 lines, $772.13): these sellers' pages refuse the CI reader, so each price rests on one agent session's read, with no CI log behind it `[derived: build_bom.py SESSION_ONLY]`:
 
 - AHE (answers the CI runner with a script challenge (403)): S-089
 - DigiKey (refuses the CI runner; S-042's page opened for the session on 2026-12-29, S-084's own page did not): S-042, S-084
@@ -335,14 +336,14 @@ Every price is re-read at the order point if it is more than 30 days old (ADR-00
 - SMC Pneumatics (answers the CI runner with 'Access Denied'): S-006
 - StepperOnline (answers the CI runner with a script challenge): S-026, S-047, S-048
 - ZYLtech (answers the CI runner with a script challenge): S-017, S-052
-- Zoro (answers the CI runner with 403, but for S-076 once on 2026-12-29; its pages show no stock wording): F-003, F-005, F-006, F-011, F-012, F-014, F-015, F-016, F-017, F-018, F-019, F-020, F-021, F-022, F-023, F-024, F-025, F-026, F-027, S-005, S-012, S-014, S-031, S-044, S-071, S-073, S-074, S-075, S-076, S-078, S-081, S-082, S-088, S-090
+- Zoro (answers the CI runner with 403, but for S-076 once on 2026-12-29; its pages show no stock wording): F-003, F-005, F-006, F-011, F-012, F-014, F-015, F-016, F-017, F-018, F-019, F-020, F-021, F-022, F-023, F-024, F-025, F-026, F-027, F-029, S-005, S-012, S-014, S-031, S-044, S-071, S-073, S-074, S-075, S-076, S-078, S-081, S-082, S-088, S-090
 - eBay (Parts Express) (refuses the CI runner): S-033
 - iColorPro (answers the CI runner with a verification page (403)): S-007
 
 Re-read for stock or lead time whatever its date:
 
 - **F-001**: V-slot is not named on the page: if one does not seat in the rail, buy Rat Rig's (the substitute)
-- **S-005**: Zoro shows no stock on its pages: check this line and every Zoro line in the cart (S-012, F-003, F-005, F-006, F-011, F-012, F-014 to F-027, S-014, S-031, S-044, S-071, S-073 to S-076, S-078, S-081, S-082, S-088, S-090)
+- **S-005**: Zoro shows no stock on its pages: check this line and every Zoro line in the cart (S-012, F-003, F-005, F-006, F-011, F-012, F-014 to F-027, F-029, S-014, S-031, S-044, S-071, S-073 to S-076, S-078, S-081, S-082, S-088, S-090)
 - **S-007**: the page shows a cart button and no stock count, and says a buyer's mistake is not refunded: the part must read KVP04-1.1-24, the 24 V one
 - **S-015**: ten at $3.82 at Mouser; Newark showed $3.07 at 10: worth the move only if another line goes to Newark
 - **S-023**: end-of-life ('Last Chance'); cut by hand (T-0205, restated by T-0266): OpenBuilds cuts to order with no fee printed, but sells each piece as the next standard length up at a price no reader could get on 2026-12-13; if its rail prices can be read by then, five standard lengths cut to 543, 543, 236, 216 and 216 mm are the swap
@@ -391,6 +392,7 @@ Not bought in this order.
 - A Bambu Lab A1: Every printed piece
 - A metric hex key set that includes 0.9, 1.5, 2, 2.5, 3 and 4 mm: The screws, named as their bags are labelled. 0.9 mm: the trays' M2 grub screws (chapter 19). 1.5 mm: M2 screws (chapters 2, 3, 7, 12, 13, 14, 18, 20, 22, 24 and 25), and most likely the pulley's (chapter 11); it is also the gauge for the reach's home switch (steps 14.10 and 14.11). 2 mm: parting two bases (chapter 2), the pinion's set screw (chapter 3), the coupler's screws (chapters 7 and 15), the reach motor's front screws (chapter 11). 2.5 mm: M3 screws and the M4 button heads (chapters 3, 7, 11, 14 and 15). 3 mm: the cart bridge's M5 button head (chapter 3) and the wheels' axle screws (chapters 3, 8, 11 and 15). 4 mm: the mast's M5 screws (chapter 7)
 - A small Phillips screwdriver: The reach motor mount's four countersunk screws, F-011 and F-017 (chapter 11)
+- A Phillips screwdriver no. 2: The valve's two countersunk screws, F-029 (chapter 4)
 - Open-ended spanners, 7, 8 and 10 mm: 7 mm: the nuts behind the lift plate. 8 mm: the wheels' lock nuts. 8 or 10 mm, whichever fits yours: the eccentric spacers, sold in two sizes (chapters 8 and 15)
 - A small flat screwdriver: The screw terminals of the power jack and of the control board (chapter 5); pressing the belt into its clamp (chapter 13); opening the large cable chain (chapter 17); the regulator's output (chapter 18)
 - Two Torx screwdrivers: one that fits the M3 × 8 thread-forming screws (F-006), with a bare shaft of at least 65 mm, and one that fits the M2.5 × 6 screws (F-012): F-006: the control board, its tray, the decks (chapter 4), the lift stop (chapters 21 and 25; in chapter 25 the whole screwdriver must be shorter than 200 mm). F-012: the Pi and the vacuum sensor (chapter 4)
