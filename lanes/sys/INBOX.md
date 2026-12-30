@@ -2,9 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0297: `.github/workflows/sim-klipper.yml` now also runs when ICD-01 changes, because it imports `section_check.py`, which reads ICD-01. → see `lanes/mech/findings/T-0297.md`
-- from T-0313: ICD-03 is marked "Draft, ready to freeze"; → see `lanes/fw/findings/T-0313.md`
-- from T-0310: `cad.yml` now also runs when `demo/grow.json` changes, because `test_units.py` reads the parked pose from it → see `lanes/cad/findings/T-0310.md`
 - from T-0322: gate G2's first criterion no longer has an accepted sweep exception; → see `lanes/cad/findings/T-0322.md`
 - from T-0324: ICD-04 gained two error codes, a `stopped_because` value, an object and a path before the freeze; → see `lanes/app/findings/T-0324.md`
 - from T-0336: `cad.yml` and `sim-klipper.yml` gain `lanes/elec/scripts/lift_current.py` in their paths, because `section_check.py` imports it now and the board check asks for it → see `lanes/mech/findings/T-0336.md`
@@ -62,3 +59,6 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0504: OP-7 by hand is not met while 13 bought parts are boxes (ADR-0026, O-4). → see `lanes/demo/findings/T-0504.md`
 - from T-0507: `service moonraker` takes about 33 min, not the "about 25 min" of `meta/PROTOCOL.md`'s table. → see `lanes/sim/findings/T-0507.md`
 - from T-0524: `docs/decisions/ADR-0026` decision 6 needs no change; → see `lanes/demo/findings/T-0524.md`
+- from T-0545: `branch-cleanup.yml` names one more throwaway branch, `tmp/T-0545-sweep` → see `lanes/app/findings/T-0545.md`
+- from T-0512: a dated status note may quote the "not shown" words again; → see `lanes/sys/findings/T-0512.md`
+- from T-0514: the queued line about the magnets in `human/REVIEW.md` section 3 can go; → see `lanes/bom/findings/T-0514.md`

@@ -2,9 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0464: the manual's `home_failed` row (in T-0467); → see `lanes/mech/findings/T-0464.md`
-- from T-0306: a check that was stopped goes on when it is asked for again, from either of the two pockets it left in doubt; → see `lanes/app/findings/T-0306.md`
-- from T-0465: the parts table's row for the input/output bin says the strip belongs there; → see `lanes/cad/findings/T-0465.md`
 - from T-0467: `SETUP.md`, "If the Pi's card has to be written again", slid the mast out of and into the tower with the tower's lid off. → see `lanes/app/findings/T-0467.md`
 - from T-0469: the guide's `OPEN` on filament (chapter 0's parts table) can name S-086 for black PLA, S-087 for the five PETG pieces and S-081 for the grey ones; → see `lanes/bom/findings/T-0469.md`
 - from T-0325: `SETUP.md`'s "When to calibrate the camera again" stands. → see `lanes/vision/findings/T-0325.md`
@@ -62,3 +59,6 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0509: chapter 19 says the lids hold the rail; → see `lanes/mech/findings/T-0509.md`
 - from T-0511: a guide whose `Status:` word changes (Draft, Built once, Released) changes the same word in its row of `release/MANIFEST.md` in the same pull request; → see `lanes/sys/findings/T-0511.md`
 - from T-0540: the labels (S-069) are made for cables from 6.1 mm; → see `lanes/bom/findings/T-0540.md`
+- from T-0512: `lanes/docs/RECORD.md` line 183 says the demo does not draw the real parts until T-0079 and T-0080; → see `lanes/sys/findings/T-0512.md` (corrected in the review of #776; nothing left)
+- from T-0513: `OPENING` in `bins_out.py` holds the poses of the manual's steps 19.7 and 20.1 to 20.4 and names those steps by number; → see `lanes/elec/findings/T-0513.md`
+- from T-0536: the assembly guide's pump wiring follows once elec has settled the PWM wire → see `lanes/demo/findings/T-0536.md`

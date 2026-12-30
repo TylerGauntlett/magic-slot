@@ -32,6 +32,68 @@ def comps():
     return json.loads(build.COMPONENTS.read_text())
 
 
+BOARDS = {"pi": "pi4b", "sd-card": "microsd", "board": "skr_mini_e3", "regulator": "ddr15g5", "dc-jack": "dc_jack_335_373", "brick": "gst90a24",
+          "pi-supply": "pi_supply_15w"}
+
+
+def test_the_boards_and_the_power_parts_are_models():
+    assert {e["id"]: e.get("model") for e in comps()["components"] if e["id"] in BOARDS} == BOARDS
+
+
+def test_a_model_of_several_bodies_is_held_to_one_parts_bytes():
+    """Each body may be small and the part still too large: the 60 kB are the part's (ADR-0026 decision 6, T-0535)."""
+    m = models()
+    for b in m["pi4b"]["bodies"].values():
+        b["mesh_bytes"] = build.MODEL_MAX_BYTES // 2
+    _, problems = build.loose_models(FOLDER, m, comps())
+    assert any("pi4b: its 4 meshes are 120000 bytes together" in p for p in problems), problems
+
+
+def test_the_page_draws_every_body_of_a_board_in_its_colour(built, open_page):
+    lm = models()
+    page = open_page(built).hold().page
+    got = page.evaluate("""ids => Object.fromEntries(ids.map(id => { const m = byPart[id];
+        return [id, [m, ...m.children].filter(o => o.isMesh).map(o => [o.geometry.index ? o.geometry.index.count / 3 : o.geometry.attributes.position.count / 3,
+                     o.material.color.toArray().map(v => +v.toFixed(3))])]; }))""", list(BOARDS))
+    for cid, name in BOARDS.items():
+        want = [b["triangles"] for b in lm[name]["bodies"].values()]
+        assert sorted(t for t, _ in got[cid]) == sorted(want), cid
+        assert len({tuple(c) for _, c in got[cid]}) == len(want), f"{cid}: two bodies in one colour"
+
+
+AIR = {"cup": "fsga11", "cup-fitting": "kq2h04_m5a", "tee": "kq2t04", "vacuum-sensor": "sen16476", "pump": "kvp04", "valve": "ev3"}
+
+
+def test_the_air_parts_are_models_within_one_parts_bytes():
+    lm = models()
+    assert {e["id"]: e.get("model") for e in comps()["components"] if e["id"] in AIR} == AIR
+    for name in AIR.values():
+        assert sum(b["mesh_bytes"] for b in lm[name]["bodies"].values()) <= build.MODEL_MAX_BYTES, name
+
+
+def test_the_pump_and_the_valve_stay_inside_their_boxes():
+    """Their places in the base are checked by those boxes (base_layout.py, the sweep), so the drawn shape may not leave them (T-0536)."""
+    lm = models()
+    for name in ("kvp04", "ev3"):
+        half = [v / 2 for v in lm[name]["envelope_mm"]]
+        for body, b in lm[name]["bodies"].items():
+            lo, hi = b["bbox_mm"]
+            assert all(-h - 0.01 <= a and c <= h + 0.01 for h, a, c in zip(half, lo, hi)), (name, body)
+
+
+def test_the_air_parts_are_drawn_whole_and_the_cup_moves_with_the_head(built, open_page):
+    lm = models()
+    page = open_page(built).hold().page
+    got = page.evaluate("""ids => Object.fromEntries(ids.map(id => [id, [byPart[id], ...byPart[id].children].filter(o => o.isMesh)
+        .map(o => o.geometry.index ? o.geometry.index.count / 3 : o.geometry.attributes.position.count / 3)]))""", list(AIR))
+    for cid, name in AIR.items():
+        assert sorted(got[cid]) == sorted(b["triangles"] for b in lm[name]["bodies"].values()), cid
+    moved = page.evaluate("""() => { const at = d => { applyPose(d); return ["cup", "cup-fitting", "pump"].map(i => byPart[i].position.toArray()); };
+        const a = at({ ...to }), b = at({ ...to, x: to.x + 50, z: to.z + 20 }); applyPose(to);
+        return a.map((p, i) => p.map((v, k) => +(b[i][k] - v).toFixed(3))); }""")
+    assert moved[0] == moved[1] == [50, 20, 0] and moved[2] == [0, 0, 0]
+
+
 def test_seven_switches_and_two_springs_name_a_model_and_pass():
     c = comps()
     named = {e["id"]: e["model"] for e in c["components"] if e.get("model")}
@@ -87,7 +149,8 @@ def test_the_page_draws_the_models_and_moves_them_by_the_frames(built, open_page
         by.setdefault(name, []).append(cid)
         assert tris == lm[name]["bodies"]["body"]["triangles"] and lever == (name == "d2f_01fl"), cid
     # seven switches, two plunger springs and the T8 nut (T-0151); the pinion is cad's own instance since T-0190
-    assert {k: len(v) for k, v in by.items()} == {"d2f_01fl": 7, "s016_spring": 2, "t8_nut": 1}
+    # the boards and the power parts (T-0535) and the air parts (T-0536), one each
+    assert {k: len(v) for k, v in by.items()} == {"d2f_01fl": 7, "s016_spring": 2, "t8_nut": 1, **{k: 1 for k in (*BOARDS.values(), *AIR.values())}}
 
     def state(i):
         return page.evaluate(f"""(() => {{ go({i}, true); applyPose(to); const out = {{}};

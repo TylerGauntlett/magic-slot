@@ -41,7 +41,8 @@ ANGULAR_TOL = 0.3           # rad
 # Parts full of small holes and rounds, meshed coarser: a bought part's mesh stays under 60 kB and the page under 3 MB (ADR-0026
 # decision 6; T-0453). 12 or 8 flats to a turn: a multiple of four, so a round's mesh is still as wide as the round.
 COARSE_TOL = {**{n: 0.53 for n in ("track_wheels_front", "track_wheels_rear", "lift_wheels_left", "lift_wheels_right", "coupler", "reach_pulley",
-                                   "reach_idler", "beam_root", "bin_base_board", "lens_film_cap", "lens_film_ring")},
+                                   "reach_idler", "beam_root", "bin_base_board", "lens_film_cap", "lens_film_ring",
+                                   "kq2t04", "kvp04", "ev3")},   # the last three are loose models, all bodies of each (T-0536)
               **{n: 0.79 for n in ("track_cart", "lift_carriage", "beam", "contact_plug", "contact_socket", "pump_foot", "valve_screw", "follower_bearing")}}
 MAX_TOTAL_BYTES = 10_000_000   # T-0079: the page must stay light enough to load from GitHub Pages
 EPS_MM3 = 0.5               # shared volume above this is an interference (bin_shell.verify() uses 0.01 on the printed wall)
@@ -1238,7 +1239,7 @@ def export(out, check=False):
     for name, (block, bodies, moves) in bought.loose().items():
         entry = dict(block, bodies={}, moves=moves)
         for body, (shape, colour) in bodies.items():
-            data, n = glb_bytes(shape, f"{name}_{body}", colour)
+            data, n = glb_bytes(shape, f"{name}_{body}", colour, COARSE_TOL.get(name, ANGULAR_TOL))
             (out / f"meshes/model_{name}_{body}.glb").write_bytes(data)
             bb = shape.bounding_box()
             entry["bodies"][body] = {"mesh": f"meshes/model_{name}_{body}.glb", "mesh_bytes": len(data), "triangles": n,

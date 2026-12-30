@@ -122,3 +122,5 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0336: T-0337 registers 1 × M5 × 20 button head (ISO 7380, Zoro G1777072) and 1 × M5 nut (Zoro G5337832) for the bridge. → see `lanes/mech/findings/T-0336.md`
 - from T-0327: the wires' tape is `S- not allocated` in step 11.10; → see `lanes/docs/findings/T-0327.md`
 - from T-0332: `bin_strut` is added to `build_bom.py`'s two printed lists. → see `lanes/cad/findings/T-0332.md`
+- from T-0338: no change beyond T-0318's: 2 × M4 × 10 button heads and 2 × M4 nuts are now drawn, and T-0337 (#430) has since given them register rows → see `lanes/cad/findings/T-0338.md`
+- from T-0344: the owned list may name a stiff board about 300 mm long and a scale that reads to 5 kg (it says "kitchen scale reading 1 g"); → see `lanes/qa/findings/T-0344.md`

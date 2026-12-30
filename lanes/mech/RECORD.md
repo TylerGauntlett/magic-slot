@@ -3,6 +3,8 @@
 Status: Proposed
 Reviewed by Tyler: no (ticked in `human/GATES.md`; nothing waits on it)
 
+> **Status note (R-20261230-0641-synthesizer, 2026-12-30, morning).** Merged: T-0509. **No headline changed.** By the drawing the top guide rail stays up while column 2 is open with both struts beside it off: the lids still on hold it, column 1's most of all (`lanes/mech/rail_open.py`, in `cad.yml`, with planted faults). B-006 has step 4.11 with TH-J2s, in Part C. ADR-0016 Amendment 3 C7 item 8 says a dry coat of thread locker, as the guide does. Corrected in T-0512's review: two rows of this report (drawn in cad by T-0112 and T-0147). Ready: T-0515 (it also corrects two comments in `section_check.py`, from T-0539).
+
 > **Status note (R-20261229-2135-synthesizer, 2026-12-29, evening).** Merged: T-0534. **Headline P1 of ADR-0002 is amended (Amendment 1): the air pair is a Kamoer pump and a Clippard valve with published 24 V ratings, $96.55 more than the set that is no longer sold.** The 0.15 s to grip leaves the valve and its fittings out (T-0541, cad, checks the valve's flow); the pump's ports, plug and starting current are `[assumed]` until B-002 steps 1 and 3. Ready: T-0509 (the top rail with column 2 open), T-0515 (the rack's teeth at a slip).
 
 > **Status note (R-20261229-1125-synthesizer, 2026-12-29, midday).** Merged: T-0484, T-0486. **No headline changed.** `base_layout.py` takes both combs' connectors at their real height, standing on end, from cad's `LEVER_BODY` and the wires' room from `LEVER_WIRE` (`[assumed]` until the first build); nothing moved, the deck comb is the tight one. `section_check.py` block "T-0486" holds the side load on the track motor's shaft: at a jam it is over the motor's sheet where the pinion sits and **accepted (C-2400)** because it lasts only while a command pushes; held afterwards it is inside the sheet. **That row passes because the load is over the limit (the file's "does NOT hold" pattern): "section check passed" does not mean the shaft is inside its sheet.** The acceptance rests on assumed terms the finding names (the sheet's figure as one for running life, the shaft's steel, the stiffness behind the blow). No part, current or bench mark changed. Ready: T-0509, T-0515 (the printed rack's teeth at a slip).
@@ -284,12 +286,12 @@ card is 63.5 mm wide where the space is 47 mm [derived]. So:
 
 | Claim | How it was shown |
 | --- | --- |
-| The retriever's parts fit the corridor, base and headroom as laid out | Arithmetic only: `python3 lanes/mech/section_check.py` (ADR-0016). Not drawn in CAD, not built |
+| The retriever's parts fit the corridor, base and headroom as laid out | Arithmetic only: `python3 lanes/mech/section_check.py` (ADR-0016). Drawn in CAD (T-0112), not built |
 | A 2.5 mm funnel fits the 72 × 97 mm grid at 0.7 mm clearance | Built as a CAD solid and measured in finding T-0057 |
 | The control software recovers from missed and double picks at assumed fault rates | Machine twin, 42 tests (`simulation/twin`). The rates themselves are invented |
 | Card thickness and mass; part data for cup, switch, spring, motor | Verified sources cited in ADR-0002, ADR-0003, ADR-0005, finding T-0054 |
 | A suction cup lifts exactly one card; touch height repeats to ±0.10 mm; the lift holds unpowered; a card lands within ±0.75 mm | **Not shown.** B-002 |
-| The mast needs the top rail; the roller's loads; the rails fit their sockets; an 800 mm rail fits, a 250 mm column and (as drawn) an uncut 200 mm screw do not | Arithmetic only: `section_check.py` parts 11 and 12, run by CI with the CAD. Wheel stiffness, masses and the slot lip's shape are `[assumed]`. Not drawn, not built |
+| The mast needs the top rail; the roller's loads; the rails fit their sockets; an 800 mm rail fits, a 250 mm column and (as drawn) an uncut 200 mm screw do not | Arithmetic only: `section_check.py` parts 11 and 12, run by CI with the CAD. Wheel stiffness, masses and the slot lip's shape are `[assumed]`. Drawn in CAD (T-0147), not built |
 | A hand reaches a card on the bottom level through the back; a magnet pair holds a cover through its skin | **Not shown.** Arithmetic in `lanes/mech/cover_check.py`; B-005's printed column is the first chance to try the reach |
 | A tray re-seats within ±0.7 mm, holds shut and comes out at about 600 g, pulls itself home from 2 mm, and does not droop | **Not shown.** Arithmetic in `section_check.py` part 14 (magnet pull from `lanes/cad/magnet_pull.py`); B-002 steps 23 to 25 |
 

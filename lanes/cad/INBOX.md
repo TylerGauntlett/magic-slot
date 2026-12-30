@@ -2,9 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0371: whoever gives out a `P-` ID adds its row to ADR-0012 section 7 in the same pull request; → see `lanes/sys/findings/T-0371.md`
-- from T-0375: the pick head cage's third screw needs about 14 mm or a counterbore; → see `lanes/docs/findings/T-0375.md`
-- from T-0378: no step or drawing lays the cable chains with their wires; → see `lanes/docs/findings/T-0378.md`
 - from T-0385: T-0309 decides three `OPEN`s here (now after steps 2.9 and 20.11, and in chapter 19). → see `lanes/docs/findings/T-0385.md`
 - from T-0391: draw C9: the flat's three holes become slots 3.4 × 4.5 (1.1 mm toward the front), the rail 3.0 mm from the flat's front end, the clamp's ribs and post (`pick_head.py` `LUG_Y` 5.5 to 19.5), `belt_length()` on the pitch line. → see `lanes/mech/findings/T-0391.md`
 - from T-0399: the board tray needs a fixing that stays inside the 3 mm floor (neither M3 × 8 nor M3 × 6 does); → see `lanes/docs/findings/T-0399.md`
@@ -62,3 +59,6 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0510: chapter 0 names two parts of the print plan by their words, "What waits" and the brim setting; → see `lanes/docs/findings/T-0510.md`
 - from T-0511: the same for "Where the files are", "The plates, in order", "What waits" and "How much filament" of the print plan → see `lanes/sys/findings/T-0511.md`
 - from T-0524: about 1.2 MB is free on the page, so T-0309, T-0413 and T-0541 need not count bytes. → see `lanes/demo/findings/T-0524.md`
+- from T-0535: the regulator's seat (`REG_BODY`, `REG_STOP` in `bin_shell.py`) is made for a case 54.5 mm deep; → see `lanes/demo/findings/T-0535.md`
+- from T-0513: a change of a bin, a strut, the rail, a frame or the prop that closes the way out of column 2 turns `elec cables` red, by name. → see `lanes/elec/findings/T-0513.md`
+- from T-0536: `CUP_THREAD` is 5.0, verified, so `CUP_TOP` is 21; → see `lanes/demo/findings/T-0536.md`

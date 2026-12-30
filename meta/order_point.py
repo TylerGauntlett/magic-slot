@@ -362,8 +362,106 @@ def op6(runs, collide=None):
                  f"no interference, no accepted exception")
 
 
+# OP-7: a lane report's "not yet in the blueprint" note, in every wording the reports have used (T-0512; the list and where
+# each stands is in lanes/sys/findings/T-0512.md). Matched on one paragraph, list entry or table row at a time, with line
+# breaks and Markdown emphasis taken out. A new wording is added here and to NOTE_CASES, which `--test` plants.
+_SHOWS = r"(?:blueprint|demo|walk-through)"
+NOT_SHOWN = [re.compile(p, re.I) for p in (
+    rf"\bnot (?:yet |all |fully )*(?:(?:shown|drawn|visible|placed) )?(?:yet )?in the (?:3D )?{_SHOWS}\b(?!'s? | lane)",
+    rf"\b{_SHOWS}\b[^.;|]{{0,40}}\b(?:does|do) not (?:yet )?(?:show|draw)\b",
+    rf"\b{_SHOWS}\b[^.;|]{{0,40}}\bstill (?:shows?|draws?)\b",
+    rf"\b{_SHOWS} is (?:still )?behind\b",
+    r"\bnot (?:yet |all |fully )*drawn\b(?! up\b)|\bundrawn\b|\b(?:nothing|none)\b[^.;|]{0,20}\b(?:is|are) (?:yet )?drawn\b",
+    r"\bstill (?:\w+ ){0,3}box(?:es)?\b",
+)]
+NOT_SHOWN_HEADING = re.compile(r"\b(?:does|do) not (?:yet )?show\b|\bnot (?:yet )?(?:shown|drawn)\b|\bnot yet in the\b", re.I)
+BENCH_ROW = re.compile(r"\|?\s*\[?B-\d{3}\b")      # a line about a bench request: its rig's parts are not in the machine
+DATED_NOTE = re.compile(r">\s*\*\*[^*]*\b20\d\d-\d\d-\d\d\b")
+EMPTY_ENTRY = re.compile(r"(?:none|nothing)(?: left)?(?: since [^.]*| \([^)]*\))?\.?", re.I)
+
+
+NOTE_CASES = (
+    "It is not yet shown in the blueprint.", "Not shown in the blueprint", "That is not in the demo yet.",
+    "The blueprint does not show it, so the headline is not done.", "The demo does not draw the real parts until T-0079.",
+    "The 3D demo and the twin still show the earlier shell.", "So the demo still shows the belt.", "The blueprint is behind.",
+    "Not drawn yet (cad).", "Five parts not drawn yet.", "Not drawn in CAD, not built", "The channels are still undrawn.",
+    "Nothing of this is drawn yet.", "None is drawn yet.", "13 parts are still boxes or cylinders.",
+    "The retriever is still eleven hatched boxes.")
+
+
+def report_units(text):
+    """A lane report as (line number, kind, text): kind is `heading`, `lead` (a line that is bold from end to end), `dated`
+    (a block quote opening with a bold, dated label, above the report's first `## `) or `text`. List entries and table rows
+    stand alone; wrapped lines are joined."""
+    out, header, prev = [], True, None
+    for n, raw in enumerate(text.splitlines(), 1):
+        line = raw.strip()
+        if not line:
+            prev = None
+            continue
+        quoted = line.startswith(">")
+        body = re.sub(r"[*`]", "", line.lstrip("> ")).strip()
+        if re.match(r"#+ ", line):
+            header = header and not line.startswith("## ")
+            out.append([n, "heading", line])
+            prev = None
+        elif prev == "dated" and quoted:
+            continue                                      # the rest of a dated note's block
+        elif header and prev is None and DATED_NOTE.match(line):
+            out.append([n, "dated", body])
+            prev = "dated"
+        elif re.fullmatch(r"\*\*[^*]+\*\*:?", line) and prev is None:
+            out.append([n, "lead", body])
+            prev = None
+        elif prev == "text" and body and not re.match(r"(?:[-*+]|\d+\.) |\|", line.lstrip("> ")):
+            out[-1][2] += " " + body
+        else:
+            out.append([n, "text", re.sub(r"^(?:[-*+]|\d+\.) ", "", body)])
+            prev = "text"
+    return [tuple(u) for u in out]
+
+
+def not_shown_notes(text):
+    """[(line, words)]: where a lane report says today that something is not in the blueprint (OP-7, T-0512).
+
+    Read everywhere but in the dated notes above the first `## `, which are history and may quote the words, and in a row
+    that opens with a bench request, whose rig is not part of the machine. In a section headed "What it does not show yet"
+    (or alike), what stands under "**Part of a headline decision:**" counts whatever its words, what stands under
+    "**Details…**" never does, and a list entry under any other label counts."""
+    def said(body):
+        """The matching words with a little of what stands around them, or None."""
+        if BENCH_ROW.match(body) and not re.search(rf"\b{_SHOWS}\b", body, re.I):
+            return None
+        m = next(filter(None, (p.search(body) for p in NOT_SHOWN)), None)
+        return m and body[max(0, m.start() - 40):m.end() + 40].strip()
+
+    notes, section, lead = [], 0, None
+    for n, kind, body in report_units(text):
+        if kind == "heading":
+            level = len(body) - len(body.lstrip("#"))
+            if section and level > section:
+                lead = body.lstrip("# ")
+            else:                                         # the section's level, 0 outside one
+                section, lead = level if NOT_SHOWN_HEADING.search(body) else 0, None
+            continue
+        if kind == "dated":
+            continue
+        if kind == "lead":
+            lead = body
+            if said(body) and not re.match(r"details\b", body, re.I):
+                notes.append((n, said(body)))
+            continue
+        if section and lead and re.match(r"details\b", lead, re.I):
+            continue
+        entry = re.match(r"\s*(?:>\s*)*(?:[-*+]|\d+\.) ", text.splitlines()[n - 1])
+        listed = section and ((lead and re.match(r"part of a headline\b", lead, re.I)) or entry)
+        if said(body) or (listed and not EMPTY_ENTRY.fullmatch(body)):
+            notes.append((n, said(body) or body[:80]))
+    return notes
+
+
 def op7(tasks=None, review=None, records=None, digest=None):
-    """Tasks named in REVIEW.md section 0's override table are done; no report or digest says the blueprint is behind.
+    """Tasks named in REVIEW.md section 0's override table are done; no report (`not_shown_notes`) or digest says the blueprint is behind.
     A named task that is not on the board counts as not done (T-0215)."""
     import board
     tasks = tasks if tasks is not None else board.load()[0]
@@ -382,9 +480,14 @@ def op7(tasks=None, review=None, records=None, digest=None):
                    f"({', '.join(open_)})")
     if ghost:
         why.append(f"{len(ghost)} tasks named in the override table are not on the board, so not done ({', '.join(ghost)})")
-    behind = [f for f, text in records.items() if re.search(r"not (yet )?shown in the blueprint", text, re.I)]
-    if behind:
-        why.append(f"lane reports with a 'not yet shown in the blueprint' note: {', '.join(behind)}")
+    for f, text in records.items():
+        notes = not_shown_notes(text)
+        if notes:
+            why.append(f"{f} says something is not yet in the blueprint: "
+                       + ", ".join(f"line {n} \"…{words}…\"" for n, words in notes[:3])
+                       + (f" and {len(notes) - 3} more" if len(notes) > 3 else ""))
+    if not records:
+        why.append("no lane report was read")
     if re.search(r"blueprint is behind", digest, re.I):
         why.append("sync/DIGEST.md has a 'blueprint is behind' line")
     if not named:
@@ -666,6 +769,42 @@ def self_test():
     assert "(a.html)" in with_guide_pin((MET, "x"), {**same, "state": "behind", "differs": ["a.html: One"]}, green)[1]
     for text in ("lanes/fw/guide_pin.py --json guide-pin.json", "--guide-pin guide-pin.json"):
         assert text in yml, f"order-point.yml no longer has `{text}`"
+    # OP-7: a "not yet in the blueprint" note in any wording in use, but not one quoted in a dated note (T-0512)
+    done, review = {"T-0001": {"status": "done"}}, "## 0. x\n| O-1 | a | T-0001 |\n## 1. y\n"
+    def seven(report, digest=""):   # noqa: E306
+        return op7(done, review, {"lanes/x/RECORD.md": report}, digest)[0]
+    dated = "# Lane report\n\nStatus: Proposed\n\n> **Status note (R-20261229-1125-synthesizer, 2026-12-29).** {}\n\n"
+    decision = "## Headline decisions\n\n### 1. A thing\n\nChosen: it.\n\n{}\n\n## Summary\n\nAll is well.\n"
+    assert seven(dated.format("Merged.") + decision.format("Shown in the blueprint.")) == MET
+    assert op7(done, review, {}, "")[0] == NOT and seven("fine", "The blueprint is behind.") == NOT
+    for words in NOTE_CASES:
+        wrapped = words.replace(" ", "\n", words.count(" ") // 2)
+        for shape in (words, wrapped, f"**{words}**", f"- {words}", f"> {words}", f"| a | {words} |",
+                      f"> **Status note (R-20261229-1125-synthesizer, 2026-12-29).** {words}"):
+            assert seven(decision.format(shape)) == NOT, shape                       # under a headline decision
+        assert seven(dated.format("Merged.\n> " + words) + decision.format("")) == MET, words   # quoted in a dated note
+        assert seven(dated.format("Merged.") + f"> {words}\n\n" + decision.format("")) == NOT, words   # an undated one
+    for words in ("Not shown. B-002", "the page cannot show a step that passes one part through another",
+                  "ADR-0027 is not done as a headline until the blueprint shows it", "What it does not show",
+                  "that list is not yet drawn up"):
+        assert seven(decision.format(words)) == MET, words
+    # a rig's own parts are not the machine's: a row that opens with a bench request, but not one that only names it
+    rig = "| [B-002](../../human/bench/B-002-pick-rig.md) rig | five printed parts not drawn yet |"
+    assert seven(decision.format(rig)) == MET and seven(decision.format("| The seat | not drawn, waits on B-002 |")) == NOT
+    assert seven(decision.format("| B-002 | the pump is not drawn in the blueprint |")) == NOT
+    sect = "## What it does not show yet\n\nChecked.\n\n{}\n\n**Details, not headline decisions:**\n\n- The reach belt is not drawn.\n- Wheels.\n"
+    head = "**Part of a headline decision:**\n\n"
+    for body, want in ((head + "- 13 parts\n  are plain.", NOT), (head + "The pump is plain.", NOT), (head, MET),
+                       (head + "- None.", MET), (head + "Nothing left since T-0536.", MET), ("", MET),
+                       (head + "- Nothing of this is there.", NOT), ("**Other:**\n\n- The pump.", NOT), ("- The pump.", NOT)):
+        assert seven(sect.format(body)) == want, body
+    assert seven("### What it does not show yet\n\n- None.\n\n### 2. Next\n\n- Fine.\n") == MET
+    # ... and on the demo lane's own report: with its headline list emptied, its details alone never count
+    report = (ROOT / "lanes" / "demo" / "RECORD.md").read_text()
+    m = re.search(r"(\*\*Part of a headline decision:\*\*\n)(.*?)(?=\n\*\*Details)", report, re.S)
+    if m:   # the demo lane may drop the label once nothing stands under it
+        assert seven(report[:m.start(2)] + report[m.end(2):]) == MET, not_shown_notes(report[:m.start(2)] + report[m.end(2):])
+        assert seven(report[:m.start(2)] + "\n- The pump.\n" + report[m.end(2):]) == NOT
     # OP-13: one exact status in the first six lines, or not met
     for text, want in (("# B\nStatus: requested\n", "requested"), ("Owner: x · Status: passed\n", "passed")):
         assert bench_status(text) == (want, None), text

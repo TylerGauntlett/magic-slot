@@ -52,7 +52,8 @@ if [ "${1:-}" = restarted ]; then
   check "the service is up by itself" wait_for 120 answers
   check "its machine homed and counted" wait_for 120 idle
   is "started again meanwhile" "$(prop NRestarts)" 0
-  is "the screen is on by itself, state" "$(systemctl is-active card-catalog-screen || true)" active
+  # It starts after the service, with a login session of its own: `activating` for a moment, on a slow runner for seconds (T-0545).
+  check "the screen is on by itself" wait_for 60 systemctl is-active card-catalog-screen
   shows() { grep -q "screen: shows http://localhost/?screen=machine at 360 x 640, scale 2" <<< "$(journalctl -b -t card-catalog-screen --no-pager)"; }
   check "and shows the app" wait_for 120 shows
   finish
