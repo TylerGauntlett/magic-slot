@@ -769,7 +769,8 @@ but the flashed board, so it can run as soon as J to L are done, before the lift
 22. **What the lead-in will swallow.** Fit the 1.0 mm spacer so the second pocket is off-centre by that much. Push
     the card in the first pocket hard against the wall on the side the second was moved away from. Pick, slide,
     place, 20 times; count the cards that land flat without help. Repeat with the 1.5, 2.0 and 2.5 mm spacers, then
-    all four again with the second pocket shifted along the card's long side instead.
+    all four again with the second pocket shifted along the card's long side instead. **Leave the spacers out: step 58 uses
+    them next.**
 
 Trays (need the printed tray and bay; steps 23 to 26 are ADR-0016's. **Rewritten by T-0069 for ADR-0016
 Amendment 4**: a tray is held shut by one magnet pair and a lip on its face, with no hook, spring or pop, and has its
