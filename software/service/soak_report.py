@@ -87,14 +87,17 @@ def physical(seeds) -> list[str]:
     exact, and a name_only reading can match an exact card of its wrong guess. "wrong best guesses" counts readings, not
     cards. "Wrong settles" (T-0280, `test_pickplace.wrong_settles`): an exact re-read that settled a name_only card as a
     printing other than the one the physical card had when that catalog card was made. Returns what no run may show: a wrong settle, a card catalogued
-    twice in silence (`ledger`), or one with a second row for no known reason (`judge_answers`, T-0499)."""
-    bad = []
+    twice in silence (`ledger`), or one with a second row for no known reason (`judge_answers`, T-0499). A second table counts the cards that
+    were left over at a floor beside a card read as `none` (`test_pickplace.count_unread`, T-0532)."""
+    bad, unread = [], []
     print("| wrong best guess (share of name_only), printings in the wall | cards | name_only readings with a wrong best guess | phantom missing | duplicates | open checkouts | none on the reject tray | settled by an exact re-read | wrong settles | suspect after | storage pockets wrong by candidates |")
     print("| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |")
     for share in (0.0, 0.5, 1.0):
-        tot = Counter()
+        tot, left, given = Counter(), Counter(), [0, 0]
         for seed in range(seeds):
             twin, m, unmarked, marked = t.soak(seed, noise=0.03, reader=(0.504, 0.011), wrong=share, reread=True, physical=True)
+            left += m.unread
+            given = [a + b for a, b in zip(given, m.given)]
             book = t.ledger(twin, m)
             storage = {p.pocket_id for p in twin.pockets.values() if p.role == "storage"}
             tot.update(cards=m.db.execute("SELECT COUNT(*) FROM card").fetchone()[0], wg=twin.wrong_guesses,
@@ -105,6 +108,9 @@ def physical(seeds) -> list[str]:
                 bad.append(f"seed {seed} at {share:.0%}: {t.wrong_settles(m)} wrong settles, {book}")
             bad += [f"seed {seed} at {share:.0%}: {line}" for line in t.judge_answers(twin, m)[1]]
         print(f"| {share:.0%} | " + " | ".join(f"{tot[k] / seeds:.2f}" for k in ("cards", "wg", "pm", "dup", "oc", "nr", "settled", "ws", "sa", "wa")) + " |", flush=True)
+        unread.append(f"| {share:.0%} | " + " | ".join(f"{left[k] / seeds:.2f}" for k in t.UNREAD) + f" | {given[0]} | {given[1]} |")
+    print("\n| wrong best guess | " + " | ".join(f"left over: {k}" for k in t.UNREAD) + " | of the first, all runs: it is that card | it is another card |")
+    print("| --- " * (len(t.UNREAD) + 3) + "|", *unread, sep="\n", flush=True)
     return bad
 
 
