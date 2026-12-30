@@ -160,3 +160,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0292: (1) the coupler on the motor's 2 mm ring leaves the lift nut's arm 0.5 mm, not 2.50: settle its height or the arm's; → see `lanes/docs/findings/T-0292.md`
 - from T-0379: ICD-01 section 6 has the two rows and the trough keep-out names the exception, so **T-0247** need not add them. → see `lanes/cad/findings/T-0379.md`
 - from T-0365: `PLATE_BOLT_CB` is 7.5 × 6.0 and `LC_M3_CB` is the head's seat, 5.5; → see `lanes/cad/findings/T-0365.md`
+- from T-0369: nothing changes. → see `lanes/fw/findings/T-0369.md`
