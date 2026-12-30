@@ -3,7 +3,7 @@ id: T-0510
 title: Name the first-build bench page at the nine guide steps it reads, and close chapter 0's two open marks on the print plan
 lane: docs
 phase: F1
-status: review
+status: done
 priority: 3
 model: opus
 depends_on: [T-0503, T-0506]
