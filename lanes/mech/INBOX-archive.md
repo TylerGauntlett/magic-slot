@@ -157,3 +157,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0344: B-002 step 45 sends it wheel, slot, side and height readings outside their limits. → see `lanes/qa/findings/T-0344.md`
 - from T-0319: with the rear axles in 5.1 mm holes, the plate may sit 0.25 mm further forward on its rail than `GR_EDGE` 197.75 (axles 19.6 from the rail's middle against holes at 19.85); → see `lanes/cad/findings/T-0319.md`
 - from T-0173: ADR-0002, ADR-0003 and ADR-0018 now say at the top which parts ADR-0027 replaced; → see `lanes/sys/findings/T-0173.md`
+- from T-0292: (1) the coupler on the motor's 2 mm ring leaves the lift nut's arm 0.5 mm, not 2.50: settle its height or the arm's; → see `lanes/docs/findings/T-0292.md`

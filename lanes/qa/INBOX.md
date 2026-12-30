@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0300: at the first build, try the four reaches from the tower (card, pins, power plug, phone at the lights) and write down which work → see `lanes/elec/findings/T-0300.md`
 - from T-0460: no bench print changes; → see `lanes/cad/findings/T-0460.md`
 - from T-0461: T-0355 reads assembly chapters 9 and 10 too; → see `lanes/docs/findings/T-0461.md`
 - from T-0464: until T-0465 is printed, do not command `HOME` with the cart over the first pocket column on the bottom level. → see `lanes/mech/findings/T-0464.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0539: B-002 step 45 (a) to (c) gained readings and two Record rows: a wheel's thickness and material, and the middle row's two holes → see `lanes/cad/findings/T-0539.md`
 - from T-0512: `lanes/qa/RECORD.md` line 166 still waits for T-0060, which is done; → see `lanes/sys/findings/T-0512.md`
 - from T-0536: B-002 step 1 should ask for five wires and what the label calls each, and wiring D should say what to do with the PWM wire before step 3 reads the current → see `lanes/demo/findings/T-0536.md`
+- from T-0541: a `bin_base_board` printed before this still serves B-006 Part A but not the machine; → see `lanes/cad/findings/T-0541.md`
