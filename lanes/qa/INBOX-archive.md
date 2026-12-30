@@ -247,3 +247,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0222: OP-6's four fields are in `collide.json` under the names `meta/order_point.py` asks for; → see `lanes/demo/findings/T-0222.md`
 - from T-0450: B-002's lift rig could try steps 14.6 to 14.8: whether a tie closes round tube and wires beside the belt → see `lanes/docs/findings/T-0450.md`
 - from T-0240: B-002 stage 1 could count the strands of S-068 and try the motor cable's six-pin end in a motor → see `lanes/elec/findings/T-0240.md`
+- from T-0247: TH-P16 passes a card hanging up to 1.5 mm; → see `lanes/mech/findings/T-0247.md`

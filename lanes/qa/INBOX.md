@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0247: TH-P16 passes a card hanging up to 1.5 mm; → see `lanes/mech/findings/T-0247.md`
 - from T-0250: a new workflow with a `pull_request` trigger must be named in `meta/PROTOCOL.md`'s table "Checks that must be green" in the same pull request, or `board` fails → see `lanes/sys/findings/T-0250.md`
 - from T-0284: B-002 step 43's text says the machine uses about 13.0 m of S-077; → see `lanes/bom/findings/T-0284.md`
 - from T-0300: at the first build, try the four reaches from the tower (card, pins, power plug, phone at the lights) and write down which work → see `lanes/elec/findings/T-0300.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0509: TH-J2s and B-006 step 4.11 are new; → see `lanes/mech/findings/T-0509.md`
 - from T-0510: the guides call B-007's steps "readings" ("reading 1.7 of B-007"); → see `lanes/docs/findings/T-0510.md`
 - from T-0511: the two `[assumed]` tags of `release/MANIFEST.md` are gone, so its row in `OLD_TAGS` of `release_checks.py` can go and `BASELINE["assumed"]` drop from 16 to 14 (printed there, not failing) → see `lanes/sys/findings/T-0511.md`
+- from T-0539: B-002 step 45 (a) to (c) gained readings and two Record rows: a wheel's thickness and material, and the middle row's two holes → see `lanes/cad/findings/T-0539.md`

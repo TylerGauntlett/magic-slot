@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0338: `PLATE_BOLT` is now the M3 at (10, b − 15.5). → see `lanes/cad/findings/T-0338.md`
 - from T-0344: B-002 step 45 sends it wheel, slot, side and height readings outside their limits. → see `lanes/qa/findings/T-0344.md`
 - from T-0319: with the rear axles in 5.1 mm holes, the plate may sit 0.25 mm further forward on its rail than `GR_EDGE` 197.75 (axles 19.6 from the rail's middle against holes at 19.85); → see `lanes/cad/findings/T-0319.md`
 - from T-0173: ADR-0002, ADR-0003 and ADR-0018 now say at the top which parts ADR-0027 replaced; → see `lanes/sys/findings/T-0173.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0505: `cover_check.py` no longer types N48's remanence or the pull on steel. → see `lanes/cad/findings/T-0505.md`
 - from T-0533: the tube is Shore A 95 with a 10 mm bend, was 98 with 6.35; → see `lanes/bom/findings/T-0533.md`
 - from T-0508: the posts stay as they are for the reader's sake; → see `lanes/vision/findings/T-0508.md`
+- from T-0539: `lanes/mech/section_check.py` still cites OpenBuilds' kit for the plate and its spacers (`PLATE_READ_T`, `KIT_SPACER`, block "T-0318"'s comment) and gives the wheel's 10.23 mm as verified; → see `lanes/cad/findings/T-0539.md`
