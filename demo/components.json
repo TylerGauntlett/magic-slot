@@ -1986,7 +1986,7 @@
    ],
    "size_tag": "[verified: https://docs.rs-online.com/35f3/A700000013284524.pdf, 2026-12-30] p. 137, KQ2H03-32: 8 mm across flats (9.24 over the corners), 14.6 long over the thread; 3 mm of thread go into the valve",
    "position_mm": [
-    297.7,
+    298.3,
     111,
     -42.6
    ],
@@ -2004,7 +2004,7 @@
    "source": "cad/bought/ev3.py (the ports' places on the valve, T-0536)",
    "model": "kq2h03_32a",
    "replaced_by": null,
-   "note": "bom.csv has three: one in each port of the valve and a spare. Its shoulder lies on the valve's flat, 10 mm from the middle. Drawn with a flat of its nut down, 0.4 mm over the deck; a corner down would stand 0.2 mm into the deck (T-0555).",
+   "note": "bom.csv has three: one in each port of the valve and a spare. Its shoulder lies on the valve's flat, 9.4 mm from the middle. Drawn with a flat of its nut down, 0.4 mm over the deck; a corner down would stand 0.2 mm into the deck (T-0555).",
    "outside": false
   },
   {
@@ -2021,7 +2021,7 @@
    ],
    "size_tag": "[verified: https://docs.rs-online.com/35f3/A700000013284524.pdf, 2026-12-30] p. 137, KQ2H03-32: 8 mm across flats (9.24 over the corners), 14.6 long over the thread; 3 mm of thread go into the valve",
    "position_mm": [
-    332.3,
+    331.7,
     111,
     -42.6
    ],
@@ -2039,7 +2039,7 @@
    "source": "cad/bought/ev3.py (the ports' places on the valve, T-0536)",
    "model": "kq2h03_32a",
    "replaced_by": null,
-   "note": "bom.csv has three: one in each port of the valve and a spare. Its shoulder lies on the valve's flat, 10 mm from the middle. Drawn with a flat of its nut down, 0.4 mm over the deck; a corner down would stand 0.2 mm into the deck (T-0555).",
+   "note": "bom.csv has three: one in each port of the valve and a spare. Its shoulder lies on the valve's flat, 9.4 mm from the middle. Drawn with a flat of its nut down, 0.4 mm over the deck; a corner down would stand 0.2 mm into the deck (T-0555).",
    "outside": false
   },
   {
@@ -3497,12 +3497,12 @@
    "points_mm": [
     [
      262.5,
-     72,
+     64,
      -38.5
     ],
     [
      262.5,
-     90,
+     77,
      -38.5
     ]
    ],
@@ -3531,37 +3531,112 @@
    "points_mm": [
     [
      262.5,
-     84,
+     73,
      -38.5
     ],
     [
      262.5,
-     90.0,
+     77.0,
      -38.5
     ],
     [
-     264.1,
-     98.0,
-     -39.5
+     262.8,
+     79.6,
+     -38.5
     ],
     [
-     268.7,
-     104.8,
-     -40.5
+     263.8,
+     82.0,
+     -38.5
     ],
     [
-     275.5,
-     109.4,
-     -41.6
+     265.4,
+     84.1,
+     -38.5
     ],
     [
-     283.5,
+     267.5,
+     85.7,
+     -38.5
+    ],
+    [
+     269.9,
+     86.7,
+     -38.5
+    ],
+    [
+     272.5,
+     87.0,
+     -38.5
+    ],
+    [
+     273.7,
+     87.0,
+     -38.5
+    ],
+    [
+     276.3,
+     87.3,
+     -38.5
+    ],
+    [
+     278.7,
+     88.3,
+     -38.5
+    ],
+    [
+     280.8,
+     89.9,
+     -38.5
+    ],
+    [
+     282.4,
+     92.0,
+     -38.5
+    ],
+    [
+     283.4,
+     94.4,
+     -38.5
+    ],
+    [
+     283.7,
+     97.0,
+     -38.5
+    ],
+    [
+     283.7,
+     103.7,
+     -40.0
+    ],
+    [
+     283.9,
+     105.6,
+     -40.4
+    ],
+    [
+     284.7,
+     107.4,
+     -40.9
+    ],
+    [
+     285.8,
+     108.9,
+     -41.3
+    ],
+    [
+     287.4,
+     110.0,
+     -41.7
+    ],
+    [
+     289.1,
+     110.8,
+     -42.2
+    ],
+    [
+     291.0,
      111.0,
-     -42.6
-    ],
-    [
-     290.4,
-     111,
      -42.6
     ]
    ],
@@ -3576,7 +3651,7 @@
    "fidelity": "concept",
    "source": "demo/components.json (placed by T-0103 on judgement)",
    "replaced_by": "B-002 (port sizes), T-0089",
-   "note": "Until T-0555 one 5 mm silicone tube was drawn from the pump to the valve; the fitting takes a 4 mm tube only."
+   "note": "Until T-0555 one 5 mm silicone tube was drawn from the pump to the valve, through the comb of lever connectors; the fitting takes a 4 mm tube only. It passes between that comb (to x 281) and the motor cables' coil (from x 286). Its last bend, into the valve's fitting, is drawn at 7.3 mm: the tube's maker allows 10, for which the comb would stand 3 mm further left. That bend also crosses one of the deck's ribs, x 285 to 287, 6 mm high, which cad has yet to open for it (finding T-0555)."
   },
   {
    "id": "t-valve-tee",
@@ -3589,7 +3664,7 @@
    "size_tag": "[verified: https://pneumaticdepot.com/u-5-32-2-5-100f-w.html, 2026-12-29] (U 5/32-2.5, white, register S-011 since T-0533) 4 mm outside diameter",
    "points_mm": [
     [
-     339.6,
+     339.0,
      111,
      -42.6
     ],
@@ -3610,7 +3685,7 @@
    "fidelity": "concept",
    "source": "demo/components.json (placed by T-0103 on judgement)",
    "replaced_by": "T-0089",
-   "note": ""
+   "note": "Straight from the fitting in the valve's OUT to the tee. It crosses one of the deck's ribs, x 343.5 to 345.5, 6 mm high, which cad has yet to open for it (finding T-0555)."
   },
   {
    "id": "t-tee-sensor",

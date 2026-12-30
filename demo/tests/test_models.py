@@ -61,7 +61,8 @@ def test_the_page_draws_every_body_of_a_board_in_its_colour(built, open_page):
         assert len({tuple(c) for _, c in got[cid]}) == len(want), f"{cid}: two bodies in one colour"
 
 
-AIR = {"cup": "fsga11", "cup-fitting": "kq2h04_m5a", "tee": "kq2t04", "vacuum-sensor": "sen16476", "pump": "kvp04", "valve": "ev3"}
+AIR = {"cup": "fsga11", "cup-fitting": "kq2h04_m5a", "tee": "kq2t04", "vacuum-sensor": "sen16476", "pump": "kvp04", "valve": "ev3",
+       "valve-fitting-in": "kq2h03_32a", "valve-fitting-out": "kq2h03_32a"}
 
 
 def test_the_air_parts_are_models_within_one_parts_bytes():
@@ -79,6 +80,23 @@ def test_the_pump_and_the_valve_stay_inside_their_boxes():
         for body, b in lm[name]["bodies"].items():
             lo, hi = b["bbox_mm"]
             assert all(-h - 0.01 <= a and c <= h + 0.01 for h, a, c in zip(half, lo, hi)), (name, body)
+
+
+def test_the_valves_fittings_stand_in_its_ports_and_the_tubes_end_in_their_mouths():
+    """Each fitting's shoulder lies on the flat its port is in, on the port's axis, and a 4 mm tube ends at its button's face (T-0555)."""
+    sys.path.insert(0, str(build.ROOT / "cad"))
+    from bought import ev3, kq2h03_32a, kq2
+    c = comps()
+    at, runs = {e["id"]: e for e in c["components"]}, {e["id"]: e for e in c["paths"]}
+    x, y, z = at["valve"]["position_mm"]
+    z += ev3.PORT_Z - ev3.HEIGHT / 2
+    for side, s, tube, end in (("in", -1, "t-pump-valve", -1), ("out", 1, "t-valve-tee", 0)):
+        f, face = at[f"valve-fitting-{side}"], x + s * ev3.BASE[1] / 2
+        assert f["bom_id"] == "S-090" and f["rotation_deg"] == [0, 90 * s, 0], side
+        assert f["position_mm"] == pytest.approx([face + s * kq2h03_32a.ABOVE / 2, y, z], abs=0.05), side
+        assert runs[tube]["points_mm"][end] == pytest.approx([face + s * kq2h03_32a.ABOVE, y, z], abs=0.05), side
+        assert runs[tube]["diameter_mm"] == kq2.TUBE_D and runs[tube]["bom_id"] == "S-011", side
+    assert kq2h03_32a.KEEP[0] < ev3.PORT_Z < kq2h03_32a.KEEP[1]      # over the deck a flat of the nut fits below the axis, a corner does not
 
 
 def test_the_air_parts_are_drawn_whole_and_the_cup_moves_with_the_head(built, open_page):
@@ -149,8 +167,8 @@ def test_the_page_draws_the_models_and_moves_them_by_the_frames(built, open_page
         by.setdefault(name, []).append(cid)
         assert tris == lm[name]["bodies"]["body"]["triangles"] and lever == (name == "d2f_01fl"), cid
     # seven switches, two plunger springs and the T8 nut (T-0151); the pinion is cad's own instance since T-0190
-    # the boards and the power parts (T-0535) and the air parts (T-0536), one each
-    assert {k: len(v) for k, v in by.items()} == {"d2f_01fl": 7, "s016_spring": 2, "t8_nut": 1, **{k: 1 for k in (*BOARDS.values(), *AIR.values())}}
+    # the boards and the power parts (T-0535) and the air parts (T-0536), one each, but for the valve's two fittings (T-0555)
+    assert {k: len(v) for k, v in by.items()} == {"d2f_01fl": 7, "s016_spring": 2, "t8_nut": 1, **{k: 1 for k in (*BOARDS.values(), *AIR.values())}, "kq2h03_32a": 2}
 
     def state(i):
         return page.evaluate(f"""(() => {{ go({i}, true); applyPose(to); const out = {{}};
