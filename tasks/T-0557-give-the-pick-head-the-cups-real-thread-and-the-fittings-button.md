@@ -3,13 +3,13 @@ id: T-0557
 title: Give the pick head the cup's real 5 mm thread and room for the fitting's 10 mm release button, before the head is printed
 lane: cad
 phase: F1
-status: todo
+status: claimed
 priority: 2
 model: opus
 depends_on: [T-0536]
 needs: none
 outputs: [cad/parts/pick_head.py, lanes/cad/findings/T-0557.md]
-claimed_by:
+claimed_by: R-20261230-0812-worker-T-0557
 ---
 
 ## Goal
