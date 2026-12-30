@@ -3,13 +3,13 @@ id: T-0529
 title: Put the tower's screen into the first build's bench page, and run B-001's browser the way the machine does
 lane: qa
 phase: F1
-status: todo
+status: claimed
 priority: 3
 model: opus
 depends_on: [T-0521]
 needs: none
 outputs: [human/bench/B-007-first-build.md, human/bench/B-001-recognition-bench.md, lanes/qa/thresholds.md, lanes/qa/findings/T-0529.md]
-claimed_by:
+claimed_by: R-20261230-1924-worker-T-0529
 ---
 
 ## Goal
