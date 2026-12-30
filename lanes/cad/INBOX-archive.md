@@ -202,3 +202,6 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0400: the input/output bin needs three holes for the trays' wires, 8 × 6 mm in one line above z 70: in its left end wall and in the webs at x 72 and 144, and a way to thread them (the hollow is closed on top) → see `lanes/elec/findings/T-0400.md`
 - from T-0301: the lift's home switch cannot be fitted or set as drawn (`beam_root.py`, `z_home_cradle`): the screw heads face the beam's edge 2 mm away. → see `lanes/docs/findings/T-0301.md`
 - from T-0416: T-0415's way of threading the wires is what the missing switch steps need; → see `lanes/docs/findings/T-0416.md`
+- from T-0411: ribs that no slicer setting prints, or that tear, mean a redrawn clamp. → see `lanes/qa/findings/T-0411.md`
+- from T-0417: T-0418 redraws the lift's home switch right behind this seat: the web, its nuts and screw ends reach y 178.7 at x −30 to −20, the foot fills y 177.5 to 180.5 at x −21.3 to −15.9 up to b + 8.3. → see `lanes/mech/findings/T-0417.md`
+- from T-0422: the holders and the slot listed above (1 to 3); → see `lanes/elec/findings/T-0422.md`
