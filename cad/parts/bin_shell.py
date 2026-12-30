@@ -40,7 +40,7 @@ import math
 import sys
 from pathlib import Path
 
-from build123d import Axis, Box, Plane, Polygon, Pos, Rectangle, SlotOverall, extrude, loft
+from build123d import Align, Axis, Box, Cone, Plane, Polygon, Pos, Rectangle, SlotOverall, extrude, loft
 
 _HERE = Path(__file__).resolve().parent
 for _p in (_HERE, _HERE.parents[1] / "simulation" / "twin"):
@@ -1665,8 +1665,8 @@ DECK_RIBS = {"pi": ((15.0, 201.0, 126.0, 128.0), (140.5, 142.5, 64.0, 128.0), (1
                               # bin x0, x1, y0, y1: along the rear edge, back from each screw but the Pi's front left one (the Pi's own
                               # board stiffens that end), and along the deck wall where nothing stands over it
 DECK_SCREW = (3.4, 2.6, 7.0)  # mm clearance in the plate, pilot in the post, pilot depth: an M3 x 8 goes 6 mm in [assumed]
-PI_SHELF = (15.0, 110.0, 64.0, DECK_WALL_Y[0])   # x0, x1, y0, y1 in base 1 [T-0089 had y0 60: 64 leaves the regulator
-                                                 # its 54.5 mm in front of it; the Pi's front holes are at y 73.5]
+PI_SHELF = (15.0, 110.0, 67.0, DECK_WALL_Y[0])   # x0, x1, y0, y1 in base 1 [T-0089 had y0 60: 67 leaves the regulator
+                                                 # its 58.4 mm in front of it (T-0552; was 64); the Pi's front holes are at y 73.5]
 PI_HOLES = [(21.0, 73.5), (79.0, 73.5), (21.0, 122.5), (79.0, 122.5)]   # bin x, y: the Pi 4's 58 x 49 holes 3.5 mm in from
                               # its SD-card end and its long edges, body x 17.5 to 102.5, y 70 to 126, rotation 0 (T-0089)
                               # [verified: the Pi's own pattern, finding T-0159]
@@ -1675,10 +1675,16 @@ PI_STANDOFF = (6.0, 3.0, 2.2)  # mm boss diameter, height, pilot for an M2.5 x 6
 SENSOR_C = (162.5, 107.5)     # bin x, y: the vacuum sensor's centre on base 1's deck [derived: T-0089]
 SENSOR_HOLES = 20.32          # mm a 1 x 1 in Qwiic board's corner holes, 0.1 in from each edge: two on a diagonal [assumed]
 SENSOR_BOSS = (5.0, 3.0, 2.2) # mm diameter, height, M2.5 pilot [assumed]; 3 high for the same reason (T-0412)
-REG_BODY = (50.0, 140.0, 7.0, 61.5)   # bin x0, x1, y0, y1: the 5 V regulator (Mean Well DDR-15G-5, 90 x 54.5 x 17.5 mm
-                              # [verified via ADR-0019: DigiKey, 2026-12-06]) laid flat, terminals at its x ends (ADR-0019, S-057)
+REG_BODY = (47.0, 137.0, 7.0, 65.4)   # bin x0, x1, y0, y1: the 5 V regulator (S-057, Mean Well DDR-15G-5: 90 x 58.4 x 17.5 mm over its
+                              # DIN-rail feet, each +/- 0.5 [verified: cad/bought/ddr15g5.py SHEET, 2026-12-30]) laid flat (ADR-0019), its printed face to
+                              # the FRONT, the input's end at the left, the feet at the back (T-0552; was 54.5 deep, from x 50)
 REG_FEET = 2.0                # mm two rails it lies on: air under it (RK-11, T-0089's 2 mm)
-REG_STOP = (3.0, 10.0, 0.3)   # mm a corner stop's arm, height, clearance to the case [assumed]
+REG_STOP = (3.0, 10.0, 0.5)   # mm a stop's thickness, height, clearance to the case [assumed]: the maker's +/- 0.5 on a length, both sides together 1.0
+REG_FRONT = (44.5, 39.5, 28.4, 33.4)   # mm two front stops: from the case's middle (outer, inner), bin y0, y1. They stand in the case's own
+                              # steps, 0.8 in front of the faces its terminal screws are in (y 34.2, scaled off the drawing) and beside the
+                              # screws, so the floor wire lane stays free and the case cannot lie the other way round (T-0552)
+REG_SIDE = (54.5, 60.5)       # bin y0, y1 of the stop beside the input's end: behind the wires' holes, in front of the rail's spring tab (y 61.5
+                              # to 65.4, 2.2 past the end). At the output's end the stop runs on to the back, so a case turned end for end meets it
 LEVER_CELL = (12.2, 21.0, 8.0, 1.6)   # mm one lever connector's cell (width, depth, wall height) and the comb's wall [assumed design value].
                               # The connector stands on its closed end, its wires going in from above (T-0478): lying flat, a
                               # 221-413 is wider than the cell and the comb's wall would stand in front of its holes
@@ -1700,11 +1706,20 @@ TRAY_SCREWS = [(294.5, 60.0), (413.2, 12.6)]   # bin x, y: two M3 x 8 (F-006) th
 TRAY_BOSS = (7.6, 5.7)        # mm the ear's round boss: diameter, height over the floor. 5.7 of boss and 2.5 of pilot take the 8 mm
                               # screw with 0.2 to spare; its thread holds in the floor's 2.3 mm [assumed design value]
 TRAY_SCREW = (3.4, 2.6, 2.5)  # mm clearance in the tray, pilot in the floor, pilot depth (0.5 mm of floor left) [assumed]
-PUMP_FEET = [(250.0, 13.5), (275.0, 13.5), (250.0, 69.5), (275.0, 69.5)]   # bin x, y: rubber feet under the pump's corners;
-                              # the pump body x 245 to 280, y 6.5 to 76.5 [assumed, B-002 measures]
-FOOT_SEAT = (10.4, 14.0, 1.5) # mm collar inside and outside diameter, height: a 10 mm rubber foot stands in it [assumed]
-STRAPS = [((295.0, 335.0), (100.0, 122.0)), ((354.0, 391.0), (98.5, 123.5))]   # valve, tee bodies on base 2's deck [derived: T-0089];
-                              # 6 mm further back since T-0456, so that the coil below has the deck's front edge
+PUMP_BODY = (27.0, 61.0)      # mm the pump across and front to back (S-007, Kamoer KVP04) [verified: https://shop12456.sfstatic.io/upload_dir/shop/slangepumper/catalogues/Kamoer-OEM-Catalogue-2025.pdf, 2026-12-29]
+PUMP_FEET = [(253.5, 16.0), (271.5, 16.0), (253.5, 67.0), (271.5, 67.0)]   # bin x, y: rubber feet, each whole under the pump's body, x 249 to 276,
+                              # y 11 to 72 (T-0541). Under a flat face they carry it; a round motor lies in the hollow between two of
+                              # them. Which end is round, and where the ports are, is [assumed] until B-002 step 1 (T-0413)
+FOOT_SEAT = (8.8, 12.4, 1.5)  # mm collar inside and outside diameter, depth: the 8 mm foot (S-072) with 0.4 a side [assumed fit]
+FOOT_PAD = 1.0                # mm of plastic under the foot in its collar: 4 mm of foot and this are the 5 mm the pump stands over the floor (RK-11)
+STRAPS = [((295.0, 335.0), (100.0, 122.0)), ((354.0, 391.0), (98.5, 123.5))]   # places of the valve and the tee on base 2's deck [derived: T-0089];
+                              # 6 mm further back since T-0456, so that the coil below has the deck's front edge.
+                              # Only the tee is tied: the valve stands in the middle of its place on two screws (T-0541)
+VALVE_HOLES = 12.7            # mm between the two #6-32 holes in the valve's underside, on a line across that of its ports [verified: https://www.clippard.com/downloads/PDF_Documents/Product%20Data%20Sheets/EV%20Series%20Mouse%20Valves.pdf, 2026-12-30] p. 2
+VALVE_DEEP = 5.5              # mm of thread in them, 0.218 in [verified: the same page]
+VALVE_SCREW = (3.8, 6.9, 82.0, 6.35)  # mm the hole's straight part, the countersink's mouth in the deck's underside, its angle; the length of
+                              # the screw, F-029: #6-32 x 1/4 in, flat head 6.05 to 6.65 mm across [verified: https://www.zoro.com/zoro-select-6-32-x-14-in-phillips-flat-machine-screw-plain-18-8-stainless-steel-100-pk-u513000130025/i/G2598915/, 2026-12-30].
+                              # The head must not stand out: the chain runs 0.6 mm below. No washer
 STRAP_SLOT = (3.0, 12.0, 4.0)  # mm a cable-tie slot through the deck (x, y), its gap to the body [assumed]
 STRAP_GROOVE = (4.0, 1.2)     # mm width (y), depth: from slot to slot in the deck's underside, at the slots' rear end, so the tie (2.4 mm
                               # wide, S-076; about 1.1 thick [assumed]) lies inside the plate and the chain keeps its 1 mm (T-0412)
@@ -1718,11 +1733,13 @@ COIL_SADDLES = ((287.0, 295.0), (345.0, 353.0), (390.0, 398.0))   # bin x0, x1: 
 COIL_SADDLE = (83.0, 96.0, 8.0)   # mm y0, y1, height over the deck: 2 over the ribs, and over the heads of the chain's ties
 COIL_TIE = (3.6, 3.6, 5.5, 1.6)   # mm the tie's way: width (x), inner and outer radius about the saddle's middle, straight part at the mouths;
                               # the tie is 2.4 wide and about 1.1 thick [assumed], S-076
-JACK = (30.0, 25.0, 10.0)     # tower base: y, z of the jack's barrel through the outer wall, hole diameter [assumed: the
-                              # S-033 adapter's socket end, gripped by the wall; the body behind is 38 x 14 x 12, T-0089]
+JACK = (30.0, 25.0, 11.4)     # tower base: y, z of the jack's barrel through the outer wall, hole diameter [assumed: the
+                              # S-033 adapter's socket end, 10 to 11 mm by the seller's pictures (T-0535); the body behind is 38 x 14 x 12, T-0089]
+JACK_RIBS = (10.0, 1.0)       # mm across the three ribs in that hole, a rib's width: they grip an end of 10.0 and give way to one of 11 (T-0552)
+                              # [assumed design value; B-002 step 36 (k) measures the end before this base is printed]
 JACK_BODY = (3.0, 41.0, 23.0, 37.0, 19.0, 31.0)   # tower frame x0, x1, y0, y1, z0, z1: bin (-117, -79, 23, 37, -51, -39) [derived: T-0089]
-GROMMET = (52.0, 25.0, 15.0, 9.0)   # tower base: y, z, width, height of the slot the Pi cord's USB-C plug goes in by: 1.3 mm a side
-                              # round a plug taken as 12.4 x 6.5 [assumed: no page read gives it, T-0412]. The bung closes it round the cord
+GROMMET = (52.0, 25.0, 15.0, 9.0)   # tower base: y, z, width, height of the slot the Pi cord's USB-C plug goes in by: 1.5 and 1.2 mm a side
+                              # round a plug of 12 x 6.65 [verified: cad/bought/pi_supply_15w.py BRIEF, 2026-12-30]. The bung closes it round the cord
 CORD_D = 4.0                  # mm the Pi cord's jacket [assumed]: half its hole is in the slot's lower edge, half in the bung's
 BUNG_FLANGE = (2.0, 1.5)      # mm the bung's flange past the slot, its thickness: it lies in a recess of the outer wall, 0.1 under flush
 BUNG_FIT = 0.2                # mm a side, in the slot and in the recess [assumed]
@@ -1745,7 +1762,7 @@ CAM_SLOT = (41.5, 65.5, 115.0, 118.0)   # bin x0, x1, y0, y1: the camera's flat 
 WIRE_NOTCH = (30.0, 40.0, 6.0)   # mm y0, y1, height of the notch at floor level through each facing side wall, in front of
                               # the trough, for the 24 V pair, the X home pair and the Pi's cord (ICD-02 section 7: 10 x 6 mm in y 20 to 60) [assumed]
 PLUG_NOTCH = (29.0, 45.0, 10.0)  # mm the same notch where the Pi cord's plug passes too, between the tower base and base 1 (T-0412): 16 x 10,
-                              # so a 12.4 x 6.5 plug goes over the 24 V pair lying in it [assumed]
+                              # so the 12 x 6.65 plug goes over the 24 V pair lying in it [pair assumed]
 
 
 def _loop_notch(xa, xb):
@@ -1800,12 +1817,17 @@ def build_deck(which):
             cut.append(p)
     else:
         sw, sl, gap = STRAP_SLOT
-        for (bx0, bx1), (by0, by1) in STRAPS:
+        for (bx0, bx1), (by0, by1) in STRAPS[1:]:                             # the tee; the valve has screws
             yc = (by0 + by1) / 2
             for x in (bx0 - gap - sw, bx1 + gap):
                 cut.append(box(x - W, x - W + sw, yc - sl / 2, yc + sl / 2, under - 0.01, DECK_TOP + 0.01))
             cut.append(box(bx0 - gap - sw - W, bx1 + gap + sw - W, yc + sl / 2 - STRAP_GROOVE[0], yc + sl / 2, under - 0.01, under + STRAP_GROOVE[1]))
         cut += [box(xa - W, xb - W, ya, yb, under - 0.01, DECK_TOP + 0.01) for xa, xb in LOOP_TIES for ya, yb in LOOP_TIE_Y]   # T-0406
+        d_hole, d_mouth, angle, _ = VALVE_SCREW
+        for x, y in valve_screws():
+            cone = (d_mouth - d_hole) / 2 / math.tan(math.radians(angle / 2))
+            cut += [_cyl_z(x - W, y, under - 0.01, DECK_TOP + 0.01, d_hole / 2),
+                    Pos(x - W, y, under) * Cone(d_mouth / 2, d_hole / 2, cone, align=(Align.CENTER, Align.CENTER, Align.MIN))]
         for xa, xb in COIL_SADDLES:
             a, c = _coil_saddle(xa - W, xb - W)
             add.append(a)
@@ -1816,6 +1838,13 @@ def build_deck(which):
     for c in cut:
         d -= c
     return d
+
+
+def valve_screws():
+    """Bin x, y of the valve's two screws in the board deck, up into the valve from below (T-0541): on a line through the middle of
+    the valve's place, front to back, across the line of its two ports."""
+    (x0, x1), (y0, y1) = STRAPS[0]
+    return [((x0 + x1) / 2, (y0 + y1) / 2 + s * VALVE_HOLES / 2) for s in (-1, 1)]
 
 
 def _coil_saddle(xa, xb):
@@ -1884,24 +1913,26 @@ def base_fit(which):
             add.append(_lever_rack(rx - ox, ry, cells, SHELL))
     if which == "pi":
         rx0, rx1, ry0, ry1 = REG_BODY
-        for y in (ry0 + 4.0, ry1 - 8.0):                                  # two rails under the case, 4 mm wide
-            add.append(box(rx0 + 5.0, rx1 - 5.0, y, y + 4.0, SHELL, SHELL + REG_FEET))
+        mid = (rx0 + rx1) / 2
+        for y, half in ((ry0 + 4.0, 18.0), (ry1 - 10.0, 40.0)):           # two rails under the case, 4 mm wide: its front is only 45 long
+            add.append(box(mid - half, mid + half, y, y + 4.0, SHELL, SHELL + REG_FEET))
         arm, hgt, gap = REG_STOP
-        for cx, sx in ((rx0 - gap, -1), (rx1 + gap, 1)):                  # a bar beside each end of the case, at its corners
-            for cy, sy in ((ry0 - gap, -1), (ry1 + gap, 1)):
-                add.append(box(*sorted((cx, cx + sx * arm)), *sorted((cy + max(sy, 0) * arm, cy - sy * 3 * arm)), SHELL, SHELL + hgt))
-                if sy > 0:                                                 # and behind it; in front is the floor wire lane
-                    add.append(box(*sorted((cx + sx * arm, cx - sx * 3 * arm)), cy, cy + arm, SHELL, SHELL + hgt))
+        out, inn, fy0, fy1 = REG_FRONT
+        back, right = ry1 + gap, DECK_POSTS["pi"][1][0] + 0.01            # the output's side stop is one with the deck's post beside it
+        for xa, xb, ya, yb in ((mid - out, mid - inn, fy0, fy1), (mid + inn, mid + out, fy0, fy1),       # in the case's steps
+                               (rx0 - gap - arm, rx0 - gap, *REG_SIDE), (rx1 + gap, right, REG_SIDE[0], back + arm),   # beside its ends
+                               (rx0, rx0 + 3 * arm, back, back + arm), (rx1 - 3 * arm, right, back, back + arm)):      # behind its feet
+            add.append(box(xa, xb, ya, yb, SHELL, SHELL + hgt))
     if which == "board":
         for x, y in TRAY_SCREWS:
             cut.append(_cyl_z(x - W, y, SHELL - TRAY_SCREW[2], SHELL + 0.01, TRAY_SCREW[1] / 2))
         d_in, d_out, h = FOOT_SEAT
         for x, y in PUMP_FEET:
-            add.append(_cyl_z(x - W, y, SHELL, SHELL + h, d_out / 2))
-            cut.append(_cyl_z(x - W, y, SHELL + 0.01, SHELL + h + 0.01, d_in / 2))
+            add.append(_cyl_z(x - W, y, SHELL, SHELL + FOOT_PAD + h, d_out / 2))
+            cut.append(_cyl_z(x - W, y, SHELL + FOOT_PAD, SHELL + FOOT_PAD + h + 0.01, d_in / 2))
     if which == "tower":
         y, z, d = JACK
-        cut.append(_cyl_x(y, z, -0.5, SHELL + 0.5, d / 2))
+        cut.append(_cyl_x(y, z, -0.5, SHELL + 0.5, d / 2) - _jack_ribs())
         x0, x1, y0, y1, z0, z1 = JACK_BODY
         add.append(box(x0 + 5.0, x1, y0, y1, SHELL, z0))                 # the jack's body lies on this block, behind the channel
         for ya, yb in ((y0 - 2.0, y0), (y1, y1 + 2.0)):
@@ -1922,6 +1953,17 @@ def base_fit(which):
         cut += [_loop_notch(TOWER - SHELL - PIN_BOSS_T - 0.01, TOWER + 0.5),                 # the loop's notch, right face
                 box(TOWER - SHELL - 0.01, TOWER + 0.5, PLUG_NOTCH[0], PLUG_NOTCH[1], SHELL, SHELL + PLUG_NOTCH[2])]
     return add, cut
+
+
+def _jack_ribs():
+    """The three ribs the wall keeps in the jack's hole, one of them at the bottom, in the tower base's frame (T-0552)."""
+    from build123d import Rot
+    y, z, d = JACK
+    across, wide = JACK_RIBS
+    ring = _cyl_x(y, z, 0.0, SHELL, d / 2 + 0.5) - _cyl_x(y, z, -1.0, SHELL + 1.0, across / 2)
+    spoke = box(0.0, SHELL, -wide / 2, wide / 2, -d, 0.0)
+    ribs = [ring & (Pos(0, y, z) * Rot(a, 0, 0) * spoke) for a in (0, 120, 240)]
+    return ribs[0] + ribs[1] + ribs[2]
 
 
 def _cyl_x(y, z, x0, x1, r):
@@ -2299,14 +2341,24 @@ def joint_contacts():
 
 
 def pump_feet():
-    """The pump's four rubber feet in their collars on base 2's floor (T-0453): [(instance name, holder instance, solid)]. As bought
-    they are 8 x 4 mm, not the 10 x 5 the collars and the pump's place were drawn for (T-0183): 1.2 mm of play a side in FOOT_SEAT, and
-    their tops 1.0 mm under the drawn pump. T-0413 settles what the pump stands on once B-002 has measured it."""
+    """The pump's four rubber feet in their collars on base 2's floor (T-0453): [(instance name, holder instance, solid)]. Each stands on
+    FOOT_PAD, so its top is at the pump's drawn underside (T-0541). T-0413 settles the feet's places once B-002 has looked at the pump."""
     import sys as _sys
     _sys.path.insert(0, str(_HERE.parent))
     from bought import bumper_foot
-    foot = bumper_foot.build()                        # 0.01 up: base_fit() cuts a collar's inside from that height, not from the floor itself
-    return [(f"pump_foot{k}", "base1", Pos(x, y, SHELL + 0.01 - BASE_H) * foot) for k, (x, y) in enumerate(PUMP_FEET)]
+    foot = bumper_foot.build()
+    return [(f"pump_foot{k}", "base1", Pos(x, y, SHELL + FOOT_PAD - BASE_H) * foot) for k, (x, y) in enumerate(PUMP_FEET)]
+
+
+def valve_fasteners():
+    """The valve's two screws in the board deck (T-0541): [(instance name, holder instance, solid)], each head where it seats in its
+    countersink, the smaller the head the deeper."""
+    import sys as _sys
+    _sys.path.insert(0, str(_HERE.parent))
+    from bought import flat_6_32
+    deep = (VALVE_SCREW[1] - flat_6_32.HEAD_D) / 2 / math.tan(math.radians(VALVE_SCREW[2] / 2))
+    screw = flat_6_32.build()
+    return [(f"valve_screw{k}", "deck_board", Pos(x, y, DECK_TOP - DECK_T + deep - 0.005 - BASE_H) * screw) for k, (x, y) in enumerate(valve_screws())]
 
 
 def cover_moved(shape, pose):

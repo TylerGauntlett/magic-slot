@@ -33,7 +33,7 @@
     "bin_base_board": "Board base: the base that holds the control board, the pump and the valve",
     "bin_board_tray": "Board tray: carries the control board in the board base (PETG)",
     "bin_deck_pi": "Pi deck: the plate over the Pi base's low wall, with the Pi's standoffs",
-    "bin_deck_board": "Board deck: the plate over the board base's low wall, for the pump and the valve",
+    "bin_deck_board": "Board deck: the plate over the board base's low wall, for the valve and the tee",
     "bin_keeper_top": "Rail keeper with a lid's magnet: snaps into the top guide rail",
     "bin_keeper_back": "Rail keeper with a back cover's magnet: snaps into the top guide rail",
     "bin_tower": "Lift tower segment (left end)",

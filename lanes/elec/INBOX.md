@@ -2,8 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0251: the joint frame's post is drawn without the reed wires' channel; cad draws it in T-0270 at ICD-02's 4.2 × 1.5 mm → see `lanes/cad/findings/T-0251.md`
-- from T-0270: the frame's channels are drawn **on the seam (x0 + 216)**, not at `cable_runs.py` `POST_X` = x0 + 210 (there the strut's channel would cut the root of the frame's left hook tab, x0 + 206.2 to 213.8), and the post's channel is on the post's… → see `lanes/cad/findings/T-0270.md`
 - from T-0274: ICD-02 section 5's camera cable text is out of date. → see `lanes/cad/findings/T-0274.md`
 - from T-0288: step 43 brings back closing and opening gaps for five reeds at the lid place and three at the back cover place, each with its own magnet; → see `lanes/qa/findings/T-0288.md`
 - from T-0311: ICD-02 section 7 names `PI_SHELF`, `PI_STANDOFF`, `SENSOR_*` and `STRAPS` under the bases; → see `lanes/cad/findings/T-0311.md`
@@ -62,3 +60,5 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0540: ADR-0019 section 5's `[assumed]` label kind now has a size: 57.2 × 25.4 mm, print area 25.4 × 19.1 mm, one line of text on our wires → see `lanes/bom/findings/T-0540.md`
 - from T-0535: ICD-02 section 7's floor wire lane has 3.1 mm left in front of the regulator, for W01 and W10, unless cad moves its seat. → see `lanes/demo/findings/T-0535.md`
 - from T-0536: ICD-02 sections 2, 7 and 8 (`W06`) give the pump two wires; → see `lanes/demo/findings/T-0536.md`
+- from T-0541: ICD-02 section 7's row on the pump, valve and tee names the screws; → see `lanes/cad/findings/T-0541.md`
+- from T-0552: ICD-02 section 7: which way the regulator lies; → see `lanes/cad/findings/T-0552.md`

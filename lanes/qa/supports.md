@@ -39,7 +39,7 @@ readings are in, set `BRIDGE_MM` to the bridge reading + 0.5, `REACH_MM` to the 
 | `bin_cap_top` | 82.0 × 247.0 × 101.6 | yes | 400 | 2 | — | — | — | no supports |
 | `bin_clip` | 5.5 × 5.4 × 3.9 | yes | 0 | — | — | — | — | no supports |
 | `bin_cord_bung` | 13.0 × 19.0 × 4.5 | yes | 0 | — | — | — | — | no supports |
-| `bin_deck_board` | 186.0 × 60.0 × 10.0 | yes | 430 | 4 | — | — | — | no supports |
+| `bin_deck_board` | 186.0 × 60.0 × 10.0 | yes | 240 | 4 | — | — | — | no supports |
 | `bin_deck_pi` | 186.0 × 64.0 × 8.0 | yes | 0 | — | — | — | — | no supports |
 | `bin_frame` | 205.0 × 47.0 × 22.0 | yes | 400 | 7 | 2 | — | — | no supports |
 | `bin_keeper` | 12.0 × 10.6 × 3.5 | yes | 0 | — | — | — | — | no supports |
@@ -53,7 +53,7 @@ readings are in, set `BRIDGE_MM` to the bridge reading + 0.5, `REACH_MM` to the 
 | `bin_shell_io` | 216.0 × 197.0 × 101.6 | yes | 5,100 | 20 | 6 | 120 | 5 | **supports here** |
 | `bin_strut` | 11.0 × 218.4 × 20.0 | yes | 300 | 2 | 2 | — | — | no supports |
 | `bin_tower` | 120.0 × 247.0 × 101.6 | yes | 640 | 26 | — | — | — | no supports |
-| `bin_tower_base` | 126.0 × 247.0 × 77.7 | yes | 980 | 60 | 6 | — | — | no supports |
+| `bin_tower_base` | 126.0 × 247.0 × 77.7 | yes | 990 | 60 | 6 | — | — | no supports |
 | `bin_tower_lid` | 120.0 × 247.0 × 6.5 | yes | 0 | — | — | — | — | no supports |
 | `bin_tower_stop` | 50.1 × 34.2 × 16.0 | yes | 16 | 2 | — | — | — | no supports |
 | `bin_tower_top` | 120.0 × 247.0 × 101.6 | yes | 1,600 | 28 | 1 | 250 | 20 | **supports here** |

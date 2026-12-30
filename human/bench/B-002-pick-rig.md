@@ -275,10 +275,13 @@ check again.
     the rear one must not (plus).** A short chirp that stops is the board charging and counts as silence. Anything else: write it down, and do not wire `POWER` in setup J until `elec` has answered.
     (g) **Do the machine's screws pass?** An F-006 through each of the board's four outer holes, and an F-012 through two opposite corner holes of the sensor
     (S-049): by hand, not forced. Does the head cover a part or a solder joint?
-    (h) **The Pi supply's plug and cord**: the USB-C plug's body, width × thickness at its thickest and its length (12.4 × 6.5 mm drawn), and the cord's diameter (4 mm drawn), all
-    `[assumed]`. They size the slot in `bin_tower_base` (15 × 9 mm) and its bung `bin_cord_bung`: over 14 × 8, or a cord over 4.5 or under 3.5, and `cad` redraws both before that base is printed `[assumed: half a millimetre a side to pass]`.
+    (h) **The Pi supply's plug and cord**: the USB-C plug's body, width × thickness at its thickest and its length (12 × 6.65 × 30 mm by its maker's drawing), and the cord's diameter (4 mm drawn,
+    `[assumed]`). They size the slot in `bin_tower_base` (15 × 9 mm) and its bung `bin_cord_bung`: over 14 × 8, or a cord over 4.5 or under 3.5, and `cad` redraws both before that base is printed `[assumed: half a millimetre a side to pass]`.
     (i) **One idler bearing** (S-053): the flange's diameter and thickness (11.5 × 1.0 mm drawn; its page does not give them).
     (j) **A tee nut in the rail.** Drop one F-001 into a slot of the S-023 bar, slide it, and pull it tight with an M5 × 20 screw (F-020) through the kit's plate and its two plain 6 mm spacers (S-024), which leaves 5 mm of screw in the slot, as in the machine: does it go in from the front, turn, and hold? Try this before the column is built.
+    (k) **The power jack** (S-033), **before `bin_tower_base` is printed**: the round socket end's diameter and how long it is round; the body behind it, length × width × height. No page gives them:
+    10 to 11 mm for the end is read off the seller's pictures and 38 × 14 × 12 mm for the body is a guess, both `[assumed]` (findings T-0535, T-0552). The hole is 11.4 mm with three ribs that leave 10.0. **An end under 9.9
+    or over 11.2, one round for less than 3 mm, or a body over 38 × 14 × 12, and `cad` redraws the hole or the cradle first.**
 
 Added by T-0234 (finding T-0228; ADR-0016 D4):
 
@@ -465,8 +468,9 @@ Added by T-0239: two things to read before anything big is printed or cut.
 | — | Step 36 (e): the control board's thickness, three places (mm) | **1.0 mm or more** (1.6 drawn `[assumed]`); under it `cad` changes the board tray (finding T-0412) | |
 | — | Step 36 (f): what is printed at `POWER`, `FAN0` and `FAN1`; which screw of `POWER` beeps against `X-STOP`'s left contact | the **front** screw beeps, the **rear** one does not (ICD-02 section 8); the printing is record only | |
 | — | Step 36 (g): F-006 through the board's four outer holes, F-012 through two of the sensor's; what a head covers | record only: they pass by hand, or `elec` and `bom` choose another screw | |
-| — | Step 36 (h): the Pi supply's plug, width × thickness × length, and its cord's diameter (mm) | record only: 12.4 × 6.5 and 4 drawn `[assumed]`; over 14 × 8, or a cord outside 3.5 to 4.5, and `cad` redraws the slot and the bung before `bin_tower_base` is printed | |
+| — | Step 36 (h): the Pi supply's plug, width × thickness × length, and its cord's diameter (mm) | record only: 12 × 6.65 × 30 by its maker, cord 4 drawn `[assumed]`; over 14 × 8, or a cord outside 3.5 to 4.5, and `cad` redraws the slot and the bung before `bin_tower_base` is printed | |
 | — | Step 36 (i): an S-053 flange, diameter and thickness (mm); (j): an F-001 nut in the bar's slot | record only: 11.5 × 1.0 drawn; the nut goes in from the front and holds, or `bom`'s second source is ordered | |
+| — | Step 36 (k): the power jack's round end, diameter and length; its body, length × width × height (mm) | record only: 10 to 11 and 38 × 14 × 12 `[assumed]`; an end outside 9.9 to 11.2 or round for under 3, or a larger body, and `cad` redraws `JACK` or `JACK_BODY` before `bin_tower_base` is printed | |
 | — | Step 41: for each of the ten switches, C, three readings of L, F (mm); OP = L − C + 5.0; which one is the home switch | the home switch's measured OP ≥ 6.0 mm, so L − C ≥ 1.0 (5.9 mm `[derived from verified: finding T-0228]` plus 0.1 for the measurement `[assumed: finding T-0255]`); the rest record only | |
 | — | Step 41 (d): the lever's hinge on the chosen switch, up from the case's lever face and in from its end (mm) | record only: 1.25 and 1.16 drawn `[assumed]`; under 0.64 up, `mech` before `bin_shell_io` is printed | |
 | — | Step 42 (a), 1.0 mm short of the trip: catches and breaks in the beep in 500 + 500 passes over the seam, and 100 + 100 over the 0.1 mm step; the stacks' height used | no catch, and it beeps all the way `[assumed]` | |

@@ -35,3 +35,6 @@ After this task CI takes them from the page and runs what the simulated board ca
 - Suction, friction and everything else only the rig shows. Writing `rig.cfg` (propose it to `fw` if it stops too much).
 
 Created by R-20261229-2153-reviewer (2026-12-29) from review of T-0507 (#758).
+
+Note from R-20261230-1001-reviewer (2026-12-30, review of T-0515, #788): B-006 step 4.12 has one console line of five commands that has never run on the simulated board: `HOME`, `MEASURE_WALL`,
+`FORCE_MOVE STEPPER=stepper_x DISTANCE=2000 VELOCITY=40 ACCEL=1000`, `HOME`, `MEASURE_WALL`. Run it here too, taken from the page: the second `HOME` reports the slip as the page says, and the second `MEASURE_WALL` counts the same wall. If it does not fit this session, propose it as a task of its own.

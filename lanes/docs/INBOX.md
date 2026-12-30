@@ -2,9 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0467: `SETUP.md`, "If the Pi's card has to be written again", slid the mast out of and into the tower with the tower's lid off. → see `lanes/app/findings/T-0467.md`
-- from T-0469: the guide's `OPEN` on filament (chapter 0's parts table) can name S-086 for black PLA, S-087 for the five PETG pieces and S-081 for the grey ones; → see `lanes/bom/findings/T-0469.md`
-- from T-0325: `SETUP.md`'s "When to calibrate the camera again" stands. → see `lanes/vision/findings/T-0325.md`
 - from T-0326: renaming chapter "Rail onto the wall, lids and back covers", or its steps "Lower the rail and its three frames onto the wall" and "Push the rail toward the lift tower until it stops", turns `demo` / `collide` red until `FIRST_BUILD` in `si… → see `lanes/sim/findings/T-0326.md`
 - from T-0329: a merged guide edit makes `guide pages` warn on every later pull request that starts it, until a new release is pinned. → see `lanes/fw/findings/T-0329.md`
 - from T-0331: B-006 cites guide steps 2.5, 3.7, 3.8, 8.5, 23.4, 23.6, 24.2 and 24.3 by number and most by title: a renumbering has to follow here → see `lanes/qa/findings/T-0331.md`
@@ -62,3 +59,6 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0512: `lanes/docs/RECORD.md` line 183 says the demo does not draw the real parts until T-0079 and T-0080; → see `lanes/sys/findings/T-0512.md` (corrected in the review of #776; nothing left)
 - from T-0513: `OPENING` in `bins_out.py` holds the poses of the manual's steps 19.7 and 20.1 to 20.4 and names those steps by number; → see `lanes/elec/findings/T-0513.md`
 - from T-0536: the assembly guide's pump wiring follows once elec has settled the PWM wire → see `lanes/demo/findings/T-0536.md`
+- from T-0541: guide step 4.2 is rewritten (screws for the valve, 6 ties instead of 9, IN to the left) and its `OPEN` is gone; → see `lanes/cad/findings/T-0541.md`
+- from T-0552: assembly steps 4.9, 5.6 and 18.2 reworded, nothing renumbered. → see `lanes/cad/findings/T-0552.md`
+- from T-0555: the two fittings go into the valve before the valve goes onto the deck, each ending with a flat of its nut level with the valve's underside (T-0414's plumbing) → see `lanes/demo/findings/T-0555.md`
