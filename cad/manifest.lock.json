@@ -410,8 +410,8 @@
       39.0,
       11.0
     ],
-    "stl_sha256": "55b6f8500f22e900322c518e102f0415c6385c93ae4e8d66d086c2ed7203a97b",
-    "volume_mm3": 3603.83
+    "stl_sha256": "e60efb738bb653717d46ff646f443d6d4f498fe40d2b508ca4c3f49b69a18ab4",
+    "volume_mm3": 3595.81
   },
   "pick_head_mount": {
     "size_mm": [
@@ -419,17 +419,17 @@
       39.0,
       11.0
     ],
-    "stl_sha256": "55ab4206342ff3e1cf9dbf27dbdd429b874ae714db5532ca773141ce461dd25c",
-    "volume_mm3": 3811.49
+    "stl_sha256": "3c3b4d07d7815d281bb2c985a032eed1e436633d44e3f6aeb97384656b1d3e0e",
+    "volume_mm3": 3778.37
   },
   "pick_head_plunger": {
     "size_mm": [
       38.2,
       21.6887,
-      29.3143
+      30.3143
     ],
-    "stl_sha256": "8300e469280d561541417fc03502bad782975fa632526ddd8b7944c9f7e84d91",
-    "volume_mm3": 3705.96
+    "stl_sha256": "aa871c27ed9964fab6a5201eb9b88059178399324a0e368e068630789c2da075",
+    "volume_mm3": 3791.73
   },
   "pocket_study": {
     "size_mm": [

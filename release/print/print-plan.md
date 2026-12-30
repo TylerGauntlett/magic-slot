@@ -21,7 +21,7 @@ On GitHub: **Actions** → **cad** → the newest green run on `main` → **Arti
 
 ## The plates, in order
 
-Grams and times: `[derived: Bambu Studio 02.09.02.65, presets "0.20mm Standard @BBL A1" and "Generic PLA @BBL A1" or "Generic PETG @BBL A1", run by cad/print_slice.py; nothing has been printed]`. Each plate with more than one print was arranged by the slicer without turning anything, and fits. They leave out the supports. A figure with ~ is not a slicer's own: the piece's figure scaled by volume, or a sum over its pieces.
+Grams and times: `[derived: Bambu Studio 02.09.02.65, presets "0.20mm Standard @BBL A1" and "Generic PLA @BBL A1" or "Generic PETG @BBL A1", run by cad/print_slice.py; nothing has been printed]`. Each plate with more than one print was arranged by the slicer without turning anything, and fits. They leave out the supports. A figure with ~ is not a slicer's own: the piece's figure scaled by volume, or a sum over its pieces. At the moment that holds for `pick_head`, `pick_head_mount`, `pick_head_plunger`.
 
 **⏳** marks a piece that must not be printed for the machine yet: see "What waits".
 
@@ -40,14 +40,14 @@ From filament you own. They answer whether the parts fit, and they are **not** p
 
 B-001 and B-002 run before the wall is printed. What passes here goes into the machine and is not printed again.
 
-6 plates, 18 h 18 in all.
+6 plates, 20 h 11 in all.
 
 | Plate | Pieces | Filament | g | Time | Note |
 | --- | --- | --- | --- | --- | --- |
 | B1 | 1 × `photo_station`, 1 × `lens_film_cap`, 1 × `lens_film_ring` | black PLA, S-086 | 257 | 7 h 23 | B-001: the stand's box, and the machine's own lens film holder |
 | B2 | 1 × `photo_station_frame` | matte grey PLA, S-081 | 80 | 2 h 23 | B-001: the card rest |
 | B3 | 1 × `photo_station_frame_wide` | matte grey PLA, S-081 | 36 | 1 h 07 | B-001: the fallback's card rest |
-| B4 | 1 × `pick_head`, 2 × `pick_head_mount`, 1 × `pick_head_plunger`, 2 × `peel_post_2`, 2 × `peel_post_2_5`, 2 × `peel_post_3`, 1 × `bin_tray` | black PLA, S-086 | 54 | 2 h 20 | B-002: the head, a second mount plate to pull on, the three pairs of posts, and one tray; supports: `pick_head`, `pick_head_plunger` |
+| B4 | 1 × `pick_head`, 2 × `pick_head_mount`, 1 × `pick_head_plunger`, 2 × `peel_post_2`, 2 × `peel_post_2_5`, 2 × `peel_post_3`, 1 × `bin_tray` | black PLA, S-086 | ~55 | ~4 h 14 | B-002: the head, a second mount plate to pull on, the three pairs of posts, and one tray; supports: `pick_head`, `pick_head_plunger` |
 | B5 | 1 × `reach_motor_mount`, 1 × `mast_loop_foot` | black PETG, S-087 | 7.3 | 52 min | B-002 step 54: both go into the machine if the cable loop passes there; if not, they are drawn again |
 | B6 | 1 × `bin_cap_base` ⏳, 1 × `bin_reed_holder` | black PLA, S-086 | 141 | 4 h 13 | B-006 Part B: the end cap base and one reed clip |
 
@@ -180,9 +180,9 @@ Every other piece prints bare. Never support the thin springy leaf at a base's r
 | `photo_station` | P-001 | — | 1 | S-086 | 255 | 7 h 17 | 130.4 × 154.8 × 137.8 | B1 | `74282e13` |
 | `photo_station_frame` | P-001 | — | 1 | S-081 | 80 | 2 h 23 | 134.2 × 158.6 × 44.0 | B2 | `bcbc49ad` |
 | `photo_station_frame_wide` | P-001 | — | 1 | S-081 | 36 | 1 h 07 | 134.2 × 158.6 × 8.2 | B3 | `474bf8f3` |
-| `pick_head` | P-003 | 1 | 1 | S-086 | 4.4 | 23 min | 39.0 × 39.0 × 11.0 | B4 | `55b6f850` |
-| `pick_head_mount` | P-003 | 1 | 2 | S-086 | 3.8 | 22 min | 39.0 × 39.0 × 11.0 | B4 | `55ab4206` |
-| `pick_head_plunger` | P-003 | 1 | 1 | S-086 | 3.5 | 30 min | 38.2 × 21.7 × 29.3 | B4 | `8300e469` |
+| `pick_head` | P-003 | 1 | 1 | S-086 | ~4.4 | ~23 min | 39.0 × 39.0 × 11.0 | B4 | `e60efb73` |
+| `pick_head_mount` | P-003 | 1 | 2 | S-086 | ~3.8 | ~22 min | 39.0 × 39.0 × 11.0 | B4 | `3c3b4d07` |
+| `pick_head_plunger` | P-003 | 1 | 1 | S-086 | ~3.6 | ~31 min | 38.2 × 21.7 × 30.3 | B4 | `aa871c27` |
 | `reach_motor_mount` | P-029 | 1 | 1 | S-087 | 4.7 | 34 min | 46.0 × 29.7 × 24.2 | B5 | `d855fe6c` |
 | `screen_frame` | — | 1 | 1 | S-086 | 66 | 2 h 42 | 117.1 × 21.0 × 149.1 | W25 | `39f6c63c` |
 | `track_motor_mount` | — | 1 | 1 | S-086 | 12 | 1 h 03 | 74.5 × 51.6 × 62.0 | R1 | `f229aac0` |

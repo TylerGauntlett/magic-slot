@@ -1269,9 +1269,9 @@
     "offset_mm": [
      12.65,
      0,
-     31.2
+     30.9
     ],
-    "tag": "[assumed] cad's own place for it in the head: its shoulder on the hub's face, 5.3 from the cup's axis, 31.2 over the lip (cad/parts/pick_head.py; T-0536)"
+    "tag": "[assumed] cad's own place for it in the head: its shoulder on the hub's face, 5.3 from the cup's axis, 30.9 over the lip (cad/parts/pick_head.py; T-0536, T-0557)"
    }
   },
   {
@@ -4249,7 +4249,7 @@
     [
      -17,
      155.5,
-     74.3
+     74.0
     ]
    ],
    "closed": false,
