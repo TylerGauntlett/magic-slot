@@ -16,7 +16,11 @@ draws it could do it. Both sides come from cad's assembly manifest (`cad/assembl
   * **what stands**: every static manifest instance (51 printed pieces, the rails in their pieces, the cover magnets,
     the screen, frame and cable, and the track loop as the room it rolls in, T-0406; the track motor rides the cart since T-0190)
     as its drawn solid, or its box if it has none; and every fixed bought part `demo/components.json` places that cad does
-    not draw (Pi, board, pump, valve, tray switches ...) as its box.
+    not draw (Pi, board, pump, valve, tray switches ...) as its box, and as the shape that is bought.
+
+A bought part only the page places is swept twice: as the box its seat keeps, and as its model from `cad/bought/`, body by body
+(`as_bought.py`, T-0554), because a part larger than its box used to pass. `as_bought.check()` then sets the same bodies against
+everything cad draws where they stand. Both must pass.
 
 Nothing drops out unseen: `unaccounted()` lists every component and every manifest instance that is neither moved, nor
 standing, nor named in `NOT_SWEPT` with its reason, and the sweep fails while that list is not empty (T-0222).
@@ -60,10 +64,11 @@ from dataclasses import dataclass, field, replace
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-for sub in ("", "cad/parts", "cad", "simulation/twin", "demo"):
+for sub in ("", "cad/parts", "cad", "simulation/twin", "demo", "simulation/blueprint"):
     if str(ROOT / sub) not in sys.path:
         sys.path.insert(0, str(ROOT / sub))
 
+import as_bought as A            # noqa: E402  the bought parts' own shapes, placed (T-0554)
 import build as D                # noqa: E402  demo/build.py, imported first: cad/build.py has the same name
 import retriever_envelope as R   # noqa: E402  the retriever's envelopes and the shell (T-0068)
 import movetime as M             # noqa: E402  the twin's travel path, with the carried-card rule (T-0123)
@@ -91,13 +96,16 @@ RUNS_ON = {           # not checked at all against these: they roll on them (as 
     "wall_end_lever": ("bin_cap_base",),
     # the cart plate's left edge pushes the X home switch's bending stem, which is how X homes (T-0379): checked, with the stem bending,
     # by cad/parts/_xhome.py check(). `obstacles()` takes the stem off the tower base, so the plate is still swept against all the rest
-    "track_cart": (X_HOME_STEM,), "cart-plate": (X_HOME_STEM,),
+    # (and the switch's own lever, a third of a millimetre before the stem: the same check() holds that)
+    "track_cart": (X_HOME_STEM, "as bought:x-home-switch:lever"), "cart-plate": (X_HOME_STEM, "as bought:x-home-switch:lever"),
     "follower-bearing-1": ("top_guide_rail", "top_guide_rail_addon"), "follower-bearing-2": ("top_guide_rail", "top_guide_rail_addon"),
 }
 GUIDED = {            # checked for overlap, but run in the rail's slot by design: no clearance reported
     "mast_cap": ("top_guide_rail", "top_guide_rail_addon"), "follower_pin": ("top_guide_rail", "top_guide_rail_addon"),
     "follower-pin": ("top_guide_rail", "top_guide_rail_addon"),
 }
+
+TOUCHES = ("z-home-switch: lever",)      # checked for overlap, but it rides on every level's ceiling by design: no clearance reported (T-0554)
 
 # Interferences that are known, owned and not this lane's to clear (T-0135 criterion 2). Key: (moving body id, obstacle
 # id); value: (owner task, what). An interference not named here fails the sweep; an entry that no longer happens fails
@@ -337,7 +345,7 @@ _CAD: dict = {}
 
 def cad() -> tuple[dict, dict]:
     """cad's assembly manifest and its solids (`cad/assembly.py build()`), built once per process (about 30 s)."""
-    if not _CAD:
+    if "manifest" not in _CAD:
         import assembly
         _CAD["manifest"], _CAD["solids"] = assembly.build()
     return _CAD["manifest"], _CAD["solids"]
@@ -398,7 +406,7 @@ def moving() -> list[Body]:
         every = every + s
     raw = []
 
-    def cut(ident, group, s, source):
+    def cut(ident, group, s, source, label=None):
         pieces = []
         for n, e in envs:
             common = s & e
@@ -410,7 +418,7 @@ def moving() -> list[Body]:
         for k, p in enumerate(rest):
             pieces.append(("outside the envelopes" + (f", piece {k + 1}" if len(rest) > 1 else ""), _tbox(p.bounding_box())))
             OUTSIDE.append((ident, pieces[-1][1]))
-        label = ident if source == "manifest" or not any(b.ident == ident for b in raw) else f"{ident} [components]"
+        label = label or (ident if source == "manifest" or not any(b.ident == ident for b in raw) else f"{ident} [components]")
         for n, bx in pieces:
             raw.append(Body(label if len(pieces) == 1 else f"{label} ({n})", ident, group, tuple(round(v, 4) for v in bx), source))
 
@@ -427,8 +435,11 @@ def moving() -> list[Body]:
     for e in placed_components()["components"]:
         if e.get("rides") and e["position_mm"] is not None:
             cut(e["id"], GROUP_OF_RIDES[e["rides"]], R.solid(_comp_box(e)), "components")
+    for p in A.pieces(placed_components()["components"]):      # and as bought: a lever, a lug or a shoulder stands out of that box (T-0554)
+        if p.rides:
+            cut(p.ident, GROUP_OF_RIDES[p.rides], p.in_moves or p.solid, "components", p.name)
     # a box inside another box of the same motion and the same contact rules adds nothing: keep the outer one
-    role = lambda b: (b.group, RUNS_ON.get(b.ident), GUIDED.get(b.ident))   # noqa: E731
+    role = lambda b: (b.group, RUNS_ON.get(body_ident(b.name)), GUIDED.get(body_ident(b.name)))   # noqa: E731
     inner = lambda n, b, m, o: m != n and role(o) == role(b) and _inside(b.box, o.box) and (o.box != b.box or m < n)   # noqa: E731
     kept = [(n, b, []) for n, b in enumerate(raw) if not any(inner(n, b, m, o) for m, o in enumerate(raw))]
     for n, b in enumerate(raw):
@@ -609,6 +620,7 @@ def obstacles() -> list:
             if not e.get("rides") and e["position_mm"] is not None and not in_its_instance(e):
                 s = R.solid(_comp_box(e))
                 out.append((e["id"], "components.json", s, B._bb(s)))
+        out += [(p.name, p.part, p.solid, B._bb(p.solid)) for p in A.pieces(placed_components()["components"]) if not p.rides]
         _OBST.extend(out)
     return _OBST
 
@@ -698,7 +710,7 @@ def check(segs: list[Seg], processes: int | None = None) -> Result:
 
         def note(s, j):
             gap, tag = cache[j][1], cache[j][2]
-            if gap is None or (cache[j][0] and all((body_ident(j[0]), t) in ACCEPTED for t, _ in cache[j][0])):
+            if gap is None or body_ident(j[0]) in TOUCHES or (cache[j][0] and all((body_ident(j[0]), t) in ACCEPTED for t, _ in cache[j][0])):
                 return                                # an accepted exception is listed on its own, not as a clearance
             key = (s.cls, j[0])
             if gap < res.per_envelope.get(key, (math.inf,))[0]:
@@ -812,7 +824,7 @@ def report(res: Result, full: bool = True) -> list[str]:
     c = counts()
     lines = [f"Collision sweep (T-0081, T-0135): {res.segments} moves, {c['moving_boxes']} moving boxes ({c['moving_boxes_from_manifest']} from cad's "
              f"manifest, {c['moving_boxes'] - c['moving_boxes_from_manifest']} from demo/components.json) that hold {c['moving_instances']} instances of cad's and {c['moving_components']} bought parts the page places, and a held card, "
-             f"{c['obstacles']} obstacles ({c['bought_obstacles']} of them bought parts), {res.probes} distinct swept boxes, {res.seconds:.0f} s.", "",
+             f"{c['obstacles']} obstacles ({c['bought_obstacles']} of them bought parts, those the page places as their box and as bought), {res.probes} distinct swept boxes, {res.seconds:.0f} s.", "",
              op6(res), ""]
     if full and unaccounted():
         lines += [f"**Left out of the sweep, or wrongly named in NOT_SWEPT: {k}**" for k in unaccounted()] + [""]
@@ -856,8 +868,11 @@ def main(argv=None) -> int:
     segs = from_trace(frames) + exhaustive()
     obstacles(), moving()                     # cad's manifest, built once here (about 30 s)
     setup = time.time() - t0
+    t1 = time.time()
+    bought = A.check(sys.modules[__name__])
+    stood = time.time() - t1
     res = check(segs, args.processes)
-    lines = report(res) + ["", f"Building the manifest and the moves took {setup:.0f} s before the sweep."]
+    lines = A.report(bought) + report(res) + ["", f"Setting the bought parts against what stands took {stood:.0f} s.", f"Building the manifest and the moves took {setup:.0f} s before the sweep."]
     print("\n".join(lines))
     if args.summary:
         with open(args.summary, "a") as fh:
@@ -873,6 +888,7 @@ def main(argv=None) -> int:
             "obstacles": len(obstacles()), "bought_obstacles": len(bought_obstacles()), "bought_obstacle_ids": bought_obstacles(),
             "drawn_retriever": not undrawn() and not unaccounted(), "undrawn": undrawn(),
             "counts": counts(), "not_swept": NOT_SWEPT, "unaccounted": unaccounted(), "op6": op6(res).replace("*", ""),
+            "as_bought": {**bought, "seconds": round(stood, 1)},      # the real shapes where they stand (T-0554); in the moves they are bodies and obstacles like any other
             "accepted_exceptions": [{"moving": m, "obstacle": o, "owner": t, "what": w} for (m, o), (t, w) in sorted(ACCEPTED.items())],
             "outside_envelopes": [{"id": i, "box": bx} for i, bx in OUTSIDE],
             "accepted": [{"envelope": n, "also": res.names(s, n, t)[1:], "part": t, "mm3": v, "class": s.cls, "move": s.label, "source": s.source, "owner": o}
@@ -884,7 +900,7 @@ def main(argv=None) -> int:
             "closest_by_class_and_envelope": [{"class": c, "envelope": n, "mm": round(g, 3), "to": t, "move": l, "source": src}
                                               for (c, n), (g, t, l, src) in sorted(res.per_envelope.items(), key=lambda kv: (kv[0][0], kv[1][0]))],
         }, indent=1))
-    return 1 if failed(res) else 0
+    return 1 if failed(res) or A.bad(bought) else 0
 
 
 if __name__ == "__main__":

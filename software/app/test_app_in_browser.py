@@ -403,7 +403,7 @@ def test_a_lost_calibration_is_on_home_and_refuses_in_its_words(chromium, idle):
     app.page.route("**/api/v1/status", told)
     app.page.reload()
     app.see(in_the_document("The cart could not find its home switch, so the machine no longer knows exactly where its pockets are."))
-    app.see(in_the_document("It is measuring them again. This takes up to 20 minutes, and your cards stay where they are."))
+    app.see(in_the_document("It is measuring them again. This takes up to 30 minutes, and your cards stay where they are."))
     app.close()
 
 

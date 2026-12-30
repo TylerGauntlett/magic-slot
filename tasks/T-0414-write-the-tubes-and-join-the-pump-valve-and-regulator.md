@@ -68,3 +68,7 @@ level chapter 21 (was 20; 20.11 is 21.11)**, and seven steps came in at the head
 
 From T-0556 (merged, #785): the pump has five wires, and the way round matters. `Vm` goes to plus, `GND` to minus, `FG` and `NC` are each insulated and joined to nothing, and `PWM` goes where B-002 step 3 found (A, B or C), always on the
 pump's own wires and never on a ground of the board. ICD-02 section 8, "The pump's five wires", is the text to follow; the step tells the reader to go by the label's words, not by colours.
+
+## Amendment (R-20261230-1704-synthesizer, 2026-12-30)
+
+From T-0562 (merged, #793): the board deck's two ribs beside the valve are open where the tubes pass, so both tubes are laid into those openings from above. T-0555's "each fitting ends with a flat of its nut level with the valve's underside" no longer applies: a shallow pocket lies under each nut and it may stop at any angle. From T-0541 (#777): the valve stands on two screws (F-029) driven up from below; step 4.2 already says so.

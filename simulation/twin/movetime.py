@@ -64,6 +64,7 @@ class Limits:
     feed_xy: float               # _CC f_xy, the speed the commands ask for on track and reach (mm/min in the file)
     feed_z: float                # _CC f_z, the same for the lift
     touch_speed: float           # [probe] speed: the cup going down until its switch trips
+    position_max_x: float        # [stepper_x] position_max: Klipper looks for the track's switch over 1.5 times this
     homing_speed_x: float        # [stepper_x] homing_speed
     homing_speed_y: float        # [stepper_y] homing_speed
     homing_speed_z: float        # [stepper_z] homing_speed
@@ -98,6 +99,7 @@ LIMIT_TAGS = {
     "feed_xy": "[assumed] finding T-0072; machine.cfg _CC f_xy (12000 mm/min)",
     "feed_z": "[assumed] finding T-0072; machine.cfg _CC f_z (3000 mm/min)",
     "touch_speed": "[assumed] finding T-0015 via ICD-03 section 5; machine.cfg [probe] speed. B-002 sets it against touch repeatability (TH-H2)",
+    "position_max_x": "[derived] ADR-0027 section 6: the four-column wall's striker; machine.cfg [stepper_x]",
     "homing_speed_x": "[assumed] ICD-03 section 5; machine.cfg [stepper_x]",
     "homing_speed_y": "[assumed] ICD-03 section 5; machine.cfg [stepper_y]",
     "homing_speed_z": "[assumed] ICD-03 section 5; machine.cfg [stepper_z]",
@@ -140,7 +142,7 @@ def limits(path: Path = MACHINE_CFG) -> Limits:
         minimum_cruise_ratio=float(pr.get("minimum_cruise_ratio", KLIPPER_DEFAULT_CRUISE_RATIO)),
         feed_xy=float(cc["f_xy"]) / 60, feed_z=float(cc["f_z"]) / 60,
         touch_speed=float(c["probe"]["speed"]),
-        homing_speed_x=float(c["stepper_x"]["homing_speed"]), homing_speed_y=float(c["stepper_y"]["homing_speed"]),
+        position_max_x=float(c["stepper_x"]["position_max"]), homing_speed_x=float(c["stepper_x"]["homing_speed"]), homing_speed_y=float(c["stepper_y"]["homing_speed"]),
         homing_speed_z=float(c["stepper_z"]["homing_speed"]),
         second_homing_speed_z=float(c["stepper_z"]["second_homing_speed"]),
         homing_retract_z=float(c["stepper_z"]["homing_retract_dist"]),
@@ -317,12 +319,24 @@ def home_s(x_mm: float = 0.0, y_mm: float = 0.0, depth_mm: float = 0.0, levels_b
         return ((rise + lim.trip) / lim.homing_speed_z + lim.homing_retract_z / lim.homing_speed_z
                 + lim.homing_retract_z / lim.second_homing_speed_z + move_s(dz=lim.trip, lim=lim))
 
-    def xy_home(dist: float, speed: float) -> float:
-        r = lim.homing_retract_xy
-        return dist / speed + r / speed + r / (speed * lim.second_homing_speed_ratio_xy)
-
-    return (z_home(depth_mm) + xy_home(y_mm, lim.homing_speed_y) + xy_home(x_mm, lim.homing_speed_x)
+    return (z_home(depth_mm) + _xy_home_s(y_mm, lim.homing_speed_y, lim) + _xy_home_s(x_mm, lim.homing_speed_x, lim)
             + z_home(levels_below_top * lim.pitch_z))
+
+
+def _xy_home_s(dist: float, speed: float, lim: Limits = LIMITS) -> float:
+    """Track or reach onto its switch from `dist` away, back off, and onto it again at the second speed."""
+    r = lim.homing_retract_xy
+    return dist / speed + r / speed + r / (speed * lim.second_homing_speed_ratio_xy)
+
+
+def look_s(lim: Limits = LIMITS) -> float:
+    """The firmware's look at the track on a level change (machine.cfg `_TRACK_LOOK`, T-0520): the track homed alone from the well."""
+    return _xy_home_s(0.0, lim.homing_speed_x, lim) + P.TRACK_LOOK_EXTRA_S
+
+
+def track_search_s(lim: Limits = LIMITS) -> float:
+    """The same when the switch never trips: Klipper looks for it over 1.5 times the track's travel (`homing.py`), then gives up."""
+    return 1.5 * lim.position_max_x / lim.homing_speed_x
 
 
 def drop_mm(height_mm: float, floor_rise_mm: float = 0.0, lim: Limits = LIMITS) -> float:

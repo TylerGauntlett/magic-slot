@@ -2,10 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from R-20261224-1913-human-assist: (proposed) adding and taking off a column in the playground (`Twin.add_column`, `remove_column`; the picture's grow act already draws it); → see `docs/decisions/ADR-0030-playground.md`
-- from R-20261224-1913-human-assist: (proposed) a power cut in the playground (`Twin.power_loss`, then `VM.boot()` again on the same twin and catalog: the service's recovery from its journal); → see `docs/decisions/ADR-0030-playground.md`
-- from R-20261224-1913-human-assist: (proposed) a session kept across a reload (the catalog file and the twin's piles in the browser's storage); → see `docs/decisions/ADR-0030-playground.md`
-- from R-20261224-1913-human-assist: (proposed) the machine's fault rates from `lanes/qa/thresholds.md` as a switch in the playground, once B-002 has measured them; → see `docs/decisions/ADR-0030-playground.md`
 - from T-0417: `y-home-switch` is drawn in its place, its note no longer says "No BOM row" (T-0218's list is one shorter); → see `lanes/mech/findings/T-0417.md`
 - from T-0422: `w-loop-track` points 4 to 10 in `components.json` pass under the track rail, where its saddles stand, and through the loop arm's post, the wall-end web and the mast loop's foot; → see `lanes/elec/findings/T-0422.md`
 - from T-0423: `w-loop-mast` names S-083; → see `lanes/bom/findings/T-0423.md`
@@ -62,3 +58,7 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0512: keep the labels "Part of a headline decision" and "Details, not headline decisions" in the report's section; → see `lanes/sys/findings/T-0512.md`
 - from T-0552: the regulator is turned with its face to the front and its box is 58.4 deep; → see `lanes/cad/findings/T-0552.md`
 - from T-0518: the playground runs this twin; → see `lanes/sim/findings/T-0518.md`
+- from T-0554: T-0559 is done here except for its wait on T-0557: the switch and the one spring stand where cad has them, held by a test. → see `lanes/sim/findings/T-0554.md`
+- from T-0557: done here: the fitting stands at 30.9 and the tube's end 0.3 mm lower in `components.json`; → see `lanes/cad/findings/T-0557.md`
+- from T-0520: `time_by` can have a new kind, `look`; → see `lanes/sim/findings/T-0520.md`
+- from T-0562: a run at the valve that is moved in `demo/components.json` now fails `lanes/mech/base_layout.py` (in `cad`) when it bends under 10 mm or meets the deck; → see `lanes/cad/findings/T-0562.md`

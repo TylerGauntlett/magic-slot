@@ -7,6 +7,8 @@ Reviewed by Tyler: no (ticked in `human/GATES.md`; nothing waits on it)
 > S-060 is four pieces (was three). O-003 $1,780.78 for 109 lines (was $1,778.71 for 108), needed $1,620.43, still 32 sellers; machine $1,573.27 for 95 rows; bench subset 64 lines,
 > $1,340.67. No headline changed. Finding `lanes/bom/findings/T-0565.md`.
 
+> **Status note (R-20261230-1704-synthesizer, 2026-12-30, evening).** Merged: T-0514. **No headline changed.** The cover magnets (S-041) stay at Apex, N48: West3D's page does not say which of 6 and 3 mm is the diameter, and the saving is about $1.49 inside an assumed parcel. **One row came in from cad: F-029, two flat head screws #6-32 × 1/4 in for the valve, $3.29 (T-0541); S-076's text counts 2 ties for the tee.** O-003 is $1,778.71 for 108 lines at 32 sellers, needed $1,618.36. In review: T-0565 (#795, a 10 kΩ resistor for the pump's speed wire, wanted before the order because B-002 comes after it). Next free: S-091, F-030. Proposed: West3D's disc as S-041's named fallback.
+
 > **Status note (T-0541, 2026-12-30).** One line added: **F-029**, 100 flat head screws #6-32 × 1/4 in ($3.29, Zoro), two of which hold the valve to the board deck.
 > O-003 $1,778.71 for 108 lines (was $1,775.42 for 107), needed $1,618.36, 32 sellers; machine $1,572.70 for 95 rows. No headline changed.
 

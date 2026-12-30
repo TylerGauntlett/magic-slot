@@ -11,19 +11,19 @@ From the feed tray, by way of the photo station, each card onto the shortest sto
 
 | Wall before | Destination | Time for 100 | Per card | Against 30 min | Where the time goes | All touches at 5 mm/s (before T-0137) |
 | --- | --- | --- | --- | --- | --- | --- |
-| empty | both levels | 33 min | 20.1 s | **over** | touch 22%, photo 25%, track 23%, lift 21%, reach 6%, grip 1%, release 1% | 48 min |
+| empty | both levels | 34 min | 20.2 s | **over** | touch 22%, photo 25%, track 23%, lift 20%, look 1%, reach 6%, grip 1%, release 1% | 48 min |
 | empty | top level only | 28 min | 16.8 s | within | touch 26%, photo 30%, track 25%, lift 10%, reach 6%, grip 2%, release 2% | 42 min |
-| 85% full (85 a pocket) | both levels | 30 min | 18.3 s | **over** | touch 17%, photo 27%, track 25%, lift 20%, reach 7%, grip 2%, release 2% | 38 min |
+| 85% full (85 a pocket) | both levels | 31 min | 18.4 s | **over** | touch 17%, photo 27%, track 25%, lift 20%, look 1%, reach 7%, grip 2%, release 2% | 38 min |
 | 85% full (85 a pocket) | top level only | 25 min | 15.0 s | within | touch 21%, photo 33%, track 28%, lift 7%, reach 7%, grip 2%, release 2% | 33 min |
-| 85% full (85 a pocket) | bottom level only | 34 min | 20.7 s | **over** | touch 15%, photo 24%, track 25%, lift 26%, reach 7%, grip 1%, release 1% | 42 min |
+| 85% full (85 a pocket) | bottom level only | 35 min | 20.9 s | **over** | touch 15%, photo 24%, track 24%, lift 26%, look 1%, reach 7%, grip 1%, release 1% | 42 min |
 
 **One-sided arrival on the rack** (ADR-0027 Amendment 1, T-0224): a pocket left of the cart is passed by 1 mm and come back to, so that the last track move into every pocket is to the right. What it costs, filing 100 cards onto both levels of the wall 85% full, at each width:
 
 | Columns | Filing 100 | Without one-sided arrival | Cost per 100 cards | Share of Q-008's 30 min |
 | --- | --- | --- | --- | --- |
-| 2 | 1740 s | 1737 s | 2.8 s | 0.16% |
-| 3 | 1825 s | 1822 s | 2.9 s | 0.16% |
-| 4 | 1893 s | 1890 s | 3.2 s | 0.18% |
+| 2 | 1755 s | 1752 s | 2.8 s | 0.16% |
+| 3 | 1839 s | 1836 s | 2.9 s | 0.16% |
+| 4 | 1905 s | 1902 s | 3.2 s | 0.18% |
 
 Each leftward arrival adds one 1 mm move, stop to stop, and 1 mm to the move before it. `[derived from assumed]`
 
@@ -34,10 +34,10 @@ The card-move count equals `software/planner_sim`'s for the same stacks (asserte
 
 | Scratch pockets | Seed | Card moves | Time | Per move | Against 10 h | Level changes | Where the time goes | All touches at 5 mm/s (before T-0137) |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| one on each level (2, 8) | 0 | 3818 | 10.6 h | 10.0 s | **over** | 136 | touch 41%, track 33%, lift 16%, reach 5%, grip 3%, release 3% | 18.4 h (**over**) |
-| one on each level (2, 8) | 1 | 3578 | 9.8 h | 9.9 s | within | 133 | touch 41%, track 33%, lift 16%, reach 5%, grip 3%, release 3% | 17.2 h (**over**) |
-| one on each level (2, 8) | 2 | 3304 | 9.2 h | 10.0 s | within | 114 | touch 40%, track 33%, lift 15%, reach 5%, grip 3%, release 3% | 15.9 h (**over**) |
-| both on the top level (8, 9), before T-0196 | 0 | 3818 | 14.9 h | 14.1 s | **over** | 4380 | touch 29%, track 36%, lift 28%, reach 3%, grip 2%, release 2% | 22.7 h (**over**) |
+| one on each level (2, 8) | 0 | 3818 | 10.6 h | 10.0 s | **over** | 136 | touch 40%, track 33%, lift 16%, look 0%, reach 5%, grip 3%, release 3% | 18.4 h (**over**) |
+| one on each level (2, 8) | 1 | 3578 | 9.9 h | 9.9 s | within | 133 | touch 41%, track 33%, lift 16%, look 0%, reach 5%, grip 3%, release 3% | 17.2 h (**over**) |
+| one on each level (2, 8) | 2 | 3304 | 9.2 h | 10.0 s | within | 114 | touch 40%, track 33%, lift 15%, look 0%, reach 5%, grip 3%, release 3% | 15.9 h (**over**) |
+| both on the top level (8, 9), before T-0196 | 0 | 3818 | 15.1 h | 14.2 s | **over** | 4380 | touch 28%, track 36%, lift 28%, look 1%, reach 3%, grip 2%, release 2% | 22.9 h (**over**) |
 
 Mean of the three with one scratch pocket on each level: 3567 moves in 9.9 h, 10.0 s a move. The flat figure this replaces was 12 s a move: 11.9 h.
 
@@ -49,11 +49,11 @@ The same two jobs at each width (pockets numbered by column, ICD-01 section 2), 
 
 | Columns | Storage pockets | Cards at 85 % | Filing 100 | Per card | Deck pull: moves | Deck pull: time | Per move | Level changes | `MEASURE_WALL` |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 2 | 17 | 1445 | 29 min | 17.4 s | 2404 | 6.0 h | 9.0 s | 127 | 18 s |
-| 3 | 29 | 2465 | 30 min | 18.3 s | 3818 | 10.6 h | 10.0 s | 136 | 49 s |
-| 4 | 41 | 3485 | 32 min | 18.9 s | 4292 | 13.0 h | 10.9 s | 143 | 80 s |
+| 2 | 17 | 1445 | 29 min | 17.5 s | 2404 | 6.0 h | 9.0 s | 127 | 18 s |
+| 3 | 29 | 2465 | 31 min | 18.4 s | 3818 | 10.6 h | 10.0 s | 136 | 49 s |
+| 4 | 41 | 3485 | 32 min | 19.1 s | 4292 | 13.0 h | 10.9 s | 143 | 80 s |
 
-The three-column row is the machine of the tables above. Until T-0177 that machine was numbered row by row along the wall, and the same two jobs, with these scratch pockets, would read 31 min for the filing and 10.6 h with 130 level changes for the deck pull (3818 moves), against 30 min, 10.6 h and 136 (3818 moves) now: the same pockets in the same places, but both jobs break ties between pockets by id and the cards are loaded in id order, so the work is done in another order. That difference is the planner's tie-break, not the wall. All `[derived from assumed]`.
+The three-column row is the machine of the tables above. Until T-0177 that machine was numbered row by row along the wall, and the same two jobs, with these scratch pockets, would read 31 min for the filing and 10.6 h with 130 level changes for the deck pull (3818 moves), against 31 min, 10.6 h and 136 (3818 moves) now: the same pockets in the same places, but both jobs break ties between pockets by id and the cards are loaded in id order, so the work is done in another order. That difference is the planner's tie-break, not the wall. All `[derived from assumed]`.
 
 ## The limits and waits behind these figures
 
@@ -67,6 +67,7 @@ The three-column row is the machine of the tables above. Until T-0177 that machi
 | `feed_xy` | 200 | [assumed] finding T-0072; machine.cfg _CC f_xy (12000 mm/min) |
 | `feed_z` | 50 | [assumed] finding T-0072; machine.cfg _CC f_z (3000 mm/min) |
 | `touch_speed` | 5 | [assumed] finding T-0015 via ICD-03 section 5; machine.cfg [probe] speed. B-002 sets it against touch repeatability (TH-H2) |
+| `position_max_x` | 880 | [derived] ADR-0027 section 6: the four-column wall's striker; machine.cfg [stepper_x] |
 | `homing_speed_x` | 40 | [assumed] ICD-03 section 5; machine.cfg [stepper_x] |
 | `homing_speed_y` | 40 | [assumed] ICD-03 section 5; machine.cfg [stepper_y] |
 | `homing_speed_z` | 10 | [assumed] ICD-03 section 5; machine.cfg [stepper_z] |

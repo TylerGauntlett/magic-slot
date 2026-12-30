@@ -2218,8 +2218,8 @@ If you built the pick rig of bench test B-002, this is the same head: take it fr
 - **Picture:** none needed
 - **Way round:** The fitting points to the right. By hand only: the thread is plastic.
 - **Do:** Into the port in the plunger's right side, turn the fitting until its shoulder meets the plastic.
-- **Check:** The fitting does not wobble. One of its six corners, not a flat side, points straight up.
-- **If not:** If a flat side points up, that is safe too: it gives a little more room. If the fitting keeps turning, the thread is stripped: print a new plunger.
+- **Check:** The fitting does not wobble. Which way its flat sides point does not matter.
+- **If not:** If the fitting keeps turning, the thread is stripped: print a new plunger.
 
 ### Step 13.5 · Screw the switch loosely onto the cage's shelf
 
@@ -2246,9 +2246,9 @@ If you built the pick rig of bench test B-002, this is the same head: take it fr
 - **Parts:** 1 × suction cup (S-005)
 - **Tools:** none
 - **Picture:** none needed
-- **Way round:** By hand only. Do not touch the cup's lip: grease on it lets cards slip. The cup is wider than the hole in the cage's floor, so from now on it also keeps the plunger in.
+- **Way round:** By hand only. Do not touch the cup's lip: grease on it lets cards slip. The cup's soft part is wider than the hole in the cage's floor, so from now on it also keeps the plunger in; do not pull the plunger up hard.
 - **Do:** From below, turn the cup into the plunger's port until its shoulder meets the plastic.
-- **Check:** Push the cup up: the plunger rises 4 mm, stops, and falls back when you let go. The posts' tips stand about 2 mm above the cup's lip.
+- **Check:** Push the cup up: the plunger rises freely and falls back when you let go. Nothing stops it after 4 mm yet: the carriage on the beam does that, and step 14.8 checks it. The posts' tips stand about 2 mm above the cup's lip.
 - **If not:** If it does not fall back, the cup's edge rubs in the hole: look for a burr there.
 
 ### Step 13.8 · Slide the switch until it clicks at the right height

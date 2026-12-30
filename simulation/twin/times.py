@@ -163,7 +163,7 @@ def clock(seconds: float) -> str:
 
 
 def split(result: dict) -> str:
-    order = ("touch", "photo", "track", "lift", "reach", "grip", "release")
+    order = ("touch", "photo", "track", "lift", "look", "reach", "grip", "release")
     return ", ".join(f"{k} {result['by'][k] / result['s']:.0%}" for k in order if k in result["by"])
 
 

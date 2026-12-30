@@ -29,7 +29,7 @@ Grams and times: `[derived: Bambu Studio 02.09.02.65, presets "0.20mm Standard @
 
 From filament you own. They answer whether the parts fit, and they are **not** parts of the machine: the bases are drawn again after B-006 Part A. Print B-003's and B-005's coupons first, from the folder `bench-coupons`; their own pages say how.
 
-2 plates, 16 h 04 in all.
+2 plates, 16 h 05 in all.
 
 | Plate | Pieces | Filament | g | Time | Note |
 | --- | --- | --- | --- | --- | --- |
@@ -63,7 +63,7 @@ After B-001 and B-002 have passed. W1 first: it is the piece the machine has mos
 | W2 | 1 × `bin_shell` | black PLA, S-086 | 304 | 8 h 37 |  |
 | W3 | 1 × `bin_shell` | black PLA, S-086 | 304 | 8 h 37 |  |
 | W4 | 1 × `bin_shell` | black PLA, S-086 | 304 | 8 h 37 |  |
-| W5 | 1 × `bin_shell_cam` ⏳ | black PLA, S-086 | 312 | 8 h 57 | Black: the card mirrors what lies under it |
+| W5 | 1 × `bin_shell_cam` ⏳ | black PLA, S-086 | 312 | 8 h 56 | Black: the card mirrors what lies under it |
 | W6 | 1 × `bin_shell_io` | matte grey PLA, S-081 | 276 | 8 h 08 | **The only grey piece in the machine**: its walls stand round the card in the picture; supports: `bin_shell_io` |
 | W7 | 1 × `bin_tower_base` ⏳ | black PLA, S-086 | ~196 | ~5 h 50 |  |
 | W8 | 1 × `bin_base_pi` ⏳ | black PLA, S-086 | ~282 | ~8 h 20 |  |
@@ -74,7 +74,7 @@ After B-001 and B-002 have passed. W1 first: it is the piece the machine has mos
 | W13 | 1 × `bin_cap` | black PLA, S-086 | 98 | 3 h 08 |  |
 | W14 | 1 × `bin_cap_top` | black PLA, S-086 | 100 | 3 h 15 |  |
 | W15 | 2 × `bin_tray`, 1 × `bin_cord_bung` | black PLA, S-086 | 75 | 2 h 24 | The other two trays |
-| W16 | 1 × `bin_deck_pi`, 1 × `bin_deck_board`, 1 × `bin_prop` | black PLA, S-086 | ~85 | ~3 h 05 |  |
+| W16 | 1 × `bin_deck_pi`, 1 × `bin_deck_board`, 1 × `bin_prop` | black PLA, S-086 | ~84 | ~3 h 04 |  |
 | W17 | 5 × `bin_window`, 9 × `bin_clip`, 12 × `bin_keeper`, 3 × `bin_plug`, 2 × `bin_reed_holder` | black PLA, S-086 | 48 | 1 h 36 | The small pieces: count them off the plate |
 | W18 | 1 × `bin_back_first` | black PLA, S-086 | 96 | 2 h 24 |  |
 | W19 | 1 × `bin_back` | black PLA, S-086 | 91 | 2 h 18 |  |
@@ -148,7 +148,7 @@ Every other piece prints bare. Never support the thin springy leaf at a base's r
 | `bin_cap_top` | — | 1 | 1 | S-086 | 100 | 3 h 15 | 82.0 × 247.0 × 101.6 | W14 | `caba73bb` |
 | `bin_clip` | — | 9 | 9 | S-086 | 0.2 | 8 min | 5.5 × 5.4 × 3.9 | W17 | `0a36cc5e` |
 | `bin_cord_bung` | — | 1 | 1 | S-086 | 0.7 | 10 min | 13.0 × 19.0 × 4.5 | W15 | `754a197b` |
-| `bin_deck_board` | — | 1 | 1 | S-086 | ~31 | ~1 h 06 | 186.0 × 60.0 × 10.0 | W16 | `f2e410c9` |
+| `bin_deck_board` | — | 1 | 1 | S-086 | ~30 | ~1 h 05 | 186.0 × 60.0 × 10.0 | W16 | `6750f0f9` |
 | `bin_deck_pi` | — | 1 | 1 | S-086 | ~28 | ~54 min | 186.0 × 64.0 × 8.0 | W16 | `022452e7` |
 | `bin_frame` ⏳ | P-031 | 3 | 3 | S-086 | 17 | 43 min | 205.0 × 47.0 × 22.0 | W26, W27 | `8bf24c14` |
 | `bin_keeper` | — | 12 | 12 | S-086 | 0.4 | 9 min | 12.0 × 10.6 × 3.5 | W17 | `da063d14` |
@@ -158,7 +158,7 @@ Every other piece prints bare. Never support the thin springy leaf at a base's r
 | `bin_prop` | P-011 | 1 | 1 | S-086 | 27 | 1 h 05 | 100.0 × 30.0 × 59.0 | W16 | `ebda8d05` |
 | `bin_reed_holder` | — | 3 | 3 | S-086 | 0.7 | 12 min | 35.0 × 7.2 × 6.9 | B6, W17 | `7674a0e5` |
 | `bin_shell` | — | 4 | 4 | S-086 | 304 | 8 h 37 | 216.0 × 197.0 × 101.6 | W1, W2, W3, W4 | `e6809341` |
-| `bin_shell_cam` ⏳ | — | 1 | 1 | S-086 | 312 | 8 h 57 | 216.0 × 197.0 × 101.6 | W5 | `fd59e7e5` |
+| `bin_shell_cam` ⏳ | — | 1 | 1 | S-086 | 312 | 8 h 56 | 216.0 × 197.0 × 101.6 | W5 | `fd59e7e5` |
 | `bin_shell_io` | — | 1 | 1 | S-081 | 276 | 8 h 08 | 216.0 × 197.0 × 101.6 | W6 | `6a9e1bcf` |
 | `bin_strut` ⏳ | P-033 | 3 | 3 | S-086 | 14 | 37 min | 11.0 × 218.4 × 20.0 | W26, W27 | `28d8b960` |
 | `bin_tower` | — | 1 | 1 | S-086 | 119 | 3 h 43 | 120.0 × 247.0 × 101.6 | W11 | `5eb1b48d` |
@@ -180,10 +180,10 @@ Every other piece prints bare. Never support the thin springy leaf at a base's r
 | `photo_station` | P-001 | — | 1 | S-086 | 255 | 7 h 17 | 130.4 × 154.8 × 137.8 | B1 | `74282e13` |
 | `photo_station_frame` | P-001 | — | 1 | S-081 | 80 | 2 h 23 | 134.2 × 158.6 × 44.0 | B2 | `bcbc49ad` |
 | `photo_station_frame_wide` | P-001 | — | 1 | S-081 | 36 | 1 h 07 | 134.2 × 158.6 × 8.2 | B3 | `474bf8f3` |
-| `pick_head` | P-003 | 1 | 1 | S-086 | 4.4 | 23 min | 39.0 × 39.0 × 11.0 | B4 | `55b6f850` |
-| `pick_head_mount` | P-003 | 1 | 2 | S-086 | 3.8 | 22 min | 39.0 × 39.0 × 11.0 | B4 | `55ab4206` |
-| `pick_head_plunger` | P-003 | 1 | 1 | S-086 | 3.5 | 30 min | 38.2 × 21.7 × 29.3 | B4 | `8300e469` |
-| `reach_motor_mount` | P-029 | 1 | 1 | S-087 | 4.7 | 34 min | 46.0 × 29.7 × 24.2 | B5 | `d855fe6c` |
+| `pick_head` | P-003 | 1 | 1 | S-086 | 4.4 | 23 min | 39.0 × 39.0 × 11.0 | B4 | `e60efb73` |
+| `pick_head_mount` | P-003 | 1 | 2 | S-086 | 3.8 | 22 min | 39.0 × 39.0 × 11.0 | B4 | `3c3b4d07` |
+| `pick_head_plunger` | P-003 | 1 | 1 | S-086 | 3.6 | 31 min | 38.2 × 21.7 × 30.3 | B4 | `aa871c27` |
+| `reach_motor_mount` | P-029 | 1 | 1 | S-087 | 4.7 | 35 min | 46.0 × 29.7 × 24.2 | B5 | `d855fe6c` |
 | `screen_frame` | — | 1 | 1 | S-086 | 66 | 2 h 42 | 117.1 × 21.0 × 149.1 | W25 | `39f6c63c` |
 | `track_motor_mount` | — | 1 | 1 | S-086 | 12 | 1 h 03 | 74.5 × 51.6 × 62.0 | R1 | `f229aac0` |
 | **In all** | | **85** | **95** | | | | | 39 | |
@@ -194,7 +194,7 @@ A piece with no P- number goes by its file name, here and in the assembly guide.
 
 | Spool | Machine, g | Bench only, g | Together, g | With a tenth for failed prints and purging | Spools on the parts list |
 | --- | --- | --- | --- | --- | --- |
-| S-086, black PLA | 4,418 | 260 | 4,678 | 5,146 g: 6 of 1 kg | 6 |
+| S-086, black PLA | 4,417 | 260 | 4,678 | 5,145 g: 6 of 1 kg | 6 |
 | S-081, matte grey PLA | 276 | 116 | 393 | 432 g: 1 of 1 kg | 1 |
 | S-087, black PETG | 81 | 0 | 81 | 89 g: 1 of 1 kg | 1 |
 

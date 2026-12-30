@@ -3,6 +3,8 @@
 Status: Proposed
 Reviewed by Tyler: no (ticked in `human/GATES.md`; nothing waits on it)
 
+> **Status note (R-20261230-1704-synthesizer, 2026-12-30, evening).** Merged: T-0536, T-0555. **No headline changed; headline decision 1 is now fully shown.** The six air parts are models in `cad/bought/`, so all 55 bought parts the page places are drawn as they are, and the list under "Part of a headline decision" is empty in the form `meta/order_point.py` reads. The valve's two fittings (S-090) stand in its ports and are out of `excluded`. T-0559 is dropped: T-0554 (sim) put the cup switch, the one spring and the tray switches where cad has them. In progress: T-0526 (#800). Ready: T-0560 (`W08` at the regulator's ends), T-0563 (the round type of fitting and tee), T-0564 (the fixed tubes against cad's solids in CI). The look's 5 mm out of the tower is in the twin's clock and not in `Twin.path`, so the page does not draw it.
+
 > **Status note (R-20261230-0641-synthesizer, 2026-12-30, morning).** Merged: T-0524, T-0535. **No headline changed.** The page stores each corner once in 16 bits on a 0.005 mm grid (`page_mesh()`, `meshGeo()`), keeps every triangle, and stands at 1.87 of ADR-0026's 3 MB; the build warns on a pull request below 300,000 bytes left. Seven boards and power parts are models in `cad/bought/` read from the makers' drawings (49 of 55 bought parts are models); `demo/build.py --check` holds 60 kB to the part. The microSD card sits in the Pi's slot and the 24 V adapter is turned so its lead reaches the jack. **The six air parts are T-0536 (in review #775); it must empty this report's list under "Part of a headline decision" or write "None.", keep both labels (T-0512), place S-090 and correct the eight wheels' tags.** The sweep in CI still takes each bought part as its box: T-0554 (sim, new). Run 52690469433 was red in `pictures` only (T-0526). Ready: T-0526.
 
 > **Status note (R-20261229-2135-synthesizer, 2026-12-29, evening).** Merged: T-0504. **No headline changed.** "What it does not show yet" was checked line by line against `main`. **13 of the 55 bought parts are boxes of the right size, against ADR-0026 (O-4): T-0535 (the seven boards and power parts) and T-0536 (the six air parts, now the Kamoer pump and the Clippard valve), both after T-0524, which this run raised to P2 because the order point's OP-7 by hand waits on all three.** Ready: T-0524, T-0526 (the `pictures` timeout; run 52575130972 on `main` failed there again). Pictures A-4.2, A-14.7 and A-17.10 of the guide are still proposals.
@@ -204,7 +206,7 @@ second, real card pictures on the published page (C-1971), the filled machines' 
 - The starter growing by a column and counting itself (decision 5), then the twin's replay of filing and retrieval, with the enclosure Closed, X-ray or off.
 - Motion: the three steppers, track rail and top guide rail, the cart
   plate and its four wheels, the mast column, lift motor, coupler, leadscrew and nut, the lift carriage plate and its
-  four wheels, the beam with its MGN7H rail, the reach motor, pulley, idler and belt, the track pinion, and the head's two springs.
+  four wheels, the beam with its MGN7H rail, the reach motor, pulley, idler and belt, the track pinion, and the head's spring.
 - Electronics, power, pneumatics, camera: control board, Pi and its card, camera, two light strips with their leads,
   the lights regulator (S-057), pump, valve, tee, vacuum sensor (the SparkFun board, S-049), cup and fitting, the valve's two
   fittings, the 24 V adapter outside with its mains cord, the DC jack, the Pi's wall plug.
@@ -219,7 +221,7 @@ second, real card pictures on the published page (C-1971), the filled machines' 
 | --- | --- | --- | --- | --- | --- |
 | 0 | Rails, mast, motors | 6 (2 rails, mast: S-023; lift and track NEMA 17, reach NEMA 11) | **models** (`vslot2020`, `nema17`, `nema17_39`, `nema11`) | shafts turn with their axis, in a stated sense | T-0127, T-0168, done |
 | 1 | Micro switches | 7 (X, Y, Z home, cup, 3 tray seated; S-015) | **models** (`d2f`): case, holes, lugs, lever | lever: `down` (cup), tray `slide` 0 (trays), HOME frame (X and Y home); Z home stands at one angle | T-0133, T-0218, done |
-| 2 | Springs | 2 (plunger; S-016) | **models** (`s016`): 25.48 coils | length: −1 mm on `down` | T-0133, done |
+| 2 | Springs | 1 (plunger; S-016; the second is a spare) | **models** (`s016`): 25.48 coils | length: −1 mm on `down` | T-0133, done |
 | 3 | Reach drive and roller | 6 (reach rail, pulley, tip idler, roller pin, two roller bearings) | **models** (`mgn7`, `gt2_16t`, `f623zz`, `dowel`, `mr52zz`) | with the lift and reach | T-0168, T-0147, done |
 | 4 | Track drive | 1 part (pinion, S-044); belt and idler removed (ADR-0027) | **model** (`khk_ss1_20a`), with this lane's plain cylinder drawn over it | turns with the track motor's shaft | T-0151, T-0190, done but for the cylinder |
 | 5 | V-wheel gantries | 10 (2 plates, 8 wheels) | **models** (`v_wheel`; the plates in `retriever_envelope.py`) | with the cart and the lift; the wheels do not roll | T-0453, done |
@@ -245,14 +247,10 @@ Checked line by line against `main` on 2026-12-29 (T-0504).
 
 **Details, not headline decisions:**
 
-- The two tubes at the valve pass through two of the board deck's ribs (x 285 to 287 and 343.5 to 345.5), which cad has not opened for them,
-  and the last bend into the valve is 7.3 mm where the tube's maker allows 10. The page's checks look at parts, not at tubes, so
-  its Conflicts list does not name this (finding T-0555; proposed to `cad`).
 - The cup's fitting and the tee are drawn with SMC's oval release buttons; the numbers bought are its round type (finding T-0555, proposed).
 - The pump's ports and the lengths of its parts are `[assumed]` until B-002: its maker publishes the outside box only (T-0536).
 - The tee stands on the deck, 10.3 mm higher than the room cad and the collision sweep keep for it; nothing moves there. How it is
   held, and how the tube turns into the fitting on the head, are not drawn by cad (finding T-0536).
-- The cup is drawn with its lip where cad has it; its real thread is 1 mm longer than cad's, which shows as a 1 mm gap under the plunger (finding T-0536).
 - Heights on the control board, the DC jack's body and the Pi's microSD slot are `[assumed]` in their models: no page read gives them (T-0535).
 - The lights regulator's DIN-rail feet and the Pi's sockets stand outside the boxes the collision sweep keeps for them, by up to 3.9 mm
   (finding T-0535: no move comes near either).
@@ -293,7 +291,7 @@ BOM coverage check or the conflicts list; moving the positions out of the repo's
   owners fails too (T-0504). Since T-0111 the
   `demo` workflow runs every test in `demo/tests`, including the page in headless Chromium: no console error, and a
   real click on a bought part and on a printed piece identifies it.
-- 50 of 90 envelopes rest on a looked-up page (`[verified`); 40 are `[assumed]` (T-0111: every `[verified]` tag now cites the page and the date, and a test holds this sentence to the file). No position is proven: nothing has been built.
+- 49 of 89 envelopes rest on a looked-up page (`[verified`); 40 are `[assumed]` (T-0111: every `[verified]` tag now cites the page and the date, and a test holds this sentence to the file). No position is proven: nothing has been built.
 
 ## Judgment calls
 
