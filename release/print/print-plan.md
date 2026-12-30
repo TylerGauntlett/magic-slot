@@ -21,7 +21,7 @@ On GitHub: **Actions** → **cad** → the newest green run on `main` → **Arti
 
 ## The plates, in order
 
-Grams and times: `[derived: Bambu Studio 02.09.02.65, presets "0.20mm Standard @BBL A1" and "Generic PLA @BBL A1" or "Generic PETG @BBL A1", run by cad/print_slice.py; nothing has been printed]`. Each plate with more than one print was arranged by the slicer without turning anything, and fits. They leave out the supports. A figure with ~ is not a slicer's own: the piece's figure scaled by volume, or a sum over its pieces. At the moment that holds for `bin_base`, `bin_base_board`, `bin_base_pi`, `bin_cap_base`, `bin_deck_board`, `bin_deck_pi`, `bin_frame`, `bin_tower_base`.
+Grams and times: `[derived: Bambu Studio 02.09.02.65, presets "0.20mm Standard @BBL A1" and "Generic PLA @BBL A1" or "Generic PETG @BBL A1", run by cad/print_slice.py; nothing has been printed]`. Each plate with more than one print was arranged by the slicer without turning anything, and fits. They leave out the supports. A figure with ~ is not a slicer's own: the piece's figure scaled by volume, or a sum over its pieces. At the moment that holds for `bin_base`, `bin_base_board`, `bin_base_pi`, `bin_cap_base`, `bin_deck_board`, `bin_deck_pi`, `bin_frame`, `bin_tower_base`, `rig_pocket`.
 
 **⏳** marks a piece that must not be printed for the machine yet: see "What waits".
 
@@ -40,7 +40,7 @@ From filament you own. They answer whether the parts fit, and they are **not** p
 
 B-001 and B-002 run before the wall is printed. What passes here goes into the machine and is not printed again.
 
-6 plates, 18 h 27 in all.
+7 plates, ? in all.
 
 | Plate | Pieces | Filament | g | Time | Note |
 | --- | --- | --- | --- | --- | --- |
@@ -50,6 +50,7 @@ B-001 and B-002 run before the wall is printed. What passes here goes into the m
 | B4 | 1 × `pick_head`, 2 × `pick_head_mount`, 1 × `pick_head_plunger`, 2 × `peel_post_2`, 2 × `peel_post_2_5`, 2 × `peel_post_3`, 1 × `bin_tray` | black PLA, S-086 | 54 | 2 h 20 | B-002: the head, a second mount plate to pull on, the three pairs of posts, and one tray; supports: `pick_head`, `pick_head_plunger` |
 | B5 | 1 × `reach_motor_mount`, 1 × `mast_loop_foot` | black PETG, S-087 | 7.3 | 52 min | B-002 step 54: both go into the machine if the cable loop passes there; if not, they are drawn again |
 | B6 | 1 × `bin_cap_base` ⏳, 1 × `bin_reed_holder` | black PLA, S-086 | ~141 | ~4 h 22 | B-006 Part B: the end cap base and one reed clip |
+| B7 | 2 × `rig_pocket` | black PLA, S-086 | ~82 | ? | B-002, from step 5 on: the two test pockets (P-005). The machine has none |
 
 ### The wall
 
@@ -184,9 +185,10 @@ Every other piece prints bare. Never support the thin springy leaf at a base's r
 | `pick_head_mount` | P-003 | 1 | 2 | S-086 | 3.8 | 22 min | 39.0 × 39.0 × 11.0 | B4 | `3c3b4d07` |
 | `pick_head_plunger` | P-003 | 1 | 1 | S-086 | 3.6 | 31 min | 38.2 × 21.7 × 30.3 | B4 | `aa871c27` |
 | `reach_motor_mount` | P-029 | 1 | 1 | S-087 | 4.7 | 35 min | 46.0 × 29.7 × 24.2 | B5 | `d855fe6c` |
+| `rig_pocket` | P-005 | — | 2 | S-086 | ~41 | ? | 71.6 × 97.0 × 40.8 | B7 | `8723ffdc` |
 | `screen_frame` | — | 1 | 1 | S-086 | 66 | 2 h 42 | 117.1 × 21.0 × 149.1 | W25 | `39f6c63c` |
 | `track_motor_mount` | — | 1 | 1 | S-086 | 12 | 1 h 03 | 74.5 × 51.6 × 62.0 | R1 | `f229aac0` |
-| **In all** | | **85** | **95** | | | | | 39 | |
+| **In all** | | **85** | **97** | | | | | 40 | |
 
 A piece with no P- number goes by its file name, here and in the assembly guide.
 
@@ -194,13 +196,13 @@ A piece with no P- number goes by its file name, here and in the assembly guide.
 
 | Spool | Machine, g | Bench only, g | Together, g | With a tenth for failed prints and purging | Spools on the parts list |
 | --- | --- | --- | --- | --- | --- |
-| S-086, black PLA | 4,412 | 260 | 4,672 | 5,139 g: 6 of 1 kg | 6 |
+| S-086, black PLA | 4,412 | 342 | 4,754 | 5,229 g: 6 of 1 kg | 6 |
 | S-081, matte grey PLA | 276 | 116 | 393 | 432 g: 1 of 1 kg | 1 |
 | S-087, black PETG | 81 | 0 | 81 | 89 g: 1 of 1 kg | 1 |
 
 The tests before the order (T1 and T2) take about 549 g more, from filament you own. Supports add at most 29 g over 6 of the 7 pieces that need them (`bin_tower_top` was not sliced with supports): that is what the slicer lays when it places them by itself, which is more than the painted faces ask for.
 
-**Weigh plate W1.** The slicer says 304 g. The black spools on the list reach while yours is at most 354 g; if it is heavier, order one more before you go on.
+**Weigh plate W1.** The slicer says 304 g. The black spools on the list reach while yours is at most 348 g; if it is heavier, order one more before you go on.
 
 ## Every P- number
 
@@ -212,7 +214,7 @@ Each number once. The rest of the printed pieces have none.
 | P-002 | Light diffuser | — | Nothing to print: B-001 takes baking paper or frosted tape |
 | P-003 | Pick head | `pick_head`, `pick_head_mount`, `pick_head_plunger` |  |
 | P-004 | Peel-post inserts | `peel_post_2`, `peel_post_2_5`, `peel_post_3` |  |
-| P-005 | Test pocket | — | Not drawn yet; for B-002 only |
+| P-005 | Test pocket | `rig_pocket` | For B-002 only: the machine has none |
 | P-006 | Pocket-mouth lip inserts | — | Not drawn yet; for B-002 only |
 | P-007 | Hand handle for the pick head | — | Not drawn yet; for B-002 only |
 | P-008 | Bracket, pick head to lift carriage | — | Not drawn yet; for B-002 only |
