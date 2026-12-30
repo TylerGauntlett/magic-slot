@@ -1445,8 +1445,8 @@ finds the new ones.
   Rules 2 and 3 (`_owe_home`) act in `TO_SRC`, with nothing on the cup, after the cycle's checks of trays and covers: a tray that is out or an open cover
   stops the cycle first, and the `HOME` stays owed. It also stays owed, not sent, when the feed pile's height says the tray is empty (the look that ends
   an intake), and between a card and the sorting out of its double (`resolve`).
-- **What the machine does.** It calibrates by itself: it takes 9, 14 or 20 minutes at two, three or four columns `[derived from assumed:
-  simulation/twin/movetime.py]`, moves no card and needs nobody. `_one_cycle` does it before the next pick (`_calibrate_lost`), so **a running job waits
+- **What the machine does.** It calibrates by itself: it takes about 10, 16 or 22 minutes at two, three or four columns `[computed from assumed:
+  lanes/fw/calibration_sim.py]` (the app says up to 30, which leaves room for a roughly printed wall: finding T-0523), moves no card and needs nobody. `_one_cycle` does it before the next pick (`_calibrate_lost`), so **a running job waits
   and goes on**; with no job running the service starts a `calibrate` job (`Jobs.start_own`). Touches that move no card (a tray that was closed, a jam a person
   cleared, the check of a new column) do not wait for it: 0.8 mm beside the centre the cup still meets the pile.
 - **A card on the cup** is set down in a scratch pocket first (`_set_down_for_calibration`) and goes on from there afterwards. Scratch is in the rear row, 19.5 mm from

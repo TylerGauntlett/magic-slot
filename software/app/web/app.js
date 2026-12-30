@@ -141,7 +141,7 @@
   const LOST = { track_stalled: "The cart got stuck on its way, so the machine no longer knows exactly where its pockets are.",
                  track_not_found: "The cart could not find its home switch, so the machine no longer knows exactly where its pockets are." };
   const LOST_WAITS = "Look along the track for what stopped it: a card, a cable, a loose part. Then press Calibrate the wall.";
-  const LOST_RUNS = "It is measuring them again. This takes up to 20 minutes, and your cards stay where they are.";
+  const LOST_RUNS = "It is measuring them again. This takes up to 30 minutes, and your cards stay where they are.";
   const COLUMN = { ready: "ready", uncalibrated: "not checked yet", absent: "off the wall" };
   const WALL_JOBS = ["add_column", "empty_column", "check_columns"];
   const WAITED_FOR = ["jam", "loose_card", "cover_open", "tray_open", "fault"];       // the prompts that refuse a job (ICD-04 section 1)
