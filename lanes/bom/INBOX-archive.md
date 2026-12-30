@@ -125,3 +125,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0338: no change beyond T-0318's: 2 × M4 × 10 button heads and 2 × M4 nuts are now drawn, and T-0337 (#430) has since given them register rows → see `lanes/cad/findings/T-0338.md`
 - from T-0344: the owned list may name a stiff board about 300 mm long and a scale that reads to 5 kg (it says "kitchen scale reading 1 g"); → see `lanes/qa/findings/T-0344.md`
 - from T-0319: the bridge is 113.1 cm³ (the PETG line says 111.1). → see `lanes/cad/findings/T-0319.md`
+- from T-0357: one printed piece fewer once drawn, the root block 11 cm³ larger. → see `lanes/mech/findings/T-0357.md`

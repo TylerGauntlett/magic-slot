@@ -1202,7 +1202,7 @@ either side: a switch has no plus and minus.
 
 **A lever connector sits only where its wires are held on both sides and do not bend.** None goes into a cable chain.
 
-> OPEN: the valve, the pump and the regulator are in place since chapter 4, but `W06` to `W08` are not joined yet. `W06`, the pump: the plug at the end of its wires and their length, and so what is cut off before they go into the board's terminal `E0`; the pump's maker says its two wires may go either way round. `W07`, the valve: the same, and whether it has a plus. `W08`, the regulator: nothing is missing but its steps; the wire you mark + in step 6.8 goes to its plus, and it is lifted out of its stops for its wires → B-002 step 1 (`W06`, `W07`), T-0414 (the steps)
+> OPEN: the valve, the pump and the regulator are in place since chapter 4, but `W06` to `W08` are not joined yet. `W06`, the pump: the plug at the end of its wires and their length, and so what is cut off before they go into the board's terminal `E0`; the pump has five wires, `Vm` goes to plus and `GND` to minus, **never the other way round**, and what its `PWM` wire is joined to. `W07`, the valve: the same, and whether it has a plus. `W08`, the regulator: nothing is missing but its steps; the wire you mark + in step 6.8 goes to its plus, and it is lifted out of its stops for its wires → B-002 step 1 (`W06`, `W07`), T-0414 (the steps)
 
 The pairs `W11` to `W14` reach the board through the cable chain of the cart. They are joined in chapter 17.
 
