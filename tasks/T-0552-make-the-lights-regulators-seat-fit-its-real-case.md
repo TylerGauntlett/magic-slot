@@ -3,7 +3,7 @@ id: T-0552
 title: Make the lights regulator's seat fit its real case, 58.4 mm deep with its rail feet, and give the jack and the Pi's plug their real room
 lane: cad
 phase: F1
-status: claimed
+status: review
 priority: 2
 model: opus
 depends_on: [T-0535]
