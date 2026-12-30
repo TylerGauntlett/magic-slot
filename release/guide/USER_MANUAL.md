@@ -928,7 +928,7 @@ meet the ones before them by themselves, because they ride in on the base.
 | The strut and its two screws | Tied to the post by the two thin wires of the lid's sensor | Steps 13.3 and 13.4 |
 | The lid's sensor | Hanging on its wires from the front of the strut | Step 13.5 |
 | The lid | With its magnets | Step 13.6 |
-| The back cover | With its magnets | Step 13.8 |
+| The back cover | With its magnets | Step 13.9 |
 
 Two things come off the machine and go back on: the end cap, in one piece, and the strut at the right-hand end of the
 wall, with its two screws. No lid or back cover of a standing column comes off.
@@ -1076,10 +1076,10 @@ Pull the machine forward, or turn it, until you can also reach the back of its r
 other. Its top and back are open, and its right-hand side is open too. The old column still has its lid and back cover.
 
 ## 13. Adding a column: the rail, the covers and the end cap
-<!-- source: ADR-0027 Amendment 3 steps 7 and 8 as Amendment 4 leaves them; demo/grow.json steps frame_on, covers_on, cap_on; software/service/STATE_MACHINE.md section 11 (what the machine does once the wall is closed) -->
+<!-- source: ADR-0027 Amendment 3 steps 7 and 8 as Amendment 4 leaves them; demo/grow.json steps frame_on, covers_on, cap_on; finding T-0309 (the plug's pocket in the post's foot); software/service/STATE_MACHINE.md section 11 (what the machine does once the wall is closed) -->
 
 The new post brings its own piece of top guide rail. Its left end goes in first, under the post you left standing. The
-machine is still waiting: do not close the wall until step 13.9.
+machine is still waiting: do not close the wall until step 13.10.
 
 ### Step 13.1 · Press the rail's left end up under the standing post
 
@@ -1097,10 +1097,11 @@ machine is still waiting: do not close the wall until step 13.9.
 
 - **Tools:** none
 - **Screen:** Columns
-- **Picture:** required (the post's foot on the base's back wall, at the column's right-hand edge) — `img/U-13.2.png`, not rendered yet
+- **Picture:** required (the post's foot on the base's back wall, at the column's right-hand edge; the plug's lead in the notch at the front of the foot) — `img/U-13.2.png`, not rendered yet
+- **Way round:** Where the post will stand, the plug's lead comes out of the groove in the base's back wall. First bend it forward and to the left there, so that it lies in front of the post's foot and not under it.
 - **Do:** At the right-hand end, lower the rail and its post until the post stands on the back wall of the new base.
-- **Check:** The rail runs on level. A fingernail drawn along its underside, across the joint, does not catch.
-- **If not:** If the nail catches, press the rail up at the joint once more. If the post stands high, look for a wire under its foot.
+- **Check:** The rail runs on level. A fingernail drawn along its underside, across the joint, does not catch. At the front of the post's foot is a small notch: with a fingernail, the plug's lead goes into it.
+- **If not:** If the nail catches, press the rail up at the joint once more. If the post stands high, the lead is under its foot: raise the post a little and draw the lead forward.
 
 ### Step 13.3 · Lower the new strut into place
 
@@ -1151,13 +1152,22 @@ machine is still waiting: do not close the wall until step 13.9.
 - **Screen:** Columns
 - **Picture:** required (seen from behind, no back cover: plug and socket held in the fingers at the foot of the post) — `img/U-13.7.png`, not rendered yet
 - **Way round:** From behind, peel the plug's tape off the back wall. Hold both by their housings, never by the wires.
-- **Do:** Behind the foot of the new post, push the plug into the socket until it stops.
+- **Do:** Beside the foot of the new post, push the plug into the socket until it stops.
 - **Check:** The two housings meet with no pins showing between them, and a light pull on the housings does not part them.
 - **If not:** If the plug does not go in, turn it over. A plug left apart does no harm, but the machine does not start: it reads as if a cover were off.
 
-> OPEN: where the joined plug and its spare lead go. A pocket in the post's foot is planned and not drawn; until it is, nothing holds the plug clear of the retriever's mast, which passes about 2 mm in front of the post `[derived from CAD: finding T-0362]`, and as drawn the post stands on the plug's lead in step 13.2 → T-0309
+### Step 13.8 · Lay the joined plug and its wires into the pocket in the post's foot
 
-### Step 13.8 · Stand the back cover behind the new column
+- **Tools:** steel ruler
+- **Screen:** Columns
+- **Picture:** required (the post's foot seen from the front left: the plug upright between the two lower bars, the spare lead folded beside it, the wires behind the three bars) — `img/U-13.8.png`, not rendered yet
+- **Way round:** The pocket opens toward the front of the machine, away from you: reach round the post on the side of the lift tower. The plug stands upright between the two lower bars. The spare lead lies folded beside it. The bars are free at their ends toward the lift tower: slip the wires in there, one at a time.
+- **Warning:** The retriever's mast passes 2 mm in front of the post `[derived from CAD: findings T-0362, T-0309]`. A wire that stands out is caught and torn. The bars are thin: do not bend them.
+- **Do:** Into the pocket, lay the plug between the two lower bars and slip every wire behind the three bars.
+- **Check:** The ruler's edge, held upright along the front of the post's foot, touches the post all the way: no wire and no housing stands out in front of it, and none hangs out at the side.
+- **If not:** If the plug or the folded lead stands out, take it out and fold the lead flatter, beside the plug and not over it. `OPEN`: whether the plug fits its pocket, and whether the three bars print whole → B-006
+
+### Step 13.9 · Stand the back cover behind the new column
 
 - **Parts:** 1 × back cover (`bin_back`, P- not allocated)
 - **Tools:** none
@@ -1168,7 +1178,7 @@ machine is still waiting: do not close the wall until step 13.9.
 - **Check:** The magnets pull the cover's head onto the rail, and its top edge sits under the lid's rear lip.
 - **If not:** A cover that will not close has its foot off the tongues: tip it back, reseat the foot and close it again.
 
-### Step 13.9 · Push the end cap onto the new end
+### Step 13.10 · Push the end cap onto the new end
 
 - **Tools:** none
 - **Screen:** Columns
@@ -1179,7 +1189,7 @@ machine is still waiting: do not close the wall until step 13.9.
 - **Check:** The front is one straight line to the end, and the screen shows the wall closed.
 - **If not:** If the screen still says **The wall is open.**, check that every lid and back cover is down, the end cap is on, the plug of step 13.7 is pushed home, and every column is pushed up against the one before.
 
-### Step 13.10 · Wait until the machine has checked the new column
+### Step 13.11 · Wait until the machine has checked the new column
 
 - **Screen:** Columns
 - **Picture:** none needed
@@ -1256,10 +1266,10 @@ column is back. Carried by hand they can slide out of their pockets, so empty it
 - **Tools:** none
 - **Screen:** Columns
 - **Picture:** none needed
-- **Way round:** From behind. Hold both halves by their housings, never by the wires.
-- **Do:** Behind the foot of the last column's post, pull the plug straight out of the socket.
+- **Way round:** From behind. First reach round the post on the side of the lift tower, slip the wires out from behind the three bars at the front of its foot, and take the plug out of the pocket. Hold both halves by their housings, never by the wires.
+- **Do:** Beside the foot of the last column's post, pull the plug straight out of the socket.
 - **Check:** The socket hangs from the post and the plug from the base, and no wire ties the two together.
-- **If not:** If it does not come, move the two housings a little from side to side as you pull. Once it is out, tape the plug to the outside of the back wall, as it was when you made the column up.
+- **If not:** If it does not come, move the two housings a little from side to side as you pull. Once it is out, tape the plug to the outside of the back wall, 30 mm to the left of the post, as it was when you made the column up.
 
 ### Step 14.5 · Lift the lid's sensor out of its pocket
 
@@ -1379,10 +1389,10 @@ one strut lying on the lid.
 - **Tools:** none
 - **Screen:** Columns
 - **Picture:** none needed
-- **Warning:** As in step 13.9: the machine starts to move by itself once the end cap is on.
+- **Warning:** As in step 13.10: the machine starts to move by itself once the end cap is on.
 - **Do:** From the right, slide the end cap along the table onto the last base's two pins until the latch clicks.
 - **Check:** The screen shows the wall closed, and the machine finds home and counts one column fewer. From four columns it also touches pockets for a while, to find out which column went.
-- **If not:** As in step 13.9.
+- **If not:** As in step 13.10.
 
 ### Step 15.5 · Answer that the column is gone
 
@@ -1399,7 +1409,7 @@ the count finds the column again. Put it back at the right-hand end, as in chapt
 cards by touch before it trusts them.
 
 ## 16. Making a column up on the table: the wires and the base
-<!-- source: ICD-02 section 6 ("Topology", "Joint contact", "The base's two wires on the plug's lead", "Reed leads and their joints", "At the post's foot"); lanes/bom/build_bom.py ADDON_BOUGHT; the same work as chapters 1 and 8 of ASSEMBLY.md, for one plain base (findings T-0385, T-0400) -->
+<!-- source: ICD-02 section 6 ("Topology", "Joint contact", "The base's two wires on the plug's lead", "Reed leads and their joints", "At the post's foot"); lanes/bom/build_bom.py ADDON_BOUGHT; the same work as chapters 1 and 8 of ASSEMBLY.md, for one plain base (findings T-0385, T-0400, T-0309, T-0573) -->
 
 This and the next two chapters turn one column's prints and bought parts into the pieces chapters 12 and 13 start from. The
 machine takes no part in it and may go on working. It is the same work as in the machine's first build, for one column.
@@ -1425,8 +1435,6 @@ Cut the wires to these lengths. All of it is the same black wire, so tie a label
 
 That is 2.7 m in all `[derived: the table above]`. The lengths are those of the assembly guide's chapter 1. They rest on a guess of how much
 a wire wanders on its way, and nobody has tried them; nor has anyone tried the distances in chapter 17.
-
-> OPEN: whether BL and BR are right, and how they lie in the base from the contacts to the plug: no groove is drawn for them yet, and the retriever passes through the base → T-0309
 
 ### Step 16.1 · Cut the leads of the two sensors
 
@@ -1471,32 +1479,36 @@ a wire wanders on its way, and nobody has tried them; nor has anyone tried the d
 - **Check:** Bare strands show at every end, and none is cut off or sticks out sideways.
 - **If not:** If strands came off with the insulation, use the stripper's next larger notch and strip again a little further back.
 
-### Step 16.5 · Slide a sleeve of heat-shrink onto BL and onto BR
+### Step 16.5 · Lead the long plug lead through the base from behind
 
-- **Parts:** 3/32 inch heat-shrink (S-080)
-- **Tools:** scissors
+- **Parts:** 1 × base (`bin_base`, P- not allocated)
+- **Tools:** none
 - **Screen:** none
-- **Picture:** none needed
-- **Do:** Cut two sleeves 15 mm long, and slide one onto each of the two wires, well away from the bare ends.
-- **Check:** BL and BR each carry one loose sleeve.
-- **If not:** After soldering, a sleeve no longer goes on. Count them now.
+- **Picture:** required (the base from above: the narrow groove near the right-hand wall, the lead in it under the toothed strip and under the block in front of it, the plug behind the strip, the bare ends out over the right-hand wall) — `img/U-16.5.png`, not rendered yet
+- **Way round:** Base open side up, its front toward you. Near the right-hand wall a groove 3 mm wide runs in the floor from the back wall forward. It passes under two things as short tunnels: first the toothed strip, 14 mm long, and then the block in front of it, 24 mm long `[derived from CAD: base_channels() in cad/parts/bin_shell.py]`. The bare ends go in from behind, the plug stays behind the toothed strip.
+- **Warning:** Do this before you solder. Neither the plug nor a soldered joint in its sleeve fits through the tunnels.
+- **Do:** From behind, push the lead's two bare ends along the groove through both tunnels, and draw them out over the right-hand wall.
+- **Check:** About 100 mm of the lead hangs outside the right-hand wall, near the front, and the plug lies inside the base behind the toothed strip.
+- **If not:** If the ends catch in a tunnel, push one wire through at a time. If a tunnel is blocked, pull the strings of plastic out with a needle.
 
 ### Step 16.6 · Solder BL and BR to the long plug lead
 
-- **Tools:** soldering iron and solder
+- **Parts:** 3/32 inch heat-shrink (S-080)
+- **Tools:** scissors, soldering iron and solder
 - **Screen:** none
 - **Picture:** required (plug, its two wires, one joint on BL and one on BR, the sleeves pushed back) — `img/U-16.6.png`, not rendered yet
-- **Way round:** Take the piece with the plug. Either wire of the lead takes either BL or BR.
+- **Way round:** First cut two sleeves of heat-shrink 15 mm long, and slide one onto BL and one onto BR, well away from the bare ends: after soldering they no longer go on. Work outside the base, beside its right-hand wall. Either wire of the lead takes either BL or BR.
+- **Warning:** Keep the iron away from the printed base: it melts.
 - **Do:** Lay the lead's two bare ends along one bare end of BL and of BR, and solder them.
-- **Check:** Each joint is smooth and holds when you pull lightly.
-- **If not:** If a joint is a blob, melt it again and draw the iron off along the wire: the sleeve has to pass over it.
+- **Check:** Each joint is smooth and holds when you pull lightly, and each wire carries a loose sleeve.
+- **If not:** If a joint is a blob, melt it again and draw the iron off along the wire: the sleeve has to pass over it. If a sleeve is missing, melt the joint, slide one on and solder again.
 
 ### Step 16.7 · Shrink the two sleeves over the joints
 
 - **Tools:** heat gun
 - **Screen:** none
 - **Picture:** none needed
-- **Warning:** Keep the hot air off the plug: it goes soft.
+- **Warning:** Keep the hot air off the printed base: it goes soft. Hold the joints well outside its wall.
 - **Do:** Slide each sleeve over its joint and warm it until it grips the wire all round.
 - **Check:** No bare metal shows at either end of a sleeve, and it does not slide.
 - **If not:** If metal shows, wrap the gap in two turns of tape.
@@ -1515,11 +1527,10 @@ a wire wanders on its way, and nobody has tried them; nor has anyone tried the d
 
 ### Step 16.9 · Solder the wires to the contact halves, outside the base's walls
 
-- **Parts:** 1 × base (`bin_base`, P- not allocated)
 - **Tools:** soldering iron and solder, multimeter
 - **Screen:** none
 - **Picture:** required (the base's side wall from outside: two wires out through the long opening, soldered to the back of a half; outer pins and middle pins) — `img/U-16.9.png`, not rendered yet
-- **Way round:** Base open side up; the wall with two pins and a hooked arm is on the right. The half whose pins stand firm goes there. The half whose pins spring in when you press them goes on the left. On each half, BL or BR goes to an outer pin, and Return across the two middle pins together. The two pins between stay empty.
+- **Way round:** First lift BL and BR, with their joints, back into the base. Base open side up; the wall with two pins and a hooked arm is on the right. The half whose pins stand firm goes there. The half whose pins spring in when you press them goes on the left. On each half, BL or BR goes to an outer pin, and Return across the two middle pins together. The two pins between stay empty.
 - **Warning:** Keep the hot iron away from the printed wall. A half soldered on inside the wall cannot be pushed into its opening.
 - **Do:** From inside the base, lead BL and Return out through the left-hand opening, BR and Return through the right-hand one, and solder them on.
 - **Check:** A half hangs outside each wall on two wires. The outer and the middle pins of a half do not beep together.
@@ -1540,10 +1551,23 @@ a wire wanders on its way, and nobody has tried them; nor has anyone tried the d
 - **Parts:** polyimide tape (S-085)
 - **Tools:** none
 - **Screen:** none
-- **Picture:** required (seen from behind: the plug hanging over the back wall near the right-hand end) — `img/U-16.11.png`, not rendered yet
-- **Do:** Near the base's right-hand end, hang the plug out over the back wall and stick it there with one strip of tape.
-- **Check:** The plug hangs outside with some of its lead, and cannot fall back into the base.
-- **If not:** If the plug does not reach over the wall, its wires are caught inside: free them. Do not pull on the plug.
+- **Picture:** required (seen from behind: the plug hanging over the back wall, 30 mm to the left of the groove in it) — `img/U-16.11.png`, not rendered yet
+- **Way round:** The lead goes up the groove in the back wall, near the right-hand end, along the wall's top 30 mm to the left, and out over it. There the plug is clear of the place where the post will stand. Draw the lead back until its two sleeves lie on the floor close in front of the groove, not in it: about 60 mm of lead then stand over the wall.
+- **Do:** 30 mm to the left of the groove, hang the plug out over the back wall and stick it there with one strip of tape.
+- **Check:** The plug hangs outside and cannot fall back into the base. Both sleeves lie in front of the groove's front end.
+- **If not:** If the plug does not reach over the wall, a sleeve is caught at a tunnel or the lead is caught inside: free it from the front. Do not pull on the plug.
+
+### Step 16.12 · Tape the wires down in the base
+
+- **Parts:** polyimide tape (S-085)
+- **Tools:** scissors, steel ruler
+- **Screen:** none
+- **Picture:** required (the base from above: the lead in its groove, BL and Return straight across the floor in front, their spare in flat loops) — `img/U-16.12.png`, not rendered yet
+- **Way round:** The lead's two wires lie side by side in the groove, in the floor and up the back wall; tape goes flat across it wherever it is open. BL and Return go straight across the floor from contact to contact, BR from the sleeves to the contact on the right. What is over of each lies in a flat loop. All of this stays in front of the groove's front end.
+- **Warning:** Behind the groove's front end the retriever passes, and one of its shafts turns 1 mm above the floor between the toothed strip and the back wall `[derived from CAD: TM_TIP_Z in lanes/mech/section_check.py]`. No wire may lie there outside the groove.
+- **Do:** Lay each wire in its place and stick short strips of tape across it.
+- **Check:** Lay the ruler's edge across the taped groove, above all between the toothed strip and the back wall: it touches the floor on both sides.
+- **If not:** If the ruler rocks, peel the tape off there, press both wires to the bottom of the groove and tape again.
 
 **Chapter check.** Set the multimeter to beep when its two tips are joined, and touch a plug's pin with a needle held to the tip. One
 pin of the plug beeps with the outer pins in the left-hand wall, the other with the outer pins in the right-hand wall. The middle
