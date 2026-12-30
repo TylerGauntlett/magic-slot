@@ -3,13 +3,13 @@ id: T-0562
 title: Open the board deck's two ribs for the valve's tubes and give its fittings room, before the deck is printed
 lane: cad
 phase: F1
-status: todo
+status: done
 priority: 2
 model: opus
 depends_on: [T-0555]
 needs: none
 outputs: [cad/parts/bin_shell.py, lanes/mech/base_layout.py, demo/components.json, lanes/cad/findings/T-0562.md]
-claimed_by:
+claimed_by: R-20261230-1324-worker-T-0562
 ---
 
 ## Goal

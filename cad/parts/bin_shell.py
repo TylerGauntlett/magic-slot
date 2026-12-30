@@ -1660,10 +1660,12 @@ DECK_POST_Y0 = {"pi": 64.0, "board": 68.0}   # mm the posts' and tabs' front edg
 DECK_RIB_H = 6.0              # mm the stiffening ribs stand on the plate [assumed design value]: without them the board's deck sags
                               # half of its 1 mm over the chain under its own load (`lanes/cad/deck_sag.py`)
 DECK_RIBS = {"pi": ((15.0, 201.0, 126.0, 128.0), (140.5, 142.5, 64.0, 128.0), (199.0, 201.0, 64.0, 128.0), (140.5, 201.0, 83.0, 85.0)),
-             "board": ((231.0, 417.0, 126.0, 128.0), (231.0, 233.0, 68.0, 128.0), (285.0, 287.0, 68.0, 128.0),
-                       (343.5, 345.5, 83.0, 128.0), (412.75, 414.75, 75.5, 128.0), (231.0, 417.0, 83.0, 85.0))}
+             "board": ((231.0, 417.0, 126.0, 128.0), (231.0, 233.0, 68.0, 128.0), (285.0, 287.0, 68.0, 102.0), (285.0, 287.0, 116.0, 128.0),
+                       (343.5, 345.5, 83.0, 105.0), (343.5, 345.5, 117.0, 128.0), (412.75, 414.75, 75.5, 128.0), (231.0, 417.0, 83.0, 85.0))}
                               # bin x0, x1, y0, y1: along the rear edge, back from each screw but the Pi's front left one (the Pi's own
-                              # board stiffens that end), and along the deck wall where nothing stands over it
+                              # board stiffens that end), and along the deck wall where nothing stands over it. The board deck's two ribs beside the valve
+                              # are open down to the plate where its tubes pass (T-0562), 14 and 12 mm wide, 2.5 mm or more each side of the tube; the plate's
+                              # own load bends it 0.09 mm instead of 0.08 (`lanes/cad/deck_sag.py`)
 DECK_SCREW = (3.4, 2.6, 7.0)  # mm clearance in the plate, pilot in the post, pilot depth: an M3 x 8 goes 6 mm in [assumed]
 PI_SHELF = (15.0, 110.0, 67.0, DECK_WALL_Y[0])   # x0, x1, y0, y1 in base 1 [T-0089 had y0 60: 67 leaves the regulator
                                                  # its 58.4 mm in front of it (T-0552; was 64); the Pi's front holes are at y 73.5]
@@ -1691,7 +1693,9 @@ LEVER_CELL = (12.2, 21.0, 8.0, 1.6)   # mm one lever connector's cell (width, de
 LEVER_BODY = {"221-412": (13.2, 8.4, 18.8), "221-413": (18.7, 8.3, 18.6)}   # mm width, height, depth from the wires' side to the closed end [verified:
                               # https://www.farnell.com/datasheets/4592254.pdf and https://www.farnell.com/datasheets/2022268.pdf, 2026-12-27]
 LEVER_WIRE = 20.0             # mm above a standing connector for its wires to turn over [assumed], as lanes/mech/base_layout.py
-LEVER_RACKS = {"pi": (152.0, 30.0, 3, 0), "board": (238.0, 94.0, 3, 1)}   # bin x0, y0, cells, on the deck (1) or the floor (0) [assumed design value]
+LEVER_RACKS = {"pi": (152.0, 30.0, 3, 0), "board": (233.0, 94.0, 3, 1)}   # bin x0, y0, cells, on the deck (1) or the floor (0) [assumed design value]
+                              # The deck's comb stands against its left rib (T-0562; was x 238): the pump's tube turns into the valve between
+                              # the comb and the motor cables' coil, and 10 mm, the least bend its maker allows, needs that room
 BOARD_AT = (304.125, 10.0)    # bin x, y of the control board's corner at its POWER end and terminal edge: long side along x,
                               # terminals and endstop sockets to the front, power toward the jack [derived: T-0089 body box]
 BOARD_HOLES = [(23.39, 67.03), (85.55, 67.23), (5.53, 32.05), (101.22, 2.56)]   # the four outer holes, from that corner
@@ -1720,6 +1724,8 @@ VALVE_DEEP = 5.5              # mm of thread in them, 0.218 in [verified: the sa
 VALVE_SCREW = (3.8, 6.9, 82.0, 6.35)  # mm the hole's straight part, the countersink's mouth in the deck's underside, its angle; the length of
                               # the screw, F-029: #6-32 x 1/4 in, flat head 6.05 to 6.65 mm across [verified: https://www.zoro.com/zoro-select-6-32-x-14-in-phillips-flat-machine-screw-plain-18-8-stainless-steel-100-pk-u513000130025/i/G2598915/, 2026-12-30].
                               # The head must not stand out: the chain runs 0.6 mm below. No washer
+NUT_POCKET = (10.0, 20.0, 8.0, 0.8)  # mm from the valve's middle, both ways along x; width (y); depth in the deck's top, under the nuts of its two
+                              # fittings (S-090): a corner of the nut hangs 4.62 below an axis 4.4 over the deck, so it turns free by 0.58 (T-0562)
 STRAP_SLOT = (3.0, 12.0, 4.0)  # mm a cable-tie slot through the deck (x, y), its gap to the body [assumed]
 STRAP_GROOVE = (4.0, 1.2)     # mm width (y), depth: from slot to slot in the deck's underside, at the slots' rear end, so the tie (2.4 mm
                               # wide, S-076; about 1.1 thick [assumed]) lies inside the plate and the chain keeps its 1 mm (T-0412)
@@ -1828,6 +1834,7 @@ def build_deck(which):
             cone = (d_mouth - d_hole) / 2 / math.tan(math.radians(angle / 2))
             cut += [_cyl_z(x - W, y, under - 0.01, DECK_TOP + 0.01, d_hole / 2),
                     Pos(x - W, y, under) * Cone(d_mouth / 2, d_hole / 2, cone, align=(Align.CENTER, Align.CENTER, Align.MIN))]
+        cut += [box(xa - W, xb - W, ya, yb, DECK_TOP - NUT_POCKET[3], DECK_TOP + 0.01) for xa, xb, ya, yb in nut_pockets()]
         for xa, xb in COIL_SADDLES:
             a, c = _coil_saddle(xa - W, xb - W)
             add.append(a)
@@ -1845,6 +1852,13 @@ def valve_screws():
     the valve's place, front to back, across the line of its two ports."""
     (x0, x1), (y0, y1) = STRAPS[0]
     return [((x0 + x1) / 2, (y0 + y1) / 2 + s * VALVE_HOLES / 2) for s in (-1, 1)]
+
+
+def nut_pockets():
+    """Bin x0, x1, y0, y1 of the two shallow pockets in the board deck's top under the valve's fittings (T-0562)."""
+    (x0, x1), (y0, y1) = STRAPS[0]
+    xm, ym, (near, far, wide, _) = (x0 + x1) / 2, (y0 + y1) / 2, NUT_POCKET
+    return [(*sorted((xm + s * near, xm + s * far)), ym - wide / 2, ym + wide / 2) for s in (-1, 1)]
 
 
 def _coil_saddle(xa, xb):

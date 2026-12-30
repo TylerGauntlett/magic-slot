@@ -245,9 +245,6 @@ Checked line by line against `main` on 2026-12-29 (T-0504).
 
 **Details, not headline decisions:**
 
-- The two tubes at the valve pass through two of the board deck's ribs (x 285 to 287 and 343.5 to 345.5), which cad has not opened for them,
-  and the last bend into the valve is 7.3 mm where the tube's maker allows 10. The page's checks look at parts, not at tubes, so
-  its Conflicts list does not name this (finding T-0555; proposed to `cad`).
 - The cup's fitting and the tee are drawn with SMC's oval release buttons; the numbers bought are its round type (finding T-0555, proposed).
 - The pump's ports and the lengths of its parts are `[assumed]` until B-002: its maker publishes the outside box only (T-0536).
 - The tee stands on the deck, 10.3 mm higher than the room cad and the collision sweep keep for it; nothing moves there. How it is

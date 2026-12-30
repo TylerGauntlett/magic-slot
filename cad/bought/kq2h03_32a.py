@@ -4,7 +4,8 @@ The number has no "1" at its end, so this is the maker's round type (catalogue p
 
 Frame of the model: the axis is z, the release button's face at z = +7.3 and the shoulder that lands on the part at z = -7.3, so the
 origin is the middle of the 14.6 mm that stand out; the 3 mm of thread go on below that, into the part. The nut's corners point along y:
-turned a quarter about y into the valve's side, a flat lies down, which is how it must stop there (KEEP below).
+turned a quarter about y into the valve's side, a flat lies down. A corner may stop there as well: the board deck has a pocket under it
+(T-0562, `bin_shell.NUT_POCKET`).
 Not drawn: the thread, the insides.
 """
 from build123d import Cylinder, Pos, Rot, RegularPolygon, extrude
@@ -22,7 +23,7 @@ BUTTON, NECK, HEX_H, GASKET = (7.3, 1.5), (4.9, 0.5), 8.0, (6.8, 1.6)
 COLOUR = (0.80, 0.68, 0.38, 1.0)     # brass: "A (Brass)"
 
 CORNERS = AF * 2 / 3 ** 0.5
-KEEP = (AF / 2, round(CORNERS / 2, 2))   # mm from the axis down to a flat, and to a corner: the valve's ports are 4.4 over the deck
+KEEP = (AF / 2, round(CORNERS / 2, 2))   # mm from the axis down to a flat, and to a corner: the valve's ports are 4.4 over the deck, whose pockets are 0.8 deep
 ENVELOPE = (AF, round(CORNERS, 2), ABOVE)
 EVIDENCE = (f"{AF:g} mm across flats, {ABOVE:g} mm over the thread, {OVERALL:g} overall, round part {BODY_D:g}, port {PORT:g} "
             f"[verified: {CATALOGUE}, 2026-12-30] p. 137; the heights of nut and button scaled off the drawing there. Not drawn: the thread")
