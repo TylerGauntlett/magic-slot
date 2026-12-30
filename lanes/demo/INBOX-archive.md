@@ -151,3 +151,4 @@ Older entries, oldest first. Agents do not read this file.
 - from R-20261224-1913-human-assist: (proposed) adding and taking off a column in the playground (`Twin.add_column`, `remove_column`; the picture's grow act already draws it); → see `docs/decisions/ADR-0030-playground.md`
 - from R-20261224-1913-human-assist: (proposed) a power cut in the playground (`Twin.power_loss`, then `VM.boot()` again on the same twin and catalog: the service's recovery from its journal); → see `docs/decisions/ADR-0030-playground.md`
 - from R-20261224-1913-human-assist: (proposed) a session kept across a reload (the catalog file and the twin's piles in the browser's storage); → see `docs/decisions/ADR-0030-playground.md`
+- from R-20261224-1913-human-assist: (proposed) the machine's fault rates from `lanes/qa/thresholds.md` as a switch in the playground, once B-002 has measured them; → see `docs/decisions/ADR-0030-playground.md`

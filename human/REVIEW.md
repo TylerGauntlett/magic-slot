@@ -393,6 +393,9 @@ is in [`human/calls/CALLS.md`](calls/CALLS.md).
 | **C-2562** | How often a long job stops to check the cart's place, now that the machine also looks by itself (a proposal; nothing changed yet) (T-0520) | Every 100 cards: 14 to 21 s sooner done per 100 filed; a stall can go unseen for up to 100 cards of a list that stays on one level | Keep 50: seen within 50, and slower. Or count from the last look: neither cost, but the service must then follow the firmware's own count | One constant |
 | **C-2563** | When a test asks for a look that fails and the next travel does not look (T-0520) | The failure waits for the command's next look | Make that travel look at once: simpler to ask for, but it would look where the firmware never does | A few lines |
 | **C-2564** | The end-to-end test whose claim the look ended (T-0520) | Split: one for the new course, one for a stall after the last look | Switch the look off in the old test: unchanged, but no longer the machine | One test |
+| **C-2565** | How far the comb of lever connectors moves (T-0562) | 5 mm, until it touches the deck's left rib | 3 mm, as T-0555 proposed: the tube as drawn now would run 0.7 mm into the comb | One number and a reprint of the deck |
+| **C-2566** | How the ribs let the tubes through (T-0562) | Open down to the plate, tubes laid in from above | A hole through a taller rib: stiffer, but the tube must be threaded and the hole prints over air | Two rows of `DECK_RIBS` |
+| **C-2567** | The nut's room (T-0562) | A pocket in the deck, so a nut may stop anywhere | A washer or shims under the valve, or a prescribed turn in the guide | One constant and a reprint |
 
 <!-- calls:previous -->
 The run before: C-2489 to C-2527, in [`human/calls/CALLS.md`](calls/CALLS.md).
