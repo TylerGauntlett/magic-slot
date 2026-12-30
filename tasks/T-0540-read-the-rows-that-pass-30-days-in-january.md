@@ -3,7 +3,7 @@ id: T-0540
 title: Read the four rows that pass 30 days by 2027-01-10 and those due by 2027-01-25, or move them to pages that can be read
 lane: bom
 phase: F3
-status: review
+status: done
 priority: 2
 model: opus
 depends_on: [T-0533, T-0534]
