@@ -154,3 +154,5 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0328: `section_check.py`'s "T-0297 cup height" row now holds at 0.05 mm, and a new "T-0328" row holds the screw's reach; → see `lanes/cad/findings/T-0328.md`
 - from T-0332: `section_check.py` has a block "T-0332" (lane file edited because the task asks for the row). → see `lanes/cad/findings/T-0332.md`
 - from T-0338: `PLATE_BOLT` is now the M3 at (10, b − 15.5). → see `lanes/cad/findings/T-0338.md`
+- from T-0344: B-002 step 45 sends it wheel, slot, side and height readings outside their limits. → see `lanes/qa/findings/T-0344.md`
+- from T-0319: with the rear axles in 5.1 mm holes, the plate may sit 0.25 mm further forward on its rail than `GR_EDGE` 197.75 (axles 19.6 from the rail's middle against holes at 19.85); → see `lanes/cad/findings/T-0319.md`

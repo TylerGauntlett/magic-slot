@@ -48,6 +48,7 @@ WATCH_S = 0.5                                    # [assumed] how often the switc
 FIRMWARE_WAIT_S = 120.0                          # [assumed] how long start-up waits for Moonraker's first answer; then it is `link_lost`
 FIRMWARE_POLL_S = 1.0                            # [assumed] between two tries
 STOP_S = 10.0                                    # [assumed] what a stop gives the cycle in flight to end; the journal has it if not
+STOP_POLL_S = 0.1                                # how often a start that waits for the machine's thread looks whether it was asked to stop
 STREAMS_S = 5                                    # [assumed] what a stop gives open answers to end, before STOP_S; systemd waits 30 s for both
 
 log = logging.getLogger("card-catalog")
@@ -57,14 +58,18 @@ class _Closed(Exception):
     """The service was asked to stop before the machine's first move."""
 
 
+class Stopped(Exception):
+    """The service was asked to stop before it was whole."""
+
+
 class MachineThread(threading.Thread):
     """The one thread that drives the machine and owns its catalog connection. `make(announce)` builds the `Machine` on
     this thread; `machine` is set by `announce`, before start-up moves. After that the thread runs what `call` gives it, one
     at a time, and when nothing waits reads the switches (`_watch`) and takes the running job one step on (`jobs.Jobs`)."""
 
-    def __init__(self, make, on_death=lambda: None):
+    def __init__(self, make, on_death=lambda: None, stopping=lambda: False):
         super().__init__(name="machine", daemon=True)            # daemon: a move that outlasts STOP_S does not hold the exit
-        self.make, self.on_death = make, on_death
+        self.make, self.on_death, self.stopping = make, on_death, stopping
         self.machine: Machine | None = None
         self.error: BaseException | None = None                  # what ended the thread, if it was not `close`
         self.announced, self.started_up = threading.Event(), threading.Event()
@@ -78,6 +83,8 @@ class MachineThread(threading.Thread):
         self.machine = machine
         self.announced.set()
         self._wait_for_firmware(machine)
+        if self.stopping() or self._closing.is_set():            # a stop that came while the catalog and the index were read: nothing moves
+            raise _Closed
 
     def _wait_for_firmware(self, machine: Machine) -> None:
         """Until the firmware's state can be read, whatever it is: a Klipper that is still starting is `Machine._restart`'s to
@@ -186,9 +193,10 @@ class MachineThread(threading.Thread):
 
 
 class Service:
-    """Everything that runs, started in order. `close()` ends it."""
+    """Everything that runs, started in order. `close()` ends it. `stopping()` says whether a stop was asked for: then the start is
+    given up with `Stopped`."""
 
-    def __init__(self, hw: hardware.Hardware, folder: Path, on_death=lambda: None, names=()):
+    def __init__(self, hw: hardware.Hardware, folder: Path, on_death=lambda: None, names=(), stopping=lambda: False):
         self.folder, self.hw = Path(folder), hw
         self.folder.mkdir(parents=True, exist_ok=True)
         self.catalog_path = self.folder / catalog_file.NAME
@@ -206,10 +214,13 @@ class Service:
             camera = station.Station(hw.camera, index, hw.camera_settings, self.folder, use_ocr=hw.use_ocr)
             return Machine(hw.motion, db, station=camera, announce=announce, pause=hw.pause)
 
-        self.machine_thread = MachineThread(make, on_death)
+        self.machine_thread = MachineThread(make, on_death, stopping)
         self.machine_thread.start()
         try:
-            self.machine_thread.announced.wait()
+            while not self.machine_thread.announced.wait(STOP_POLL_S) and not stopping():
+                pass
+            if stopping():
+                raise Stopped
             if self.machine_thread.machine is None:
                 raise RuntimeError("the service could not start") from self.machine_thread.error
             self.guide = card_data.Guide(self.folder)
@@ -269,12 +280,20 @@ def main(argv=None) -> int:
         ap.error("--stand-in-cards is for --hardware twin")
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s %(levelname)s %(message)s")
 
-    def stop(signum, frame):                                     # uvicorn takes over while it serves, then raises it again here
-        raise SystemExit(0)
+    service = sock = server = None
+    stopping = False
+
+    def stop(signum, frame) -> None:
+        """Only notes the stop; `main` looks at each step. It must not raise: the exception would come out of whatever line runs, and a
+        library's bare `except:` or asyncio swallows it there, and the stop with it (T-0545). It takes no lock either (an `Event`
+        has one): the line it interrupts may hold it. uvicorn takes the signal over while it serves, then raises it again here."""
+        nonlocal stopping
+        stopping = True
+        if server is not None:
+            server.should_exit = True                            # uvicorn reads it as soon as it has started
     signal.signal(signal.SIGTERM, stop)
     signal.signal(signal.SIGINT, stop)
 
-    service = sock = server = None
     died = threading.Event()
 
     def on_death() -> None:
@@ -286,15 +305,23 @@ def main(argv=None) -> int:
         folder = args.folder or (card_data.HOME if args.hardware == "pi" else Path(tempfile.mkdtemp(prefix="card-catalog-")))
         folder = folder.expanduser()
         hw = hardware.build(args.hardware, folder, args.stand_in_cards)
+        if stopping:
+            hw.close()
+            raise Stopped
         sock = listen(args.host, args.port)
-        service = Service(hw, folder, on_death, args.name)
-        server = Server(service.app, access_log=False)
+        service = Service(hw, folder, on_death, args.name, lambda: stopping)
+        server = Server(service.app, access_log=False)           # from here `stop` reaches the server; before it, the next line does
+        if stopping:
+            raise Stopped
         if died.is_set():
             return 1
         sock.listen(128)                                         # from here a connection waits instead of being refused
         log.info("%s machine, folder %s: listening on http://%s:%d%s/status", args.hardware, folder, *sock.getsockname(), api.BASE)
         server.run(sockets=[sock])
         return 1 if died.is_set() else 0
+    except Stopped:
+        log.info("stopped while it was starting")
+        return 0
     except hardware.NotBuilt as err:
         print(err, file=sys.stderr)
         return 2
