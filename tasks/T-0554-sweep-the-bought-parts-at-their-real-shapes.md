@@ -3,13 +3,13 @@ id: T-0554
 title: Sweep the bought parts at their real shapes in CI, not as the boxes their seats keep
 lane: sim
 phase: F1
-status: todo
+status: claimed
 priority: 2
 model: opus
 depends_on: [T-0536, T-0552]
 needs: none
 outputs: [simulation/blueprint/, demo/, .github/workflows/demo.yml, lanes/sim/findings/T-0554.md]
-claimed_by:
+claimed_by: R-20261230-1158-worker-T-0554
 ---
 
 ## Goal
