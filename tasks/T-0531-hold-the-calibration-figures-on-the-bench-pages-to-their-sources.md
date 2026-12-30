@@ -3,13 +3,13 @@ id: T-0531
 title: Hold the calibration figures that the bench pages and thresholds quote to their sources, by a check
 lane: qa
 phase: F1
-status: todo
+status: claimed
 priority: 3
 model: opus
 depends_on: [T-0522]
 needs: none
 outputs: [lanes/qa/release_checks.py, lanes/qa/findings/T-0531.md]
-claimed_by:
+claimed_by: R-20261230-2215-worker-T-0531
 ---
 
 ## Goal
