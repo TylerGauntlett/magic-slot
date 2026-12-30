@@ -35,3 +35,5 @@ claimed_by:
 - The page's size (T-0524). The playground's browser test. Raising the workflow's time limits without a cause.
 
 Created by R-20261229-1125-synthesizer (2026-12-29): a third red `pictures` run in a day makes T-0303's proposal a task.
+
+Note from R-20261230-0641-synthesizer (2026-12-30): red once more on `main` at 9f566791, run 52690469433, job `pictures`, step "Render the README pictures"; the page built and published.
