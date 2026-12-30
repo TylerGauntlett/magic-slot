@@ -437,7 +437,7 @@ R = [
  ("S-082", "Hand tap M3 x 0.5, high speed steel, 3-flute taper (tap drill 2.5 mm), Drill America DWTT3X.5: cuts two threads in the bought 3 mm aluminium lift plate (ADR-0016 C7 item 8); a tool", 2, "5.35", "Zoro", "G1847687 (Drill America DWTT3X.5)",
   "https://www.zoro.com/drill-america-m3-x-5-hss-3-flute-taper-tap-dwtt3x5/i/G1847687/", "no stock wording on the page; 'Sold in multiples of 2 for $10.70'", "O-003", "if-not-owned",
   "tool: the lift plate's two M3 holes", "Drill America DWTCS3X.5P, a carbon steel plug tap, $2.15 but 'Sold in mult. of 5 for $10.75' (read on a listing, 2026-12-23) https://www.zoro.com/drill-america-m3-x-5-carbon-steel-3-flute-plug-tap-dwtcs3x5p/i/G922702782/"),
- ("S-076", "Cable ties, 4 in long, 3/32 in wide, 18 lb, black UV-resistant nylon 6/6, 100 pack, Gardner Bender 46-104UVB: the valve and the tee through their 3 x 12 mm deck slots (T-0183), the wires at their connectors, the cables and the tube along the lift and the cart (T-0443), and the four ends of the two cable chains, two loops each: a loop at the track chain is two ties hooked together (T-0406, T-0423)", 1, "3.75", "Zoro", "G4879826 (Gardner Bender 46-104UVB)",
+ ("S-076", "Cable ties, 4 in long, 3/32 in wide, 18 lb, black UV-resistant nylon 6/6, 100 pack, Gardner Bender 46-104UVB: the tee through its 3 x 12 mm deck slots (T-0183; the valve has screws, T-0541), the wires at their connectors, the cables and the tube along the lift and the cart (T-0443), and the four ends of the two cable chains, two loops each: a loop at the track chain is two ties hooked together (T-0406, T-0423)", 1, "3.75", "Zoro", "G4879826 (Gardner Bender 46-104UVB)",
   "https://www.zoro.com/gardner-bender-cable-tie-4-in-l-1316-in-max-bundle-dia-black-nylon-66-18-lb-strength-100-pk-46-104uvb/i/G4879826/", "no stock wording on the page", "O-003", "yes",
   "B-002 (the belt's test pieces, 4; the mast loop's ends, 4); machine, by the guide's steps: valve and tee (5), USB cable (1), wires at the lever connectors (18), cable chains' ends (12), cables along the lift and the cart (12), the motor cables' coil (1)", "Monoprice 5755, 4 in, 100 pack $0.83 but sold in nines ($7.47), width not stated https://www.zoro.com/monoprice-cable-tie-4-in-l-black-nylon-18-lb-strength-100-pk-5755/i/G8788766/"),
  # The photo station's polarisers and B-001's power meter (T-0231; T-0208, T-0146).
@@ -983,7 +983,7 @@ SPARES = {
     "S-075": "a tool; none spare",
     "S-088": "5 ml for five screws: its own spare. It dries on the screw before the screw goes in; ordinary liquid thread locker is not the same thing, it can crack printed plastic",
     "S-082": "a tool, sold in pairs: the second is the spare",
-    "S-076": "pack of 100, 54 used in the machine, counted from the guide's Parts lines (chapter 3: 2, 4: 10, 6: 8, 7: 2, 14: 1, 16: 11, 17: 18, 21: 2), 8 on the bench: 38 over. The cable chains' ends take 12 of them, because one tie closes round 65 mm and the way round the track chain and what holds it is about 74 to 78; the motor cables' spare coil takes 6, two hooked at each of its three saddles, for the same reason (T-0456, T-0503)",
+    "S-076": "pack of 100, 51 used in the machine, counted from the guide's Parts lines (chapter 3: 2, 4: 7, 6: 8, 7: 2, 14: 1, 16: 11, 17: 18, 21: 2), 8 on the bench: 41 over. The cable chains' ends take 12 of them, because one tie closes round 65 mm and the way round the track chain and what holds it is about 74 to 78; the motor cables' spare coil takes 6, two hooked at each of its three saddles, for the same reason (T-0456, T-0503)",
     "F-006": "two packs of 100 (sold in pairs), 18 used: the deck plates 6 (T-0311), the lift's stop 2 (T-0253), the screen frame 4, the board tray 6 (T-0412); none on the beam (T-0408)",
 }
 
@@ -995,7 +995,7 @@ RECHECK = {
     "S-077": "the page shows no stock count, only 'InStock' in its data",
     "S-007": "the page shows a cart button and no stock count, and says a buyer's mistake is not refunded: the part must read KVP04-1.1-24, the 24 V one",
     "S-089": "call or write first: stock is not shown, a factory order takes 1 to 2 weeks, the seller does not ship to California and does not take it back; Hyspeco ($39.59) had it on back order on 2026-12-29",
-    "S-005": "Zoro shows no stock on its pages: check this line and every Zoro line in the cart (S-012, F-003, F-005, F-006, F-011, F-012, F-014 to F-027, S-014, S-031, S-044, S-071, S-073 to S-076, S-078, S-081, S-082, S-088, S-090)",
+    "S-005": "Zoro shows no stock on its pages: check this line and every Zoro line in the cart (S-012, F-003, F-005, F-006, F-011, F-012, F-014 to F-027, F-029, S-014, S-031, S-044, S-071, S-073 to S-076, S-078, S-081, S-082, S-088, S-090)",
     "S-039": "2 to 3 weeks to ship; in the cart, try 32 links instead of the 50 priced, and see the shipping charge and any small-order charge (none is stated on the page)",
     "S-083": "2 to 3 weeks to ship; with S-039 from the same seller: try 16 links instead of the 60 priced",
     "S-047": "24 left on 2026-12-29, in the seller's China warehouse only: the longest delivery of the three motors",

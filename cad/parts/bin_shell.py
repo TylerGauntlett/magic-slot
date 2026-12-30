@@ -1709,8 +1709,8 @@ FOOT_PAD = 1.0                # mm of plastic under the foot in its collar: 4 mm
 STRAPS = [((295.0, 335.0), (100.0, 122.0)), ((354.0, 391.0), (98.5, 123.5))]   # places of the valve and the tee on base 2's deck [derived: T-0089];
                               # 6 mm further back since T-0456, so that the coil below has the deck's front edge.
                               # Only the tee is tied: the valve stands in the middle of its place on two screws (T-0541)
-VALVE_HOLES = 12.7            # mm between the two #6-32 holes in the valve's underside
-VALVE_DEEP = 5.5              # mm of thread in them, 7/32 in
+VALVE_HOLES = 12.7            # mm between the two #6-32 holes in the valve's underside, on a line across that of its ports [verified: https://www.clippard.com/downloads/PDF_Documents/Product%20Data%20Sheets/EV%20Series%20Mouse%20Valves.pdf, 2026-12-30] p. 2
+VALVE_DEEP = 5.5              # mm of thread in them, 0.218 in [verified: the same page]
 VALVE_SCREW = (3.8, 6.9, 82.0, 6.35)  # mm the hole's straight part, the countersink's mouth in the deck's underside, its angle; the length of
                               # the screw, F-029: #6-32 x 1/4 in, flat head 6.05 to 6.65 mm across [verified: https://www.zoro.com/zoro-select-6-32-x-14-in-phillips-flat-machine-screw-plain-18-8-stainless-steel-100-pk-u513000130025/i/G2598915/, 2026-12-30].
                               # The head must not stand out: the chain runs 0.6 mm below. No washer
