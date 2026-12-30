@@ -74,7 +74,8 @@ def test_the_sensing_magnets_sit_where_the_model_puts_them():
 def test_every_channel_takes_the_wires_routed_along_it():
     """n from cable_runs.py's own polylines, at the most crowded cross-section of each run (T-0289)."""
     n = {CR.CHANNELS[name][2]: wires for name, (wires, _, _) in CR.channels().items() if CR.CHANNELS[name][2]}
-    assert n == {"lintel": 2, "strut": 2, "post": 2, "end": 2}, n
+    assert n == {"lintel": 2, "strut": 2, "post": 2, "end": 2, "base": 2}, n
+    assert {CR.CHANNELS[k][2] for k in ("Base's rear wall", "Base's floor groove")} == {"base"}
     for k, wires in n.items():
         assert B.CH_W[k] >= wires * B.WIRE_D + B.WIRE_CLEAR - 1e-9, k
         assert B.CH_WIRES[k] >= wires, k
@@ -187,3 +188,105 @@ def test_the_back_reeds_two_wires_have_a_way_past_the_keeper(wall, bar):
     assert _vol(B.back_reed_wire_room(0)[0] & bar) < 1e-6
     post = B.back_reed_wire_room(0)[1].bounding_box()                                  # it ends in the post's channel, at its depth
     assert math.isclose(post.max.Y, B.Y_BACK + B.CH_DEEP, abs_tol=1e-6) and post.size.X <= B.CH_W["post"]
+
+
+# --- the channels in the bases and the plug's pocket in the post's foot (T-0309) ----------------------------------
+@pytest.fixture(scope="module")
+def bases():
+    return {"bin_base": B.build_base(), "bin_base_pi": B.build_base_fit("pi"), "bin_base_board": B.build_base_fit("board"),
+            "bin_tower_base": B.build_base_fit("tower"), "bin_cap_base": B._mirror(B.build_base(B.CAP, end="cap"), B.CAP)}
+
+
+def test_every_bin_base_has_the_way_from_the_contact_to_the_post(bases):
+    """Two wires side by side fit all along: the groove, its tunnels under the rack and the saddle, the wall. Material outside it."""
+    w, x, d = B.CH_W["base"] / 2, B.BASE_CH_X, B.CH_DEEP
+    e = 0.02
+    for name in ("bin_base", "bin_base_pi", "bin_base_board"):
+        b = bases[name]
+        assert b.is_valid and len(b.solids()) == 1, name
+        groove = B.box(x - w + e, x + w - e, B.BASE_CH_Y0 + e, B.Y_BACK + d - e, B.SHELL - d + e, B.SHELL)
+        wall = B.box(x - w + e, x + w - e, B.Y_BACK, B.Y_BACK + d - e, B.SHELL - d + e, B.BASE_H)
+        assert _vol(b & groove) < 1e-6 and _vol(b & wall) < 1e-6, name
+        for y in (90.0, 140.0, B.TRACK_Y, 187.0, 220.0):
+            floor = B.box(x - w, x + w, y - 0.5, y + 0.5, 0.0, B.SHELL)
+            assert math.isclose(_vol(b & floor), 2 * w * (B.SHELL - d), abs_tol=1e-3), (name, y)      # ICD-02: 1.5 of 3 mm is left
+            for side in (x - w - 0.3, x + w):
+                assert _vol(b & B.box(side, side + 0.3, y - 0.5, y + 0.5, B.SHELL - d, B.SHELL)) > 0.4, (name, y)
+        behind = B.box(x - w, x + w, B.Y_BACK, B.Y_BACK + B.SHELL, 30.0, 31.0)
+        assert math.isclose(_vol(b & behind), 2 * w * (B.SHELL - d), abs_tol=1e-3), name
+        assert _vol(b & B.box(x - w, x + w, B.CONTACT_YZ[0], B.BASE_CH_Y0, 0.0, B.SHELL)) > 2 * w * 3.0 * 14.9, name   # whole in front
+        assert _vol(b & B.box(x - w, x + w, B.CONTACT_YZ[0], B.BASE_CH_Y0, B.SHELL, B.SHELL + 3.0)) < 1e-6, name      # and clear, for the joints
+
+
+def test_an_end_bases_corner_carries_the_end_segments_groove_on(bases):
+    w, d = B.CH_W["end"] / 2, B.CH_DEEP
+    for name, width in (("bin_tower_base", None), ("bin_cap_base", B.CAP)):
+        b = bases[name]
+        at = (lambda x: x) if width is None else (lambda x: width - x)           # the cap's outer wall is on the right
+        def slab(x0, x1, y0, y1, z0, z1):
+            return b & B.box(min(at(x0), at(x1)), max(at(x0), at(x1)), y0, y1, z0, z1)
+        assert b.is_valid and len(b.solids()) == 1, name
+        assert _vol(slab(B.SHELL - d + 0.02, B.SHELL + 1.5, B.END_REED_Y - w + 0.02, B.END_REED_Y + w - 0.02, B.SHELL + 0.01, B.BASE_H)) < 1e-6, name
+        assert _vol(slab(0.0, B.SHELL, B.END_REED_Y - 1, B.END_REED_Y + 1, 30.0, 31.0)) == pytest.approx(2 * (B.SHELL - d), abs=1e-3), name
+        assert _vol(slab(0.0, B.SHELL, B.END_REED_Y - 1, B.END_REED_Y + 1, 0.0, B.SHELL)) == pytest.approx(2 * 9.0, abs=1e-3), name
+
+
+def test_the_scripts_way_in_the_base_is_the_drawn_one():
+    assert CR.FLOOR_X == B.BASE_CH_X and CR.PLUG_ROOM == B.PLUG_POCKET
+    assert -B.BASE_H + B.SHELL - B.CH_DEEP < CR.FLOOR_Z < -B.BASE_H + B.SHELL
+    assert math.isclose(CR.PLUG_TOP, B.PLUG_SOLE + B.PLUG_POCKET[2])
+    assert CR.CONTACT[0] + CR.lead_joint() > 0 and CR.CONTACT[0] < B.BASE_CH_Y0 < B.LOOP_LANES_Y[0]
+
+
+PLUG = (4.25, 3.3, 12.0)      # mm the joined housings: wide, deep, long [assumed: ICD-02 section 6; B-006 step 3.12 measures them]
+
+
+def test_the_plug_goes_into_the_posts_foot_and_nothing_stands_before_the_mast(wall):
+    """In the wall: from the front, between two bars, to the pocket's back; two wires behind every bar; the notch over the channel."""
+    foot = -B.NZ * B.H
+    for c in range(B.P.BLOCKS_WIDE):
+        f = Pos(-(c + 1) * B.W, 0, -B.NZ * B.H) * wall[f"frame{c}"]
+        assert f.is_valid and len(f.solids()) == 1
+        assert B._bb(f & B.box(-20, 20, 200, 300, foot - 1, foot + 150))[1] >= B.Y_BACK - 1e-6              # nothing in front of y 241
+        x0, back = -B.FRAME_HALF + B.PLUG_LIP[0] + 0.2, B.Y_BACK + B.PLUG_POCKET[1] - 0.05
+        z = foot + sum((B.PLUG_BARS[0][1], B.PLUG_BARS[1][0])) / 2
+        way = B.box(x0, x0 + PLUG[0], B.Y_BACK - 10, back, z - PLUG[2] / 2, z + PLUG[2] / 2)
+        assert _vol(way & f) < 1e-6 and back - PLUG[1] > B.Y_BACK                                          # in from the front, and behind y 241
+        two = (B.Y_BACK + B.PLUG_BAR_T + 0.02, B.Y_BACK + B.PLUG_POCKET[1] - 0.02)
+        assert two[1] - two[0] >= 2 * B.WIRE_D
+        across = (-B.FRAME_HALF + B.PLUG_LIP[0] + 0.02, -B.FRAME_HALF + B.PLUG_POCKET[0] - 0.02)
+        assert across[1] - across[0] >= PLUG[0] + 2 * B.WIRE_D                                             # the plug and two wires beside it
+        run = B.box(*across, *two, foot + B.PLUG_SOLE + 0.02, foot + B.PLUG_SOLE + B.PLUG_POCKET[2] - 0.02)
+        assert _vol(run & f) < 1e-6                                                                        # the pocket's whole height, behind the bars
+        for a, b in B.PLUG_BARS:
+            gap = B.box(-B.FRAME_HALF - 1, x0, B.Y_BACK + B.PLUG_BAR_T + 0.02, B.Y_BACK + B.PLUG_LIP[1] - 0.02, foot + a, foot + b)
+            assert _vol(gap & f) < 1e-6 and B.PLUG_LIP[1] - B.PLUG_BAR_T >= B.WIRE_D + 0.5                 # a wire goes in at the bar's free end
+            assert _vol(f & B.box(-B.FRAME_HALF, 2.0, B.Y_BACK, B.Y_BACK + B.PLUG_BAR_T, foot + a, foot + b)) == pytest.approx(12.0 * B.PLUG_BAR_T * (b - a), rel=1e-3)
+        # the post's channel opens onto the pocket's top, and the notch in the sole lies over the base's channel
+        top = foot + B.PLUG_SOLE + B.PLUG_POCKET[2]
+        assert _vol(f & B.box(-B.CH_W["post"] / 2 + 0.02, 0.45, B.Y_BACK, B.Y_BACK + B.CH_DEEP - 0.02, top - 2.0, top + 2.0)) < 1e-6
+        w = B.CH_W["base"] / 2
+        up = B.box(B.BASE_CH_X - B.W - w, B.BASE_CH_X - B.W + w, B.Y_BACK, B.Y_BACK + B.CH_DEEP, foot - 60.0, foot + B.PLUG_SOLE + 1.0)
+        up_wall = Pos((c + 1) * B.W, 0, B.NZ * B.H) * up
+        assert all(_vol(up_wall & wall[t]) < 1e-3 for t in (f"frame{c}", f"base{c}"))
+
+
+def test_the_post_still_stands_with_the_pocket_in_its_foot(wall):
+    """On both bases, and it carries section_check.py's 5 kg twice over: its weaker foot in Euler's column by Timoshenko's energy
+    method (the sine for the shape), pinned ends, E over CREEP as there; the channel's groove taken off all the way up, too."""
+    foot, f = -B.NZ * B.H, B.build_frame()
+    def slice_at(z):
+        s = f & B.box(-50, 50, B.Y_BACK - 1, 300, foot + z, foot + z + 0.01)
+        return s.matrix_of_inertia[0][0] / 0.01
+    at = Pos(B.W, 0, B.NZ * B.H) * f
+    left, right = (_vol(Pos(0, 0, -0.01) * at & wall[b]) / 0.01 for b in ("base0", "base1"))
+    assert left > 20.0 and right > 25.0, (left, right)                          # ICD-02's pocket, open at the foot, left 6 on the left
+    S = B.section()
+    n, weak = 100, 0.0
+    in_pocket, in_bar, above = slice_at(40.0), slice_at(30.0), slice_at(100.0)
+    for k in range(n):
+        z = (k + 0.5) * S.POST_H / n
+        i = above if not B.PLUG_SOLE < z < B.PLUG_SOLE + B.PLUG_POCKET[2] else in_pocket
+        weak += 2.0 / n * math.sin(math.pi * z / S.POST_H) ** 2 / i
+    carries = math.pi ** 2 * (S.E_PLA / S.CREEP) / weak / S.POST_H ** 2
+    assert in_bar >= in_pocket and carries / S.post_n >= 2.0, (in_pocket, above, carries / S.post_n)
