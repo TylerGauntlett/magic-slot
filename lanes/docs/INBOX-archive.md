@@ -204,3 +204,6 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0284: `release/guide/ASSEMBLY.md` can name both parts: the plug lead is S-084 (chapter 1's table, steps 1.2 and 20.11), the polyimide tape is S-085 (every "polyimide tape (S- not allocated)") → see `lanes/bom/findings/T-0284.md`
 - from T-0300: the wording for the `OPEN`s that wait on T-0300 is in this finding's table; → see `lanes/elec/findings/T-0300.md`
 - from T-0302: the wording for two of the manual's `OPEN`s to app (Stop now's hold, 1 s; → see `lanes/app/findings/T-0302.md`
+- from T-0460: step 23.3's "or not at all": if the switch does not click with the stop at its lowest, the tower stands high; → see `lanes/cad/findings/T-0460.md`
+- from T-0461: T-0363, T-0414, T-0419, T-0442: assembly chapters 9 to 24 are 11 to 26 (noted in each task). → see `lanes/docs/findings/T-0461.md`
+- from T-0303: the three guides are now public as drafts and follow `main`; → see `lanes/demo/findings/T-0303.md`

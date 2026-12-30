@@ -2,10 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0222: OP-6's four fields are in `collide.json` under the names `meta/order_point.py` asks for; → see `lanes/demo/findings/T-0222.md`
-- from T-0450: B-002's lift rig could try steps 14.6 to 14.8: whether a tie closes round tube and wires beside the belt → see `lanes/docs/findings/T-0450.md`
-- from T-0240: B-002 stage 1 could count the strands of S-068 and try the motor cable's six-pin end in a motor → see `lanes/elec/findings/T-0240.md`
-- from T-0247: TH-P16 passes a card hanging up to 1.5 mm; → see `lanes/mech/findings/T-0247.md`
 - from T-0250: a new workflow with a `pull_request` trigger must be named in `meta/PROTOCOL.md`'s table "Checks that must be green" in the same pull request, or `board` fails → see `lanes/sys/findings/T-0250.md`
 - from T-0284: B-002 step 43's text says the machine uses about 13.0 m of S-077; → see `lanes/bom/findings/T-0284.md`
 - from T-0300: at the first build, try the four reaches from the tower (card, pins, power plug, phone at the lights) and write down which work → see `lanes/elec/findings/T-0300.md`
@@ -62,3 +58,7 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0534: B-002 steps 1, 3 and 4, D to F and the part rows follow; → see `lanes/mech/findings/T-0534.md`
 - from T-0507: `thresholds.md` row TH-F14 says "about 10 min" for the 110 round trips; → see `lanes/sim/findings/T-0507.md`
 - from T-0508: B-001 rows A3 and A4 have a sentence more; → see `lanes/vision/findings/T-0508.md`
+- from T-0509: TH-J2s and B-006 step 4.11 are new; → see `lanes/mech/findings/T-0509.md`
+- from T-0510: the guides call B-007's steps "readings" ("reading 1.7 of B-007"); → see `lanes/docs/findings/T-0510.md`
+- from T-0511: the two `[assumed]` tags of `release/MANIFEST.md` are gone, so its row in `OLD_TAGS` of `release_checks.py` can go and `BASELINE["assumed"]` drop from 16 to 14 (printed there, not failing) → see `lanes/sys/findings/T-0511.md`
+- from T-0539: B-002 step 45 (a) to (c) gained readings and two Record rows: a wheel's thickness and material, and the middle row's two holes → see `lanes/cad/findings/T-0539.md`

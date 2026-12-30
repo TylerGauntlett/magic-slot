@@ -366,15 +366,75 @@ def read_glb(data: bytes) -> dict:
             "colour": material["pbrMetallicRoughness"]["baseColorFactor"]}
 
 
+PAGE_GRIDS = (200, 100, 50, 20)   # grid lines a millimetre a mesh may be packed on: 0.005 mm first, coarser only for a part too long for it
+PAGE_WARN_BYTES = 5 * MODEL_MAX_BYTES   # say it on the pull request while there is still room for a few parts (T-0524)
+
+
 def page_mesh(mesh: dict) -> dict:
-    """A mesh as the page inlines it. Same triangles as the file; the indices are cut from 32 to 16 bits where the vertex
-    count allows it, which keeps the page inside ADR-0026 decision 6 (T-0270). `index_bits` tells the page which it got."""
-    indices, bits = mesh["indices"], 32
-    if mesh["vertices"] <= 0xFFFF:                 # the largest index is then 65534: WebGL2 keeps 65535 for itself
-        n = len(indices) // 4
-        indices, bits = struct.pack(f"<{n}H", *struct.unpack(f"<{n}I", indices)), 16
-    return {"positions": base64.b64encode(mesh["positions"]).decode(), "indices": base64.b64encode(indices).decode(),
+    """A mesh as the page inlines it (T-0524): the file's triangles, in the file's order, on a grid.
+
+    A corner is three 16-bit numbers instead of three 32-bit floats: how many grid lines it stands from `origin`, itself in
+    grid lines. The grid is a round fraction of a millimetre and passes through the part's own zero, so a face cad drew at 12.35
+    mm stays there and two parts that are flush stay flush. A corner that several faces share is stored once; the page draws every
+    triangle flat, so nothing of the look hangs on the copies. Indices take 16 bits where the corners allow it (T-0270).
+    `demo/template.html` `meshGeo()` reads this back; `unpack_mesh()` is the same in Python."""
+    v = struct.unpack(f"<{len(mesh['positions']) // 4}f", mesh["positions"])
+    longest = max(max(v[k::3]) - min(v[k::3]) for k in range(3)) * 1000
+    per_mm = next((g for g in PAGE_GRIDS if longest * g <= 0xFFFF - 1), None)       # one line spare: both ends are rounded
+    if per_mm is None:
+        raise ValueError(f"{longest:.0f} mm long, more than the page's coarsest grid holds ({0xFFFF // PAGE_GRIDS[-1]} mm)")
+    on_grid = [round(c * 1000 * per_mm) for c in v]
+    origin = [min(on_grid[k::3]) for k in range(3)]
+    corners: dict[tuple, int] = {}
+    place = [corners.setdefault(c, len(corners)) for c in zip(on_grid[0::3], on_grid[1::3], on_grid[2::3])]
+    indices = [place[i] for i in struct.unpack(f"<{len(mesh['indices']) // 4}I", mesh["indices"])]
+    bits = 16 if len(corners) <= 0xFFFF else 32
+    packed = [c - o for corner in corners for c, o in zip(corner, origin)]
+    return {"positions": base64.b64encode(struct.pack(f"<{len(packed)}H", *packed)).decode(), "origin": origin, "per_mm": per_mm,
+            "indices": base64.b64encode(struct.pack(f"<{len(indices)}{'H' if bits == 16 else 'I'}", *indices)).decode(),
             "index_bits": bits, "triangles": mesh["triangles"]}
+
+
+def unpack_mesh(d: dict) -> tuple[list, list]:
+    """What the page draws from `page_mesh()`: its corners in mm in the mesh file's axes, and its triangle indices."""
+    raw, idx = base64.b64decode(d["positions"]), base64.b64decode(d["indices"])
+    v = struct.unpack(f"<{len(raw) // 2}H", raw)
+    corners = [tuple((v[i + k] + d["origin"][k]) / d["per_mm"] for k in range(3)) for i in range(0, len(v), 3)]
+    return corners, list(struct.unpack(f"<{len(idx) * 8 // d['index_bits']}{'H' if d['index_bits'] == 16 else 'I'}", idx))
+
+
+def packed_bbox_mm(d: dict) -> list:
+    """Bounding box of a mesh as the page draws it, in the manifest's frame (as `mesh_bbox_mm`)."""
+    corners, _ = unpack_mesh(d)
+    xs, ys, zs = zip(*corners)
+    return [[min(xs), -max(zs), min(ys)], [max(xs), -min(zs), max(ys)]]
+
+
+def page_sizes(html: str, data: dict) -> dict:
+    """What the page's bytes are spent on (T-0524): each mesh, and the largest blocks of text beside them."""
+    def size(x) -> int:
+        return len(json.dumps(x, separators=(",", ":")).encode())
+    asm = data["assembly"]
+    meshes = {n: size(p["mesh_data"]) for n, p in asm["parts"].items() if p.get("mesh_data")}
+    meshes |= {f"{n}/{b}": size(body["mesh_data"]) for n, m in asm.get("loose_models", {}).items() for b, body in m["bodies"].items()}
+    text = {k: size(v) for k, v in data.items() if k != "assembly"}
+    text["assembly"] = size(asm) - sum(meshes.values())
+    total = len(html.encode())
+    return {"total": total, "left": PAGE_MAX_BYTES - total, "meshes": meshes, "text": text,
+            "page": total - sum(meshes.values()) - sum(text.values())}
+
+
+def say_sizes(s: dict) -> list:
+    """The build's lines on the page's size. On GitHub a page that is filling up is also a warning on the pull request."""
+    def top(sizes, n):
+        return ", ".join(f"{k} {v:,}" for k, v in sorted(sizes.items(), key=lambda kv: -kv[1])[:n])
+    meshes = s["meshes"]
+    out = [f"page: {s['total']:,} of {PAGE_MAX_BYTES:,} bytes, {s['left']:,} left (ADR-0026 decision 6); {len(meshes)} meshes "
+           f"{sum(meshes.values()):,} (largest {top(meshes, 5)}); data {sum(s['text'].values()):,} ({top(s['text'], 4)}); the page's own code {s['page']:,}"]
+    if s["left"] < PAGE_WARN_BYTES:
+        out.append(f"{'::warning title=The walk-through is nearly full::' if os.environ.get('GITHUB_ACTIONS') else 'WARNING: '}"
+                   f"{s['left']:,} bytes left of the page's {PAGE_MAX_BYTES:,} (ADR-0026 decision 6): make room before the next parts")
+    return out
 
 
 def mesh_bbox_mm(positions: bytes) -> list:
@@ -436,6 +496,8 @@ def loose_models(folder: Path, models: dict, comps: dict | None) -> tuple[dict, 
             if max(abs(g - w) for gs, ws in zip(got, b["bbox_mm"]) for g, w in zip(gs, ws)) > MESH_TOL_MM:
                 problems.append(f"model {name}: its {body} mesh spans {[[round(v, 2) for v in c] for c in got]}, the manifest says {b['bbox_mm']}")
             b["mesh_data"] = page_mesh(mesh)
+            if max(abs(g - w) for gs, ws in zip(packed_bbox_mm(b["mesh_data"]), b["bbox_mm"]) for g, w in zip(gs, ws)) > MESH_TOL_MM:
+                problems.append(f"model {name}: its {body} mesh does not fill its box once packed for the page")
             b["colour"] = mesh["colour"]
             m["bodies"][body] = b
         if "body" not in m["bodies"]:
@@ -586,6 +648,8 @@ def assembly(folder: Path = ASSEMBLY_DIR, comps: dict | None = None) -> tuple[di
         if off > MESH_TOL_MM:
             problems.append(f"part {name}: its mesh spans {[[round(v, 2) for v in c] for c in got]}, the manifest says {want}")
         part["mesh_data"] = page_mesh(mesh)
+        if max(abs(g - w) for gs, ws in zip(packed_bbox_mm(part["mesh_data"]), want) for g, w in zip(gs, ws)) > MESH_TOL_MM:
+            problems.append(f"part {name}: its mesh does not fill its box once packed for the page")
         part["colour"] = mesh["colour"]
     # the pockets the replay files cards in must be the twin's, or the cards would be drawn in the wrong place
     twin_pockets = {p.pocket_id: p for p in T.default_pockets(layout=P.ENCLOSED_LAYOUT, with_station=True)}
@@ -1307,7 +1371,9 @@ def main() -> int:
           f"{sum(t['drawn_by'] == 'inside' for t in asm.get('same_part', []))} runs drawn inside cad's room for them; "
           f"{sum(1 for t in asm.get('same_part', []) if t['drawn_by'] != 'inside' and not t.get('inside_box') and any(abs(v) > 0.05 for v in t['offset_mm']))} "
           f"drawn away from cad's place")
-    print(f"wrote {out / 'index.html'} ({len(html) / 1e6:.2f} MB)")
+    sizes = page_sizes(html, dict(data, frames=lean_frames(frames)))
+    print(f"wrote {out / 'index.html'} ({sizes['total'] / 1e6:.2f} MB)")
+    print("\n".join(say_sizes(sizes)))
 
     # The playground (demo/play): the same picture, driven by the service on the twin in the visitor's browser.
     play_problems = []
@@ -1334,8 +1400,8 @@ def main() -> int:
         problems = list(part_problems) + list(asm_problems) + list(blueprint_problems) + stale_against(asm, cad_positions())
         problems += play_problems
         problems += template_problems((ROOT / "demo" / "template.html").read_text())
-        if len(html) > PAGE_MAX_BYTES:
-            problems.append(f"the page is {len(html)} bytes, over the {PAGE_MAX_BYTES} budget (ADR-0026 decision 6)")
+        if sizes["left"] < 0:
+            problems.append(f"the page is {sizes['total']} bytes, over the {PAGE_MAX_BYTES} budget (ADR-0026 decision 6)")
         if len(data["blueprint"]["lanes"]) != len(board.lanes()):
             problems.append("the blueprint does not list every lane")
         if not stats["catalog_matches_machine"]:

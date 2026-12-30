@@ -3,13 +3,13 @@ id: T-0511
 title: Bring the release manifest's status column up to date, and hold it by a check so it cannot go stale before the order point
 lane: sys
 phase: F1
-status: todo
+status: done
 priority: 3
 model: opus
 depends_on: []
 needs: none
-outputs: [release/MANIFEST.md, lanes/sys/findings/T-0511.md]
-claimed_by:
+outputs: [release/MANIFEST.md, lanes/sys/check_manifest.py, .github/workflows/release-checks.yml, lanes/sys/findings/T-0511.md]
+claimed_by: R-20261230-0017-worker-T-0511
 ---
 
 ## Goal
@@ -25,10 +25,10 @@ Tyler reads this page at the order point. Bring it up to date and make the figur
 
 ## Acceptance criteria
 
-- [ ] Every row's status says what is in the folder today and which workflow holds it; the introduction names the rows CI checks.
-- [ ] A figure the page states (row counts, totals, plates) is either generated or compared by `release checks` against its source, with a test that plants a stale figure. Prefer pointing at the source over copying the number (as T-0470 did for the architecture's cost).
-- [ ] `board`, `release checks` and `bom` pass.
-- [ ] Finding written with Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
+- [x] Every row's status says what is in the folder today and which workflow holds it; the introduction names the rows CI checks.
+- [x] A figure the page states (row counts, totals, plates) is either generated or compared by `release checks` against its source, with a test that plants a stale figure. Prefer pointing at the source over copying the number (as T-0470 did for the architecture's cost).
+- [x] `board`, `release checks` and `bom` pass.
+- [x] Finding written with Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
 
 ## Out of scope
 

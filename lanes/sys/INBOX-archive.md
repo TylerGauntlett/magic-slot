@@ -131,3 +131,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0285: ADR-0012 section 7 still lacks P-032, so `release_checks.py` rejects it in the register; → see `lanes/bom/findings/T-0285.md`
 - from T-0317: `sync/DIGEST.md`'s watch line on `collide`'s 8 min limit (T-0317) can go; → see `lanes/qa/findings/T-0317.md`
 - from T-0290: ADR-0003's lift row and its line on taking out backlash still name an anti-backlash nut; → see `lanes/mech/findings/T-0290.md`
+- from T-0294: `docs/interfaces/README.md` rows 8 and 18 still read "open" though ICD-06 sections 1a and 3 settled both; → see `lanes/vision/findings/T-0294.md`

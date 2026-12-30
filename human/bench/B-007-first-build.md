@@ -133,7 +133,7 @@ reason in it (`E_COVER_OPEN`, say). **A mistyped command also answers `ok`, and 
 - **When:** before S-2.1, while nothing depends on it. Nothing is plugged in
 - **Do:** Follow the user manual's chapters 19 and 20 to the end, and chapter 21 as far as step 21.10. Leave 21.11 and 21.12 out.
 - **Check:** With both struts off and the posts taped (M-19.8), the top rail stays up **for ten minutes** without touching the upper bin. Both bins come straight out and go back by hand, and no other piece has to come off. Pass mark: **TH-F6**. Write down how long it took, and whether a finger reaches the USB plug on the control board.
-- **If not:** If the rail sinks, hold it by hand and write down where: `mech` and `docs` give it a prop. If a bin meets something, write down what: chapters 19 to 21 are the only way to the control board.
+- **If not:** If the rail sinks or leans into the bins' way, hold it by hand, look whether the lids beside column 2 are seated (they hold it, not the tape: B-006 step 4.11), and write down where it went: `mech` and `docs` give it a prop. If a bin meets something, write down what: chapters 19 to 21 are the only way to the control board.
 
 ### Step 2.2 · Try every place a person is sent to
 
