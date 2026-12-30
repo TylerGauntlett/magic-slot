@@ -241,11 +241,11 @@ Checked line by line against `main` on 2026-12-29 (T-0504).
 
 **Part of a headline decision:**
 
-- Nothing. All 55 bought parts are drawn as they are (decision 1 above; ADR-0026, Tyler's O-4): the seven boards and power parts since
-  T-0535, the six air parts since T-0536.
+- None since T-0536, which drew the last six of the 55 bought parts placed here as they are (decision 1 above; ADR-0026, Tyler's O-4).
 
 **Details, not headline decisions:**
 
+- The valve's two push-in fittings (S-090, bought since T-0534) are left out: the tubes end at the valve's own ports (T-0555).
 - The pump's ports and the lengths of its parts are `[assumed]` until B-002: its maker publishes the outside box only (T-0536).
 - The tee stands on the deck, 10.3 mm higher than the room cad and the collision sweep keep for it; nothing moves there. How it is
   held, and how the tube turns into the fitting on the head, are not drawn by cad (finding T-0536).
@@ -290,7 +290,7 @@ BOM coverage check or the conflicts list; moving the positions out of the repo's
   owners fails too (T-0504). Since T-0111 the
   `demo` workflow runs every test in `demo/tests`, including the page in headless Chromium: no console error, and a
   real click on a bought part and on a printed piece identifies it.
-- 55 of 87 envelopes rest on a looked-up page (`[verified`); 32 are `[assumed]` (T-0111: every `[verified]` tag now cites the page and the date, and a test holds this sentence to the file). No position is proven: nothing has been built.
+- 47 of 87 envelopes rest on a looked-up page (`[verified`); 40 are `[assumed]` (T-0111: every `[verified]` tag now cites the page and the date, and a test holds this sentence to the file). No position is proven: nothing has been built.
 
 ## Judgment calls
 
