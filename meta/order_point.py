@@ -375,6 +375,7 @@ NOT_SHOWN = [re.compile(p, re.I) for p in (
     r"\bstill (?:\w+ ){0,3}box(?:es)?\b",
 )]
 NOT_SHOWN_HEADING = re.compile(r"\b(?:does|do) not (?:yet )?show\b|\bnot (?:yet )?(?:shown|drawn)\b|\bnot yet in the\b", re.I)
+BENCH_ROW = re.compile(r"\|?\s*\[?B-\d{3}\b")      # a line about a bench request: its rig's parts are not in the machine
 DATED_NOTE = re.compile(r">\s*\*\*[^*]*\b20\d\d-\d\d-\d\d\b")
 EMPTY_ENTRY = re.compile(r"(?:none|nothing)(?: left)?(?: since [^.]*| \([^)]*\))?\.?", re.I)
 
@@ -423,24 +424,25 @@ def report_units(text):
 def not_shown_notes(text):
     """[(line, words)]: where a lane report says today that something is not in the blueprint (OP-7, T-0512).
 
-    Read everywhere but in the dated notes above the first `## `, which are history and may quote the words. In a section
-    headed "What it does not show yet" (or alike), what stands under "**Part of a headline decision:**" counts whatever its
-    words, what stands under "**Details…**" never does, and a list entry under any other label counts."""
+    Read everywhere but in the dated notes above the first `## `, which are history and may quote the words, and in a row
+    that opens with a bench request, whose rig is not part of the machine. In a section headed "What it does not show yet"
+    (or alike), what stands under "**Part of a headline decision:**" counts whatever its words, what stands under
+    "**Details…**" never does, and a list entry under any other label counts."""
     def said(body):
         """The matching words with a little of what stands around them, or None."""
+        if BENCH_ROW.match(body) and not re.search(rf"\b{_SHOWS}\b", body, re.I):
+            return None
         m = next(filter(None, (p.search(body) for p in NOT_SHOWN)), None)
         return m and body[max(0, m.start() - 40):m.end() + 40].strip()
 
-    notes, section, lead = [], False, None
+    notes, section, lead = [], 0, None
     for n, kind, body in report_units(text):
         if kind == "heading":
             level = len(body) - len(body.lstrip("#"))
-            if level <= 2:
-                section, lead = bool(NOT_SHOWN_HEADING.search(body)), None
-            elif section:
+            if section and level > section:
                 lead = body.lstrip("# ")
-            elif NOT_SHOWN_HEADING.search(body):
-                section, lead = True, None
+            else:                                         # the section's level, 0 outside one
+                section, lead = level if NOT_SHOWN_HEADING.search(body) else 0, None
             continue
         if kind == "dated":
             continue
@@ -786,12 +788,17 @@ def self_test():
                   "ADR-0027 is not done as a headline until the blueprint shows it", "What it does not show",
                   "that list is not yet drawn up"):
         assert seven(decision.format(words)) == MET, words
+    # a rig's own parts are not the machine's: a row that opens with a bench request, but not one that only names it
+    rig = "| [B-002](../../human/bench/B-002-pick-rig.md) rig | five printed parts not drawn yet |"
+    assert seven(decision.format(rig)) == MET and seven(decision.format("| The seat | not drawn, waits on B-002 |")) == NOT
+    assert seven(decision.format("| B-002 | the pump is not drawn in the blueprint |")) == NOT
     sect = "## What it does not show yet\n\nChecked.\n\n{}\n\n**Details, not headline decisions:**\n\n- The reach belt is not drawn.\n- Wheels.\n"
     head = "**Part of a headline decision:**\n\n"
     for body, want in ((head + "- 13 parts\n  are plain.", NOT), (head + "The pump is plain.", NOT), (head, MET),
                        (head + "- None.", MET), (head + "Nothing left since T-0536.", MET), ("", MET),
                        (head + "- Nothing of this is there.", NOT), ("**Other:**\n\n- The pump.", NOT), ("- The pump.", NOT)):
         assert seven(sect.format(body)) == want, body
+    assert seven("### What it does not show yet\n\n- None.\n\n### 2. Next\n\n- Fine.\n") == MET
     # ... and on the demo lane's own report: with its headline list emptied, its details alone never count
     report = (ROOT / "lanes" / "demo" / "RECORD.md").read_text()
     m = re.search(r"(\*\*Part of a headline decision:\*\*\n)(.*?)(?=\n\*\*Details)", report, re.S)
