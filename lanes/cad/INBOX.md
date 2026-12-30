@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0358: T-0365 draws the root block's two M3 counterbores 7.5 mm across and 6.0 deep (`PLATE_BOLT_CB` is 6.2 × 5.5), with an M3 washer under each head. → see `lanes/mech/findings/T-0358.md`
 - from T-0370: a pull request that adds, removes or recounts a printed piece now turns `guide pages` red until its row in `release/guide/ASSEMBLY.md`'s parts table (and "In all") is right; → see `lanes/docs/findings/T-0370.md`
 - from T-0371: whoever gives out a `P-` ID adds its row to ADR-0012 section 7 in the same pull request; → see `lanes/sys/findings/T-0371.md`
 - from T-0375: the pick head cage's third screw needs about 14 mm or a counterbore; → see `lanes/docs/findings/T-0375.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0508: an edit of `cad/parts/pick_head.py` starts `vision real` (about 30 min) → see `lanes/vision/findings/T-0508.md`
 - from T-0509: a bin lid's front grooves and rail ribs now carry a load the manual rests on; → see `lanes/mech/findings/T-0509.md`
 - from T-0510: chapter 0 names two parts of the print plan by their words, "What waits" and the brim setting; → see `lanes/docs/findings/T-0510.md`
+- from T-0511: the same for "Where the files are", "The plates, in order", "What waits" and "How much filament" of the print plan → see `lanes/sys/findings/T-0511.md`

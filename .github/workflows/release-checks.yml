@@ -7,6 +7,8 @@ name: release checks
 #                                      at review or done has its finding and run log, run ids unique; OP-8 to OP-11;
 #                                      B-002's and thresholds.md's marks against the scripts of fw, elec and mech
 #                                      they are copied from, which it runs (T-0321; numpy for two of them)
+#   - lanes/sys/check_manifest.py      release/MANIFEST.md gives no figure of its own, its links and the workflows it
+#                                      names exist, and every file under release/ has its row (T-0511)
 # A pull request runs this file as the pull request has it (`pull_request`, T-0078, C-104): a branch can weaken
 # the checks, the baseline or the exceptions in the same diff. Two guards: the step below fails if the baseline
 # rises against the base branch, and the reviewer reads any diff to this file or to release_checks.py.
@@ -38,6 +40,11 @@ jobs:
         run: python3 lanes/qa/release_checks.py
       - name: The release checks catch what they claim to (scratch copy)
         run: python3 lanes/qa/release_checks.py --test
+      - name: The release manifest gives no stale figure, link or workflow, and the check catches each (T-0511)
+        run: |
+          pip install --quiet pyyaml==6.0.3
+          python3 lanes/sys/check_manifest.py
+          python3 lanes/sys/check_manifest.py --self-test
       - name: The baseline only goes down
         if: github.event_name == 'pull_request'
         run: |
