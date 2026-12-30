@@ -3,13 +3,13 @@ id: T-0518
 title: Count the pick's chance error and a tray's own 2 mm, with its sign, in where the twin's held card hangs
 lane: sim
 phase: F1
-status: todo
+status: claimed
 priority: 3
 model: opus
 depends_on: [T-0493]
 needs: none
 outputs: [simulation/twin/, lanes/sim/findings/T-0518.md]
-claimed_by:
+claimed_by: R-20261230-0913-worker-T-0518
 ---
 
 ## Goal
