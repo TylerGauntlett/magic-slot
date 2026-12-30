@@ -136,7 +136,7 @@ def test_a_card_from_a_tray_left_out_is_that_much_further_along_in_the_picture()
     t.pull_tray(FEED)
     t.force_next("unseated"); t.push_tray(FEED)
     pick(t, FEED)
-    assert t.carry_offset_mm == P.TRAY_UNSEATED_MM < P.STATION_CARD_IN_VIEW_MM[1]
+    assert t.hang_mm == (0.0, P.TRAY_UNSEATED_MM) and P.TRAY_UNSEATED_MM < P.STATION_CARD_IN_VIEW_MM[1]
     room = P.STATION_CARD_IN_VIEW_MM[1] - P.TRAY_UNSEATED_MM
     for cup, seen in ((0.0, "c"), (room - 0.01, "c"), (room + 0.01, None), (-room - 0.01, "c")):
         t.misplaced[STATION] = (0.0, -cup)
@@ -305,10 +305,11 @@ def test_an_unseated_tray_reads_open_and_its_cards_ride_off_centre():
     assert not t.push_tray(FEED)
     assert t.trays[FEED] == P.TRAY_UNSEATED_MM and not t.tray_seated(FEED)
     assert t.events[-1][0] == "tray_unseated"
+    t.params.place_error_mm = 0.0
     pick(t, FEED)                                                # a controller that ignores the switch
-    assert t.carry_offset_mm == P.TRAY_UNSEATED_MM
+    assert t.hang_mm == (0.0, P.TRAY_UNSEATED_MM)
     t.goto_pocket(HIGH)
-    t.xy_error_mm = (0.6, 0.0)                                   # 2.0 + 0.6 is beyond the 2.5 mm lead-in
+    t.xy_error_mm = (0.0, 0.6)                                   # 2.0 + 0.6 along the reach is beyond the 2.5 mm lead-in
     assert t.touch() == t.pockets[HIGH].mouth_mm
     assert [c.printing for c in t.pockets[HIGH].lodged] == ["c"]
 
