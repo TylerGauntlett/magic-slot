@@ -627,7 +627,7 @@ this request (`thresholds.md` section 9).
 | Bases join by hand, latch clicks (2.3); paper enters the seam nowhere, strapped (2.5) | **TH-J2a** | |
 | M_L (2.4), M_P (2.6) | record only | |
 | **g = M_L − M_P**: the base gap, latched (2.6) | **TH-J2c: ≤ 0.30 mm** (calibration at four columns starts to stop at 0.35) | |
-| **s = M_P − (M_A + M_B) / 2**: the tooth spacing across the joint (2.6) | **TH-J2d: within ±0.10 mm** (starts to stop at 0.12; 0.75 on a wall as drawn) | |
+| **s = M_P − (M_A + M_B) / 2**: the tooth spacing across the joint (2.6) | **TH-J2d: within ±0.10 mm** (starts to stop at 0.15; 0.75 on a wall as drawn) | |
 | Step across the seam: floor by the depth rod; tip line, does the single and the folded sheet enter on either side (2.7) | **TH-J2e**: floor ≤ 0.20 mm; the folded sheet (0.2 mm) enters on neither side | |
 | Holds a firm pull without the key (2.8); parts with the key (2.9); 20 of 20, no mark (2.10) | **TH-J2b** | |
 | g20 = M_L20 − M_P (2.11) | **TH-J2c: ≤ 0.30 mm** | |
