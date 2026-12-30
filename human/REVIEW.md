@@ -364,6 +364,11 @@ is in [`human/calls/CALLS.md`](calls/CALLS.md).
 
 | # | Call | Chose | Alternative | Cost to switch later |
 | --- | --- | --- | --- | --- |
+| **C-2573** | How long the app says a calibration takes (T-0523) | Up to 30 minutes, whatever the wall's width | "Up to 25", which half of the roughly printed four-column walls pass; or a time for the columns you have (about 10 at two) | One sentence in the app, the wireframes, its test, ICD-04 and the manual |
+| **C-2574** | How a real cart's stall is read (T-0525) | Counted as it happens in the first 3,000 moves (B-007 step 4.3) | Hold the cart on purpose on the first build: an answer in an hour, but each stall loads the motor's shaft past its sheet (T-0486) and may turn the bridge 0.8 mm, which means squaring it and calibrating again | One step on B-007 |
+| **C-2575** | Step 58's distances (T-0525) | The rig's spacers 1.0, 1.5 and 2.5 mm, either side of 1.25 | A 1.25 mm spacer of its own | One small print, one line |
+| **C-2576** | TH-F12 at four columns (T-0525) | 26 minutes: the same mark plus what the column adds | No mark for four columns, or a figure per column | Two table rows and a sentence |
+| **C-2577** | The new reading's number (T-0525) | 1.9, standing between 1.3 and 1.4 | Renumber 1.4 to 1.8 and every guide line that names them | Five lines in `ASSEMBLY.md` and B-007's tables |
 
 <!-- calls:previous -->
 The run before: C-2531 to C-2572, in [`human/calls/CALLS.md`](calls/CALLS.md).

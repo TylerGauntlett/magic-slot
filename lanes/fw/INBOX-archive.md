@@ -132,3 +132,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0294: `test_icd06.py` now fails on a changed folder, reserved name, pin name, index format, exit code or manifest field in `install.sh` or `versions.env`; → see `lanes/vision/findings/T-0294.md`
 - from T-0314: `test_macros.py` has one more check, so the count of them in ICD-03's table of checks (63, line 448) is one short. → see `lanes/sim/findings/T-0314.md`
 - from T-0318: the lift's `run_current` stays at 0.31 A. → see `lanes/mech/findings/T-0318.md`
+- from T-0323: ICD-03 gains one status row (`save_variables`) and new text for Restore, step 3 and the part run's *r*. → see `lanes/app/findings/T-0323.md`

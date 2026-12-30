@@ -532,7 +532,7 @@ a stall in `track_slips` as `HOME` does. Reading the switch without a homing mov
 so a sound cart may read either way (finding T-0494).
 
 **Lanes affected** (ICD-03 is frozen; ADR-0021 decision 5): `app` (a travel command can answer that the X switch was not found, and `track_slips` can
-go up without a `HOME`; today's service stays correct, only later than it could be), `sim` (the twin has neither the look nor its time), `qa` (B-002's held cart
-settles `look_every`). `mech`, `cad`, `elec`: nothing; the cart meets the switch as `HOME` has it do.
+go up without a `HOME`; today's service stays correct, only later than it could be), `sim` (the twin has neither the look nor its time), `qa` (B-002 step 58
+and B-007 step 4.3 settle `look_every`). `mech`, `cad`, `elec`: nothing; the cart meets the switch as `HOME` has it do.
 
-**Revisit if:** B-002 shows that a held cart hardly ever loses a step (then `look_every: 0`), or the X switch repeats worse than 0.6 mm.
+**Revisit if:** B-007 step 4.3 shows that a cart hardly ever loses a step (then `look_every: 0`), or the X switch repeats worse than 0.6 mm.

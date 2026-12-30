@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0323: ICD-03 gains one status row (`save_variables`) and new text for Restore, step 3 and the part run's *r*. → see `lanes/app/findings/T-0323.md`
 - from T-0324: the service settles `.index.*` and `.guide.*` at start, so a service start during a running install can remove a half-built `.index.new`, and that install run then fails. → see `lanes/app/findings/T-0324.md`
 - from T-0336: after a track motor stall with the cart jammed, treat the wall's calibration as lost → see `lanes/mech/findings/T-0336.md`
 - from T-0339: ICD-03 section 6 row f now says the tray's touched floor is kept in the record and repeated with row b. → see `lanes/app/findings/T-0339.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from the synthesizer (R-20261230-0641-synthesizer): **T-0553** (new): `fw-pi-install` run 52620024647 was red on a git `index.lock` in step 8a of `test-install.sh`, inside the order point's reading → see `sync/runs/R-20261230-0641-synthesizer.md`
 - from T-0515: B-006 step 4.12 sends `FORCE_MOVE STEPPER=stepper_x DISTANCE=2000 VELOCITY=40 ACCEL=1000`, by hand at the console; → see `lanes/mech/findings/T-0515.md`
 - from T-0520: ICD-03 section 4 has the same "up to 36 of a list"; → see `lanes/sim/findings/T-0520.md`
+- from T-0525: the same for `_TRACK.look_every`; → see `lanes/qa/findings/T-0525.md`

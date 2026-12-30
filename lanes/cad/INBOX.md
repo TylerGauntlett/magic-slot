@@ -2,8 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0411: ribs that no slicer setting prints, or that tear, mean a redrawn clamp. → see `lanes/qa/findings/T-0411.md`
-- from T-0417: T-0418 redraws the lift's home switch right behind this seat: the web, its nuts and screw ends reach y 178.7 at x −30 to −20, the foot fills y 177.5 to 180.5 at x −21.3 to −15.9 up to b + 8.3. → see `lanes/mech/findings/T-0417.md`
 - from T-0422: the holders and the slot listed above (1 to 3); → see `lanes/elec/findings/T-0422.md`
 - from T-0423: `CHAINS` in `cad/bought/drag_chain.py` now carries `bought` sizes beside the drawn ones. → see `lanes/bom/findings/T-0423.md`
 - from T-0427: `test_the_pi_cords_plug_goes_in…` checks the plug over the 24 V pair only, and as the guide builds it ten wires lie under it: 2 mm more in `PLUG_NOTCH` lets one crossing pass (proposed); nothing holds the Pi's cord against a pull from outside, the bung does not grip it: a tie inside the wall or a tighter notch (proposed); → see `lanes/docs/findings/T-0427.md`
@@ -63,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0554: a seat that a bought part does not fit now turns `collide` red. → see `lanes/sim/findings/T-0554.md`
 - from T-0557: T-0558 starts from the fitting's axis at z 30.9; → see `lanes/cad/findings/T-0557.md`
 - from the synthesizer (R-20261230-1704-synthesizer): (proposed) Apex's published remanence in place of the assumed 1.40 T in `magnet_pull.py`, with the next task that opens the file; → see `lanes/bom/findings/T-0514.md`
+- from T-0525: P-009 (the rig's shuttle) must also take a flat plate in the first pocket's place while the second pocket is in, for step 58; → see `lanes/qa/findings/T-0525.md`
