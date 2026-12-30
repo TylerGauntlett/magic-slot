@@ -508,3 +508,54 @@ def test_the_check_fails_when_a_driver_cannot_reach_the_lower_screw(monkeypatch)
     monkeypatch.setattr(X, "POST_TOP", -2.0)
     with pytest.raises(AssertionError, match="no way for the driver"):
         X.check()
+
+
+OLD_RIBS = ((231.0, 417.0, 126.0, 128.0), (231.0, 233.0, 68.0, 128.0), (285.0, 287.0, 68.0, 128.0), (343.5, 345.5, 83.0, 128.0),
+            (412.75, 414.75, 75.5, 128.0), (231.0, 417.0, 83.0, 85.0))                  # the board deck's ribs before T-0562, its comb at x 238
+
+
+def _tube(run):
+    """A drawn tube as a solid in the board deck's frame: a rod along each piece, a ball at each point."""
+    pts = [B.Vector(*_in_piece("board", *p)) for p in run["points_mm"]]
+    out = None
+    for a, b in zip(pts, pts[1:]):
+        rod = B.Plane(origin=a, z_dir=b - a) * B.Cylinder(run["diameter_mm"] / 2, (b - a).length, align=(B.Align.CENTER, B.Align.CENTER, B.Align.MIN))
+        for s in (rod, B.Pos(*b) * B.Sphere(run["diameter_mm"] / 2)):
+            out = s if out is None else out + s
+    return out
+
+
+def test_the_valves_tubes_lie_free_on_the_board_deck(layout, decks, monkeypatch):
+    """T-0562: both tubes pass the drawn deck, and the layout's check of them turns red on the deck as it was."""
+    air, beside = layout["tube_air"], layout["beside_the_tubes"]
+    monkeypatch.setitem(B.DECK_RIBS, "board", OLD_RIBS)
+    monkeypatch.setitem(B.LEVER_RACKS, "board", (238.0, 94.0, 3, 1))
+    old = B.build_deck("board")
+    for run in layout["VALVE_TUBES"].values():
+        pts, d = run["points_mm"], run["diameter_mm"]
+        tube = _tube(run)
+        assert B._vol(decks["board"] & tube) < 1e-3 and B._vol(old & tube) > 5.0, run["id"]
+        assert layout["least_bend"](pts) >= layout["TUBE_BEND"]
+        assert air(pts, d, beside())[0] >= layout["TUBE_AIR"] - 1e-9
+        assert air(pts, d, beside(OLD_RIBS))[0] < 0, f"{run['id']}: the check does not see the old ribs"
+    assert air(layout["VALVE_TUBES"]["t-pump-valve"]["points_mm"], 4.0, beside(None, 238.0))[0] < 0      # nor may the comb go back
+    assert layout["least_bend"]([(0, 0, 0), (0, 13, 0), (7.3, 20.3, 0)]) > 10 > layout["least_bend"]([(0, 0, 0), (0, 5, 0), (5, 5, 0)])
+
+
+def test_the_valves_fittings_turn_free_over_the_board_deck(decks):
+    """T-0562: a thread stops where it stops, so the nut must clear the deck with a corner down too."""
+    sys.path.insert(0, str(HERE.parent))
+    from bought import ev3, kq2h03_32a as FIT
+    x, y, z = COMPONENTS["valve"]["position_mm"]
+    z += ev3.PORT_Z - ev3.HEIGHT / 2
+    for side in (-1, 1):
+        near = x + side * ev3.BASE[1] / 2                                             # the valve's flat, the fitting's shoulder
+        nut = near + side * FIT.GASKET[1]
+        px, py, pz = _in_piece("board", nut, y, z)
+        swept = B._cyl_x(py, pz, *sorted((px, px + side * FIT.HEX_H)), FIT.CORNERS / 2 + 0.4)
+        assert B._vol(decks["board"] & swept) < 1e-6, "less than 0.4 mm under a corner of the nut"
+        body = B._cyl_x(py, pz, *sorted((px, px + side * (FIT.ABOVE - FIT.GASKET[1]))), FIT.BODY_D / 2 + 0.4)
+        assert B._vol(decks["board"] & body) < 1e-6
+        floor = B.box(px - 0.5, px + 0.5, py - 1, py + 1, B.DECK_TOP - B.DECK_T, B.DECK_TOP - B.NUT_POCKET[3])
+        assert B._vol(decks["board"] & floor) == pytest.approx(floor.volume)          # 1.2 mm of plate stay over the chain
+    assert B.DECK_T - B.NUT_POCKET[3] >= 1.0

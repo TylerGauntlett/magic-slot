@@ -2004,7 +2004,7 @@
    "source": "cad/bought/ev3.py (the ports' places on the valve, T-0536)",
    "model": "kq2h03_32a",
    "replaced_by": null,
-   "note": "bom.csv has three: one in each port of the valve and a spare. Its shoulder lies on the valve's flat, 9.4 mm from the middle. Drawn with a flat of its nut down, 0.4 mm over the deck; a corner down would stand 0.2 mm into the deck (T-0555).",
+   "note": "bom.csv has three: one in each port of the valve and a spare. Its shoulder lies on the valve's flat, 9.4 mm from the middle. Drawn with a flat of its nut down; the deck has a pocket 0.8 mm deep under it, so a corner down is free as well, by 0.58 mm (T-0562).",
    "outside": false
   },
   {
@@ -2039,7 +2039,7 @@
    "source": "cad/bought/ev3.py (the ports' places on the valve, T-0536)",
    "model": "kq2h03_32a",
    "replaced_by": null,
-   "note": "bom.csv has three: one in each port of the valve and a spare. Its shoulder lies on the valve's flat, 9.4 mm from the middle. Drawn with a flat of its nut down, 0.4 mm over the deck; a corner down would stand 0.2 mm into the deck (T-0555).",
+   "note": "bom.csv has three: one in each port of the valve and a spare. Its shoulder lies on the valve's flat, 9.4 mm from the middle. Drawn with a flat of its nut down; the deck has a pocket 0.8 mm deep under it, so a corner down is free as well, by 0.58 mm (T-0562).",
    "outside": false
   },
   {
@@ -3531,7 +3531,7 @@
    "points_mm": [
     [
      262.5,
-     73,
+     73.0,
      -38.5
     ],
     [
@@ -3540,99 +3540,94 @@
      -38.5
     ],
     [
-     262.8,
-     79.6,
+     262.79,
+     79.46,
      -38.5
     ],
     [
-     263.8,
-     82.0,
+     263.64,
+     81.78,
      -38.5
     ],
     [
-     265.4,
-     84.1,
+     265.01,
+     83.85,
      -38.5
     ],
     [
-     267.5,
-     85.7,
+     266.82,
+     85.54,
      -38.5
     ],
     [
-     269.9,
-     86.7,
+     268.97,
+     86.76,
      -38.5
     ],
     [
-     272.5,
-     87.0,
+     271.35,
+     87.45,
      -38.5
     ],
     [
-     273.7,
-     87.0,
-     -38.5
+     273.71,
+     88.14,
+     -38.55
     ],
     [
-     276.3,
-     87.3,
-     -38.5
+     275.87,
+     89.35,
+     -38.71
     ],
     [
-     278.7,
-     88.3,
-     -38.5
+     277.68,
+     91.02,
+     -38.97
     ],
     [
-     280.8,
-     89.9,
-     -38.5
+     279.05,
+     93.06,
+     -39.3
     ],
     [
-     282.4,
-     92.0,
-     -38.5
+     279.91,
+     95.36,
+     -39.7
     ],
     [
-     283.4,
-     94.4,
-     -38.5
+     280.2,
+     97.78,
+     -40.14
     ],
     [
-     283.7,
-     97.0,
-     -38.5
+     280.2,
+     100.58,
+     -40.66
     ],
     [
-     283.7,
-     103.7,
-     -40.0
+     280.56,
+     103.28,
+     -41.16
     ],
     [
-     283.9,
-     105.6,
-     -40.4
+     281.62,
+     105.79,
+     -41.63
     ],
     [
-     284.7,
-     107.4,
-     -40.9
+     283.3,
+     107.95,
+     -42.03
     ],
     [
-     285.8,
-     108.9,
-     -41.3
+     285.5,
+     109.6,
+     -42.34
     ],
     [
-     287.4,
-     110.0,
-     -41.7
-    ],
-    [
-     289.1,
-     110.8,
-     -42.2
+     288.06,
+     110.64,
+     -42.53
     ],
     [
      291.0,
@@ -3651,7 +3646,7 @@
    "fidelity": "concept",
    "source": "demo/components.json (placed by T-0103 on judgement)",
    "replaced_by": "B-002 (port sizes), T-0089",
-   "note": "Until T-0555 one 5 mm silicone tube was drawn from the pump to the valve, through the comb of lever connectors; the fitting takes a 4 mm tube only. It passes between that comb (to x 281) and the motor cables' coil (from x 286). Its last bend, into the valve's fitting, is drawn at 7.3 mm: the tube's maker allows 10, for which the comb would stand 3 mm further left. That bend also crosses one of the deck's ribs, x 285 to 287, 6 mm high, which cad has yet to open for it (finding T-0555)."
+   "note": "Until T-0555 one 5 mm silicone tube was drawn from the pump to the valve; the fitting takes a 4 mm tube only. Every bend is drawn at 10.6 mm; the tube's maker allows 10. It passes between the comb of lever connectors (to x 276 since T-0562) and the motor cables' coil (from x 286), sinks 4 mm on the way to the valve's port and goes through the opening in the deck's rib at x 285 to 287. Its room and its bends are held by lanes/mech/base_layout.py (T-0562)."
   },
   {
    "id": "t-valve-tee",
@@ -3685,7 +3680,7 @@
    "fidelity": "concept",
    "source": "demo/components.json (placed by T-0103 on judgement)",
    "replaced_by": "T-0089",
-   "note": "Straight from the fitting in the valve's OUT to the tee. It crosses one of the deck's ribs, x 343.5 to 345.5, 6 mm high, which cad has yet to open for it (finding T-0555)."
+   "note": "Straight from the fitting in the valve's OUT to the tee, through the opening in the deck's rib at x 343.5 to 345.5 (T-0562); its room is held by lanes/mech/base_layout.py."
   },
   {
    "id": "t-tee-sensor",
