@@ -2574,3 +2574,12 @@ Smaller calls, each cheap to reverse; the finding named has the alternative and 
 | **C-2550** | When both open and minus run the pump the same (T-0556) (T-0556) | Leave the wire open and taped | Tie it to minus, so that it cannot pick up noise | One lever connector, already in the order |
 | **C-2551** | How plus is tried (T-0556) (T-0556) | Through a 10 kΩ resistor, a new part of a few cents | Directly, as the maker shows for other pumps, at the risk of a $75.20 pump | Leave the resistor out |
 | **C-2552** | The two wires never used (T-0556) (T-0556) | Taped singly, never joined to the board | Read the speed output, to know that the pump turns | A spare input, a level shift and firmware |
+| **C-2553** | Boxes or real shapes in the sweep (T-0554) | Both: the box is the room a seat keeps, so nothing held before is let go | Real shapes only, which would let a move into the room round a part | One line in `collide.py` |
+| **C-2554** | Where the check runs (T-0554) | Inside the `collide` job | A job of its own, which builds cad's solids again | A few lines in `demo.yml` |
+| **C-2555** | The job's time limit (T-0554) | 25 min, because a slow runner could now come near 20 | Leave it at 20 | One number in `demo.yml` |
+| **C-2556** | A misfit an open task owns (T-0554) | Allowed up to a stated size, and red once the task is done | Red until it is fixed, which stops every other pull request | One table entry |
+| **C-2557** | The lift's home lever, which rides on every level's ceiling (T-0554) | Goes through the moves pressed down; no clearance is reported for it | Leave the lever out of the sweep | One rule in `as_bought.py` |
+| **C-2558** | The wrong places on the page (T-0554) | Moved now, though T-0559 was to do it | List them as known misfits until then | None |
+| **C-2559** | What stops the plunger after 4 mm (T-0557) | The hub's top on the carriage's steel face: no part added | A 10 mm washer between cup and neck, stopping under the cage: works without the carriage, but adds a part and a second joint that can leak | Reprint the plunger (3.5 g), buy a washer |
+| **C-2560** | Where the extra 1 mm of thread goes (T-0557) | A longer neck; the lip stays where it was | Leave the print and let the lip sit 1 mm higher, then move the twin, the posts and the lift's figures | Reprint the plunger, and re-run every check that uses the lip |
+| **C-2561** | How the fitting may stand once screwed in (T-0557) | Any turn is safe | Tell the builder which way the button must point | None |

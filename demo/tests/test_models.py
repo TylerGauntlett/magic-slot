@@ -116,10 +116,10 @@ def test_the_air_parts_are_drawn_whole_and_the_cup_moves_with_the_head(built, op
     assert moved[0] == moved[1] == [50, 20, 0] and moved[2] == [0, 0, 0]
 
 
-def test_seven_switches_and_two_springs_name_a_model_and_pass():
+def test_seven_switches_and_the_plungers_spring_name_a_model_and_pass():
     c = comps()
     named = {e["id"]: e["model"] for e in c["components"] if e.get("model")}
-    assert sorted(named.values()).count("d2f_01fl") == 7 and sorted(named.values()).count("s016_spring") == 2      # the plunger's; the tray springs went with the pop (T-0134)
+    assert sorted(named.values()).count("d2f_01fl") == 7 and sorted(named.values()).count("s016_spring") == 1      # the plunger's (cad's head has one, T-0554); the tray springs went with the pop (T-0134)
     _, problems = build.loose_models(FOLDER, models(), c)
     assert problems == []
 
@@ -170,9 +170,9 @@ def test_the_page_draws_the_models_and_moves_them_by_the_frames(built, open_page
     for cid, name, tris, lever in drawn:
         by.setdefault(name, []).append(cid)
         assert tris == lm[name]["bodies"]["body"]["triangles"] and lever == (name == "d2f_01fl"), cid
-    # seven switches, two plunger springs and the T8 nut (T-0151); the pinion is cad's own instance since T-0190
+    # seven switches, the plunger's spring and the T8 nut (T-0151); the pinion is cad's own instance since T-0190
     # the boards and the power parts (T-0535) and the air parts (T-0536), one each, but for the valve's two fittings (T-0555)
-    assert {k: len(v) for k, v in by.items()} == {"d2f_01fl": 7, "s016_spring": 2, "t8_nut": 1, **{k: 1 for k in (*BOARDS.values(), *AIR.values())}, "kq2h03_32a": 2}
+    assert {k: len(v) for k, v in by.items()} == {"d2f_01fl": 7, "s016_spring": 1, "t8_nut": 1, **{k: 1 for k in (*BOARDS.values(), *AIR.values())}, "kq2h03_32a": 2}
 
     def state(i):
         return page.evaluate(f"""(() => {{ go({i}, true); applyPose(to); const out = {{}};

@@ -204,7 +204,7 @@ second, real card pictures on the published page (C-1971), the filled machines' 
 - The starter growing by a column and counting itself (decision 5), then the twin's replay of filing and retrieval, with the enclosure Closed, X-ray or off.
 - Motion: the three steppers, track rail and top guide rail, the cart
   plate and its four wheels, the mast column, lift motor, coupler, leadscrew and nut, the lift carriage plate and its
-  four wheels, the beam with its MGN7H rail, the reach motor, pulley, idler and belt, the track pinion, and the head's two springs.
+  four wheels, the beam with its MGN7H rail, the reach motor, pulley, idler and belt, the track pinion, and the head's spring.
 - Electronics, power, pneumatics, camera: control board, Pi and its card, camera, two light strips with their leads,
   the lights regulator (S-057), pump, valve, tee, vacuum sensor (the SparkFun board, S-049), cup and fitting, the valve's two
   fittings, the 24 V adapter outside with its mains cord, the DC jack, the Pi's wall plug.
@@ -219,7 +219,7 @@ second, real card pictures on the published page (C-1971), the filled machines' 
 | --- | --- | --- | --- | --- | --- |
 | 0 | Rails, mast, motors | 6 (2 rails, mast: S-023; lift and track NEMA 17, reach NEMA 11) | **models** (`vslot2020`, `nema17`, `nema17_39`, `nema11`) | shafts turn with their axis, in a stated sense | T-0127, T-0168, done |
 | 1 | Micro switches | 7 (X, Y, Z home, cup, 3 tray seated; S-015) | **models** (`d2f`): case, holes, lugs, lever | lever: `down` (cup), tray `slide` 0 (trays), HOME frame (X and Y home); Z home stands at one angle | T-0133, T-0218, done |
-| 2 | Springs | 2 (plunger; S-016) | **models** (`s016`): 25.48 coils | length: −1 mm on `down` | T-0133, done |
+| 2 | Springs | 1 (plunger; S-016; the second is a spare) | **models** (`s016`): 25.48 coils | length: −1 mm on `down` | T-0133, done |
 | 3 | Reach drive and roller | 6 (reach rail, pulley, tip idler, roller pin, two roller bearings) | **models** (`mgn7`, `gt2_16t`, `f623zz`, `dowel`, `mr52zz`) | with the lift and reach | T-0168, T-0147, done |
 | 4 | Track drive | 1 part (pinion, S-044); belt and idler removed (ADR-0027) | **model** (`khk_ss1_20a`), with this lane's plain cylinder drawn over it | turns with the track motor's shaft | T-0151, T-0190, done but for the cylinder |
 | 5 | V-wheel gantries | 10 (2 plates, 8 wheels) | **models** (`v_wheel`; the plates in `retriever_envelope.py`) | with the cart and the lift; the wheels do not roll | T-0453, done |
@@ -249,7 +249,6 @@ Checked line by line against `main` on 2026-12-29 (T-0504).
 - The pump's ports and the lengths of its parts are `[assumed]` until B-002: its maker publishes the outside box only (T-0536).
 - The tee stands on the deck, 10.3 mm higher than the room cad and the collision sweep keep for it; nothing moves there. How it is
   held, and how the tube turns into the fitting on the head, are not drawn by cad (finding T-0536).
-- The cup is drawn with its lip where cad has it; its real thread is 1 mm longer than cad's, which shows as a 1 mm gap under the plunger (finding T-0536).
 - Heights on the control board, the DC jack's body and the Pi's microSD slot are `[assumed]` in their models: no page read gives them (T-0535).
 - The lights regulator's DIN-rail feet and the Pi's sockets stand outside the boxes the collision sweep keeps for them, by up to 3.9 mm
   (finding T-0535: no move comes near either).
@@ -290,7 +289,7 @@ BOM coverage check or the conflicts list; moving the positions out of the repo's
   owners fails too (T-0504). Since T-0111 the
   `demo` workflow runs every test in `demo/tests`, including the page in headless Chromium: no console error, and a
   real click on a bought part and on a printed piece identifies it.
-- 50 of 90 envelopes rest on a looked-up page (`[verified`); 40 are `[assumed]` (T-0111: every `[verified]` tag now cites the page and the date, and a test holds this sentence to the file). No position is proven: nothing has been built.
+- 49 of 89 envelopes rest on a looked-up page (`[verified`); 40 are `[assumed]` (T-0111: every `[verified]` tag now cites the page and the date, and a test holds this sentence to the file). No position is proven: nothing has been built.
 
 ## Judgment calls
 

@@ -214,3 +214,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0469: the guide's `OPEN` on filament (chapter 0's parts table) can name S-086 for black PLA, S-087 for the five PETG pieces and S-081 for the grey ones; → see `lanes/bom/findings/T-0469.md`
 - from T-0325: `SETUP.md`'s "When to calibrate the camera again" stands. → see `lanes/vision/findings/T-0325.md`
 - from T-0326: renaming chapter "Rail onto the wall, lids and back covers", or its steps "Lower the rail and its three frames onto the wall" and "Push the rail toward the lift tower until it stops", turns `demo` / `collide` red until `FIRST_BUILD` in `si… → see `lanes/sim/findings/T-0326.md`
+- from T-0329: a merged guide edit makes `guide pages` warn on every later pull request that starts it, until a new release is pinned. → see `lanes/fw/findings/T-0329.md`

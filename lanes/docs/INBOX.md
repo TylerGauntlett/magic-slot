@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0329: a merged guide edit makes `guide pages` warn on every later pull request that starts it, until a new release is pinned. → see `lanes/fw/findings/T-0329.md`
 - from T-0331: B-006 cites guide steps 2.5, 3.7, 3.8, 8.5, 23.4, 23.6, 24.2 and 24.3 by number and most by title: a renumbering has to follow here → see `lanes/qa/findings/T-0331.md`
 - from T-0333: guide step 8.3's `OPEN` is closed here (a snap that will not go in, or breaks), and the supports table says to leave the socket's two strips bare → see `lanes/cad/findings/T-0333.md`
 - from T-0472: chapter 21 of `ASSEMBLY.md` is still unwritten and says nothing is drawn; → see `lanes/cad/findings/T-0472.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0552: assembly steps 4.9, 5.6 and 18.2 reworded, nothing renumbered. → see `lanes/cad/findings/T-0552.md`
 - from T-0555: the two fittings go into the valve before the valve goes onto the deck, each ending with a flat of its nut level with the valve's underside (T-0414's plumbing) → see `lanes/demo/findings/T-0555.md`
 - from T-0556: the pump has five wires and a way round; the `OPEN` at `W06` says so since #785's review; the steps are T-0414's. → see `lanes/elec/findings/T-0556.md`
+- from T-0557: `ASSEMBLY.md` steps 13.4 and 13.7 were wrong about the head; corrected in #787's review, nothing left to do. → see `lanes/cad/findings/T-0557.md`

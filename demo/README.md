@@ -145,7 +145,9 @@ every part by how settled it is (concept, designed, proven), and clicking a part
   and `HOME` from everywhere, against cad's 51 printed pieces and the two rails. Any interference fails CI and names
   the envelope, the part and the move; the step summary lists the smallest clearance per move class.
   `simulation/blueprint/test_collide.py` proves it catches ADR-0015's retract-into-the-corridor move. The bought parts
-  in `components.json` are not obstacles yet (their positions are concept, T-0110).
+  in `components.json` are swept twice, as the box their seat keeps and as their model from `cad/bought/`; the same models
+  are set against everything cad draws where they stand (`simulation/blueprint/as_bought.py`, T-0554). The step summary
+  opens with that result and names the parts whose size nobody has read yet.
 - **README pictures, rendered by CI (T-0083).** `demo/preview.py` renders `preview-closed.png` and `preview-xray.png`.
   Nobody runs it by hand: on every push to `main` the `demo` workflow's `pictures` job renders them from the page it
   just built and publishes them to the `blueprint-pictures` branch (`demo/publish_pictures.sh`), which the main
