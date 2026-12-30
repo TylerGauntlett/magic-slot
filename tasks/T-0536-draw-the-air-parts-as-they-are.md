@@ -3,13 +3,13 @@ id: T-0536
 title: Draw the air parts on the page as they are, with the pump and valve recognisable at their published sizes
 lane: demo
 phase: F1
-status: todo
+status: claimed
 priority: 2
 model: opus
 depends_on: [T-0524]
 needs: none
 outputs: [cad/bought/, demo/components.json, lanes/demo/RECORD.md, lanes/demo/findings/T-0536.md]
-claimed_by:
+claimed_by: R-20261230-0348-worker-T-0536
 ---
 
 ## Goal
