@@ -502,6 +502,9 @@ def loose_models(folder: Path, models: dict, comps: dict | None) -> tuple[dict, 
             m["bodies"][body] = b
         if "body" not in m["bodies"]:
             problems.append(f"model {name}: no body mesh")
+        whole = sum(b["mesh_bytes"] for b in m["bodies"].values())
+        if len(m["bodies"]) > 1 and whole > MODEL_MAX_BYTES:              # several bodies are still one bought part (T-0535)
+            problems.append(f"model {name}: its {len(m['bodies'])} meshes are {whole} bytes together, over the {MODEL_MAX_BYTES} a bought part may take (ADR-0026 decision 6)")
         out[name] = m
     for e in (comps or {}).get("components", []):
         name = e.get("model")

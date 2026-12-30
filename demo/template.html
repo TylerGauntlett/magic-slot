@@ -722,6 +722,10 @@ for (const e of CP.components) {
       lever.position.copy(v3(mv.lever.hinge_mm)); lever.userData = { axis: v3(mv.lever.about).normalize(), free: mv.lever.free_deg, pressed: mv.lever.pressed_deg };
       mesh.add(lever);
     }
+    for (const [b, body] of Object.entries(lm.bodies)) if (b !== "body" && !mv[b]) {   // the rest of the part, fixed to it, each body in its own colour (T-0535)
+      const o = new THREE.Mesh(bodyGeo(e.model, b), modelMat(body.colour));
+      o.castShadow = o.receiveShadow = true; mesh.add(o);
+    }
     if (mv.body) spring = { axis: v3(mv.body.axis).normalize(), free: mv.body.free_mm, solid: mv.body.solid_mm, drawn: sz };
   } else {
     const geo = e.shape === "cyl" ? new THREE.CylinderGeometry(sx / 2, sx / 2, sz, 20) : new THREE.BoxGeometry(sx, sz, sy);
@@ -1054,7 +1058,7 @@ function setFidelity(on) {
   fidelity = on; restyle();
   for (const m of partMeshes) {                 // a bought part: by how settled its place is
     const comp = m.userData.comp;
-    for (const o of m.userData.lever ? [m, m.userData.lever] : [m]) {
+    for (const o of [m, ...m.children.filter(o => o.isMesh)]) {      // a model's other bodies too: a lever, a socket
       if (on) { if (!o.userData.orig) o.userData.orig = o.material; o.material = (comp.fidelity === "concept" ? fidGlass : fidMat)[comp.fidelity]; }
       else if (o.userData.orig) { o.material = o.userData.orig; o.userData.orig = null; }
     }
