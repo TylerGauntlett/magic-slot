@@ -26,7 +26,7 @@ The cup's thread is 5.0 mm long and cad draws 4.0, so a cup screwed home has its
 - [x] `CUP_THREAD` and `CUP_TOP` carry the verified figures, and the lip stands where the twin and the peel posts want it; the finding says which side moved and why.
 - [x] The fitting's real shape, button included, clears the cage at every height of the plunger, by a clearance the finding states with its tag; a check in `cad` holds it.
 - [x] Every figure elsewhere that rests on the lip's height or the thread (twin, ICD-01, B-002, demo's 1 mm gap) is updated here or named under Impacts.
-- [x] `cad`, `demo`, `sim twin`, `release checks`, `board` pass.
+- [ ] `cad`, `demo`, `sim twin`, `release checks`, `board` pass.
 - [x] Finding with evidence tags, Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
 
 ## Out of scope
