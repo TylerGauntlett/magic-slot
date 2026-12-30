@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0311: ICD-02 section 7 names `PI_SHELF`, `PI_STANDOFF`, `SENSOR_*` and `STRAPS` under the bases; → see `lanes/cad/findings/T-0311.md`
 - from T-0305: the lugs face the tower at X +91.3, z −3.3 to −13.5, y 233: `W14`'s wires start there → see `lanes/cad/findings/T-0305.md`
 - from T-0308: cut the **back** reeds' own leads to about 40 mm, not 60. → see `lanes/cad/findings/T-0308.md`
 - from T-0310: leave 30 mm of slack in the loop's wires where they go from the base into a joint frame's post, and do not glue them into the post: the frame moves 27 mm with its wires on → see `lanes/cad/findings/T-0310.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0552: ICD-02 section 7: which way the regulator lies; → see `lanes/cad/findings/T-0552.md`
 - from T-0554: `bins_out.py` reads the same obstacles, so column 2's bins are now also held clear of the real shapes; → see `lanes/sim/findings/T-0554.md`
 - from T-0562: base 2's three lever connector cells stand at x 233 to 276 (was 238 to 281); → see `lanes/cad/findings/T-0562.md`
+- from T-0309: `cable_runs.py` reads the base's channels and the pocket from cad; → see `lanes/cad/findings/T-0309.md`

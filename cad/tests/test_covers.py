@@ -19,9 +19,10 @@ def wall():
 
 
 def _back_area(pieces):
+    """verify()'s look at the back: through to the posts' backs, since the plug's pocket is closed only there (T-0309)."""
     lo_y = B.LIP_Y0 - 0.1
-    hi = [B.P.BLOCKS_WIDE * B.W + B.CAP, B.Y_BACK + B.SHELL, B.NZ * B.H + B.LID_T]
-    depths = (0.1 + B.LIP_T / 2,) + tuple(B.Y_BACK - lo_y + d for d in B.WALL_DEPTHS)
+    hi = [B.P.BLOCKS_WIDE * B.W + B.CAP, B.FRAME_Y1, B.NZ * B.H + B.LID_T]
+    depths = (0.1 + B.LIP_T / 2,) + tuple(B.Y_BACK - lo_y + d for d in B.WALL_DEPTHS) + (B.FRAME_Y1 - lo_y - B.POST_SKIN / 2,)
     area = 0.0
     for c in range(B.P.BLOCKS_WIDE):
         area += B.see_through([c * B.W, lo_y, -B.BASE_H], [(c + 1) * B.W, hi[1], hi[2]], 1, pieces, depths)

@@ -431,8 +431,21 @@ END_REED_BOSS = (2 * END_REED_Y, END_REED_IN + REED_SEAT_L / 2 + 1.0, 12.0)   # 
 WIRE_D = 1.2                  # mm the 28 AWG loop wire over its insulation [verified: https://www.pololu.com/product/2610, 2026-12-11, S-077]
 WIRE_CLEAR = 0.6              # mm added to a channel's width [assumed] (print tolerance; ICD-02)
 CH_DEEP = 1.5                 # mm every channel's depth (ICD-02)
-CH_WIRES = {"lintel": 2, "strut": 2, "post": 3, "end": 2}   # wires drawn for; the test reads cable_runs.py's counts
+CH_WIRES = {"lintel": 2, "strut": 2, "post": 3, "end": 2, "base": 2}   # wires drawn for; the test reads cable_runs.py's counts. No
+                              # run carries more than two (T-0289): the post is drawn for three, and stays so
 CH_W = {k: n * WIRE_D + WIRE_CLEAR for k, n in CH_WIRES.items()}       # 3.0, the post's 4.2
+# In a bin's base (T-0309): a groove in the floor's top and a channel up the rear wall's inner face, for the plug's lead.
+BASE_CH_X = W - 6.0           # 210: their middle; between the deck (to x 201) and the side wall (from 213), under the plug's pocket (ICD-02)
+BASE_CH_Y0 = 82.0             # mm the groove's front end: the lead's sleeved joints lie on the floor in front of it (ICD-02, T-0400)
+# The plug's pocket in the post's foot (ICD-02 section 6 "The plug's room", T-0362; drawn by T-0309). x from the seam, z from the foot.
+PLUG_POCKET = (8.0, 4.0, 55.0)   # mm wide, deep, tall: x -10 to -2, y 241 to 245 [assumed: B-006 step 3.12 measures the joined plug]
+POST_SKIN = POST_T - PLUG_POCKET[1]   # 2: what is left of the post behind the pocket, y 245 to 247
+PLUG_SOLE = 3.0               # mm of foot left under the pocket: without it the post would stand on the left-hand base with a few mm2
+PLUG_NOTCH_FOOT = (4.0, 2.0)  # mm wide, deep: the lead's way up through the sole, open to the front; 0.5 a side and in depth over the base's channel
+PLUG_LIP = (1.2, 3.0)         # mm the lip on the pocket's left edge: along x, and its front face behind y 241 (the back cover's inner side is 244)
+PLUG_BARS = ((7.5, 12.5), (28.0, 33.0), (48.0, 53.0))   # mm from the foot: three bars across the pocket's front, fixed at the right and free at
+                              # the left; the plug goes in between the first two (15.5 for about 12), its lead behind all three
+PLUG_BAR_T = 1.2              # mm a bar's thickness, y 241 to 242.2: nothing stands in front of y 241 (the mast passes at 239)
 
 # The Z home line and the lift's stop in the tower (ADR-0020, ADR-0016 Amendment 4 D4, T-0198, T-0228; drawn by T-0253).
 # The lift's home switch rides on the beam root with its lever's tip A at Y_bin 179.85; at travel height the lever rides,
@@ -1206,6 +1219,10 @@ def build_frame():
         f += leg
     for cut in frame_channels():
         f -= cut
+    pocket, bars = plug_pocket()
+    f -= pocket
+    for bar in bars:
+        f += bar
     return f
 
 
@@ -1239,14 +1256,32 @@ def frame_channels():
     """The cover loop's channels in the piece that stays (T-0270), frame frame; the strut's own runs on in front of it.
     Both centred on the seam, between the two hook tabs (whose roots start 2.2 mm out): along the underside from over the
     lintel's channel (y LID_REED_Y) to the post, passing under the joint, and down the post's front face (the machine's
-    inside, behind the corridor) its whole height, CH_W["post"] wide (ICD-02's 4.2 mm: three wires at its top). The back
+    inside, behind the corridor) to the top of the plug's pocket (`plug_pocket()`), CH_W["post"] wide (4.2 mm; two wires run in it). The back
     reed's two wires leave the post's channel at the rail's centre height and cross the 2 mm to the rail's rear slot in the
     open. Over the rail the channel is a tunnel above the rib, through the snap's legs. On the post's back face a channel
     joined to the inside would be a line of sight into the machine (verify())."""
     ws, wp = CH_W["strut"] / 2, CH_W["post"] / 2
     strut = box(-ws, ws, JOINT_Y - 0.01, Y_BACK + CH_DEEP, -0.01, CH_DEEP)
-    post = box(-wp, wp, Y_BACK - 0.01, Y_BACK + CH_DEEP, -NZ * H - 0.01, 0.01)
+    post = box(-wp, wp, Y_BACK - 0.01, Y_BACK + CH_DEEP, -NZ * H + PLUG_SOLE + PLUG_POCKET[2] - 0.01, 0.01)
     return [strut, post]
+
+
+def plug_pocket():
+    """The room for the loop's plug and its folded lead in the post's foot (T-0309), frame frame: (cut, bars).
+
+    PLUG_POCKET, open to the front, over a sole with a notch for the lead that comes up the base's rear wall. Its left side is
+    open too, but for the lip at the back: the back cover's edge closes it. The right side runs out at 45 degrees toward the
+    front, because the frame prints on its left face; the post's channel opens onto that slope at the pocket's top. The bars
+    are fixed at their right ends and print as uprights from the plate. Between a bar and the lip 1.8 mm is open: a wire goes
+    in behind the bar there, one at a time, and the back cover then closes that way out."""
+    wide, deep, tall = PLUG_POCKET
+    x0, x1, y0, y1, foot = -FRAME_HALF, -FRAME_HALF + wide, Y_BACK, Y_BACK + deep, -NZ * H
+    z0 = foot + PLUG_SOLE
+    cut = _prism_z([(x0 - 0.01, y0 - 0.01), (x1 + deep + 0.01, y0 - 0.01), (x1, y1), (x0 + PLUG_LIP[0], y1), (x0 + PLUG_LIP[0], y0 + PLUG_LIP[1]),
+                    (x0 - 0.01, y0 + PLUG_LIP[1])], z0, z0 + tall)
+    mid, (nw, nd) = BASE_CH_X - W, PLUG_NOTCH_FOOT
+    cut += box(mid - nw / 2, mid + nw / 2, y0 - 0.01, y0 + nd, foot - 0.01, z0 + 0.01)
+    return cut, [box(x0, x1 + deep, y0, y0 + PLUG_BAR_T, foot + a, foot + b) for a, b in PLUG_BARS]
 
 
 def frame_wedges():
@@ -1625,6 +1660,8 @@ def build_base(width=W, end=None):
     else:
         b += _seam_saddle(width)
         b += _rack.rack(base_h=BASE_H, shell=SHELL)                        # the track's rack curb (ADR-0027, T-0167)
+    for cut in base_channels(end):                                         # the cover loop's wires (T-0309)
+        b -= cut
     for t in _tongues(_end_runs(width, end == "cap") if end else BIN_FRONT_RUNS + PANEL_RUNS, BASE_H):
         b += t
     return b
@@ -1769,6 +1806,21 @@ WIRE_NOTCH = (30.0, 40.0, 6.0)   # mm y0, y1, height of the notch at floor level
                               # the trough, for the 24 V pair, the X home pair and the Pi's cord (ICD-02 section 7: 10 x 6 mm in y 20 to 60) [assumed]
 PLUG_NOTCH = (29.0, 45.0, 10.0)  # mm the same notch where the Pi cord's plug passes too, between the tower base and base 1 (T-0412): 16 x 10,
                               # so the 12 x 6.65 plug goes over the 24 V pair lying in it [pair assumed]
+
+
+def base_channels(end=None):
+    """The cover loop's channels in a base (T-0309, ICD-02 section 6), base frame; an end base drawn as the tower.
+
+    A bin's base: a groove in the floor's top from BASE_CH_Y0 back to the rear wall, and up that wall's inner face to its top,
+    where the notch in the post's foot goes on. It runs under the rack's curb and the seam saddle as two short tunnels, so the
+    lead's bare end is led in from behind before it is soldered. An end base: the end segments' groove in the outer wall
+    (`end_reed_cuts()`), carried on down to the floor. Each leaves half of its 3 mm wall or floor."""
+    if end:
+        w = CH_W["end"] / 2
+        return [box(SHELL - CH_DEEP, SHELL + 0.01, END_REED_Y - w, END_REED_Y + w, SHELL, BASE_H + 0.01)]
+    w = CH_W["base"] / 2
+    return [box(BASE_CH_X - w, BASE_CH_X + w, BASE_CH_Y0, Y_BACK + CH_DEEP, SHELL - CH_DEEP, SHELL + 0.01),
+            box(BASE_CH_X - w, BASE_CH_X + w, Y_BACK - 0.01, Y_BACK + CH_DEEP, SHELL - CH_DEEP, BASE_H + 0.01)]
 
 
 def _loop_notch(xa, xb):
@@ -3025,8 +3077,9 @@ def verify():
     front_depths = (0.05, 0.5, 1.3, 2.5, 3.4, 4.5, SHELL + CLIP_Y1 + 0.4)   # wall, pane, clip, neck, and behind the clip slots
     cols = [lo[0]] + [c * W for c in range(nx + 1)] + [hi[0]]                # checked one module column at a time
     back_y0 = LIP_Y0 - 0.1                                                     # the covers, and the lid lip behind their heads
-    back_depths = (0.1 + LIP_T / 2,) + tuple(hi[1] - SHELL - back_y0 + d for d in WALL_DEPTHS)
-    faces = {"front": (1, lo[1], lo[1] + SHELL + CLIP_Y1 + 0.5, front_depths), "back": (1, back_y0, hi[1], back_depths),
+    back_depths = (0.1 + LIP_T / 2,) + tuple(hi[1] - SHELL - back_y0 + d for d in WALL_DEPTHS) + (posts - back_y0 - POST_SKIN / 2,)
+    # The back is looked through to the posts' backs, 3 mm behind the covers: the plug's pocket is closed there, at y 245 to 247 (T-0309).
+    faces = {"front": (1, lo[1], lo[1] + SHELL + CLIP_Y1 + 0.5, front_depths), "back": (1, back_y0, posts, back_depths),
              "left": (0, lo[0], lo[0] + SHELL, WALL_DEPTHS), "right": (0, hi[0] - SHELL, hi[0], WALL_DEPTHS),
              "bottom": (2, lo[2], lo[2] + SHELL, WALL_DEPTHS), "top": (2, hi[2] - SHELL, hi[2], WALL_DEPTHS)}
     import screen_frame as SF                                                  # the screen's screws and display close what
