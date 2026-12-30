@@ -393,6 +393,9 @@ is in [`human/calls/CALLS.md`](calls/CALLS.md).
 | **C-2516** | Which way the 24 V adapter lies on the table (T-0535) | Its cord's end toward the jack, so the lead can be drawn whole | Leave it, with a lead that ends in the air | One rotation and two runs in `demo/components.json` |
 | **C-2517** | How the control board's connectors get their heights (T-0535) | `[assumed]` usual ones, since they meet no other part | Measure the maker's STEP model in a CI job | One job and a few numbers in `skr_mini_e3.py` |
 | **C-2518** | Colours (T-0535) | The Pi's supply white, the control board black, the Pi green, all `[assumed]` | Black supply | One line a model |
+| **C-2519** | A stop during the machine's first moves (homing, counting) (T-0545) | As any stop: up to 10 s for the move to end, then the program leaves | Cut the first moves short at once | A check inside `Machine`'s start-up; a few lines, and the state machine's document |
+| **C-2520** | A second Ctrl-C while the program is stopping (T-0545) | Ignored; it leaves within the limits above | The second one ends it at once | One line in `stop()` |
+| **C-2521** | A program asked to stop before it was whole (T-0545) | Exit status 0, so systemd does not start it again | A status of its own | One line, and the unit |
 
 <!-- calls:previous -->
 The run before: C-2438 to C-2488, in [`human/calls/CALLS.md`](calls/CALLS.md).
