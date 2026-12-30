@@ -3,7 +3,7 @@ id: T-0520
 title: Give the twin the firmware's look at the track on every fifth level change, and say whether HOME every 50 cards may grow
 lane: sim
 phase: F1
-status: review
+status: done
 priority: 3
 model: opus
 depends_on: [T-0493, T-0494, T-0519]
