@@ -3,7 +3,7 @@ id: T-0541
 title: Draw the valve's two screw holes in the board deck and move the pump's collars in, from the published sizes, and put the screws in the register
 lane: cad
 phase: F1
-status: claimed
+status: review
 priority: 2
 model: opus
 depends_on: [T-0534]
