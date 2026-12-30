@@ -47,6 +47,7 @@ THREADS = {
     ("valve", "metal", "valve_screw*"): (16.0, "cad", f"{_THREAD}: #6-32"),
     ("valve-fitting-*", "body", "valve: metal"): (16.0, "demo", f"{_THREAD}: #10-32"),
 }
+# The pull request that clears a misfit takes its line out here: an entry nothing meets fails, and so does one whose task is done.
 KNOWN: dict[tuple[str, str, str], tuple[float, str, str]] = {
     ("cup-fitting", "button", "pick_head"): (0.2, "T-0557", "at the plunger's hard stop the 10 mm release button meets the cage's slot, cut for the 9.24 mm nut (T-0536)"),
 }

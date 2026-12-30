@@ -99,12 +99,10 @@ def test_the_lifts_switch_goes_through_the_moves_pressed_by_its_ceiling(mine):
     assert A._box(lever.in_moves)[5] < lever.box[5] - 1.0
 
 
-def test_the_plungers_rise_is_looked_at(mine, monkeypatch):
-    """The fitting's button in the cage's slot at the hard stop (T-0557) is found, and is red without its entry in KNOWN."""
-    found = [h for h in A.hits(C, mine, {"cup-fitting"}) if h.when.startswith("the plunger risen 4")]
-    assert [(h.piece, h.other) for h in found] == [("cup-fitting: button", "pick_head")]
-    monkeypatch.setattr(A, "KNOWN", {})
-    assert A.judge(found, full=False)["interferences"] == found
+def test_the_plungers_rise_is_looked_at(mine):
+    """A fitting that is clear of the cage at rest and meets it as the plunger rises is found: planted 1.5 mm higher in its side."""
+    got = _changed(mine, "cup-fitting", _shift(0, 0, 1.5))
+    assert any(h.when.startswith("the plunger risen 4") and h.other.startswith("pick_head") for h in got), got
 
 
 def test_an_entry_allows_no_more_than_it_says_and_does_not_outlive_its_reason():
