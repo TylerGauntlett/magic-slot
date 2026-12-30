@@ -3,7 +3,7 @@ id: T-0559
 title: Put the cup switch and the plunger's spring on the page where the pick head has them
 lane: demo
 phase: F1
-status: todo
+status: dropped
 priority: 3
 model: opus
 depends_on: [T-0557]
@@ -33,3 +33,5 @@ The page draws the cup switch at (13, 11.5) mm from the cup's axis and two plung
 The head's own shape (T-0557).
 
 Created by R-20261230-0651-reviewer (2026-12-30) from the review of T-0536 (#775).
+
+Dropped by R-20261230-1337-reviewer (2026-12-30): T-0554 (#792) did it. Switch and spring stand where `cad/parts/pick_head.py` has them, held by `simulation/blueprint/test_as_bought.py`; cad's head and B-002 use one spring, the second S-016 in the register is the spare. T-0557 (#787) moved neither.
