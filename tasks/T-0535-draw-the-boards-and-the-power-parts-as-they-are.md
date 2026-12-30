@@ -3,7 +3,7 @@ id: T-0535
 title: Draw the boards and the power parts on the page as they are, not as boxes
 lane: demo
 phase: F1
-status: review
+status: done
 priority: 2
 model: opus
 depends_on: [T-0524]
