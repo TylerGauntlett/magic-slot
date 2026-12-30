@@ -1,0 +1,35 @@
+---
+id: T-0572
+title: Take the slicer's grams and minutes over for every piece changed since 2026-12-29, once the last printed piece has changed
+lane: cad
+phase: F1
+status: todo
+priority: 3
+model: opus
+depends_on: [T-0309, T-0558, T-0561]
+needs: none
+outputs: [cad/sliced.json, release/print/print-plan.md, lanes/cad/findings/T-0572.md]
+claimed_by:
+---
+
+## Goal
+
+Eight printed pieces changed on 2026-12-30 (T-0541, T-0552, T-0557, T-0562) and the bases change again with T-0561 and T-0309. `cad/print_set.py` scales their grams and minutes by volume and marks them `~`. After this task the print plan carries the slicer's own figures for the pieces as they will be printed.
+
+## Context
+
+- `.github/workflows/print-slice.yml`: by hand only, about 13 min; its head says how a run's figures are taken over (`cad/sliced.json`, then `python3 cad/print_set.py --write`). Dispatch it on `main` after this task's `depends_on` have merged (ladder rung 2).
+- C-2569: the synthesizer did not run it on 2026-12-30 because pieces were still to change.
+
+## Acceptance criteria
+
+- [ ] `print slice` has run at a commit of `main` that holds T-0309, T-0558 and T-0561, and its run is named in the finding.
+- [ ] `cad/sliced.json` and `release/print/print-plan.md` carry its figures; no row of the plan is marked `~`.
+- [ ] `cad` and `release checks` pass; the filament rows of the register still cover the plan's total, or the finding names the row that does not (bom).
+- [ ] Finding with evidence tags, Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
+
+## Out of scope
+
+Changing any part.
+
+Created by R-20261230-1704-synthesizer (2026-12-30) from the order point reading at d5792308 (run 52798461354: 11 lines met, OP-10 not met for the guide pin only, OP-11 and OP-14 by hand).
