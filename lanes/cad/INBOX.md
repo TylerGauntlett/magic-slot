@@ -62,3 +62,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0556: the maker's older catalogue has a dimensional drawing of the KVP04 on printed p. → see `lanes/elec/findings/T-0556.md`
 - from T-0554: a seat that a bought part does not fit now turns `collide` red. → see `lanes/sim/findings/T-0554.md`
 - from T-0557: T-0558 starts from the fitting's axis at z 30.9; → see `lanes/cad/findings/T-0557.md`
+- from the synthesizer (R-20261230-1704-synthesizer): (proposed) Apex's published remanence in place of the assumed 1.40 T in `magnet_pull.py`, with the next task that opens the file; → see `lanes/bom/findings/T-0514.md`

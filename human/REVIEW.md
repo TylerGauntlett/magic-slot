@@ -396,6 +396,9 @@ is in [`human/calls/CALLS.md`](calls/CALLS.md).
 | **C-2565** | How far the comb of lever connectors moves (T-0562) | 5 mm, until it touches the deck's left rib | 3 mm, as T-0555 proposed: the tube as drawn now would run 0.7 mm into the comb | One number and a reprint of the deck |
 | **C-2566** | How the ribs let the tubes through (T-0562) | Open down to the plate, tubes laid in from above | A hole through a taller rib: stiffer, but the tube must be threaded and the hole prints over air | Two rows of `DECK_RIBS` |
 | **C-2567** | The nut's room (T-0562) | A pocket in the deck, so a nut may stop anywhere | A washer or shims under the valve, or a prescribed turn in the guide | One constant and a reprint |
+| **C-2568** | Start the order point job again, at main d5792308 (run 52798461354) (synthesizer) | Yes: every holder the last run waited for has merged (T-0536, T-0541, T-0552), and so have T-0555 (S-090 placed), T-0557 and T-0562, which is C-2254's condition | Wait for T-0565 (one more row) and the guide pin; the job costs CI minutes only | None: it changes nothing on main |
+| **C-2569** | Whether to run print slice now, since eight printed pieces carry volume-scaled figures (synthesizer) | Not now: T-0561, T-0558 and T-0309 will change printed pieces again; run it once, with the commit that is declared as the order point | Run it now and take the figures over (13 min of CI and a cad change on this pull request) | The print plan's grams and minutes for eight pieces are marked ~ until then |
+| **C-2570** | What to make of the twelve notes' open ends (synthesizer) | No new task: the reviewer made T-0555 to T-0569 and every open end has one; three one-line proposals from T-0514 go to the bom, mech and cad inboxes; notes into T-0414 and T-0569; mech and sim keep no ready task | A mech or sim task made for the sake of the queue | None |
 
 <!-- calls:previous -->
 The run before: C-2489 to C-2527, in [`human/calls/CALLS.md`](calls/CALLS.md).

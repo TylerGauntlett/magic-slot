@@ -304,3 +304,14 @@ Figures live in the files named here; read the file, do not copy from this page.
   **Card data:** newer data comes only with a newer release until after the first build (C-2471; ICD-06 section 5's button stays "Not
   built"; T-0500). **Guide:** step 17.10 coils the spare motor cable on three saddles, 14.7 squares the beam (T-0503). **Bench:** B-002
   has no step 11c and no TH-P22 (T-0522). **Demo:** `demo/build.py --check` fails on an interfaces-index row with two owners (T-0504).
+- **Settled by the 12 merges of 2026-12-30, day (detail in each lane's newest RECORD status note):** **Air parts:** all 55 bought parts
+  the page places are models in `cad/bought/` (T-0536); the valve stands on two F-029 screws driven up through the board deck, its two
+  fittings (S-090) are drawn, the deck's ribs are open for both tubes, and `base_layout.py` part 3a fails on a bend under the tube's
+  minimum (T-0541, T-0555, T-0562). **The pump has five wires** (ICD-02 section 8, "The pump's five wires"); the speed wire is
+  `[assumed]` until B-002 step 3 (T-0556). **Pick head:** the cup's thread is 5 mm, the plunger stops on the reach carriage's face
+  after 4.0 mm (T-0557). **Base 1 is `bin_base_pi`:** the bought regulator lies in it one way only, checked with its real solid
+  (T-0552). **Collision sweep:** bought parts are swept as bought (`simulation/blueprint/as_bought.py`, `KNOWN` empty; `collide`
+  about 12.5 of 25 min; T-0554). **Twin:** `Twin.hang_mm` carries the whole error of the pick (T-0518); `Twin._look` is the
+  firmware's look at the track, and `TIMES.md` reads 31 min for 100 cards (T-0520). **Rack teeth:** one tooth at a jam is a block of
+  `section_check.py`; the row on a failed `HOME` passes while the tooth does not hold (T-0515). **Magnets:** S-041 stays at Apex, N48
+  (T-0514). **Parts list:** 108 lines, 32 sellers (F-029).
