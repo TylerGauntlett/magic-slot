@@ -470,6 +470,7 @@ The steps are not done in the order of their numbers, because some places are sh
 | Guide chapter 8, after "Press the short track rail piece in beside the long one" (8.5), adapter unplugged | 4.9 | The end cap base is open from above, the switch's wires are still free, and the cart can still be lifted out to set the switch again |
 | Before guide chapter 22, with the first joint frame printed and no wire on it yet | 4.5 to 4.7 | A piece that breaks costs one reprint and no soldering |
 | Guide chapter 24, after "Push the rail toward the lift tower until it stops" (24.3), before the lids | 4.8 | The rail hangs in the wall and is still in reach |
+| Guide chapter 24, after "Stand a back cover behind each bin column" (24.12) | 4.11 | Every lid is on, which is what the step tries, and nothing has power yet |
 | When `SETUP.md` has the machine running | 4.1 to 4.4, 4.10 | They need the firmware |
 
 ### Step 4.1 · Measure the backlash over each base and across the joint
@@ -580,13 +581,26 @@ The steps are not done in the order of their numbers, because some places are sh
 - **Check:** Before you begin, with every plug joined and every cover on, it answers `RELEASED`. With the plug apart and every cover on it answers **`PRESSED`**: the loop is open, and no motor command starts (`docs/interfaces/ICD-03-motion.md` section 4). Join the plug and close the cover: `RELEASED` again. Do it at each of the three posts. Pass mark: **TH-J2r**, 3 of 3.
 - **If not:** *`RELEASED` with a plug apart:* that column's two wires touch each other somewhere between the plug and the joint contacts, and the machine cannot see that column's lid or back cover. **Do not run it.** Look at the two joints beside the contact and at the taped ones, then `elec`. *`PRESSED` before you begin:* a cover, a sensor or another plug is open: put that right first.
 
+### Step 4.11 · Take both struts beside column 2 off and see whether the rail stays
+
+- **Parts:** none
+- **Tools:** 1.5 mm and 3 mm hex keys, steel ruler
+- **Picture:** none needed
+- **Way round:** column 2 is the second from the lift tower. Its two struts stand left and right of it. The **plate** is the flat piece on top of a post, over the rail
+- **Warning:** Nothing is plugged in. Leave every lid but column 2's on: the lids beside it are what should hold the rail. Keep a hand under the rail while the screws come out.
+- **Do:** Open column 2 as the user manual's steps 19.2 to 19.7 have it, leave step 19.8's tape out, and let the rail go.
+- **Check:** (a) The rail stays up for one minute with nobody touching it. (b) From behind, hold the ruler upright, flat against the back of the upper bin, so that it stands up past the plate beside it. Push the rail forward with a fingertip and slide the 3 mm hex key between ruler and plate: it passes, at both posts. With a ruler 1 mm thick that is **at least 4.0 mm** from bin to plate; 6.0 is drawn and about 5 expected `[derived from assumed: lanes/mech/rail_open.py]`. Write down how thick your ruler is, and roughly how far each plate moved. Pass mark: **TH-J2s**. Then put the struts, the sensor, the lid and the back cover back (steps 21.6 to 21.10).
+- **If not:**
+  - *The key does not pass, but the rail stays:* the fits of the lids are looser than taken. Press the lids beside it down at the front and try once more. Still not: try it with the tape of step 19.8, the posts pushed back first. If the key passes then, the tape is needed and `docs` says so in step 19.8.
+  - *The rail falls or sinks, or tape does not help:* the lids do not hold it. Put the struts back before anything else. `cad` draws a prop that stands under the rail, and nobody opens column 2 until there is one.
+
 **Chapter check.** A wall of the built width that counts itself the same five times running and after 1,000 passes,
 with its backlash inside 0.20 to 0.70 mm at every place read; a top rail whose joint
-held 1.5 kg an end; and a wall-end switch that clicks 0.94 to 2.8 mm before the cart stops.
+held 1.5 kg an end, and which stays up with both struts beside column 2 off; and a wall-end switch that clicks 0.94 to 2.8 mm before the cart stops.
 
 ## Record
 
-Every threshold is proposed by T-0230 (TH-J2m to TH-J2r by T-0331) and `[assumed]`; `lanes/qa/thresholds.md` rows TH-J2a to TH-J2r are where
+Every threshold is proposed by T-0230 (TH-J2m to TH-J2r by T-0331, TH-J2s by T-0509) and `[assumed]`; `lanes/qa/thresholds.md` rows TH-J2a to TH-J2s are where
 qa adopts or changes them. Use the mean of the three readings in each row. A row marked "record only" never fails
 this request (`thresholds.md` section 9).
 
@@ -628,6 +642,7 @@ this request (`thresholds.md` section 9).
 | How far each end stood off the plate under the 1.5 kg (4.7) | record only (0.2 mm drawn) | |
 | P_trip, P_stop and **P_trip − P_stop** (4.9) | **TH-J2q: 0.94 to 2.8 mm** | |
 | Cover loop with one plug apart and every cover on, at each of the three posts (4.10) | **TH-J2r**: `PRESSED`, 3 of 3 | |
+| Both struts beside column 2 off, no tape: does the rail stay one minute; does the 3 mm key pass behind the ruler at both posts; the ruler's thickness (4.11) | **TH-J2s**: stays; ≥ 4.0 mm from bin to plate | |
 
 Why these lines:
 

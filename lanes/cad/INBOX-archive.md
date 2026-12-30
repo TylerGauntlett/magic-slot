@@ -189,3 +189,7 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0292: P-027 to P-033 are not in ADR-0012's table, so the guide must write "P- not allocated" for the bridge, the mount and the root block → see `lanes/docs/findings/T-0292.md`
 - from T-0345: the first builder must steer two leads of each of three struts into the bins' grooves while the whole rail is lowered. → see `lanes/docs/findings/T-0345.md`
 - from T-0373: draw the stem, web, nib and stop post in `bin_tower_base` (proposed below). → see `lanes/mech/findings/T-0373.md`
+- from T-0374: T-0365 draws the arm b − 28 to b − 18 from x −66.65 to −43.5 (`NA_STEP_X`, `ARM_Z`), the neck b − 30 to b − 18 (`NA_NECK_Z`), counterbores 3.5 deep; → see `lanes/mech/findings/T-0374.md`
+- from T-0362: T-0309 also draws the plug's pocket in `bin_frame`'s foot: 8 × 4 × 55 mm, x0 + 206 to 214, y 241 to 245, open to the foot and front, left side open only y 241 to 244 with a lip behind, a printed finger across the front. → see `lanes/elec/findings/T-0362.md`
+- from T-0358: T-0365 draws the root block's two M3 counterbores 7.5 mm across and 6.0 deep (`PLATE_BOLT_CB` is 6.2 × 5.5), with an M3 washer under each head. → see `lanes/mech/findings/T-0358.md`
+- from T-0370: a pull request that adds, removes or recounts a printed piece now turns `guide pages` red until its row in `release/guide/ASSEMBLY.md`'s parts table (and "In all") is right; → see `lanes/docs/findings/T-0370.md`

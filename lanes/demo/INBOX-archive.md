@@ -143,3 +143,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0399: new pictures `A-4.1` to `A-4.12` → see `lanes/docs/findings/T-0399.md`
 - from T-0400: `w-trays` is drawn as one wire on GPIO 17 at y 100; → see `lanes/elec/findings/T-0400.md`
 - from T-0406: the page rolls any part that carries `loop`; → see `lanes/cad/findings/T-0406.md`
+- from T-0410: `demo/components.json` has an exclusion line for F-028, like the other fasteners; → see `lanes/bom/findings/T-0410.md`

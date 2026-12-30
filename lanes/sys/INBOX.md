@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0294: `docs/interfaces/README.md` rows 8 and 18 still read "open" though ICD-06 sections 1a and 3 settled both; → see `lanes/vision/findings/T-0294.md`
 - from T-0297: `.github/workflows/sim-klipper.yml` now also runs when ICD-01 changes, because it imports `section_check.py`, which reads ICD-01. → see `lanes/mech/findings/T-0297.md`
 - from T-0313: ICD-03 is marked "Draft, ready to freeze"; → see `lanes/fw/findings/T-0313.md`
 - from T-0310: `cad.yml` now also runs when `demo/grow.json` changes, because `test_units.py` reads the parked pose from it → see `lanes/cad/findings/T-0310.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0521: `release/MANIFEST.md`'s row "Pi software" can name the screen's service; → see `lanes/app/findings/T-0521.md`
 - from T-0504: OP-7 by hand is not met while 13 bought parts are boxes (ADR-0026, O-4). → see `lanes/demo/findings/T-0504.md`
 - from T-0507: `service moonraker` takes about 33 min, not the "about 25 min" of `meta/PROTOCOL.md`'s table. → see `lanes/sim/findings/T-0507.md`
+- from T-0524: `docs/decisions/ADR-0026` decision 6 needs no change; → see `lanes/demo/findings/T-0524.md`
