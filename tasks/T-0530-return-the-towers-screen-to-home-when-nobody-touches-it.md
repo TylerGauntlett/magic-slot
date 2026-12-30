@@ -3,7 +3,7 @@ id: T-0530
 title: Return the tower's screen to Home after two minutes without a touch, as the wireframes say
 lane: app
 phase: F1
-status: review
+status: done
 priority: 3
 model: opus
 depends_on: [T-0521]
