@@ -3,13 +3,13 @@ id: T-0512
 title: Let the order point's OP-7 read a lane report's "not yet shown" note in every wording in use
 lane: sys
 phase: F1
-status: todo
+status: claimed
 priority: 3
 model: opus
 depends_on: [T-0504]
 needs: none
 outputs: [meta/order_point.py, lanes/sys/findings/T-0512.md]
-claimed_by:
+claimed_by: R-20261230-0348-worker-T-0512
 ---
 
 ## Goal
