@@ -197,3 +197,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0375: the pick head cage's third screw needs about 14 mm or a counterbore; → see `lanes/docs/findings/T-0375.md`
 - from T-0378: no step or drawing lays the cable chains with their wires; → see `lanes/docs/findings/T-0378.md`
 - from T-0385: T-0309 decides three `OPEN`s here (now after steps 2.9 and 20.11, and in chapter 19). → see `lanes/docs/findings/T-0385.md`
+- from T-0391: draw C9: the flat's three holes become slots 3.4 × 4.5 (1.1 mm toward the front), the rail 3.0 mm from the flat's front end, the clamp's ribs and post (`pick_head.py` `LUG_Y` 5.5 to 19.5), `belt_length()` on the pitch line. → see `lanes/mech/findings/T-0391.md`

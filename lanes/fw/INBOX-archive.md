@@ -129,3 +129,5 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0279: `GOTO_POCKET` 7 and 1 are accepted by machine.cfg and a following `TOUCH` probes where there is no floor. → see `lanes/sim/findings/T-0279.md`
 - from T-0288: TH-H6's mark now follows mech's relief and `MARGIN_WANTED`; → see `lanes/qa/findings/T-0288.md`
 - from T-0287: `RELIEF_BIN` and `BAND_Y` are untouched top-level literals. → see `lanes/mech/findings/T-0287.md`
+- from T-0294: `test_icd06.py` now fails on a changed folder, reserved name, pin name, index format, exit code or manifest field in `install.sh` or `versions.env`; → see `lanes/vision/findings/T-0294.md`
+- from T-0314: `test_macros.py` has one more check, so the count of them in ICD-03's table of checks (63, line 448) is one short. → see `lanes/sim/findings/T-0314.md`

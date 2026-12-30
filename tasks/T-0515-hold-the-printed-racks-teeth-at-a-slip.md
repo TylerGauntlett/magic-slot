@@ -3,7 +3,7 @@ id: T-0515
 title: Hold the printed rack's teeth against the steady push at a jam and the blow when the track motor slips
 lane: mech
 phase: F1
-status: review
+status: done
 priority: 3
 model: opus
 depends_on: [T-0486]
