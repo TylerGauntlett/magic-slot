@@ -7,7 +7,7 @@
 ## Where it stands
 
 - **The order point is not reached** (ADR-0023: gate G3; `human/REVIEW.md` section 3 names the unmet lines). Until then agents change, add and drop lines as the design moves, and each change is shown to Tyler as a change to this list, never as a request.
-- **Prices were read between 2026-12-26 and 2026-12-29**, each on the seller's page; each line's link and read date are below and in `bom.csv` (`[verified: <url>, <date_verified>]`). **The oldest read passes 30 days on 2027-01-25**: from that day every line read more than 30 days before the order is re-read before ordering (ADR-0023, OP-8); "Re-read before ordering" below lists the lines already more than 30 days older than the newest read.
+- **Prices were read between 2026-12-26 and 2026-12-30**, each on the seller's page; each line's link and read date are below and in `bom.csv` (`[verified: <url>, <date_verified>]`). **The oldest read passes 30 days on 2027-01-25**: from that day every line read more than 30 days before the order is re-read before ordering (ADR-0023, OP-8); "Re-read before ordering" below lists the lines already more than 30 days older than the newest read.
 - **Every decided line has a read price** ("Not priced yet", below, is empty). The spools of filament are counted from a slicer's grams; nothing has been printed yet (S-086, S-081, S-087).
 - Prices are single-unit list prices in USD before shipping and sales tax. Ships to the US, 120 V (C-02).
 
@@ -15,18 +15,18 @@
 
 | Kind of line | Lines | Parts total |
 | --- | --- | --- |
-| Machine: in the finished machine (most also serve a bench test first) | 92 | $1,556.86 |
+| Machine: in the finished machine (most also serve a bench test first) | 93 | $1,560.15 |
 | Bench only: used by a bench test or as a tool, not in the machine | 2 | $12.56 |
 | Alternates the bench chooses between (ADR-0023 decision 7.4) | 2 | $45.65 |
 | Only if you do not own one | 3 | $23.25 |
 | Optional | 8 | $137.10 |
-| **Everything in this order** | **107** | **$1,775.42** `[derived: build_bom.py, the sum of the lines below]` |
+| **Everything in this order** | **108** | **$1,778.71** `[derived: build_bom.py, the sum of the lines below]` |
 | Shipping | 32 sellers, 3 of them free at these carts (Printed Solid, SparkFun, Zoro) | about $290.00 `[assumed: $10.00 a paid parcel]` |
 | Sales tax | | not included |
 | Already yours, not bought | 3 | $103.45 if bought |
 | Not priced yet | 0 | not in any total |
 
-The machine total the register prints (`use` machine, including the cord and wire set) is **$1,569.41** over 94 rows `[derived: build_bom.py]`.
+The machine total the register prints (`use` machine, including the cord and wire set) is **$1,572.70** over 95 rows `[derived: build_bom.py]`.
 
 ## The bench subset: what to order alone to run B-001 and B-002 first
 
@@ -53,7 +53,7 @@ Every bought ID the two bench pages cite is in it, is already yours, or is named
 
 ## By seller (one cart each)
 
-### Zoro — $295.68, 34 lines · ships free at $50.00 [verified: https://www.zoro.com/miniature-ball-bearings/c/7607/, 2026-12-25] (after sign-in): met
+### Zoro — $298.97, 35 lines · ships free at $50.00 [verified: https://www.zoro.com/miniature-ball-bearings/c/7607/, 2026-12-25] (after sign-in): met
 
 | ID | Part (link) | Seller's no. | Qty | Unit | Line | Read on | Mark | Bench | Spares | At risk if |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -76,6 +76,7 @@ Every bought ID the two bench pages cite is in it, is already yours, or is named
 | F-025 | [Hex nut M4 x 0.7, 18-8 stainless, 7 mm across flats, 3.2 mm …](https://www.zoro.com/zoro-select-hex-nut-m4-070-18-8-stainless-steel-not-graded-plain-320-mm-ht-50-pk-m510800400001/i/G5337595) | G5337595 (Zoro Select M51080.040.0001) | 1 | $1.15 | $1.15 | 2026-12-29 | machine | — | pack of 50, 2 used | — |
 | F-026 | [Button head socket cap screw M5 x 0.8 x 20 mm, ISO 7380, …](https://www.zoro.com/zoro-select-m5-080-socket-head-cap-screw-button-plain-18-8-stainless-steel-20-mm-length-50-pk-m510300500020/i/G1777072) | G1777072 (Zoro Select M51030.050.0020) | 1 | $3.59 | $3.59 | 2026-12-29 | machine | — | pack of 50, 1 used | — |
 | F-027 | [Hex nut M5 x 0.8, DIN 934, A2 stainless, 8 mm across flats, …](https://www.zoro.com/zoro-select-hex-nut-m5-080-a2-stainless-steel-not-graded-plain-4-mm-ht-50-pk-m510800500001/i/G5337832/) | G5337832 (Zoro Select M51080.050.0001) | 1 | $2.69 | $2.69 | 2026-12-29 | machine | — | pack of 50, 1 used | — |
+| F-029 | [Flat head machine screw #6-32 x 1/4 in, 82 degree …](https://www.zoro.com/zoro-select-6-32-x-14-in-phillips-flat-machine-screw-plain-18-8-stainless-steel-100-pk-u513000130025/i/G2598915/) | G2598915 (Zoro Select U51300.013.0025) | 1 | $3.29 | $3.29 | 2026-12-30 | machine | — | pack of 100, 2 used: the smallest pack read at a seller already in the order | — |
 | S-005 | [Bellows suction cup Schmalz 10.01.06.00086](https://www.zoro.com/schmalz-bellow-suction-cup-15-10010600086/i/G911938482) | G911938482 | 2 | $15.19 | $30.38 | 2026-12-29 | machine | ⚑ B-002 | 1 used; 1 spare: the cup is the part B-002 wears | B-002 stage 1 |
 | S-012 | [Push-in fitting, M5 male to 4 mm tube, SMC KQ2H04-M5A](https://www.zoro.com/smc-push-fit-adapter-fitting-push-to-connect-x-male-metric-4mm-tube-od-5-mm-pipe-size-brass-kq2h04-m5a/i/G5001026/) | G5001026 | 2 | $1.79 | $3.58 | 2026-12-29 | machine | ⚑ B-002 | 1 used (the cup); 1 spare | B-002 stage 1 |
 | S-014 | [Push-in union tee, 4 mm, SMC KQ2T04-00A](https://www.zoro.com/smc-union-tee-4mm-tubextube-kq2t04-00a/i/G5047743/) | G5047743 | 2 | $3.25 | $6.50 | 2026-12-29 | machine | ⚑ B-002 | 1 used; **1 spare added by T-0120**: $3.25 in the Zoro cart already | B-002 stage 1 |
@@ -322,9 +323,9 @@ Every bought ID the two bench pages cite is in it, is already yours, or is named
 
 ## Re-read before ordering
 
-Every price is re-read at the order point if it is more than 30 days old (ADR-0023). No line is more than 30 days older than the newest read (2026-12-29).
+Every price is re-read at the order point if it is more than 30 days old (ADR-0023). No line is more than 30 days older than the newest read (2026-12-30).
 
-**Read by a session only** (55 lines, $768.84): these sellers' pages refuse the CI reader, so each price rests on one agent session's read, with no CI log behind it `[derived: build_bom.py SESSION_ONLY]`:
+**Read by a session only** (56 lines, $772.13): these sellers' pages refuse the CI reader, so each price rests on one agent session's read, with no CI log behind it `[derived: build_bom.py SESSION_ONLY]`:
 
 - AHE (answers the CI runner with a script challenge (403)): S-089
 - DigiKey (refuses the CI runner; S-042's page opened for the session on 2026-12-29, S-084's own page did not): S-042, S-084
@@ -335,7 +336,7 @@ Every price is re-read at the order point if it is more than 30 days old (ADR-00
 - SMC Pneumatics (answers the CI runner with 'Access Denied'): S-006
 - StepperOnline (answers the CI runner with a script challenge): S-026, S-047, S-048
 - ZYLtech (answers the CI runner with a script challenge): S-017, S-052
-- Zoro (answers the CI runner with 403, but for S-076 once on 2026-12-29; its pages show no stock wording): F-003, F-005, F-006, F-011, F-012, F-014, F-015, F-016, F-017, F-018, F-019, F-020, F-021, F-022, F-023, F-024, F-025, F-026, F-027, S-005, S-012, S-014, S-031, S-044, S-071, S-073, S-074, S-075, S-076, S-078, S-081, S-082, S-088, S-090
+- Zoro (answers the CI runner with 403, but for S-076 once on 2026-12-29; its pages show no stock wording): F-003, F-005, F-006, F-011, F-012, F-014, F-015, F-016, F-017, F-018, F-019, F-020, F-021, F-022, F-023, F-024, F-025, F-026, F-027, F-029, S-005, S-012, S-014, S-031, S-044, S-071, S-073, S-074, S-075, S-076, S-078, S-081, S-082, S-088, S-090
 - eBay (Parts Express) (refuses the CI runner): S-033
 - iColorPro (answers the CI runner with a verification page (403)): S-007
 
