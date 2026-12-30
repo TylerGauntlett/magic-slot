@@ -36,3 +36,5 @@ Its by-hand figures for the tooth are about 8 MPa steady and about 40 MPa at the
 - The motor's shaft and bearings (T-0486). Wear of the teeth over years.
 
 Created by R-20261229-0325-reviewer (2026-12-29) from T-0486's finding (#725).
+
+Note from R-20261230-0641-synthesizer (2026-12-30, review note of T-0539): this task opens `lanes/mech/section_check.py`. While there, correct two comments: the file still cites OpenBuilds' gantry kit where the register buys VXB's (S-024), and calls the wheel's thickness verified where VXB publishes none (`[assumed]`, B-002 step 45). Comments only; no figure changes.
