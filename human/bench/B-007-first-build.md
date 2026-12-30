@@ -20,6 +20,7 @@ for a few minutes and write a number down. Nothing here has to be bought.
 | A-3.12, A-11.6, A-11.7: the three first screws with thread locker | 1.1 | 10 min |
 | A-10.9: the board's name on the Pi | 1.2 | — |
 | A-12.12: the lift's home switch in its seat | 1.3 | — |
+| A-14.7: the beam is pulled forward and set square | 1.9 | — |
 | A-24.2: the rail comes down on the wall | 1.4 | — |
 | After A-24.12, every cover on | 1.5, 1.6 | 20 min |
 | After A-25.12, the chapter check | 1.7, 1.8 | 15 min |
@@ -85,6 +86,16 @@ reason in it (`E_COVER_OPEN`, say). **A mistyped command also answers `ok`, and 
 - **Do:** Lead the front wire round the ear's front end as the guide says.
 - **Check:** The switch slides its 3 mm up and down with the wire in place, and the wire is not flattened. Pass mark: **TH-F3**.
 - **If not:** Write down what pinches it. `cad` widens the 1.8 mm there. Go on if the switch still slides and clicks; if it does not, **stop**: A-25.5 cannot set it.
+
+### Step 1.9 · Measure the strip that sets the beam square
+
+It comes here, before 1.4. It has the number 1.9 because the guides name the other readings by theirs.
+
+- **When:** at A-14.7
+- **Tools:** the step's own calipers and strip
+- **Do:** Close the calipers on the two strips laid together, or on whatever you ended up using, and write the figure down. When the two screws are tight, let the strip down in front once more.
+- **Check:** The calipers read **0.35 to 0.45 mm** `[assumed]`, and with the screws tight the strip still only just slides: a light drag, and it does not bend. Record only.
+- **If not:** *The figure is outside:* write down what the strip was made of and how it went in; `docs` changes the recipe in A-14.7. *It slid before and not after:* the beam turned as the screws pulled tight. Set it again as A-14.7 says, and write down how many tries it took: `docs` and `mech`.
 
 ### Step 1.4 · Count the struts whose wires found their groove
 
@@ -196,8 +207,8 @@ reason in it (`E_COVER_OPEN`, say). **A mistyped command also answers `ok`, and 
 
 - **When:** S-7.2 to S-7.3
 - **Do:** Note the time when you tap the button and when Home says that it finished.
-- **Check:** It finishes without naming a pocket, in **20 minutes or less** `[assumed: the time the manual's chapter 8 allows]`; about 16 is expected at three columns `[computed from assumed: ICD-03 section 6 (b)]`. Pass mark: **TH-F12**.
-- **If not:** If it stopped at a pocket, do what S-7.3 says, and write down the pocket. If it took longer, `docs` and `app` change the figure they tell.
+- **Check:** It finishes without naming a pocket, in **20 minutes or less** `[assumed]`. That is for a wall of **up to three columns**, where about 16 is expected. A fourth column adds about 6, so there it is 26 or less, with about 22 expected `[computed from assumed: ICD-03 section 6 (b)]`. Pass mark: **TH-F12**.
+- **If not:** If it stopped at a pocket, do what S-7.3 says, and write down the pocket. If it took longer, write down the time and the number of columns: `docs` and `app` compare it with what the manual and the app tell, and `sim` with its clock.
 
 ### Step 3.3 · Read what the calibration found
 
@@ -239,6 +250,7 @@ ask save_variables | grep -o '"track_slips": *[0-9]*'
 - **Then, record only:** close the machine, plug in, wait for Home to say **Idle**, and paste the same lines with `gc "SET_VELOCITY_LIMIT ACCEL=1500"` after `MEASURE_WALL` and 20 in place of 110. Does it still not slip? Filing 100 cards is half a minute over Tyler's 30 on the twin's clock, and this is one way to win it back.
 - **When done:** `gc "SET_VELOCITY_LIMIT ACCEL=1000"`, then `sudo systemctl start card-catalog`, hands out: the machine finds home. Without the first line it would go on with the higher acceleration until it is next switched off.
 - **If not:** *It slipped:* run it again with `ACCEL=500` in the same way; write down the largest that holds. `fw` changes `max_accel`, `sim` the clock. *The fuse blew:* do not fit a larger one: `elec`. *The holder is hot:* a loose crimp or terminal; do A-5.3 and A-5.4 again.
+- **After any stall, here or later:** whenever `track_slips` has gone up or a `HOME` failed on the track (`stepper_x`), pull the 24 V plug, take a back cover off and push the cart by hand one column each way. It must run as before, with no rough spot, and the pinion must not wobble on its shaft. If it does, the track motor (S-047) is replaced: a jam loads its shaft past its data sheet (finding T-0486).
 
 ### Step 3.5 · Pull the 24 V plug with a card in the air
 
@@ -274,6 +286,9 @@ These are the marks of `lanes/qa/thresholds.md` section 8, which Tyler's gate G4
 
 - **Do:** When **What it has done** has reached about 3,000 card moves, take the cards out pocket by pocket and compare each pile with the app, order included. Put them back the same way.
 - **Check:** **No card** in a wrong place in a pocket that the app does not doubt (**TH-S3**). In all these moves at most **3 stops** that needed a person (**TH-S4**).
+- **Then, record only: how often did the cart stall?** Read `track_slips` with step 3.4's `ask save_variables` line, and take off what it was after the last run of step 3.4. Each time it goes up in these weeks, find out by how much, the same day if you can, because old logs are deleted after some days:
+  `grep -h "track motor slipped" ~/printer_data/logs/klippy.log*`. 64 steps are one pole pair, 1.25 mm `[derived]`. Write down what held the cart, if you saw it, and push the cart by hand as step 3.4's line "After any stall" says. No rig can show this. With B-002 step 58 it settles how often the machine looks for a stall:
+  `HOME_EVERY` (`software/service/pickplace.py`) and `_TRACK.look_every` (`simulation/klipper/config/machine.cfg`).
 - **If not:** Do not correct it first: write down the pocket, what is in it and what the app says, and keep the record. `app`.
 
 ### Step 4.4 · Look for what has worked loose
@@ -299,6 +314,7 @@ fails this request.
 | TH-F1 | Step 1.1: weight × arm for the M5, the M3 and the M4 screw (g × mm) | at most 20,000, 6,000 and 12,000 | |
 | TH-F2 | Step 1.2: `usb-Klipper_…` on a fresh Pi | shown | |
 | TH-F3 | Step 1.3: the switch slides with its wire round the ear, at A-12.12 and at A-14.9 | both times, the wire not flattened | |
+| — | Step 1.9: the strip that sets the beam square: thickness (mm), what it was made of; still only just slides with the screws tight? | record only; 0.35 to 0.45 mm and yes expected `[assumed]` | |
 | — | Step 1.4: struts that lay flat at once, of 3; wires or joints standing out | record only | |
 | TH-V1 (b) | Step 1.5: pull to lift each of the five lids (N, or kg on a scale) | 15 N, 1.5 kg, or less each | |
 | TH-F4 | Step 1.6: the unglued sensor lies flat after a lid is lifted | 10 of 10 | |
@@ -310,7 +326,7 @@ fails this request.
 | TH-F9 | Step 2.4: `cover_loop` with each cover raised 15 mm, and closed | `PRESSED` 8 of 8; `RELEASED` with all closed | |
 | TH-F10 | Step 2.5: the lift's switch over the first pocket column, bottom level, by hand | clicks before the coupler stiffens, 3 of 3 | |
 | TH-F11 | Step 3.1: half out of the tower: time until it gave up (s); the bin; the manual's six steps | at most 40 s; bin in place and whole; Idle with the manual only | |
-| TH-F12 | Step 3.2: the wall's calibration (min) | finishes; 20 min or less | |
+| TH-F12 | Step 3.2: the wall's calibration (min); its number of columns | finishes; 20 min or less at up to three columns, 26 at four | |
 | TH-P16 | Step 3.3 (a): each level's `dz` (mm) | under 0.9 mm: a held card may hang 1.5 mm; otherwise 1.2 mm | |
 | TH-F13 | Step 3.3 (b): the largest `dx` and `dy`, their pockets, the averages (mm) | within ±2.3 mm and ±1.9 mm | |
 | TH-F14 | Step 3.4: 110 round trips with the pump on: answers, `track_slips` before and after, fuse, holder | 220 ok; no new slip; fuse whole; the holder can be touched | |
@@ -322,6 +338,7 @@ fails this request.
 | TH-S5 | Step 4.2: hours for the deck; moves; cards not delivered and named | within 10 h; every one named | |
 | TH-S3 | Step 4.3: cards in a wrong place, in a pocket not doubted | 0 | |
 | TH-S4 | Step 4.3: stops that needed a person, in about 3,000 moves | 3 or fewer | |
+| — | Step 4.3: how far `track_slips` rose in about 3,000 moves; for each, the steps lost and what held the cart | record only: none in 3,000 means fewer than about 1 in 1,000 `[derived]`, and then `fw` may stop the look between (`look_every: 0`, ADR-0027 Amendment 6) and `app` home less often | |
 | TH-F17 | Step 4.4: bridge, root block and the screws with thread locker after 3,000 moves | nothing turned, no gap | |
 
 ## Results (Tyler fills in)

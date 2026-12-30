@@ -3,7 +3,7 @@ id: T-0525
 title: Put the held cart's three open questions into B-002 and B-007, and say what TH-F12 asks at four columns
 lane: qa
 phase: F1
-status: claimed
+status: review
 priority: 3
 model: opus
 depends_on: [T-0522]
