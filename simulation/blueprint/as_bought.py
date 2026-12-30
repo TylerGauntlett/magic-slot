@@ -69,6 +69,7 @@ class Piece:
     rides: str | None     # track, lift, reach or None, as demo/components.json says
     solid: object
     box: tuple            # x0, x1, y0, y1, z0, z1
+    in_moves: object = None   # the solid the sweep takes, where that is not `solid`: see place()
 
     @property
     def name(self) -> str:
@@ -98,25 +99,28 @@ def _spring(e: dict):
 
 def place(e: dict, model: tuple) -> list[Piece]:
     """A component's model where the page draws it (demo/template.html): its bodies turned and moved with the component, a lever in
-    both of its positions, a spring at the length it sits at."""
+    both of its positions, a spring at the length it sits at.
+
+    A lever that rides something (`moved_by: held`: the lift's home switch, on the ceiling of every level) goes through the moves pressed
+    down. The ceiling keeps it lower than its rest angle all the way, and at the highest stop over travel height it still stands over the
+    pressed position drawn here. So what a pressed lever meets is in its way, and what only a raised one meets is the ceiling."""
     from build123d import Axis, Pos, Rot, Shape
     _, bodies, moves = model
     at = Pos(*e["position_mm"]) * Rot(*e["rotation_deg"])
     out = []
     for body, (shape, _) in bodies.items():
-        how = moves.get(body)
+        how, firm = moves.get(body), None
         if how is None:
             s = at * shape
         elif body == "body":
             s = at * _spring(e)
         else:
-            angles = {how["free_deg"], how["pressed_deg"]} | {v for v in [(e.get("moved_by") or {}).get("deg")] if v is not None}
-            s = None
-            for a in sorted(angles):
-                one = at * Pos(*how["hinge_mm"]) * shape.rotate(Axis((0, 0, 0), tuple(how["about"])), a)
-                s = one if s is None else s + one
+            free, down = (at * Pos(*how["hinge_mm"]) * shape.rotate(Axis((0, 0, 0), tuple(how["about"])), how[k]) for k in ("free_deg", "pressed_deg"))
+            s = free + down
+            if (e.get("moved_by") or {}).get("by") == "held":
+                firm = Shape.cast(down.wrapped)
         s = Shape.cast(s.wrapped)           # drop the boolean history, which does not pickle
-        out.append(Piece(e["id"], body, e.get("rides"), s, _box(s)))
+        out.append(Piece(e["id"], body, e.get("rides"), s, _box(s), firm))
     return out
 
 
@@ -180,8 +184,8 @@ def _spans(C) -> dict[str, tuple[float, float]]:
 
 
 def _past(C, p: Piece, other: tuple, spans: dict) -> float:
-    """The most a piece shares with a part that rides another axis, anywhere along the lift's and the head's travel. First the box the
-    piece sweeps; only where that touches, the piece itself every millimetre."""
+    """What a piece shares with a part that rides another axis, at the first place along the lift's and the head's travel where it does.
+    First the box the piece sweeps; only where that touches, the piece itself every millimetre, from both ends of the travel inward."""
     from build123d import Pos
     _, ride, solid, box = other
     lo, hi = sorted((ORDER.index(p.rides), ORDER.index(ride)))
@@ -196,13 +200,15 @@ def _past(C, p: Piece, other: tuple, spans: dict) -> float:
     if not _meet(C, C.R.solid(wide), wide, solid, box):
         return 0.0
     steps = lambda lo, hi: [lo + (hi - lo) * n / max(1, math.ceil(hi - lo)) for n in range(max(1, math.ceil(hi - lo)) + 1)]   # noqa: E731
-    worst = 0.0
-    for y in steps(*dy):
-        for z in steps(*dz):
+    ends_first = lambda v: [w for pair in zip(v, reversed(v)) for w in pair][:len(v)]   # noqa: E731
+    for y in ends_first(steps(*dy)):
+        for z in ends_first(steps(*dz)):
             at = (b[0], b[1], b[2] + y, b[3] + y, b[4] + z, b[5] + z)
             if all(at[2 * k] <= box[2 * k + 1] and box[2 * k] <= at[2 * k + 1] for k in range(3)):
-                worst = max(worst, _meet(C, Pos(0, y, z) * p.solid, at, solid, box))
-    return worst
+                v = _meet(C, Pos(0, y, z) * p.solid, at, solid, box)
+                if v:
+                    return v
+    return 0.0
 
 
 def hits(C, mine: list[Piece] | None = None, only: set[str] | None = None) -> list[Hit]:

@@ -105,6 +105,8 @@ GUIDED = {            # checked for overlap, but run in the rail's slot by desig
     "follower-pin": ("top_guide_rail", "top_guide_rail_addon"),
 }
 
+TOUCHES = ("z-home-switch: lever",)      # checked for overlap, but it rides on every level's ceiling by design: no clearance reported (T-0554)
+
 # Interferences that are known, owned and not this lane's to clear (T-0135 criterion 2). Key: (moving body id, obstacle
 # id); value: (owner task, what). An interference not named here fails the sweep; an entry that no longer happens fails
 # too, so the list cannot outlive its conflict. The page lists these as cad's conflicts: after changing this table run
@@ -343,7 +345,7 @@ _CAD: dict = {}
 
 def cad() -> tuple[dict, dict]:
     """cad's assembly manifest and its solids (`cad/assembly.py build()`), built once per process (about 30 s)."""
-    if not _CAD:
+    if "manifest" not in _CAD:
         import assembly
         _CAD["manifest"], _CAD["solids"] = assembly.build()
     return _CAD["manifest"], _CAD["solids"]
@@ -435,7 +437,7 @@ def moving() -> list[Body]:
             cut(e["id"], GROUP_OF_RIDES[e["rides"]], R.solid(_comp_box(e)), "components")
     for p in A.pieces(placed_components()["components"]):      # and as bought: a lever, a lug or a shoulder stands out of that box (T-0554)
         if p.rides:
-            cut(p.ident, GROUP_OF_RIDES[p.rides], p.solid, "components", p.name)
+            cut(p.ident, GROUP_OF_RIDES[p.rides], p.in_moves or p.solid, "components", p.name)
     # a box inside another box of the same motion and the same contact rules adds nothing: keep the outer one
     role = lambda b: (b.group, RUNS_ON.get(body_ident(b.name)), GUIDED.get(body_ident(b.name)))   # noqa: E731
     inner = lambda n, b, m, o: m != n and role(o) == role(b) and _inside(b.box, o.box) and (o.box != b.box or m < n)   # noqa: E731
@@ -708,7 +710,7 @@ def check(segs: list[Seg], processes: int | None = None) -> Result:
 
         def note(s, j):
             gap, tag = cache[j][1], cache[j][2]
-            if gap is None or (cache[j][0] and all((body_ident(j[0]), t) in ACCEPTED for t, _ in cache[j][0])):
+            if gap is None or body_ident(j[0]) in TOUCHES or (cache[j][0] and all((body_ident(j[0]), t) in ACCEPTED for t, _ in cache[j][0])):
                 return                                # an accepted exception is listed on its own, not as a clearance
             key = (s.cls, j[0])
             if gap < res.per_envelope.get(key, (math.inf,))[0]:
@@ -822,7 +824,7 @@ def report(res: Result, full: bool = True) -> list[str]:
     c = counts()
     lines = [f"Collision sweep (T-0081, T-0135): {res.segments} moves, {c['moving_boxes']} moving boxes ({c['moving_boxes_from_manifest']} from cad's "
              f"manifest, {c['moving_boxes'] - c['moving_boxes_from_manifest']} from demo/components.json) that hold {c['moving_instances']} instances of cad's and {c['moving_components']} bought parts the page places, and a held card, "
-             f"{c['obstacles']} obstacles ({c['bought_obstacles']} of them bought parts), {res.probes} distinct swept boxes, {res.seconds:.0f} s.", "",
+             f"{c['obstacles']} obstacles ({c['bought_obstacles']} of them bought parts, those the page places as their box and as bought), {res.probes} distinct swept boxes, {res.seconds:.0f} s.", "",
              op6(res), ""]
     if full and unaccounted():
         lines += [f"**Left out of the sweep, or wrongly named in NOT_SWEPT: {k}**" for k in unaccounted()] + [""]
