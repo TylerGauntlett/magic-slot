@@ -3,13 +3,13 @@ id: T-0523
 title: Say how long the calibration takes now, wherever a person or the app reads it
 lane: app
 phase: F1
-status: todo
+status: claimed
 priority: 3
 model: opus
 depends_on: [T-0516, T-0519]
 needs: none
 outputs: [software/app/web/app.js, docs/interfaces/ICD-04-service-api.md, release/guide/USER_MANUAL.md, lanes/app/findings/T-0523.md]
-claimed_by:
+claimed_by: R-20261230-1440-worker-T-0523
 ---
 
 ## Goal
