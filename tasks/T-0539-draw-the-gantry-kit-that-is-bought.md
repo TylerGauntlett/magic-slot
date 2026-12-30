@@ -3,7 +3,7 @@ id: T-0539
 title: Draw the gantry plate of the kit that is bought, with its two middle-row holes, and have B-002 step 45 measure what its page leaves out
 lane: cad
 phase: F1
-status: claimed
+status: review
 priority: 2
 model: opus
 depends_on: [T-0533]
@@ -25,11 +25,11 @@ that `lift_plate()` does not draw. After this task the drawing shows the plate t
 
 ## Acceptance criteria
 
-- [ ] `lift_plate()` draws the two holes, places and size `[assumed: read off the seller's pictures]`; the lift carriage and the track cart both show them.
-- [ ] The finding says for the root block, the cart bridge and every screw into either plate whether a hole now lies under it, with the clearance; if one does, the part moves or the finding proposes how.
-- [ ] No label, `KIT` or evidence string names a kit that is not bought; sizes VXB does not publish carry `[assumed]`.
-- [ ] B-002 step 45 also calipers a wheel's thickness (10.2 mm drawn), notes the wheel's material and the two extra holes, and quotes the side as VXB's page gives it.
-- [ ] `cad`, `demo` and `board` pass. Finding with evidence tags, Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
+- [x] `lift_plate()` draws the two holes, places and size `[assumed: read off the seller's pictures]`; the lift carriage and the track cart both show them.
+- [x] The finding says for the root block, the cart bridge and every screw into either plate whether a hole now lies under it, with the clearance; if one does, the part moves or the finding proposes how.
+- [x] No label, `KIT` or evidence string names a kit that is not bought; sizes VXB does not publish carry `[assumed]`.
+- [x] B-002 step 45 also calipers a wheel's thickness (10.2 mm drawn), notes the wheel's material and the two extra holes, and quotes the side as VXB's page gives it.
+- [x] `cad`, `demo` and `board` pass. Finding with evidence tags, Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
 
 ## Out of scope
 
