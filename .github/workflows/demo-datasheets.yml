@@ -37,7 +37,7 @@ jobs:
           git clone -q --filter=blob:none --no-checkout https://github.com/bigtreetech/BIGTREETECH-SKR-mini-E3 skr \
             && ( cd skr && git sparse-checkout set --no-cone '/hardware/*V3.0*/**' && git checkout -q d7fd822006628143222d1c3c8cdea85ffee29e66 ) \
             && cp "$(find skr/hardware -ipath '*V3.0/*' -iname '*SIZE*.pdf' | head -1)" out/skr_size.pdf || true
-          # T-0536, the air parts: the evidence tags of cad/bought/{fsga11,kq2h04_m5a,kq2t04,sen16476,kvp04,ev3}.py
+          # T-0536, the air parts: the evidence tags of cad/bought/{fsga11,kq2h04_m5a,kq2h03_32a,kq2t04,sen16476,kvp04,ev3}.py
           while read -r name url; do curl -sSL --retry 3 --max-time 90 -A "Mozilla/5.0" -o "out/$name.pdf" "$url" || true; done <<'URLS'
           fsga11 https://media.schmalz.com/MAM_Library/Dokumente/Datenblatt_Artikel/1/100/10010600086/12de301843bf_Datasheet_Article_10.01.06.00086_en-EN.pdf
           kq2full https://docs.rs-online.com/35f3/A700000013284524.pdf
@@ -49,7 +49,7 @@ jobs:
           # long catalogues: keep only the pages that name the part
           keep() { f="out/$1.pdf"; [ -s "$f" ] || return 0; n=$(pdfinfo "$f" | awk '/^Pages/{print $2}'); c=0
             for p in $(seq 1 "${n:-0}"); do if pdftotext -f "$p" -l "$p" -layout "$f" - | grep -qE "$2"; then c=$((c+1)); [ $c -le 12 ] && pdfseparate -f "$p" -l "$p" "$f" "out/$1-p$p.pdf"; fi; done; rm -f "$f"; }
-          keep kq2full 'KQ2T04-00|KQ2H04-M5'
+          keep kq2full 'KQ2T04-00|KQ2H04-M5|KQ2H03-3'
           keep mprfull '[Ll]ong [Pp]ort'
           keep kamoerfull 'KVP04'
           keep evfull 'EV-3|1\.560|0\.875'
