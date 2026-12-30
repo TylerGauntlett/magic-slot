@@ -1289,14 +1289,14 @@
    "size_tag": "[verified: https://www.farnell.com/datasheets/659393.pdf, 2026-12-05] Omron D2F case 12.8 x 5.8 x 6.5 mm (\"12.8×6.5×5.8 (W×H×D)\"); drawn from the model cad/bought/d2f.py (ADR-0026), lever and lugs outside this box",
    "position_mm": null,
    "rotation_deg": [
-    0,
+    90,
     0,
     0
    ],
    "connects_to": [
     "w-loop-beam"
    ],
-   "source": "demo/components.json (placed by T-0103 on judgement)",
+   "source": "cad/parts/pick_head.py SW_C, bought_parts() (T-0060)",
    "replaced_by": "T-0060",
    "note": "ICD-02: Z-probe header, wired normally closed.",
    "outside": false,
@@ -1308,11 +1308,11 @@
      0
     ],
     "offset_mm": [
+     -8.5,
      13,
-     11.5,
-     31.9
+     33.5
     ],
-    "tag": "[assumed] where the part sits in cad's box: this lane's placement (T-0110)."
+    "tag": "[assumed] cad's own place for it in the head (cad/parts/pick_head.py SW_C): on the cage's shelf, 8.5 to -x, 13 behind the cup's axis and 33.5 over the lip, holes upright, lever toward the plunger's ramp (T-0554)"
    },
    "model": "d2f_01fl",
    "moved_by": {
@@ -1342,9 +1342,9 @@
    "connects_to": [
     "cup"
    ],
-   "source": "demo/components.json (placed by T-0103 on judgement)",
+   "source": "cad/parts/pick_head.py SPRING_XY (T-0060)",
    "replaced_by": "T-0060",
-   "note": "ADR-0016: the spring has to sit beside the plunger, not above it, to fit 40 mm under the beam.",
+   "note": "ADR-0016: the spring has to sit beside the plunger, not above it, to fit 40 mm under the beam. One spring; bom.csv has a second as a spare.",
    "outside": false,
    "cad": {
     "ref": "envelope:head",
@@ -1354,59 +1354,11 @@
      0
     ],
     "offset_mm": [
-     -9,
-     -11.5,
-     21.9
+     -16.5,
+     -12,
+     24.1
     ],
-    "tag": "[assumed] where the part sits in cad's box: this lane's placement (T-0110)."
-   },
-   "model": "s016_spring",
-   "moved_by": {
-    "by": "down",
-    "mm": 1.0,
-    "fixed_end": 1,
-    "tag": "[assumed] plunger travel before the switch trips, 1 mm (human/bench/B-002 'Head geometry'); the frames do not carry how far past the trip the lift stopped (sim N8)"
-   }
-  },
-  {
-   "id": "plunger-spring-2",
-   "bom_id": "S-016",
-   "name": "Plunger spring, Lee Spring CI 010D 13",
-   "lane": "mech",
-   "category": "motion",
-   "shape": "cyl",
-   "size_mm": [
-    3.05,
-    3.05,
-    33.8
-   ],
-   "size_tag": "[verified: https://www.leespring.com/compression-specific/291511, 2026-12-05] 3.05 mm outside diameter, 38.1 mm free, 6.93 mm solid; drawn from the model cad/bought/s016.py (ADR-0026) at 33.8 mm fitted, plunger hanging [derived: human/bench/B-002 'Head geometry', finding T-0022]",
-   "position_mm": null,
-   "rotation_deg": [
-    0,
-    0,
-    0
-   ],
-   "connects_to": [
-    "cup"
-   ],
-   "source": "demo/components.json (placed by T-0103 on judgement)",
-   "replaced_by": "T-0060",
-   "note": "ADR-0016: the spring has to sit beside the plunger, not above it, to fit 40 mm under the beam.",
-   "outside": false,
-   "cad": {
-    "ref": "envelope:head",
-    "at": [
-     0.5,
-     0.5,
-     0
-    ],
-    "offset_mm": [
-     9,
-     -11.5,
-     21.9
-    ],
-    "tag": "[assumed] where the part sits in cad's box: this lane's placement (T-0110)."
+    "tag": "[assumed] cad's own place for it in the head (cad/parts/pick_head.py SPRING_XY, TUBE_Z0, SPRING_SEAT_TOP): in the plunger's tube, from 7.2 over the lip to its seat in the plate at 41 (T-0554)"
    },
    "model": "s016_spring",
    "moved_by": {
@@ -1457,12 +1409,12 @@
      0.5
     ],
     "offset_mm": [
-     0,
+     -0.581,
      10.05,
      0
     ],
     "inside": false,
-    "tag": "[assumed] where the part sits in cad's box, derived from lanes/mech/section_check.py part 14: the case's centre 10.05 mm behind its plug's centre, on its x and z (T-0182)"
+    "tag": "[assumed] where the part sits in cad's box, derived from lanes/mech/section_check.py part 14: the case's centre 10.05 mm behind its plug's centre, on its z (T-0182), and 0.58 to its left, 25.75 from the tray's middle (cad/parts/bin_shell.py seated_switch(); T-0554)"
    }
   },
   {
@@ -1506,12 +1458,12 @@
      0.5
     ],
     "offset_mm": [
-     0,
+     -0.581,
      10.05,
      0
     ],
     "inside": false,
-    "tag": "[assumed] where the part sits in cad's box, derived from lanes/mech/section_check.py part 14: the case's centre 10.05 mm behind its plug's centre, on its x and z (T-0182)"
+    "tag": "[assumed] where the part sits in cad's box, derived from lanes/mech/section_check.py part 14: the case's centre 10.05 mm behind its plug's centre, on its z (T-0182), and 0.58 to its left, 25.75 from the tray's middle (cad/parts/bin_shell.py seated_switch(); T-0554)"
    }
   },
   {
@@ -1555,12 +1507,12 @@
      0.5
     ],
     "offset_mm": [
-     0,
+     -0.581,
      10.05,
      0
     ],
     "inside": false,
-    "tag": "[assumed] where the part sits in cad's box, derived from lanes/mech/section_check.py part 14: the case's centre 10.05 mm behind its plug's centre, on its x and z (T-0182)"
+    "tag": "[assumed] where the part sits in cad's box, derived from lanes/mech/section_check.py part 14: the case's centre 10.05 mm behind its plug's centre, on its z (T-0182), and 0.58 to its left, 25.75 from the tray's middle (cad/parts/bin_shell.py seated_switch(); T-0554)"
    }
   },
   {
