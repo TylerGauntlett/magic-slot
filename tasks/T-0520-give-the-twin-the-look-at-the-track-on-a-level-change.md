@@ -3,13 +3,13 @@ id: T-0520
 title: Give the twin the firmware's look at the track on every fifth level change, and say whether HOME every 50 cards may grow
 lane: sim
 phase: F1
-status: todo
+status: claimed
 priority: 3
 model: opus
 depends_on: [T-0493, T-0494, T-0519]
 needs: none
 outputs: [simulation/twin/, simulation/e2e/stall_study.py, software/service/test_track_look.py, lanes/sim/findings/T-0520.md]
-claimed_by:
+claimed_by: R-20261230-1342-worker-T-0520
 ---
 
 ## Goal
