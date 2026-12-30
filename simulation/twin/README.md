@@ -185,8 +185,9 @@ station), position forgotten; every move is `E_NOT_HOMED` until `home()`.
   turns are not modelled: the two numbers are given to it.
 - **A held card hangs where it was picked** (T-0493, `hang_mm`): with the cup d off the pocket's real centre at the pick (a stall, a turned
   bridge, a pocket not calibrated, a rack joint) the card hangs d off the cup the other way, over the camera and into the next pocket. So a
-  stall jams only the card that was in the air; every later one goes in. The pick's chance error (`place_error_mm`) is not in it, and the pile is
-  taken to lie in the middle of its pocket [assumed].
+  stall jams only the card that was in the air; every later one goes in. d is the whole error of that visit: its chance part
+  (`place_error_mm`) is in it, and so is a tray left out, with its sign (T-0518): its pile hangs to the front of the cup, its mouth is as far to
+  the front at a place, and a card put back into it counts 0 off. The pile is taken to lie in the middle of its pocket [assumed].
 - Idle (`wait`) follows `machine.cfg`'s `[idle_timeout]`: lights off and motors off after 600 s whether or not the
   machine is homed, once until the next command, never with the pump on.
 
