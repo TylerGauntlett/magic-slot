@@ -718,10 +718,10 @@ LIFT_PLATE_TOP = -10.0          # mm [assumed design value] the lift plate's top
 LIFT_PLATE_Y0 = 214.5           # mm the plate's front face and the root block's seat, on the kit's own spacers (T-0318; row "lift plate as bought" derives it; drawn by T-0338)
 LIFT_LIP_Y0 = 210.0             # mm [assumed design value] the front of what rides the lift lower than b - 30: the root block's lip (the plate itself until T-0338; the nut arm's front is NA_Y, block T-0357)
 LIFT_WHEEL_Z0 = LIFT_PLATE_TOP - KP_SIDE / 2 - KP_ROW - WHEEL_OD / 2   # -74.7: the lower lift wheels' lowest point, from b
-# The bought cart plate as its seller states it (T-0286, drawn by T-0319). OpenBuilds' kit: a 3 mm plate, 6 mm spacers, low profile M5 x 25.
-PLATE_READ_T = 3.0              # mm [verified: https://us.openbuilds.com/v-slot-gantry-kit-20mm, 2026-12-22 (stored copy)] "Thickness: 3mm (1/8")", 6061-T5; Abra's page of the same plate says 3mm too
-KIT_SPACER = 6.0                # mm [verified: same page] "(2) Aluminum Spacers - 6mm", "(2) Eccentric Spacers - 6mm"
-WHEEL_HALF_STACK = 5.5          # mm wheel's middle to its bearing's outer face: two 625 bearings of 5 mm [verified: https://us.openbuilds.com/solid-v-wheel, 2026-12-05, via T-0077] and a 1 mm shim between them [assumed]
+# The bought cart plate as its seller states it (T-0286, drawn by T-0319). VXB's kit (S-024; OpenBuilds' until T-0533): a 3 mm plate, 6 mm spacers, low profile M5 x 25.
+PLATE_READ_T = 3.0              # mm [verified: https://vxb.com/products/black-2020-aluminum-extrusion-v-slot-gantry-suppor, 2026-12-29, via T-0539]
+KIT_SPACER = 6.0                # mm [verified: same page] two plain, two eccentric
+WHEEL_HALF_STACK = 5.5          # mm wheel's middle to its bearing's outer face: two 625 bearings of 5 mm and a 1 mm shim between them [assumed: another maker's wheel, us.openbuilds.com/solid-v-wheel; VXB gives no size; B-002 step 45]
 kit_z0 = -11.0 - RAIL / 2 + WHEEL_HALF_STACK + KIT_SPACER           # -9.5
 KIT_PLATE_Z = (kit_z0, kit_z0 + PLATE_READ_T)                       # -9.5 to -6.5
 CART_PLATE_Z = KIT_PLATE_Z      # as drawn: cad/parts/retriever_envelope.py CART_Z reads it (T-0319; was -8 to -2 for a 6 mm plate)
@@ -2653,7 +2653,7 @@ for name, value, limit, verdict, note in rows[_rows_0297:]:
 # FOOT_TOP above (T-0319).
 # The plate's outline and holes (KP_; its side and wheel holes stand with part 13's drive): page 2 of a seller's sheet for this pattern (65.5 square, 3 mm, 6061-T5), an image, read by eye.
 # [verified: https://handsontec.com/dataspecs/linear%20motion/V-Slot%20Gantry%20Plate-20mm.pdf, 2026-12-22]. That S-024's plate has
-# the same holes is [assumed]: OpenBuilds' own page gives none. B-002 step 45 measures it.
+# the same holes is [assumed]: VXB's page gives none (two were read off its picture, T-0539). B-002 step 45 measures it.
 _rows_0318 = len(rows)
 KP_HOLE, KP_ECC = 5.1, 7.2      # mm; 7.2 in the outer and middle rows of one column (eccentrics), 5.1 everywhere else
 KP_SLOT = (12.95, 5.0)          # mm half-length [derived: scaled off the sheet's drawing] and width of the slot across the rail in each outer row
@@ -2669,7 +2669,7 @@ LC_KEY = 4.0                    # mm [assumed design value] the way in for a 3 m
 LC_HEAD = (11.0, 2.0)           # mm [assumed design value] pocket in the seat for a wheel axle's low head: diameter, depth
 M4_AF, M4_M = 7.0, 3.2          # mm M4 nut: across flats, height [verified: https://www.zoro.com/zoro-select-hex-nut-m4-070-18-8-stainless-steel-not-graded-plain-320-mm-ht-50-pk-m510800400001/i/G5337595, 2026-12-22] "7 mm", "3.2 mm"
 SPACER_R = 10.0 / math.sqrt(3)  # 5.77 mm a kit eccentric's hex, 10 across flats [assumed], at its corners
-wheel_y0 = MAST_Y - 10.23 / 2                                       # 223.9: the wheels' front faces, 10.23 thick [verified: us.openbuilds.com/solid-v-wheel, T-0077]
+wheel_y0 = MAST_Y - 10.23 / 2                                       # 223.9: the wheels' front faces, 10.23 thick [assumed: another maker's wheel, us.openbuilds.com/solid-v-wheel; VXB gives none; B-002 step 45]
 
 # (a) What passes what
 for label, value, least, note in (
@@ -3760,6 +3760,56 @@ if __name__ == "__main__":
     tr_mpa = max(tr_pk[-1] * tr_at / (math.pi / 32 * 5.0 ** 3), tr_pk[-1] * (tr_at - (TM_SHAFT - 15.0)) / (math.pi / 32 * 4.5 ** 3))
     check("T-0486 the same: the shaft's bending at the motor's face, or where its flat begins (MPa)", tr_mpa, TR_YIELD, tr_mpa <= TR_YIELD,
           f"{tr_mpa * tr_far / tr_at:.0f} if the teeth met at their far end only; {tr_jam_hi * tr_far / (math.pi / 32 * 5.0 ** 3):.0f} steady")
+
+# ---- T-0515: the printed rack's teeth at that jam ----------------------------------------------------------------------
+# One tooth takes it all, at its tip: with the axis opened for backlash little more than one pair is in mesh, and a print shares nothing one
+# can count on. The base prints lying as it stands in the machine, so the teeth grow upward: every layer is a whole tooth outline, and the
+# bending pulls ALONG the lines of each layer, not layer from layer. The tooth is thin enough to be all wall lines [assumed].
+# The root's sharp corner is not in these figures: the strengths are those of plain bars. The nozzle rounds it, by how much is not known.
+_rack = cad_part("_rack.py")[1]
+RK_H = _rack["ADDENDUM"] + _rack["DEDENDUM"]                        # 2.25 mm tip to root, as cad draws it
+RK_ROOT = _rack["THICKNESS"] + 2 * _rack["DEDENDUM"] * math.tan(math.radians(_rack["PRESSURE_DEG"]))   # 2.48 mm thick at the root
+RK_FACE = PIN_FACE              # 10 mm: the pinion's width; the tooth is 13 tall, the rest is not counted
+PLA_UTS = 40.0                  # MPa printed PLA pulled along its layers, the lowest of four makers' sheets (40 to 49.5) [verified: https://cdn.shopify.com/s/files/1/0380/5149/files/Raise3D-Premium_PLA_TDS_V5.1_EN.pdf, 2026-12-30]; that S-086 is as strong is [assumed]
+
+
+def rk_mpa(along):
+    """MPa of bending at the root for `along` N along the wall at the tip; the press of the slope (it helps the pulled side) is left out."""
+    return along * RK_H / (RK_FACE * RK_ROOT ** 2 / 6)
+
+
+def pla_blows(n):
+    """MPa printed PLA takes n times, nine bars of ten surviving: a tenth of its strength at 2 million, slope 5.5, on the cycle's highest stress
+    [verified: https://eprints.whiterose.ac.uk/146276/1/3D-printed%20PLA_plain%20Fatigue_IJFatigue.pdf, section 4.3, 2026-12-30; tested from 400 cycles up]"""
+    return min(PLA_UTS, 0.1 * PLA_UTS * (2e6 / n) ** (1 / 5.5))
+
+
+rk_steady = rk_mpa(tr_push(TRACK_RUN_A, True))
+check("T-0515 rack tooth, cart jammed: bending at the root under the steady push (MPa)", rk_steady, PRINT_MPA, rk_steady <= PRINT_MPA,
+      f"the maker's current read as a peak, the higher; {rk_mpa(tr_push(TRACK_RUN_A)):.1f} as rated. Limit: this file's for a load that stays [assumed]")
+# The hardest a blow can be: nothing gives but the tooth and the motor's shaft. The mount, the cart and whatever jams it all soften it.
+G_STEEL, NU_PLA = 79_000.0, 0.35                                    # MPa, - [assumed] textbook
+_ys = [RK_H * (i + 0.5) / 200 for i in range(200)]                  # from the tip down
+_ts = [RK_ROOT - 2 * (RK_H - y) * math.tan(math.radians(_rack["PRESSURE_DEG"])) for y in _ys]
+rk_soft = sum((y ** 2 / (E_PLA * RK_FACE * t ** 3 / 12) + 1.2 / (E_PLA / (2 * (1 + NU_PLA)) * RK_FACE * t)) * RK_H / 200 for y, t in zip(_ys, _ts))
+_d4 = math.pi * 5.0 ** 4
+sh_soft = tr_at ** 2 * (tr_at + TR_SPAN) / (3 * E_STEEL * _d4 / 64) + tr_r ** 2 * tr_at / (G_STEEL * _d4 / 32)     # bent between its bearings, and twisted
+rk_k = 1 / (rk_soft + sh_soft)                                      # N/mm
+rk_n = tr_s * XH_SPEED / (rot_dist_x / 50)                          # blows in one HOME that never finds its switch: one each 1.25 mm asked for
+
+if __name__ == "__main__":
+    def rk_blow(k, amps=TRACK_RUN_A):
+        """MPa at the root at the worst blow, for each stiffness, at the slower and the faster of the two speeds a jam meets."""
+        return rk_mpa(np.maximum(*(tr_slip(tr_push(amps, True), v, np.asarray(k, float)) for v in (XH_SPEED, MW_TRAVEL))))
+
+    _ks = np.linspace(50.0, rk_k, 40)
+    _bl = rk_blow(_ks)
+    rk_worst, rk_lim = float(_bl.max()), pla_blows(rk_n)
+    check("T-0515 rack tooth, the worst blow at a slip, once (MPa)", rk_worst, PLA_UTS, rk_worst <= PLA_UTS,
+          f"nothing giving but tooth and shaft ({rk_k:.0f} N/mm); {rk_mpa(tr_pk[-1] / tr_slope):.0f} at T-0486's {TR_K[-1]:.0f} N/mm, which those two alone rule out")
+    check("T-0515 the same, as often as one failed HOME slips (MPa)", rk_worst, rk_lim, rk_worst > rk_lim,
+          f"does NOT hold: {rk_n:.0f} blows. It holds while the jammed cart gives, up to about {_ks[np.argmax(_bl > rk_lim) - 1]:.0f} N/mm. "
+          f"Accepted until B-006 step 4.12 tries it (TH-J2t). Less current is no cure: {float(rk_blow(_ks, 0.65).max()):.0f} MPa at 0.65 A")
 
 print()
 for name, value, limit, verdict, note in rows[_rows_0486:]:

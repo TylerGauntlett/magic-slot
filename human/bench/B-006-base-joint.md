@@ -57,6 +57,7 @@ What else this request answers, and who asked:
 | Do the joint frame's two pieces screw together and keep their length, and does a snap only 0.25 to 0.4 mm deep hold a rail end that is pulled? | T-0252, T-0332 | Steps 4.5 to 4.8, TH-J2i, p |
 | How far does the cart go on from the wall-end switch's click to its hard stop? | T-0330 | Step 4.9, TH-J2q |
 | Does a sensor plug left apart stop the machine? | T-0362 | Step 4.10, TH-J2r |
+| Do the rack's teeth survive a jammed cart, when the track motor slips and strikes them about a thousand times? | T-0486, T-0515 | Steps 3.5, 4.12, TH-J2t |
 | Whether `REMAINDER_MM` 10 mm (the wall count's window) has room | T-0170 | Record: g + s against 2.39 mm a joint |
 
 What it does not test: the bins on the bases (their fit is B-003's and the calibration's), the shelf between bins
@@ -367,8 +368,8 @@ apart, base A on the left.
 - **Tools:** none
 - **Picture:** none needed
 - **Do:** Holding the motor, roll the pinion along the rack from gap −15 to gap +15 and back, ten times.
-- **Check:** It meshes all the way and crosses the joint without catching, jumping a tooth or shaving plastic. Pass mark: **TH-J2f** (b).
-- **If not:** Record where it caught and photograph the teeth there.
+- **Check:** It meshes all the way and crosses the joint without catching, jumping a tooth or shaving plastic. Pass mark: **TH-J2f** (b). Then look along the teeth it rolled on, with a lamp from the side: no crack or white line at a tooth's root, no tooth leaning or chipped. Photograph them close up, to compare with step 4.12. Pass mark: **TH-J2t** (a).
+- **If not:** Record where it caught and photograph the teeth there. A tooth marked by rolling alone is far weaker than the design takes it: stop, and `mech` and `cad` look at the tooth before the machine's bases are printed.
 
 How to hold the end cap base for steps 3.8 and 3.9: stand it on the table on its **end wall** (the outer end, with
 no joint in it), so its open joint side faces up. The striker leaf then lies level, 7.7 mm above the inside of the end
@@ -472,6 +473,7 @@ The steps are not done in the order of their numbers, because some places are sh
 | Guide chapter 24, after "Push the rail toward the lift tower until it stops" (24.3), before the lids | 4.8 | The rail hangs in the wall and is still in reach |
 | Guide chapter 24, after "Stand a back cover behind each bin column" (24.12) | 4.11 | Every lid is on, which is what the step tries, and nothing has power yet |
 | When `SETUP.md` has the machine running | 4.1 to 4.4, 4.10 | They need the firmware |
+| Straight after 4.4, before the app calibrates the wall | 4.12 | It ends in a slipped motor on purpose, and the app calibrates again after one |
 
 ### Step 4.1 · Measure the backlash over each base and across the joint
 
@@ -594,9 +596,20 @@ The steps are not done in the order of their numbers, because some places are sh
   - *The key does not pass, but the rail stays:* the fits of the lids are looser than taken. Press the lids beside it down at the front and try once more. Still not: try it with the tape of step 19.8, the posts pushed back first. If the key passes then, the tape is needed and `docs` says so in step 19.8.
   - *The rail falls or sinks, or tape does not help:* the lids do not hold it. Put the struts back before anything else. `cad` draws a prop that stands under the rail, and nobody opens column 2 until there is one.
 
+### Step 4.12 · Let the track motor slip against its stop, and look at the teeth
+
+- **Parts:** none
+- **Tools:** a lamp, a phone's camera
+- **Picture:** none needed
+- **Way round:** the cart runs right until its motor's mount stands on the hard stop in the end cap. The pinion is then on the end cap's own short rack, about 57 mm past the last joint `[derived: section_check.py]`: if a tooth breaks, the end cap base is the smallest base to print again
+- **Warning:** This is the worst jam the design knows, made on purpose. The motor rattles loudly for about half a minute: that is the test. Every cover on, no card on the cup. To stop it early, pull the 24 V plug.
+- **Do:** For a wall of three columns, in the console run these one after the other: `HOME`, `MEASURE_WALL`, `FORCE_MOVE STEPPER=stepper_x DISTANCE=2000 VELOCITY=40 ACCEL=1000`, `HOME`, `MEASURE_WALL`.
+- **Check:** (a) The second `MEASURE_WALL` counts the same columns, within 0.5 mm of the first. (b) Pull the 24 V plug, take the last column's back cover off and light the end cap's rack from the side: no tooth is broken, cracked, white at its root or leaning, beside step 3.5's photograph. If you cannot see the teeth there, photograph them with the phone held in. Pass mark: **TH-J2t** (b). `HOME` says `track motor slipped`: it should, and the app will ask for a new calibration.
+- **If not:** Do not use the machine with a broken tooth: the cart jumps there. Photograph it, count the teeth hurt, and write down which way they lean. `mech` and `cad` make the tooth stronger (a rounded root first, a coarser tooth and its pinion if that is not enough) before the end cap base is printed again. *Only the count or the 0.5 mm is off:* run `HOME` and `MEASURE_WALL` once more and copy both lines for `fw`.
+
 **Chapter check.** A wall of the built width that counts itself the same five times running and after 1,000 passes,
 with its backlash inside 0.20 to 0.70 mm at every place read; a top rail whose joint
-held 1.5 kg an end, and which stays up with both struts beside column 2 off; and a wall-end switch that clicks 0.94 to 2.8 mm before the cart stops.
+held 1.5 kg an end, which stays up with both struts beside column 2 off; a rack whose teeth are whole after half a minute of slipping; and a wall-end switch that clicks 0.94 to 2.8 mm before the cart stops.
 
 ## Record
 
@@ -623,6 +636,7 @@ this request (`thresholds.md` section 9).
 | Six pins through the joint (3.2); pins 1 and 6 over 20 cycles, halves stay seated (3.3) | **TH-J2j (b, c): each < 25 Ω**; 20 of 20 | |
 | Rail step at the seam; do the ends touch (3.4) | **TH-J2i: ≤ 0.20 mm**; ends: record only | |
 | Pinion across the joint, 10 of 10 (3.5) | **TH-J2f (b)** | |
+| The teeth it rolled on: crack, white root, lean, chip; photo (3.5) | **TH-J2t (a)**: none | |
 | Cap base printed; striker leaf's gap to the end wall at root and free end (3.6) | **TH-J2k (d)**: within 0.3 mm of each other, no split layer | |
 | D2F lever force at the click (3.7) | **TH-J2k (a): ≤ 25 g** | |
 | Striker leaf k; force ÷ k (3.8); twenty pushes onto the 4 mm key (3.9) | **TH-J2k (b): ≤ 1.36 mm**; (c) no crack, still straight | |
@@ -643,6 +657,7 @@ this request (`thresholds.md` section 9).
 | P_trip, P_stop and **P_trip − P_stop** (4.9) | **TH-J2q: 0.94 to 2.8 mm** | |
 | Cover loop with one plug apart and every cover on, at each of the three posts (4.10) | **TH-J2r**: `PRESSED`, 3 of 3 | |
 | Both struts beside column 2 off, no tape: does the rail stay one minute; does the 3 mm key pass behind the ruler at both posts; the ruler's thickness (4.11) | **TH-J2s**: stays; ≥ 4.0 mm from bin to plate | |
+| Track motor slipped on the hard stop for half a minute: the two `MEASURE_WALL` lines; the end cap's teeth, photo (4.12) | **TH-J2t (b)**: same count, within 0.5 mm; no tooth broken, cracked, white or leaning | |
 
 Why these lines:
 
@@ -673,6 +688,9 @@ Why these lines:
   two a wall growing from two columns to four can ask of a strut `[assumed]`.
 - **TH-J2q, 0.94 to 2.8 mm.** 2.5 less 0.20 late and 1.36 of leaf is 0.94; 2.5 and 0.28 early is 2.78 `[derived from assumed: finding
   T-0330]`. The packs read it to about ±0.1 mm `[assumed]`, so a reading within 0.1 of either end is taken once more.
+- **TH-J2t, whole teeth.** By the arithmetic a tooth bends at 7 MPa under the motor's steady push and at up to 30 at each slip; printed PLA takes 40 once but only
+  about 16 a thousand times over `[derived from assumed: finding T-0515]`. So the teeth may break or may not, and only a try says which. `DISTANCE=2000`: about 660 mm to
+  the stop at three columns, then about 1,070 slips, as many as one `HOME` that never finds its switch. Other widths: 1,780 at two columns, 2,220 at four.
 
 ## Results (Tyler fills in)
 
