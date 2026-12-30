@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0399: the board tray needs a fixing that stays inside the 3 mm floor (neither M3 × 8 nor M3 × 6 does); → see `lanes/docs/findings/T-0399.md`
 - from T-0400: the input/output bin needs three holes for the trays' wires, 8 × 6 mm in one line above z 70: in its left end wall and in the webs at x 72 and 144, and a way to thread them (the hollow is closed on top) → see `lanes/elec/findings/T-0400.md`
 - from T-0301: the lift's home switch cannot be fitted or set as drawn (`beam_root.py`, `z_home_cradle`): the screw heads face the beam's edge 2 mm away. → see `lanes/docs/findings/T-0301.md`
 - from T-0416: T-0415's way of threading the wires is what the missing switch steps need; → see `lanes/docs/findings/T-0416.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0536: `CUP_THREAD` is 5.0, verified, so `CUP_TOP` is 21; → see `lanes/demo/findings/T-0536.md`
 - from T-0541: T-0413 keeps only what the measured pump settles: its underside, its round end, its ports. → see `lanes/cad/findings/T-0541.md`
 - from T-0515: the rack's root is a sharp corner in the drawing; → see `lanes/mech/findings/T-0515.md`
+- from T-0555: the board deck's ribs at x 285 to 287 and 343.5 to 345.5 need an opening for a 4 mm tube at y 111, z −42.6; → see `lanes/demo/findings/T-0555.md`

@@ -14,7 +14,7 @@ into the page. It draws cad's assembly manifest (`cad/out/blueprint/assembly.jso
 
 - every placed instance is drawn where the manifest puts it, from the part's own mesh (50 printed parts and
   51 bought ones today). Take a part out of the manifest and it leaves the picture;
-- a bought part with a model in `cad/bought/` (a few are in `cad/parts/`) is drawn **as it really is** (ADR-0026): all 55 today.
+- a bought part with a model in `cad/bought/` (a few are in `cad/parts/`) is drawn **as it really is** (ADR-0026): all 57 today.
   A motor has its frame, pilot, mounting holes, and a shaft that turns by the twin's travel on its axis over the
   firmware's `rotation_distance`. Its shape is real whether or not its place is
   designed; the Fidelity view and the click card say which. `--check` fails on a model without tagged dimensions, a
