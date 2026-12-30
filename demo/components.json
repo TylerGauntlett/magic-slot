@@ -1926,7 +1926,7 @@
    ],
    "rides": null,
    "connects_to": [
-    "t-pump-valve",
+    "t-pump-sleeve",
     "w-pump"
    ],
    "fidelity": "concept",
@@ -1961,15 +1961,85 @@
    ],
    "rides": null,
    "connects_to": [
-    "t-pump-valve",
-    "t-valve-tee",
+    "valve-fitting-in",
+    "valve-fitting-out",
     "w-valve"
    ],
    "fidelity": "concept",
    "source": "cad/parts/bin_shell.py (T-0183 draws its seat; place from lanes/mech/base_layout.py, T-0089)",
    "model": "ev3",
    "replaced_by": null,
-   "note": "Upright on base 2's deck, IN left and OUT right, its two leads over OUT, vent hole on top. Its two #6-32 screws up through the deck are not drawn (T-0413).",
+   "note": "Upright on base 2's deck, IN left and OUT right, a fitting S-090 in each (T-0555), its two leads over OUT, vent hole on top. Its two #6-32 screws up through the deck are not drawn (T-0413).",
+   "outside": false
+  },
+  {
+   "id": "valve-fitting-in",
+   "bom_id": "S-090",
+   "name": "Push-in fitting, #10-32 to 4 mm (5/32 in) tube, SMC KQ2H03-32A, in the valve's IN",
+   "lane": "mech",
+   "category": "pneumatics",
+   "shape": "box",
+   "size_mm": [
+    8,
+    9.24,
+    14.6
+   ],
+   "size_tag": "[verified: https://docs.rs-online.com/35f3/A700000013284524.pdf, 2026-12-30] p. 137, KQ2H03-32: 8 mm across flats (9.24 over the corners), 14.6 long over the thread; 3 mm of thread go into the valve",
+   "position_mm": [
+    297.7,
+    111,
+    -42.6
+   ],
+   "rotation_deg": [
+    0,
+    -90,
+    0
+   ],
+   "rides": null,
+   "connects_to": [
+    "valve",
+    "t-pump-valve"
+   ],
+   "fidelity": "concept",
+   "source": "cad/bought/ev3.py (the ports' places on the valve, T-0536)",
+   "model": "kq2h03_32a",
+   "replaced_by": null,
+   "note": "bom.csv has three: one in each port of the valve and a spare. Its shoulder lies on the valve's flat, 10 mm from the middle. Drawn with a flat of its nut down, 0.4 mm over the deck; a corner down would stand 0.2 mm into the deck (T-0555).",
+   "outside": false
+  },
+  {
+   "id": "valve-fitting-out",
+   "bom_id": "S-090",
+   "name": "Push-in fitting, #10-32 to 4 mm (5/32 in) tube, SMC KQ2H03-32A, in the valve's OUT",
+   "lane": "mech",
+   "category": "pneumatics",
+   "shape": "box",
+   "size_mm": [
+    8,
+    9.24,
+    14.6
+   ],
+   "size_tag": "[verified: https://docs.rs-online.com/35f3/A700000013284524.pdf, 2026-12-30] p. 137, KQ2H03-32: 8 mm across flats (9.24 over the corners), 14.6 long over the thread; 3 mm of thread go into the valve",
+   "position_mm": [
+    332.3,
+    111,
+    -42.6
+   ],
+   "rotation_deg": [
+    0,
+    90,
+    0
+   ],
+   "rides": null,
+   "connects_to": [
+    "valve",
+    "t-valve-tee"
+   ],
+   "fidelity": "concept",
+   "source": "cad/bought/ev3.py (the ports' places on the valve, T-0536)",
+   "model": "kq2h03_32a",
+   "replaced_by": null,
+   "note": "bom.csv has three: one in each port of the valve and a spare. Its shoulder lies on the valve's flat, 10 mm from the middle. Drawn with a flat of its nut down, 0.4 mm over the deck; a corner down would stand 0.2 mm into the deck (T-0555).",
    "outside": false
   },
   {
@@ -3416,9 +3486,9 @@
    "note": "ICD-02 section 7, two halves joined in the lift tower: from the Pi past its left end and through the bases' notch, up the tower's front inner corner, in at the input/output bin's left end, along the floor of its lintel's hollow through the webs' gaps, and down the ramp behind the switch to its lugs. Side by side and the corner's places [assumed]; the joints and the spare wire are not drawn."
   },
   {
-   "id": "t-pump-valve",
+   "id": "t-pump-sleeve",
    "bom_id": "S-013",
-   "name": "Soft silicone tube sleeve, pump to valve",
+   "name": "Soft silicone tube sleeve on the pump's suction port",
    "lane": "mech",
    "category": "pneumatics",
    "kind": "tube",
@@ -3432,21 +3502,65 @@
     ],
     [
      262.5,
+     90,
+     -38.5
+    ]
+   ],
+   "closed": false,
+   "rides": null,
+   "tail": null,
+   "connects_to": [
+    "pump",
+    "t-pump-valve"
+   ],
+   "carries": [],
+   "fidelity": "concept",
+   "source": "demo/components.json (placed by T-0103 on judgement)",
+   "replaced_by": "B-002 (port sizes), T-0089",
+   "note": "B-002 paragraph F: a sleeve joins the 4 mm tube to a port that it does not fit. The port is [assumed] until B-002 has measured it; its length here too."
+  },
+  {
+   "id": "t-pump-valve",
+   "bom_id": "S-011",
+   "name": "Vacuum tube, pump to valve",
+   "lane": "mech",
+   "category": "pneumatics",
+   "kind": "tube",
+   "diameter_mm": 4,
+   "size_tag": "[verified: https://pneumaticdepot.com/u-5-32-2-5-100f-w.html, 2026-12-29] (U 5/32-2.5, white, register S-011 since T-0533) 4 mm outside diameter",
+   "points_mm": [
+    [
+     262.5,
      84,
      -38.5
     ],
     [
-     272,
-     100,
-     -40
+     262.5,
+     90.0,
+     -38.5
     ],
     [
-     290,
-     111,
+     264.1,
+     98.0,
+     -39.5
+    ],
+    [
+     268.7,
+     104.8,
+     -40.5
+    ],
+    [
+     275.5,
+     109.4,
+     -41.6
+    ],
+    [
+     283.5,
+     111.0,
      -42.6
     ],
     [
-     305.6,
+     290.4,
      111,
      -42.6
     ]
@@ -3455,14 +3569,14 @@
    "rides": null,
    "tail": null,
    "connects_to": [
-    "pump",
-    "valve"
+    "t-pump-sleeve",
+    "valve-fitting-in"
    ],
    "carries": [],
    "fidelity": "concept",
    "source": "demo/components.json (placed by T-0103 on judgement)",
    "replaced_by": "B-002 (port sizes), T-0089",
-   "note": ""
+   "note": "Until T-0555 one 5 mm silicone tube was drawn from the pump to the valve; the fitting takes a 4 mm tube only."
   },
   {
    "id": "t-valve-tee",
@@ -3475,7 +3589,7 @@
    "size_tag": "[verified: https://pneumaticdepot.com/u-5-32-2-5-100f-w.html, 2026-12-29] (U 5/32-2.5, white, register S-011 since T-0533) 4 mm outside diameter",
    "points_mm": [
     [
-     324.4,
+     339.6,
      111,
      -42.6
     ],
@@ -3489,7 +3603,7 @@
    "rides": null,
    "tail": null,
    "connects_to": [
-    "valve",
+    "valve-fitting-out",
     "tee"
    ],
    "carries": [],
@@ -4334,10 +4448,6 @@
   {
    "bom_id": "S-031",
    "reason": "alternative part: barbed tee assortment, used only if the pump's ports need soft tube; S-014 is drawn"
-  },
-  {
-   "bom_id": "S-090",
-   "reason": "small part: the valve's two push-in fittings are not drawn one by one (T-0534)"
   },
   {
    "bom_id": "S-034",
