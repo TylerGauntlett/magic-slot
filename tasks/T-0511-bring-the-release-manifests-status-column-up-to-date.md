@@ -3,7 +3,7 @@ id: T-0511
 title: Bring the release manifest's status column up to date, and hold it by a check so it cannot go stale before the order point
 lane: sys
 phase: F1
-status: review
+status: done
 priority: 3
 model: opus
 depends_on: []
