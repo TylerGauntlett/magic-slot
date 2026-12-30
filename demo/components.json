@@ -1874,17 +1874,17 @@
    "shape": "box",
    "size_mm": [
     90,
-    54.5,
+    58.4,
     17.5
    ],
-   "size_tag": "[verified: https://www.power-supplies-australia.com.au/sites/default/files/specifications/MEAN%20WELL%20DDR-15%20DATA%20SHEET.pdf, 2026-12-30] case 90 x 54.5 x 17.5 mm, laid flat; 58.4 deep with its two DIN-rail feet, which stand 3.9 mm out in front of this box",
+   "size_tag": "[verified: https://www.power-supplies-australia.com.au/sites/default/files/specifications/MEAN%20WELL%20DDR-15%20DATA%20SHEET.pdf, 2026-12-30] case 90 x 54.5 x 17.5 mm, laid flat; 58.4 deep with its two DIN-rail feet, which this box takes in; its spring tab stands 2.2 mm out of the box at the left",
    "position_mm": [
-    95,
-    34.25,
+    92,
+    36.2,
     -56.25
    ],
    "rotation_deg": [
-    0,
+    180,
     0,
     0
    ],
@@ -1896,7 +1896,7 @@
    "source": "cad/parts/bin_shell.py (T-0183 draws its seat; place from lanes/mech/base_layout.py, T-0089)",
    "model": "ddr15g5",
    "replaced_by": null,
-   "note": "Laid flat in base 1's front compartment on two rails, between four corner stops (ADR-0019, T-0183); terminals at its x ends. T-0089's 25 mm box was the unchosen regulator. Drawn from the maker's sheet with its printed face to the back (T-0535): the other way round its feet would stand in the rear corner stops.",
+   "note": "Laid flat in base 1's front compartment on two rails between printed stops (ADR-0019, T-0183), its printed face to the front, its rail feet at the back, the input at the left: two stops stand in the case's own steps, so it goes in no other way (T-0552). Terminals at its x ends. Drawn from the maker's sheet (T-0535).",
    "outside": false
   },
   {
@@ -2069,7 +2069,7 @@
    "source": "cad/parts/bin_shell.py (T-0183 draws its seat; place from lanes/mech/base_layout.py, T-0089)",
    "model": "dc_jack_335_373",
    "replaced_by": null,
-   "note": "ADR-0027 Amendment 1 and T-0089: its socket through a 10 mm hole in the tower base's outer wall, the body lying on a cradle along x; the 4 A fuse holder lies in a cradle beside it (ADR-0019), a 16 mm knockout above the cord's grommet waits for a stop button (T-0183). Its form is as the seller's pictures show it (T-0535).",
+   "note": "ADR-0027 Amendment 1 and T-0089: its socket through an 11.4 mm hole with three small ribs in the tower base's outer wall (T-0552), the body lying on a cradle along x; the 4 A fuse holder lies in a cradle beside it (ADR-0019), a 16 mm knockout above the cord's grommet waits for a stop button (T-0183). Its form is as the seller's pictures show it (T-0535).",
    "outside": false
   },
   {
@@ -2680,7 +2680,7 @@
      -45
     ],
     [
-     141,
+     138,
      40,
      -50
     ],

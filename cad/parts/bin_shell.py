@@ -1665,8 +1665,8 @@ DECK_RIBS = {"pi": ((15.0, 201.0, 126.0, 128.0), (140.5, 142.5, 64.0, 128.0), (1
                               # bin x0, x1, y0, y1: along the rear edge, back from each screw but the Pi's front left one (the Pi's own
                               # board stiffens that end), and along the deck wall where nothing stands over it
 DECK_SCREW = (3.4, 2.6, 7.0)  # mm clearance in the plate, pilot in the post, pilot depth: an M3 x 8 goes 6 mm in [assumed]
-PI_SHELF = (15.0, 110.0, 64.0, DECK_WALL_Y[0])   # x0, x1, y0, y1 in base 1 [T-0089 had y0 60: 64 leaves the regulator
-                                                 # its 54.5 mm in front of it; the Pi's front holes are at y 73.5]
+PI_SHELF = (15.0, 110.0, 67.0, DECK_WALL_Y[0])   # x0, x1, y0, y1 in base 1 [T-0089 had y0 60: 67 leaves the regulator
+                                                 # its 58.4 mm in front of it (T-0552; was 64); the Pi's front holes are at y 73.5]
 PI_HOLES = [(21.0, 73.5), (79.0, 73.5), (21.0, 122.5), (79.0, 122.5)]   # bin x, y: the Pi 4's 58 x 49 holes 3.5 mm in from
                               # its SD-card end and its long edges, body x 17.5 to 102.5, y 70 to 126, rotation 0 (T-0089)
                               # [verified: the Pi's own pattern, finding T-0159]
@@ -1675,10 +1675,16 @@ PI_STANDOFF = (6.0, 3.0, 2.2)  # mm boss diameter, height, pilot for an M2.5 x 6
 SENSOR_C = (162.5, 107.5)     # bin x, y: the vacuum sensor's centre on base 1's deck [derived: T-0089]
 SENSOR_HOLES = 20.32          # mm a 1 x 1 in Qwiic board's corner holes, 0.1 in from each edge: two on a diagonal [assumed]
 SENSOR_BOSS = (5.0, 3.0, 2.2) # mm diameter, height, M2.5 pilot [assumed]; 3 high for the same reason (T-0412)
-REG_BODY = (50.0, 140.0, 7.0, 61.5)   # bin x0, x1, y0, y1: the 5 V regulator (Mean Well DDR-15G-5, 90 x 54.5 x 17.5 mm
-                              # [verified via ADR-0019: DigiKey, 2026-12-06]) laid flat, terminals at its x ends (ADR-0019, S-057)
+REG_BODY = (47.0, 137.0, 7.0, 65.4)   # bin x0, x1, y0, y1: the 5 V regulator (S-057, Mean Well DDR-15G-5: 90 x 58.4 x 17.5 mm over its
+                              # DIN-rail feet, each +/- 0.5 [verified: cad/bought/ddr15g5.py SHEET, 2026-12-30]) laid flat (ADR-0019), its printed face to
+                              # the FRONT, the input's end at the left, the feet at the back (T-0552; was 54.5 deep, from x 50)
 REG_FEET = 2.0                # mm two rails it lies on: air under it (RK-11, T-0089's 2 mm)
-REG_STOP = (3.0, 10.0, 0.3)   # mm a corner stop's arm, height, clearance to the case [assumed]
+REG_STOP = (3.0, 10.0, 0.5)   # mm a stop's thickness, height, clearance to the case [assumed]: the maker's +/- 0.5 on a length, both sides together 1.0
+REG_FRONT = (44.5, 39.5, 28.4, 33.4)   # mm two front stops: from the case's middle (outer, inner), bin y0, y1. They stand in the case's own
+                              # steps, 0.8 in front of the faces its terminal screws are in (y 34.2, scaled off the drawing) and beside the
+                              # screws, so the floor wire lane stays free and the case cannot lie the other way round (T-0552)
+REG_SIDE = (54.5, 60.5)       # bin y0, y1 of the stop beside the input's end: behind the wires' holes, in front of the rail's spring tab (y 61.5
+                              # to 65.4, 2.2 past the end). At the output's end the stop runs on to the back, so a case turned end for end meets it
 LEVER_CELL = (12.2, 21.0, 8.0, 1.6)   # mm one lever connector's cell (width, depth, wall height) and the comb's wall [assumed design value].
                               # The connector stands on its closed end, its wires going in from above (T-0478): lying flat, a
                               # 221-413 is wider than the cell and the comb's wall would stand in front of its holes
@@ -1718,11 +1724,13 @@ COIL_SADDLES = ((287.0, 295.0), (345.0, 353.0), (390.0, 398.0))   # bin x0, x1: 
 COIL_SADDLE = (83.0, 96.0, 8.0)   # mm y0, y1, height over the deck: 2 over the ribs, and over the heads of the chain's ties
 COIL_TIE = (3.6, 3.6, 5.5, 1.6)   # mm the tie's way: width (x), inner and outer radius about the saddle's middle, straight part at the mouths;
                               # the tie is 2.4 wide and about 1.1 thick [assumed], S-076
-JACK = (30.0, 25.0, 10.0)     # tower base: y, z of the jack's barrel through the outer wall, hole diameter [assumed: the
-                              # S-033 adapter's socket end, gripped by the wall; the body behind is 38 x 14 x 12, T-0089]
+JACK = (30.0, 25.0, 11.4)     # tower base: y, z of the jack's barrel through the outer wall, hole diameter [assumed: the
+                              # S-033 adapter's socket end, 10 to 11 mm by the seller's pictures (T-0535); the body behind is 38 x 14 x 12, T-0089]
+JACK_RIBS = (10.0, 1.0)       # mm across the three ribs in that hole, a rib's width: they grip an end of 10.0 and give way to one of 11 (T-0552)
+                              # [assumed design value; B-002 step 36 (k) measures the end before this base is printed]
 JACK_BODY = (3.0, 41.0, 23.0, 37.0, 19.0, 31.0)   # tower frame x0, x1, y0, y1, z0, z1: bin (-117, -79, 23, 37, -51, -39) [derived: T-0089]
-GROMMET = (52.0, 25.0, 15.0, 9.0)   # tower base: y, z, width, height of the slot the Pi cord's USB-C plug goes in by: 1.3 mm a side
-                              # round a plug taken as 12.4 x 6.5 [assumed: no page read gives it, T-0412]. The bung closes it round the cord
+GROMMET = (52.0, 25.0, 15.0, 9.0)   # tower base: y, z, width, height of the slot the Pi cord's USB-C plug goes in by: 1.5 and 1.2 mm a side
+                              # round a plug of 12 x 6.65 [verified: cad/bought/pi_supply_15w.py BRIEF, 2026-12-30]. The bung closes it round the cord
 CORD_D = 4.0                  # mm the Pi cord's jacket [assumed]: half its hole is in the slot's lower edge, half in the bung's
 BUNG_FLANGE = (2.0, 1.5)      # mm the bung's flange past the slot, its thickness: it lies in a recess of the outer wall, 0.1 under flush
 BUNG_FIT = 0.2                # mm a side, in the slot and in the recess [assumed]
@@ -1745,7 +1753,7 @@ CAM_SLOT = (41.5, 65.5, 115.0, 118.0)   # bin x0, x1, y0, y1: the camera's flat 
 WIRE_NOTCH = (30.0, 40.0, 6.0)   # mm y0, y1, height of the notch at floor level through each facing side wall, in front of
                               # the trough, for the 24 V pair, the X home pair and the Pi's cord (ICD-02 section 7: 10 x 6 mm in y 20 to 60) [assumed]
 PLUG_NOTCH = (29.0, 45.0, 10.0)  # mm the same notch where the Pi cord's plug passes too, between the tower base and base 1 (T-0412): 16 x 10,
-                              # so a 12.4 x 6.5 plug goes over the 24 V pair lying in it [assumed]
+                              # so the 12 x 6.65 plug goes over the 24 V pair lying in it [pair assumed]
 
 
 def _loop_notch(xa, xb):
@@ -1884,14 +1892,16 @@ def base_fit(which):
             add.append(_lever_rack(rx - ox, ry, cells, SHELL))
     if which == "pi":
         rx0, rx1, ry0, ry1 = REG_BODY
-        for y in (ry0 + 4.0, ry1 - 8.0):                                  # two rails under the case, 4 mm wide
-            add.append(box(rx0 + 5.0, rx1 - 5.0, y, y + 4.0, SHELL, SHELL + REG_FEET))
+        mid = (rx0 + rx1) / 2
+        for y, half in ((ry0 + 4.0, 18.0), (ry1 - 10.0, 40.0)):           # two rails under the case, 4 mm wide: its front is only 45 long
+            add.append(box(mid - half, mid + half, y, y + 4.0, SHELL, SHELL + REG_FEET))
         arm, hgt, gap = REG_STOP
-        for cx, sx in ((rx0 - gap, -1), (rx1 + gap, 1)):                  # a bar beside each end of the case, at its corners
-            for cy, sy in ((ry0 - gap, -1), (ry1 + gap, 1)):
-                add.append(box(*sorted((cx, cx + sx * arm)), *sorted((cy + max(sy, 0) * arm, cy - sy * 3 * arm)), SHELL, SHELL + hgt))
-                if sy > 0:                                                 # and behind it; in front is the floor wire lane
-                    add.append(box(*sorted((cx + sx * arm, cx - sx * 3 * arm)), cy, cy + arm, SHELL, SHELL + hgt))
+        out, inn, fy0, fy1 = REG_FRONT
+        back, right = ry1 + gap, DECK_POSTS["pi"][1][0] + 0.01            # the output's side stop is one with the deck's post beside it
+        for xa, xb, ya, yb in ((mid - out, mid - inn, fy0, fy1), (mid + inn, mid + out, fy0, fy1),       # in the case's steps
+                               (rx0 - gap - arm, rx0 - gap, *REG_SIDE), (rx1 + gap, right, REG_SIDE[0], back + arm),   # beside its ends
+                               (rx0, rx0 + 3 * arm, back, back + arm), (rx1 - 3 * arm, right, back, back + arm)):      # behind its feet
+            add.append(box(xa, xb, ya, yb, SHELL, SHELL + hgt))
     if which == "board":
         for x, y in TRAY_SCREWS:
             cut.append(_cyl_z(x - W, y, SHELL - TRAY_SCREW[2], SHELL + 0.01, TRAY_SCREW[1] / 2))
@@ -1901,7 +1911,7 @@ def base_fit(which):
             cut.append(_cyl_z(x - W, y, SHELL + 0.01, SHELL + h + 0.01, d_in / 2))
     if which == "tower":
         y, z, d = JACK
-        cut.append(_cyl_x(y, z, -0.5, SHELL + 0.5, d / 2))
+        cut.append(_cyl_x(y, z, -0.5, SHELL + 0.5, d / 2) - _jack_ribs())
         x0, x1, y0, y1, z0, z1 = JACK_BODY
         add.append(box(x0 + 5.0, x1, y0, y1, SHELL, z0))                 # the jack's body lies on this block, behind the channel
         for ya, yb in ((y0 - 2.0, y0), (y1, y1 + 2.0)):
@@ -1922,6 +1932,17 @@ def base_fit(which):
         cut += [_loop_notch(TOWER - SHELL - PIN_BOSS_T - 0.01, TOWER + 0.5),                 # the loop's notch, right face
                 box(TOWER - SHELL - 0.01, TOWER + 0.5, PLUG_NOTCH[0], PLUG_NOTCH[1], SHELL, SHELL + PLUG_NOTCH[2])]
     return add, cut
+
+
+def _jack_ribs():
+    """The three ribs the wall keeps in the jack's hole, one of them at the bottom, in the tower base's frame (T-0552)."""
+    from build123d import Rot
+    y, z, d = JACK
+    across, wide = JACK_RIBS
+    ring = _cyl_x(y, z, 0.0, SHELL, d / 2 + 0.5) - _cyl_x(y, z, -1.0, SHELL + 1.0, across / 2)
+    spoke = box(0.0, SHELL, -wide / 2, wide / 2, -d, 0.0)
+    ribs = [ring & (Pos(0, y, z) * Rot(a, 0, 0) * spoke) for a in (0, 120, 240)]
+    return ribs[0] + ribs[1] + ribs[2]
 
 
 def _cyl_x(y, z, x0, x1, r):

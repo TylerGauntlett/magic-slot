@@ -89,6 +89,8 @@ class Cad:
 B = Cad(ROOT / "cad" / "parts" / "bin_shell.py", {"P": P, "_rack": SimpleNamespace(S=S), "_S": S})
 SF = Cad(ROOT / "cad" / "parts" / "screen_frame.py", {"P": P, "PR": R})
 CC = Cad(ROOT / "cad" / "parts" / "_camera_cable.py", {})
+PS = Cad(ROOT / "cad" / "bought" / "pi_supply_15w.py", {})
+RG = Cad(ROOT / "cad" / "bought" / "ddr15g5.py", {})
 PH_W = Cad(ROOT / "cad" / "parts" / "photo_station.py", {}).CABLE_W
 COMPONENTS = {c["id"]: c for c in json.loads((ROOT / "demo" / "components.json").read_text())["components"]}
 
@@ -176,6 +178,10 @@ BOARD_SIZE = (103.75, 70.25, 20.0)
 bx, by = B.BOARD_AT
 _reg, _comb, _fuse = B.REG_BODY, B.LEVER_CELL, B.FUSE
 SENSOR = (25.4, 25.4, 8.0)
+REG_Z = (FLOOR_Z + B.REG_FEET, FLOOR_Z + B.REG_FEET + RG.WIDTH)
+REG_WIRES_Y = (B.REG_BODY[2] + RG.STEP_1_AT, B.REG_SIDE[0])   # y 34.2 to 54.5: the terminal blocks' ends, behind the case's step and in front of cad's side stops
+REG_WIRES_TAG = "10 mm of terminal room past the case's end [assumed]; the sheet does not show where in the end the wires go in"
+PLUG, CORD_BEND = PS.PLUG, 13.0                   # mm the Pi supply's plug; room past its sleeve for the 4 mm cord to turn, about 2 1/2 cords inside the bend [assumed]
 PUMP_FEET_H = 5.0                                 # mm rubber feet [assumed]
 
 
@@ -215,8 +221,8 @@ PARTS = {
                                    "plug and bend 38 long, across both stacks [assumed]; stacks at y 9 and 27 [verified: RP-008343]", "the USB lead to the board leaves along X"),
     "Pi Ethernet jack": ("base 1", *seat((PI_X0 + R.BOARD[0], PI_X0 + R.BOARD[0] + PI_OVER, PI_Y0 + 40.0, PI_Y0 + PI_ETH[0] + 8.0, PI_FACE, PI_FACE + PI_ETH[1])), (0, 0, 0, 0, 0, 0),
                          "3 past the edge [derived: RP-008343]; no cable in it (ADR-0013: Wi-Fi)", "stands past the board's USB end"),
-    "Pi USB-C plug (power)": ("base 1", (12.4, 30.0, 6.5), (PI_X0 + PI_USBC[0], PI_Y0 - 15.0, PI_FACE + PI_USBC[1] / 2), (2, 2, 0, 0, 1, 3),
-                              "plug body 12.4 x 6.5 and 30 with its bend [assumed]; socket 11.2 from the SD-card end, middle 1.6 over the board [verified: RP-008343]",
+    "Pi USB-C plug (power)": ("base 1", (PLUG[0], PLUG[2], PLUG[1]), (PI_X0 + PI_USBC[0], PI_Y0 - PLUG[2] / 2, PI_FACE + PI_USBC[1] / 2), (2, 2, CORD_BEND, 0, 1, 3),
+                              f"plug 12 x 6.65, body 30 [verified: {PS.BRIEF}, 2026-12-30]; {CORD_BEND:.0f} more for the cord to bend [assumed]; socket 11.2 from the SD-card end, middle 1.6 over the board [verified: RP-008343]",
                               "the cord runs forward and left to the tower base's left wall"),
     "Pi GPIO plugs (I2C, trays)": ("base 1", *seat((PI_X0 + PI_GPIO[0] - 26.0, PI_X0 + PI_GPIO[0] + 26.0, PI_Y0 + PI_GPIO[1] - 4.0, PI_Y0 + PI_GPIO[1] + 4.0, PI_UNDER + 17.5, -10.0)), (0, 0, 0, 0, 0, 0),
                                    "header centred 32.5 from the SD-card end, 3.5 from the rear edge, top 8.5 up (z -35) [verified: RP-008343]; plugs and wire bend to z -10 [assumed]",
@@ -224,9 +230,11 @@ PARTS = {
     "vacuum sensor": ("base 1", SENSOR, (*B.SENSOR_C, DECK_TOP + B.SENSOR_BOSS[1] + SENSOR[2] / 2), (6, 6, 2, 2, 2, 5),
                       "25.4 x 25.4 x 8 [assumed] (SparkFun SEN-16476, demo/components.json); Qwiic plugs 6 mm a side [assumed]",
                       "on two bosses on base 1's deck (cad SENSOR_C); tube from the tee through the side-wall ports"),
-    "light regulator": ("base 1", *seat((*_reg, FLOOR_Z + B.REG_FEET, FLOOR_Z + B.REG_FEET + 17.5)), (10, 10, 0.5, 1, 2, 5),
-                        "DDR-15G-5, 90 x 54.5 x 17.5 [assumed: as ADR-0019 reads DigiKey's page]; 10 mm of terminal room each end [assumed]",
-                        "front compartment floor, on two rails (cad REG_BODY)"),
+    "light regulator": ("base 1", *seat((*_reg, *REG_Z)), (2.5, 0.5, 0.5, 1, 2, 5),
+                        f"DDR-15G-5, 90 x 58.4 x 17.5 over its DIN-rail feet [verified: {RG.SHEET}, 2026-12-30]; its spring tab stands 2.2 past the left end [scaled off the drawing]",
+                        "front compartment floor, on two rails, printed face to the front (cad REG_BODY)"),
+    "regulator's input wires": ("base 1", *seat((_reg[0] - 10.0, _reg[0] - 2.5, *REG_WIRES_Y, *REG_Z)), (0, 0, 0, 0, 2, 5), REG_WIRES_TAG, "at its left end, in front of the side stop (cad REG_SIDE)"),
+    "regulator's output wires": ("base 1", *seat((_reg[1] + 0.5, _reg[1] + 10.0, *REG_WIRES_Y, *REG_Z)), (0, 0, 0, 0, 2, 5), REG_WIRES_TAG, "at its right end, in front of the side stop, toward the floor comb"),
     "lever connectors on end, floor comb": ("base 1", *comb("pi"), (0, 0, 0, 0, 0, B.LEVER_WIRE), LEVER_TAG, "beside the regulator (cad LEVER_RACKS)"),
     "lever connectors on end, deck comb": ("base 2", *comb("board"), (0, 0, 0, 0, 0, B.LEVER_WIRE), LEVER_TAG, "on base 2's deck (cad LEVER_RACKS)"),
     "24 V jack": ("tower base", *seat(B.JACK_BODY, -TOWER, DZ), (0, 2, 3, 3, 1.5, 1.5),
@@ -483,7 +491,7 @@ check("RK-11: control board top under the bin floor (mm of air)", TOP_Z - board[
 pump_air = min(pump[4] - FLOOR_Z, pump[2], B.DECK_WALL_Y[0] - pump[3], pump[0] - (BASES["base 2"][0] + JOINT_RESERVE))
 check("RK-11: pump to the nearest PLA (mm of air)", pump_air, GAP_PLA["pump"], pump_air >= GAP_PLA["pump"] - 1e-9, "on rubber feet [assumed 5 mm]; runs only while a card is held")
 reg_air = bodies["light regulator"][4] - FLOOR_Z
-check("RK-11: light regulator above the PLA floor (mm of air)", reg_air, GAP_PLA["regulator"], reg_air >= GAP_PLA["regulator"] - 1e-9, "15 W converter [assumed: as ADR-0019 reads DigiKey's page]")
+check("RK-11: light regulator above the PLA floor (mm of air)", reg_air, GAP_PLA["regulator"], reg_air >= GAP_PLA["regulator"] - 1e-9, "15 W converter (S-057)")
 check("RK-11: riding track motor under the bin floor (mm of air)", TOP_Z - S.TM_TOP_Z, GAP_PLA["track motor"], TOP_Z - S.TM_TOP_Z >= GAP_PLA["track motor"],
       "the closest warm part to PLA in the machine: parks under bin 1. Needs Klipper's idle timeout and a run current under 1 A")
 

@@ -1,9 +1,8 @@
 """What stands in the bases (T-0183): the seats drawn in `bin_shell.base_fit()` hold the parts where T-0089's layout
 (`lanes/mech/base_layout.py`) and `demo/components.json` put them, and keep out of what they must keep out of.
 
-The layout script is mech's; it is run here, not changed. Seven of the eight bought parts stand exactly where it says.
-The eighth, the regulator, is the Mean Well DDR-15G-5 ADR-0019 chose after T-0089 sized an unchosen 25 mm box; it is
-checked here against the layout's own keep-outs and every other part's keep-clear box instead.
+The layout script is mech's; it is run here, not changed. The bought parts stand exactly where it says. The regulator is also
+set into its seat as the solid it is drawn as (`cad/bought/ddr15g5.py`), because its box does not show its steps, feet and tab (T-0552).
 """
 import importlib.util
 import json
@@ -18,14 +17,18 @@ import pytest
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 sys.path.insert(0, str(HERE.parent / "parts"))
+sys.path.insert(0, str(HERE.parent / "bought"))
 import _xhome as X  # noqa: E402
 import bin_shell as B  # noqa: E402
+import dc_jack_335_373 as JACK_MODEL  # noqa: E402
+import ddr15g5 as REG  # noqa: E402
+import pi_supply_15w as PI_SUPPLY  # noqa: E402
 
 LAYOUT = ROOT / "lanes" / "mech" / "base_layout.py"
 COMPONENTS = {c["id"]: c for c in json.loads((ROOT / "demo" / "components.json").read_text())["components"]}
 # demo id -> base_layout.py name
 SAME_PLACE = {"pump": "pump", "valve": "valve", "tee": "tee", "board": "control board", "pi": "Raspberry Pi 4",
-              "dc-jack": "24 V jack"}
+              "dc-jack": "24 V jack", "regulator": "light regulator"}
 OFFSET = {"pi": (0.0, B.BASE_H), "board": (B.W, B.BASE_H), "tower": (-B.TOWER, B.BASE_H)}   # bin x of the piece's x = 0; z shift
 
 
@@ -84,16 +87,63 @@ def test_the_regulator_keeps_out_of_everything_the_layout_keeps_clear(layout):
     x0, x1, y0, y1 = B.REG_BODY
     assert [round(v, 6) for v in reg[:4]] == [x0, x1, y0, y1]
     assert abs(reg[4] - (B.SHELL + B.REG_FEET - B.BASE_H)) < 1e-6
-    grow = (10.0, 10.0, 0.5, 1.0, 2.0, 5.0)                                        # terminals at its x ends; air (RK-11)
-    clear = (reg[0] - grow[0], reg[1] + grow[1], reg[2] - grow[2], reg[3] + grow[3], reg[4] - grow[4], reg[5] + grow[5])
-    keep = dict(layout["KEEP"])
-    sx0, sx1, sy0, sy1 = B.PI_SHELF                                               # the shelf as drawn (y from 64, not 60)
-    keep["Pi shelf, base 1"] = (sx0, sx1, sy0, sy1, B.DECK_TOP - B.DECK_T - B.BASE_H, B.DECK_TOP - B.BASE_H)
-    hits = {k: layout["overlap"](clear, kb) for k, kb in keep.items()}
-    hits.update({n: layout["overlap"](clear, c) for n, c in layout["clear"].items() if n != "light regulator"})
-    assert max(hits.values()) == 0.0, {k: v for k, v in hits.items() if v}
-    lo, hi = layout["BASES"]["base 1"]
-    assert lo <= clear[0] and clear[1] <= hi and clear[2] >= 0.0 and clear[5] <= layout["LIMIT_TOP"]
+    ends = [layout["clear"][n] for n in ("regulator's input wires", "regulator's output wires")]     # 10 mm for the wires at each x end
+    assert ends[0][0] == pytest.approx(reg[0] - 10.0) and ends[1][1] == pytest.approx(reg[1] + 10.0)
+    for n in ("light regulator", "regulator's input wires", "regulator's output wires"):
+        clear = layout["clear"][n]
+        hits = {k: layout["overlap"](clear, kb) for k, kb in {**layout["KEEP"], **layout["clear"]}.items() if k != n}
+        assert "floor wire lane" in hits and "Pi shelf, base 1" in hits
+        assert max(hits.values()) == 0.0, {k: v for k, v in hits.items() if v}
+        lo, hi = layout["BASES"]["base 1"]
+        assert lo <= clear[0] and clear[1] <= hi and clear[2] >= 0.0 and clear[5] <= layout["LIMIT_TOP"]
+
+
+def _regulator(turn=(0, 0, 0), move=(0, 0, 0)):
+    """The regulator's real solid in the Pi base's frame, as the page's rotation lays it, then turned about the bin's axes and moved."""
+    from build123d import Compound, Rot
+    c = COMPONENTS["regulator"]
+    x, y, z = c["position_mm"]
+    solid = Compound([b for b, _ in REG.bodies().values()])
+    return B.Pos(x + move[0], y + move[1], z + B.BASE_H + move[2]) * Rot(*turn) * Rot(*c["rotation_deg"]) * solid
+
+
+def _shared(a, b):
+    both = a & b
+    return 0.0 if both is None else B._vol(both)
+
+
+def test_the_real_regulator_goes_into_its_seat_one_way_round(layout, pieces, decks):
+    """T-0552: the solid, not its box; its feet, steps and spring tab decide what fits."""
+    base, deck = pieces["pi"], decks["pi"]
+    plug = [v + B.BASE_H * (i > 3) for i, v in enumerate(layout["clear"]["Pi USB-C plug (power)"])]
+    for up in (0.0, 2.0, 5.0, 10.0, 15.0, 25.0, 45.0):                               # straight up and out, the Pi's plug in its socket
+        reg = _regulator(move=(0, 0, up))
+        for what in (base, deck, B.box(*plug)):
+            assert _shared(reg, what) < 1e-3, f"the regulator is caught {up} mm up"
+    for dx, dy in ((0.45, 0), (-0.45, 0), (0, 0.45), (0, -0.45)):                     # the maker's +/- 0.5 mm on a length, half of it at each side
+        assert _shared(_regulator(move=(dx, dy, 0)), base) < 1e-3
+    for dx, dy in ((0.8, 0), (-0.8, 0), (0, 0.8), (0, -1.1)):                         # and it is held in all four directions
+        assert _shared(_regulator(move=(dx, dy, 0)), base) > 1.0, f"nothing holds it toward ({dx}, {dy})"
+    assert _shared(_regulator(move=(0, 0, -0.1)), base) > 10.0, "it does not lie on its rails"
+    for turn in ((180, 0, 0), (0, 180, 0), (0, 0, 180)):                              # face back; ends swapped; both
+        assert _shared(_regulator(turn=turn), base) > 10.0, f"it also goes in turned by {turn}"
+    b = _regulator().bounding_box()
+    assert b.min.Y >= 6.5, "it stands in the floor wire lane"
+    face = _regulator() & B.box(0, B.W, 0, B.REG_BODY[2] + 1.0, 0, B.BASE_H)
+    assert _shared(face, face) > 100.0 and face.bounding_box().size.X < REG.STEP_2 + 1.0, "its printed face is not at the front"
+
+
+def test_the_regulators_wires_and_screws_are_free(pieces):
+    """No stop stands beside the terminal blocks' ends or in front of a terminal screw, so it can be wired in place too."""
+    x0, x1, y0, _ = B.REG_BODY
+    block = (y0 + REG.STEP_1_AT, B.REG_SIDE[0])
+    assert block[1] - block[0] >= 20.0
+    z0, z1 = B.SHELL + B.REG_FEET, B.SHELL + B.REG_FEET + REG.WIDTH
+    for xa, xb in ((x0 - 10.0, x0), (x1, x1 + 10.0)):
+        assert _shared(pieces["pi"], B.box(xa, xb, *block, z0, z1)) < 1e-6
+    r = REG.SCREW[0] / 2
+    for x in (x0 + REG.SCREW_IN, x1 - REG.SCREW_IN):
+        assert _shared(pieces["pi"], B.box(x - r, x + r, y0, block[0], z0, z1)) < 1e-6
 
 
 def test_the_pi_and_the_board_sit_on_their_standoffs(decks):
@@ -167,7 +217,7 @@ def test_the_ribs_and_posts_keep_out_of_what_stands_beside_them(layout):
         posts = [(a, b, B.DECK_POST_Y0[which], B.DECK_WALL_Y[0], B.SHELL - B.BASE_H, B.DECK_TOP - B.BASE_H) for a, b, _, _ in B.DECK_POSTS[which]]
         bodies = dict(layout["bodies"], **{c: _box(COMPONENTS[c]) for c in ("regulator", "vacuum-sensor", "board", "tee", "valve")})
         for part in ribs + posts:
-            hits = {n: layout["overlap"](part, body) for n, body in bodies.items() if n != "light regulator"}   # T-0089's unchosen one
+            hits = {n: layout["overlap"](part, body) for n, body in bodies.items()}
             assert max(hits.values()) == 0.0, f"{which}: {part} meets {[n for n, v in hits.items() if v]}"
 
 
@@ -210,6 +260,11 @@ def test_the_jack_grommet_knockout_and_x_home_groove_are_in_the_tower_base(piece
     assert (y, z - B.BASE_H) == (jack["position_mm"][1], jack["position_mm"][2])
     hole = B.box(0, B.SHELL, y - 1, y + 1, z - 1, z + 1)
     assert B._vol(t & hole) < 1e-6, "no hole for the jack"
+    across, _ = B.JACK_RIBS                                                          # T-0552: an end of 10.0 passes, one of 11 meets only the ribs
+    assert _shared(t, B._cyl_x(y, z, 0.0, B.SHELL, across / 2 - 0.01)) < 1e-6
+    ribs = _shared(t, B._cyl_x(y, z, 0.0, B.SHELL, 5.5))
+    assert 1.0 < ribs < 10.0, f"an 11 mm end meets {ribs} mm3 of rib"
+    assert _shared(t, B.Pos(B.TOWER + jack["position_mm"][0], y, z) * JACK_MODEL.body()) < 1e-3
     ky, kz, kd, skin = B.KNOCKOUT
     assert B._vol(t & B.box(0, skin, ky - 1, ky + 1, kz - 1, kz + 1)) > 1.0          # the skin stays
     assert B._vol(t & B.box(skin + 0.1, B.SHELL, ky - 1, ky + 1, kz - 1, kz + 1)) < 1e-6
@@ -272,9 +327,9 @@ def test_the_board_tray_is_screwed_down_and_comes_out_again(layout, pieces, deck
 
 
 def test_the_pi_cords_plug_goes_in_and_its_bung_closes_the_slot(pieces):
-    t, pw, ph = pieces["tower"], 12.4, 6.5                                          # the plug [assumed: base_layout.py]
+    t, (pw, ph) = pieces["tower"], PI_SUPPLY.PLUG[:2]                                # the plug as its maker draws it (T-0552)
     gy, gz, gw, gh = B.GROMMET
-    assert (gw - pw) / 2 >= 1.25 and (gh - ph) / 2 >= 1.2
+    assert (gw - pw) / 2 >= 1.25 and (gh - ph) / 2 >= 1.15
     assert B._vol(t & B.box(-1, B.SHELL + 1, gy - gw / 2, gy + gw / 2, gz - gh / 2, gz + gh / 2)) < 1e-6
     n0, n1, nh = B.PLUG_NOTCH                                                       # then through both facing walls, over the 24 V pair (2.2 mm)
     over = B.box(-B.SHELL, B.SHELL, (n0 + n1 - pw) / 2, (n0 + n1 + pw) / 2, B.SHELL + 2.7, B.SHELL + 2.7 + ph)
