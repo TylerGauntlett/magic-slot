@@ -2599,3 +2599,8 @@ Smaller calls, each cheap to reverse; the finding named has the alternative and 
 | **C-2575** | Step 58's distances (T-0525) | The rig's spacers 1.0, 1.5 and 2.5 mm, either side of 1.25 | A 1.25 mm spacer of its own | One small print, one line |
 | **C-2576** | TH-F12 at four columns (T-0525) | 26 minutes: the same mark plus what the column adds | No mark for four columns, or a figure per column | Two table rows and a sentence |
 | **C-2577** | The new reading's number (T-0525) | 1.9, standing between 1.3 and 1.4 | Renumber 1.4 to 1.8 and every guide line that names them | Five lines in `ASSEMBLY.md` and B-007's tables |
+| **C-2578** | How the shot is made safe (T-0526) | Stop the page's loop and take the still frame | Try a timed-out shot again, or a longer limit (T-0303's other remedy): both keep the 16 to 18 s and the luck | One function in `demo/preview.py` |
+| **C-2579** | A page that draws during a shot (T-0526) | Fails the job, naming the picture | Take the picture anyway and warn | One line |
+| **C-2580** | How to see that the post passes (T-0527) | Five bulk cards cut to 44 mm, held against the wall | By eye, or a feeler gauge: the eye cannot tell 1 mm there, and the gauge is one more tool | One sentence |
+| **C-2581** | What to do when the wall is too wide (T-0527) | Use the two short walls, which have the same slope | File the wall, take the outer post out, or print P-005 again | One sentence |
+| **C-2582** | Which pocket is taped down (T-0527) | One of the two P-005 already printed, so the shuttle must let it go | Print a third, about the same again in filament and time | One number in the parts table |

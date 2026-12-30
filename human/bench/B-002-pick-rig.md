@@ -97,7 +97,7 @@ preview with the results: `cad` then draws wider ribs.
 | --- | --- | --- |
 | Pick head: M5 cup mount on a sprung plunger, switch seat, tube and wire exit | P-003 | "Head geometry" below gives `cad` its numbers. `pick_head_mount` twice, see above |
 | Peel-post inserts, 3 variants: post tips 2, 2.5 and 3 mm behind the relaxed cup lip, 34 mm apart (T-0482) | P-004 | Swap without tools. Longest post = shortest set-back: 13, 12.5 and 12 mm long with the peg; mark each pair as it comes off the bed |
-| Test pocket for a stack of 100 cards (63.5 × 88.9 mm design card), open top | P-005 | Print 2 |
+| Test pocket for a stack of 100 cards (63.5 × 88.9 mm design card), open top, with the machine's 30° lead-in round the mouth | P-005 | Print 2. **Stage 1:** steps 5 to 8. **Stage 2:** 10 to 17, 21, 22, 27 to 29, 32, 33 and 58, nearly all on the shuttle (P-009). **One of the two must come free of the shuttle**: step 11b tapes it down by itself. Its long sides may stand at most 40 mm from its middle (step 11b) |
 | Pocket-mouth lip inserts, 3 variants: none, 0.5 mm and 1.0 mm overhang | P-006 | |
 | Hand handle that holds P-003 | P-007 | Stage 1 only |
 | Ride strip for step 42: two printed bars, each about 100 × 10 × 3 mm, with a 1.0 mm × 45° lead-in along both edges of one end face (finding T-0228) | — | **Not drawn, no P- number yet** (proposed to `cad` by T-0234). Until it is, file the lead-in on two offcuts of any flat print and measure it with the calipers |
@@ -581,7 +581,7 @@ The short alternative spring this page used to list has no seller and is not use
 
 Printed, not drawn yet: a bracket from the head to the carriage (P-008); a shuttle that holds two P-005 pockets side
 by side, slides by hand between two stops, and takes snap-in spacers that shift the second pocket by 1.0, 1.5, 2.0
-and 2.5 mm (P-009; the second pocket carries the lead-in from T-0057); motor mount, nut mount, top bush, a stop for
+and 2.5 mm (P-009; the second pocket carries the lead-in from T-0057, and one pocket must lift out again for step 11b); motor mount, nut mount, top bush, a stop for
 the home switch at the top of the column, and a base (P-010). For steps 23 to 25, 31 and 32: one printed tray in its
 bay with runners, lip, magnet pair (two 6 × 3 mm N48 disc magnets, from the S-041 pack) and seated switch (an S-015)
 in its window, pressed by the tray's nose, an **M2 × 8** cup-point grub screw (ISO 4029; register row
@@ -737,11 +737,23 @@ but the flashed board, so it can run as soon as J to L are done, before the lift
     how long every touch takes (TH-T1). 20 mm/s is also the speed every `TOUCH` first finds the surface at
     (ICD-03 section 1, T-0137): note any knock or a card pushed down, and whether the 5 mm/s touches taken straight
     after the 20 mm/s ones read the same as before them (a lift that slips steps stopping on the switch would not).
-    11b. **Touch on a slope** (calibration touches the 30° lead-in of every pocket, ICD-03 section 6). Tape a
-    B-003 coupon's specification pocket under the head so the cup's lip comes down on the middle of one lead-in
-    slope. 30 touches, cup empty; log each height. Move the coupon so the lip lands at the same place on the
-    opposite slope, and 30 more. Report the standard deviation of each 30, and the difference between the two
-    walls' mean heights (the switch's give on a slope, both sides). Note if the cup slid along the slope.
+    11b. **Touch on a slope** (calibration touches the 30° lead-in of every pocket, ICD-03 section 6). It needs a pocket whose mouth slopes:
+    one of the two test pockets (**P-005**), empty, off the shuttle. (The B-003 coupon will not do: its pocket has straight walls.)
+    - *Set up.* Stand the pocket by itself on the rig, nothing beside it, and turn it as for a pick: the line through the two peel posts runs
+      across its short side. Tape it down at its foot, so that the cup's lip comes down on the middle of the slope of one **long** wall.
+    - *Look before you touch.* The cup now stands so close to the wall that the **outer peel post** hangs beyond it. It must pass outside the wall:
+      a post that lands on the wall's top trips the switch too, and you would measure the post. Lower the head in small steps (`G1 Z`) until the lip
+      just meets the slope. Cut five bulk cards down to about 44 mm, so that they reach **3 mm above the wall, not over 5**, and hold them together, upright, against
+      the wall's outer face where the post is: **nothing of the head may touch them.** (Five cards are 1.5 mm. With the lip at mid-slope and a wall that ends 40 mm from
+      the pocket's middle, the post leaves 1.7 to 2.5 mm. Whole cards would stand so high that they meet the leg above the post, which does no harm
+      `[derived from assumed: finding T-0527]`.)
+    - *If they are touched:* first see that the lip is at mid-slope and the pocket is not askew, and look again. Then measure the pocket's outside across its
+      short side: more than 80 mm is too wide. Too wide, or still touching: **use the two short walls instead**, the cup over the middle of the wall. There both
+      posts hang inside the pocket, however thick the wall is `[derived from assumed: finding T-0527]`. Write down that you did. Do not file the wall or take a post out.
+    - *Touch.* 30 touches, cup empty; log each height. Move the pocket, without turning it, so the lip lands at the same place on the
+      opposite slope. **Look again: it is the other post now.** Then 30 more.
+    - *Report* the standard deviation of each 30, and the difference between the two
+      walls' mean heights (the switch's give on a slope, both sides). Note if the cup slid along the slope, and which pair of walls it was.
     *(There is no step 11c. It tried touches at the edge of a pile of cards; since T-0516 the calibration makes none there, so T-0522 took it out.)*
 12. Run the 500-cycle script: pick from pocket A, lift, place into pocket B; when A is empty, swap. A pick that
     shows no vacuum is tried again, up to three attempts in all. For every cycle the script logs: touch height,
@@ -1117,7 +1129,7 @@ Added by T-0525 (the "held cart"):
 | --- | --- | --- | --- |
 | TH-H2 | Step 11: standard deviation of 50 touch heights at 5 mm/s, cup empty; with one card on the cup (mm) | ≤ 0.030 mm each. 0.030 to 0.050 mm: passes only if every touch is a three-sample touch and the firmware accepts one at that noise (since T-0137 it refuses 0.7 % of them at 0.050 mm, `[derived from assumed]`). Above 0.050 mm: fail | |
 | — | Step 11: standard deviation at 10 mm/s and at 20 mm/s, cup empty (mm) | record only: the fastest that meets TH-H2 becomes the touch speed | |
-| TH-H5 | Step 11b: standard deviation of 30 touches on each lead-in slope (mm); difference of the two walls' means (mm); did the cup slide | ≤ 0.050 mm each: **0.050 mm is the line calibration rests on** (ICD-03 section 6 (b); finding T-0522: worst pocket 0.42 mm of 200 builds at 0.050, 0.46 at 0.070, against 0.5 `[computed from assumed: lanes/fw/calibration_sim.py]`). 0.050 to 0.070 mm: passes only if `lanes/fw/calibration_sim.py` at the measured sd and give leaves no pocket over 0.5 mm in 200 builds. Above 0.070 mm: fail. The difference is record only | |
+| TH-H5 | Step 11b: standard deviation of 30 touches on each lead-in slope (mm); difference of the two walls' means (mm); did the cup slide; long or short walls of P-005; was the outer post clear of the five cut cards, both times | ≤ 0.050 mm each: **0.050 mm is the line calibration rests on** (ICD-03 section 6 (b); finding T-0522: worst pocket 0.42 mm of 200 builds at 0.050, 0.46 at 0.070, against 0.5 `[computed from assumed: lanes/fw/calibration_sim.py]`). 0.050 to 0.070 mm: passes only if `lanes/fw/calibration_sim.py` at the measured sd and give leaves no pocket over 0.5 mm in 200 builds. Above 0.070 mm: fail. The difference is record only | |
 | — | Step 12: largest distance between where a touch tripped and where it was expected (mm) | record only: how far the service's expectation is off. It no longer sets a firmware value (T-0137 removed `touch_margin`) | |
 | TH-P1 | Doubles or drops **not flagged** by the sensor or the touch height (hand count against the log) | 0 in the 500 cycles and 0 in the 300 condition cycles (steps 14, 15) | |
 | TH-P2 | Double picks, all, flagged or not | ≤ 10 in 500; ≤ 2 in each 100-cycle condition run | |

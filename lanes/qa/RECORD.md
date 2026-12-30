@@ -164,7 +164,7 @@ failure means.** You run them; the lane says what to record and what counts as a
 | Test | The question | Needs | Pass marks | Where it stands |
 | --- | --- | --- | --- | --- |
 | [B-004](../../human/bench/B-004-measure-cards.md) measure cards | How big and how thick is a real card, and how tall is a stack of 100? | nothing; 10 minutes | none: it is a measurement. It re-sets TH-H1 and the pocket size | **runnable now** |
-| [B-003](../../human/bench/B-003-tolerance-coupon.md) tolerance coupon | What clearances does your printer really hold? | filament; about 2 h printing, 30 min measuring | TH-C1 (100 mm within ±0.20 mm), TH-C2 | **runnable now**. Its pocket is also what B-002 step 11b touches |
+| [B-003](../../human/bench/B-003-tolerance-coupon.md) tolerance coupon | What clearances does your printer really hold? | filament; about 2 h printing, 30 min measuring | TH-C1 (100 mm within ±0.20 mm), TH-C2 | **runnable now** |
 | [B-005](../../human/bench/B-005-shelf-joint.md) shelf joint | Does the printed shelf carry a full upper bin, today and after a week? | filament; two printed pieces, 200 cards, a week | TH-J1a, TH-J1b, TH-J1c | **runnable now** |
 | [B-001](../../human/bench/B-001-recognition-bench.md) recognition | Is the picture sharp and glare-free (part A)? Does the Pi name cards from it, fast enough (part B)? | the one order (ADR-0023) | TH-R1a to TH-R5 | readable as written; waits on the order |
 | [B-002](../../human/bench/B-002-pick-rig.md) pick rig, stage 1 | Held by hand: does the cup lift one card and only one? 100 picks per head variant | the one order; five printed parts not drawn yet (T-0060) | TH-P8 to TH-P10 | waits on the order and T-0060 |

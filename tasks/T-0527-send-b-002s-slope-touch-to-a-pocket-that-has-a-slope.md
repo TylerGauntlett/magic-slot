@@ -3,13 +3,13 @@ id: T-0527
 title: Send B-002's touch on a slope to a pocket that has a slope, and say how far its wall may reach
 lane: qa
 phase: F1
-status: todo
+status: done
 priority: 3
 model: opus
 depends_on: [T-0522]
 needs: none
 outputs: [human/bench/B-002-pick-rig.md, lanes/qa/thresholds.md, lanes/qa/findings/T-0527.md]
-claimed_by:
+claimed_by: R-20261230-1751-worker-T-0527
 ---
 
 ## Goal
