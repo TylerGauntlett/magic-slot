@@ -3,7 +3,7 @@ id: T-0554
 title: Sweep the bought parts at their real shapes in CI, not as the boxes their seats keep
 lane: sim
 phase: F1
-status: claimed
+status: review
 priority: 2
 model: opus
 depends_on: [T-0536, T-0552]
@@ -25,11 +25,11 @@ OP-6 reads "the full clearance sweep passes, bought parts included", and `collid
 
 ## Acceptance criteria
 
-- [ ] A check in CI sets every model in `cad/bought/` at its place against cad's solids, standing and through every move the sweep makes, and fails on an interference that is not listed with an owner and a reason; planted faults (a model grown by 2 mm, a model moved into a wall) turn it red.
-- [ ] The regulator's old misfit is reproduced on the commit before T-0552 (in the finding, from one run) and absent after it.
-- [ ] A bought part still drawn as a box, or a model with an `[assumed]` outer size, is named in the check's output, so OP-6's line can say on what it rests.
-- [ ] `meta/order_point.py`'s OP-6 line is left alone or changed in one line with its test (`--test`); if it should read the new check, that is proposed to sys in the finding, not done here.
-- [ ] `demo`, `board` and the checks of the files changed pass. Finding with Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
+- [x] A check in CI sets every model in `cad/bought/` at its place against cad's solids, standing and through every move the sweep makes, and fails on an interference that is not listed with an owner and a reason; planted faults (a model grown by 2 mm, a model moved into a wall) turn it red.
+- [x] The regulator's old misfit is reproduced on the commit before T-0552 (in the finding, from one run) and absent after it.
+- [x] A bought part still drawn as a box, or a model with an `[assumed]` outer size, is named in the check's output, so OP-6's line can say on what it rests.
+- [x] `meta/order_point.py`'s OP-6 line is left alone or changed in one line with its test (`--test`); if it should read the new check, that is proposed to sys in the finding, not done here.
+- [x] `demo`, `board` and the checks of the files changed pass. Finding with Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
 
 ## Out of scope
 
