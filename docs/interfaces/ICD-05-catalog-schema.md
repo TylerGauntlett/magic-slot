@@ -602,7 +602,8 @@ What is recorded while a card is in the air (picked but not yet placed) is secti
   T-0291): every card the pocket held when the job began was read, every other complete match that gives that reading
   another card costs at least one step of the stack's order more (or is impossible), and the ranks do not prefer another
   card for it (without the stack's order, the best match that gives it another card is no cheaper). A rank score alone,
-  which wrong best guesses invert, never decides a settle; where the stack's order and the ranks disagree nothing tells
+  which wrong best guesses invert, never decides a settle, and neither does the first claim an `exact` card has to an `exact` reading: the step has to hold without
+  it too (T-0532); where the stack's order and the ranks disagree nothing tells
   a crossed pair from a swapped one, and where a card of the pocket was not read the places are shifted, so neither
   is evidence. Then only an `exact` card, a lost card or no other possible match decides. Cards not settled stay in
   `review_queue`, right by their candidates. A reading that took a card from another suspect pocket keeps it. **The readings that made a new

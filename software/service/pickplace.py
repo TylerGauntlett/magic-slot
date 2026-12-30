@@ -2948,13 +2948,13 @@ class Machine:
             return [old[c][p] + rank for rank, p in enumerate(r["ids"])
                     if p in old.get(c, ()) and not (c in lost and r["exact"] and old[c][p])]
         here = self.KEPT_COST if len(every) + len(unread) == len(start) else self.MISREAD_COST   # none lost, none added: the places count (T-0451)
-        def cost(r, c, places=True):
+        def cost(r, c, places=True, first=True):
             if c in new:
                 return self.NEW_COST
             shared, sure, extra = [options[c][p] + rank for rank, p in enumerate(r["ids"]) if p in options[c]], False, 0
             if shared:
                 sure = r["exact"] and ident.get(c) == (r["printing"], "exact")
-                extra = 0 if sure or not r["exact"] else self.PASS_COST
+                extra = 0 if sure or not r["exact"] or not first else self.PASS_COST
             else:                                                 # its own card always can be: a person may have named it since
                 shared = misread(r, c) or ([0] if c == r["card"] else [])
                 extra = self.FAR_COST if c in lost else here
@@ -2966,6 +2966,7 @@ class Machine:
             return extra + (self.LOST_COST if c in lost else 0) + self.PLACE_COST * place + min(shared)
         table = [[cost(r, c) for c in pool] for r in reads]
         bare = [[cost(r, c, places=False) for c in pool] for r in reads]   # the same without the stack's order (T-0291)
+        order = [[cost(r, c, first=False) for c in pool] for r in reads]    # and without an exact card's claim to an exact reading (T-0532)
         # Ties keep the one-by-one choice: each reading's own card a hair cheaper.
         own = [pool.index(r["card"]) for r in reads]
         weights = [[(w * 2 if w is not None else None) for w in row] for row in table]
@@ -2983,7 +2984,7 @@ class Machine:
             if pool[j] in new:
                 if pool[j] != r["card"]:                          # made for another reading: it is what this one says
                     self._ident(pool[j], r["printing"], r["confidence"], r["candidates"], r["why"])
-            elif r["exact"] and ident.get(pool[j], (None, None))[1] == "name_only" and self._decided(table, bare, i, j, whole):
+            elif r["exact"] and ident.get(pool[j], (None, None))[1] == "name_only" and self._decided(table, bare, order, i, j, whole):
                 if pool[j] in lost and any(misread(r, c) for c in lost):   # a lost corrected card may be the one read (T-0446)
                     continue
                 self._settle(pool[j], r["printing"], r["confidence"], None, r["why"])
@@ -3036,19 +3037,20 @@ class Machine:
         for c in sorted(out):                                     # read as some other card: it is not here
             self._move(c, *(("remove", at(c), None, "rematch") if c in made else ("correction", at(c), None, "missing")), job)
 
-    def _decided(self, table: list[list], bare: list[list], i: int, j: int, whole: bool) -> bool:
+    def _decided(self, table: list[list], bare: list[list], order: list[list], i: int, j: int, whole: bool) -> bool:
         """May reading `i`, matched to `name_only` card `j`, settle it (T-0280, T-0291)? `table` holds the costs with the
-        stack's order, `bare` the same without it. A rank score alone never decides a settle: wrong best guesses invert it.
+        stack's order, `bare` the same without it, `order` the same without the first claim an `exact` card has to an `exact` reading. A rank score alone never decides a settle: wrong best guesses invert it.
         So, with every card of the pocket read (`whole`): every complete match that gives the reading another card is
         worse by at least one step of the stack's order, or impossible; and the ranks do not prefer another card for it
         (without the order, the best match that gives it another card is no cheaper). When the order and the ranks
         disagree nothing tells right from wrong: two `name_only` partners each filed with the other's printing first,
-        and the same two filed rightly with their places swapped, read the same. With a card of the pocket unread, the
+        and the same two filed rightly with their places swapped, read the same. And the order has to say so by itself (`order`, T-0532): an
+        `exact` card that takes the reading of an unsettled copy above it pushes that one onto its neighbour's reading. With a card of the pocket unread, the
         order is no evidence: only a margin of a whole step without it (an exact card, a lost card, or nothing else
         possible) decides. Two lost `name_only` cards with the same candidates are told apart by nothing, so an exact
         reading settles neither and both stay in the review queue."""
         if whole:
-            return self._margin(table, i, j) >= self.PLACE_COST and self._margin(bare, i, j) >= 0
+            return min(self._margin(table, i, j), self._margin(order, i, j)) >= self.PLACE_COST and self._margin(bare, i, j) >= 0
         return self._margin(bare, i, j) >= self.PLACE_COST
 
     @staticmethod

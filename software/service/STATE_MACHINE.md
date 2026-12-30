@@ -550,7 +550,7 @@ settles nothing; at the floor `_rematch` matches the readings again, all at once
    so taking a card from higher up never disturbs a place already written. A card no reading takes goes outside with
    reason `missing`, as the floor would make it.
 4. **Settle only what the evidence decides** (`Machine._decided`, T-0280, T-0291). An `exact` reading matched to a
-   `name_only` card settles it only when all three hold:
+   `name_only` card settles it only when all of these hold:
    - every card the pocket held when the job began was read (a card taken away unseen shifts every place above it,
      so the stack's order is no evidence; then only a margin of a whole step without it decides: an `exact` card, a
      lost card, or no other possible match). A card no reading took counts as read when the reading at its own place was `none` (T-0499,
@@ -558,7 +558,10 @@ settles nothing; at the floor `_rematch` matches the readings again, all at once
    - every other complete match that gives that reading another card costs at least one step of the stack's order
      more, or is impossible;
    - the ranks do not prefer another card for it: without the stack's order, the best complete match that gives it
-     another card is no cheaper.
+     another card is no cheaper;
+   - with every card read, the step holds as well without the first claim an `exact` card has to an `exact` reading (T-0532). That card may lie
+     further down and take the reading of an unsettled copy, which is then left with its neighbour's reading: seed 27 of the physical soak
+     at 50 %, `test_an_exact_card_that_takes_an_unsettled_copys_reading_settles_nobody_as_the_wrong_printing`.
 
    A rank score alone never decides a settle, because wrong best guesses invert it. And where the stack's order and
    the ranks disagree, nothing tells right from wrong: two `name_only` partners each filed with the other's printing

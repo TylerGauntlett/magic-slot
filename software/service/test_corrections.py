@@ -380,6 +380,15 @@ def test_a_card_is_settled_beside_one_that_could_not_be_read_at_its_own_place():
         assert catalog.replay(m.db)[A] == [low, top] and [c for c, in m.db.execute("SELECT card_id FROM missing")] == [mid] * stray
 
 
+def test_an_exact_card_that_takes_an_unsettled_copys_reading_settles_nobody_as_the_wrong_printing():
+    """T-0532, seed 27 of the physical soak at 50 %. From the top: a `y` and an `x`, both filed `x` or `y`, and a sure `y`. This time the first two are
+    read surely and the last one is not. The sure `y` has the first claim to the reading `y`, so the card on top was left with the reading `x` of
+    the one below it and was settled as an `x`, for good. The places alone say otherwise, so nothing is settled."""
+    twin, m, (low, mid, top) = fed(["y", "x", "y"], [["y"], ["x", "y"], ["x", "y"]])
+    check(twin, m, [["y"], ["x"], ["y", "x"]])
+    assert [identity(m, c)[1] for c in (low, mid, top)] == ["exact", "name_only", "name_only"] and count(m, "missing") == 0
+
+
 # ---- a card read as `none` gets its own row back at the floor (T-0532) ----
 
 def missing(m):
