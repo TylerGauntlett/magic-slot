@@ -209,3 +209,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0303: the three guides are now public as drafts and follow `main`; → see `lanes/demo/findings/T-0303.md`
 - from T-0464: the manual's `home_failed` row (in T-0467); → see `lanes/mech/findings/T-0464.md`
 - from T-0306: a check that was stopped goes on when it is asked for again, from either of the two pockets it left in doubt; → see `lanes/app/findings/T-0306.md`
+- from T-0465: the parts table's row for the input/output bin says the strip belongs there; → see `lanes/cad/findings/T-0465.md`

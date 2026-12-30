@@ -16,7 +16,7 @@ jobs:
     runs-on: ubuntu-24.04
     permissions:
       contents: read
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - name: Tools
         run: sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils > /dev/null
@@ -37,6 +37,32 @@ jobs:
           git clone -q --filter=blob:none --no-checkout https://github.com/bigtreetech/BIGTREETECH-SKR-mini-E3 skr \
             && ( cd skr && git sparse-checkout set --no-cone '/hardware/*V3.0*/**' && git checkout -q d7fd822006628143222d1c3c8cdea85ffee29e66 ) \
             && cp "$(find skr/hardware -ipath '*V3.0/*' -iname '*SIZE*.pdf' | head -1)" out/skr_size.pdf || true
+          # T-0536, the air parts: the evidence tags of cad/bought/{fsga11,kq2h04_m5a,kq2t04,sen16476,kvp04,ev3}.py
+          while read -r name url; do curl -sSL --retry 3 --max-time 90 -A "Mozilla/5.0" -o "out/$name.pdf" "$url" || true; done <<'URLS'
+          fsga11 https://media.schmalz.com/MAM_Library/Dokumente/Datenblatt_Artikel/1/100/10010600086/12de301843bf_Datasheet_Article_10.01.06.00086_en-EN.pdf
+          kq2full https://docs.rs-online.com/35f3/A700000013284524.pdf
+          mprfull https://www.farnell.com/datasheets/2548296.pdf
+          kvp04robu https://robu.in/wp-content/uploads/2024/03/10130.pdf
+          kamoerfull https://shop12456.sfstatic.io/upload_dir/shop/slangepumper/catalogues/Kamoer-OEM-Catalogue-2025.pdf
+          evfull https://www.clippard.com/downloads/PDF_Documents/Clippard%20Full%20Line%20Catalog/Clippard%20Catalog%20by%20Section/electronic-valves.pdf
+          URLS
+          # long catalogues: keep only the pages that name the part
+          keep() { f="out/$1.pdf"; [ -s "$f" ] || return 0; n=$(pdfinfo "$f" | awk '/^Pages/{print $2}'); c=0
+            for p in $(seq 1 "${n:-0}"); do if pdftotext -f "$p" -l "$p" -layout "$f" - | grep -qE "$2"; then c=$((c+1)); [ $c -le 12 ] && pdfseparate -f "$p" -l "$p" "$f" "out/$1-p$p.pdf"; fi; done; rm -f "$f"; }
+          keep kq2full 'KQ2T04-00|KQ2H04-M5'
+          keep mprfull '[Ll]ong [Pp]ort'
+          keep kamoerfull 'KVP04'
+          keep evfull 'EV-3|1\.560|0\.875'
+          # pages whose drawing is a picture: the pump and the sensor board
+          pics() { mkdir -p "out/$1"; curl -sSL --retry 3 --max-time 60 -A "Mozilla/5.0" -o "out/$1/page.html" "$2" || true
+            grep -oE '(https?:)?//[^"'"'"' ,)]+\.(jpe?g|png|webp)' "out/$1/page.html" | sed 's#^//#https://#' | grep -iE "$3" | sort -u | head -25 > "out/$1/images.txt" || true
+            grep -oE 'https?://[^"'"'"' ]+\.(pdf|zip)|https?://github.com/sparkfun/[^"'"'"' ]+' "out/$1/page.html" | sort -u | head -20 || true
+            i=0; while read -r u; do i=$((i+1)); curl -sSL --max-time 40 -A "Mozilla/5.0" -o "out/$1/img$i.${u##*.}" "$u" || true; done < "out/$1/images.txt"
+            cat "out/$1/images.txt"; rm -f "out/$1/page.html"; }
+          pics kvp04-ecomp https://www.electronicscomp.com/kamoer-24v-0.17a-1100ml-min-mini-vacuum-pump 'pump|kamoer'
+          pics sen16476 https://learn.sparkfun.com/tutorials/sparkfun-qwiic-micropressure-hookup-guide/all 'assets'
+          rm -rf sf && git clone -q --depth 1 https://github.com/sparkfun/MicroPressure_Sensor sf || true
+          find sf -iname '*.brd' -exec cp {} out/sen16476/board.brd.xml \; 2>/dev/null || true
           for f in out/*.pdf; do
             [ -s "$f" ] || continue
             file "$f"; pdfinfo "$f" || true
