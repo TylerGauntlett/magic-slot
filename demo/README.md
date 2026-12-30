@@ -14,7 +14,7 @@ into the page. It draws cad's assembly manifest (`cad/out/blueprint/assembly.jso
 
 - every placed instance is drawn where the manifest puts it, from the part's own mesh (50 printed parts and
   51 bought ones today). Take a part out of the manifest and it leaves the picture;
-- a bought part with a model in `cad/bought/` (a few are in `cad/parts/`) is drawn **as it really is** (ADR-0026): 49 of the 55 today.
+- a bought part with a model in `cad/bought/` (a few are in `cad/parts/`) is drawn **as it really is** (ADR-0026): all 55 today.
   A motor has its frame, pilot, mounting holes, and a shaft that turns by the twin's travel on its axis over the
   firmware's `rotation_distance`. Its shape is real whether or not its place is
   designed; the Fidelity view and the click card say which. `--check` fails on a model without tagged dimensions, a
@@ -30,7 +30,7 @@ into the page. It draws cad's assembly manifest (`cad/out/blueprint/assembly.jso
   outline, a `moved_by` without such a state or a tag, and the same size budget.
   A model may have several bodies, each a colour of its own; one that
   nothing moves is drawn fixed to the rest, and the 60 kB are for all of them together (T-0535).
-  The other 6 are still coloured envelopes; the families and their tasks are in `lanes/demo/RECORD.md`;
+  No bought part is a coloured envelope any more (T-0536); the families and their tasks are in `lanes/demo/RECORD.md`;
 - a part the manifest lists without a mesh is **not designed yet** and is drawn as a hatched amber box with those
   words on it, at the box the manifest gives. Today there is none;
 - an instance the manifest lists without a position is named in the left panel and not drawn: no guessed places. Today

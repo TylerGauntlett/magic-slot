@@ -248,3 +248,7 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0450: B-002's lift rig could try steps 14.6 to 14.8: whether a tie closes round tube and wires beside the belt → see `lanes/docs/findings/T-0450.md`
 - from T-0240: B-002 stage 1 could count the strands of S-068 and try the motor cable's six-pin end in a motor → see `lanes/elec/findings/T-0240.md`
 - from T-0247: TH-P16 passes a card hanging up to 1.5 mm; → see `lanes/mech/findings/T-0247.md`
+- from T-0250: a new workflow with a `pull_request` trigger must be named in `meta/PROTOCOL.md`'s table "Checks that must be green" in the same pull request, or `board` fails → see `lanes/sys/findings/T-0250.md`
+- from T-0284: B-002 step 43's text says the machine uses about 13.0 m of S-077; → see `lanes/bom/findings/T-0284.md`
+- from T-0300: at the first build, try the four reaches from the tower (card, pins, power plug, phone at the lights) and write down which work → see `lanes/elec/findings/T-0300.md`
+- from T-0460: no bench print changes; → see `lanes/cad/findings/T-0460.md`

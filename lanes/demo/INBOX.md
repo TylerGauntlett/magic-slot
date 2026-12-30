@@ -2,8 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0409: pictures to render: chapter 12's are renumbered as the table above says; → see `lanes/docs/findings/T-0409.md`
-- from T-0415: `w-trays` is three pairs now, on the route of T-0400 and T-0415; → see `lanes/cad/findings/T-0415.md`
 - from R-20261224-1913-human-assist: the playground (`demo/play`, ADR-0030) is this lane's: its page is `template.html` with frames pushed live, so a change to `render`, `go`, `target`, `drawStacks`, `screenState`, `show` or the globals `play.js` names must keep `demo/tests/test_play_in_browser.py` green; → see `docs/decisions/ADR-0030-playground.md`
 - from R-20261224-1913-human-assist: (proposed) adding and taking off a column in the playground (`Twin.add_column`, `remove_column`; the picture's grow act already draws it); → see `docs/decisions/ADR-0030-playground.md`
 - from R-20261224-1913-human-assist: (proposed) a power cut in the playground (`Twin.power_loss`, then `VM.boot()` again on the same twin and catalog: the service's recovery from its journal); → see `docs/decisions/ADR-0030-playground.md`
@@ -62,3 +60,5 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0534: the pump and the valve in `components.json` have verified sizes; → see `lanes/mech/findings/T-0534.md`
 - from T-0510: nothing changes on the guide pages' build. → see `lanes/docs/findings/T-0510.md`
 - from T-0539: the eight wheels in `demo/components.json` carry `[verified: …solid-v-wheel…]` and "the kind in register S-024's gantry kit"; → see `lanes/cad/findings/T-0539.md`
+- from T-0512: keep the labels "Part of a headline decision" and "Details, not headline decisions" in the report's section; → see `lanes/sys/findings/T-0512.md`
+- from T-0552: the regulator is turned with its face to the front and its box is 58.4 deep; → see `lanes/cad/findings/T-0552.md`

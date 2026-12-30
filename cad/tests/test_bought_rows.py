@@ -49,7 +49,7 @@ def test_every_bought_part_has_a_model_with_its_register_row(built):
 def test_the_rows_op8_waited_for_are_the_parts_they_name(built):
     manifest, _ = built
     want = {"cover_magnet_y": "S-041", "cover_magnet_z": "S-041", "cover_reed": "S-042", "reach_shim": "S-071", "reach_pin_tip": "F-014",
-            "reach_pin_corner": "F-015", "contact_plug": "S-051", "contact_socket": "S-051", "pump_foot": "S-072", "strip_film": "S-078",
+            "reach_pin_corner": "F-015", "contact_plug": "S-051", "contact_socket": "S-051", "pump_foot": "S-072", "valve_screw": "F-029", "strip_film": "S-078",
             "lens_film": "S-078", "beam": "S-046", "camera_cable": "S-002", "display_cable": "S-056", "follower_pin": "F-016", "lift_carriage": "S-024",
             "lift_wheels_left": "S-024", "lift_wheels_right": "S-024", "reach_belt": "S-070", "track_cart": "S-024", "track_wheels_front": "S-024",
             "track_wheels_rear": "S-024", "tray_nose": "F-010"}
@@ -61,7 +61,7 @@ def test_the_rows_op8_waited_for_are_the_parts_they_name(built):
         count[i["part"]] = count.get(i["part"], 0) + 1
     joints = B.P.BLOCKS_WIDE + 1
     assert count["contact_plug"] == count["contact_socket"] == joints <= int(ROWS["S-051"]["qty"])
-    assert count["pump_foot"] == 4 and count["strip_film"] == 2 and count["lens_film"] == 1
+    assert count["pump_foot"] == 4 and count["valve_screw"] == 2 and count["strip_film"] == 2 and count["lens_film"] == 1
 
 
 def test_a_drawn_model_names_a_file_that_exists():
@@ -86,9 +86,9 @@ def test_the_pumps_feet_stand_on_the_floor_inside_their_collars(built):
     manifest, solids = built
     for k, (x, y) in enumerate(B.PUMP_FEET):
         bb = _box(manifest, f"pump_foot{k}")
-        assert bb[2] == pytest.approx(B.SHELL - B.BASE_H, abs=0.011) and ((bb[0] + bb[3]) / 2, (bb[1] + bb[4]) / 2) == pytest.approx((x, y))
+        assert bb[2] == pytest.approx(B.SHELL + B.FOOT_PAD - B.BASE_H, abs=0.011) and ((bb[0] + bb[3]) / 2, (bb[1] + bb[4]) / 2) == pytest.approx((x, y))
         assert _common(solids, f"pump_foot{k}", "base1") < 1e-6
-        assert B.FOOT_SEAT[0] - (bb[3] - bb[0]) == pytest.approx(2.4)          # 10.4 mm collar round an 8 mm foot
+        assert B.FOOT_SEAT[0] - (bb[3] - bb[0]) == pytest.approx(0.8)          # 8.8 mm collar round an 8 mm foot
 
 
 def test_the_film_lies_in_the_strips_channels_and_over_the_lens(built):

@@ -207,3 +207,8 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0460: step 23.3's "or not at all": if the switch does not click with the stop at its lowest, the tower stands high; → see `lanes/cad/findings/T-0460.md`
 - from T-0461: T-0363, T-0414, T-0419, T-0442: assembly chapters 9 to 24 are 11 to 26 (noted in each task). → see `lanes/docs/findings/T-0461.md`
 - from T-0303: the three guides are now public as drafts and follow `main`; → see `lanes/demo/findings/T-0303.md`
+- from T-0464: the manual's `home_failed` row (in T-0467); → see `lanes/mech/findings/T-0464.md`
+- from T-0306: a check that was stopped goes on when it is asked for again, from either of the two pockets it left in doubt; → see `lanes/app/findings/T-0306.md`
+- from T-0465: the parts table's row for the input/output bin says the strip belongs there; → see `lanes/cad/findings/T-0465.md`
+- from T-0467: `SETUP.md`, "If the Pi's card has to be written again", slid the mast out of and into the tower with the tower's lid off. → see `lanes/app/findings/T-0467.md`
+- from T-0469: the guide's `OPEN` on filament (chapter 0's parts table) can name S-086 for black PLA, S-087 for the five PETG pieces and S-081 for the grey ones; → see `lanes/bom/findings/T-0469.md`

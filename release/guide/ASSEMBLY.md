@@ -56,7 +56,7 @@ Every printed piece of the drawn machine, by the name of its file in `cad/parts/
 | Base | `bin_base` | 1 | 1, 2 | Like the Pi base, with a flat floor: no low wall, no collars |
 | End cap base | `bin_cap_base` | 1 | 1, 2 | The narrowest tub, two holes in its left wall |
 | Pi deck | `bin_deck_pi` | 1 | 4 | A flat plate, 186 by 64 mm, with standoffs for the Pi; screwed onto the low wall in the Pi base |
-| Board deck | `bin_deck_board` | 1 | 4 | A flat plate, 186 by 60 mm, with slots for straps and, near one end, four small slots for the ties of the cable chain; screwed onto the low wall in the board base |
+| Board deck | `bin_deck_board` | 1 | 4 | A flat plate, 186 by 60 mm, with two slots for the tee's strap, two screw holes for the valve and, near one end, four small slots for the ties of the cable chain; screwed onto the low wall in the board base |
 | Board tray | `bin_board_tray` | 1 | 4 | A flat tray with short standoffs that carries the control board in the board base; printed in PETG, not PLA |
 | Cord bung | `bin_cord_bung` | 1 | 8 | A thumbnail-sized block on a thin flange, with two sprung arms and a half-round notch: it closes the slot in the lift tower base round the Pi's power cord |
 | Camera bin | `bin_shell_cam` | 1 | 18 | Like a bin, with a narrow slot through the floor of one pocket |
@@ -142,6 +142,7 @@ bars, and the lift screw is cut shorter: see "Cut the bought metal" below.
 | A Bambu Lab A1 | Every printed piece | `STYLE.md` |
 | A metric hex key set that includes 0.9, 1.5, 2, 2.5, 3 and 4 mm | The screws, named as their bags are labelled. 0.9 mm: the trays' M2 grub screws (chapter 19). 1.5 mm: M2 screws (chapters 2, 3, 7, 12, 13, 14, 18, 20, 22, 24 and 25), and most likely the pulley's (chapter 11); it is also the gauge for the reach's home switch (steps 14.10 and 14.11). 2 mm: parting two bases (chapter 2), the pinion's set screw (chapter 3), the coupler's screws (chapters 7 and 15), the reach motor's front screws (chapter 11). 2.5 mm: M3 screws and the M4 button heads (chapters 3, 7, 11, 14 and 15). 3 mm: the cart bridge's M5 button head (chapter 3) and the wheels' axle screws (chapters 3, 8, 11 and 15). 4 mm: the mast's M5 screws (chapter 7) | ADR-0016 Amendment 3 C7 and Amendment 4; findings T-0187, T-0180, T-0328 |
 | A small Phillips screwdriver | The reach motor mount's four countersunk screws, F-011 and F-017 (chapter 11) | `release/bom/bom.csv`, both rows |
+| A Phillips screwdriver no. 2 | The valve's two countersunk screws, F-029 (chapter 4) | `release/bom/bom.csv` |
 | Open-ended spanners, 7, 8 and 10 mm | 7 mm: the nuts behind the lift plate. 8 mm: the wheels' lock nuts. 8 or 10 mm, whichever fits yours: the eccentric spacers, sold in two sizes (chapters 8 and 15) | F-025; [verified: https://www.makertechstore.com/products/eccentric-spacer, 2026-12-23] |
 | A small flat screwdriver | The screw terminals of the power jack and of the control board (chapter 5); pressing the belt into its clamp (chapter 13); opening the large cable chain (chapter 17); the regulator's output (chapter 18) | ADR-0019; finding T-0168 |
 | Two Torx screwdrivers: one that fits the M3 × 8 thread-forming screws (F-006), with a bare shaft of at least 65 mm, and one that fits the M2.5 × 6 screws (F-012) | F-006: the control board, its tray, the decks (chapter 4), the lift stop (chapters 21 and 25; in chapter 25 the whole screwdriver must be shorter than 200 mm). F-012: the Pi and the vacuum sensor (chapter 4) | `release/bom/bom.csv`, F-006 and F-012; the shaft: finding T-0427 |
@@ -886,7 +887,7 @@ serves up to five times (step 2.10).
 
 Parts for this chapter: 1 control board, 1 board tray, 1 board deck, 1 valve, 1 pump, 1 tee, 1 Pi deck, 1 Raspberry Pi, 1 vacuum sensor
 with its cable, 1 regulator, 1 USB cable, 12 screws M3 × 8, 6 screws M2.5 × 6, 4 rubber feet, 10 cable ties.
-Tools: two Torx screwdrivers, scissors.
+Tools: two Torx screwdrivers, a Phillips screwdriver no. 2, scissors.
 
 Two bases get their electronics now, while they are open from above: the **board base** the control board, the pump, the valve and the
 tee; the **Pi base** the Pi, the vacuum sensor and the lights' regulator. A **deck** is a thin plate that lies on the low wall
@@ -910,15 +911,15 @@ Nothing is plugged into the wall in this chapter. The Pi's power cord comes in l
 - **Check:** The board does not move on the tray, and no screw head touches a part or a solder joint beside its hole.
 - **If not:** If the holes do not meet the posts, turn the board round flat on the tray. If a screw will not pass through the board, do not force or drill it: `OPEN`: the size of the board's holes is read off a drawing, about 3 mm → `elec` (B-002 stage 1 looks at the board)
 
-### Step 4.2 · Tie the valve and the tee to the board deck, and hang two loops
+### Step 4.2 · Screw the valve and tie the tee to the board deck, and hang two loops
 
-- **Parts:** 1 × board deck (`bin_deck_board`, P- not allocated), 1 × valve (S-089), 1 × push-in tee (S-014), 9 × cable tie (S-076)
-- **Tools:** scissors
-- **Picture:** required (the deck from above: three small cells at the left, the valve in the middle, the tee at the right, each tie through two slots; in front of both, along the deck's front edge, three low saddles with nothing on them; from below: the strap in the groove between the slots' rear ends) — `img/A-4.2.png`, not rendered yet
-- **Way round:** Ribs up, the row of three cells at the left, the three screw holes toward you. The three low blocks along the front edge, each with two small holes in its top, are saddles for the motor cables' spare length: they stay empty until step 17.10. The valve and the tee go behind them. The valve goes between the left pair of slots, the tee between the right pair. Under the deck a shallow groove joins the rear ends of each pair: the strap lies in it. One tie is too short: hook three end to end for the valve, two for the tee. Last come two loops for the cable chain, in the four small slots near the right end, two hooked ties each: down through a front slot, up through the slot behind it, head on top, closed by two or three teeth only.
-- **Do:** Through each pair of slots, pass its strap of ties under the deck and close it on top, tight but for the two loops.
-- **Check:** Valve and tee do not slide. Under the deck both straps lie in their grooves: a finger drawn along the underside meets nothing that stands out. All openings for tubes are free. At the right end two loose loops hang about 20 mm below the deck.
-- **If not:** If a strap stands out, slide it to the rear end of its slots, where the groove is, and pull again. If a tie's head is underneath, pull the strap on through the slot until the head is above. If the strap is too short, hook in one more tie. `OPEN`: the valve now bought stands upright, 22 mm across and 40 mm tall, and lets air in through a small hole in its top, which no tie may cover; its own two screw holes underneath have no holes in the deck yet → `cad` (T-0413)
+- **Parts:** 1 × board deck (`bin_deck_board`, P- not allocated), 1 × valve (S-089), 2 × flat head screw #6-32 × 1/4 in (F-029), 1 × push-in tee (S-014), 6 × cable tie (S-076)
+- **Tools:** Phillips screwdriver no. 2, scissors
+- **Picture:** required (the deck from above: three small cells at the left, the valve standing in the middle with nothing over the small hole in its top, the tee at the right, its tie through two slots; in front of both, along the deck's front edge, three low saddles with nothing on them; from below: the valve's two screw heads, one behind the other and level with the plate, and the strap in the groove between the slots' rear ends) — `img/A-4.2.png`, not rendered yet
+- **Way round:** Ribs up, the row of three cells at the left, the three screw holes toward you. The three low blocks along the front edge, each with two small holes in its top, are saddles for the motor cables' spare length: they stay empty until step 17.10. The valve and the tee go behind them. The valve stands upright over the two round holes in the middle, its port marked `IN` to the left, its port marked `OUT` to the right. Its two screws come from below: the holes are widened there, so that the heads go in. Stop when the valve no longer turns. The tee goes between the pair of slots at the right. Under the deck a shallow groove joins the slots' rear ends: the strap lies in it. One tie is too short: hook two end to end, and pull this strap tight. Last come two loops for the cable chain, in the four small slots near the right end, two hooked ties each: down through a front slot, up through the slot behind it, head on top, closed by two or three teeth only.
+- **Do:** From below, drive the two screws through the deck into the valve, and close the tee's strap and the two loops on top.
+- **Check:** Valve and tee do not slide. A finger drawn along the underside meets nothing that stands out, neither a screw head nor the strap: the cable chain passes close under it. All openings for tubes are free, and so is the small hole in the valve's top. At the right end two loose loops hang about 20 mm below the deck.
+- **If not:** If a strap stands out, slide it to the rear end of its slots, where the groove is, and pull again. If a tie's head is underneath, pull the strap on through the slot until the head is above. If the strap is too short, hook in one more tie. If a screw head stands out, clear the widened hole of stray plastic and turn the screw in again; never put a washer under it.
 
 ### Step 4.3 · Screw the board deck into the board base
 
@@ -949,7 +950,7 @@ Nothing is plugged into the wall in this chapter. The Pi's power cord comes in l
 - **Way round:** The four round collars are on the floor, to the left of the tray. First stand one foot in the middle of each, its sticky side up. The pump's long side runs from front to back, its openings for tubes up.
 - **Do:** From above, press the pump down onto the four sticky feet.
 - **Check:** The pump stands on all four feet, touches neither the board nor a wall, and comes up with its feet when you lift it a little.
-- **If not:** `OPEN`: what to do if your pump has no flat underside for the feet. It is 61 × 27 × 27 mm with a round motor, and the collars are drawn for a wider one → `cad` (T-0413; B-002 looks at the pump)
+- **If not:** `OPEN`: what to do if your pump has no flat underside for the feet. The collars are placed for its published 61 × 27 mm; a round motor lies in the hollow between two feet, but nobody has seen its underside yet → `cad` (T-0413; B-002 looks at the pump)
 
 ### Step 4.6 · Cut the threads for the Pi in the Pi deck
 

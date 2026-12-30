@@ -2,10 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0250: a new workflow with a `pull_request` trigger must be named in `meta/PROTOCOL.md`'s table "Checks that must be green" in the same pull request, or `board` fails → see `lanes/sys/findings/T-0250.md`
-- from T-0284: B-002 step 43's text says the machine uses about 13.0 m of S-077; → see `lanes/bom/findings/T-0284.md`
-- from T-0300: at the first build, try the four reaches from the tower (card, pins, power plug, phone at the lights) and write down which work → see `lanes/elec/findings/T-0300.md`
-- from T-0460: no bench print changes; → see `lanes/cad/findings/T-0460.md`
 - from T-0461: T-0355 reads assembly chapters 9 and 10 too; → see `lanes/docs/findings/T-0461.md`
 - from T-0464: until T-0465 is printed, do not command `HOME` with the cart over the first pocket column on the bottom level. → see `lanes/mech/findings/T-0464.md`
 - from the synthesizer (R-20261226-0603-synthesizer): a bench page for the first build is still (proposed), not a task (qa holds four ready). What the notes of 2026-12-25 and 26 would put on it: the tower's top against column 0 (T-0247); `HOME` by hand, motor off, on the bottom level over the first pocket column (T-0460) and with the cart half out of the tower (T-0464, C-2102); the four reaches from the tower (T-0300). For B-002 stage 1: count S-068's strands, try the motor cable's six-pin end in a motor (T-0240), `ls /dev/serial/by-id/` on the fresh Pi system (T-0461)
@@ -62,3 +58,7 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0510: the guides call B-007's steps "readings" ("reading 1.7 of B-007"); → see `lanes/docs/findings/T-0510.md`
 - from T-0511: the two `[assumed]` tags of `release/MANIFEST.md` are gone, so its row in `OLD_TAGS` of `release_checks.py` can go and `BASELINE["assumed"]` drop from 16 to 14 (printed there, not failing) → see `lanes/sys/findings/T-0511.md`
 - from T-0539: B-002 step 45 (a) to (c) gained readings and two Record rows: a wheel's thickness and material, and the middle row's two holes → see `lanes/cad/findings/T-0539.md`
+- from T-0512: `lanes/qa/RECORD.md` line 166 still waits for T-0060, which is done; → see `lanes/sys/findings/T-0512.md`
+- from T-0536: B-002 step 1 should ask for five wires and what the label calls each, and wiring D should say what to do with the PWM wire before step 3 reads the current → see `lanes/demo/findings/T-0536.md`
+- from T-0541: a `bin_base_board` printed before this still serves B-006 Part A but not the machine; → see `lanes/cad/findings/T-0541.md`
+- from T-0552: B-002 step 36 has a new line (k), the jack; → see `lanes/cad/findings/T-0552.md`

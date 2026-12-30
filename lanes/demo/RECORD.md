@@ -3,6 +3,8 @@
 Status: Proposed
 Reviewed by Tyler: no (ticked in `human/GATES.md`; nothing waits on it)
 
+> **Status note (R-20261230-0641-synthesizer, 2026-12-30, morning).** Merged: T-0524, T-0535. **No headline changed.** The page stores each corner once in 16 bits on a 0.005 mm grid (`page_mesh()`, `meshGeo()`), keeps every triangle, and stands at 1.87 of ADR-0026's 3 MB; the build warns on a pull request below 300,000 bytes left. Seven boards and power parts are models in `cad/bought/` read from the makers' drawings (49 of 55 bought parts are models); `demo/build.py --check` holds 60 kB to the part. The microSD card sits in the Pi's slot and the 24 V adapter is turned so its lead reaches the jack. **The six air parts are T-0536 (in review #775); it must empty this report's list under "Part of a headline decision" or write "None.", keep both labels (T-0512), place S-090 and correct the eight wheels' tags.** The sweep in CI still takes each bought part as its box: T-0554 (sim, new). Run 52690469433 was red in `pictures` only (T-0526). Ready: T-0526.
+
 > **Status note (R-20261229-2135-synthesizer, 2026-12-29, evening).** Merged: T-0504. **No headline changed.** "What it does not show yet" was checked line by line against `main`. **13 of the 55 bought parts are boxes of the right size, against ADR-0026 (O-4): T-0535 (the seven boards and power parts) and T-0536 (the six air parts, now the Kamoer pump and the Clippard valve), both after T-0524, which this run raised to P2 because the order point's OP-7 by hand waits on all three.** Ready: T-0524, T-0526 (the `pictures` timeout; run 52575130972 on `main` failed there again). Pictures A-4.2, A-14.7 and A-17.10 of the guide are still proposals.
 
 > **Status note (R-20261229-1125-synthesizer, 2026-12-29, midday).** Merged: T-0501. **No headline changed.** In the playground a visitor empties column 3 through the app's own job, takes it off in the six steps of adding one played backward, and goes on with two columns; it goes on again in the same session or after a reload. Columns 1 and 2, a column that holds cards and a retriever out in the wall are refused with the reason (`demo/play/vm.py` `_column_off`). The tower's screen names jobs and calibrations in the app's own lines, held by `test_play_vm.py`: rewording them in `app.js` fails `demo` until `play.js` follows. **The walk-through's page is at 2,982,035 of 3,000,000 bytes (T-0524).** `pictures` on `main` was red three times in a day on the same screenshot timeout (runs 52407647113, 52478878508, 52496622811): **T-0526** (new, C-2436). Ready: T-0504 (OP-7 by hand), T-0524, T-0526.
@@ -142,7 +144,7 @@ and in the Conflicts list. Why: Tyler, 2026-12-05: "All components should be a v
 real life as possible. This is a integration env that shows the real dimensions of the pieces and the functionality";
 and a box hides the features that collide (a motor's 24 mm of shaft). Done so far: the 2020 V-slot rails and mast,
 and the NEMA 17 motors (9 of the manifest's parts, T-0127); the D2F switches and S-016 springs (15 parts that only
-`demo/components.json` places, T-0133); the boards and the power parts (T-0535); the rest are in the family table below. Evidence:
+`demo/components.json` places, T-0133); the boards and the power parts (T-0535); the air parts (T-0536); the rest are in the family table below. Evidence:
 `cad/bought/`, `cad/tests/test_bought.py`, `demo/tests/test_assembly_page.py`, `demo/tests/test_models.py`. Judgment call? yes: models written
 from datasheets rather than the makers' CAD files (no licence question, small, reproducible; ADR-0026 gives the cost
 to switch), and the level of detail (outline and mating features; no threads, lettering or insides).
@@ -222,14 +224,14 @@ second, real card pictures on the published page (C-1971), the filled machines' 
 | 4 | Track drive | 1 part (pinion, S-044); belt and idler removed (ADR-0027) | **model** (`khk_ss1_20a`), with this lane's plain cylinder drawn over it | turns with the track motor's shaft | T-0151, T-0190, done but for the cylinder |
 | 5 | V-wheel gantries | 10 (2 plates, 8 wheels) | **models** (`v_wheel`; the plates in `retriever_envelope.py`) | with the cart and the lift; the wheels do not roll | T-0453, done |
 | 6 | Leadscrew | 3 (screw S-020, coupler S-025, nut S-021) | **models** (`t8_screw`, `coupler_5x8`, `t8_nut`) | screw and coupler turn with the lift, 8 mm a turn | T-0151, done |
-| 7 | Air parts | 6 (cup, fitting, tee, vacuum sensor, pump, valve) | **boxes and cylinders** | cup and fitting with the head | T-0536 |
+| 7 | Air parts | 6 (cup, fitting, tee, vacuum sensor, pump, valve) | **models** (`fsga11`, `kq2h04_m5a`, `kq2t04`, `sen16476`; `kvp04` and `ev3`, sizes published, the pump's ports `[assumed]` until B-002) | cup and fitting with the head | T-0536, done |
 | 8 | Boards, camera, light, screen | 11 | **models**: camera, 2 light strips, camera cable, screen, display cable; Pi (`pi4b`), its card (`microsd`), control board (`skr_mini_e3`), lights regulator (`ddr15g5`), DC jack (`dc_jack_335_373`, body `[assumed]`) | the station's light comes on | T-0217, T-0144, T-0274, T-0535, done |
 | 9 | Power outside | 2 (24 V adapter, Pi's supply) | **models** (`gst90a24`, `pi_supply_15w`) | — | T-0535, done |
 | 10 | Beam flat | 1 | **model**: cad's drawn flat | with the lift | T-0168, done |
 | 11 | Cable chains and what runs in them | 3 runs | **models** of both chains (`drag_chain`), a line inside each; the third loop lies on the beam and has no chain | the links roll with their axis | T-0406, T-0445, done |
 | 12 | Wires, cords, tubes, belt | 29 runs (19 wires, 3 cords, 6 tubes, the reach belt) | lines at the run's diameter; the belt is cad's model too, with the line over it | those on the retriever follow it | T-0444, done |
 
-49 of the 55 bought parts are models; the other 6 are boxes or cylinders of the part's outside size (T-0535). The page
+All 55 bought parts are models; none is a box any more (T-0536). The page
 draws 199 instances of cad's 101 parts, all designed, and places 55 bought parts and 32 runs, 43 of the parts where cad has
 them ([`demo` run 52504518018](https://github.com/TylerGauntlett/magic-slot/actions/runs/52504518018), `main` at 9678afac, 2026-12-29, before T-0535, which changes no count here but the models'; which parts are models is counted from `demo/build.py`'s own data, not printed there).
 
@@ -239,13 +241,15 @@ Checked line by line against `main` on 2026-12-29 (T-0504).
 
 **Part of a headline decision:**
 
-- **6 bought parts are still boxes or cylinders of the part's stated outside size, not the real thing**, though decision 1 above
-  (ADR-0026, Tyler's O-4) says every bought part is drawn as it is: the cup, its fitting, the tee, the vacuum sensor, the pump
-  and the valve. T-0536 draws them. The tee's and the sensor's sizes are `[assumed]`. The seven boards and power parts left this
-  list with T-0535.
+- None since T-0536, which drew the last six of the 55 bought parts placed here as they are (decision 1 above; ADR-0026, Tyler's O-4).
 
 **Details, not headline decisions:**
 
+- The valve's two push-in fittings (S-090, bought since T-0534) are left out: the tubes end at the valve's own ports (T-0555).
+- The pump's ports and the lengths of its parts are `[assumed]` until B-002: its maker publishes the outside box only (T-0536).
+- The tee stands on the deck, 10.3 mm higher than the room cad and the collision sweep keep for it; nothing moves there. How it is
+  held, and how the tube turns into the fitting on the head, are not drawn by cad (finding T-0536).
+- The cup is drawn with its lip where cad has it; its real thread is 1 mm longer than cad's, which shows as a 1 mm gap under the plunger (finding T-0536).
 - Heights on the control board, the DC jack's body and the Pi's microSD slot are `[assumed]` in their models: no page read gives them (T-0535).
 - The lights regulator's DIN-rail feet and the Pi's sockets stand outside the boxes the collision sweep keeps for them, by up to 3.9 mm
   (finding T-0535: no move comes near either).
@@ -286,7 +290,7 @@ BOM coverage check or the conflicts list; moving the positions out of the repo's
   owners fails too (T-0504). Since T-0111 the
   `demo` workflow runs every test in `demo/tests`, including the page in headless Chromium: no console error, and a
   real click on a bought part and on a printed piece identifies it.
-- 54 of 87 envelopes rest on a looked-up page (`[verified`); 33 are `[assumed]` (T-0111: every `[verified]` tag now cites the page and the date, and a test holds this sentence to the file). No position is proven: nothing has been built.
+- 47 of 87 envelopes rest on a looked-up page (`[verified`); 40 are `[assumed]` (T-0111: every `[verified]` tag now cites the page and the date, and a test holds this sentence to the file). No position is proven: nothing has been built.
 
 ## Judgment calls
 

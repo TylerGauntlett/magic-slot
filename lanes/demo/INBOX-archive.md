@@ -145,3 +145,5 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0406: the page rolls any part that carries `loop`; → see `lanes/cad/findings/T-0406.md`
 - from T-0410: `demo/components.json` has an exclusion line for F-028, like the other fasteners; → see `lanes/bom/findings/T-0410.md`
 - from T-0412: the bung is drawn and named; → see `lanes/cad/findings/T-0412.md`
+- from T-0409: pictures to render: chapter 12's are renumbered as the table above says; → see `lanes/docs/findings/T-0409.md`
+- from T-0415: `w-trays` is three pairs now, on the route of T-0400 and T-0415; → see `lanes/cad/findings/T-0415.md`

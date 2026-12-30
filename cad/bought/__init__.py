@@ -22,8 +22,8 @@ from pathlib import Path
 
 from build123d import Pos, Rot
 
-from . import (coupler_5x8, d2f, dc_jack_335_373, ddr15g5, gst90a24, khk_ss1_20a, microsd, nema11, nema17, nema17_39, pi4b, pi_supply_15w, s016,
-               skr_mini_e3, t8_nut, t8_screw, vslot2020)
+from . import (coupler_5x8, d2f, dc_jack_335_373, ddr15g5, ev3, fsga11, gst90a24, khk_ss1_20a, kq2h04_m5a, kq2t04, kvp04, microsd, nema11, nema17,
+               nema17_39, pi4b, pi_supply_15w, s016, sen16476, skr_mini_e3, t8_nut, t8_screw, vslot2020)
 
 ROOT = Path(__file__).resolve().parents[2]
 FIRMWARE = ROOT / "simulation" / "klipper" / "config" / "machine.cfg"
@@ -213,6 +213,13 @@ LOOSE = {
     "dc_jack_335_373": (dc_jack_335_373, "S-033", "DC jack to screw terminals, Parts Express 335-373"),
     "gst90a24": (gst90a24, "S-018", "Mean Well GST90A24-P1M desktop adapter"),
     "pi_supply_15w": (pi_supply_15w, "S-029", "Raspberry Pi 15 W USB-C supply, US plug"),
+    # the air parts (T-0536): several bodies each, one a colour; the pump's and the valve's sizes wait for B-002, each in its one file
+    "fsga11": (fsga11, "S-005", "Schmalz FSGA 11 SI-55 M5-AG bellows suction cup"),
+    "kq2h04_m5a": (kq2h04_m5a, "S-012", "SMC KQ2H04-M5A push-in fitting, M5 to 4 mm tube"),
+    "kq2t04": (kq2t04, "S-014", "SMC KQ2T04-00A push-in tee, 4 mm tube"),
+    "sen16476": (sen16476, "S-049", "SparkFun Qwiic MicroPressure SEN-16476"),
+    "kvp04": (kvp04, "S-007", "Kamoer KVP04-1.1-24 vacuum pump"),
+    "ev3": (ev3, "S-089", "Clippard EV-3-24 three-way valve"),
 }
 
 

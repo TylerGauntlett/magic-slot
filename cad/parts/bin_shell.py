@@ -40,7 +40,7 @@ import math
 import sys
 from pathlib import Path
 
-from build123d import Axis, Box, Plane, Polygon, Pos, Rectangle, SlotOverall, extrude, loft
+from build123d import Align, Axis, Box, Cone, Plane, Polygon, Pos, Rectangle, SlotOverall, extrude, loft
 
 _HERE = Path(__file__).resolve().parent
 for _p in (_HERE, _HERE.parents[1] / "simulation" / "twin"):
@@ -1706,11 +1706,20 @@ TRAY_SCREWS = [(294.5, 60.0), (413.2, 12.6)]   # bin x, y: two M3 x 8 (F-006) th
 TRAY_BOSS = (7.6, 5.7)        # mm the ear's round boss: diameter, height over the floor. 5.7 of boss and 2.5 of pilot take the 8 mm
                               # screw with 0.2 to spare; its thread holds in the floor's 2.3 mm [assumed design value]
 TRAY_SCREW = (3.4, 2.6, 2.5)  # mm clearance in the tray, pilot in the floor, pilot depth (0.5 mm of floor left) [assumed]
-PUMP_FEET = [(250.0, 13.5), (275.0, 13.5), (250.0, 69.5), (275.0, 69.5)]   # bin x, y: rubber feet under the pump's corners;
-                              # the pump body x 245 to 280, y 6.5 to 76.5 [assumed, B-002 measures]
-FOOT_SEAT = (10.4, 14.0, 1.5) # mm collar inside and outside diameter, height: a 10 mm rubber foot stands in it [assumed]
-STRAPS = [((295.0, 335.0), (100.0, 122.0)), ((354.0, 391.0), (98.5, 123.5))]   # valve, tee bodies on base 2's deck [derived: T-0089];
-                              # 6 mm further back since T-0456, so that the coil below has the deck's front edge
+PUMP_BODY = (27.0, 61.0)      # mm the pump across and front to back (S-007, Kamoer KVP04) [verified: https://shop12456.sfstatic.io/upload_dir/shop/slangepumper/catalogues/Kamoer-OEM-Catalogue-2025.pdf, 2026-12-29]
+PUMP_FEET = [(253.5, 16.0), (271.5, 16.0), (253.5, 67.0), (271.5, 67.0)]   # bin x, y: rubber feet, each whole under the pump's body, x 249 to 276,
+                              # y 11 to 72 (T-0541). Under a flat face they carry it; a round motor lies in the hollow between two of
+                              # them. Which end is round, and where the ports are, is [assumed] until B-002 step 1 (T-0413)
+FOOT_SEAT = (8.8, 12.4, 1.5)  # mm collar inside and outside diameter, depth: the 8 mm foot (S-072) with 0.4 a side [assumed fit]
+FOOT_PAD = 1.0                # mm of plastic under the foot in its collar: 4 mm of foot and this are the 5 mm the pump stands over the floor (RK-11)
+STRAPS = [((295.0, 335.0), (100.0, 122.0)), ((354.0, 391.0), (98.5, 123.5))]   # places of the valve and the tee on base 2's deck [derived: T-0089];
+                              # 6 mm further back since T-0456, so that the coil below has the deck's front edge.
+                              # Only the tee is tied: the valve stands in the middle of its place on two screws (T-0541)
+VALVE_HOLES = 12.7            # mm between the two #6-32 holes in the valve's underside, on a line across that of its ports [verified: https://www.clippard.com/downloads/PDF_Documents/Product%20Data%20Sheets/EV%20Series%20Mouse%20Valves.pdf, 2026-12-30] p. 2
+VALVE_DEEP = 5.5              # mm of thread in them, 0.218 in [verified: the same page]
+VALVE_SCREW = (3.8, 6.9, 82.0, 6.35)  # mm the hole's straight part, the countersink's mouth in the deck's underside, its angle; the length of
+                              # the screw, F-029: #6-32 x 1/4 in, flat head 6.05 to 6.65 mm across [verified: https://www.zoro.com/zoro-select-6-32-x-14-in-phillips-flat-machine-screw-plain-18-8-stainless-steel-100-pk-u513000130025/i/G2598915/, 2026-12-30].
+                              # The head must not stand out: the chain runs 0.6 mm below. No washer
 STRAP_SLOT = (3.0, 12.0, 4.0)  # mm a cable-tie slot through the deck (x, y), its gap to the body [assumed]
 STRAP_GROOVE = (4.0, 1.2)     # mm width (y), depth: from slot to slot in the deck's underside, at the slots' rear end, so the tie (2.4 mm
                               # wide, S-076; about 1.1 thick [assumed]) lies inside the plate and the chain keeps its 1 mm (T-0412)
@@ -1808,12 +1817,17 @@ def build_deck(which):
             cut.append(p)
     else:
         sw, sl, gap = STRAP_SLOT
-        for (bx0, bx1), (by0, by1) in STRAPS:
+        for (bx0, bx1), (by0, by1) in STRAPS[1:]:                             # the tee; the valve has screws
             yc = (by0 + by1) / 2
             for x in (bx0 - gap - sw, bx1 + gap):
                 cut.append(box(x - W, x - W + sw, yc - sl / 2, yc + sl / 2, under - 0.01, DECK_TOP + 0.01))
             cut.append(box(bx0 - gap - sw - W, bx1 + gap + sw - W, yc + sl / 2 - STRAP_GROOVE[0], yc + sl / 2, under - 0.01, under + STRAP_GROOVE[1]))
         cut += [box(xa - W, xb - W, ya, yb, under - 0.01, DECK_TOP + 0.01) for xa, xb in LOOP_TIES for ya, yb in LOOP_TIE_Y]   # T-0406
+        d_hole, d_mouth, angle, _ = VALVE_SCREW
+        for x, y in valve_screws():
+            cone = (d_mouth - d_hole) / 2 / math.tan(math.radians(angle / 2))
+            cut += [_cyl_z(x - W, y, under - 0.01, DECK_TOP + 0.01, d_hole / 2),
+                    Pos(x - W, y, under) * Cone(d_mouth / 2, d_hole / 2, cone, align=(Align.CENTER, Align.CENTER, Align.MIN))]
         for xa, xb in COIL_SADDLES:
             a, c = _coil_saddle(xa - W, xb - W)
             add.append(a)
@@ -1824,6 +1838,13 @@ def build_deck(which):
     for c in cut:
         d -= c
     return d
+
+
+def valve_screws():
+    """Bin x, y of the valve's two screws in the board deck, up into the valve from below (T-0541): on a line through the middle of
+    the valve's place, front to back, across the line of its two ports."""
+    (x0, x1), (y0, y1) = STRAPS[0]
+    return [((x0 + x1) / 2, (y0 + y1) / 2 + s * VALVE_HOLES / 2) for s in (-1, 1)]
 
 
 def _coil_saddle(xa, xb):
@@ -1907,8 +1928,8 @@ def base_fit(which):
             cut.append(_cyl_z(x - W, y, SHELL - TRAY_SCREW[2], SHELL + 0.01, TRAY_SCREW[1] / 2))
         d_in, d_out, h = FOOT_SEAT
         for x, y in PUMP_FEET:
-            add.append(_cyl_z(x - W, y, SHELL, SHELL + h, d_out / 2))
-            cut.append(_cyl_z(x - W, y, SHELL + 0.01, SHELL + h + 0.01, d_in / 2))
+            add.append(_cyl_z(x - W, y, SHELL, SHELL + FOOT_PAD + h, d_out / 2))
+            cut.append(_cyl_z(x - W, y, SHELL + FOOT_PAD, SHELL + FOOT_PAD + h + 0.01, d_in / 2))
     if which == "tower":
         y, z, d = JACK
         cut.append(_cyl_x(y, z, -0.5, SHELL + 0.5, d / 2) - _jack_ribs())
@@ -2320,14 +2341,24 @@ def joint_contacts():
 
 
 def pump_feet():
-    """The pump's four rubber feet in their collars on base 2's floor (T-0453): [(instance name, holder instance, solid)]. As bought
-    they are 8 x 4 mm, not the 10 x 5 the collars and the pump's place were drawn for (T-0183): 1.2 mm of play a side in FOOT_SEAT, and
-    their tops 1.0 mm under the drawn pump. T-0413 settles what the pump stands on once B-002 has measured it."""
+    """The pump's four rubber feet in their collars on base 2's floor (T-0453): [(instance name, holder instance, solid)]. Each stands on
+    FOOT_PAD, so its top is at the pump's drawn underside (T-0541). T-0413 settles the feet's places once B-002 has looked at the pump."""
     import sys as _sys
     _sys.path.insert(0, str(_HERE.parent))
     from bought import bumper_foot
-    foot = bumper_foot.build()                        # 0.01 up: base_fit() cuts a collar's inside from that height, not from the floor itself
-    return [(f"pump_foot{k}", "base1", Pos(x, y, SHELL + 0.01 - BASE_H) * foot) for k, (x, y) in enumerate(PUMP_FEET)]
+    foot = bumper_foot.build()
+    return [(f"pump_foot{k}", "base1", Pos(x, y, SHELL + FOOT_PAD - BASE_H) * foot) for k, (x, y) in enumerate(PUMP_FEET)]
+
+
+def valve_fasteners():
+    """The valve's two screws in the board deck (T-0541): [(instance name, holder instance, solid)], each head where it seats in its
+    countersink, the smaller the head the deeper."""
+    import sys as _sys
+    _sys.path.insert(0, str(_HERE.parent))
+    from bought import flat_6_32
+    deep = (VALVE_SCREW[1] - flat_6_32.HEAD_D) / 2 / math.tan(math.radians(VALVE_SCREW[2] / 2))
+    screw = flat_6_32.build()
+    return [(f"valve_screw{k}", "deck_board", Pos(x, y, DECK_TOP - DECK_T + deep - 0.005 - BASE_H) * screw) for k, (x, y) in enumerate(valve_screws())]
 
 
 def cover_moved(shape, pose):

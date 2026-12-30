@@ -3050,62 +3050,62 @@
   },
   "pump_foot0": {
    "box": [
-    246.0,
-    9.5,
-    -66.99,
-    254.0,
-    17.5,
-    -62.99
+    249.5,
+    12.0,
+    -66.0,
+    257.5,
+    20.0,
+    -62.0
    ],
    "fidelity": "designed",
    "kind": "bought",
    "moves_with": null,
-   "note": "one of the pump's four rubber feet, in a printed collar on base 2's floor. The foot is 8 x 4 mm and the collar was drawn for 10 x 5: it has 1.2 mm of play a side and its top is 1 mm under the drawn pump (T-0413)",
+   "note": "one of the pump's four rubber feet, in a printed collar on base 2's floor, on a 1 mm pad: its top is the pump's underside. The places follow from the pump's published 27 x 61 mm; its shape underneath is not published (T-0413)",
    "part": "pump_foot"
   },
   "pump_foot1": {
    "box": [
-    271.0,
-    9.5,
-    -66.99,
-    279.0,
-    17.5,
-    -62.99
+    267.5,
+    12.0,
+    -66.0,
+    275.5,
+    20.0,
+    -62.0
    ],
    "fidelity": "designed",
    "kind": "bought",
    "moves_with": null,
-   "note": "one of the pump's four rubber feet, in a printed collar on base 2's floor. The foot is 8 x 4 mm and the collar was drawn for 10 x 5: it has 1.2 mm of play a side and its top is 1 mm under the drawn pump (T-0413)",
+   "note": "one of the pump's four rubber feet, in a printed collar on base 2's floor, on a 1 mm pad: its top is the pump's underside. The places follow from the pump's published 27 x 61 mm; its shape underneath is not published (T-0413)",
    "part": "pump_foot"
   },
   "pump_foot2": {
    "box": [
-    246.0,
-    65.5,
-    -66.99,
-    254.0,
-    73.5,
-    -62.99
+    249.5,
+    63.0,
+    -66.0,
+    257.5,
+    71.0,
+    -62.0
    ],
    "fidelity": "designed",
    "kind": "bought",
    "moves_with": null,
-   "note": "one of the pump's four rubber feet, in a printed collar on base 2's floor. The foot is 8 x 4 mm and the collar was drawn for 10 x 5: it has 1.2 mm of play a side and its top is 1 mm under the drawn pump (T-0413)",
+   "note": "one of the pump's four rubber feet, in a printed collar on base 2's floor, on a 1 mm pad: its top is the pump's underside. The places follow from the pump's published 27 x 61 mm; its shape underneath is not published (T-0413)",
    "part": "pump_foot"
   },
   "pump_foot3": {
    "box": [
-    271.0,
-    65.5,
-    -66.99,
-    279.0,
-    73.5,
-    -62.99
+    267.5,
+    63.0,
+    -66.0,
+    275.5,
+    71.0,
+    -62.0
    ],
    "fidelity": "designed",
    "kind": "bought",
    "moves_with": null,
-   "note": "one of the pump's four rubber feet, in a printed collar on base 2's floor. The foot is 8 x 4 mm and the collar was drawn for 10 x 5: it has 1.2 mm of play a side and its top is 1 mm under the drawn pump (T-0413)",
+   "note": "one of the pump's four rubber feet, in a printed collar on base 2's floor, on a 1 mm pad: its top is the pump's underside. The places follow from the pump's published 27 x 61 mm; its shape underneath is not published (T-0413)",
    "part": "pump_foot"
   },
   "reach_belt": {
@@ -4023,6 +4023,36 @@
    "note": "M2 x 8 cup-point grub screw (ISO 4029), threaded into the tray's lip and boss from the front with a 1 mm hex key: its point presses the seated switch's lever; set with a 0.15 mm feeler under the lip (T-0228). Drawn at its 1.6 mm tapping size",
    "part": "tray_nose"
   },
+  "valve_screw0": {
+   "box": [
+    311.675,
+    101.325,
+    -48.861,
+    318.325,
+    107.975,
+    -42.511
+   ],
+   "fidelity": "designed",
+   "kind": "bought",
+   "moves_with": null,
+   "note": "one of the two screws that hold the vent valve to the board deck, driven up from below before the deck goes in: its head lies inside the deck's underside, because the cable chain passes 0.6 mm below",
+   "part": "valve_screw"
+  },
+  "valve_screw1": {
+   "box": [
+    311.675,
+    114.025,
+    -48.861,
+    318.325,
+    120.675,
+    -42.511
+   ],
+   "fidelity": "designed",
+   "kind": "bought",
+   "moves_with": null,
+   "note": "one of the two screws that hold the vent valve to the board deck, driven up from below before the deck goes in: its head lies inside the deck's underside, because the cable chain passes 0.6 mm below",
+   "part": "valve_screw"
+  },
   "wall_end_lever": {
    "box": [
     62.95,
@@ -4196,6 +4226,8 @@
      "pump_foot1",
      "pump_foot2",
      "pump_foot3",
+     "valve_screw0",
+     "valve_screw1",
      "screen_frame",
      "touch_display",
      "display_cable",
@@ -4350,6 +4382,7 @@
      "track_wheels_front": 1,
      "track_wheels_rear": 1,
      "tray_nose": 3,
+     "valve_screw": 2,
      "wall_end_lever": 1,
      "wall_end_switch": 1
     },

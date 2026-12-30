@@ -212,7 +212,7 @@ PARTS = {
              "front compartment, on four rubber feet in collars (cad PUMP_FEET)"),
     "valve": ("base 2", *middle([(x, y) for x in B.STRAPS[0][0] for y in B.STRAPS[0][1]], (22.2, 22.2, 39.6), DECK_TOP), (14, 14, 3.5, 3.5, 0, 5),
               "22.2 x 22.2 x 39.6 [verified: https://www.clippard.com/downloads/PDF_Documents/Clippard%20Full%20Line%20Catalog/Clippard%20Catalog%20by%20Section/electronic-valves.pdf, 2026-12-29] pp. 10, 16: (S-089, EV-3-24; T-0534)",
-              "upright on the deck in the middle of cad's STRAPS place: a fitting left and right, the vent hole on top; its two screws are T-0413's"),
+              "upright on the deck in the middle of cad's STRAPS place: a fitting left and right, the vent hole on top; its two screws come up through the deck (cad valve_screws())"),
     "tee": ("base 2", *on(B.STRAPS[1], 10.0, DECK_TOP), (4, 4, 2.5, 2.5, 0, 5), "37 x 25 x 10 [assumed] (S-014)", "on the deck, strapped (cad STRAPS)"),
     "Raspberry Pi 4": ("base 1", (*R.BOARD, 17.0), (*R.PI_AT, PI_UNDER + 8.5), (2.5, 0, 0, 0, 0, 0.5),
                        "85 x 56 [verified: RP-008343]; 17 tall [assumed], 17.5 with the USB stacks' 16.0 over a 1.5 board",

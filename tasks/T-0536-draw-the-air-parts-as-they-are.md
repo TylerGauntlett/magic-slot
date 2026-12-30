@@ -3,13 +3,13 @@ id: T-0536
 title: Draw the air parts on the page as they are, with the pump and valve recognisable at their published sizes
 lane: demo
 phase: F1
-status: todo
+status: done
 priority: 2
 model: opus
 depends_on: [T-0524]
 needs: none
 outputs: [cad/bought/, demo/components.json, lanes/demo/RECORD.md, lanes/demo/findings/T-0536.md]
-claimed_by:
+claimed_by: R-20261230-0348-worker-T-0536
 ---
 
 ## Goal
@@ -28,12 +28,12 @@ each as a recognisable part. It is part of what the order point's OP-7 waits for
 
 ## Acceptance criteria
 
-- [ ] The cup, the fitting, the tee and the vacuum sensor are drawn from models whose dimensions carry `[verified: <url>, <date>]`, or `[assumed]` with the page looked for named in the finding.
-- [ ] The pump and the valve are drawn recognisably (body, motor or coil, ports) inside the boxes they have now, published sizes `[verified: <url>, <date>]` and the rest `[assumed]` until B-002; the numbers sit in one place, so B-002's result changes one file.
-- [ ] The cup and its fitting still move with the head; no new conflict and no accepted exception in the collision sweep.
-- [ ] The eight wheels' `size_tag` says what T-0539 found, and the report's count of `[verified]` envelopes follows.
-- [ ] `lanes/demo/RECORD.md`: the family table, the count of models and "What it does not show yet" say what is true; `demo/README.md` agrees.
-- [ ] `cad`, `demo`, `board` pass. Finding with evidence tags, Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
+- [x] The cup, the fitting, the tee and the vacuum sensor are drawn from models whose dimensions carry `[verified: <url>, <date>]`, or `[assumed]` with the page looked for named in the finding.
+- [x] The pump and the valve are drawn recognisably (body, motor or coil, ports) inside the boxes they have now, published sizes `[verified: <url>, <date>]` and the rest `[assumed]` until B-002; the numbers sit in one place, so B-002's result changes one file.
+- [x] The cup and its fitting still move with the head; no new conflict and no accepted exception in the collision sweep.
+- [x] The eight wheels' `size_tag` says what T-0539 found, and the report's count of `[verified]` envelopes follows.
+- [x] `lanes/demo/RECORD.md`: the family table, the count of models and "What it does not show yet" say what is true; `demo/README.md` agrees.
+- [x] `cad`, `demo`, `board` pass. Finding with evidence tags, Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
 
 ## Out of scope
 
