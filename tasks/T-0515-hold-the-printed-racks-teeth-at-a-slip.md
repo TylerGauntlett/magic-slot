@@ -28,7 +28,7 @@ Its by-hand figures for the tooth are about 8 MPa steady and about 40 MPa at the
 - [x] A row for the steady push and a row for the blow, with the tooth's size read from cad and the force from block "T-0486", not from a second copy. The limit for a load that stays and the limit for a short blow are each stated with an evidence tag, and which way the printed layers run through the tooth is said.
 - [x] The finding says which it is: the teeth hold; they are over a limit and it is accepted with its reason; or something must change (the part, the run current). A change to a drawn part or a current is a proposed task for its lane, not made here.
 - [x] If the teeth do not hold with a margin, B-006 Part B gains a look at the teeth, with a pass mark and its `thresholds.md` row, in the same pull request (C-2118).
-- [ ] `cad.yml` passes with the new rows.
+- [x] `cad.yml` passes with the new rows.
 - [x] Finding with evidence tags, Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
 
 ## Out of scope
