@@ -2,11 +2,11 @@
 
 Frame of the model: the 38 x 14 x 12 mm box the parts list keeps for the body, centred on the origin; the socket at -x, the two
 screw terminals at +x, their screws on +z. The round socket end is drawn 3 mm longer than that box: that much of it stands in the
-tower's wall, where cad has a 10 mm hole for it (cad/parts/bin_shell.py JACK).
+tower's wall, where cad has an 11.4 mm hole with three ribs, 10.0 mm between them, for it (cad/parts/bin_shell.py JACK, JACK_RIBS).
 
 No page read gives the body's size, so every size but the socket's own is [assumed]. The form is as the seller's
 two pictures show it: a round black end with a plated ring, four ribs growing to a square block, a green two-pole terminal.
-Judged from the picture against the 5.5 mm bore, the round end is 10 to 11 mm across, so the 10 mm hole may be tight.
+Judged from the picture against the 5.5 mm bore, the round end is 10 to 11 mm across, so the hole takes both (T-0552).
 Not drawn: lettering.
 """
 from build123d import Box, Compound, Cylinder, Pos, Rot
