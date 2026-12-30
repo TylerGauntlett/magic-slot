@@ -29,9 +29,9 @@ readings are in, set `BRIDGE_MM` to the bridge reading + 0.5, `REACH_MM` to the 
 | `beam_root` | 52.5 × 54.0 × 94.7 | yes | 1,500 | 8 | 5 | 340 | 6 | **supports here** |
 | `bin_back` | 195.6 × 199.0 × 5.0 | yes | 270 | 2 | 2 | — | — | no supports |
 | `bin_back_first` | 205.6 × 199.0 × 5.0 | yes | 270 | 2 | 2 | — | — | no supports |
-| `bin_base` | 228.0 × 247.0 × 71.6 | yes | 1,400 | 60 | 6 | — | — | no supports |
-| `bin_base_board` | 228.0 × 247.0 × 71.6 | yes | 1,500 | 60 | 6 | — | — | no supports |
-| `bin_base_pi` | 228.0 × 247.0 × 71.6 | yes | 1,500 | 60 | 6 | — | — | no supports |
+| `bin_base` | 228.0 × 247.0 × 71.6 | yes | 1,500 | 60 | 6 | — | — | no supports |
+| `bin_base_board` | 228.0 × 247.0 × 71.6 | yes | 1,600 | 60 | 6 | — | — | no supports |
+| `bin_base_pi` | 228.0 × 247.0 × 71.6 | yes | 1,600 | 60 | 6 | — | — | no supports |
 | `bin_board_tray` | 126.3 × 74.0 × 7.0 | yes | 0 | — | — | — | — | no supports |
 | `bin_cap` | 82.0 × 247.0 × 101.6 | yes | 400 | 2 | — | — | — | no supports |
 | `bin_cap_base` | 82.0 × 247.0 × 71.6 | yes | 690 | 60 | 4 | — | — | no supports |
@@ -41,7 +41,7 @@ readings are in, set `BRIDGE_MM` to the bridge reading + 0.5, `REACH_MM` to the 
 | `bin_cord_bung` | 13.0 × 19.0 × 4.5 | yes | 0 | — | — | — | — | no supports |
 | `bin_deck_board` | 186.0 × 60.0 × 10.0 | yes | 240 | 4 | — | — | — | no supports |
 | `bin_deck_pi` | 186.0 × 64.0 × 8.0 | yes | 0 | — | — | — | — | no supports |
-| `bin_frame` | 205.0 × 47.0 × 22.0 | yes | 400 | 7 | 2 | — | — | no supports |
+| `bin_frame` | 205.0 × 47.0 × 22.0 | yes | 310 | 7 | 2 | — | — | no supports |
 | `bin_keeper` | 12.0 × 10.6 × 3.5 | yes | 0 | — | — | — | — | no supports |
 | `bin_lid` | 195.6 × 247.0 × 8.5 | yes | 0 | — | — | — | — | no supports |
 | `bin_lid_first` | 205.8 × 247.0 × 8.5 | yes | 0 | — | — | — | — | no supports |
