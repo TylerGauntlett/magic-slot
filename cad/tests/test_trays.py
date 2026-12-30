@@ -43,8 +43,10 @@ def test_the_blueprint_places_each_seated_switch_from_its_plug(S):
     for tray, (pocket, *_rest) in enumerate(zip(B.P.TRAY_POCKETS, B.tray_pockets())):
         e = switches[f"tray-switch-{pocket}"]
         assert e["cad"]["ref"] == f"instance:plug{B.tray_pockets()[tray][3]}" and e["rotation_deg"] == [90, 0, 0]
-        assert e["cad"]["offset_mm"] == pytest.approx([0, S.sw_yc - plug_y, 0], abs=1e-6)       # the case's centre behind its plug's
-        assert (S.pocket_x[0] + S.pocket_x[1]) / 2 == pytest.approx(S.sw_x0 + S.SW[0] / 2)       # and on its x
+        # the case's centre behind its plug's, and 0.58 to its left: the plug is as wide as the lever's room, which the case does not
+        # stand in the middle of (seated_switch(), T-0254). The page had it on the plug's middle until T-0554
+        plug_x = sum(S.pocket_x_rd) / 2
+        assert e["cad"]["offset_mm"] == pytest.approx([S.sw_x0 + S.SW[0] / 2 - plug_x, S.sw_yc - plug_y, 0], abs=1e-3)
         assert (S.win[0] + S.win[1]) / 2 == pytest.approx(S.sw_zc)                              # and its z
         assert e["position_mm"] is None
 

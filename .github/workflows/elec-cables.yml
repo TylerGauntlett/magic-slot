@@ -14,6 +14,7 @@ on:
       # `cad/**` and the lines down to ASSEMBLY.md are for the job `way-out` (what cad's build and the two sweeps it borrows from read)
       - "cad/**"
       - "demo/build.py"
+      - "demo/blueprint.json"
       - "demo/components.json"
       - "demo/grow.json"
       - "docs/decisions/ADR-0016-bin-module-mechanics.md"
@@ -23,6 +24,7 @@ on:
       - "lanes/mech/lift_tolerance.py"
       - "lanes/mech/section_check.py"
       - "simulation/blueprint/collide.py"
+      - "simulation/blueprint/as_bought.py"
       - "simulation/blueprint/join_check.py"
       - "simulation/klipper/config/machine.cfg"
       - "simulation/klipper/config/mcu-skr-mini-e3-v3.cfg"
@@ -45,6 +47,7 @@ on:
       # `cad/**` and the lines down to ASSEMBLY.md are for the job `way-out` (what cad's build and the two sweeps it borrows from read)
       - "cad/**"
       - "demo/build.py"
+      - "demo/blueprint.json"
       - "demo/components.json"
       - "demo/grow.json"
       - "docs/decisions/ADR-0016-bin-module-mechanics.md"
@@ -54,6 +57,7 @@ on:
       - "lanes/mech/lift_tolerance.py"
       - "lanes/mech/section_check.py"
       - "simulation/blueprint/collide.py"
+      - "simulation/blueprint/as_bought.py"
       - "simulation/blueprint/join_check.py"
       - "simulation/klipper/config/machine.cfg"
       - "simulation/klipper/config/mcu-skr-mini-e3-v3.cfg"
