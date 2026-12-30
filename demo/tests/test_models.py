@@ -100,7 +100,7 @@ def test_the_valves_fittings_stand_in_its_ports_and_the_tubes_end_in_their_mouth
         assert f["position_mm"] == pytest.approx([face + s * kq2h03_32a.ABOVE / 2, y, z], abs=0.05), side
         assert runs[tube]["points_mm"][end] == pytest.approx([face + s * kq2h03_32a.ABOVE, y, z], abs=0.05), side
         assert runs[tube]["diameter_mm"] == kq2.TUBE_D and runs[tube]["bom_id"] == "S-011", side
-    assert kq2h03_32a.KEEP[0] < ev3.PORT_Z < kq2h03_32a.KEEP[1]      # over the deck a flat of the nut fits below the axis, a corner does not
+    assert kq2h03_32a.KEEP[0] < ev3.PORT_Z < kq2h03_32a.KEEP[1]      # a corner of the nut reaches below the deck's top: the pocket there (cad NUT_POCKET, T-0562) is needed
 
 
 def test_the_air_parts_are_drawn_whole_and_the_cup_moves_with_the_head(built, open_page):

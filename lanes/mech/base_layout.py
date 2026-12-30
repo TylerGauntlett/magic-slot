@@ -354,6 +354,61 @@ check("no two keep-clear boxes overlap (deepest overlap, mm)", worst[0], 0.0, wo
 # 3. no keep-out entered
 worst = deepest(clear, KEEP)
 check("no part enters a keep-out (deepest, mm)", worst[0], 0.0, worst[0] == 0.0, worst[1] if worst[0] else f"{len(KEEP)} keep-outs")
+
+# 3a. the valve's two tubes (T-0562): the runs drawn in demo/components.json, held to the bend their maker allows and to what stands on
+# the deck. The boxes above say nothing of them: two ribs stood in their way until 2026-12-30 (finding T-0555)
+TUBE_BEND = 10.0                                    # mm least radius of S-011 [verified: https://pneumaticdepot.com/u-5-32-2-5-100f-w.html, 2026-12-29]
+TUBE_AIR = 0.5                                      # mm [assumed design value] least air beside a tube laid by hand
+VALVE_TUBES = {p["id"]: p for p in json.loads((ROOT / "demo" / "components.json").read_text())["paths"] if p["id"] in ("t-pump-valve", "t-valve-tee")}
+
+
+def least_bend(points):
+    """The least radius of a run drawn as points: of the circle through every three that follow each other. A corner drawn as one point is
+    a small circle, so a run whose bends are not drawn fails."""
+    out = math.inf
+    for a, b, c in zip(points, points[1:], points[2:]):
+        ab, bc, ac = math.dist(a, b), math.dist(b, c), math.dist(a, c)
+        half = (ab + bc + ac) / 2
+        area = math.sqrt(max(half * (half - ab) * (half - bc) * (half - ac), 0.0))
+        out = min(out, ab * bc * ac / (4 * area)) if area > 1e-6 else out
+    return out
+
+
+def tube_air(points, d, boxes):
+    """(mm, name): the least air between a round tube of diameter `d` along `points` and the boxes, every 0.1 mm; below 0 it is inside one."""
+    best = (math.inf, "")
+    for a, b in zip(points, points[1:]):
+        n = max(1, math.ceil(math.dist(a, b) / 0.1))
+        for k in range(n + 1):
+            p = [u + (v - u) * k / n for u, v in zip(a, b)]
+            for name, x in boxes.items():
+                gap = [max(x[2 * i] - p[i], p[i] - x[2 * i + 1]) for i in range(3)]
+                far = math.hypot(*(max(g, 0.0) for g in gap)) if max(gap) > 0 else max(gap)
+                best = min(best, (far - d / 2, name))
+    return best
+
+
+def beside_the_tubes(ribs=None, comb_x=None):
+    """What stands on base 2's deck near the valve's tubes. `ribs`, `comb_x`: another deck's, for the test that this check bites."""
+    out = {f"deck rib {i + 1}": (*r, DECK_TOP, DECK_TOP + B.DECK_RIB_H) for i, r in enumerate(ribs or B.DECK_RIBS["board"])}
+    c = bodies["lever connectors on end, deck comb"]
+    x = c[0] if comb_x is None else comb_x
+    out["the lever connectors' comb"] = (x, x + c[1] - c[0], *c[2:])
+    out["the motor cables' coil"] = (*B.COIL_X, *B.COIL_Y, DECK_TOP + B.COIL_SADDLE[2], LIMIT_TOP)      # however high it is wound
+    for i, (xa, xb) in enumerate(B.COIL_SADDLES):
+        out[f"coil saddle {i + 1}"] = (xa, xb, *B.COIL_SADDLE[:2], DECK_TOP, DECK_TOP + B.COIL_SADDLE[2])
+    out["the deck"] = KEEP["deck, base 2"]
+    out["the pump"] = (*bodies["pump"][:3], bodies["pump"][3] - 9.0, *bodies["pump"][4:])      # its body without the 9 mm of its ports [assumed: cad/bought/kvp04.py]
+    return out
+
+
+for tid, t in VALVE_TUBES.items():
+    pts, bend = t["points_mm"], least_bend(t["points_mm"])
+    check(f"{tid}: its tightest bend (mm)", bend, TUBE_BEND, bend >= TUBE_BEND, "S-011's own least radius" if bend < math.inf else "straight")
+    air, where = tube_air(pts, t["diameter_mm"], beside_the_tubes())
+    check(f"{tid}: past the deck's ribs, the comb and the coil (mm of air)", air, TUBE_AIR, air >= TUBE_AIR - 1e-9, f"nearest: {where}")
+check("the valve's two tubes are drawn", len(VALVE_TUBES), 2, len(VALVE_TUBES) == 2)
+
 over_loop = (*STARTER, B.DECK_WALL_Y[1], TROUGH_Y0, FLOOR_Z, TOP_Z)
 for n in names:
     if PARTS[n][0] != "tower base" and overlap(bodies[n], over_loop) > 0:

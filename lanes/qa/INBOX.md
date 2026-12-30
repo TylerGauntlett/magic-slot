@@ -2,8 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0316: `T-0307.md`'s figures for the test step (1.8 times the build step, `test_build.py` as the floor) are out of date: it is about 1.65 and no single file dominates; → see `lanes/cad/findings/T-0316.md`
-- from T-0465: `HOME` over the first pocket column is no longer ruled out once this bin is the one printed → see `lanes/cad/findings/T-0465.md`
 - from T-0467: the bench step T-0464 proposed (the cart half out on the bottom level, `HOME` commanded) should end with these six steps, by someone who has only the manual → see `lanes/app/findings/T-0467.md`
 - from T-0468: B-001's stand needs no bridge. → see `lanes/vision/findings/T-0468.md`
 - from T-0453: OP-4 is met; → see `lanes/cad/findings/T-0453.md`
@@ -62,3 +60,5 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0515: B-006 has a new step 4.12 (Part C) and a look at the teeth in step 3.5; → see `lanes/mech/findings/T-0515.md`
 - from T-0556: B-002 has a new record row (step 3, states A, B and C) and asks step 1 for the number, colours and names of the pump's wires → see `lanes/elec/findings/T-0556.md`
 - from T-0557: B-002's handle (P-007, not drawn) must have a flat face on the mount plate's upper side, over the plunger's hub, or step 18's "end of the plunger travel" has nothing to press against. → see `lanes/cad/findings/T-0557.md`
+- from T-0520: B-002's held cart settles `look_every` and `HOME_EVERY` together; → see `lanes/sim/findings/T-0520.md`
+- from T-0523: TH-F12's note says its 20 minutes are "what the user manual's chapter 8 tells the reader"; → see `lanes/app/findings/T-0523.md`

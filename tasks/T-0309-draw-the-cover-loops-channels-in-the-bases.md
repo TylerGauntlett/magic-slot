@@ -4,10 +4,10 @@ title: Draw the cover loop's wire channels in the bases, from the joint contact 
 lane: cad
 phase: F1
 status: todo
-priority: 3
+priority: 2
 model: opus
 depends_on: [T-0270, T-0289, T-0362]
-needs: bench:B-006
+needs: none
 outputs: [cad/parts/, cad/tests/test_cover_sensors.py, demo/cad_positions.json, lanes/cad/findings/T-0309.md]
 claimed_by:
 ---
@@ -99,3 +99,7 @@ T-0476 (#637) moved the assembly guide's photo station before the upper level, b
 level chapter 21 (was 20; 20.11 is 21.11)**, and seven steps came in at the head of chapter 18, so its steps 18.1 to 18.5 are 18.8 to 18.12. All other chapters keep their numbers. Step 20.11 above is 21.11.
 
 Note by R-20261227-0530-synthesizer (2026-12-27), from the review note of T-0363 (#641): as drawn, the post stands on the plug's lead in user manual step 13.2 until the pocket is drawn; the manual's `OPEN`s at chapters 13 and 16 wait for this task.
+
+## Amendment (R-20261230-1704-synthesizer, 2026-12-30)
+
+**This task no longer waits on B-006 Part A (`needs: none`, P2; a judgment call of the synthesizer in `human/calls/CALLS.md`).** It consumes no reading of Part A: it waited only so that a pair of bases Tyler might print would not go stale. Both bases changed on 2026-12-30 (T-0541, T-0552, T-0562) and change again with T-0561, no result is in hand, and every page already says a base printed now serves Part A and not the machine. Meanwhile this drawing is the last piece OP-3 waits for, so the one order was waiting on a print, which ADR-0014 rules out. Draw the channels and the plug's pocket now, at ICD-02's `[assumed]` sizes; say in the finding whether a base printed before this change still serves Part A (it should: Part A reads the joint, the rack and the latch). If B-006 later leads to a base redraw, that is rework like any other bench result. Merge `main` first: T-0561 edits the same bases. The guide's three `OPEN`s this settles (after steps 2.9 and 21.11, and in chapter 19) are a docs task for the reviewer to make, and T-0570 then waits for it.

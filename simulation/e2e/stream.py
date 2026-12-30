@@ -42,13 +42,15 @@ own refusals; any command while the firmware is shut down) is written as a comme
 have checked it, the twin did not, so there is nothing to compare. Two injected failures are the exception: a probe
 error on TOUCH and a homing error on HOME (T-0195) happen after every refusal has passed (HOME has none), so the
 command is sent and `_SIM_PROBE_ERROR` or `_SIM_HOME_FAILED` follows it. The same holds for a probe error on CAL_TOUCH.
+A travel whose look at the track found no switch (T-0520) fails part of the way, which batch mode has no switch for: `; not sent`, and
+`_SIM_HOME_FAILED` puts the firmware where that leaves it.
 """
 from __future__ import annotations
 
 import inspect
 from pathlib import Path
 
-from twin import (COMMANDS, HOME_MESSAGES, PROBE_MESSAGES, FirmwareShutdown, KlipperError, MotionError)
+from twin import (COMMANDS, HOME_MESSAGES, LOOK_COMMANDS, LOOK_MESSAGES, PROBE_MESSAGES, FirmwareShutdown, KlipperError, MotionError)
 from twin import PROBE_COMMANDS as PROBES   # TOUCH and CAL_TOUCH: each is followed by _SIM_TRIP or _SIM_PROBE_ERROR
 
 HEADER = "; Card Catalog end-to-end command stream (T-0175). Replay: simulation/klipper/replay.py"
@@ -176,6 +178,8 @@ class Recorder:
         home = name == "home" and isinstance(err, KlipperError) and msg in HOME_MESSAGES
         if not was_ready or isinstance(err, FirmwareShutdown) or (injected and not (probe or home)):
             self.lines.append(f"; not sent: {line} ; the twin answered without checking it: {msg}")
+            if name in LOOK_COMMANDS and isinstance(err, KlipperError) and msg in LOOK_MESSAGES:
+                self.lines.append(f"_SIM_HOME_FAILED ; the look at the track: {msg}")
         elif probe or home:                             # every refusal checked and passed; the switch did the rest
             self.lines += [f"_SIM_STEP N={n} TWIN=ok", line,
                            ("_SIM_PROBE_ERROR" if probe else "_SIM_HOME_FAILED") + f" ; twin: {msg}"]

@@ -541,7 +541,7 @@ cannot notice that by itself.
 - **Tools:** none
 - **Picture:** none needed
 - **Do:** Leave the machine alone until **Home** no longer shows **Calibrating the wall**.
-- **Check:** The word at the top right is **Idle**, and Home's last line says `Last: calibrating · finished` and the time. `OPEN`: how long it takes on a real machine; the screen shows the time it expects → B-007, reading 3.2
+- **Check:** The word at the top right is **Idle**, and Home's last line says `Last: calibrating · finished` and the time. Expect about 10 minutes with two columns, 16 with three and 22 with four `[assumed: the speeds of the simulated machine; settled by reading 3.2 of B-007]`
 - **If not:** If the line says `did not finish`, open **More** › **What it has done** and read why. If it names a pocket, that pocket's bin is not seated square or the sloped mouth of that pocket is damaged: look at it with that column's lid off. The machine may move by itself when the lid goes back on: have your hands out before you close it. `OPEN`: how the reader re-seats a bin, and whether calibration then restarts whole or for that bin → `app`
 
 **First build:** note the time once more for reading 3.2 of B-007, and take reading 3.3 straight away: what the calibration found.

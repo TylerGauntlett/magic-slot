@@ -159,9 +159,9 @@ station), position forgotten; every move is `E_NOT_HOMED` until `home()`.
 ## Failures on demand and shutdown (T-0100; ICD-03 section 3)
 
 - `fail_next(command, error)` makes the next call of that command fail, queued per command and used once. `error` is
-  an `E_` name of section 3 (a) (refused, nothing moved), `T.HOME_NO_TRIGGER`, `T.HOME_NO_TRIGGER_X` (the track's switch) or
-  `T.HOME_STILL_TRIGGERED` for `home`
-  (Klipper switches the motors off: not homed, a held card stays on the cup), `T.NO_TRIGGER`, `T.TRIGGERED_PRIOR` or
+  an `E_` name of section 3 (a) (refused, nothing moved), `T.HOME_NO_TRIGGER`, `T.HOME_STILL_TRIGGERED` (the lift's switch), or the
+  same with `_X` (the track's), for `home` (Klipper switches the motors off: not homed, a held card stays on the cup); the track's two also for
+  `goto_pocket`, `goto_station`, `tray_release` and `cal_touch`, whose next **look** at the track then says so (below), `T.NO_TRIGGER`, `T.TRIGGERED_PRIOR` or
   `T.SAMPLES_EXCEED` for `touch` (as the natural fault, once the touch is past its own refusals), `T.OUT_OF_RANGE` or
   `T.MUST_HOME` for a travel command (nothing moved), or a shutdown message for any command.
 - `shutdown(message)` (default `T.LOST_COMMS`; `emergency_stop()` gives `T.EMERGENCY_STOP`): pump, valve and lights off,
@@ -180,9 +180,13 @@ station), position forgotten; every move is `E_NOT_HOMED` until `home()`.
   With the board there a restart returns with the start over; set `start_in_time` to see `startup` for `P.FIRMWARE_RESTART_S` of
   `wait`, and `stale_reads` for a Moonraker that still serves the old state a few times.
 - `stall_track(pole_pairs=1, turn_mm=0.8)` jams the next track move (T-0390; ICD-03 section 4): no command fails, the cart stands 1.25 mm a
-  pole pair short of where the firmware has it until `home()`, which adds 1 to `track_slips` as `machine.cfg` does, and the cart bridge stays turned,
+  pole pair short of where the firmware has it until `home()` or a look, which adds 1 to `track_slips` as `machine.cfg` does, and the cart bridge stays turned,
   `turn_mm` at the front row and a sixth of that at the rear, until the pockets are calibrated again. How a real motor stalls and how a real bridge
   turns are not modelled: the two numbers are given to it.
+- **The look at the track** (T-0494, T-0520; machine.cfg `_TRACK_LOOK`): every `look_every`th (5) level change made with the pump off homes the track
+  alone before the lift moves. It takes `movetime.look_s()`, 1.24 s, under `time_by["look"]`, ends a stall and counts it; `track_looks` says how many
+  there were. `home()`, a look, a restart and the idle timeout start the five again; `park()` changes level without it. Set `look_every = 1`
+  to have the next change look, 0 for a machine that never does.
 - **A held card hangs where it was picked** (T-0493, `hang_mm`): with the cup d off the pocket's real centre at the pick (a stall, a turned
   bridge, a pocket not calibrated, a rack joint) the card hangs d off the cup the other way, over the camera and into the next pocket. So a
   stall jams at most the card that was in the air; every later one goes in. d is the whole error of that visit: its chance part

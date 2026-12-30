@@ -2,8 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0331: B-006 cites guide steps 2.5, 3.7, 3.8, 8.5, 23.4, 23.6, 24.2 and 24.3 by number and most by title: a renumbering has to follow here → see `lanes/qa/findings/T-0331.md`
-- from T-0333: guide step 8.3's `OPEN` is closed here (a snap that will not go in, or breaks), and the supports table says to leave the socket's two strips bare → see `lanes/cad/findings/T-0333.md`
 - from T-0472: chapter 21 of `ASSEMBLY.md` is still unwritten and says nothing is drawn; → see `lanes/cad/findings/T-0472.md`
 - from T-0343: nothing must change. → see `lanes/fw/findings/T-0343.md`
 - from T-0350: steps 3.12, 11.6, 11.7 and 15.3 name S-088 (marker only, edited here), but still say "one drop": it must be brushed on and dried first. → see `lanes/bom/findings/T-0350.md`
@@ -62,3 +60,5 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0555: the two fittings go into the valve before the valve goes onto the deck, each ending with a flat of its nut level with the valve's underside (T-0414's plumbing) → see `lanes/demo/findings/T-0555.md`
 - from T-0556: the pump has five wires and a way round; the `OPEN` at `W06` says so since #785's review; the steps are T-0414's. → see `lanes/elec/findings/T-0556.md`
 - from T-0557: `ASSEMBLY.md` steps 13.4 and 13.7 were wrong about the head; corrected in #787's review, nothing left to do. → see `lanes/cad/findings/T-0557.md`
+- from T-0562: T-0414's plumbing: both tubes are laid into the openings in the deck's ribs from above; → see `lanes/cad/findings/T-0562.md`
+- from T-0523: the manual's "After the cart got stuck" says up to 30 minutes, and about 10, 16 and 22 by columns, settled by reading 3.2 of B-007; → see `lanes/app/findings/T-0523.md`

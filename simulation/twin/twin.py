@@ -84,12 +84,15 @@ TRIGGERED_PRIOR = "Probe triggered prior to movement"
 HOME_NO_TRIGGER = "No trigger on stepper_z after full movement"
 HOME_NO_TRIGGER_X = "No trigger on stepper_x after full movement"
 HOME_STILL_TRIGGERED = "Endstop stepper_z still triggered after retract"
+HOME_STILL_TRIGGERED_X = "Endstop stepper_x still triggered after retract"
 # Klipper's guards behind the named commands: nothing moved (ICD-03 section 3 b, last row)
 OUT_OF_RANGE = "Move out of range"
 MUST_HOME = "Must home axis first"
-KLIPPER_MESSAGES = (NO_TRIGGER, SAMPLES_EXCEED, TRIGGERED_PRIOR, HOME_NO_TRIGGER, HOME_NO_TRIGGER_X, HOME_STILL_TRIGGERED, OUT_OF_RANGE, MUST_HOME)
+KLIPPER_MESSAGES = (NO_TRIGGER, SAMPLES_EXCEED, TRIGGERED_PRIOR, HOME_NO_TRIGGER, HOME_NO_TRIGGER_X, HOME_STILL_TRIGGERED, HOME_STILL_TRIGGERED_X, OUT_OF_RANGE,
+                   MUST_HOME)
 PROBE_MESSAGES = (NO_TRIGGER, SAMPLES_EXCEED, TRIGGERED_PRIOR)
-HOME_MESSAGES = (HOME_NO_TRIGGER, HOME_NO_TRIGGER_X, HOME_STILL_TRIGGERED)
+HOME_MESSAGES = (HOME_NO_TRIGGER, HOME_NO_TRIGGER_X, HOME_STILL_TRIGGERED, HOME_STILL_TRIGGERED_X)
+LOOK_MESSAGES = (HOME_NO_TRIGGER_X, HOME_STILL_TRIGGERED_X)     # the track's switch: also what a look on a level change can say (T-0520)
 GUARD_MESSAGES = (OUT_OF_RANGE, MUST_HOME)
 # Shutdowns (ICD-03 section 3 c; both strings found in Klipper's source by facts.sh). 'mcu' is the board's MCU name in
 # machine.cfg's [mcu] section [assumed: Klipper's default name for the main MCU]
@@ -205,6 +208,8 @@ TRAVEL_COMMANDS = ("park", "goto_pocket", "goto_station", "tray_release", "measu
 COMMANDS = ("home", "park", "goto_pocket", "goto_station", "touch", "grip", "release", "lift", "lights", "set_pocket_offset",
             "tray_release", "measure_wall", "cal_touch", "set_level_offset")
 PROBE_COMMANDS = ("touch", "cal_touch")   # the commands that probe, so can fail with Klipper's probe messages
+LOOK_COMMANDS = ("goto_pocket", "goto_station", "tray_release", "cal_touch")   # those that go by way of `_GOTO`, so may look at the track on
+                                         # a level change (machine.cfg `_TRACK_LOOK`); PARK and MEASURE_WALL do not
 PROPOSED_COMMANDS: tuple = ()   # in the twin but not yet in ICD-03 section 1. MEASURE_WALL went into ICD-03 with T-0169.
                                          # test_icd.py holds the lists together
 
@@ -246,12 +251,16 @@ class Twin:
         self._offsets: dict[int, tuple[float, float]] = {}   # SET_POCKET_OFFSET: the firmware's saved variables, kept across restarts
         self.misplaced: dict[int, tuple[float, float]] = {} # ground truth: where a pocket really is against its drawing (tests set it)
         self._level_dz: dict[int, float] = {}                # SET_LEVEL_OFFSET: the firmware's saved `l<level>_dz`, kept across restarts
-        self.track_slips = 0                                # machine.cfg's saved `track_slips`: stalls HOME has found; kept across restarts (T-0390)
-        self.track_off_mm = 0.0                             # ground truth: the cart is this far right of where the firmware has it (a stall; 0 after HOME)
+        self.track_slips = 0                                # machine.cfg's saved `track_slips`: stalls HOME or a look has found; kept across restarts (T-0390)
+        self.track_off_mm = 0.0                             # ground truth: the cart is this far right of where the firmware has it (a stall; 0 after HOME or a look)
         self.bridge_turn_mm = 0.0                           # ground truth: a jam turned the cart bridge: the cup's X shift at the front row
         self._stall: tuple[int, float] | None = None        # `stall_track`: the next track move jams
         self._track_known = False                           # machine.cfg `_TRACK` KEPT: the motor has been on since the last HOME
-        self._track_home_failed = False                     # machine.cfg `_TRACK` FAILED: an earlier HOME never found the X switch
+        self._track_home_failed = False                     # machine.cfg `_TRACK` FAILED: an earlier HOME or look never found the X switch
+        self.look_every = P.TRACK_LOOK_EVERY                # machine.cfg `_TRACK.look_every`: which level change with the pump off looks (0: none)
+        self._level_changes = 0                             # machine.cfg `_TRACK.changes`: those since the track was last homed
+        self.track_looks = 0                                # ground truth: looks that found the switch (T-0520)
+        self._look_says: list[str] = []                     # `fail_next`'s queue of the command under way, when its next look is to fail
         self.built = B.Built()                              # ground truth: the wall as built (lead-ins, bin heights); the drawing until build_with
         self.cal_down = False             # machine.cfg `_CC.at == 4`: down at a CAL_TOUCH's trip; the travel commands rise first
         self.last_probe_z: float | None = None   # Z_motion where the switch last tripped (probe.last_probe_position, ICD-03 section 2)
@@ -354,8 +363,8 @@ class Twin:
 
     def stall_track(self, pole_pairs: int = 1, turn_mm: float = P.BRIDGE_TURN_MM) -> None:
         """The next track move jams (T-0390; ICD-03 section 4): the motor loses `pole_pairs` whole pole pairs and the shove turns
-        the cart bridge, `turn_mm` at the front row. No command fails. The cart stays that far off until HOME, which counts the
-        stall in `track_slips`; the bridge stays turned until every pocket is calibrated again (or a person squares it)."""
+        the cart bridge, `turn_mm` at the front row. No command fails. The cart stays that far off until HOME or a look
+        on a level change (`_look`) counts the stall in `track_slips`; the bridge stays turned until every pocket is calibrated again (or a person squares it)."""
         self._stall = (pole_pairs, turn_mm)
 
     def _jams(self, direction: int) -> None:
@@ -375,6 +384,23 @@ class Twin:
         if (self._track_known and abs(self.track_off_mm) >= P.TRACK_SLIP_MM) or self._track_home_failed:
             self.track_slips += 1
         self.track_off_mm, self._track_known, self._track_home_failed = 0.0, True, False
+        self._level_changes = 0                        # any count starts the number again
+
+    def _look(self) -> None:
+        """machine.cfg `_TRACK_LOOK` (T-0494, T-0520; ICD-03 section 4): the cart is in the well, the cup is empty and the lift is about to
+        change level. Every `look_every`th such change homes the track alone, which counts a stall and ends it. A switch that is not
+        found (only when `fail_next` asks for it) fails the command as a failed HOME does, the lift where it was. machine.cfg also skips
+        the look with the cover loop open, which here cannot happen inside a travel."""
+        self._level_changes += 1
+        if not self.look_every or self._level_changes < self.look_every:
+            return
+        if self._look_says:
+            said = self._look_says.pop(0)
+            self._charge("look", M.look_s() if said == HOME_STILL_TRIGGERED_X else M.track_search_s())
+            self._inject("home", said)
+        self._charge("look", M.look_s())
+        self.track_looks += 1
+        self._track_homed()
 
     def clear_jam(self, pocket_id: int, to: str = "top") -> list[Card]:
         """A person clears a jam: pushes the lodged cards onto the stack ("top") or takes them away ("out")."""
@@ -552,8 +578,10 @@ class Twin:
         """Make the next call of `command` fail with `error`, whatever the rates say. Queued per command, used once.
 
         - an `E_` name of ICD-03 section 3 (a): refused before anything moves, the pump as it was;
-        - `HOME_NO_TRIGGER`, `HOME_NO_TRIGGER_X` (the track's switch) or `HOME_STILL_TRIGGERED` (only `home`): Klipper switches the motors off, position unknown,
-          not homed; a held card stays on the cup (the pump is not a motor);
+        - `HOME_NO_TRIGGER`, `HOME_STILL_TRIGGERED` (the lift's switch) and the same two with `_X` (the track's), for `home`: Klipper switches the
+          motors off, position unknown, not homed; a held card stays on the cup (the pump is not a motor);
+        - the track's two (`LOOK_MESSAGES`) for a command of `LOOK_COMMANDS`: its next **look** at the track says so (`_look`). A call that
+          does not look is carried out and leaves the failure waiting; a test that wants it at once sets `look_every = 1`;
         - `NO_TRIGGER`, `TRIGGERED_PRIOR`, `SAMPLES_EXCEED` (only `touch`; the first two also `cal_touch`): as the natural
           fault would, frame shifted after;
         - `OUT_OF_RANGE`, `MUST_HOME` (travel commands): Klipper's guard, nothing moved, the firmware still ready;
@@ -561,6 +589,7 @@ class Twin:
         if command not in COMMANDS:
             raise ValueError(f"unknown command {command!r}")
         ok = (error in ERROR_NAMES or error in SHUTDOWN_MESSAGES or (error in HOME_MESSAGES and command == "home")
+              or (error in LOOK_MESSAGES and command in LOOK_COMMANDS)
               or (error in PROBE_MESSAGES and command in PROBE_COMMANDS) or (error in GUARD_MESSAGES and command in TRAVEL_COMMANDS))
         if not ok:
             raise ValueError(f"{command} cannot fail with {error!r}")
@@ -737,6 +766,7 @@ class Twin:
     def _start_klipper(self, how: str) -> None:
         self.events.append((how, None, ()))
         self._track_known = self._track_home_failed = False
+        self._level_changes = 0
         self.homed, self.probe_locked, self.over_pocket, self.idle_s = False, False, False, 0.0
         self._idle_fired = False
         self._wall_columns = 0                         # Klipper starts again: `_CC.wall_columns` at its config value (T-0245)
@@ -783,7 +813,7 @@ class Twin:
             raise FirmwareShutdown(error)
         if error in HOME_MESSAGES:                     # Klipper's homing.py switches the motors off
             self.homed, self.probe_locked, self.over_pocket, self.at, self.at_station = False, False, False, None, False
-            self._track_known, self._track_home_failed = False, self._track_home_failed or error == HOME_NO_TRIGGER_X
+            self._track_known, self._track_home_failed = False, self._track_home_failed or error in LOOK_MESSAGES
             self.events.append(("home_failed", None, ()))
             raise KlipperError(error)
         if error in GUARD_MESSAGES:
@@ -1447,7 +1477,8 @@ class Twin:
             raise FirmwareShutdown(self._message)
         self.idle_s, self._idle_fired = 0.0, False
         queued = self._fail.get(name)
-        if queued:
+        self._look_says = queued if queued and name in LOOK_COMMANDS and queued[0] in LOOK_MESSAGES else []
+        if queued and not self._look_says:
             error = queued.pop(0)
             if name in PROBE_COMMANDS and error in PROBE_MESSAGES:
                 self._probe_fault = error      # the touch checks its own refusals first, then fails at the probe
@@ -1457,35 +1488,39 @@ class Twin:
     def _travel(self, x_mm: float, y_mm: float, level: int, pocket_id: int | None) -> None:
         """Charge one travel at travel height: the straight moves machine.cfg's `_GOTO` makes, each timed from its
         distance and the firmware limits. A level change happens only in the well (ADR-0016, ICD-03 section 4): the
-        cart runs to the well, the lift moves, the cart runs out again. With the pump on, the carried-card rule
+        cart runs to the well, the lift moves, the cart runs out again; with the pump off it may look at its switch there
+        first (`_look`). With the pump on, the carried-card rule
         applies (ADR-0016 Amendment 1): see `_moves`."""
-        self._moves((x_mm, y_mm, level))
+        self._moves((x_mm, y_mm, level), looks=True)
         if level != self.level:
             self.well_trips += 1
             self.events.append(("level_change", pocket_id, ()))
         self.x_mm, self.y_mm, self.level = x_mm, y_mm, level
 
-    def _moves(self, to: tuple[float, float, int]) -> None:
+    def _moves(self, to: tuple[float, float, int], looks: bool = False) -> None:
         """Make the straight moves from where the head is to `to` (motion frame, travel height) and charge each.
         Keyed on the pump, as the firmware keys it: while it is on, the track and the lift move only with the cup at or
         behind `movetime.RULE_LINE_Y_MM` (the travel rule, ADR-0016 Amendment 1). `path` keeps the corners for the
         demo and the collision sweep, which replay them; `carry_track_ys` the cup's Y at every track or lift move made
-        with the pump on (ground truth, for the rule's test)."""
+        with the pump on (ground truth, for the rule's test). `looks`: a command that goes by way of `_GOTO`, so with the pump off
+        it may look at the track before the lift moves (T-0520); the look's 5 mm out of the tower and back is in the clock, not in `path`."""
         if self.down:                                    # only after a CAL_TOUCH (`_need_ready_to_travel`): _GOTO rises first
             self._charge("lift", M.lift_s(self.depth_mm))
             self.down, self.cal_down, self.depth_mm, self._on_mouth = False, False, 0.0, False
         here = (self.x_mm, self.y_mm, self.level)
-        self.path = M.travel_path(here, to, carrying=self.pump, over=self.arrive_over_mm)
-        for kind, seconds in M.travel_segments(here, to, carrying=self.pump, over=self.arrive_over_mm):
+        path = self.path = M.travel_path(here, to, carrying=self.pump, over=self.arrive_over_mm)
+        times = M.travel_segments(here, to, carrying=self.pump, over=self.arrive_over_mm)
+        for n, ((kind, seconds), (x0, y0, l0), (x1, y1, l1)) in enumerate(zip(times, path, path[1:])):
+            if looks and l1 != l0 and not self.pump:
+                self.path, self.x_mm, self.y_mm = path[:n + 1], x0, y0      # where it stands if the look fails
+                self._look()
+                self.path = path
             self._charge(kind, seconds)
-        for (x0, _, _), (x1, _, _) in zip(self.path, self.path[1:]):
             if abs(x1 - x0) > M.ARRIVE_EPS_MM:
                 self.x_dir = 1 if x1 > x0 else -1
                 self._jams(self.x_dir)
-        if self.pump:
-            for (x0, y0, l0), (x1, y1, l1) in zip(self.path, self.path[1:]):
-                if abs(x1 - x0) > M.ARRIVE_EPS_MM or l1 != l0:   # the firmware's "the track moves" (T-0263, T-0279)
-                    self.carry_track_ys.append(max(y0, y1))
+            if self.pump and (abs(x1 - x0) > M.ARRIVE_EPS_MM or l1 != l0):   # the firmware's "the track moves" (T-0263, T-0279)
+                self.carry_track_ys.append(max(y0, y1))
 
     def _tray_is_out(self, pocket_id: int) -> bool:
         """This pocket is a tray and more than half of it is outside the front face: neither it nor its pile is under the cup."""
