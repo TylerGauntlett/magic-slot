@@ -3,7 +3,7 @@ id: T-0530
 title: Return the tower's screen to Home after two minutes without a touch, as the wireframes say
 lane: app
 phase: F1
-status: claimed
+status: review
 priority: 3
 model: opus
 depends_on: [T-0521]
@@ -25,10 +25,10 @@ so whoever walks up finds the last person's search.
 
 ## Acceptance criteria
 
-- [ ] With `?screen=machine`, any page goes to Home after 2 minutes without a touch, except where the finding says it stays and why. A phone or laptop never does.
-- [ ] A dim time under 2 minutes does not leave another page behind the black sheet when it wakes.
-- [ ] A browser test shows both, and fails without the change. The user manual says so in one sentence.
-- [ ] `service`, `guide pages` and `board` pass. Finding with evidence tags, Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
+- [x] With `?screen=machine`, any page goes to Home after 2 minutes without a touch, except where the finding says it stays and why. A phone or laptop never does.
+- [x] A dim time under 2 minutes does not leave another page behind the black sheet when it wakes.
+- [x] A browser test shows both, and fails without the change. The user manual says so in one sentence.
+- [x] `service`, `guide pages` and `board` pass. Finding with evidence tags, Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
 
 ## Out of scope
 
