@@ -3,7 +3,7 @@ id: T-0524
 title: Make room in the walk-through's page before the next piece makes it too large
 lane: demo
 phase: F1
-status: review
+status: done
 priority: 2
 model: opus
 depends_on: []
