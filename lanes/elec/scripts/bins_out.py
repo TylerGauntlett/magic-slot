@@ -68,8 +68,9 @@ def standing(columns):
     return out, Pos(x - W, y, z) * solids[insts["prop"]["part"]], len(rides)
 
 
-def way_out(columns, plant=None, skip=()):
-    """[(step, moving, standing, mm3, pose)]: what meets on the way. `plant(here)` changes what stands; `skip` leaves steps' pieces where they are."""
+def way_out(columns, plant=None, skip=(), only=()):
+    """[(step, moving, standing, mm3, pose)]: what meets on the way. `plant(here)` changes what stands; `skip` leaves steps' pieces where they
+    are; with `only`, the other steps are carried out unchecked."""
     here, prop, _ = standing(columns)
     if plant:
         plant(here)
@@ -78,7 +79,7 @@ def way_out(columns, plant=None, skip=()):
         if what in skip:
             continue
         met = {}
-        J._carry(here, drawn, {"ids": ids, "poses": poses}, what, met, coarse=J.FINE)
+        J._carry(here, drawn, {"ids": ids, "poses": poses}, what, met, check=not only or what in only, coarse=J.FINE)
         bad += [(f"{what} (manual step {step})", i, j, v, pose) for (i, j), (v, _, pose) in sorted(met.items())]
         if off:
             low = min(B._bb(here[i])[2] for i in ids)
@@ -113,7 +114,7 @@ def test():
              ("the retriever left in the column", lambda here: here.__setitem__("mast", Pos(170, 0, 0) * here["mast"]), (), "bin10", "mast")]
     wrong = []
     for name, plant, skip, moving, still in cases:
-        bad = way_out(2, plant, skip)
+        bad = way_out(2, plant, skip, only=[what for what, _, ids, poses, _ in OPENING if moving in ids])
         ok = any(i == moving and j == still for _, i, j, _, _ in bad)
         print(f"  {'caught' if ok else 'NOT CAUGHT'}: {name}: " + "; ".join(say(bad)[:3]))
         wrong += [] if ok else [name]
