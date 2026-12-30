@@ -869,6 +869,7 @@ def test_the_machine_s_screen_goes_home_when_nobody_touches_it_and_a_phone_does_
     tab = lambda name, app=tower: app.page.locator(f'#tabs a[data-tab="{name}"]').click()
 
     def wait(seconds, app=tower):
+        app.page.wait_for_timeout(700)                             # the page looks twice a second: what just changed is seen before the time jumps
         app.page.clock.fast_forward(seconds * 1000)
         app.page.wait_for_timeout(700)
 
