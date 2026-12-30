@@ -3,13 +3,13 @@ id: T-0513
 title: Narrow ICD-02 section 7's assumed "no other piece is in the way" to what the drawing now shows, and keep it true by a check
 lane: elec
 phase: F1
-status: todo
+status: claimed
 priority: 3
 model: opus
 depends_on: []
 needs: none
 outputs: [docs/interfaces/ICD-02-electrical.md, lanes/elec/findings/T-0513.md]
-claimed_by:
+claimed_by: R-20261230-0359-worker-T-0513
 ---
 
 ## Goal
