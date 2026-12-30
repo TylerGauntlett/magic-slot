@@ -218,3 +218,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0331: B-006 cites guide steps 2.5, 3.7, 3.8, 8.5, 23.4, 23.6, 24.2 and 24.3 by number and most by title: a renumbering has to follow here → see `lanes/qa/findings/T-0331.md`
 - from T-0333: guide step 8.3's `OPEN` is closed here (a snap that will not go in, or breaks), and the supports table says to leave the socket's two strips bare → see `lanes/cad/findings/T-0333.md`
 - from T-0472: chapter 21 of `ASSEMBLY.md` is still unwritten and says nothing is drawn; → see `lanes/cad/findings/T-0472.md`
+- from T-0343: nothing must change. → see `lanes/fw/findings/T-0343.md`

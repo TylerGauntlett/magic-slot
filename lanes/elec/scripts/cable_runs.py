@@ -289,7 +289,8 @@ def home_wire_problems():
 # --- the cover loop (T-0178): fixed wires, nothing moves ----------------------------------------------------------
 # Wall frame, column origin x0 = c * 216. Contact halves sit at (y 68.5, z 24 above the base's underside) on each joint
 # face (cad/parts/bin_shell.py CONTACT_YZ); the wires leave them from behind, 7 mm in (CONTACT_DEPTH).
-_B = CS.read_bin_shell(("W", "Y_BACK", "RAIL_BACK", "RAIL_ZC", "SHELL", "WIRE_D", "WIRE_CLEAR", "CH_DEEP", "CH_W", "RH_ENDS"))
+_B = CS.read_bin_shell(("W", "Y_BACK", "RAIL_BACK", "RAIL_ZC", "SHELL", "WIRE_D", "WIRE_CLEAR", "CH_DEEP", "CH_W", "RH_ENDS", "BASE_CH_X",
+                        "PLUG_POCKET", "PLUG_SOLE"))
 COL_W = _B["W"]
 WIRE_D, WIRE_CLEAR, CH_DEEP = _B["WIRE_D"], _B["WIRE_CLEAR"], _B["CH_DEEP"]   # 1.2, 0.6, 1.5
 _CY, _CZ = cad_value("CONTACT_YZ")    # y, z of a contact half's centre above the base's underside (bin_shell.py)
@@ -302,9 +303,9 @@ REAR_Y = _B["Y_BACK"] + CH_DEEP / 2  # 241.75: the channel in the post's FRONT f
 STRUT_Z = CS.TOP + CH_DEEP / 2       # 200.75: along the strut's underside, front to back
 LINTEL_Z = CS.TOP - CH_DEEP / 2      # 199.25: along the top of the top bin's lintel, reed to seam
 SLOT_Y = _B["RAIL_BACK"] - CH_DEEP / 2   # 238.25: in the mouth of the rail's rear slot, in front of the keeper (T-0308)
-FLOOR_X = COL_W - 6.0                # x0 + 210: the groove under the base's floor and up its rear wall. Not drawn (T-0309): on
-                                     # the seam it would lie between two bases' side walls [assumed]
-FLOOR_Z = -68.5                      # groove under the base floor (floor 3 mm, groove 1.5 deep) [assumed]
+FLOOR_X = _B["BASE_CH_X"]            # x0 + 210: the groove in the base's floor and the channel up its rear wall, as drawn (T-0309); on
+                                     # the seam it would lie between two bases' side walls
+FLOOR_Z = _B["SHELL"] - CH_DEEP / 2 - P.ENCLOSURE_BASE_MM   # -67.75: in the top of the floor, 1.5 of its 3 mm left under it
 LID_REED = (CS.LID_REED_X, CS.LID_REED_Y, CS.TOP - CS.REED_TOP_BELOW - CS.REED_D / 2)    # (176, 8, 198.3)
 BACK_REED = (CS.BACK_REED_X, _B["RAIL_BACK"] - CS.BACK_REED_DEPTH, _B["RAIL_ZC"])        # (108, 235.6, 190)
 END_REED_IN, END_REED_Y = CS.END_REED_IN, CS.END_REED_Y   # end lids: corner boss, from the outer wall's outer face
@@ -318,7 +319,8 @@ POST_TAIL = 100.0                    # the socket half, on the post's wires
 BASE_TAIL = PLUG_CABLE - POST_TAIL   # 325: the plug half, on the base's: long enough to put its joints at the contact, off the wall
 PLUG_FREE = 60.0                     # each half reaches this far past its place, to be joined in the fingers [assumed]
 PLUG_Z = 20.0                        # its middle, upright in the pocket in the post's foot [assumed]
-PLUG_ROOM = (8.0, 4.0, 55.0)         # that pocket: x0 + 206 to 214, y 241 to 245, z 0 to 55 (T-0309 draws it) [assumed]
+PLUG_ROOM = _B["PLUG_POCKET"]        # (8, 4, 55), as drawn (T-0309): x0 + 206 to 214, y 241 to 245, over the foot's 3 mm sole [assumed size]
+PLUG_TOP = _B["PLUG_SOLE"] + PLUG_ROOM[2]   # 58: the pocket's top, where the post's channel begins
 BASE_SPARE = 50.0                    # BL and BR over their way as drawn: a stripped joint at each end and a hand's pull (T-0400) [assumed]
 BRIDGE = 25.0                        # the insulated wire from pin 1 to pin 6 behind each contact half (T-0385) [assumed]
 STRUT_SLACK = 30.0                   # both wires in the strut: it is laid 27 mm aside when a column is added (T-0332) [assumed]
@@ -339,7 +341,7 @@ def cover_loop_paths(ncols=3, board_col=1):
         cr = (x0 + COL_W - CONTACT_IN, *CONTACT)
         foot = [(x0 + FLOOR_X, *CONTACT), (x0 + FLOOR_X, CONTACT[0], FLOOR_Z), (x0 + FLOOR_X, REAR_Y, FLOOR_Z),
                 (x0 + FLOOR_X, REAR_Y, PLUG_Z)]                                     # contact zone to the plug in the post's foot
-        post = [foot[-1], (x0 + FLOOR_X, REAR_Y, PLUG_ROOM[2]), (x0 + POST_X, REAR_Y, PLUG_ROOM[2])]   # out of the pocket's top
+        post = [foot[-1], (x0 + FLOOR_X, REAR_Y, PLUG_TOP), (x0 + POST_X, REAR_Y, PLUG_TOP)]   # out of the pocket's top
         top = (x0 + POST_X, REAR_Y, STRUT_Z)
         lid = (x0 + LID_REED[0], *LID_REED[1:])
         back = (x0 + BACK_REED[0], *BACK_REED[1:])
@@ -425,8 +427,8 @@ CHANNELS = {
     "Strut": ("y", (POST_X, STRUT_Z), "strut"),
     "Post": ("z", (POST_X, REAR_Y), "post"),
     "Rail's rear slot": ("x", (SLOT_Y, BACK_REED[2]), None),        # cad: back_reed_wire_room(), 2 wires wide
-    "Base's rear wall": ("z", (FLOOR_X, REAR_Y), None),             # not drawn (T-0309)
-    "Base's floor groove": ("y", (FLOOR_X, FLOOR_Z), None),         # not drawn (T-0309)
+    "Base's rear wall": ("z", (FLOOR_X, REAR_Y), "base"),
+    "Base's floor groove": ("y", (FLOOR_X, FLOOR_Z), "base"),
     "End corner": ("z", (TOWER_X + END_CH_IN, END_REED_Y), "end"),
 }
 

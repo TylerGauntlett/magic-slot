@@ -374,6 +374,9 @@ is in [`human/calls/CALLS.md`](calls/CALLS.md).
 | **C-2580** | How to see that the post passes (T-0527) | Five bulk cards cut to 44 mm, held against the wall | By eye, or a feeler gauge: the eye cannot tell 1 mm there, and the gauge is one more tool | One sentence |
 | **C-2581** | What to do when the wall is too wide (T-0527) | Use the two short walls, which have the same slope | File the wall, take the outer post out, or print P-005 again | One sentence |
 | **C-2582** | Which pocket is taped down (T-0527) | One of the two P-005 already printed, so the shuttle must let it go | Print a third, about the same again in filament and time | One number in the parts table |
+| **C-2583** | What the post stands on at the plug's pocket (T-0309) | A 3 mm sole with a notch for the wires | Open at the bottom, as first written: easier to lay the wires, but almost nothing under the post's left half | One number and three small reprints |
+| **C-2584** | What keeps the plug away from the moving mast (T-0309) | Three printed bars you hook the wires behind | One bar, quicker to load but the wires can bulge; or a small printed door, one more loose part | A few numbers and three small reprints |
+| **C-2585** | How the wires stay down in the floor's groove (T-0309) | Tape where it is open | Printed clips over the groove: neater, but small and easily broken, and the cart passes just above | A redraw and reprint of the three bases |
 
 <!-- calls:previous -->
 The run before: C-2531 to C-2572, in [`human/calls/CALLS.md`](calls/CALLS.md).

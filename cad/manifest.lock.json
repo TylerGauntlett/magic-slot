@@ -32,8 +32,8 @@
       247.0,
       71.6
     ],
-    "stl_sha256": "3acd8da1b4fe753eb758176441e79e70facb9ddbe76aa555a536be963b08b2cd",
-    "volume_mm3": 390253.44
+    "stl_sha256": "52c685e437b0d7c6f530fa2b580cd6dd5ae73a94ebe59f43202b6b164d7b4810",
+    "volume_mm3": 389228.58
   },
   "bin_base_board": {
     "size_mm": [
@@ -41,8 +41,8 @@
       247.0,
       71.6
     ],
-    "stl_sha256": "b243b2b88e59eb62e1269f9d0b3a64d2060fdf1f8612368860ec3417ffb29774",
-    "volume_mm3": 394329.1
+    "stl_sha256": "3e8aa9ccbc6d83b67aed25f601b35b93abf905b995b1fa591f4f5d7d74713fe3",
+    "volume_mm3": 393304.24
   },
   "bin_base_pi": {
     "size_mm": [
@@ -50,8 +50,8 @@
       247.0,
       71.6
     ],
-    "stl_sha256": "56e05862d5710dd70ab3ea9663e40b5919085e7f040eda5cb7a0925dfe6dce02",
-    "volume_mm3": 400783.89
+    "stl_sha256": "6cd9fe052acdb45683c5098195b3428a4ecf84f9e3027097c4c6f3bcb83810e4",
+    "volume_mm3": 399759.04
   },
   "bin_board_tray": {
     "size_mm": [
@@ -77,8 +77,8 @@
       247.0,
       71.6
     ],
-    "stl_sha256": "f03b2a1835f79abc2a80b1f4ea6e9285fed4fcd2c0353973657ad365cd62345d",
-    "volume_mm3": 178212.65
+    "stl_sha256": "6bbc9128f61f24063ad2be3248803d6e86c7434820ddf4af8268f0439036f67a",
+    "volume_mm3": 177911.15
   },
   "bin_cap_lid": {
     "size_mm": [
@@ -140,8 +140,8 @@
       47.0,
       22.0
     ],
-    "stl_sha256": "8bf24c148b4eba2d21d6335ceed93e799ae69e649bad314f0966ccaf714e5984",
-    "volume_mm3": 26419.89
+    "stl_sha256": "d8ba1ba29d0672883f4f8bf94042aa7040cdeb0a8ac46c6eb7eff5683a000617",
+    "volume_mm3": 24832.48
   },
   "bin_keeper": {
     "size_mm": [
@@ -248,8 +248,8 @@
       247.0,
       77.65
     ],
-    "stl_sha256": "91b747cc066f1c20456c9f4dbd276d9eb03a0b42f25ab52da1bd877d5cc7471a",
-    "volume_mm3": 274468.29
+    "stl_sha256": "4fe7b86f94831cc13394520e188d3439d9b0a3f0a9e41f286c1b63cdc52b3ad1",
+    "volume_mm3": 274166.79
   },
   "bin_tower_lid": {
     "size_mm": [
