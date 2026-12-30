@@ -1,16 +1,17 @@
 """A track motor that stalls in the middle of a job (T-0420; ICD-03 section 4, `STATE_MACHINE.md` section 15).
 
 The wall is built off its drawing and calibrated by the service's own job. Then the cart jams in one track move of a job, drawn at
-random: the motor loses whole pole pairs, the cart bridge turns, no command fails. Two ways it is found:
+random: the motor loses whole pole pairs, the cart bridge turns, no command fails. Three ways it is found:
 
 * **by a jam**: the card in the air when the motor stalls comes down off its pocket by all of it and lodges in the mouth, if that and the
   chance errors of its pick and its place come to more than the lead-in (T-0518). The person frees it and says so, and the service
   sends `HOME` before it checks the answer (T-0489), reads one stall more in `track_slips`, calibrates the whole wall inside the running job
   and ends it;
-* **by a `HOME` nothing asked for**, when nothing was on the cup, however large the stall: every later card is picked as far off as it is
-  set down, so it hangs off its cup by as much and goes in (T-0493). A stall inside the lead-in shows as little. The service sends one at the start of every job and after every 50
-  cards (T-0489). In a short list the job ends first; then the idle timeout's own homing counts the stall, or the next job's first
-  `HOME` does, and that job calibrates before its first card.
+* **by the firmware's own look at the track** on every fifth level change with an empty cup (T-0494, T-0520), when nothing jams: every later
+  card is picked as far off as it is set down, so it hangs off its cup by as much and goes in, however large the stall (T-0493), and a stall
+  inside the lead-in shows as little. The service reads the count after that travel (T-0519) and calibrates before the next card, inside the job;
+* **by a `HOME` nothing asked for**, when the job ends before the next look: the service sends one at the start of every job and after every 50
+  cards (T-0489), and the idle timeout homes too. The next job then calibrates before its first card.
 
 The person here draws a front tray out to reach a card stuck in it, and takes a cover off for a jam anywhere else. With the tray no cover
 opens, so only the answer makes the service send `HOME`; each stall is asked about once.
@@ -89,13 +90,53 @@ def test_a_track_that_stalls_in_a_list_is_calibrated_again_and_the_list_comes_ou
     settled(world)
 
 
-@pytest.mark.parametrize("stall", [dict(pole_pairs=1, turn_mm=0.0), dict(pole_pairs=2, carrying=False)], ids=["small", "empty-cup"])
-def test_a_stall_no_card_shows_is_found_by_the_idle_timeout_and_calibrated_before_the_next_card(columns, stall):
-    """One pole pair, the bridge as it was: 1.25 mm, inside every lead-in. Or two and the bridge turned, with nothing on the cup (T-0493).
-    Nothing jams, so the job ends with the cart still beside its pockets, and only the count of the lost steps tells."""
+NO_CARD_SHOWS = pytest.mark.parametrize("stall", [dict(pole_pairs=1, turn_mm=0.0), dict(pole_pairs=2, carrying=False)], ids=["small", "empty-cup"])
+
+
+@NO_CARD_SHOWS
+def test_a_stall_no_card_shows_is_found_by_the_firmwares_look_and_calibrated_inside_the_list(columns, stall):
+    """The same two stalls as below, at any moment of the list (T-0520). Before the twin had the look, the list ended with nobody knowing."""
     world, asked = calibrated(columns, 7)
     deck = a_deck(world, 7)
     state = jams_somewhere(world, 7, world.estimate(deck)["moves"], **stall)
+    asked_at, real = [], world.m.calibrate
+
+    def calibrate(pockets):
+        asked_at.append((world.events("place"), world.twin.track_slips, bool(world.twin.held)))
+        return real(pockets)
+    world.m.calibrate = calibrate
+    answers = world.bring(deck)
+    assert "held" in state and world.events("jam") == 0 and [a["stopped_because"] for a in answers] == ["delivered"]
+    assert asked == [None] and world.twin.track_slips == 1 and world.twin.track_off_mm == 0.0
+    (placed, slips, held), = asked_at
+    assert placed < world.events("place") and slips == 1 and not held, "in the middle of the list, with nothing on the cup"
+    assert world.m.calibration_lost() is None and worst(world) <= WORST_MM
+    exactly(world, deck)
+    settled(world)
+
+
+def after_the_last_look(columns: int, seed: int) -> int:
+    """The number of the list's first track move after its last look: the same list, run once with no stall."""
+    world, _ = calibrated(columns, seed)
+    state, look, last = track_moves(world), world.twin._look, []
+
+    def looks():
+        before = world.twin.track_looks
+        look()
+        if world.twin.track_looks > before:
+            last[:] = [state["seen"]]
+    world.twin._look = looks
+    world.bring(a_deck(world, seed))
+    return last[0]
+
+
+@NO_CARD_SHOWS
+def test_a_stall_after_the_last_look_is_found_by_the_idle_timeout_and_calibrated_before_the_next_card(columns, stall):
+    """One pole pair, the bridge as it was: 1.25 mm, inside every lead-in. Or two and the bridge turned, with nothing on the cup (T-0493).
+    Nothing jams and the list ends before the next look, so the cart still stands beside its pockets, and only the count of the lost steps tells."""
+    world, asked = calibrated(columns, 7)
+    deck = a_deck(world, 7)
+    state = track_moves(world, after_the_last_look(columns, 7), **stall)
     assert world.bring(deck)[-1]["stopped_because"] == "delivered"
     exactly(world, deck)
     assert "held" in state and world.events("jam") == 0 and abs(world.twin.track_off_mm) == stall["pole_pairs"] * P.TRACK_POLE_PAIR_MM
