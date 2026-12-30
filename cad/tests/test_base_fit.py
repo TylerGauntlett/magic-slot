@@ -516,11 +516,12 @@ OLD_RIBS = ((231.0, 417.0, 126.0, 128.0), (231.0, 233.0, 68.0, 128.0), (285.0, 2
 
 def _tube(run):
     """A drawn tube as a solid in the board deck's frame: a rod along each piece, a ball at each point."""
-    pts = [B.Vector(*_in_piece("board", *p)) for p in run["points_mm"]]
+    from build123d import Cylinder, Sphere, Vector
+    pts = [Vector(*_in_piece("board", *p)) for p in run["points_mm"]]
     out = None
     for a, b in zip(pts, pts[1:]):
-        rod = B.Plane(origin=a, z_dir=b - a) * B.Cylinder(run["diameter_mm"] / 2, (b - a).length, align=(B.Align.CENTER, B.Align.CENTER, B.Align.MIN))
-        for s in (rod, B.Pos(*b) * B.Sphere(run["diameter_mm"] / 2)):
+        rod = B.Plane(origin=a, z_dir=b - a) * Cylinder(run["diameter_mm"] / 2, (b - a).length, align=(B.Align.CENTER, B.Align.CENTER, B.Align.MIN))
+        for s in (rod, B.Pos(*b) * Sphere(run["diameter_mm"] / 2)):
             out = s if out is None else out + s
     return out
 

@@ -55,7 +55,7 @@ B-001 and B-002 run before the wall is printed. What passes here goes into the m
 
 After B-001 and B-002 have passed. W1 first: it is the piece the machine has most of, so it shows early whether the grams below are right.
 
-27 plates, 129 h 11 in all.
+27 plates, 129 h 10 in all.
 
 | Plate | Pieces | Filament | g | Time | Note |
 | --- | --- | --- | --- | --- | --- |
@@ -74,7 +74,7 @@ After B-001 and B-002 have passed. W1 first: it is the piece the machine has mos
 | W13 | 1 × `bin_cap` | black PLA, S-086 | 98 | 3 h 08 |  |
 | W14 | 1 × `bin_cap_top` | black PLA, S-086 | 100 | 3 h 15 |  |
 | W15 | 2 × `bin_tray`, 1 × `bin_cord_bung` | black PLA, S-086 | 75 | 2 h 24 | The other two trays |
-| W16 | 1 × `bin_deck_pi`, 1 × `bin_deck_board`, 1 × `bin_prop` | black PLA, S-086 | ~85 | ~3 h 05 |  |
+| W16 | 1 × `bin_deck_pi`, 1 × `bin_deck_board`, 1 × `bin_prop` | black PLA, S-086 | ~84 | ~3 h 04 |  |
 | W17 | 5 × `bin_window`, 9 × `bin_clip`, 12 × `bin_keeper`, 3 × `bin_plug`, 2 × `bin_reed_holder` | black PLA, S-086 | 48 | 1 h 36 | The small pieces: count them off the plate |
 | W18 | 1 × `bin_back_first` | black PLA, S-086 | 96 | 2 h 24 |  |
 | W19 | 1 × `bin_back` | black PLA, S-086 | 91 | 2 h 18 |  |
@@ -148,7 +148,7 @@ Every other piece prints bare. Never support the thin springy leaf at a base's r
 | `bin_cap_top` | — | 1 | 1 | S-086 | 100 | 3 h 15 | 82.0 × 247.0 × 101.6 | W14 | `caba73bb` |
 | `bin_clip` | — | 9 | 9 | S-086 | 0.2 | 8 min | 5.5 × 5.4 × 3.9 | W17 | `0a36cc5e` |
 | `bin_cord_bung` | — | 1 | 1 | S-086 | 0.7 | 10 min | 13.0 × 19.0 × 4.5 | W15 | `754a197b` |
-| `bin_deck_board` | — | 1 | 1 | S-086 | ~31 | ~1 h 06 | 186.0 × 60.0 × 10.0 | W16 | `f2e410c9` |
+| `bin_deck_board` | — | 1 | 1 | S-086 | ~30 | ~1 h 05 | 186.0 × 60.0 × 10.0 | W16 | `6750f0f9` |
 | `bin_deck_pi` | — | 1 | 1 | S-086 | ~28 | ~54 min | 186.0 × 64.0 × 8.0 | W16 | `022452e7` |
 | `bin_frame` ⏳ | P-031 | 3 | 3 | S-086 | 17 | 43 min | 205.0 × 47.0 × 22.0 | W26, W27 | `8bf24c14` |
 | `bin_keeper` | — | 12 | 12 | S-086 | 0.4 | 9 min | 12.0 × 10.6 × 3.5 | W17 | `da063d14` |
@@ -194,7 +194,7 @@ A piece with no P- number goes by its file name, here and in the assembly guide.
 
 | Spool | Machine, g | Bench only, g | Together, g | With a tenth for failed prints and purging | Spools on the parts list |
 | --- | --- | --- | --- | --- | --- |
-| S-086, black PLA | 4,418 | 260 | 4,678 | 5,146 g: 6 of 1 kg | 6 |
+| S-086, black PLA | 4,417 | 260 | 4,678 | 5,145 g: 6 of 1 kg | 6 |
 | S-081, matte grey PLA | 276 | 116 | 393 | 432 g: 1 of 1 kg | 1 |
 | S-087, black PETG | 81 | 0 | 81 | 89 g: 1 of 1 kg | 1 |
 

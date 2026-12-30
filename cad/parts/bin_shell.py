@@ -1664,7 +1664,7 @@ DECK_RIBS = {"pi": ((15.0, 201.0, 126.0, 128.0), (140.5, 142.5, 64.0, 128.0), (1
                        (343.5, 345.5, 83.0, 105.0), (343.5, 345.5, 117.0, 128.0), (412.75, 414.75, 75.5, 128.0), (231.0, 417.0, 83.0, 85.0))}
                               # bin x0, x1, y0, y1: along the rear edge, back from each screw but the Pi's front left one (the Pi's own
                               # board stiffens that end), and along the deck wall where nothing stands over it. The board deck's two ribs beside the valve
-                              # are open down to the plate where its tubes pass (T-0562), 14 and 12 mm wide, 3 mm or more each side of the tube; the plate's
+                              # are open down to the plate where its tubes pass (T-0562), 14 and 12 mm wide, 2.5 mm or more each side of the tube; the plate's
                               # own load bends it 0.09 mm instead of 0.08 (`lanes/cad/deck_sag.py`)
 DECK_SCREW = (3.4, 2.6, 7.0)  # mm clearance in the plate, pilot in the post, pilot depth: an M3 x 8 goes 6 mm in [assumed]
 PI_SHELF = (15.0, 110.0, 67.0, DECK_WALL_Y[0])   # x0, x1, y0, y1 in base 1 [T-0089 had y0 60: 67 leaves the regulator
