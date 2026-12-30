@@ -1,13 +1,13 @@
 # B-001: Recognition bench
 
-Requested by: T-0016, brought into line with O-001 and the thresholds by T-0090; TH-R2b's 40-card mark corrected by T-0113; part A brought to the stand as drawn, O-003 and the index's release by T-0161; Part C (the screen running) added by T-0146; steps 7c and 7d and rows A9 to A11 (the walls, the gap and the glare, ICD-06 section 1a) added by T-0208; the film and the meter named by their register rows by T-0234; marks for A9 to A11, step 7e (the machine's own camera program), Part B through a station calibration and step 21 (the camera's cable) by T-0239; the printed holder of the lens's film (P-036) added by T-0472; step 7f and row A14 (white paper for the camera's pale cable) added by T-0474 · Status: requested
+Requested by: T-0016, brought into line with O-001 and the thresholds by T-0090; TH-R2b's 40-card mark corrected by T-0113; part A brought to the stand as drawn, O-003 and the index's release by T-0161; Part C (the screen running) added by T-0146, its browser started as the machine starts it by T-0529; steps 7c and 7d and rows A9 to A11 (the walls, the gap and the glare, ICD-06 section 1a) added by T-0208; the film and the meter named by their register rows by T-0234; marks for A9 to A11, step 7e (the machine's own camera program), Part B through a station calibration and step 21 (the camera's cable) by T-0239; the printed holder of the lens's film (P-036) added by T-0472; step 7f and row A14 (white paper for the camera's pale cable) added by T-0474 · Status: requested
 
 Stages: Part A (picture quality) waits on order O-003 (its bench subset, marked ⚑ in
 `human/orders/order-03-one-order.md`), on the three printed pieces of the stand, the two small ones that hold the lens's film (P-036) and on the polarising film S-078 (both polarisers are cut from its
 two squares; a line of the bench subset, ⚑). Part B (recognition on the Pi) can use the full card index now: it is published as the GitHub
 release `index-20261204` (finding T-0209).
 Part C (recognition with the machine's screen running) has two halves. Steps 13 to 16 need nothing new: Part B's
-photos, the Pi and any monitor. Steps 17 to 20 need the machine's screen S-043 and its 457 mm cable S-056 (machine lines, both in the
+photos, the Pi, a keyboard and any monitor. Steps 17 to 20 need the machine's screen S-043 and its 457 mm cable S-056 (machine lines, both in the
 bench subset, ⚑, since T-0231), the USB-C power meter S-079 (step 20; an optional line), and B-002 stage 2's rig
 running beside it (step 19).
 
@@ -72,8 +72,8 @@ let it finish its first start.
 
 Steps 7e and 10 to 12 run the machine's own programs. Put a copy of this repository on the Pi, open a terminal in its folder for every
 command of this page, and install what the programs use: `sudo apt install python3-picamera2 python3-opencv python3-numpy tesseract-ocr`
-`[derived: the package list of release/software/install.sh]`. Do not run that install script itself for this page: it starts the machine's
-service, which would hold the camera.
+`[derived: the package list of release/software/install.sh]`. Do not run that install script itself for this page: it sets up the machine's
+service, which holds the camera once it runs.
 
 ### Power the strips
 
@@ -227,28 +227,45 @@ identifies cards in time with the browser open, how much memory is left, and whe
 Pi is the 4 GB one; step 16 makes it behave as a 2 GB board for one run, so no second Pi is needed. It reuses the 100
 photos and `out.jsonl` from Part B: no cards are photographed again.
 
-The app does not exist yet. The browser shows its sketched screens (`software/app/wireframes.html`) as the stand-in
-for the status page, so the memory figures are for a light page and the pass mark keeps room for the real one
-`[assumed]`.
+The browser runs here as the machine runs it, with the machine's own program, and shows the real app on a **simulated** machine: nothing has to be connected
+and nothing moves. The machine has no desktop (Raspberry Pi OS Lite), so this part switches this Pi's desktop off first. What still differs from the machine:
 
-13. **Browser open.** The Pi must run the full Raspberry Pi OS (with desktop), as written in "Set up the Pi", not
-    Lite. If Klipper is already installed on this Pi (B-002 stage 2's setup), leave it running and note that it
-    was: the machine runs both. On the Pi's desktop open a terminal in the repository folder and start the browser full screen at the
-    scale the machine will use (`lanes/app/findings/T-0076.md`):
-    `chromium-browser --kiosk --force-device-scale-factor=2 "file://$PWD/software/app/wireframes.html#boot" &`
-    (on newer images the command is `chromium`). Wait one minute. Leave it open for steps 14 to 16. To close it
-    later: `pkill chromium`.
-14. **Memory log.** In a second terminal (Ctrl+Alt+T opens one over the browser; or log in over SSH), start a log
-    that writes the free memory once a second:
+- a few small programs of the full system stay on beside Lite's, and the simulated machine's own arithmetic takes a little more memory than the real one's link to its
+  controller `[assumed]`. Both make the reading a little worse than the machine, never better;
+- on a monitor (steps 13 to 16) the browser draws more pixels than on the machine's screen. Step 18 reads it again on the screen itself.
+
+13. **The browser, as the machine starts it.** Do this on the desktop, once: install what the machine's own install adds for it
+    (about half a gigabyte with what comes along `[derived: finding T-0521]`),
+    `sudo apt install cage chromium chromium-sandbox fonts-dejavu-core python3-pil python3-starlette python3-uvicorn`,
+    and save this as `screen_bench.sh` in the repository's folder:
+
+    ```sh
+    cd "$(dirname "$0")"
+    python3 software/service/serve.py --hardware twin --port 8080 > serve.log 2>&1 &
+    trap "kill $!" EXIT
+    export CARD_CATALOG_URL=http://localhost:8080 RUNTIME_DIRECTORY=$(mktemp -d -p /dev/shm)
+    cage -d -s -- python3 release/software/screen.py > screen.log 2>&1
+    ```
+
+    If Klipper is already installed on this Pi (B-002 stage 2's setup), leave it running and note that it was: the machine runs both. Close every window, and type in a
+    terminal `sudo systemctl isolate multi-user.target`. The desktop goes and a text login takes its place; if none shows, press Ctrl+Alt+F1. If it asks, log in at the Pi's own keyboard
+    (over SSH the browser gets no screen), go to the repository's folder and type `sh screen_bench.sh`. After up to a minute the app's **Home** fills the monitor and says **Idle**; it
+    also asks for the camera to be calibrated: leave that. Wait one minute more, and leave it open for steps 14 and 15.
+    After 5 minutes without a touch or a key the page goes black. That is the app's own doing and changes nothing here: any key brings it back.
+    To close it later, type `pkill cage` in the second terminal of step 14. The desktop comes back with the next restart.
+    If the app does not come, `screen.log` and `serve.log` say why: put their last lines into Results.
+14. **Memory log.** Open a second terminal: log in over SSH from another computer, where you can paste, or press Ctrl+Alt+F2 and log in there (Ctrl+Alt+F1 goes back to the page). Go to
+    the repository's folder and start a log that writes the free memory once a second:
     `while sleep 1; do echo "$(date +%T) $(grep -E 'MemAvailable|SwapFree' /proc/meminfo | tr -s ' ' | tr '\n' ' ')"; done > mem.log &`
     Note `free -m` once before going on.
 15. **Identify with the browser open, full 4 GB.** Run Part B's command again on the same photos, with
-    `> out_screen4.jsonl` in place of `> out.jsonl`. Then `kill %1` to stop the log and `mv mem.log mem4.log`. Run `dmesg | grep -i -E "oom|killed process"`
-    and `vcgencmd get_throttled`, and note both outputs. Note whether the browser still shows the page (a grey
-    "Aw, Snap" page means its tab was killed).
+    `> out_screen4.jsonl` in place of `> out.jsonl`. Then `kill %1` to stop the log and `mv mem.log mem4.log`. Run `sudo dmesg | grep -i -E "oom|killed process"`
+    and `vcgencmd get_throttled`, and note both outputs. Then see whether the page lived through it: `grep -c -E "page crashed|browser ended" screen.log`
+    must print **0**. Do not judge by the look of it: the machine's program opens a killed page again within seconds.
 16. **The same as a 2 GB Pi.** Add the line `total_mem=2048` at the end of `/boot/firmware/config.txt` (on older
     images `/boot/config.txt`; it must be in that file itself, not in a file it includes) and restart. `free -m`
-    should now show a total a little under 2,000 MB. Repeat steps 13 to 15, writing `out_screen2.jsonl` and `mem2.log`.
+    should now show a total a little under 2,000 MB. The restart brings the desktop back: switch it off again and
+    start `screen_bench.sh` as in step 13, then do steps 14 and 15 again, writing `out_screen2.jsonl` and `mem2.log`.
     Then **delete that line and restart**, and check `free -m` shows about 3,800 MB again. (The firmware limits the
     memory the board uses to the number given, in MB `[verified: https://www.raspberrypi.com/documentation/computers/config_txt.html, 2026-12-09, "Memory options", total_mem, read through a summary of the page]`.)
 
@@ -261,20 +278,28 @@ cable into the Pi's `DISPLAY` socket, the screen's three-pin power plug on heade
     a USB-A socket. The machine's vacuum sensor takes its ground from pin 14 because the screen's plug covers pin 6
     (`lanes/elec/findings/T-0142.md`); that pin 14 is a ground is the standard header layout, not read from the
     maker `[assumed]`.
-18. **The screen on the long cable.** Fit the screen with the 457 mm cable S-056 (not the short one in its box),
-    the cable laid along the route it will take up the tower front, without sharp folds. Start the Pi. Does the
-    desktop appear on the screen, and which way up (the screen stands portrait)? Repeat step 13 on it (the browser now shows on the screen). Tap ten buttons
-    or links on the page: how many react? Run steps 14 and 15 once more with the screen as the only display, writing
-    `out_panel.jsonl` and `mem_panel.log`, and note the outputs as for step 15.
+18. **The screen on the long cable.** Pi off, monitor unplugged. Fit the screen with the 457 mm cable S-056 (not the short one in its box),
+    the cable laid along the route it will take up the tower front, without sharp folds. Start the Pi, switch the desktop off and start `screen_bench.sh` as in step 13:
+    the app now shows on the screen. If it stays dark, put `sudo dmesg | grep -i -E "dsi|drm"` into Results.
+    a. **Which way up?** Stand the screen on a short edge so that the page is upright. Write down whether the flat cable's socket on its back is then below or above the middle, how far
+       its middle is from the lower edge (57 mm is drawn `[assumed]`), and on which side the power plug sits, seen from behind. The machine's frame is drawn for that way round, so
+       this answers the `OPEN` in step 5.3 of `release/guide/SETUP.md`.
+    b. **Taps.** Tap each of the five words along the bottom twice, near the screen's outer edges for the first and the last: how many of the ten open their page?
+    c. **The light.** Type `sudo chown $USER /sys/class/backlight/*/brightness` in the second terminal (the machine's own unit does this by itself). On the screen, under **More**,
+       tap **The machine's screen** and then **30 s**. Take your hands off until the page goes black. In a dark room, is the light fully off, or is there a glow? Touch the dark screen once: does it light up? Five times.
+       Then tap **1 hour**.
+    d. **Memory.** Run steps 14 and 15 once more with the screen as the only display, writing `out_panel.jsonl` and `mem_panel.log`, and note the outputs as for step 15.
+    e. **A monitor beside it.** `pkill cage`, plug the monitor in as well, and start `screen_bench.sh` again: does the page stay whole on the screen, spread over both, or move to the monitor?
+       Unplug the monitor, start it once more, and choose **1 hour** again (each start of the script forgets it), so that the page stays lit for steps 19 and 20.
 19. **The screen beside the motors.** Do this while B-002 stage 2 is set up next to it, with the same Pi, during the
     first ten minutes of its step 28 (the long wear run) or any step that moves the lift continuously. Lay the
     457 mm cable alongside the motor's leads for at least 200 mm. Leave the page open and watch it: any blanking,
     flicker, coloured noise, or a tap that appears by itself? Tap ten buttons during the run: how many react?
-    Afterwards, `dmesg | tail -50`: note any line that mentions `dsi`, `drm` or `touch`.
+    Afterwards, `sudo dmesg | tail -50`: note any line that mentions `dsi`, `drm` or `touch`.
 20. **The Pi's 5 V current.** This needs a USB-C power meter between the Pi's supply and the Pi (one that shows
     current and its peak: S-079, an optional line of the bench subset). With the screen lit, the browser open and the
     camera running (`rpicam-vid -t 120000 -n -o /dev/null &` in a terminal), run Part B's command on the photos
-    again. Note the meter's highest current and its reading while idle at the desktop with the screen lit. Then
+    again. Note the meter's highest current and its reading while idle with the app's page lit. Then
     `vcgencmd get_throttled`. If you have no meter, note only `get_throttled`; the current stays open.
 
 Last, when nothing on this page needs the camera any more, because it folds the machine's own cable for good:
@@ -317,7 +342,8 @@ Last, when nothing on this page needs the camera any more, because it folds the 
 | TH-R6 | Step 16, as a 2 GB Pi (`total_mem=2048`), browser open: the same four readings, and any line from the `oom` search | mean ≤ 3 s; slowest ≤ 6 s; lowest free memory **at least 300 MB with Klipper running, 450 MB without it**; no process killed; page still there | |
 | — | Steps 15 and 16: does every line of `out_screen4.jsonl` and `out_screen2.jsonl` give the same outcome and card as `out.jsonl`? | record only (the browser must change only the time) | |
 | TH-E2 | Step 17: pin 14 to pin 6; pin 14 to the USB shell (Ω) | under 1 Ω both | |
-| TH-E2 | Step 18: picture on the 457 mm cable, and which way up; taps that reacted, of 10; step 15's readings again with the screen as display | yes; 10 of 10; as TH-R6's first row | |
+| TH-E2 | Step 18 (b) to (d): picture on the 457 mm cable; taps that reacted, of 10; one touch wakes the dark screen, of 5; step 15's readings again with the screen as display | yes; 10 of 10; 5 of 5; as TH-R6's first row | |
+| — | Step 18 (a), (c), (e): with the page upright, the flat cable's socket below or above the middle, its height over the lower edge (mm), the power plug's side; a glow when dark; what a monitor beside it does | record only. (a) goes to `docs` for `SETUP.md` step 5.3 and to `cad` for the frame: below, about 57 mm, is drawn `[assumed]` | |
 | TH-E2 | Step 19: blanking, flicker, noise or stray taps with the motors running; taps that reacted, of 10; `dsi`, `drm` or `touch` lines in `dmesg` | none; 10 of 10; none | |
 | TH-E2 | Step 20: the Pi's peak 5 V current with screen, browser, camera and recognition running; idle current with the screen lit (A); `get_throttled` | peak **at most 1.9 A**; idle record only; `throttled=0x0` | |
 | — | B. Which groups from step 9 the `none`, `name_only` and wrong answers fall in; the `reason` the software gives | record only (guides rework) | |
@@ -334,10 +360,11 @@ as the test images comes back `name_only` on about 20 of 40 and would fail 20 ha
 in 20 (T-0113, `lanes/qa/thresholds_calc.py` §12).
 
 **What Part C decides** (TH-R6). The 300 MB of free memory a 2 GB Pi must keep is about what loading the card
-index costs again at its peak (300 MB at peak against 176 MB once loaded, so 124 MB more) plus room for the real app
-page, which will be heavier than the sketches `[derived from: software/recognition/RESULTS-full-index.md, measured
+index costs again at its peak (300 MB at peak against 176 MB once loaded, so 124 MB more) plus room for the app's
+page `[derived from: software/recognition/RESULTS-full-index.md, measured
 on a desktop processor, not a Pi; the room for the app is assumed]`. Without Klipper running the mark is 150 MB
-higher, the room Klipper and the machine's service are given `[assumed]`. Reading the two runs together:
+higher, the room Klipper and the machine's service are given `[assumed]`. Both marks were set when the browser showed a sketch and no service ran. Since T-0529 the real page and
+a service are inside the reading, so they are stricter than they were meant; T-0544 works the sum again. Reading the two runs together:
 
 | Step 15 (4 GB) | Step 16 (as 2 GB) | Then |
 | --- | --- | --- |
@@ -353,4 +380,4 @@ assumed loads: ICD-02 section 3a]`. `get_throttled` reads `0x0` when the Pi has 
 
 ## Results (Tyler fills in)
 
-Date, numbers, photos if useful, anything that surprised you. Parts A, B and C separately; attach `mem4.log` and `mem2.log`.
+Date, numbers, photos if useful, anything that surprised you. Parts A, B and C separately; attach `mem4.log`, `mem2.log`, `mem_panel.log` and `screen.log`.

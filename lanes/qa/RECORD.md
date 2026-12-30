@@ -346,7 +346,7 @@ New in this report (decision 3):
 | B-005 (runnable now; a week of loading) | TH-J1a to TH-J1c: whether the shelf carries a full upper bin | the CAD's estimate with the webs, 0.07 mm full (0.09 mm on the coupon) on `[assumed]` PLA; 0.40 mm without them |
 | The one order (G3), then B-001 and B-002 stage 1 | TH-R1a to TH-R5 on real photographs; TH-P8 to TH-P10 | every recognition and pick mark |
 | The same order, then B-002 stage 2 | TH-P1 to TH-P14, TH-H2 to TH-H5, TH-T4, TH-E1, TH-Y1 to TH-Y7; the touch speed, lift speed and vacuum time that decide TH-T1 | touch repeatability 0.030 mm; doubles 2 %; lift-rig cycle 8 s; the configuration's limits |
-| The first build (F4), page **B-007** (T-0481) | TH-F1 to TH-F17, TH-V1 (b, c), TH-P16's second mark: what only the whole machine shows, read at the guides' own steps | a bin's lid lifts at 8.6 N; the configuration's limits for the track |
+| The first build (F4), page **B-007** (T-0481) | TH-F1 to TH-F18, TH-V1 (b, c), TH-P16's second mark: what only the whole machine shows, read at the guides' own steps | a bin's lid lifts at 8.6 N; the configuration's limits for the track |
 | The built MVP (G4) | The two rate budgets and both time limits (TH-S1 to TH-S5, B-007 chapter 4) | 1 in 10,000; 1 in 2,000; 30 min per 100 filed; overnight |
 
 The lane itself needs no order. Open work that needs no hardware: the narrower cold read before the order (T-0138),

@@ -28,6 +28,7 @@ for a few minutes and write a number down. Nothing here has to be bought.
 | S-4.8 to S-4.11: switches and motors | 2.3 | — |
 | After S-4.11, **before S-4.12** | 2.4, 2.5 | 20 min |
 | After S-5.2, Home says **Idle** | 3.1 | 20 min |
+| S-5.3: the machine's own screen | 3.7 | 25 min |
 | S-7.2, S-7.3: the wall's calibration | 3.2, 3.3 | 5 min |
 | After S-7.9 | 3.4 | 25 min |
 | The first cards | 3.5, 3.6 | 15 min |
@@ -46,6 +47,7 @@ for a few minutes and write a number down. Nothing here has to be bought.
 | The heat of the bin floor over the track motor; the pump left on for hours | B-002 steps 53 and 35, earlier | on the rig |
 | The small chain beside the lift | B-002 step 54, earlier | on the rig |
 | Whether the ring with the lens film turns by hand and stays | B-001 step 7d, earlier | on the stand |
+| Which way up the screen stands, and what a monitor plugged in beside it does | B-001 step 18, earlier | on the bench |
 | The app's **Stop now** with a card in the air | B-002 step 55, its "later visit" | after step 3.5 here |
 
 ## You need
@@ -203,6 +205,24 @@ It comes here, before 1.4. It has the number 1.9 because the guides name the oth
 - **Check:** (a) The lift gives up by itself, **at most 40 s** after it began to push (22 s by the firmware `[derived: finding T-0466]`). (b) The upper bin has not lifted out of its clips, and nothing is cracked or white. (c) The manual's six steps end with Home on **Idle**, with no other help. Pass mark: **TH-F11**.
 - **If not:** (a) Pull the 24 V plug; `fw`. (b) `fw` moves the cart into the tower with little force before it lifts (C-2102's alternative). (c) Write down the sentence that failed: `docs`.
 
+### Step 3.7 · Look at the machine's own screen, and switch the Pi on five times
+
+It comes here, before 3.2. It has the number 3.7 because the guides name the other readings by theirs.
+
+- **When:** at S-5.3, Home says **Idle**
+- **Tools:** a phone with the app open, a watch that counts seconds, the login
+- **Why:** The program behind this screen has run only on a stand-in. Nobody has yet seen a real panel take its picture, its touch or its light from it (finding T-0521).
+- **Do:** (a) *The picture.* Look at the whole panel, then type `grep MemAvailable /proc/meminfo` in the login and write the figure down.
+  (b) *The touch.* Tap each of the five words along the bottom twice, **Home** and **More** near the screen's outer edges. Then, under **More**, tap the top line, **Needs attention**.
+  (c) *The light.* On the phone, under **More** › **The machine's screen**, choose **30 s**. Keep your hands off until the screen goes dark, darken the room, look for a glow, and touch the screen once. Do this five times. Set the time back to 5 minutes.
+  (d) *Five starts.* Switch the Pi off (S-4.5) and pull both plugs (S-4.6). **Leave the 24 V adapter out**, so that nothing can move. Plug in the Pi's supply, and count the seconds until **Starting up** shows and until the app does. The app may say that
+  the machine does not answer: right, without its 24 V. Switch it off again as in S-4.5, one full minute included, pull the plug, and start again: five starts. After the last one, off once more, every cover closed and hands out: 24 V in first, then the Pi (S-3.1, S-2.1). The machine finds home.
+- **Check:** (a) The page stands upright and fills the panel, with no arrow of a mouse and no lines of text over it. (b) **11 of 11** taps open what they touched. (c) The light goes out, and **one touch brings it back, 5 of 5**; that touch presses nothing. (d) The app shows after **5 of 5** starts. Pass mark: **TH-F18**.
+  Record only: the glow, the seconds, and `MemAvailable` (in kB). On a 4 GB Pi, about 1,900,000 kB less is what a 2 GB one would have left `[derived: B-001 step 16's two totals]`.
+- **If not:** The machine works without its screen: go on with the phone, and write down what `journalctl -b -t card-catalog-screen -n 20` says in the login.
+  *Upside down, a quarter filled, an arrow, or text on top:* `app`. *Taps land beside the finger:* write down where, and by how much: `app`. *One touch does not wake it:* set the time to **1 hour** on the phone and leave it there; `app` dims the light instead of switching it off.
+  *No picture at one of the starts, and the last line says `no panel on the DISPLAY socket`:* the panel needs more than the 10 s it is given (`PANEL_WAIT_S` in `release/software/screen.py`): `app`. If it never comes, it is the cable or the plug: S-5.3.
+
 ### Step 3.2 · Time the wall's calibration
 
 - **When:** S-7.2 to S-7.3
@@ -326,6 +346,8 @@ fails this request.
 | TH-F9 | Step 2.4: `cover_loop` with each cover raised 15 mm, and closed | `PRESSED` 8 of 8; `RELEASED` with all closed | |
 | TH-F10 | Step 2.5: the lift's switch over the first pocket column, bottom level, by hand | clicks before the coupler stiffens, 3 of 3 | |
 | TH-F11 | Step 3.1: half out of the tower: time until it gave up (s); the bin; the manual's six steps | at most 40 s; bin in place and whole; Idle with the manual only | |
+| TH-F18 | Step 3.7: the machine's own screen: picture; taps that landed, of 11; one touch wakes it, of 5; app shown after a start, of 5 | upright, whole panel, no arrow and no text; 11 of 11; 5 of 5; 5 of 5 | |
+| — | Step 3.7: a glow when dark; seconds from the plug to **Starting up** and to the app, five times; `MemAvailable` with the app open (kB), and the Pi's size | record only | |
 | TH-F12 | Step 3.2: the wall's calibration (min); its number of columns | finishes; 20 min or less at up to three columns, 26 at four | |
 | TH-P16 | Step 3.3 (a): each level's `dz` (mm) | under 0.9 mm: a held card may hang 1.5 mm; otherwise 1.2 mm | |
 | TH-F13 | Step 3.3 (b): the largest `dx` and `dy`, their pockets, the averages (mm) | within ±2.3 mm and ±1.9 mm | |

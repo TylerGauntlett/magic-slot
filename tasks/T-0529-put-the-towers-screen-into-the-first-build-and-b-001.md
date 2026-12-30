@@ -3,7 +3,7 @@ id: T-0529
 title: Put the tower's screen into the first build's bench page, and run B-001's browser the way the machine does
 lane: qa
 phase: F1
-status: claimed
+status: review
 priority: 3
 model: opus
 depends_on: [T-0521]
@@ -27,10 +27,10 @@ and B-001 measures memory with the browser started the way the machine starts it
 
 ## Acceptance criteria
 
-- [ ] B-007 has a reading at step S-5.3 that covers each point of the finding's list, with a pass line or "record only", and a threshold row where a pass line needs one. One touch waking the dark panel is a pass line.
-- [ ] B-001 steps 13 to 18 no longer start the browser with a flag or on a system the machine does not use, or the page says what that costs the reading. "The app does not exist yet" is corrected.
-- [ ] B-001 step 18's answer (which way up the picture stands) is routed to the `OPEN` in `SETUP.md` step 5.3.
-- [ ] `board`, `guide pages`, `release checks` and `bom` pass where they start. Finding with evidence tags, Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
+- [x] B-007 has a reading at step S-5.3 that covers each point of the finding's list, with a pass line or "record only", and a threshold row where a pass line needs one. One touch waking the dark panel is a pass line.
+- [x] B-001 steps 13 to 18 no longer start the browser with a flag or on a system the machine does not use, or the page says what that costs the reading. "The app does not exist yet" is corrected.
+- [x] B-001 step 18's answer (which way up the picture stands) is routed to the `OPEN` in `SETUP.md` step 5.3.
+- [x] `board`, `guide pages`, `release checks` and `bom` pass where they start. Finding with evidence tags, Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
 
 ## Out of scope
 

@@ -427,6 +427,8 @@ answers at `http://card-catalog-2.local`.
 
         journalctl -t card-catalog-screen -n 20
 
+**First build:** take reading 3.7 of B-007 here, before the calibration: the picture, the touch and the light of this screen, and whether it comes up at each of five starts.
+
 > OPEN: a QR code on the machine's own screen, to open the app on a phone without typing the address, is not built → `app` (proposed in finding T-0429)
 
 **Chapter check.** The app is open on your phone or laptop and on the machine's own screen, and Home says **Idle** on both.
