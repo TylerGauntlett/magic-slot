@@ -193,3 +193,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0362: T-0309 also draws the plug's pocket in `bin_frame`'s foot: 8 × 4 × 55 mm, x0 + 206 to 214, y 241 to 245, open to the foot and front, left side open only y 241 to 244 with a lip behind, a printed finger across the front. → see `lanes/elec/findings/T-0362.md`
 - from T-0358: T-0365 draws the root block's two M3 counterbores 7.5 mm across and 6.0 deep (`PLATE_BOLT_CB` is 6.2 × 5.5), with an M3 washer under each head. → see `lanes/mech/findings/T-0358.md`
 - from T-0370: a pull request that adds, removes or recounts a printed piece now turns `guide pages` red until its row in `release/guide/ASSEMBLY.md`'s parts table (and "In all") is right; → see `lanes/docs/findings/T-0370.md`
+- from T-0371: whoever gives out a `P-` ID adds its row to ADR-0012 section 7 in the same pull request; → see `lanes/sys/findings/T-0371.md`

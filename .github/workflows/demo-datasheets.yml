@@ -25,14 +25,23 @@ jobs:
           mkdir -p out
           # Omron D2F, Cat. No. B036-E1-08 (cad/bought/d2f.py evidence tag)
           curl -sSL --retry 3 -A "Mozilla/5.0" -o out/d2f.pdf https://www.farnell.com/datasheets/659393.pdf || true
+          # T-0535, the boards and the power parts: the evidence tags of cad/bought/{pi4b,ddr15g5,gst90a24,microsd,pi_supply_15w}.py
+          while read -r name url; do curl -sSL --retry 3 --max-time 90 -A "Mozilla/5.0" -o "out/$name.pdf" "$url" || true; done <<'URLS'
+          pi4 https://pip-assets.raspberrypi.com/categories/545-raspberry-pi-4-model-b/documents/RP-008343-DS-1-raspberry-pi-4-mechanical-drawing.pdf
+          pisupply https://pip-assets.raspberrypi.com/categories/501-raspberry-pi-15w-usb-c-power-supply/documents/RP-008244-DS-1-15w-usb-c-power-supply-product-brief.pdf
+          ddr15 https://www.power-supplies-australia.com.au/sites/default/files/specifications/MEAN%20WELL%20DDR-15%20DATA%20SHEET.pdf
+          gst90a https://www.meanwellaustralia.com.au/sites/default/files/2024-12/MEAN%20WELL%20GST90A%20DATA%20SHEET.pdf
+          microsd https://cdn-shop.adafruit.com/product-files/1294/P1294+C11713-001SDSDQM-008G-Z35+%281%29.pdf
+          URLS
+          # the control board's SIZE drawing, at the commit elec-board.yml reads (T-0159)
+          git clone -q --filter=blob:none --no-checkout https://github.com/bigtreetech/BIGTREETECH-SKR-mini-E3 skr \
+            && ( cd skr && git sparse-checkout set --no-cone '/hardware/*V3.0*/**' && git checkout -q d7fd822006628143222d1c3c8cdea85ffee29e66 ) \
+            && cp "$(find skr/hardware -ipath '*V3.0/*' -iname '*SIZE*.pdf' | head -1)" out/skr_size.pdf || true
           # T-0536, the air parts: the evidence tags of cad/bought/{fsga11,kq2h04_m5a,kq2t04,sen16476,kvp04,ev3}.py
           while read -r name url; do curl -sSL --retry 3 --max-time 90 -A "Mozilla/5.0" -o "out/$name.pdf" "$url" || true; done <<'URLS'
           fsga11 https://media.schmalz.com/MAM_Library/Dokumente/Datenblatt_Artikel/1/100/10010600086/12de301843bf_Datasheet_Article_10.01.06.00086_en-EN.pdf
           kq2full https://docs.rs-online.com/35f3/A700000013284524.pdf
-          kq2refull https://automationdistribution.com/content/SMC-Quick-Reference-Guide-Metric-Sizes-Series-KQ2.pdf
-          kq2nasfull https://smcpneumatics.com/assets/images/NAS50-37D-KQ2_OCR.pdf
           mprfull https://www.farnell.com/datasheets/2548296.pdf
-          mprmfull https://www.mouser.com/datasheet/2/187/hwsc_s_a0004675168_1-2270903.pdf
           kvp04robu https://robu.in/wp-content/uploads/2024/03/10130.pdf
           kamoerfull https://shop12456.sfstatic.io/upload_dir/shop/slangepumper/catalogues/Kamoer-OEM-Catalogue-2025.pdf
           evfull https://www.clippard.com/downloads/PDF_Documents/Clippard%20Full%20Line%20Catalog/Clippard%20Catalog%20by%20Section/electronic-valves.pdf
@@ -40,8 +49,8 @@ jobs:
           # long catalogues: keep only the pages that name the part
           keep() { f="out/$1.pdf"; [ -s "$f" ] || return 0; n=$(pdfinfo "$f" | awk '/^Pages/{print $2}'); c=0
             for p in $(seq 1 "${n:-0}"); do if pdftotext -f "$p" -l "$p" -layout "$f" - | grep -qE "$2"; then c=$((c+1)); [ $c -le 12 ] && pdfseparate -f "$p" -l "$p" "$f" "out/$1-p$p.pdf"; fi; done; rm -f "$f"; }
-          for k in kq2full kq2refull kq2nasfull; do keep $k 'KQ2T04-00|KQ2H04-M5|KQ2H03-32'; done
-          for k in mprfull mprmfull; do keep $k '[Ll]ong [Pp]ort|LONG PORT'; done
+          keep kq2full 'KQ2T04-00|KQ2H04-M5'
+          keep mprfull '[Ll]ong [Pp]ort'
           keep kamoerfull 'KVP04'
           keep evfull 'EV-3|1\.560|0\.875'
           # pages whose drawing is a picture: the pump and the sensor board
@@ -49,10 +58,8 @@ jobs:
             grep -oE '(https?:)?//[^"'"'"' ,)]+\.(jpe?g|png|webp)' "out/$1/page.html" | sed 's#^//#https://#' | grep -iE "$3" | sort -u | head -25 > "out/$1/images.txt" || true
             grep -oE 'https?://[^"'"'"' ]+\.(pdf|zip)|https?://github.com/sparkfun/[^"'"'"' ]+' "out/$1/page.html" | sort -u | head -20 || true
             i=0; while read -r u; do i=$((i+1)); curl -sSL --max-time 40 -A "Mozilla/5.0" -o "out/$1/img$i.${u##*.}" "$u" || true; done < "out/$1/images.txt"
-            cat "out/$1/images.txt"; sed -e "s/<[^>]*>/ /g" "out/$1/page.html" | grep -E "[0-9]" | tr -s " \t" " " | head -200 > "out/$1/page.txt" || true; rm -f "out/$1/page.html"; }
+            cat "out/$1/images.txt"; rm -f "out/$1/page.html"; }
           pics kvp04-ecomp https://www.electronicscomp.com/kamoer-24v-0.17a-1100ml-min-mini-vacuum-pump 'pump|kamoer'
-          pics kq2t-page https://www.smcpneumatics.com/mkq2t-ut.html 'kq2t|dim|table'
-          pics kvp04-di https://pdf.directindustry.com/pdf/kamoer-fluid-tech-shanghai-co-ltd/kvp04-vacuum-pump/242598-1018398.html 'kvp|1018398|242598'
           pics sen16476 https://learn.sparkfun.com/tutorials/sparkfun-qwiic-micropressure-hookup-guide/all 'assets'
           rm -rf sf && git clone -q --depth 1 https://github.com/sparkfun/MicroPressure_Sensor sf || true
           find sf -iname '*.brd' -exec cp {} out/sen16476/board.brd.xml \; 2>/dev/null || true
@@ -70,6 +77,13 @@ jobs:
           grep -oE 'https://[^"'"'"' ]+\.(jpe?g|png|webp)' out/s021/page.html | grep -iv 'logo\|icon\|payment' | sed 's/?.*//' | sort -u | head -20 > out/s021/images.txt || true
           cat out/s021/images.txt
           i=0; while read -r u; do i=$((i+1)); curl -sSL --retry 2 -A "Mozilla/5.0" -o "out/s021/img$i.${u##*.}" "$u" || true; done < out/s021/images.txt
+          # the DC jack adapter, register S-033: no page gives its body, so its pictures are looked at (T-0535)
+          mkdir -p out/s033
+          curl -sSL --retry 3 -A "Mozilla/5.0" -o out/s033/page.html https://www.soundimports.eu/en/335-373.html || true
+          grep -oE 'https://[^"'"'"' ]+\.(jpe?g|png|webp)' out/s033/page.html | grep -i '335-373\|power-jack\|products/' | sort -u | head -8 > out/s033/images.txt || true
+          cat out/s033/images.txt
+          i=0; while read -r u; do i=$((i+1)); curl -sSL --retry 2 -A "Mozilla/5.0" -o "out/s033/img$i.${u##*.}" "$u" || true; done < out/s033/images.txt
+          rm -f out/s033/page.html
           python3 - <<'PY' || true
           import html, re
           t = open("out/s021/page.html", encoding="utf-8", errors="replace").read()
