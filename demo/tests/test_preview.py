@@ -96,7 +96,7 @@ def test_a_failed_shot_names_its_picture_in_one_line(tmp_path):
 def test_a_page_that_draws_during_the_shot_is_refused(tmp_path):
     """T-0526: a shot of a running page waits for some twenty frames, and times out where a frame is slow."""
     pytest.importorskip("playwright.async_api")
-    with pytest.raises(SystemExit, match="preview-xray.png.*still drawing.*\+3"):
+    with pytest.raises(SystemExit, match=r"preview-xray.png.*still drawing.*\+3"):
         take(FakePage(drawn=(7, 10)), tmp_path)
     take(FakePage(), tmp_path)                                  # a page that stands still is not
 
