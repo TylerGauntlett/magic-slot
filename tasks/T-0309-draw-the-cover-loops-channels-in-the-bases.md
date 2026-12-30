@@ -3,7 +3,7 @@ id: T-0309
 title: Draw the cover loop's wire channels in the bases, from the joint contact to the frame's post
 lane: cad
 phase: F1
-status: review
+status: done
 priority: 2
 model: opus
 depends_on: [T-0270, T-0289, T-0362]
