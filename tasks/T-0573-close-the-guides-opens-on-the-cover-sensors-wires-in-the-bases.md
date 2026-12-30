@@ -3,13 +3,13 @@ id: T-0573
 title: Say in both guides how the cover sensors' wires lie in the bases and how the plug goes into the post's foot
 lane: docs
 phase: F1
-status: todo
+status: claimed
 priority: 2
 model: opus
 depends_on: [T-0309]
 needs: none
 outputs: [release/guide/ASSEMBLY.md, release/guide/USER_MANUAL.md, lanes/docs/findings/T-0573.md]
-claimed_by:
+claimed_by: R-20261230-2215-worker-T-0573
 ---
 
 ## Goal
