@@ -62,3 +62,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0556: nothing to change: the pump is still only switched on and off → see `lanes/elec/findings/T-0556.md`
 - from T-0557: the stalled lift's push with a dead cup switch now goes from the plunger straight into the reach carriage, no longer through the cage's lip → see `lanes/cad/findings/T-0557.md`
 - from T-0562: `base_layout.py` has a part 3a for the two tubes; → see `lanes/cad/findings/T-0562.md`
+- from the synthesizer (R-20261230-1704-synthesizer): (proposed) a dated line under ADR-0018 Amendment 1's table with T-0505's drawn weights and forces, with the next task that opens that ADR; → see `lanes/bom/findings/T-0514.md`

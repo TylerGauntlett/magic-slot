@@ -8,7 +8,7 @@ priority: 3
 model: opus
 depends_on: [T-0542, T-0529]
 needs: none
-outputs: [release/guide/USER_MANUAL.md, lanes/docs/, .github/workflows/guide-pages.yml, lanes/docs/findings/T-0549.md]
+outputs: [release/guide/USER_MANUAL.md, release/guide/ASSEMBLY.md, lanes/docs/, .github/workflows/guide-pages.yml, lanes/docs/findings/T-0549.md]
 claimed_by:
 ---
 
@@ -28,6 +28,7 @@ B-007's "When". The user manual still says "settled by the first build" where B-
 - [ ] A test fails when a reading of B-007 is named in no guide, when a guide names one that does not exist, and when B-007's "When" names a guide step (`A-…`, `S-…`) that does not carry the reading; one planted fault for each.
 - [ ] `human/bench/B-007-first-build.md` is in both path lists of `guide-pages.yml`, so a change to it starts the test.
 - [ ] Every tag of `USER_MANUAL.md` that says "settled by the first build" names the reading of B-007 that settles it, or the finding says that there is none.
+- [ ] `ASSEMBLY.md` step 14.7 has the "First build:" line for reading 1.9 of B-007 (the strip that sets the beam square, T-0525). On B-007's page 1.9 stands between 1.3 and 1.4 on purpose: the test does not ask for the readings in number order.
 - [ ] No step is renumbered. `guide pages`, `release checks` and `board` pass. Finding with Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
 
 ## Out of scope

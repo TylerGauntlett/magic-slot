@@ -25,7 +25,7 @@ After this task the service sends it after every 100 cards, still at every job's
 
 ## Acceptance criteria
 
-- [ ] `HOME_EVERY` is 100, its comment names T-0520, and it stays `[assumed]` until B-002. `STATE_MACHINE.md` section 15 says why it is not dropped: a list on one level can go long without a look.
+- [ ] `HOME_EVERY` is 100, its comment names T-0520, and it stays `[assumed]` until B-002 step 58 and B-007 step 4.3, which settle it together (T-0525); both pages and section 15 say so with the new number. `STATE_MACHINE.md` section 15 says why it is not dropped: a list on one level can go long without a look.
 - [ ] The estimate of a list adds `movetime.look_s()` for each look the firmware will make, or the finding says why a simpler rule is near enough; a test holds the estimate against the twin's clock for a list with looks in it, and one for a list from the top level alone.
 - [ ] "Up to 36 of a list" is corrected in `STATE_MACHINE.md` and ICD-03 (with a change-log line) to T-0520's figures, tag kept.
 - [ ] Any other page or test that says 50 cards between two `HOME`s says the new number (`grep`).
@@ -34,6 +34,10 @@ After this task the service sends it after every 100 cards, still at every job's
 
 ## Out of scope
 
-- `look_every` (B-002 settles both numbers). The firmware's macros.
+- `look_every` (the same two bench steps settle both numbers). The firmware's macros.
 
 Created by R-20261230-1517-reviewer (2026-12-30) from the review of T-0520 (#796).
+
+## Amendment (R-20261230-1704-synthesizer, 2026-12-30)
+
+From the review of T-0520: `TIMES.md` reads 31 min, not 30, for 100 cards onto both levels of an 85 % full three-column wall (the firmware's look at the track was missing from the figure). If this task changes that time again, correct every page that quotes it (`human/REVIEW.md` is the synthesizer's; B-002's TH-T1 text stands).

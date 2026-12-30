@@ -357,15 +357,15 @@ Wall = {columns, counted, travel_mm, column_states: [{column, state: "ready" | "
     `taken` (T-0226).
   - `calibration_lost` (T-0390): there while every pocket's calibration counts as lost, because the cart jammed and may have been
     pushed out of line; left out otherwise. `since` is when that was found, `cause` how. **No card is moved until the whole wall
-    is calibrated again**, which takes about 9, 14 or 20 minutes at two, three or four columns `[derived from assumed:
-    simulation/twin/movetime.py]` and needs nobody. The service does it by itself: a running job goes on after it (its `state` stays
+    is calibrated again**, which takes about 10, 16 or 22 minutes at two, three or four columns `[computed from assumed:
+    lanes/fw/calibration_sim.py; ICD-03 section 6 (b)]` and needs nobody. The service does it by itself: a running job goes on after it (its `state` stays
     `running`, its `done` stands still), and with no job running it is a `calibrate` job of its own. `waits_for_person` turns true
     when it will not: it began twice since a person last started a job, or a person cancelled it or asked for one themselves.
     A restart of the service gives it its two tries again. The app shows, by `cause` and `waits_for_person`:
 
     | `cause` | What happened | `waits_for_person` false | `waits_for_person` true |
     | --- | --- | --- | --- |
-    | `track_stalled` | "The cart got stuck on its way, so the machine no longer knows exactly where its pockets are." | "It is measuring them again. This takes up to 20 minutes, and your cards stay where they are." | "Look along the track for what stopped it: a card, a cable, a loose part. Then press Calibrate the wall." |
+    | `track_stalled` | "The cart got stuck on its way, so the machine no longer knows exactly where its pockets are." | "It is measuring them again. This takes up to 30 minutes, and your cards stay where they are." | "Look along the track for what stopped it: a card, a cable, a loose part. Then press Calibrate the wall." |
     | `track_not_found` | "The cart could not find its home switch, so the machine no longer knows exactly where its pockets are." | the same | the same |
   - **A machine that was never calibrated** (T-0426) has no `calibration_lost`: there was nothing to lose. Its columns are `ready`, and every job
     that moves cards is refused `wall_uncalibrated` until each pocket of the `ready` columns has an offset on record (`dx` in `GET /calibration`'s
@@ -864,3 +864,5 @@ Nothing (T-0491; the row-by-row table is in `lanes/app/findings/T-0491.md`). Eve
 - 2026-12-28, T-0491: marked ready to freeze. `Job` gains `what`, `column` and `level`: what a calibration measures, and the column `empty_column` empties (2d).
   Taken out, because nothing ever sent it: the job kind `resolve` (sorting out a double pick is a part of the job it happens in).
 - 2026-12-28, T-0497: `cover` of a `loose_card` is the back cover of its column, no longer the lid (2b), and how the app words `cover`. No path, field or code added.
+- 2026-12-30, T-0523: how long a calibration of the whole wall takes since T-0516's search (2a, `calibration_lost`): about 10, 16 or 22 minutes, and the app's
+  sentence says up to 30 where it said 20. Words only: no path, field, value or code added or changed.
