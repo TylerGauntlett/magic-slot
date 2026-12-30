@@ -570,7 +570,8 @@ If the prompt says **A command was cut off.**, nothing is wrong with the machine
 The **cart** carries the retriever along the wall. If something stops it so hard that its motor slips, or it cannot find its
 home switch, the machine no longer knows exactly where its pockets are. **It then measures them all again by itself.** Your
 cards stay where they are, a job that was running waits and goes on afterwards, and you have nothing to do but wait. The app
-gives up to 20 minutes for it. `OPEN`: how long it takes on a real machine → `docs` (after the first build)
+gives up to 30 minutes for it. Expect about 10 minutes with two columns, 16 with three and 22 with four
+`[assumed: the speeds of the simulated machine; settled by reading 3.2 of B-007]`.
 
 The machine asks you only when that failed twice, or when you stopped it yourself. Do this:
 
