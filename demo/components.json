@@ -1358,7 +1358,8 @@
      -12,
      24.1
     ],
-    "tag": "[assumed] cad's own place for it in the head (cad/parts/pick_head.py SPRING_XY, TUBE_Z0, SPRING_SEAT_TOP): in the plunger's tube, from 7.2 over the lip to its seat in the plate at 41 (T-0554)"
+    "tag": "[assumed] cad's own place for it in the head (cad/parts/pick_head.py SPRING_XY, TUBE_Z0, SPRING_SEAT_TOP): in the plunger's tube, from 7.2 over the lip to its seat in the plate at 41, 1 mm over the head's box: that seat is a boss on the plate, up beside the carriage (T-0554)",
+    "inside": false
    },
    "model": "s016_spring",
    "moved_by": {
