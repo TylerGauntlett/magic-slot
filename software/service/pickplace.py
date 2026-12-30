@@ -2907,7 +2907,7 @@ class Machine:
         settles it where `_decided` says the evidence decides it. A reading that took a card from another suspect pocket
         keeps it. One that made a new card takes part with that card (T-0446, T-0499): another reading may have taken this
         one's card first. A new card given to another reading takes that reading's identity, and one no reading needs was
-        never a card and is removed. A reading of `none` is matched to nothing and only counts for the places (T-0499).
+        never a card and is removed. A reading of `none` is matched to nothing and only counts for the places (T-0499); `_give_back` looks at it after.
         Returns, by the card each matched reading had, the card it has now."""
         for k, r in enumerate(self.reads):
             r["place"] = k                                        # read k-th from the top of the pocket
@@ -2988,6 +2988,28 @@ class Machine:
                     continue
                 self._settle(pool[j], r["printing"], r["confidence"], None, r["why"])
         return moves
+
+    def _give_back(self, start: list[int], now_is: dict[int, int], job) -> dict[int, int]:
+        """After `_rematch`, in its transaction: the card nothing could be read from is the pocket's one card no reading took, if it
+        lay at that card's place and as many cards were read as the pocket held (T-0532; ICD-05 3.4). Its row takes the new card's place on
+        the reject tray, and the new card was never one. Its identity stays: nothing was read that speaks against it. What the camera
+        said is in the removed card's `ident_log` row, and `catalog_read.unread_at_its_check` finds it for the review list. Two such cards, a
+        `none` elsewhere in the pile, a card lost or added, or a new card that a person named or took away meanwhile: nothing changes.
+        Returns the new card and whose row it has now, or nothing."""
+        none = [r for r in self.reads if r["printing"] is None]
+        left = set(start) - {now_is.get(r["card"], r["card"]) for r in self.reads if r["printing"] is not None}
+        if len(none) != 1 or len(left) != 1 or len(self.reads) != len(start):
+            return {}
+        card, new = left.pop(), none[0]["card"]
+        at = self._place(new)                                     # `placement` is still that of before the floor: no pile on a tray changed since
+        if none[0]["place"] != len(start) - 1 - start.index(card) or at is None or self._place(card) is None or self.db.execute(
+                "SELECT 1 FROM ident_log WHERE card_id = ? AND source = 'user'", (new,)).fetchone():
+            return {}
+        src, = self.db.execute("SELECT to_pocket FROM move_log WHERE card_id = ? ORDER BY seq DESC LIMIT 1", (card,)).fetchone()
+        self._move(new, "remove", at[0], None, "rematch", job)
+        self.db.execute("INSERT INTO move_log (ts, card_id, kind, from_pocket, to_pocket, to_position, reason, job_id) "
+                        "VALUES (?, ?, 'correction', ?, ?, ?, 'rematch', ?)", (now(), card, src, *at, job))
+        return {new: card}
 
     def _reseat(self, want: dict, out: set, job, made: set = frozenset()) -> None:
         """Write the `rematch` corrections that put card `want[(pocket, position)]` at each of those places, every other
@@ -3375,6 +3397,7 @@ class Machine:
             with self.db:
                 self.db.execute("BEGIN IMMEDIATE")                # as in `_log`: a lost card may be written off meanwhile
                 now_is = self._rematch(start, job_id)
+                now_is.update(self._give_back(start, now_is, job_id))
                 for r in self.reads:
                     if r["photo"]:
                         self._photo_of(now_is.get(r["card"], r["card"]), r["photo"])

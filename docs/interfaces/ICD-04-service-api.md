@@ -253,7 +253,8 @@ PocketCal       = {pocket_id, dx?, dy?, top_z?, floor_z?}
   all, on every page. `next` is text the app sends back as it came and never reads; what it names may have left the list since.
 - **`ReviewItem.reason`** is one to three sentences for the screen, never parsed: what is known, then why no more is, from ICD-06's `reason` as `ident_log` keeps it
   (ICD-05 3.4; the words are `catalog_read.WORDS`). A card read before T-0383 has the first part only. `outcome` `exact` is a card whose printing is known (a person
-  named it, or its pocket was obstructed) and that the catalog still has on the reject tray: no question to answer, only a card to feed in again. Once the reject tray was emptied none of its cards is
+  named it, its pocket was obstructed, or a check of its pocket could not read it and it goes by its place, ICD-05 3.4, T-0532) and that the catalog still has on the reject tray: no question to answer, only a card to feed in again (of the last kind `reason` asks to
+  say so if it is another card). Once the reject tray was emptied none of its cards is
   listed (T-0382): the service looks at the tray when it is shut. A card whose printing or name is known is then `checked_out` with no `deck_id`, and
   is the same card, with the same `card_id`, when it is fed in again; one the camera never read leaves the catalog, and is a new card then.
 - **The export files** (T-0441). Both come as a download: `Content-Disposition: attachment`, named `card-catalog`, or after the deck in plain
@@ -866,3 +867,5 @@ Nothing (T-0491; the row-by-row table is in `lanes/app/findings/T-0491.md`). Eve
 - 2026-12-28, T-0497: `cover` of a `loose_card` is the back cover of its column, no longer the lid (2b), and how the app words `cover`. No path, field or code added.
 - 2026-12-30, T-0523: how long a calibration of the whole wall takes since T-0516's search (2a, `calibration_lost`): about 10, 16 or 22 minutes, and the app's
   sentence says up to 30 where it said 20. Words only: no path, field, value or code added or changed.
+- 2026-12-30, T-0532: a `ReviewItem` with `outcome` `exact` or `name_only` may be a card a check could not read, which goes by its place; `reason` says so. Words only:
+  no path, field, value or code added or changed.

@@ -35,7 +35,8 @@ three names nothing used taken out (`ident_log.image_ref`, `pocket.enabled`, the
 the order of a corrected card in its own pocket, by T-0451, 2026-12-28: section 3.4;
 a source tray that is out is not touched again in a cycle, by T-0487, 2026-12-29: section 3.8;
 a reading of `none` kept in its place (`service_reverify_read.scryfall_id` may be NULL, a `service_…` table, outside the freeze: C-2343), and a check's new
-cards always in the floor's match, by T-0499, 2026-12-29: sections 2, 3.4, 3.9).
+cards always in the floor's match, by T-0499, 2026-12-29: sections 2, 3.4, 3.9;
+the one card of a pocket that could not be read keeps its row, by T-0532, 2026-12-30: sections 3.3, 3.4, 3.5; no table, view or column changed).
 Frozen at G2. Owner: `app`.
 Boundary: the SQLite database on the Pi, as read and written by the service (planner, intake, API)
 and read by the simulation twin and the export tools.
@@ -482,7 +483,7 @@ writes exactly these, each identified by `reason`:
 | `missing` | pocket → outside | A re-verify reached the floor and the catalog still listed this card in the pocket |
 | `reverify` | pocket → pocket | A re-verify photographed a card the catalog has in this pocket, but not on top |
 | `found` | outside → pocket, or pocket → pocket | A re-verify photographed a card that the catalog has as missing, or in another suspect pocket |
-| `rematch` | pocket → pocket with `to_position`, or outside → pocket | At a re-verify's floor its readings are matched to the pocket's cards as a whole (3.4, T-0280): a card the card-by-card match put under the wrong reading moves to the place where its reading's card lies. The card it displaces, read as no card at all, goes outside with reason `missing`. With kind `remove` (pocket → outside): a card this job itself had made for that reading, which never was one (3.4, T-0446) |
+| `rematch` | pocket → pocket with `to_position`, or outside → pocket | At a re-verify's floor its readings are matched to the pocket's cards as a whole (3.4, T-0280): a card the card-by-card match put under the wrong reading moves to the place where its reading's card lies. The card it displaces, read as no card at all, goes outside with reason `missing`. With kind `remove` (pocket → outside): a card this job itself had made for that reading, which never was one (3.4, T-0446). A `remove` of a card read as `none`, and right after it a correction to its place on the reject tray: the pocket's own card, which could not be read (3.4, T-0532) |
 | `column_shift` | pocket → pocket, pocket → outside, outside → pocket | A person said a middle column was the one taken off: every card to its right moves one column (12 ids) down, keeping its stack position, and the taken column's cards go to the absent position at the end, by way of outside (3.10) |
 | `column_gone` | pocket → outside | A person confirmed an absent column will not come back: its cards become `missing` (3.7, 3.10) |
 
@@ -610,7 +611,12 @@ What is recorded while a card is in the air (picked but not yet placed) is secti
   `remove` row, reason `rematch`. A new card a person has named meanwhile stays as it is.
 - **A reading of `none` keeps its place in the re-verify (T-0499).** The card is a new one on the reject tray and is matched to nothing, but its
   reading is counted with the others: the readings below it keep their own places, and the pocket's cards count as read when each card
-  no reading took lay at the place of a `none`. Which card the unread one was is a person's to say: its old row goes `missing`.
+  no reading took lay at the place of a `none`.
+- **The one card that could not be read keeps its row (T-0532).** When exactly one card of the pocket was taken by no reading, exactly one reading
+  was `none`, at that card's place, and as many cards were read as the pocket held, the unread card is that card. In the floor's transaction the
+  new card leaves by a `remove` row (`rematch`) and the pocket's card takes its place on the reject tray by the next row, a `rematch` correction. No
+  `ident_log` row is written on it: it keeps the identity it had, and the reading that said nothing stays on the removed card. `review_queue` lists
+  it because it lies on the reject tray; the service tells it from other cards there by those two rows. In every other case which card the unread one was is a person's to say: its old row goes `missing`.
 - **A re-verify that stops before its floor settles nothing (T-0291).** A jam, a fault, a loose card or a power cut
   stops it with its cards placed one reading at a time on the hold (and the spare), and the card in flight is logged
   the same way after `jam_cleared` or a restart. None of them is settled, and since that placement can be wrong (the
@@ -644,8 +650,8 @@ What is recorded while a card is in the air (picked but not yet placed) is secti
   - `exact` or `name_only`, or named by a person: a `checkout` row with no deck. Fed in again it is the oldest open checkout its reading allows
     (3.4), so it takes up its row (`return`).
   - `none`: a `remove` row, a write-off. Nothing is known by which a later reading could be matched to it, so the card fed in again is a new one, and
-    with the old row written off it is counted once. If a re-verify read a stored card as `none`, that card's own row is `missing` and is still
-    found by its printing.
+    with the old row written off it is counted once. If a re-verify read a stored card as `none` and could not tell which it was (3.4, T-0532), that card's own row is `missing` and is still
+    found by its printing; if it could, the card on the tray is that row, and leaves as the first kind.
   A `card_id` written off is not used again. A cycle that ends on this tray during the question adds one card to the row's `height_mm`.
 - R5 tracks printing and count only, so two copies of the same printing are interchangeable. When a
   card comes in through intake and is identified, the service reuses an existing `card_id` for the `intake`

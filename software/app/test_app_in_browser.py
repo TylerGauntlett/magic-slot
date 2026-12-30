@@ -722,6 +722,29 @@ def test_review_shows_the_machine_s_picture_beside_the_printings_or_says_there_i
     app.close()
 
 
+def test_a_card_a_check_could_not_read_says_so_under_its_own_name_and_can_be_named_another(chromium, filed):
+    """T-0532: a card whose printing was known, read as `none` in a check of its pocket, is on the reject tray under its own row."""
+    from test_jobs import ask, ended
+    from test_reverify_job import check, doubted
+    r, app = filed, App(chromium, filed, "unread")
+    first = ask(r, "GET", "/review")["items"][0]
+    ask(r, "POST", f"/cards/{first['card_id']}/identity", {"scryfall_id": first["guess"]})
+    pocket = r.do(lambda m: m._place(first["card_id"])[0])
+
+    def deaf(m):
+        real = m.station.identify
+        m.station.identify = lambda: {**real(), "outcome": "none", "id": None, "name": None, "candidates": [], "reason": "no card found"}
+    r.do(deaf)
+    ended(r, check(r, doubted(r, pocket)))
+    app.go("review")
+    row = app.page.locator(".card").filter(has_text="The machine could not read this card when it checked its pocket")
+    assert row.count() == 1
+    app.shot("unread")
+    row.get_by_role("button", name="Another card").click()
+    app.see("Which is it really?")
+    app.close()
+
+
 def test_a_card_that_is_out_or_missing_is_written_off_after_one_question(chromium, idle):
     from test_catalog_read import mixed, write
     r, app = idle, App(chromium, idle, "writeoff")

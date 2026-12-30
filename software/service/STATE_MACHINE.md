@@ -440,8 +440,9 @@ Cost, at the 12 s per move the twin assumes [assumed] plus about 7 s per card fo
 [derived in ADR-0013 from assumed speeds]: a 60-card pocket takes about 19 minutes by relocation and about 31 with
 the cards moved back. This is why the cheaper repairs of rules 2 and 6 come first.
 
-A card the camera cannot identify during a re-verify goes to the reject tray as a new, unidentified card, and its
-catalog row in the pocket ends up `missing`. The person resolves both in the review queue. The same holds for a
+A card the camera cannot identify during a re-verify goes to the reject tray as a new, unidentified card. At the floor it gets its own row
+back when only one card can be it (T-0532, below); otherwise its catalog row in the pocket ends up `missing`, and the person resolves
+both in the review queue. The same holds for a
 returned card read as `none` at intake: its checkout stays open. The soak's third table (section 9) counts both: they
 are the only duplicates left once matching uses candidates (`test_soak_with_wrong_best_guesses_catalogues_twice_only_cards_read_as_none`).
 
@@ -535,7 +536,7 @@ settles nothing; at the floor `_rematch` matches the readings again, all at once
    more than any other (T-0499; since T-0446 only where a reading fitted a corrected card's old misreading): a `name_only` reading may have taken
    an exact card's row, and that card's own reading then made a new card. The one no reading needs is removed
    (`test_a_card_made_because_another_reading_took_its_row_is_removed_at_the_floor`). A new card a person named meanwhile stays. A reading of
-   `none` is matched to nothing: it only keeps its place (`service_reverify_read` with no printing).
+   `none` is matched to nothing: it only keeps its place (`service_reverify_read` with no printing); what becomes of it follows item 6.
 2. **One minimum-cost assignment** (`pickplace.assign`, the Hungarian method, standard library only; a pocket holds
    at most 100 cards). A reading and a card must share a printing. The cost is lexicographic: an `exact` reading on a
    card not `exact` as its printing (T-0241's second pass); then a missing card rather than one of the pocket's (the
@@ -586,6 +587,20 @@ settles nothing; at the floor `_rematch` matches the readings again, all at once
    `test_what_happened_to_the_three_pockets_since_decides_whether_it_can_go_on`,
    `test_a_check_that_stopped_and_goes_on_still_tells_a_stray_from_the_corrected_card`,
    `test_a_catalog_made_before_the_readings_were_kept_opens_and_doubts_as_before`.
+
+**The one card that could not be read keeps its own row (T-0532).** After the match, `Machine._give_back` looks at a reading of `none` once more. If it is
+the only one, exactly one card of the pocket was taken by no reading, that card lay at the place of the `none`, and as many cards were read as the
+pocket held, then it is that card. The new card is removed (`remove`, `rematch`) and the old row takes its place on the reject tray (a `rematch`
+correction), with the identity it had and the new picture. The review list says so: "The machine could not read this card when it checked its pocket …"
+(`catalog_read.UNREAD`), until a person says which card it is. Two unread cards, a `none` at another place, a card more or fewer than the pocket held, and a
+new card that a person named or took away meanwhile change nothing: the old row goes `missing`, the new card waits for its name.
+What it gets wrong: a card taken out unseen, and a stray that cannot be read put exactly where it lay. The stray goes by the name of the card that was
+taken, on the reject tray, until a person looks at it; before, that card was `missing` and the stray had no name. Tests (`test_corrections.py`, `test_photos.py`):
+`test_the_one_card_that_could_not_be_read_keeps_its_own_row`, `test_the_only_card_of_a_pocket_that_could_not_be_read_keeps_its_row`,
+`test_two_cards_that_could_not_be_read_are_told_apart_by_nobody`, `test_an_unread_card_at_another_place_or_beside_a_card_too_many_is_nobodys`,
+`test_an_unread_card_a_person_named_or_took_during_the_check_stays_as_they_left_it`,
+`test_a_stray_that_cannot_be_read_in_the_place_of_a_card_taken_unseen_goes_by_that_cards_name_until_a_person_looks`,
+`test_a_card_a_check_could_not_read_keeps_its_name_and_shows_the_picture_that_said_nothing`.
 
 Tests: `test_a_reverify_matches_the_pockets_readings_to_its_cards_as_a_whole` (the mechanism in one pocket; fails on
 T-0241's code with a wrong settle), `test_two_name_only_partners_settle_nothing_when_the_stacks_order_and_the_ranks_disagree`,

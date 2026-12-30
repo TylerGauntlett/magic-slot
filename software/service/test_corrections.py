@@ -7,6 +7,7 @@ import csv
 import io
 import re
 import time
+from dataclasses import replace
 
 import pytest
 
@@ -223,6 +224,7 @@ def test_a_file_is_called_after_its_deck_in_plain_letters(running, name, called)
 # The machine alone, on the twin: `true` is what lies in a pocket, `scripted` what the camera says of it, best guess first.
 
 import catalog  # noqa: E402
+import catalog_read  # noqa: E402
 from pickplace import Machine, T  # noqa: E402
 from test_pickplace import A, B, C, INPUT, identity, scripted, setup  # noqa: E402
 
@@ -349,7 +351,7 @@ NONE = []                                                         # `scripted`: 
 @pytest.mark.parametrize("stops", [False, True])
 def test_two_corrected_cards_keep_their_places_under_a_card_that_could_not_be_read(stops):
     """T-0499: as above, with a third card on top that comes back as `none`. Its reading is kept for its place, so the two below it are
-    not one place off; also when the service starts again after it. The unread card is a new one on the reject tray, as ever."""
+    not one place off; also when the service starts again after it. The unread card has its own row, on the reject tray (T-0532)."""
     twin, m, cards = fed(["q", "p", "z"], [["p"], ["q"], ["z"]])
     say(m, cards[0], "q"), say(m, cards[1], "p")
     m._mark(A, "user")
@@ -360,8 +362,8 @@ def test_two_corrected_cards_keep_their_places_under_a_card_that_could_not_be_re
         assert m.db.execute("SELECT step, scryfall_id FROM service_reverify_read").fetchall() == [("new", None)]
         m = Machine(twin, m.db)
     assert m.reverify(A) == 3 - stops
-    assert catalog.replay(m.db)[A] == cards[:2] and [c for c, in m.db.execute("SELECT card_id FROM missing")] == [cards[2]]
-    assert catalog.replay(m.db)[m.reject] == [4] and identity(m, 4)[1] == "none" and count(m, "card") == 4
+    assert catalog.replay(m.db)[A] == cards[:2] and catalog.replay(m.db)[m.reject] == [cards[2]] and identity(m, cards[2])[:2] == ("z", "exact")
+    assert count(m, "missing") == 0 and count(m, "card") == 4 and identity(m, 4)[1] == "none" and cards_in(m) == 3
     assert count(m, "service_reverify_read") == 0 and m.suspect == set()
 
 
@@ -375,7 +377,105 @@ def test_a_card_is_settled_beside_one_that_could_not_be_read_at_its_own_place():
             twin.load(A, ["s"])
         check(twin, m, [NONE, ["y"], ["x"]] if stray else [["y"], NONE, ["x"]])
         assert [identity(m, c)[1] for c in (low, top)] == ["name_only" if stray else "exact"] * 2, stray
-        assert catalog.replay(m.db)[A] == [low, top] and [c for c, in m.db.execute("SELECT card_id FROM missing")] == [mid]
+        assert catalog.replay(m.db)[A] == [low, top] and [c for c, in m.db.execute("SELECT card_id FROM missing")] == [mid] * stray
+
+
+# ---- a card read as `none` gets its own row back at the floor (T-0532) ----
+
+def missing(m):
+    return [c for c, in m.db.execute("SELECT card_id FROM missing ORDER BY card_id")]
+
+
+def reviewed(m):
+    """{card: (outcome, reason)} as the Review screen has it."""
+    return {i["card_id"]: (i["outcome"], i["reason"]) for i in catalog_read.review(m.db, [], [])["items"]}
+
+
+@pytest.mark.parametrize("at", [0, 1, 2])                         # from the top
+@pytest.mark.parametrize("filed", [["z"], ["z", "w"], "named"])
+def test_the_one_card_that_could_not_be_read_keeps_its_own_row(at, filed):
+    true, first = ["x", "y"], [["x"], ["y"]]
+    true.insert(2 - at, "z"), first.insert(2 - at, ["w"] if filed == "named" else filed)
+    twin, m, cards = fed(true, first)
+    mine = cards[2 - at]
+    if filed == "named":
+        say(m, mine, "z")
+    twin.load(m.reject, ["old"])                                  # one an intake could not read lies on the tray already
+    with m.db:
+        m._move(m._new_card(None, None), "intake", None, m.reject, "reject")
+    catalog.rebuild_placement(m.db)
+    m._set_height(m.reject, T)
+    was = identity(m, mine)
+    reads = [[p] for p in reversed(true)]
+    reads[at] = NONE
+    check(twin, m, reads)
+    assert catalog.replay(m.db)[m.reject] == [4, mine] and missing(m) == [] and cards_in(m) == 4 and catalog.diff(twin, m.db).keys() <= {m.reject}
+    assert identity(m, mine) == was                               # what was known of it still is
+    assert [k for k, in m.db.execute("SELECT kind FROM move_log WHERE card_id = 5 ORDER BY seq")] == ["intake", "remove"] and identity(m, 5)[1] == "none"
+    assert reviewed(m)[mine] == (was[1], catalog_read.UNREAD) and catalog_read.UNREAD != reviewed(m)[4][1]
+    say(m, mine, "z")                                             # a person looked: from then on it is a card like any other on this tray
+    assert reviewed(m)[mine] == ("exact", catalog_read.why("exact", 0, None))
+    assert Machine(twin, m.db).state == "IDLE"
+
+
+def test_the_only_card_of_a_pocket_that_could_not_be_read_keeps_its_row():
+    """No reading is left for the match at all."""
+    twin, m, (card,) = fed(["x"], [["x"]])
+    check(twin, m, [NONE])
+    assert catalog.replay(m.db)[m.reject] == [card] and missing(m) == [] and cards_in(m) == 1 and A not in m.suspect
+
+
+def test_two_cards_that_could_not_be_read_are_told_apart_by_nobody():
+    twin, m, cards = fed(["x", "y", "z"], [["x"], ["y"], ["z"]])
+    check(twin, m, [NONE, ["y"], NONE])
+    assert missing(m) == [cards[0], cards[2]] and catalog.replay(m.db)[m.reject] == [4, 5] and catalog.replay(m.db)[A] == [cards[1]]
+
+
+def test_an_unread_card_at_another_place_or_beside_a_card_too_many_is_nobodys():
+    """A stray on top of the pile, and the card under it taken away unseen: the one `none` is not where that card lay. And with a card
+    nobody cataloged at the bottom the places prove nothing, although the one `none` is where the missing one lay."""
+    twin, m, (low, mid, top) = fed(["x", "z", "y"], [["x"], ["z"], ["y"]])
+    del twin.pockets[A].stack[1]
+    twin.load(A, ["s"])
+    check(twin, m, [NONE, ["y"], ["x"]])
+    assert missing(m) == [mid] and catalog.replay(m.db)[m.reject] == [4] and catalog.replay(m.db)[A] == [low, top]
+
+    twin, m, (low, top) = fed(["x", "z"], [["x"], ["z"]])
+    twin.pockets[A].stack.insert(0, replace(twin.pockets[A].stack[0], uid=99, printing="w"))
+    check(twin, m, [NONE, ["x"], ["w"]])
+    assert missing(m) == [top] and catalog.replay(m.db)[m.reject] == [3] and catalog.replay(m.db)[A] == [4, low]
+
+
+@pytest.mark.parametrize("meanwhile", ["named", "taken"])
+def test_an_unread_card_a_person_named_or_took_during_the_check_stays_as_they_left_it(meanwhile):
+    twin, m, (low, top) = fed(["x", "z"], [["x"], ["z"]])
+    m._mark(A, "user")
+    scripted(twin, [NONE, ["x"]])
+    m.reverify_begin(A, *m.scratch[:2])
+    assert m.reverify_one() == 1
+    if meanwhile == "named":
+        say(m, 3, "z")
+    else:
+        twin.pockets[m.reject].stack.clear()
+        with m.db:
+            m._move(3, "remove", m.reject, None, "taken")
+        catalog.rebuild_placement(m.db)
+        m._set_height(m.reject, 0.0)
+    assert m.reverify_one() == 1 and m.reverify_one() == 0
+    assert missing(m) == [top] and catalog.replay(m.db).get(m.reject, []) == ([3] if meanwhile == "named" else [])
+
+
+def test_a_stray_that_cannot_be_read_in_the_place_of_a_card_taken_unseen_goes_by_that_cards_name_until_a_person_looks():
+    """The one case it gets wrong: somebody took `z` out and put `s` exactly where it lay, and `s` cannot be read. The catalog says that `z` lies
+    on the reject tray. The review list says that nothing was read there, and the person's answer makes the row the card's."""
+    twin, m, (low, mid, top) = fed(["x", "z", "y"], [["x"], ["z"], ["y"]])
+    card = twin.pockets[A].stack[1]
+    twin.pockets[A].stack[1] = replace(card, uid=99, printing="s")
+    check(twin, m, [["y"], NONE, ["x"]])
+    assert catalog.replay(m.db)[m.reject] == [mid] and identity(m, mid)[0] == "z" and missing(m) == [] and cards_in(m) == 3 == twin.count()
+    assert reviewed(m) == {mid: ("exact", catalog_read.UNREAD)}
+    say(m, mid, "s")
+    assert catalog.diff(twin, m.db) == {} and reviewed(m)[mid][1] != catalog_read.UNREAD
 
 
 def test_a_card_made_because_another_reading_took_its_row_is_removed_at_the_floor():
