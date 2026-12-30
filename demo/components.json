@@ -4525,6 +4525,10 @@
    "reason": "alternative part: barbed tee assortment, used only if the pump's ports need soft tube; S-014 is drawn"
   },
   {
+   "bom_id": "S-091",
+   "reason": "alternative part: a resistor for the pump's speed wire, used only if B-002 step 3 ends in state C (T-0565 added the row)"
+  },
+  {
    "bom_id": "S-034",
    "reason": "tool: digital calipers"
   },

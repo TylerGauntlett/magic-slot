@@ -50,7 +50,9 @@ Delivered by O-003 (its bench subset, ⚑):
 | Cable ties, 4 in | S-076 | 4 | Steps 47 and 48: two at the foot of each test piece |
 | M3 × 10 socket screws; M3 thin nuts | F-003; F-005 | 2; 2 | The head's own: cage to mount plate, from below into the plate's two larger six-sided pockets |
 | M2 × 10 socket screws; M2 nuts | F-008; F-009 | 3; 3 | The head's own: two hold the switch, one is the third screw of cage to plate, into the small pocket at the left |
-| Lever connectors, WAGO 221-412 | S-058 | 1 pack | Step 36's pull test only; the machine's joins use the same part |
+| Lever connectors, WAGO 221-412 | S-058 | 1 pack | Step 36's pull test, and step 3's state C if it comes to that; the machine's joins use the same part |
+| Lever connector, three wires, WAGO 221-413 | S-060 | 1 | Step 3, states B and C: it joins `PWM` to one of the pump's own two wires. The machine then keeps it |
+| Resistor, 10 kΩ, 1/4 W, bag of 20 | S-091 | 1 | Step 3, **state C only**. Brown, black, orange, gold; check one with the multimeter: 9.5 to 10.5 kΩ |
 | Thread-forming screws M3 × 8; thread-cutting screws M2.5 × 6 | F-006; F-012 | 4; 2 | Step 36 (g): tried in the board's and the sensor's holes, not driven into anything. Machine lines, not in the bench subset: skip (g) if only the subset was ordered |
 | Reach idler bearing, F623 | S-053 | 1 | Step 36 (i): its flange, by the calipers. As above |
 
@@ -214,8 +216,8 @@ check again.
    - **A. `PWM` open**, insulated, as setup D left it. Write it down, whether it runs or not.
    - **B. `PWM` joined to the pump's `GND` wire**, at the pump, both going to −. If it stands still so, that harms nothing: a speed signal is at 0 V part of the time anyway `[assumed]`.
    - **Then choose.** Only one of them runs: that one. Both run the same (currents within a tenth): A. Both run, one harder: the harder one.
-   - **C. Only if it runs in neither:** join `PWM` to the pump's `Vm` wire **through a 10 kΩ resistor, never directly**. An input made for 5 V may not survive 24 V. No resistor in hand: stop here and write
-     that down. If it does not run in C either: stop, write it down; `elec` looks again.
+   - **C. Only if it runs in neither:** join `PWM` to the pump's `Vm` wire **through a 10 kΩ resistor (S-091), never directly**. An input made for 5 V may not survive 24 V. The pump's `Vm`, the wire to + and
+     one leg of the resistor go into one S-060; the other leg and `PWM` go into one S-058. Fold a leg back on itself first if the lever does not hold it, and tape the bare legs. If it does not run in C either: stop, write it down; `elec` looks again.
 
    Insulate the joint and leave the wire so for every later step. The maker's 0.17 A is for the pump working at full speed (ADR-0002 Amendment 1), so it is what the **chosen** state should come near in step 4 with the cup
    blocked; with the port open it may be less `[assumed]`. A pump that is far under it and pulls weakly is running slowly: write it down. If the meter can hold a peak, write down the pump's at
@@ -719,7 +721,7 @@ and in `[gcode_button wall_end]`:
 Restart. Press the lever all the way and let it go, at about one press a second, in ten rounds of 100 counted by
 hand; type `PRESSES` after each round. Each round should add exactly 100 to both counts: write down any round that
 does not, and by how much. 1,000 presses take about 20 minutes. If the counts slip, ADR-0019's fix is a 3.3 kΩ
-resistor from 3.3 V to the input (1 mA): fit one at the header and run the ten rounds again.
+resistor from 3.3 V to the input (1 mA; three S-091 side by side are 3.3 kΩ): fit one at the header and run the ten rounds again.
 ADR-0019 decision 9 put this count in stage 1. It sits here because stage 1 never powers the board, and the count is
 only worth having at the board's own pull-up current (finding T-0277, judgment call). It needs nothing from stage 2
 but the flashed board, so it can run as soon as J to L are done, before the lift is built.
