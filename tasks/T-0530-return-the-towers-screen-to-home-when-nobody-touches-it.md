@@ -3,13 +3,13 @@ id: T-0530
 title: Return the tower's screen to Home after two minutes without a touch, as the wireframes say
 lane: app
 phase: F1
-status: todo
+status: claimed
 priority: 3
 model: opus
 depends_on: [T-0521]
 needs: none
 outputs: [software/app/web/app.js, software/app/test_app_in_browser.py, lanes/app/findings/T-0530.md]
-claimed_by:
+claimed_by: R-20261230-1924-worker-T-0530
 ---
 
 ## Goal
