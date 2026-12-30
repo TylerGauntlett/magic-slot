@@ -23,17 +23,9 @@ Gates ticked: G0, G1, G2
 
 ## Ready
 
-- `T-0524` [demo] P2 — Make room in the walk-through's page before the next piece makes it too large
-- `T-0539` [cad] P2 — Draw the gantry plate of the kit that is bought, with its two middle-row holes, and have B-002 step 45 measure what its page leaves out
-- `T-0540` [bom] P2 — Read the four rows that pass 30 days by 2027-01-10 and those due by 2027-01-25, or move them to pages that can be read
+- `T-0536` [demo] P2 — Draw the air parts on the page as they are, with the pump and valve recognisable at their published sizes
 - `T-0541` [cad] P2 — Draw the valve's two screw holes in the board deck and move the pump's collars in, from the published sizes, and put the screws in the register
-- `T-0507` [sim] P3 — Run the commands of the first-build page on the simulated machine, as they are printed
-- `T-0508` [vision] P3 — Set the photo station's focus for a card the pick head has bowed, and check the reader on one
-- `T-0509` [mech] P3 — Say whether the top guide rail stays up with both struts beside one column off, and whether tape is enough to hold the posts
-- `T-0510` [docs] P3 — Name the first-build bench page at the nine guide steps it reads, and close chapter 0's two open marks on the print plan
-- `T-0511` [sys] P3 — Bring the release manifest's status column up to date, and hold it by a check so it cannot go stale before the order point
-- `T-0512` [sys] P3 — Let the order point's OP-7 read a lane report's "not yet shown" note in every wording in use
-- `T-0513` [elec] P3 — Narrow ICD-02 section 7's assumed "no other piece is in the way" to what the drawing now shows, and keep it true by a check
+- `T-0552` [cad] P2 — Make the lights regulator's seat fit its real case, 58.4 mm deep with its rail feet, and give the jack and the Pi's plug their real room
 - `T-0514` [bom] P3 — Decide whether the cover magnets (S-041) move to a seller already in the order, now that a stronger grade passes the cover sums
 - `T-0515` [mech] P3 — Hold the printed rack's teeth against the steady push at a jam and the blow when the track motor slips
 - `T-0518` [sim] P3 — Count the pick's chance error and a tray's own 2 mm, with its sign, in where the twin's held card hangs
@@ -47,9 +39,16 @@ Gates ticked: G0, G1, G2
 - `T-0530` [app] P3 — Return the tower's screen to Home after two minutes without a touch, as the wireframes say
 - `T-0531` [qa] P3 — Hold the calibration figures that the bench pages and thresholds quote to their sources, by a check
 - `T-0532` [app] P3 — Give a card the camera could not read its own row back at the pocket's floor, when only one card can be it
+- `T-0537` [sys] P3 — Have the order point count the bought parts that only the demo's list places
 - `T-0538` [fw] P3 — Warn when the pinned card data falls behind the newest published index, and move the pin when there is a newer one
+- `T-0542` [docs] P3 — Hold the chapter numbers the app names to the guides' headings, by a check
 - `T-0543` [elec] P3 — Take prices and stock counts out of ICD-02, or hold them to the register by a check
 - `T-0544` [vision] P3 — Say whether a 2 GB Pi still holds recognition beside the screen's browser, now that the browser's size is measured in CI
+- `T-0547` [app] P3 — Let the camera's scale and focus follow the machine at calibration, and keep both over a restart
+- `T-0548` [vision] P3 — Say why some real cards are found 4 to 7 mm off at the camera's calibration, and which five cards a person should use
+- `T-0550` [qa] P3 — Put B-001, B-002 and B-007 where a reader of the release alone can open them, or say that the first builder has the repository
+- `T-0551` [docs] P3 — Say how the wire labels are printed and wrapped, so their text can still be read on thin wires
+- `T-0553` [fw] P3 — Keep the Pi install test's refusal step from meeting a git lock, so the order point's reading is not red by accident
 
 ## F0
 
@@ -542,13 +541,13 @@ Gates ticked: G0, G1, G2
 | [T-0504](tasks/T-0504-bring-the-demo-reports-not-yet-shown-section-up-to-date.md) | demo | done |  | Bring the demo report's "What it does not show yet" up to date, and fail the build on a shared number's source with two owners |
 | [T-0505](tasks/T-0505-read-the-magnets-grade-and-the-covers-weights-from-one-place.md) | cad | done |  | Read the magnets' grade from one place in the three scripts that use it, and the covers' weights from the drawing |
 | [T-0506](tasks/T-0506-order-the-black-filament-the-slicer-counts.md) | bom | done |  | Count the filament spools from the slicer's grams, so the parts list holds the black PLA the print plan needs |
-| [T-0507](tasks/T-0507-run-the-first-build-pages-commands-on-the-simulated-machine.md) | sim | ready |  | Run the commands of the first-build page on the simulated machine, as they are printed |
-| [T-0508](tasks/T-0508-set-the-focus-and-check-the-reader-on-a-bowed-card.md) | vision | ready |  | Set the photo station's focus for a card the pick head has bowed, and check the reader on one |
-| [T-0509](tasks/T-0509-say-whether-the-top-rail-stays-up-with-both-struts-beside-a-column-off.md) | mech | ready |  | Say whether the top guide rail stays up with both struts beside one column off, and whether tape is enough to hold the posts |
-| [T-0510](tasks/T-0510-name-b-007-at-the-guides-steps-and-close-chapter-0s-print-plan-marks.md) | docs | ready |  | Name the first-build bench page at the nine guide steps it reads, and close chapter 0's two open marks on the print plan |
-| [T-0511](tasks/T-0511-bring-the-release-manifests-status-column-up-to-date.md) | sys | ready |  | Bring the release manifest's status column up to date, and hold it by a check so it cannot go stale before the order point |
-| [T-0512](tasks/T-0512-let-op-7-read-a-reports-not-yet-shown-note-in-any-wording.md) | sys | ready |  | Let the order point's OP-7 read a lane report's "not yet shown" note in every wording in use |
-| [T-0513](tasks/T-0513-narrow-icd-02-section-7s-assumed-for-the-drawn-way-out-of-the-bins.md) | elec | ready |  | Narrow ICD-02 section 7's assumed "no other piece is in the way" to what the drawing now shows, and keep it true by a check |
+| [T-0507](tasks/T-0507-run-the-first-build-pages-commands-on-the-simulated-machine.md) | sim | done |  | Run the commands of the first-build page on the simulated machine, as they are printed |
+| [T-0508](tasks/T-0508-set-the-focus-and-check-the-reader-on-a-bowed-card.md) | vision | done |  | Set the photo station's focus for a card the pick head has bowed, and check the reader on one |
+| [T-0509](tasks/T-0509-say-whether-the-top-rail-stays-up-with-both-struts-beside-a-column-off.md) | mech | done |  | Say whether the top guide rail stays up with both struts beside one column off, and whether tape is enough to hold the posts |
+| [T-0510](tasks/T-0510-name-b-007-at-the-guides-steps-and-close-chapter-0s-print-plan-marks.md) | docs | done |  | Name the first-build bench page at the nine guide steps it reads, and close chapter 0's two open marks on the print plan |
+| [T-0511](tasks/T-0511-bring-the-release-manifests-status-column-up-to-date.md) | sys | done |  | Bring the release manifest's status column up to date, and hold it by a check so it cannot go stale before the order point |
+| [T-0512](tasks/T-0512-let-op-7-read-a-reports-not-yet-shown-note-in-any-wording.md) | sys | done |  | Let the order point's OP-7 read a lane report's "not yet shown" note in every wording in use |
+| [T-0513](tasks/T-0513-narrow-icd-02-section-7s-assumed-for-the-drawn-way-out-of-the-bins.md) | elec | done |  | Narrow ICD-02 section 7's assumed "no other piece is in the way" to what the drawing now shows, and keep it true by a check |
 | [T-0514](tasks/T-0514-decide-whether-the-magnets-move-to-a-seller-already-in-the-order.md) | bom | ready |  | Decide whether the cover magnets (S-041) move to a seller already in the order, now that a stronger grade passes the cover sums |
 | [T-0515](tasks/T-0515-hold-the-printed-racks-teeth-at-a-slip.md) | mech | ready |  | Hold the printed rack's teeth against the steady push at a jam and the blow when the track motor slips |
 | [T-0516](tasks/T-0516-search-each-wall-from-its-top-with-the-whole-head-in-the-twin.md) | sim | done |  | Search each pocket wall from its top inward when calibrating, and let the twin's touch meet the whole head |
@@ -559,7 +558,7 @@ Gates ticked: G0, G1, G2
 | [T-0521](tasks/T-0521-open-the-app-on-the-towers-screen-when-the-pi-starts.md) | app | done |  | Open the app full screen on the tower's screen when the Pi starts, and turn its backlight off while the page is dark |
 | [T-0522](tasks/T-0522-take-the-touch-at-a-piles-edge-out-of-b-002.md) | qa | done |  | Take the touch at a pile's edge out of B-002, and retire the script behind it |
 | [T-0523](tasks/T-0523-say-how-long-the-calibration-takes-now-wherever-a-person-reads-it.md) | app | ready |  | Say how long the calibration takes now, wherever a person or the app reads it |
-| [T-0524](tasks/T-0524-make-room-in-the-walk-throughs-page.md) | demo | ready |  | Make room in the walk-through's page before the next piece makes it too large |
+| [T-0524](tasks/T-0524-make-room-in-the-walk-throughs-page.md) | demo | done |  | Make room in the walk-through's page before the next piece makes it too large |
 | [T-0525](tasks/T-0525-put-the-held-carts-three-open-questions-into-b-002-and-b-007.md) | qa | ready |  | Put the held cart's three open questions into B-002 and B-007, and say what TH-F12 asks at four columns |
 | [T-0526](tasks/T-0526-keep-the-readme-pictures-job-from-timing-out-on-a-screenshot.md) | demo | ready |  | Keep the README pictures' job from running out of time on a screenshot |
 | [T-0527](tasks/T-0527-send-b-002s-slope-touch-to-a-pocket-that-has-a-slope.md) | qa | ready |  | Send B-002's touch on a slope to a pocket that has a slope, and say how far its wall may reach |
@@ -569,15 +568,25 @@ Gates ticked: G0, G1, G2
 | [T-0531](tasks/T-0531-hold-the-calibration-figures-on-the-bench-pages-to-their-sources.md) | qa | ready |  | Hold the calibration figures that the bench pages and thresholds quote to their sources, by a check |
 | [T-0532](tasks/T-0532-give-an-unread-card-its-own-row-back-at-the-floor.md) | app | ready |  | Give a card the camera could not read its own row back at the pocket's floor, when only one card can be it |
 | [T-0534](tasks/T-0534-settle-what-the-pump-and-valve-run-on.md) | mech | done |  | Settle what the pump and the valve run on, or name a pair whose 24 V rating is published, before the one order |
-| [T-0535](tasks/T-0535-draw-the-boards-and-the-power-parts-as-they-are.md) | demo | todo | waits on T-0524 | Draw the boards and the power parts on the page as they are, not as boxes |
-| [T-0536](tasks/T-0536-draw-the-air-parts-as-they-are.md) | demo | todo | waits on T-0524 | Draw the air parts on the page as they are, with the pump and valve recognisable at their published sizes |
-| [T-0537](tasks/T-0537-have-the-order-point-count-the-bought-parts-cad-does-not-place.md) | sys | todo | waits on T-0512 | Have the order point count the bought parts that only the demo's list places |
+| [T-0535](tasks/T-0535-draw-the-boards-and-the-power-parts-as-they-are.md) | demo | done |  | Draw the boards and the power parts on the page as they are, not as boxes |
+| [T-0536](tasks/T-0536-draw-the-air-parts-as-they-are.md) | demo | ready |  | Draw the air parts on the page as they are, with the pump and valve recognisable at their published sizes |
+| [T-0537](tasks/T-0537-have-the-order-point-count-the-bought-parts-cad-does-not-place.md) | sys | ready |  | Have the order point count the bought parts that only the demo's list places |
 | [T-0538](tasks/T-0538-warn-when-the-card-datas-pin-falls-behind-the-newest-index.md) | fw | ready |  | Warn when the pinned card data falls behind the newest published index, and move the pin when there is a newer one |
-| [T-0539](tasks/T-0539-draw-the-gantry-kit-that-is-bought.md) | cad | ready |  | Draw the gantry plate of the kit that is bought, with its two middle-row holes, and have B-002 step 45 measure what its page leaves out |
+| [T-0539](tasks/T-0539-draw-the-gantry-kit-that-is-bought.md) | cad | done |  | Draw the gantry plate of the kit that is bought, with its two middle-row holes, and have B-002 step 45 measure what its page leaves out |
 | [T-0541](tasks/T-0541-draw-the-valves-screws-and-the-pumps-collars.md) | cad | ready |  | Draw the valve's two screw holes in the board deck and move the pump's collars in, from the published sizes, and put the screws in the register |
-| [T-0542](tasks/T-0542-hold-the-chapter-numbers-the-app-names-to-the-guides-headings.md) | docs | todo | waits on T-0510 | Hold the chapter numbers the app names to the guides' headings, by a check |
+| [T-0542](tasks/T-0542-hold-the-chapter-numbers-the-app-names-to-the-guides-headings.md) | docs | ready |  | Hold the chapter numbers the app names to the guides' headings, by a check |
 | [T-0543](tasks/T-0543-take-prices-and-stock-out-of-icd-02-or-hold-them-to-the-register.md) | elec | ready |  | Take prices and stock counts out of ICD-02, or hold them to the register by a check |
 | [T-0544](tasks/T-0544-say-whether-a-2-gb-pi-still-holds-recognition-beside-the-screens-browser.md) | vision | ready |  | Say whether a 2 GB Pi still holds recognition beside the screen's browser, now that the browser's size is measured in CI |
+| [T-0545](tasks/T-0545-stop-the-service-when-the-stop-comes-while-it-starts.md) | app | done |  | Stop the service when the stop comes while it is starting, and have the install test wait for the screen's unit |
+| [T-0546](tasks/T-0546-run-the-pick-rigs-scripts-against-the-simulated-machine.md) | sim | todo | waits on T-0525, T-0527 | Run the pick rig's scripts and commands from B-002 against real Klipper and Moonraker on the simulated board |
+| [T-0547](tasks/T-0547-let-the-cameras-scale-and-focus-follow-the-machine.md) | app | ready |  | Let the camera's scale and focus follow the machine at calibration, and keep both over a restart |
+| [T-0548](tasks/T-0548-say-why-some-cards-are-found-millimetres-off-at-the-cameras-calibration.md) | vision | ready |  | Say why some real cards are found 4 to 7 mm off at the camera's calibration, and which five cards a person should use |
+| [T-0549](tasks/T-0549-hold-the-first-build-lines-to-b-007-and-name-it-in-the-manual.md) | docs | todo | waits on T-0542, T-0529 | Hold the guides' first-build lines to B-007's readings by a check, and let the user manual's tags name B-007 |
+| [T-0550](tasks/T-0550-put-the-bench-pages-where-a-reader-of-release-can-open-them.md) | qa | ready |  | Put B-001, B-002 and B-007 where a reader of the release alone can open them, or say that the first builder has the repository |
+| [T-0551](tasks/T-0551-say-how-the-wire-labels-are-printed-and-wrapped.md) | docs | ready |  | Say how the wire labels are printed and wrapped, so their text can still be read on thin wires |
+| [T-0552](tasks/T-0552-make-the-lights-regulators-seat-fit-its-real-case.md) | cad | ready |  | Make the lights regulator's seat fit its real case, 58.4 mm deep with its rail feet, and give the jack and the Pi's plug their real room |
+| [T-0553](tasks/T-0553-keep-the-install-tests-refusal-step-from-meeting-a-git-lock.md) | fw | ready |  | Keep the Pi install test's refusal step from meeting a git lock, so the order point's reading is not red by accident |
+| [T-0554](tasks/T-0554-sweep-the-bought-parts-at-their-real-shapes.md) | sim | todo | waits on T-0536, T-0552 | Sweep the bought parts at their real shapes in CI, not as the boxes their seats keep |
 
 ## F2
 
@@ -594,4 +603,4 @@ Gates ticked: G0, G1, G2
 | [T-0044](tasks/T-0044-check-picker-clearance-across-the-whole.md) | sim | dropped |  | Check picker clearance across the whole wall |
 | [T-0502](tasks/T-0502-re-read-every-price-that-passes-30-days.md) | bom | done |  | Re-read every price that passes 30 days before the order point, and the order page's "Re-read before ordering" list |
 | [T-0533](tasks/T-0533-find-stock-for-the-gantry-kits-and-the-joint-contacts.md) | bom | done |  | Find a source in stock for the lift's gantry kits and the joint contacts, and re-read the rows that pass 30 days by 2027-01-10 |
-| [T-0540](tasks/T-0540-read-the-rows-that-pass-30-days-in-january.md) | bom | ready |  | Read the four rows that pass 30 days by 2027-01-10 and those due by 2027-01-25, or move them to pages that can be read |
+| [T-0540](tasks/T-0540-read-the-rows-that-pass-30-days-in-january.md) | bom | done |  | Read the four rows that pass 30 days by 2027-01-10 and those due by 2027-01-25, or move them to pages that can be read |
