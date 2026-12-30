@@ -3,7 +3,7 @@ id: T-0556
 title: Settle the pump's five wires, and say what its speed wire does when open and when grounded, before 24 V goes on it
 lane: elec
 phase: F1
-status: claimed
+status: review
 priority: 2
 model: opus
 depends_on: [T-0536]

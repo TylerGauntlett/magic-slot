@@ -30,7 +30,7 @@ Delivered by O-003 (its bench subset, ⚑):
 | Item | ID | Qty | Notes |
 | --- | --- | --- | --- |
 | Bellows suction cup, Schmalz 10.01.06.00086, silicone, M5 thread | S-005 | 2 | One spare. Lip about 10.4 mm across `[assumed: finding T-0022]` |
-| 24 V vacuum pump, Kamoer KVP04-1.1-24 | S-007 | 1 | Port sizes, plug and wire colours are not published: step 1 records them. **Not the 12 V version**: step 1 reads the label |
+| 24 V vacuum pump, Kamoer KVP04-1.1-24 | S-007 | 1 | Port sizes and plug are not published: step 1 records them. **It should have five wires**: step 1 and D say what each is. **Not the 12 V version**: step 1 reads the label |
 | 24 V 3-way valve, Clippard EV-3-24 | S-089 | 1 | Ports `IN` and `OUT`, #10-32; the vent is the small hole in its top |
 | Push-in fitting, #10-32 thread to 4 mm (5/32 in) tube, SMC KQ2H03-32A | S-090 | 2 | Into the valve's two ports, snug by hand and a little more: its maker allows 9 in-lb (1 N·m) at most |
 | Vacuum sensor with plugs, SparkFun Qwiic MicroPressure SEN-16476 (MPRLS), I2C address 0x18 | S-049 | 1 | **The machine's own sensor** (ADR-0019), so the bench tests the part that is built in. Its port takes tube of 2.5 mm inside diameter, as S-011 is `[verified in ADR-0019]`. No soldering |
@@ -159,9 +159,22 @@ while True:
 **C. Power.** Plug the adapter into one S-033 and, before anything else is connected, measure across its two screw
 terminals with the multimeter: about 24 V. Mark which terminal is + `[assumed: the centre pin is +]`. Unplug.
 
-**D. Pump**: only after step 1 has read its label. Its two wires to + and −, **red to +** `[assumed]`: its motor is brushless, and the wrong way round
-may kill it. If step 1 found other colours or more than two wires, look for a + on the label first. Use jumper wires pushed into the plug if they
-fit; if not, cut the plug off and strip 6 mm (the board takes bare wire later anyway `[assumed]`).
+**D. Pump**: only after step 1 has read its label. Everything unplugged. Its motor is brushless, and the wrong way round may kill it.
+**Go by the words on your pump's label, never by a colour alone, and never by the colours in the manual of another Kamoer pump** (its sister HDVP1 has green and yellow the other way round).
+
+| On the label | Colour on the photographed pump | Now |
+| --- | --- | --- |
+| `Vm` | red | to **+** |
+| `GND` | black | to **−** |
+| `PWM` (speed input) | white | **to nothing, insulated.** Step 3 decides about it |
+| `FG` (speed output) | yellow `[assumed: half cut off in the picture]` | to nothing, insulated |
+| `NC` ("do not connect") | green | to nothing, insulated |
+
+`[verified: https://www.electronicscomp.com/kamoer-24v-0.17a-1100ml-min-mini-vacuum-pump, 2026-12-30]`. Use jumper wires pushed into the plug if they fit; the holes you do not use then stay
+empty. If not, cut the plug off, one wire at a time, and strip 6 mm of `Vm` and `GND` only (the board takes bare wire later anyway `[assumed]`). **Wrap the end of every wire
+you do not use in tape by itself**, so that no two can touch. Leave the white one long enough to strip later.
+**If your label differs:** other colours, same words: follow the words. Only two wires: red to +, black to −, and step 3 has only its state A. No words for the wires, words that are not in this table,
+or a wire whose colour the label does not name: connect nothing, photograph the label and the wires, and stop here.
 
 **E. Valve**: one wire, either of the two, to −. Leave the other free: touching it to + switches the valve. That is your "release" key.
 
@@ -191,11 +204,22 @@ check again.
    plug on its wires and the wire colours. Also:
    - **The pump's underside**: is it flat, round, or ribbed? Its length and width, and a photo from below with the ruler beside it. The machine stands
      it on four rubber feet; `cad` draws the seat from this.
-   - **The pump's wires**: how many, and is one marked + (red, a stripe, a sign)? The way round matters. **The valve's**: is one marked? Its maker says nothing of a plus.
+   - **The pump's wires**: how many (five are expected), and for each its colour and **what the label calls it**; a photo of the label. The label is partly in Chinese: 黑 black, 红 red, 黄 yellow,
+     白 white, 绿 green, 蓝 blue. Setup D has what each is for. Never go by another pump's colours. **The valve's wires**: is one marked? Its maker says nothing of a plus.
    - **How long** the pump's and the valve's wires are, from the body to the plug (mm).
 2. Wire and plumb as in A to H above.
-3. With the multimeter in series, measure the current of the pump alone, then of the valve alone, at 24 V. About 0.17 A and 0.03 A are expected (ADR-0002
-   Amendment 1). If the meter can hold a peak, write down the pump's at the start too. Over 0.5 A running: unplug, and write it down.
+3. With the multimeter in series, measure the current of the valve alone at 24 V (about 0.03 A), then of the pump alone. **The pump first has to show what its `PWM` wire
+   (white) wants**: nobody publishes it, and its maker's other pumps differ. **Unplug the adapter from the wall and wait 10 seconds before you move any wire.** For A to C pull the
+   tube off the pump's sucking port. In each state: plug in, does it run, the current with the port open, and how hard does it pull at a fingertip? Ten seconds each. Then the tube goes back on.
+   - **A. `PWM` open**, insulated, as setup D left it. Write it down, whether it runs or not.
+   - **B. `PWM` joined to the pump's `GND` wire**, at the pump, both going to −. If it stands still so, that harms nothing: a speed signal is at 0 V part of the time anyway `[assumed]`.
+   - **Then choose.** Only one of them runs: that one. Both run the same (currents within a tenth): A. Both run, one harder: the harder one.
+   - **C. Only if it runs in neither:** join `PWM` to the pump's `Vm` wire **through a 10 kΩ resistor, never directly**. An input made for 5 V may not survive 24 V. No resistor in hand: stop here and write
+     that down. If it does not run in C either: stop, write it down; `elec` looks again.
+
+   Insulate the joint and leave the wire so for every later step. The maker's 0.17 A is for the pump working at full speed (ADR-0002 Amendment 1), so it is what the **chosen** state should come near in step 4 with the cup
+   blocked; with the port open it may be less `[assumed]`. A pump that is far under it and pulls weakly is running slowly: write it down. If the meter can hold a peak, write down the pump's at
+   the start too. Over 0.5 A running, in any state: unplug, and write it down.
 4. Pump on. Check which valve state grips (by its drawing: with its wire on +): block the cup with a fingertip and watch `vac.py` with the valve
    wire off and then on +. Write down which state gives the lower reading ("grip") and which lets it rise ("vent").
    Record three readings of each: **pump off** (the air), then gripping with the cup open, with the cup blocked, and (in step 6) with a card on the cup.
@@ -421,8 +445,9 @@ Added by T-0239: two things to read before anything big is printed or cut.
 
 | ID | Measurement | Pass mark | Result |
 | --- | --- | --- | --- |
-| — | **The words on the pump's and the valve's labels: 24 V on both?** Pump port outside diameters (mm); its plug; wire colours; the pump's underside (shape, size, photo); a plus on the valve's wires?; length of both pairs of wires (mm) | record only: `cad` draws the pump's seat, `elec` settles the valve's plus and the two leads `W06`, `W07` | |
-| — | Pump current, running and at the start; valve current at 24 V (mA) | record only; about 170 and 28 expected, the board allows 500 and 210 | |
+| — | **The words on the pump's and the valve's labels: 24 V on both?** Pump port outside diameters (mm); its plug; **how many wires, and each one's colour and name on the label**; the pump's underside (shape, size, photo); a plus on the valve's wires?; length of both pairs of wires (mm) | record only: `cad` draws the pump's seat, `elec` settles the valve's plus and the two leads `W06`, `W07` | |
+| — | Pump current, running and at the start; valve current at 24 V (mA) | record only; about 170 (in the chosen state of `PWM`, cup blocked) and 28 expected, the board allows 500 and 210 | |
+| — | Step 3: the pump with `PWM` open (A), on its `GND` (B), and, only if neither runs, on its `Vm` through 10 kΩ (C): runs or not, current (mA), pull; which one you chose | record only: `elec` writes the chosen one into ICD-02 section 8, `docs` into the guide | |
 | — | Which valve state grips | record only | |
 | — | `vac.py` in open air (kPa) | record only; 95 to 103 expected | |
 | TH-P19 | Sensor reading, pump off; then how far under it: cup open / cup blocked / card on cup (kPa, three each) | cup open **at most 5 kPa** under the pump-off reading; blocked and card-on **at least 20 kPa** under it, every reading. A miss: `app` moves the machine's 10 kPa line to midway between the two; under 10 kPa apart, `mech` looks at the head | |
@@ -624,7 +649,8 @@ HE0, FAN0 or FAN1; 24 V on; Klipper ready. Multimeter on DC volts. For each of H
 (`lights`): (i) red probe on the output's contact marked +, black probe on the − screw of S-033: write down the
 reading with the output off, then after `SET_PIN PIN=<name> VALUE=1`, then `SET_PIN PIN=<name> VALUE=0`.
 (ii) Both probes across the output's two contacts, the same three readings. Expected: (i) about 24 V in both states
-(+ is fixed at 24 V); (ii) about 0 V off and 24 V on (the board switches the − lead). Only then connect the pump to
+(+ is fixed at 24 V); (ii) about 0 V off and 24 V on (the board switches the − lead). Only then connect the pump (its `PWM` wire as step 3
+chose, still on the pump's own `GND` or `Vm` wire: **never on a ground of the board**, because HE0 switches the pump's minus) to
 HE0, the valve to FAN0 and (if B-001's strips are on the bench) the regulator to FAN1, + to +. The light strip never
 goes on a fan output directly (finding T-0052).
 If the strips hang on FAN1 through the regulator and B-001's stand and camera are beside them, one more look: does the machine's camera program wait long enough
