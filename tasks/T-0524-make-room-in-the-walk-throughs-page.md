@@ -4,7 +4,7 @@ title: Make room in the walk-through's page before the next piece makes it too l
 lane: demo
 phase: F1
 status: todo
-priority: 3
+priority: 2
 model: opus
 depends_on: []
 needs: none

@@ -132,7 +132,7 @@ owner's assumption cannot work.**
 | Prefix | Means | Allocated by | Example |
 | --- | --- | --- | --- |
 | `B-nnn` | **Bench request**, and nothing else. Also the evidence tag `[measured: B-nnn]` | the task that writes the request | B-002 |
-| `S-nnn` | **Sourced part**: anything bought | `bom` | S-007, the pump and valve set |
+| `S-nnn` | **Sourced part**: anything bought | `bom` | S-007, the pump |
 | `P-nnn` | **Printed part** | `cad` | P-003, the pick head |
 | `F-nnn` | **Fastener** | `bom` | — |
 
@@ -158,7 +158,7 @@ owner's assumption cannot work.**
 | S-004 | 5 V white LED strip, 4000 K, CRI ≥ 90 | B-001 P-04 |
 | S-005 | Bellows cup, 13 mm, Schmalz 10.01.06.00086 | B-002 V-01 |
 | S-006 | Bellows cup, 16 mm, SMC ZPT16BS-B5 | B-002 V-02 |
-| S-007 | 24 V pump and valve set, Opulo | B-002 V-03 |
+| S-007 | 24 V pump (Opulo's pump and valve set until 2026-12-29; now Kamoer KVP04-1.1-24, and the valve is S-089: ADR-0002 Amendment 1) | B-002 V-03 |
 | S-008 | Comparison pump, Adafruit 4699 | B-002 V-04 |
 | S-009 | Comparison valve, DFRobot DFR0866 | B-002 V-05 |
 | S-010 | Pressure sensor, Adafruit 3965 MPRLS | B-002 V-06 |

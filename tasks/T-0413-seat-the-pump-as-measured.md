@@ -6,7 +6,7 @@ phase: F1
 status: todo
 priority: 3
 model: opus
-depends_on: [T-0412]
+depends_on: [T-0412, T-0541]
 needs: bench:B-002
 outputs: [cad/parts/bin_shell.py, cad/tests/, lanes/cad/findings/T-0413.md]
 claimed_by:
@@ -14,7 +14,8 @@ claimed_by:
 
 ## Goal
 
-The pump stands on something that suits its shape. Its maker hangs it in two rubber bands and gives no size; the drawing guesses a flat underside on four rubber feet.
+The pump stands on something that suits its shape. Since T-0534 it is Kamoer's KVP04-1.1-24, 61 × 27 × 27 mm with a round motor; the drawing guesses a flat underside on four rubber feet. T-0541 does what the published
+sizes allow before the order, the valve's screws included; this task does what only the measured pump can settle.
 
 ## Context
 

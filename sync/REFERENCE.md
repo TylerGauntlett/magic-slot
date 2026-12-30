@@ -276,3 +276,18 @@ Figures live in the files named here; read the file, do not copy from this page.
   connectors at real height in `base_layout.py` (T-0484). **Parts list:** filament rows counted from `cad/sliced.json`, six black spools;
   `bin_shell_io` is the grey bin (T-0506). **CI:** `sim e2e` replays one Klipper per processor, 6 to 7 of its 20 min (T-0496);
   `release checks` has 10 min and fails when its baseline cannot be read (T-0485).
+- **Settled by the 12 merges of 2026-12-29, afternoon and evening (detail in each lane's newest RECORD status note):** **Air:** the pump
+  is Kamoer KVP04-1.1-24 (S-007, brushless: its wires have a way round), the valve Clippard EV-3-24 (S-089) with three fittings (S-090);
+  ADR-0002 Amendment 1, ICD-02 values, B-002 step 1 (T-0534). The valve's screws and the pump's collars are T-0541. **Parts list:** 107
+  lines, 32 sellers; S-024 is VXB's gantry kit, S-051 from a UK shop (T-0502, T-0533); `bom prices` reads every register row's own page
+  on one dispatch. **Magnets:** the grade is stated once, `GRADE` in `lanes/cad/magnet_pull.py`; the covers' weights are held within 2 g
+  of the drawing (`cad/tests/test_covers.py`); T-0459's N52 table reads 2.8 % high: use `lanes/cad/findings/T-0505.md` (T-0505).
+  **Calibration:** `cad / build` runs the job on the twin against the drawn head's solids and fails when anything but the cup's lip lands
+  first or within 1.0 mm `[assumed]` (`cad/parts/_head_scan.py`, T-0517). **Service:** `track_slips` is read after every travel that
+  changed level; a travel that misses the track switch is `home_failed` (`software/service/test_track_look.py`, ICD-03 sections 2 to 4,
+  ICD-05 3.11; T-0519). A pocket check keeps the place of a card read as `none` (`service_reverify_read.scryfall_id` may be NULL;
+  `pickplace._keep_read`, `_rematch`; an older catalog is changed at start-up; T-0499). **Screen:** the install sets up
+  `card-catalog-screen` (`cage` and Chromium on the app's machine page; the backlight goes off, not dim; `test-install.sh` 5b; T-0521).
+  **Card data:** newer data comes only with a newer release until after the first build (C-2471; ICD-06 section 5's button stays "Not
+  built"; T-0500). **Guide:** step 17.10 coils the spare motor cable on three saddles, 14.7 squares the beam (T-0503). **Bench:** B-002
+  has no step 11c and no TH-P22 (T-0522). **Demo:** `demo/build.py --check` fails on an interfaces-index row with two owners (T-0504).

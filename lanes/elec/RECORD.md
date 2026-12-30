@@ -3,6 +3,8 @@
 Status: Proposed
 Reviewed by Tyler: no (ticked in `human/GATES.md`; nothing waits on it)
 
+> **Status note (R-20261229-2135-synthesizer, 2026-12-29, evening).** No elec task merged. **T-0534 (mech) wrote ADR-0002 Amendment 1: the pump and the valve are parts whose 24 V is published (Kamoer KVP04-1.1-24, Clippard EV-3-24); ICD-02's values and this report's part table follow, no pin or output changed.** The pump is brushless and has a way round: B-002 step 1 reads both labels before power. Ready: T-0513 (ICD-02 section 7), T-0543 (new: prices and stock counts out of ICD-02, or held to the register; section 6 still quotes S-051 at its old seller).
+
 > **Status note (R-20261229-0122-synthesizer, 2026-12-29).** Merged: T-0459 (partly met). **No headline changed.** An N52 magnet passes every cover-sensor, cover-hold and tray-hold row at both ends of its range (`lanes/elec/scripts/magnet_grades.py`, by hand; table in `findings/T-0459.md`), so S-041 may change seller. **N48 stays the grade; nothing is switched.** Unscaled, the tower lid at N52's strongest is 0.35 N over its 15 N mark `[assumed]`; TH-V1 weighs it on the build. `cover_sensor.py` reads one `GRADE`; cad's and mech's scripts follow in T-0505, and bom decides the seller in T-0514. Ready: T-0513 (ICD-02 section 7's "no other piece is in the way" narrowed to what the drawing shows, held by a check).
 
 > **Status note (R-20261227-1757-synthesizer, 2026-12-27, evening).** No elec task merged. **Headline decision 3's count is about 80 soldered joints, was 76 (T-0478: the light strips' leads are soldered); its rule stands and the report says 80.** ICD-02 changed no pin, socket or label and stays marked ready. Ready: T-0459, the lane's last task.
@@ -98,9 +100,9 @@ adapter.
 | Machine power | Mean Well GST90A24-P1M adapter: 24 V, 3.75 A, 90 W | $30.80 | [verified: https://www.onlinecomponents.com/en/mean-well/gst90a24p1m-48203268.html, 2026-12-01] |
 | Pi power | Official Raspberry Pi USB-C supply: 5.1 V, 3 A | $16.00 | [verified: https://sparkfun.com/products/15448, 2026-12-01] |
 | **Subtotal, this lane's choices** | | **$120.65** | [derived: 44.99 + 3 × 9.62 + 30.80 + 16.00] |
-| Vacuum pump and release valve (chosen by `mech`) | Opulo LumenPnP pump and valve set, both 24 V, leads already attached | $40.00 | [verified: https://www.opulo.io/products/vacuum-pump-and-valve-set, 2026-12-01] |
+| Vacuum pump and release valve (chosen by `mech`) | Kamoer KVP04-1.1-24 and Clippard EV-3-24, both 24 V (ADR-0002 Amendment 1, T-0534; Opulo's $40.00 set is no longer sold) | $75.20 + $41.18 | [verified: https://www.icolorpro.com/products/kvp04-1-1-24-ink-pump, 2026-12-29], [verified: https://aheinfo.com/product/clippard-ev-3-24-elec-valve/, 2026-12-29] |
 | Vacuum sensor ("is a card on the cup?") | Adafruit 3965 MPRLS | $29.95 | [verified: https://www.adafruit.com/products/3965, 2026-12-01] |
-| **Total with the vacuum parts** | | **$190.60** | [derived: 120.65 + 40.00 + 29.95] |
+| **Total with the vacuum parts** | | **$266.98** | [derived: 120.65 + 116.38 + 29.95] |
 
 Before shipping and tax, US prices (call C-02). Not yet priced: mains cord, barrel-plug adapter, USB cable, wire,
 connectors, the light strip's regulator, cable chain. The camera and lights belong to the `vision` report.
@@ -122,8 +124,8 @@ Power budget on the 24 V adapter:
 | Load | Watts | Tag |
 | --- | --- | --- |
 | Three motors, 10 W each | 30 | [assumed] allowance; coil heating alone is 3.2 W each [derived from the verified 1.6 Ω at an assumed 1.0 A] |
-| Pump | 12 | [assumed]; the maker publishes no current |
-| Valve | 5 | [assumed]; same |
+| Pump | 12 | allowance; the pump itself takes 5 W [verified: https://shop12456.sfstatic.io/upload_dir/shop/slangepumper/catalogues/Kamoer-OEM-Catalogue-2025.pdf, 2026-12-29] (p. 30) |
+| Valve | 5 | allowance; the valve itself takes 0.67 W [verified: https://www.clippard.com/part/EV-3-24, 2026-12-29] |
 | Lights | 5 | [assumed] allowance; the chosen strip needs about 1.4 W [derived: ICD-02 section 1, T-0240] |
 | Board | 3 | [assumed] |
 | **Total** | **55 of 90 W** | [derived]; 39 % spare against a target of 25 % |
