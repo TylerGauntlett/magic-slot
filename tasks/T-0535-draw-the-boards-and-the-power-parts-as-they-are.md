@@ -3,13 +3,13 @@ id: T-0535
 title: Draw the boards and the power parts on the page as they are, not as boxes
 lane: demo
 phase: F1
-status: todo
+status: claimed
 priority: 2
 model: opus
 depends_on: [T-0524]
 needs: none
 outputs: [cad/bought/, demo/components.json, lanes/demo/RECORD.md, lanes/demo/findings/T-0535.md]
-claimed_by:
+claimed_by: R-20261230-0207-worker-T-0535
 ---
 
 ## Goal
