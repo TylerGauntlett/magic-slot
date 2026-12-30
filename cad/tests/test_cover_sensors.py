@@ -290,3 +290,14 @@ def test_the_post_still_stands_with_the_pocket_in_its_foot(wall):
         weak += 2.0 / n * math.sin(math.pi * z / S.POST_H) ** 2 / i
     carries = math.pi ** 2 * (S.E_PLA / S.CREEP) / weak / S.POST_H ** 2
     assert in_bar >= in_pocket and carries / S.post_n >= 2.0, (in_pocket, above, carries / S.post_n)
+
+
+def test_the_pocket_opens_no_line_of_sight_and_a_hole_in_its_skin_would_be_seen(wall):
+    """`verify()` looks through the back as far as the posts' backs. Here the same look at one post, whole and with a 4 mm hole."""
+    x, y1 = B.W, B.FRAME_Y1
+    lo, hi = (x - 14.0, B.Y_BACK - 0.1, -B.BASE_H), (x + 14.0, y1, B.COVER_TOP - 1.0)
+    depths = tuple(0.1 + d for d in B.WALL_DEPTHS) + (y1 - lo[1] - B.POST_SKIN / 2,)
+    near = {t: s for t, s in wall.items() if B._touch(B._bb(B.box(lo[0], hi[0], lo[1], hi[1], lo[2], hi[2])), B._bb(s))}
+    assert B.see_through(lo, hi, 1, list(near.values()), depths) < 0.1
+    holed = dict(near, frame0=near["frame0"] - B._cyl_y(x - 5.0, 40.0, B.Y_BACK, y1 + 1, 2.0))
+    assert B.see_through(lo, hi, 1, list(holed.values()), depths) > 5.0

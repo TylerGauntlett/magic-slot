@@ -439,6 +439,7 @@ BASE_CH_X = W - 6.0           # 210: their middle; between the deck (to x 201) a
 BASE_CH_Y0 = 82.0             # mm the groove's front end: the lead's sleeved joints lie on the floor in front of it (ICD-02, T-0400)
 # The plug's pocket in the post's foot (ICD-02 section 6 "The plug's room", T-0362; drawn by T-0309). x from the seam, z from the foot.
 PLUG_POCKET = (8.0, 4.0, 55.0)   # mm wide, deep, tall: x -10 to -2, y 241 to 245 [assumed: B-006 step 3.12 measures the joined plug]
+POST_SKIN = POST_T - PLUG_POCKET[1]   # 2: what is left of the post behind the pocket, y 245 to 247
 PLUG_SOLE = 3.0               # mm of foot left under the pocket: without it the post would stand on the left-hand base with a few mm2
 PLUG_NOTCH_FOOT = (4.0, 2.0)  # mm wide, deep: the lead's way up through the sole, open to the front; 0.5 a side and in depth over the base's channel
 PLUG_LIP = (1.2, 3.0)         # mm the lip on the pocket's left edge: along x, and its front face behind y 241 (the back cover's inner side is 244)
@@ -3076,8 +3077,9 @@ def verify():
     front_depths = (0.05, 0.5, 1.3, 2.5, 3.4, 4.5, SHELL + CLIP_Y1 + 0.4)   # wall, pane, clip, neck, and behind the clip slots
     cols = [lo[0]] + [c * W for c in range(nx + 1)] + [hi[0]]                # checked one module column at a time
     back_y0 = LIP_Y0 - 0.1                                                     # the covers, and the lid lip behind their heads
-    back_depths = (0.1 + LIP_T / 2,) + tuple(hi[1] - SHELL - back_y0 + d for d in WALL_DEPTHS)
-    faces = {"front": (1, lo[1], lo[1] + SHELL + CLIP_Y1 + 0.5, front_depths), "back": (1, back_y0, hi[1], back_depths),
+    back_depths = (0.1 + LIP_T / 2,) + tuple(hi[1] - SHELL - back_y0 + d for d in WALL_DEPTHS) + (posts - back_y0 - POST_SKIN / 2,)
+    # The back is looked through to the posts' backs, 3 mm behind the covers: the plug's pocket is closed there, at y 245 to 247 (T-0309).
+    faces = {"front": (1, lo[1], lo[1] + SHELL + CLIP_Y1 + 0.5, front_depths), "back": (1, back_y0, posts, back_depths),
              "left": (0, lo[0], lo[0] + SHELL, WALL_DEPTHS), "right": (0, hi[0] - SHELL, hi[0], WALL_DEPTHS),
              "bottom": (2, lo[2], lo[2] + SHELL, WALL_DEPTHS), "top": (2, hi[2] - SHELL, hi[2], WALL_DEPTHS)}
     import screen_frame as SF                                                  # the screen's screws and display close what
