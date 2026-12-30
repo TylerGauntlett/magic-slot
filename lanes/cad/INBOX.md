@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0391: draw C9: the flat's three holes become slots 3.4 × 4.5 (1.1 mm toward the front), the rail 3.0 mm from the flat's front end, the clamp's ribs and post (`pick_head.py` `LUG_Y` 5.5 to 19.5), `belt_length()` on the pitch line. → see `lanes/mech/findings/T-0391.md`
 - from T-0399: the board tray needs a fixing that stays inside the 3 mm floor (neither M3 × 8 nor M3 × 6 does); → see `lanes/docs/findings/T-0399.md`
 - from T-0400: the input/output bin needs three holes for the trays' wires, 8 × 6 mm in one line above z 70: in its left end wall and in the webs at x 72 and 144, and a way to thread them (the hollow is closed on top) → see `lanes/elec/findings/T-0400.md`
 - from T-0301: the lift's home switch cannot be fitted or set as drawn (`beam_root.py`, `z_home_cradle`): the screw heads face the beam's edge 2 mm away. → see `lanes/docs/findings/T-0301.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0513: a change of a bin, a strut, the rail, a frame or the prop that closes the way out of column 2 turns `elec cables` red, by name. → see `lanes/elec/findings/T-0513.md`
 - from T-0536: `CUP_THREAD` is 5.0, verified, so `CUP_TOP` is 21; → see `lanes/demo/findings/T-0536.md`
 - from T-0541: T-0413 keeps only what the measured pump settles: its underside, its round end, its ports. → see `lanes/cad/findings/T-0541.md`
+- from T-0515: the rack's root is a sharp corner in the drawing; → see `lanes/mech/findings/T-0515.md`
