@@ -452,6 +452,7 @@ def opening(*a):                                 # on the machine's thread, whil
 def running(self, **kw):
     stop("before uvicorn")
     if moment == "event loop":
+        sys.modules["uvloop"] = None             # Debian's uvicorn brings it, and its loop has no such step
         asyncio.Handle._run = first
     return run(self, **kw)
 
@@ -480,7 +481,8 @@ sys.exit(serve.main())
 def test_a_stop_at_any_moment_of_the_start_ends_it(tmp_path, moment):
     p = subprocess.Popen([sys.executable, "-c", STOPPED_AT, moment, "--hardware", "twin", "--folder", str(tmp_path), "--host", "127.0.0.1",
                           "--port", "0"], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, env={**os.environ, "PYTHONPATH": str(HERE)})
-    began = None
+    late = threading.Timer(30, p.kill)                           # a stop that is never sent fails here instead of waiting for ever
+    late.start()
     try:
         said = ""
         while "STOP" not in said:
@@ -490,6 +492,7 @@ def test_a_stop_at_any_moment_of_the_start_ends_it(tmp_path, moment):
         began = time.monotonic()
         rest = p.communicate(timeout=10)[0]                      # today's start takes under 1 s here; systemd kills it after 30 s
     finally:
+        late.cancel()
         with contextlib.suppress(OSError):
             p.kill()
         p.communicate()

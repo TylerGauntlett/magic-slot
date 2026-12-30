@@ -3,7 +3,7 @@ id: T-0545
 title: Stop the service when the stop comes while it is starting, and have the install test wait for the screen's unit
 lane: app
 phase: F1
-status: claimed
+status: review
 priority: 2
 model: opus
 depends_on: [T-0507]
