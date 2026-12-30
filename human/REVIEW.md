@@ -387,6 +387,9 @@ is in [`human/calls/CALLS.md`](calls/CALLS.md).
 | **C-2556** | A misfit an open task owns (T-0554) | Allowed up to a stated size, and red once the task is done | Red until it is fixed, which stops every other pull request | One table entry |
 | **C-2557** | The lift's home lever, which rides on every level's ceiling (T-0554) | Goes through the moves pressed down; no clearance is reported for it | Leave the lever out of the sweep | One rule in `as_bought.py` |
 | **C-2558** | The wrong places on the page (T-0554) | Moved now, though T-0559 was to do it | List them as known misfits until then | None |
+| **C-2559** | What stops the plunger after 4 mm (T-0557) | The hub's top on the carriage's steel face: no part added | A 10 mm washer between cup and neck, stopping under the cage: works without the carriage, but adds a part and a second joint that can leak | Reprint the plunger (3.5 g), buy a washer |
+| **C-2560** | Where the extra 1 mm of thread goes (T-0557) | A longer neck; the lip stays where it was | Leave the print and let the lip sit 1 mm higher, then move the twin, the posts and the lift's figures | Reprint the plunger, and re-run every check that uses the lip |
+| **C-2561** | How the fitting may stand once screwed in (T-0557) | Any turn is safe | Tell the builder which way the button must point | None |
 
 <!-- calls:previous -->
 The run before: C-2489 to C-2527, in [`human/calls/CALLS.md`](calls/CALLS.md).
