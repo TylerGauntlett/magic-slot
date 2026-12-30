@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0460: step 23.3's "or not at all": if the switch does not click with the stop at its lowest, the tower stands high; → see `lanes/cad/findings/T-0460.md`
 - from T-0461: T-0363, T-0414, T-0419, T-0442: assembly chapters 9 to 24 are 11 to 26 (noted in each task). → see `lanes/docs/findings/T-0461.md`
 - from T-0303: the three guides are now public as drafts and follow `main`; → see `lanes/demo/findings/T-0303.md`
 - from T-0464: the manual's `home_failed` row (in T-0467); → see `lanes/mech/findings/T-0464.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0502: assembly steps 4.2 and 4.5 name S-007 as one set; → see `lanes/bom/findings/T-0502.md`
 - from T-0500: the manual's chapter 10 says how newer card data is put on, without a new step number; → see `lanes/app/findings/T-0500.md`
 - from T-0534: assembly step 4.2 names S-089 and its `OPEN` says why the tie no longer suits the valve; → see `lanes/mech/findings/T-0534.md`
+- from T-0509: chapter 19 says the lids hold the rail; → see `lanes/mech/findings/T-0509.md`
