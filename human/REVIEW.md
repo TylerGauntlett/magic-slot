@@ -359,6 +359,7 @@ is in [`human/calls/CALLS.md`](calls/CALLS.md).
 
 | # | Call | Chose | Alternative | Cost to switch later |
 | --- | --- | --- | --- | --- |
+| **C-2531** | Where the cover magnets are bought (T-0514) | Stay at Apex, N48, $10.99 and a parcel of its own | West3D's N52 disc, about $1.49 less, with stiffer lids and a diameter nobody has confirmed | One register row, one word (`GRADE`), five figures in ICD-02, and ICD-01 and ADR-0018, any time before the order |
 
 <!-- calls:previous -->
 The run before: C-2489 to C-2527, in [`human/calls/CALLS.md`](calls/CALLS.md).

@@ -3,13 +3,13 @@ id: T-0514
 title: Decide whether the cover magnets (S-041) move to a seller already in the order, now that a stronger grade passes the cover sums
 lane: bom
 phase: F1
-status: todo
+status: done
 priority: 3
 model: opus
 depends_on: [T-0505]
 needs: none
 outputs: [lanes/bom/findings/T-0514.md]
-claimed_by:
+claimed_by: R-20261230-0641-worker-T-0514
 ---
 
 ## Goal
