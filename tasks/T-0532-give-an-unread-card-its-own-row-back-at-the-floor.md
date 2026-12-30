@@ -3,7 +3,7 @@ id: T-0532
 title: Give a card the camera could not read its own row back at the pocket's floor, when only one card can be it
 lane: app
 phase: F1
-status: claimed
+status: review
 priority: 3
 model: opus
 depends_on: [T-0499]

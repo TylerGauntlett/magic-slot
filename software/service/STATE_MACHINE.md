@@ -1194,15 +1194,18 @@ answer, one case with no known cause, or a trusted pocket with another number of
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 50% | 100% | 85.83 | **0.00** | 0.05 | 0.60 | 0.60 | 0.00 | 0.00 | 0.05 | **0.00** |
 | 100% | 100% | 169.82 | **0.00** | 0.05 | 0.60 | 0.60 | 0.00 | 0.00 | 0.05 | **0.00** |
-| 50% | 80% | 85.83 | **0.00** | 0.17 | 3.60 | 1.45 | 2.33 | 0.00 | 0.00 | **0.00** |
-| 100% | 80% | 169.82 | **0.00** | 0.12 | 2.88 | 1.45 | 1.55 | 0.00 | 0.00 | **0.00** |
+| 50% | 80% | 85.83 | **0.00** | 0.17 | 2.83 | 0.68 | 2.33 | 0.00 | 0.00 | **0.00** |
+| 100% | 80% | 169.82 | **0.00** | 0.12 | 2.10 | 0.68 | 1.55 | 0.00 | 0.00 | **0.00** |
+| *T-0499's code:* 50% | 80% | 85.83 | 0.00 | 0.17 | 3.60 | 1.45 | 2.33 | 0.00 | 0.00 | 0.00 |
+| *T-0499's code:* 100% | 80% | 169.82 | 0.00 | 0.12 | 2.88 | 1.45 | 1.55 | 0.00 | 0.00 | 0.00 |
 | *T-0451's code:* 100% | 80% | 169.82 | 0.00 | 0.23 | 2.88 | 1.45 | 1.55 | 0.00 | 0.00 | 0.10 |
 | *before T-0451:* 50% | 100% | 85.83 | 0.00 | 0.50 | 0.62 | 0.60 | 0.00 | 0.00 | 0.05 | 0.48 |
 | *before T-0451:* 100% | 100% | 169.82 | 0.00 | 2.05 | 0.62 | 0.60 | 0.00 | 0.00 | 0.05 | 2.03 |
 | *before T-0451:* 50% | 80% | 85.83 | 0.00 | 0.80 | 3.65 | 1.45 | 2.38 | 0.00 | 0.00 | 0.68 |
 | *before T-0451:* 100% | 80% | 169.82 | 0.00 | 1.75 | 2.90 | 1.45 | 1.70 | 0.00 | 0.00 | 1.51 |
 
-The first four rows are this code [simulated: T-0499 run R-20261229-1344, 40 seeds]; T-0451's other three rows are the same to the digit. T-0451 counted two more causes,
+The first four rows are this code [simulated: T-0532 run R-20261230-2222, 40 seeds]: with T-0532 an unread card seldom has a second row; the two rows at 100 % repeated are
+T-0499's to the digit, because there a card that was read once is never `none` later. T-0499's rows are its run R-20261229-1344. T-0451's other three rows are the same to the digit. T-0451 counted two more causes,
 *row lent at the floor* and *beside a card read as none*. T-0499 closed both, so a case of either is wrong now; in the older rows they are added to the last column.
 
 - **No answer is undone, and an answered card that kept its place is found there again**, but for the causes in the table. Before T-0451 two answered cards of one pocket that were each
