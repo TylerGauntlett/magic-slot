@@ -37,3 +37,7 @@ After this task the service sends it after every 100 cards, still at every job's
 - `look_every` (B-002 settles both numbers). The firmware's macros.
 
 Created by R-20261230-1517-reviewer (2026-12-30) from the review of T-0520 (#796).
+
+## Amendment (R-20261230-1704-synthesizer, 2026-12-30)
+
+From the review of T-0520: `TIMES.md` reads 31 min, not 30, for 100 cards onto both levels of an 85 % full three-column wall (the firmware's look at the track was missing from the figure). If this task changes that time again, correct every page that quotes it (`human/REVIEW.md` is the synthesizer's; B-002's TH-T1 text stands).
