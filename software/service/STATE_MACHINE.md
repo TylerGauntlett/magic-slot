@@ -1102,6 +1102,32 @@ service changed in between.
   card the camera could not read; on `main` 38 of 214 were not.
 - **About one card a run more settles** (0.9 to 1.5): a pocket with an unread card in it counts as read when that card's place is known.
 
+**T-0532: the same 40 seeds with the one unread card's row given back at the floor, against `main` at d1674bc6.** [simulated: T-0532 run
+R-20261230-2222, `python3 software/service/soak_report.py physical --seeds 40 --strict` on both; wrong-guess rates and the share read as `none` [assumed]]
+
+| wrong best guess (share of name_only), printings in the wall | cards | name_only readings with a wrong best guess | phantom missing | duplicates | open checkouts | none on the reject tray | settled by an exact re-read | wrong settles | suspect after | storage pockets wrong by candidates |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 0% | 304.40 | 0.00 | 0.90 | 1.25 | 0.35 | 3.33 | 76.05 | **0.00** | 0.00 | 0.05 |
+| 50% | 305.35 | 155.47 | 0.90 | 1.25 | 0.35 | 3.33 | 75.05 | **0.00** | 0.00 | 0.05 |
+| 100% | 305.57 | 313.32 | 0.90 | 1.25 | 0.35 | 3.33 | 74.10 | **0.00** | 0.00 | 0.05 |
+| *`main`:* 0% | 304.40 | 0.00 | 4.05 | 4.40 | 0.35 | 6.47 | 75.67 | 0.00 | 0.00 | 0.05 |
+| *`main`:* 50% | 305.35 | 155.47 | 4.05 | 4.40 | 0.35 | 6.47 | 74.67 | 0.00 | 0.00 | 0.05 |
+| *`main`:* 100% | 305.57 | 313.32 | 4.05 | 4.40 | 0.35 | 6.47 | 73.72 | 0.00 | 0.00 | 0.05 |
+
+Cards left over at a floor that read a card as `none`, a run, the same at every rate (the report's second table, `test_pickplace.count_unread`):
+
+| | one, at the place of the only `none` | that, but a card more or fewer was read | one, the `none` at another place | several cards or several `none` |
+| --- | --- | --- | --- | --- |
+| *`main`* | 3.12 | 0.00 | 0.03 | 0.47 |
+| this code | 3.15 | 0.00 | 0.03 | 0.40 |
+
+- **Three of four phantom missing cards were of the first kind** (3.12 of 4.05), and every one of those, 125 in 40 runs, was the card it was taken
+  for. They have one row now. What is left is mostly two unread cards in one pocket (0.40 a run); where the other 0.5 come from was not traced.
+- **The soak has no strays put exactly in the place of a card taken unseen**, so 125 of 125 says nothing about that case (section 6).
+- **A wrong settle came up on the way, at 50 % in seed 27, and is closed.** A lost card that no longer was lost made a pocket count as wholly read, and
+  the match then settled a card by an `exact` card's first claim. It fails on `main` too, in a pocket of three cards; section 6, step 4 has the rule. The rule
+  costs one settle in 40 runs at 50 %, that one.
+
 *About T-0291's table:*
 
 - **One wrong settle is left at 50 % and the same one at 100 %, seed 6; it is right by the card at its place.** A
