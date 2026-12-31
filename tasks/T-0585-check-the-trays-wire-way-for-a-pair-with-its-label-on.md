@@ -3,13 +3,13 @@ id: T-0585
 title: Check the tray switches' wire way for a pair with its label on, or name the place where the label must sit
 lane: cad
 phase: F1
-status: todo
+status: claimed
 priority: 2
 model: opus
 depends_on: [T-0551]
 needs: none
 outputs: [cad/parts/bin_shell.py, cad/tests/, lanes/cad/findings/T-0585.md]
-claimed_by:
+claimed_by: R-20261231-1136-worker-T-0585
 ---
 
 ## Goal
