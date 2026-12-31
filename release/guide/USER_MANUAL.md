@@ -753,7 +753,7 @@ The install checks the new data before it uses it and keeps the data it replaces
 **To put on newer card data**, when cards of a new set come back on the reject tray or lack their printing: let the
 machine finish its job, and do what "To use a newer release" says, near the end of the setup guide. The Pi needs the internet for it. The
 machine moves by itself when the install starts its service again, so keep every cover closed and your hands out. A line of
-step 3.5's install says what happened:
+that install says what happened:
 
 | The line starts with | What it means |
 | --- | --- |
