@@ -3,7 +3,7 @@ id: T-0551
 title: Say how the wire labels are printed and wrapped, so their text can still be read on thin wires
 lane: docs
 phase: F1
-status: review
+status: done
 priority: 2
 model: opus
 depends_on: [T-0540]
