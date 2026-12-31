@@ -361,6 +361,10 @@ is in [`human/calls/CALLS.md`](calls/CALLS.md).
 
 | # | Call | Chose | Alternative | Cost to switch later |
 | --- | --- | --- | --- | --- |
+| **C-2616** | Whether a bought part only the page's list places must be drawn as it is before you order (T-0537) | Yes: you asked for lifelike parts, and a box means nobody has settled the shape | Let such a part stay a box, since cad's manifest is complete without it | One condition in `op4()` and a paragraph in ADR-0023 |
+| **C-2617** | Whether those parts must also move into cad's manifest, as ADR-0023 first said (T-0537) | No: a check that holds the place is enough, and each part's is listed by name | Give all twelve an instance in cad | A cad task for twelve parts; then `HELD` empties |
+| **C-2618** | A part the page draws twice, plain over real (the track pinion) (T-0537) | OP-4 says so and stays met: the part's shape is known | Not met until the page is tidied | One line in `op4()` |
+| **C-2619** | Wires, tubes and cords (T-0537) | Not judged by OP-3 or OP-4: they are lines at their own thickness, not boxes | Ask for a model of each | A rule for what a wire's model is, then a model per run |
 
 <!-- calls:previous -->
 The run before: C-2573 to C-2615, in [`human/calls/CALLS.md`](calls/CALLS.md).

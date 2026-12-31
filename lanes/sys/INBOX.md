@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0324: ICD-04 gained two error codes, a `stopped_because` value, an object and a path before the freeze; → see `lanes/app/findings/T-0324.md`
 - from T-0336: `cad.yml` and `sim-klipper.yml` gain `lanes/elec/scripts/lift_current.py` in their paths, because `section_check.py` imports it now and the board check asks for it → see `lanes/mech/findings/T-0336.md`
 - from T-0341: ADR-0008 section 1 says `MAGIC_SLOT_HARDWARE` defaults to `twin`; → see `lanes/app/findings/T-0341.md`
 - from T-0162: `release/MANIFEST.md`'s Setup guide row says which chapters are written (changed on review) → see `lanes/docs/findings/T-0162.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0512: a dated status note may quote the "not shown" words again; → see `lanes/sys/findings/T-0512.md`
 - from T-0514: the queued line about the magnets in `human/REVIEW.md` section 3 can go; → see `lanes/bom/findings/T-0514.md`
 - from T-0554: `collide.json` has a new block `as_bought` (`interferences`, `allowed`, `boxes`, `assumed`). → see `lanes/sim/findings/T-0554.md`
+- from T-0537: `human/REVIEW.md` section 3's OP-4 row and the digest can drop "the script reads one of the two lists that place parts (T-0537)" → see `lanes/sys/findings/T-0537.md`
