@@ -3,13 +3,13 @@ id: T-0558
 title: Hold the vacuum tee standing on the deck, and draw how the tube turns into the fitting at the head
 lane: cad
 phase: F1
-status: todo
+status: claimed
 priority: 2
 model: opus
 depends_on: [T-0541, T-0557]
 needs: none
 outputs: [cad/parts/bin_shell.py, cad/parts/pick_head.py, lanes/cad/findings/T-0558.md]
-claimed_by:
+claimed_by: R-20261231-0418-worker-T-0558
 ---
 
 ## Goal
