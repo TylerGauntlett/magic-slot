@@ -3,7 +3,7 @@ id: T-0558
 title: Hold the vacuum tee standing on the deck, and draw how the tube turns into the fitting at the head
 lane: cad
 phase: F1
-status: claimed
+status: review
 priority: 2
 model: opus
 depends_on: [T-0541, T-0557]
