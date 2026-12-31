@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # What the machine's programs take of the Pi's memory, all at once (T-0544). Needs an arm64 Linux with Docker, best a GitHub runner
-# (ubuntu-24.04-arm): `bash lanes/vision/pi_memory/run.sh` from the repository's folder, about 10 min. No workflow starts it; the run
+# (ubuntu-24.04-arm): `bash lanes/vision/pi_memory/run.sh` from the repository's folder, about 8 min. No workflow starts it; the run
 # whose figures finding T-0544 uses is named there.
 # It puts both install scripts on a clean Debian 13, as fw-pi-install and service-install do, and starts Klipper (its controller simulated),
 # Moonraker, the service with the real index, and the screen's browser, drawing into memory. measure.sh then reads them.
