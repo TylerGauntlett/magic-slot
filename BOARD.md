@@ -23,17 +23,9 @@ Gates ticked: G0, G1, G2
 
 ## Ready
 
-- `T-0542` [docs] P2 — Hold the chapter numbers the app names to the guides' headings, by a check
-- `T-0550` [qa] P2 — Put B-001, B-002 and B-007 where a reader of the release alone can open them, or say that the first builder has the repository
-- `T-0551` [docs] P2 — Say how the wire labels are printed and wrapped, so their text can still be read on thin wires
-- `T-0558` [cad] P2 — Hold the vacuum tee standing on the deck, and draw how the tube turns into the fitting at the head
-- `T-0561` [cad] P2 — Round the roots of the printed rack's teeth, before the machine's bases are printed
-- `T-0563` [demo] P2 — Draw the cup's fitting and the tee as SMC's round type, which is the type on the order
-- `T-0581` [elec] P2 — Settle how the cover loop's 28 AWG wire goes into a lever connector, and take its way round the deck wall into cable_runs.py
-- `T-0537` [sys] P3 — Have the order point count the bought parts that only the demo's list places
-- `T-0538` [fw] P3 — Warn when the pinned card data falls behind the newest published index, and move the pin when there is a newer one
-- `T-0543` [elec] P3 — Take prices and stock counts out of ICD-02, or hold them to the register by a check
-- `T-0544` [vision] P3 — Say whether a 2 GB Pi still holds recognition beside the screen's browser, now that the browser's size is measured in CI
+- `T-0586` [cad] P2 — Make the air tube's bow at the pick head softer, or show that it may stay, before the head is ordered and printed
+- `T-0591` [elec] P2 — Fold the Pi's 28 AWG jumper wires in three as well, or say on the maker's word why in half is enough
+- `T-0592` [mech] P2 — Count the corner at the printed rack's root in section_check.py, and say what B-006 step 4.12 has to settle
 - `T-0546` [sim] P3 — Run the pick rig's scripts and commands from B-002 against real Klipper and Moonraker on the simulated board
 - `T-0547` [app] P3 — Let the camera's scale and focus follow the machine at calibration, and keep both over a restart
 - `T-0548` [vision] P3 — Say why some real cards are found 4 to 7 mm off at the camera's calibration, and which five cards a person should use
@@ -50,6 +42,11 @@ Gates ticked: G0, G1, G2
 - `T-0577` [sys] P3 — Give the job `cad / build` room under its 35 minute limit again
 - `T-0578` [qa] P3 — Have B-002 try the machine's 0.5 mm separator lip once even when the picks without a lip all passed
 - `T-0579` [cad] P3 — Draw P-006, the pick rig's lip inserts, with a seat for them in the test pocket's wall
+- `T-0582` [sys] P3 — Have `lock.py capacity` say when the card data's pin is behind the newest index
+- `T-0583` [app] P3 — Name the user manual by its title and chapter in the app's stop messages
+- `T-0584` [sys] P3 — Have `board` fail when a file still holds a merge conflict's marker lines
+- `T-0590` [demo] P3 — Link a step or chapter of another guide to that guide's page, not to the page's own step of the same number
+- `T-0593` [vision] P3 — Take the prices out of vision's lane report, and hold it to the register by the check that holds ICD-02
 
 ## F0
 
@@ -571,41 +568,41 @@ Gates ticked: G0, G1, G2
 | [T-0534](tasks/T-0534-settle-what-the-pump-and-valve-run-on.md) | mech | done |  | Settle what the pump and the valve run on, or name a pair whose 24 V rating is published, before the one order |
 | [T-0535](tasks/T-0535-draw-the-boards-and-the-power-parts-as-they-are.md) | demo | done |  | Draw the boards and the power parts on the page as they are, not as boxes |
 | [T-0536](tasks/T-0536-draw-the-air-parts-as-they-are.md) | demo | done |  | Draw the air parts on the page as they are, with the pump and valve recognisable at their published sizes |
-| [T-0537](tasks/T-0537-have-the-order-point-count-the-bought-parts-cad-does-not-place.md) | sys | ready |  | Have the order point count the bought parts that only the demo's list places |
-| [T-0538](tasks/T-0538-warn-when-the-card-datas-pin-falls-behind-the-newest-index.md) | fw | ready |  | Warn when the pinned card data falls behind the newest published index, and move the pin when there is a newer one |
+| [T-0537](tasks/T-0537-have-the-order-point-count-the-bought-parts-cad-does-not-place.md) | sys | done |  | Have the order point count the bought parts that only the demo's list places |
+| [T-0538](tasks/T-0538-warn-when-the-card-datas-pin-falls-behind-the-newest-index.md) | fw | done |  | Warn when the pinned card data falls behind the newest published index, and move the pin when there is a newer one |
 | [T-0539](tasks/T-0539-draw-the-gantry-kit-that-is-bought.md) | cad | done |  | Draw the gantry plate of the kit that is bought, with its two middle-row holes, and have B-002 step 45 measure what its page leaves out |
 | [T-0541](tasks/T-0541-draw-the-valves-screws-and-the-pumps-collars.md) | cad | done |  | Draw the valve's two screw holes in the board deck and move the pump's collars in, from the published sizes, and put the screws in the register |
-| [T-0542](tasks/T-0542-hold-the-chapter-numbers-the-app-names-to-the-guides-headings.md) | docs | ready |  | Hold the chapter numbers the app names to the guides' headings, by a check |
-| [T-0543](tasks/T-0543-take-prices-and-stock-out-of-icd-02-or-hold-them-to-the-register.md) | elec | ready |  | Take prices and stock counts out of ICD-02, or hold them to the register by a check |
-| [T-0544](tasks/T-0544-say-whether-a-2-gb-pi-still-holds-recognition-beside-the-screens-browser.md) | vision | ready |  | Say whether a 2 GB Pi still holds recognition beside the screen's browser, now that the browser's size is measured in CI |
+| [T-0542](tasks/T-0542-hold-the-chapter-numbers-the-app-names-to-the-guides-headings.md) | docs | done |  | Hold the chapter numbers the app names to the guides' headings, by a check |
+| [T-0543](tasks/T-0543-take-prices-and-stock-out-of-icd-02-or-hold-them-to-the-register.md) | elec | done |  | Take prices and stock counts out of ICD-02, or hold them to the register by a check |
+| [T-0544](tasks/T-0544-say-whether-a-2-gb-pi-still-holds-recognition-beside-the-screens-browser.md) | vision | done |  | Say whether a 2 GB Pi still holds recognition beside the screen's browser, now that the browser's size is measured in CI |
 | [T-0545](tasks/T-0545-stop-the-service-when-the-stop-comes-while-it-starts.md) | app | done |  | Stop the service when the stop comes while it is starting, and have the install test wait for the screen's unit |
 | [T-0546](tasks/T-0546-run-the-pick-rigs-scripts-against-the-simulated-machine.md) | sim | ready |  | Run the pick rig's scripts and commands from B-002 against real Klipper and Moonraker on the simulated board |
 | [T-0547](tasks/T-0547-let-the-cameras-scale-and-focus-follow-the-machine.md) | app | ready |  | Let the camera's scale and focus follow the machine at calibration, and keep both over a restart |
 | [T-0548](tasks/T-0548-say-why-some-cards-are-found-millimetres-off-at-the-cameras-calibration.md) | vision | ready |  | Say why some real cards are found 4 to 7 mm off at the camera's calibration, and which five cards a person should use |
-| [T-0549](tasks/T-0549-hold-the-first-build-lines-to-b-007-and-name-it-in-the-manual.md) | docs | todo | waits on T-0542 | Hold the guides' first-build lines to B-007's readings by a check, and let the user manual's tags name B-007 |
-| [T-0550](tasks/T-0550-put-the-bench-pages-where-a-reader-of-release-can-open-them.md) | qa | ready |  | Put B-001, B-002 and B-007 where a reader of the release alone can open them, or say that the first builder has the repository |
-| [T-0551](tasks/T-0551-say-how-the-wire-labels-are-printed-and-wrapped.md) | docs | ready |  | Say how the wire labels are printed and wrapped, so their text can still be read on thin wires |
+| [T-0549](tasks/T-0549-hold-the-first-build-lines-to-b-007-and-name-it-in-the-manual.md) | docs | done |  | Hold the guides' first-build lines to B-007's readings by a check, and let the user manual's tags name B-007 |
+| [T-0550](tasks/T-0550-put-the-bench-pages-where-a-reader-of-release-can-open-them.md) | qa | done |  | Put B-001, B-002 and B-007 where a reader of the release alone can open them, or say that the first builder has the repository |
+| [T-0551](tasks/T-0551-say-how-the-wire-labels-are-printed-and-wrapped.md) | docs | done |  | Say how the wire labels are printed and wrapped, so their text can still be read on thin wires |
 | [T-0552](tasks/T-0552-make-the-lights-regulators-seat-fit-its-real-case.md) | cad | done |  | Make the lights regulator's seat fit its real case, 58.4 mm deep with its rail feet, and give the jack and the Pi's plug their real room |
 | [T-0553](tasks/T-0553-keep-the-install-tests-refusal-step-from-meeting-a-git-lock.md) | fw | ready |  | Keep the Pi install test's refusal step from meeting a git lock, so the order point's reading is not red by accident |
 | [T-0554](tasks/T-0554-sweep-the-bought-parts-at-their-real-shapes.md) | sim | done |  | Sweep the bought parts at their real shapes in CI, not as the boxes their seats keep |
 | [T-0555](tasks/T-0555-draw-the-valves-two-push-in-fittings.md) | demo | done |  | Draw the valve's two push-in fittings (S-090) at its ports, so every machine row of the parts list has a place in the drawing |
 | [T-0556](tasks/T-0556-settle-the-pumps-five-wires.md) | elec | done |  | Settle the pump's five wires, and say what its speed wire does when open and when grounded, before 24 V goes on it |
 | [T-0557](tasks/T-0557-give-the-pick-head-the-cups-real-thread-and-the-fittings-button.md) | cad | done |  | Give the pick head the cup's real 5 mm thread and room for the fitting's 10 mm release button, before the head is printed |
-| [T-0558](tasks/T-0558-hold-the-tee-standing-and-draw-the-tubes-turn-at-the-head.md) | cad | ready |  | Hold the vacuum tee standing on the deck, and draw how the tube turns into the fitting at the head |
+| [T-0558](tasks/T-0558-hold-the-tee-standing-and-draw-the-tubes-turn-at-the-head.md) | cad | done |  | Hold the vacuum tee standing on the deck, and draw how the tube turns into the fitting at the head |
 | [T-0559](tasks/T-0559-put-the-cup-switch-and-springs-where-cad-has-them.md) | demo | dropped |  | Put the cup switch and the plunger's spring on the page where the pick head has them |
 | [T-0560](tasks/T-0560-draw-the-regulators-input-wire-to-its-left-end.md) | demo | ready |  | Draw the lights regulator's input wires to its left end and its output wires from its right |
-| [T-0561](tasks/T-0561-round-the-printed-racks-roots.md) | cad | ready |  | Round the roots of the printed rack's teeth, before the machine's bases are printed |
+| [T-0561](tasks/T-0561-round-the-printed-racks-roots.md) | cad | done |  | Round the roots of the printed rack's teeth, before the machine's bases are printed |
 | [T-0562](tasks/T-0562-open-the-board-decks-ribs-for-the-valves-tubes.md) | cad | done |  | Open the board deck's two ribs for the valve's tubes and give its fittings room, before the deck is printed |
-| [T-0563](tasks/T-0563-draw-the-cups-fitting-and-the-tee-as-the-round-type.md) | demo | ready |  | Draw the cup's fitting and the tee as SMC's round type, which is the type on the order |
+| [T-0563](tasks/T-0563-draw-the-cups-fitting-and-the-tee-as-the-round-type.md) | demo | done |  | Draw the cup's fitting and the tee as SMC's round type, which is the type on the order |
 | [T-0564](tasks/T-0564-set-the-fixed-tubes-against-cads-solids.md) | demo | ready |  | Set the page's fixed tubes against cad's solids in CI, so a tube through a printed wall turns a check red |
 | [T-0565](tasks/T-0565-put-a-resistor-for-the-pumps-speed-wire-on-the-order.md) | bom | done |  | Put a 10 kΩ resistor for the pump's speed wire into the register, before the one order |
 | [T-0566](tasks/T-0566-read-the-pumps-own-dimensional-drawing.md) | cad | ready |  | Read the pump's own dimensional drawing in the maker's catalogue, and correct the ports drawn from its sister pump |
 | [T-0567](tasks/T-0567-let-op-6-say-what-the-clearance-pass-rests-on.md) | sys | ready |  | Let OP-6's line say what the clearance pass rests on, now that the sweep takes the bought parts as bought |
 | [T-0568](tasks/T-0568-draw-the-pick-rigs-handle-with-the-stop-face.md) | cad | ready |  | Draw P-007, the pick rig's hand handle, with the face that stops the plunger, and say so in B-002 |
 | [T-0569](tasks/T-0569-home-every-100-cards-and-count-the-look-in-the-estimate.md) | app | ready |  | Let a long job HOME every 100 cards, not 50, and count the look at the track in a list's estimated time |
-| [T-0570](tasks/T-0570-read-the-three-guides-cold-for-the-order-point.md) | qa | todo | waits on T-0549, T-0550, T-0551, T-0581 | Read the three guides cold, as the order point's OP-11 asks, and write down what a first builder would miss |
+| [T-0570](tasks/T-0570-read-the-three-guides-cold-for-the-order-point.md) | qa | todo | waits on T-0588, T-0591 | Read the three guides cold, as the order point's OP-11 asks, and write down what a first builder would miss |
 | [T-0571](tasks/T-0571-publish-and-pin-the-guide-pages-as-the-last-change.md) | fw | todo | waits on T-0570 | Publish the guide pages once more and pin them for the Pi, as the last change before the order point |
-| [T-0572](tasks/T-0572-take-the-slicers-figures-over-before-the-order-point.md) | cad | todo | waits on T-0558, T-0561 | Take the slicer's grams and minutes over for every piece changed since 2026-12-29, once the last printed piece has changed |
+| [T-0572](tasks/T-0572-take-the-slicers-figures-over-before-the-order-point.md) | cad | todo | waits on T-0586, T-0592 | Take the slicer's grams and minutes over for every piece changed since 2026-12-29, once the last printed piece has changed |
 | [T-0573](tasks/T-0573-close-the-guides-opens-on-the-cover-sensors-wires-in-the-bases.md) | docs | done |  | Say in both guides how the cover sensors' wires lie in the bases and how the plug goes into the post's foot |
 | [T-0574](tasks/T-0574-bring-b-006-in-line-with-the-drawn-plugs-pocket.md) | qa | ready |  | Bring B-006 in line with the plug's pocket as drawn, and have the first joint frame's three bars looked at |
 | [T-0575](tasks/T-0575-find-what-the-towers-browser-asks-google-for.md) | app | ready |  | Find out what the tower's browser asks www.google.com for at its start, and switch it off |
@@ -614,7 +611,19 @@ Gates ticked: G0, G1, G2
 | [T-0578](tasks/T-0578-try-the-machines-lip-in-b-002-whatever-the-first-picks-gave.md) | qa | ready |  | Have B-002 try the machine's 0.5 mm separator lip once even when the picks without a lip all passed |
 | [T-0579](tasks/T-0579-draw-the-pick-rigs-lip-inserts-and-their-seat.md) | cad | ready |  | Draw P-006, the pick rig's lip inserts, with a seat for them in the test pocket's wall |
 | [T-0580](tasks/T-0580-draw-the-pick-rigs-column-and-bracket.md) | cad | todo | waits on T-0568 | Draw P-008 and P-010, the bracket and the column parts of B-002's lift rig, or split them |
-| [T-0581](tasks/T-0581-settle-how-the-cover-loops-thin-wire-goes-into-a-lever-connector.md) | elec | ready |  | Settle how the cover loop's 28 AWG wire goes into a lever connector, and take its way round the deck wall into cable_runs.py |
+| [T-0581](tasks/T-0581-settle-how-the-cover-loops-thin-wire-goes-into-a-lever-connector.md) | elec | done |  | Settle how the cover loop's 28 AWG wire goes into a lever connector, and take its way round the deck wall into cable_runs.py |
+| [T-0582](tasks/T-0582-have-capacity-say-when-the-card-datas-pin-is-behind.md) | sys | ready |  | Have `lock.py capacity` say when the card data's pin is behind the newest index |
+| [T-0583](tasks/T-0583-name-the-user-manual-by-its-title-and-chapter-in-the-apps-messages.md) | app | ready |  | Name the user manual by its title and chapter in the app's stop messages |
+| [T-0584](tasks/T-0584-have-board-fail-on-a-left-over-merge-conflict-marker.md) | sys | ready |  | Have `board` fail when a file still holds a merge conflict's marker lines |
+| [T-0585](tasks/T-0585-check-the-trays-wire-way-for-a-pair-with-its-label-on.md) | cad | done |  | Check the tray switches' wire way for a pair with its label on, or name the place where the label must sit |
+| [T-0586](tasks/T-0586-make-the-air-tubes-bow-at-the-pick-head-softer.md) | cad | ready |  | Make the air tube's bow at the pick head softer, or show that it may stay, before the head is ordered and printed |
+| [T-0587](tasks/T-0587-count-the-air-tubes-and-the-cup-switchs-way-at-the-head.md) | elec | todo | waits on T-0586 | Count the air tube's and the cup switch pair's way at the pick head, and correct the tube's cut length |
+| [T-0588](tasks/T-0588-bring-the-guide-in-line-with-the-tees-seat-and-the-tubes-guide.md) | docs | todo | waits on T-0586, T-0587 | Bring the assembly guide in line with the tee's seat on the board deck and the air tube's guide at the head |
+| [T-0589](tasks/T-0589-weigh-the-plungers-push-with-and-without-the-tube-in-b-002.md) | qa | todo | waits on T-0586 | Have B-002 weigh the plunger's push with and without the air tube tied at the head |
+| [T-0590](tasks/T-0590-link-another-guides-step-to-that-guide.md) | demo | ready |  | Link a step or chapter of another guide to that guide's page, not to the page's own step of the same number |
+| [T-0591](tasks/T-0591-fold-the-pis-jumper-wires-in-three-as-well.md) | elec | ready |  | Fold the Pi's 28 AWG jumper wires in three as well, or say on the maker's word why in half is enough |
+| [T-0592](tasks/T-0592-count-the-corner-at-the-racks-root.md) | mech | ready |  | Count the corner at the printed rack's root in section_check.py, and say what B-006 step 4.12 has to settle |
+| [T-0593](tasks/T-0593-take-the-prices-out-of-visions-report.md) | vision | ready |  | Take the prices out of vision's lane report, and hold it to the register by the check that holds ICD-02 |
 
 ## F2
 
