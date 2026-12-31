@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from the synthesizer (R-20261227-0530-synthesizer): kept as (proposed), not tasks (docs holds five ready). Fold each into the next task that edits its chapter: assembly chapters 9 and 10, the page Raspberry Pi Imager comes from and refusing Windows' offer to format the card in step 10.3 (T-0355); B-006 step 4.9 named after assembly step 8.5 and steps 4.5 to 4.7 before chapter 22 (T-0331); the assembly guide's magnet steps done the way of manual step 18.3 (T-0363, C-2201); `Screen: none` in T-0449's test; the look at a shiny card with the lights on, which needs a way to switch the lights on and see one picture (app) (T-0476). **Step numbers moved on 2026-12-27:** assembly, the photo station is chapter 20 and the upper level 21 (old 20.n is 21.n), old 18.1 to 18.5 are 18.8 to 18.12 (table in `findings/T-0476.md`); user manual, chapters 16 to 18 are new, old 14.3 and 14.4 are 14.2 and 14.3, old 13.7 to 13.9 are 13.8 to 13.10 → see `sync/runs/R-20261227-0530-synthesizer.md`
 - from T-0364: `USER_MANUAL.md` chapter 8's "A card is loose inside" can say that the prompt may name a tray, and to look there first; → see `lanes/app/findings/T-0364.md`
 - from T-0478: chapter 0 has eleven steps and cuts the nine wire pieces another way; → see `lanes/cad/findings/T-0478.md`
 - from T-0479: for T-0449: the manual's chapters 12 to 15 name the screen **Columns**; → see `lanes/app/findings/T-0479.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0530: chapter 2 of `USER_MANUAL.md` has one sentence more, no step changed; → see `lanes/app/findings/T-0530.md`
 - from T-0532: Review has a new sentence for a card on the reject tray ("The machine could not read this card when it checked its pocket …"), and "Another card" stands under every card there with a known name; → see `lanes/app/findings/T-0532.md`
 - from T-0565: when B-002 step 3 ends in state C, the guide's step for `W06` uses S-091, one S-060 and one S-058 → see `lanes/bom/findings/T-0565.md`
+- from T-0550: `STYLE.md` still says that a guide sending the reader outside `release/` "has a gap, and says so with `OPEN`"; → see `lanes/qa/findings/T-0550.md`

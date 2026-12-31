@@ -3,7 +3,7 @@ id: T-0550
 title: Put B-001, B-002 and B-007 where a reader of the release alone can open them, or say that the first builder has the repository
 lane: qa
 phase: F1
-status: review
+status: done
 priority: 2
 model: opus
 depends_on: [T-0510]
