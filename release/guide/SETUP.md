@@ -51,11 +51,11 @@ file in its folder `human/bench/`. Write what you read into that page, in its re
 
 Three things were done on the open bases, and this guide builds on them:
 
-| Done | Where in the assembly guide | What showed it |
+| Done | Where | What showed it |
 | --- | --- | --- |
-| The control board (S-017) has its firmware | Chapter 9 | The name that starts with `usb-Klipper_`, at the end of chapter 10 |
-| The Pi (S-001) has its card, its user name and your Wi-Fi | Chapter 10 | You logged in to it |
-| The USB cable between them (S-059) carries data, and both its plugs are taped | Chapter 10 | The same name; neither plug moves |
+| The control board (S-017) has its firmware | Assembly guide, chapter 9 | The name that starts with `usb-Klipper_`, at the end of chapter 10 of the assembly guide |
+| The Pi (S-001) has its card, its user name and your Wi-Fi | Assembly guide, chapter 10 | You logged in to it |
+| The USB cable between them (S-059) carries data, and both its plugs are taped | Assembly guide, chapter 10 | The same name; neither plug moves |
 
 **If one of them is not done, do it before you go on.** With the machine closed, no hand reaches the control board, its card slot or
 either end of that cable: the second bin column has to be opened first (chapters 19 to 21 of the user manual). The Pi's card can still be changed: see "If the Pi's card has to be written
