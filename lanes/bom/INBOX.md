@@ -2,9 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0365: F-022 is used 5 times; → see `lanes/cad/findings/T-0365.md`
-- from T-0371: the register may name P-032 in F-006's row and P-027 to P-033 elsewhere without failing the release checks. → see `lanes/sys/findings/T-0371.md`
-- from T-0375: no row for the three idler spacers; → see `lanes/docs/findings/T-0375.md`
 - from T-0380: the order page's tool list is regenerated here. → see `lanes/docs/findings/T-0380.md`
 - from T-0378: polyimide tape gains a use in step 5.6 (S- not allocated); → see `lanes/docs/findings/T-0378.md`
 - from T-0385: T-0284's row for Molex 2181130204 gives steps 1.2 and 18.11 their ID; → see `lanes/docs/findings/T-0385.md`
@@ -62,3 +59,6 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0551: `order-03-one-order.md` was made again, because it copies the guide's tool table (two tool lines, no row or price). → see `lanes/docs/findings/T-0551.md`
 - from T-0558: no row changes. → see `lanes/cad/findings/T-0558.md`
 - from T-0581: S-077's text and spare figures changed (edited here); → see `lanes/elec/findings/T-0581.md`
+- from T-0543: nothing to keep in step any more; → see `lanes/elec/findings/T-0543.md`
+- from T-0544: nothing changes; → see `lanes/vision/findings/T-0544.md`
+- from T-0586: nothing changes → see `lanes/cad/findings/T-0586.md`

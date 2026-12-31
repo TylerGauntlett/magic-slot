@@ -211,10 +211,10 @@ PocketCal       = {pocket_id, dx?, dy?, top_z?, floor_z?}
 
 - **"Calibrate the camera"** (`calibrate`, `what: "camera"`; `Machine.calibrate_camera`, T-0295). The person puts **five
   or more different cards** on the feed tray (`recog.CALIBRATION_CARDS`, ICD-06 section 1a), with the retrieved tray
-  empty. The machine photographs the empty station, then five cards one after another, each set down on the retrieved
-  tray; the person takes them from there and may feed them again to file them. They are not catalogued and no `results`
+  empty. The machine photographs the empty station, then five cards one after another, looking for the lens's focus on each, each set down on
+  the retrieved tray, then the empty station again at that focus (about two minutes in all `[derived from assumed]`, T-0547); the person takes them from there and may feed them again to file them. They are not catalogued and no `results`
   list them; `done` counts pictures, `total` is 5. It ends `finished` with `camera.calibrated` true, or `failed` with
-  `calibration_stopped` and `message`: the feed tray ran out, a picture shows no card or one far from the others, or a
+  `calibration_stopped` and `message`: the feed tray ran out, a picture shows no card or one far from the others, a card had no sharpest focus, or a
   setting changed meanwhile. A calibration that does not finish leaves the earlier one in use. Do it after the first `full`, which
   moves the station's level and offset and so ends the camera's calibration (`why` `settings`); a later `full` that finds the
   level within 0.15 mm and the offset within 1.0 mm each way of where they were leaves it in use (ICD-05 3.12, T-0390, T-0325).
@@ -869,3 +869,5 @@ Nothing (T-0491; the row-by-row table is in `lanes/app/findings/T-0491.md`). Eve
   sentence says up to 30 where it said 20. Words only: no path, field, value or code added or changed.
 - 2026-12-30, T-0532: a `ReviewItem` with `outcome` `exact` or `name_only` may be a card a check could not read, which goes by its place; `reason` says so. Words only:
   no path, field, value or code added or changed.
+- 2026-12-31, T-0547: "Calibrate the camera" also finds the lens's focus, takes about two minutes, and may stop on a card it could not focus on (2, `message`).
+  Words only: no path, field, value or code added or changed.

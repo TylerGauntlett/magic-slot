@@ -3765,7 +3765,8 @@ if __name__ == "__main__":
 # One tooth takes it all, at its tip: with the axis opened for backlash little more than one pair is in mesh, and a print shares nothing one
 # can count on. The base prints lying as it stands in the machine, so the teeth grow upward: every layer is a whole tooth outline, and the
 # bending pulls ALONG the lines of each layer, not layer from layer. The tooth is thin enough to be all wall lines [assumed].
-# The root's sharp corner is not in these figures: the strengths are those of plain bars. The nozzle rounds it, by how much is not known.
+# The root is rounded, _rack.py ROOT_R 0.3 mm (T-0561). What a rounded corner still adds is not in these figures, since the strengths are those of
+# plain bars: about 1.6 times by the gear handbooks' formula for steel teeth (lanes/cad/findings/T-0561.md). TH-J2t tries it.
 _rack = cad_part("_rack.py")[1]
 RK_H = _rack["ADDENDUM"] + _rack["DEDENDUM"]                        # 2.25 mm tip to root, as cad draws it
 RK_ROOT = _rack["THICKNESS"] + 2 * _rack["DEDENDUM"] * math.tan(math.radians(_rack["PRESSURE_DEG"]))   # 2.48 mm thick at the root

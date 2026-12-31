@@ -266,3 +266,10 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0476: B-001 step 2 could try step 20.8's way of setting the ring, and step 21 the folded end through a 24 × 3 mm slot → see `lanes/docs/findings/T-0476.md`
 - from T-0356: B-002 setup J still sends the reader to a workflow artifact that expires; → see `lanes/fw/findings/T-0356.md`
 - from T-0363: for T-0394: the manual's wire table (chapter 16), chapter 17's distances and the 20 minutes in chapter 8 are figures that want an assumed tag. → see `lanes/docs/findings/T-0363.md`
+- from the synthesizer (R-20261227-0530-synthesizer): the first-build page is a task now, **T-0481** (B-007). (proposed), left to that task's finding: a coupon with one saddle snap, the socket's two strips and a frame's snap pulled with a known weight (T-0333), unless B-006 step 3.4 covers it. B-006 cites guide steps by number (2.5, 3.7, 3.8, 8.5, 23.4, 23.6, 24.2, 24.3): chapters 20 and 21 swapped places on 2026-12-27 (T-0476), 23 and 24 did not move → see `sync/runs/R-20261227-0530-synthesizer.md`
+- from T-0364: TH-Y3's ±0.5 mm no longer costs doubts after a jam: 0 in 3,360 runs. → see `lanes/app/findings/T-0364.md`
+- from T-0368: TH-Y3 and B-002 step 23 compare every closing with the first. → see `lanes/sim/findings/T-0368.md`
+- from T-0478: B-001 gains four F-008, a soldered trial piece, a clip to measure → see `lanes/cad/findings/T-0478.md`
+- from T-0372: (proposed), two short rows for B-002, with T-0481 or the next change to that page: tilt a printed piece on the kit's anodized plate three times (slides at 10° or more: the assumed friction 0.2 holds well enough), and the depth of the reach motor's four holes (2.2 mm of thread or more; the sheet says 4.0) → see `lanes/mech/findings/T-0372.md`
+- from T-0405: B-004's rule B (deepen the pocket when 100 loose cards stand over 33 mm) also guards the calibration, by about 0.5 mm: at 33.2 mm no wall stops, at 33.6 mm 27 of 200 do. → see `lanes/fw/findings/T-0405.md`
+- from T-0404: B-002 step 11's touch noise also decides how long a pair can stay hidden after a cancel (above); → see `lanes/sim/findings/T-0404.md`

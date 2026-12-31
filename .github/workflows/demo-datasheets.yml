@@ -48,8 +48,8 @@ jobs:
           URLS
           # long catalogues: keep only the pages that name the part
           keep() { f="out/$1.pdf"; [ -s "$f" ] || return 0; n=$(pdfinfo "$f" | awk '/^Pages/{print $2}'); c=0
-            for p in $(seq 1 "${n:-0}"); do if pdftotext -f "$p" -l "$p" -layout "$f" - | grep -qE "$2"; then c=$((c+1)); [ $c -le 12 ] && pdfseparate -f "$p" -l "$p" "$f" "out/$1-p$p.pdf"; fi; done; rm -f "$f"; }
-          keep kq2full 'KQ2T04-00|KQ2H04-M5|KQ2H03-3'
+            for p in $(seq 1 "${n:-0}"); do if pdftotext -f "$p" -l "$p" -layout "$f" - | grep -qE "$2"; then c=$((c+1)); [ $c -le 16 ] && pdfseparate -f "$p" -l "$p" "$f" "out/$1-p$p.pdf"; fi; done; rm -f "$f"; }
+          keep kq2full 'KQ2T04-00|KQ2H04-M5|KQ2H03-3|KQ2L04-M5'   # KQ2L: the elbow T-0586 compares
           keep mprfull '[Ll]ong [Pp]ort'
           keep kamoerfull 'KVP04'
           keep evfull 'EV-3|1\.560|0\.875'

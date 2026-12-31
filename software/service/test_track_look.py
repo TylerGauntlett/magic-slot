@@ -1,5 +1,6 @@
 """The firmware's own look at the track on a level change (T-0494, T-0519; ICD-03 section 4, STATE_MACHINE.md section 15): what the service
 makes of a stall it finds there, and of a home switch it does not find. The look is the twin's own (`Twin._look`, T-0520)."""
+import contextlib
 import re
 import types
 from pathlib import Path
@@ -75,7 +76,7 @@ def test_the_person_is_sent_to_the_track_not_to_the_cups_switch(job, said):
     twin, m, w, feed = calibrated_wall(["a", "b"], columns=2)
     m.intake(14), m.intake(14)
     if job == "camera":
-        m.station = types.SimpleNamespace(settings=lambda: None, capture=lambda: None)
+        m.station = types.SimpleNamespace(settings=lambda: None, capture=lambda: None, tuning=contextlib.nullcontext)
         other_level(twin, m, twin.layout.station[0])
     twin.look_every = 1
     if job == "transfer":

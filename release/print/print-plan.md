@@ -40,14 +40,14 @@ From filament you own. They answer whether the parts fit, and they are **not** p
 
 B-001 and B-002 run before the wall is printed. What passes here goes into the machine and is not printed again.
 
-7 plates, 23 h 26 in all.
+7 plates, 23 h 21 in all.
 
 | Plate | Pieces | Filament | g | Time | Note |
 | --- | --- | --- | --- | --- | --- |
 | B1 | 1 × `photo_station`, 1 × `lens_film_cap`, 1 × `lens_film_ring` | black PLA, S-086 | 257 | 7 h 23 | B-001: the stand's box, and the machine's own lens film holder |
 | B2 | 1 × `photo_station_frame` | matte grey PLA, S-081 | 80 | 2 h 23 | B-001: the card rest |
 | B3 | 1 × `photo_station_frame_wide` | matte grey PLA, S-081 | 36 | 1 h 07 | B-001: the fallback's card rest |
-| B4 | 1 × `pick_head`, 2 × `pick_head_mount`, 1 × `pick_head_plunger`, 2 × `peel_post_2`, 2 × `peel_post_2_5`, 2 × `peel_post_3`, 1 × `bin_tray` | black PLA, S-086 | ~58 | ~4 h 32 | B-002: the head, a second mount plate to pull on, the three pairs of posts, and one tray; supports: `pick_head`, `pick_head_plunger` |
+| B4 | 1 × `pick_head`, 2 × `pick_head_mount`, 1 × `pick_head_plunger`, 2 × `peel_post_2`, 2 × `peel_post_2_5`, 2 × `peel_post_3`, 1 × `bin_tray` | black PLA, S-086 | ~57 | ~4 h 27 | B-002: the head, a second mount plate to pull on, the three pairs of posts, and one tray; supports: `pick_head`, `pick_head_plunger` |
 | B5 | 1 × `reach_motor_mount`, 1 × `mast_loop_foot` | black PETG, S-087 | 7.3 | 52 min | B-002 step 54: both go into the machine if the cable loop passes there; if not, they are drawn again |
 | B6 | 1 × `bin_cap_base` ⏳, 1 × `bin_reed_holder` | black PLA, S-086 | ~141 | ~4 h 22 | B-006 Part B: the end cap base and one reed clip |
 | B7 | 2 × `rig_pocket` | black PLA, S-086 | 93 | 2 h 48 | B-002, from step 5 on: the two test pockets (P-005). The machine has none |
@@ -107,7 +107,7 @@ B-002 also wants one bay of `bin_shell_io` (steps 23 to 25, 31 and 32): cut it o
 
 | Piece | Not before | Why |
 | --- | --- | --- |
-| `bin_base`, `bin_base_board`, `bin_base_pi`, `bin_tower_base`, `bin_cap_base` | B-006 Part A is read and the rack's roots are rounded (T-0561) | Both can change every base once more. T1 and T2 are printed before that, as test pieces only |
+| `bin_base`, `bin_base_board`, `bin_base_pi`, `bin_tower_base`, `bin_cap_base` | B-006 Part A is read | It can change every base once more. T1 and T2 are printed before that, as test pieces only |
 | `bin_base_board` | Also B-002 step 1 is read and the pump's seat is drawn (T-0413) | The seat is drawn for a guessed pump |
 | `bin_frame`, `bin_strut` | B-006 step 3.12 has measured the joined plug and the slot | The plug's pocket in the frame's foot is drawn for guessed sizes; one wrong size costs all three frames |
 | `bin_shell_cam` | B-001 is read | The strips' and the camera's seats in it are drawn on guessed sizes |
@@ -139,12 +139,12 @@ Every other piece prints bare. Never support the thin springy leaf at a base's r
 | `beam_root` ⏳ | P-028 | 1 | 1 | S-086 | 23 | 1 h 36 | 52.5 × 54.0 × 94.7 | R2 | `4443d4bd` |
 | `bin_back` | — | 2 | 2 | S-086 | 91 | 2 h 18 | 195.6 × 199.0 × 5.0 | W19, W20 | `8f6cc40f` |
 | `bin_back_first` | — | 1 | 1 | S-086 | 96 | 2 h 24 | 205.6 × 199.0 × 5.0 | W18 | `edc1a445` |
-| `bin_base` ⏳ | — | 1 | 2 | S-086 | ~273 | ~7 h 55 | 228.0 × 247.0 × 71.6 | T2, W10 | `52c685e4` |
-| `bin_base_board` ⏳ | — | 1 | 2 | S-086 | ~277 | ~8 h 07 | 228.0 × 247.0 × 71.6 | T1, W9 | `3e8aa9cc` |
-| `bin_base_pi` ⏳ | — | 1 | 1 | S-086 | ~282 | ~8 h 19 | 228.0 × 247.0 × 71.6 | W8 | `6cd9fe05` |
+| `bin_base` ⏳ | — | 1 | 2 | S-086 | ~273 | ~7 h 55 | 228.0 × 247.0 × 71.6 | T2, W10 | `45f613b6` |
+| `bin_base_board` ⏳ | — | 1 | 2 | S-086 | ~277 | ~8 h 07 | 228.0 × 247.0 × 71.6 | T1, W9 | `effb0883` |
+| `bin_base_pi` ⏳ | — | 1 | 1 | S-086 | ~282 | ~8 h 19 | 228.0 × 247.0 × 71.6 | W8 | `d7ccd2e0` |
 | `bin_board_tray` | — | 1 | 1 | S-087 | 18 | 47 min | 126.3 × 74.0 × 7.0 | R4 | `0c2ae506` |
 | `bin_cap` | — | 1 | 1 | S-086 | 98 | 3 h 08 | 82.0 × 247.0 × 101.6 | W13 | `dc83aa12` |
-| `bin_cap_base` ⏳ | — | 1 | 1 | S-086 | ~141 | ~4 h 10 | 82.0 × 247.0 × 71.6 | B6 | `6bbc9128` |
+| `bin_cap_base` ⏳ | — | 1 | 1 | S-086 | ~141 | ~4 h 10 | 82.0 × 247.0 × 71.6 | B6 | `3d890fb5` |
 | `bin_cap_lid` | — | 1 | 1 | S-086 | 50 | 1 h 22 | 71.8 × 247.0 × 5.0 | W24 | `9e1bcafe` |
 | `bin_cap_top` | — | 1 | 1 | S-086 | 100 | 3 h 15 | 82.0 × 247.0 × 101.6 | W14 | `caba73bb` |
 | `bin_clip` | — | 9 | 9 | S-086 | 0.2 | 8 min | 5.5 × 5.4 × 3.9 | W17 | `0a36cc5e` |
@@ -182,7 +182,7 @@ Every other piece prints bare. Never support the thin springy leaf at a base's r
 | `photo_station_frame` | P-001 | — | 1 | S-081 | 80 | 2 h 23 | 134.2 × 158.6 × 44.0 | B2 | `bcbc49ad` |
 | `photo_station_frame_wide` | P-001 | — | 1 | S-081 | 36 | 1 h 07 | 134.2 × 158.6 × 8.2 | B3 | `474bf8f3` |
 | `pick_head` | P-003 | 1 | 1 | S-086 | 4.4 | 23 min | 39.0 × 39.0 × 11.0 | B4 | `e60efb73` |
-| `pick_head_mount` | P-003 | 1 | 2 | S-086 | ~5.3 | ~31 min | 52.3 × 49.8 × 16.4 | B4 | `3d25a991` |
+| `pick_head_mount` | P-003 | 1 | 2 | S-086 | ~4.8 | ~28 min | 44.2 × 49.0 × 17.9 | B4 | `a2caaee4` |
 | `pick_head_plunger` | P-003 | 1 | 1 | S-086 | 3.6 | 31 min | 38.2 × 21.7 × 30.3 | B4 | `aa871c27` |
 | `reach_motor_mount` | P-029 | 1 | 1 | S-087 | 4.7 | 35 min | 46.0 × 29.7 × 24.2 | B5 | `d855fe6c` |
 | `rig_pocket` | P-005 | — | 2 | S-086 | 47 | 1 h 31 | 71.6 × 97.0 × 40.8 | B7 | `8723ffdc` |
@@ -196,7 +196,7 @@ A piece with no P- number goes by its file name, here and in the assembly guide.
 
 | Spool | Machine, g | Bench only, g | Together, g | With a tenth for failed prints and purging | Spools on the parts list |
 | --- | --- | --- | --- | --- | --- |
-| S-086, black PLA | 4,414 | 355 | 4,770 | 5,247 g: 6 of 1 kg | 6 |
+| S-086, black PLA | 4,414 | 355 | 4,769 | 5,246 g: 6 of 1 kg | 6 |
 | S-081, matte grey PLA | 276 | 116 | 393 | 432 g: 1 of 1 kg | 1 |
 | S-087, black PETG | 81 | 0 | 81 | 89 g: 1 of 1 kg | 1 |
 

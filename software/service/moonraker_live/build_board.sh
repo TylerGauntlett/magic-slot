@@ -5,6 +5,7 @@ set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
 rm -rf "$2"; cp -r "$1" "$2"
 cp "$here/board_gpio.c" "$2/src/linux/gpio.c"
+cp "$here/board_tmcuart.c" "$2/src/tmcuart.c"        # the motor drivers, for a configuration that has them (T-0546)
 # A step more than 1 ms late stops the board ("Stepper too far in past"), which a busy virtual machine does by itself. Here it gets
 # the 100 ms Klipper's own Linux timer allows. A real board has its own timer and is not late.
 grep -q 'timer_from_us(1000))$' "$2/src/stepper.c" || { echo "stepper.c has changed: look at the lateness limit"; exit 1; }

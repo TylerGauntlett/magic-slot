@@ -78,7 +78,8 @@ CUP_G = 2.0          # g [verified: ADR-0002, cup C1]
 FIT_AF = 8.0         # mm KQ2H04-M5A hex across flats [verified: finding T-0111, SMC table]
 FIT_ABOVE = 14.7     # mm from the thread's shoulder to the collet's end [verified: same]
 FIT_THREAD = 3.0     # mm: 17.7 overall less 14.7 [derived from verified]
-FIT_BUTTON_R = max(kq2.BUTTON) / 2   # 5.0: half the long way of the fitting's oval release button [verified: kq2.CATALOGUE, 2026-12-30]
+FIT_BUTTON_R = max(kq2.OVAL) / 2     # 5.0: room for half the long way of an oval release button [verified: kq2.CATALOGUE, 2026-12-30]. The one bought is
+                                     # round, 7.7 (T-0563); the slot stays, so the oval type (KQ2H04-M5A1) fits as well
 FIT_G = 4.0          # g [assumed] a brass M5 push-in fitting
 M5_TAP = 4.2         # mm tap drill for M5 x 0.8, cut with a tap after printing [assumed: judgment call, finding T-0060]
 M2_CLEAR, M2_HEAD_D, M2_HEAD_H = 2.4, 3.8, 2.0   # mm ISO 4762 M2 [assumed] standard sizes, not looked up
@@ -179,16 +180,18 @@ WIRE_D = 1.51                          # mm over the insulation [verified: relea
 STRIKER_Z = (HEAD_DROP + S.YH_ST_Z[0], HEAD_DROP + S.YH_ST_Z[1])      # 40 to 41.6
 STRIKER = [(S.YH_ST_FLAT_X, S.YH_ST_FRONT), (S.YH_ST_FLAT_X, S.YH_ST_FLAT_Y), (S.YH_ST_LOW_X, S.YH_ST_BACK), (S.YH_ST_LOW_X, S.YH_ST_BACK - 0.45),
            (S.YH_ST_INNER, S.YH_ST_BACK - 0.45 + S.YH_ST_INNER - S.YH_ST_LOW_X), (S.YH_ST_INNER, S.YH_ST_FRONT)]   # its flat, its 45 degree ramp, its inner side
-# The air tube's guide (T-0558; the tube itself, its bends and what it passes: _head_tube.py). A block on the plate's right rear corner, outside the
-# belt's outer strand. The tube comes up out of the fitting in a free bow, is tied to the block's round corner, and turns there onto the flat
-TG_C, TG_R = (20.0, 20.5), 10.5        # x, y the turn's centre; radius of the tube's middle: the tube's maker allows 10 [verified: finding T-0533]
-TG_Z = HEAD_DROP + 11.7                # 51.7: the tube's middle where it is tied, so that tube and tie end under the band's top (b + 15)
-TG_CORE_R = TG_R - 2.0 - 0.1           # 8.4: the round corner the tube is pulled against
-TG_TOP = TG_Z + 1.7                    # 53.4: its top, under the tie
+# The air tube's guide (T-0558, T-0586; the tube itself, its bends and what it passes: _head_tube.py). A block on the plate's right rear corner, outside
+# the belt's outer strand. The tube comes up out of the fitting in a free bow and is pressed from above into the block's clip, already at the
+# height it has on the beam's flat, and turns there onto the flat. No tie: over the flat a tie would stand above the beam's band, and the tie of
+# T-0558 lay so far out that the free bow was short and stiff
+TG_C, TG_R = (12.7, 18.0), 10.5        # x, y the turn's centre; radius of the tube's middle: the tube's maker allows 10 [verified: finding T-0533]
+TG_Z = HEAD_DROP + FLAT_Z + S.FLAT_T + S.TUBE_OD / 2     # 52.88: the tube's middle in the clip, as on the flat
+TG_CLIP = (31.0, 55.0)                 # degrees round the turn: where the free bow ends, where the clip ends (4.4 mm of tube held)
+TG_WAY = (S.TUBE_OD - 0.2, 3.0, 54.0)  # the clip's channel: its width, 0.1 a side less than the tube; the mouth's width; z the lips start [assumed design values]
+TG_WALL = 1.6                          # the clip's two walls
+TG_TOP = HEAD_DROP + BAND - 0.1        # 54.9: the walls' top
 TG_FOOT = (19.6, 24.2, 8.5, 20.6, HEAD_DROP + 8.0)   # x0, x1, y0, y1, top of the block's foot: 0.7 beside the belt's outer strand, behind the fitting's slot
-TG_LEDGE = (12.8, TG_Z - 2.0, 50.0)    # outer radius, top, degrees it goes round: what the tube lies on
-TG_TIE = (13.0, 3.4, (4.9, 6.6), (43.0, 45.2))   # the tie (S-076): degrees round the corner, its way's width, the shaft through the corner (radii), the window under
-                                       # the tube (z)
+TG_OVER_BELT = HEAD_DROP + 7.8         # 47.8: from here up the clip may stand over the belt (its top b + 7) as it slopes in at 45 degrees
 TG_HOLE = (20.8, 22.8, 12.0, 15.6)     # x0, x1, y0, y1: the cup switch's two wires, one behind the other, up through the foot
 PAIR_WAY = [(-14.3, -9.7, 17.3, 21.1, 35.0, 36.8), (-14.3, 22.8, 19.55, 21.1, 33.6, 36.8), (20.8, 22.8, 12.1, 21.1, 33.6, 36.9),
             (20.8, 22.8, 12.1, 15.5, 36.8, 50.0)]   # x0, x1, y0, y1, z0, z1: those wires' room, out through the rim, along the head's rear face, under the
@@ -388,26 +391,29 @@ def mount():
 
 def guide_room():
     """x0, x1, y0, y1, z0, z1 (head frame) of the box round the tube's guide."""
-    return TG_FOOT[0] - 0.7, TG_C[0] + TG_LEDGE[0], TG_FOOT[2], TG_C[1] + TG_LEDGE[0], CAGE_TOP, TG_TOP
+    r = TG_R + TG_WAY[0] / 2 + TG_WALL
+    return 16.4, TG_C[0] + r, TG_FOOT[2], TG_C[1] + r, CAGE_TOP, TG_TOP
 
 
 def tube_guide():
-    """What the air tube is tied to on its way from the fitting onto the beam's flat (T-0558): a foot beside the belt, a round corner behind it, a
-    ledge under the tube on a 45 degree cone, and the way of one cable tie. Prints standing on the plate's cage face, without supports."""
-    (cx, cy), (x0, x1, y0, y1, z1), (r_out, z_top, deg) = TG_C, TG_FOOT, TG_LEDGE
+    """What holds the air tube on its way from the fitting onto the beam's flat (T-0558, T-0586): a foot beside the belt, a column behind it, and on top a clip,
+    two walls round the tube's turn with lips over its middle. Prints standing on the plate's cage face, without supports."""
+    (cx, cy), (x0, x1, y0, y1, z1), (wide, mouth, z_lip) = TG_C, TG_FOOT, TG_WAY
     here = lambda r, za, zb: cyl_z(cx, cy, r, za, zb)   # noqa: E731
+    r_in, r_out = TG_R - wide / 2 - TG_WALL, TG_R + wide / 2 + TG_WALL
+    a0, a1 = (math.radians(a) for a in TG_CLIP)
+    ring = here(r_out, CAGE_TOP, TG_TOP) - here(r_in, CAGE_TOP - 1.0, TG_TOP + 1.0)
+    wedge = extrude(Plane.XY.offset(CAGE_TOP) * Polygon((0, 0), (30 * math.cos(a0), 30 * math.sin(a0)), (30 * math.cos(a1), 30 * math.sin(a1)), align=None), TG_TOP - CAGE_TOP, dir=(0, 0, 1))
+    clip = ring & (Pos(cx, cy, 0) * wedge)
+    # beside the belt up to TG_OVER_BELT, then out over it at 45 degrees
+    room = extrude(Plane.XZ * Polygon((x0, CAGE_TOP), (x0 + 20, CAGE_TOP), (x0 + 20, TG_TOP), (x0 - 5, TG_TOP), (x0 - 5, TG_OVER_BELT + 5), (x0, TG_OVER_BELT), align=None), 60.0, both=True)
+    clip &= room
+    floor = TG_Z - S.TUBE_OD / 2
+    clip -= here(TG_R + wide / 2, floor, z_lip) - here(TG_R - wide / 2, floor - 1.0, z_lip + 1.0)
+    clip -= here(TG_R + mouth / 2, floor, TG_TOP + 1.0) - here(TG_R - mouth / 2, floor - 1.0, TG_TOP + 2.0)
     g = box(CAGE_HALF - 0.5, x1, y0, y1, CAGE_TOP, HEAD_DROP) + box(x0, x1, y0, y1, HEAD_DROP - 0.01, z1)
-    g += here(TG_CORE_R, CAGE_TOP, TG_TOP) & box(x0, cx + 20, cy, cy + 20, CAGE_TOP, TG_TOP)
-    rise = r_out - TG_CORE_R + 0.1
-    cone = Pos(cx, cy, z_top - 0.2 - rise) * Cone(TG_CORE_R - 0.1, r_out, rise, align=(Align.CENTER, Align.CENTER, Align.MIN)) + here(r_out, z_top - 0.21, z_top)
-    wedge = extrude(Plane.XY.offset(z_top - 20.0) * Polygon((0, 0), (30, 0), (30 * math.cos(math.radians(deg)), 30 * math.sin(math.radians(deg))), align=None), 20.0, dir=(0, 0, 1))
-    g += cone & (Pos(cx, cy, 0) * wedge)
-    at, w, shaft, window = TG_TIE
-    turn = Pos(cx, cy, 0) * Rot(0, 0, at)
-    g -= turn * box(*shaft, -w / 2, w / 2, window[0], TG_TOP + 1.0)
-    g -= turn * box(shaft[0], TG_CORE_R + 0.2, -w / 2, w / 2, *window)
-    g -= turn * box(TG_CORE_R, r_out + 3.0, -w / 2, w / 2, window[0] - 3.0, z_top + 0.1)
-    return g - box(*TG_HOLE, CAGE_TOP - 0.1, z1 + 0.1)
+    g += box(x0, x1, y1 - 0.1, cy + r_in * math.sin(a0) + 3.0, CAGE_TOP, z1)          # the foot goes on to the column
+    return g + clip - box(*TG_HOLE, CAGE_TOP - 0.1, z1 + 0.1)
 
 
 def striker():

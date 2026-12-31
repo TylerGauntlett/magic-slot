@@ -9,7 +9,7 @@ CAD = Path(__file__).resolve().parents[1]
 for p in (CAD, CAD / "parts"):
     sys.path.insert(0, str(p))
 import pick_head as PH  # noqa: E402
-from bought import fsga11, kq2h04_m5a  # noqa: E402
+from bought import fsga11, kq2, kq2h04_m5a  # noqa: E402
 
 HEIGHTS = [i * PH.TRAVEL / 4 for i in range(5)]
 TURNS = range(0, 180, 15)            # nut and button look the same half a turn on
@@ -46,8 +46,24 @@ def test_the_fitting_clears_everything_at_every_height_and_turn(fixed):
     assert button >= PH.BUTTON_GAP - 0.02
 
 
-def test_the_slot_drawn_for_the_nut_alone_let_the_button_touch(monkeypatch):
-    """The head as it was until T-0557: the slot 9.84 mm wide all along."""
+@pytest.fixture
+def oval(monkeypatch):
+    """The same fitting with the oval button of SMC's other type, KQ2H04-M5A1: not on the order (T-0563), but one digit away from it."""
+    from build123d import Pos, SlotOverall, extrude
+
+    def bodies(real=kq2h04_m5a.bodies):
+        plate = Pos(0, 0, kq2h04_m5a.ABOVE / 2 - kq2.BUTTON_T) * extrude(SlotOverall(kq2.OVAL[1], kq2.OVAL[0], rotation=90), kq2.BUTTON_T)
+        return {**real(), "button": (plate, kq2.WHITE)}
+    monkeypatch.setattr(kq2h04_m5a, "bodies", bodies)
+
+
+def test_the_oval_type_fits_the_slot_as_well(fixed, oval):
+    gap, *where = least(fixed)
+    assert gap >= LEAST, f"{gap:.2f} mm between the oval type and {where}"
+
+
+def test_the_slot_drawn_for_the_nut_alone_let_an_oval_button_touch(monkeypatch, oval):
+    """The counter-example: the head as it was until T-0557, its slot 9.84 mm wide all along, and the oval button it was found with."""
     monkeypatch.setattr(PH, "BUTTON_GAP", kq2h04_m5a.CORNERS / 2 + PH.CLEAR - PH.FIT_BUTTON_R)
     old = {"cage": PH.cage(), "plate": PH.mount()}
     assert least(old, turns=[0])[0] < 0.01

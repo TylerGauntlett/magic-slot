@@ -3,6 +3,8 @@
 Status: Proposed
 Reviewed by Tyler: no (ticked in `human/GATES.md`; nothing waits on it)
 
+> **Status note (R-20261231-1621-synthesizer, 2026-12-31, afternoon UTC).** Merged: T-0563. **No headline changed.** The cup's fitting (S-012) and the tee (S-014) are models of SMC's round type (`cad/bought/kq2h04_m5a.py`, `kq2t04.py`); the tee lies on its seat's pad. The round button's 7.7 mm at 4 mm tube is derived, and B-002 can read it. `demo/tests/test_components.py` pins its "today" by hand (2026-12-31): the next task that tags a page read later moves it and its future-date example. Ready: T-0560, T-0564, T-0590 (a step of another guide linked to that guide).
+
 > **Status note (R-20261231-0405-synthesizer, 2026-12-31, night UTC).** Merged: T-0526. **No headline changed.** `demo/preview.py` stops the page's draw loop, draws each pose once and takes the picture of that still frame; a picture that fails names itself. **Proved on `main`: nine `demo` runs in a row green from the merge on, `pictures` included (newest 52885894247 at caa7b664).** The bases' wire channels and the plug's pocket are drawn (T-0309), so the line under "What it does not show yet" now names only the pump's seat. From T-0573 (docs): eleven pictures of the guides' new steps are named and not rendered (inbox, proposed). Ready: T-0563 (P2: the round fitting and tee, which the order point waits on), T-0560, T-0564.
 
 > **Status note (R-20261230-1704-synthesizer, 2026-12-30, evening).** Merged: T-0536, T-0555. **No headline changed; headline decision 1 is now fully shown.** The six air parts are models in `cad/bought/`, so all 55 bought parts the page places are drawn as they are, and the list under "Part of a headline decision" is empty in the form `meta/order_point.py` reads. The valve's two fittings (S-090) stand in its ports and are out of `excluded`. T-0559 is dropped: T-0554 (sim) put the cup switch, the one spring and the tray switches where cad has them. In progress: T-0526 (#800). Ready: T-0560 (`W08` at the regulator's ends), T-0563 (the round type of fitting and tee), T-0564 (the fixed tubes against cad's solids in CI). The look's 5 mm out of the tower is in the twin's clock and not in `Twin.path`, so the page does not draw it.
@@ -228,7 +230,7 @@ second, real card pictures on the published page (C-1971), the filled machines' 
 | 4 | Track drive | 1 part (pinion, S-044); belt and idler removed (ADR-0027) | **model** (`khk_ss1_20a`), with this lane's plain cylinder drawn over it | turns with the track motor's shaft | T-0151, T-0190, done but for the cylinder |
 | 5 | V-wheel gantries | 10 (2 plates, 8 wheels) | **models** (`v_wheel`; the plates in `retriever_envelope.py`) | with the cart and the lift; the wheels do not roll | T-0453, done |
 | 6 | Leadscrew | 3 (screw S-020, coupler S-025, nut S-021) | **models** (`t8_screw`, `coupler_5x8`, `t8_nut`) | screw and coupler turn with the lift, 8 mm a turn | T-0151, done |
-| 7 | Air parts | 8 (cup, fitting, tee, vacuum sensor, pump, valve, the valve's two fittings) | **models** (`fsga11`, `kq2h04_m5a`, `kq2h03_32a`, `kq2t04`, `sen16476`; `kvp04` and `ev3`, sizes published, the pump's ports `[assumed]` until B-002) | cup and fitting with the head | T-0536, T-0555, done |
+| 7 | Air parts | 8 (cup, fitting, tee, vacuum sensor, pump, valve, the valve's two fittings) | **models** (`fsga11`, `kq2h04_m5a`, `kq2h03_32a`, `kq2t04`, `sen16476`; `kvp04` and `ev3`, sizes published, the pump's ports `[assumed]` until B-002) | cup and fitting with the head | T-0536, T-0555, T-0563, done |
 | 8 | Boards, camera, light, screen | 11 | **models**: camera, 2 light strips, camera cable, screen, display cable; Pi (`pi4b`), its card (`microsd`), control board (`skr_mini_e3`), lights regulator (`ddr15g5`), DC jack (`dc_jack_335_373`, body `[assumed]`) | the station's light comes on | T-0217, T-0144, T-0274, T-0535, done |
 | 9 | Power outside | 2 (24 V adapter, Pi's supply) | **models** (`gst90a24`, `pi_supply_15w`) | — | T-0535, done |
 | 10 | Beam flat | 1 | **model**: cad's drawn flat | with the lift | T-0168, done |
@@ -249,7 +251,6 @@ Checked line by line against `main` on 2026-12-29 (T-0504).
 
 **Details, not headline decisions:**
 
-- The cup's fitting and the tee are drawn with SMC's oval release buttons; the numbers bought are its round type (finding T-0555, proposed).
 - The pump's ports and the lengths of its parts are `[assumed]` until B-002: its maker publishes the outside box only (T-0536).
 - The beam's tube loop does not roll: its big turn is drawn where it is with the head at the front, so with the head at home its right side is
   drawn longer than the tube is (finding T-0558).

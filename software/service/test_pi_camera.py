@@ -32,6 +32,7 @@ class Camera:
         self.hold = None                       # an Event the driver waits for inside `start`
         self.held = 0                          # requests not given back
         self.flushed = []
+        self.moved = []                        # what was set on a camera that runs
 
 
 @pytest.fixture
@@ -72,6 +73,7 @@ def cam(monkeypatch):
                 raise RuntimeError('No camera number 0 found - use "rpicam-hello --list-cameras" to check connected cameras')
             assert c.open_now == 0, "opened twice"
             c.opened, c.open_now, self.open, self.asked = c.opened + 1, c.open_now + 1, True, None
+            self.started = False
 
         @property
         def camera_controls(self):
@@ -88,12 +90,17 @@ def cam(monkeypatch):
 
         def set_controls(self, controls):
             assert set(controls) <= set(self.camera_controls), "Control is not advertised by libcamera"
-            self.asked = controls
+            if self.started:
+                c.moved.append(controls)
+                self.asked = {**self.asked, **controls}
+            else:
+                self.asked = controls
 
         def start(self):
             if c.hold:
                 c.hold.wait(20)
             c.controls.append(self.asked)
+            self.started = True
 
         def capture_request(self, wait=None, signal_function=None, flush=None):
             assert wait is False
@@ -130,6 +137,28 @@ def test_a_picture_is_the_whole_sensor_in_blue_green_red_with_the_settings_as_la
     assert cam.open_now == 1 and cam.controls[-1]["ExposureTime"] == 15000 and cam.controls[-1]["AnalogueGain"] == 2.0
     a.close()
     assert cam.open_now == 0
+
+
+def test_the_lens_alone_is_moved_on_the_open_camera_and_the_scale_touches_it_not_at_all(cam):
+    """A sweep (T-0547) takes seven pictures of a held card: opening the camera for each would cost more than the pictures."""
+    a = pi_camera.Picamera2Camera()
+    a.capture()
+    a.set(lens_position=8.45)
+    a.capture()
+    assert cam.opened == 1 and cam.moved == [{"LensPosition": 8.45}]
+    a.set(px_per_mm=29.9)
+    a.capture()
+    assert cam.opened == 1 and len(cam.moved) == 1
+    a.set(lens_position=8.6, gain=2.0)                         # with anything else it is opened afresh
+    a.capture()
+    assert cam.opened == 2 and cam.controls[-1]["LensPosition"] == 8.6 and len(cam.moved) == 1
+    cam.frames = False
+    with pytest.raises(pi_camera.CameraFailed):
+        a.capture()
+    cam.frames = True
+    a.set(lens_position=8.7)                                   # and after a failure too
+    a.capture()
+    assert cam.opened == 3 and cam.controls[-1]["LensPosition"] == 8.7 and len(cam.moved) == 1
 
 
 def test_settings_are_the_keys_a_calibration_is_held_to_and_nonsense_changes_nothing(cam):

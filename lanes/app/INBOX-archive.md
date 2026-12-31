@@ -153,3 +153,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0362: the cover prompt's other causes of an open loop gain one: a post's plug left apart → see `lanes/elec/findings/T-0362.md`
 - from T-0353: T-0354's service unit starts before Moonraker answers. → see `lanes/app/findings/T-0353.md`
 - from T-0348: a variables file that Klipper refuses is gone after a new Klipper process, and `save_variables` then reads `{}`; → see `lanes/fw/findings/T-0348.md`
+- from T-0369: read `track_slips` from `save_variables` (ICD-03 sections 2 and 4) beside the saved offsets, keep the number with each full calibration, and when it has gone up treat every pocket's calibration as lost. → see `lanes/fw/findings/T-0369.md`

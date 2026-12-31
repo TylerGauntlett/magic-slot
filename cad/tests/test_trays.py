@@ -88,6 +88,15 @@ def test_a_hole_that_closes_again_is_found(io, x0, x1, said):
     assert any(f.startswith(said) for f in B.tray_wire_faults(shut)), said
 
 
+def test_a_wire_label_does_not_go_in_at_a_switch_window_and_the_lap_does(io):
+    """T-0585: guide steps 0.8 and 19.5 pull the trays' pairs through without a label, because a label that does not bend sticks at
+    all three windows. If this fails because the way got wider, the pairs may have their labels before the pull: change the steps.
+    The same label 20 mm long goes in at all three, so the search can say yes to one and it is the length that sticks."""
+    assert B.stiff_windows(io, B.LAP) == "ABC"
+    assert B.stiff_windows(io, B.LABEL_ON_PAIR) == ""
+    assert B.stiff_windows(io, (20.0, *B.LABEL_ON_PAIR[1:])) == "ABC"
+
+
 def test_no_tray_wire_can_reach_the_levers_room(io, S):
     """The ramp opens the pocket's side only behind the lever: in front of it the wall is whole, and below it stops the case."""
     d2f = B._d2f()

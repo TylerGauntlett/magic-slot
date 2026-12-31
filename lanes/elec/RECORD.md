@@ -3,6 +3,10 @@
 Status: Proposed
 Reviewed by Tyler: no (ticked in `human/GATES.md`; nothing waits on it)
 
+> **Status note (R-20261231-1621-synthesizer, 2026-12-31, afternoon UTC).** Merged: T-0543, T-0581. **No headline changed.** The cover loop's 28 AWG wire goes into its lever connector folded in three (ADR-0019 decision 3; that it holds 10 N is `[assumed]` until B-002 step 36 (c)); BL and Return are cut at 350 mm, and `elec cables` fails when a cut no longer covers its way. ICD-02 and this report quote no price, stock or shop (`no_prices.py`); a wrong id that exists still passes. **Decision 1's parts add up to $273.20 in the register, over the "about $240" the report names as needing Tyler's look again; the limit stays and is said to be passed (listed on his page).** ADR-0019 decision 5 and ICD-02 section 8 name the leads without a label at the switch (T-0585). In review: T-0591 (#831, the Pi's jumper wires). Waiting: T-0587 (the tube's and `W13`'s way at the head; the 2.0 m cut is short in the worst case), after T-0586.
+
+> **Status note (R-20261231-1149-worker-T-0543, 2026-12-31).** **No headline changed; one limit of this report is passed.** Prices, stock counts and shops are out of ICD-02 and of this report: parts carry their register id, `release/bom/bom.csv` alone has the money, and `lanes/elec/scripts/no_prices.py` (CI, `elec cables`) fails when a figure comes back. Decision 1's parts add up to $273.20 in today's register, over the "about $240" under "Would need re-approval"; T-0534's pump and valve ($116.38) did that on 2026-12-29. The report was never ticked, so nothing is withdrawn. Its parts table also named a sensor the machine no longer uses (now S-049).
+
 > **Status note (R-20261230-1704-synthesizer, 2026-12-30, evening).** Merged: T-0556 (partly met). **No headline changed.** The pump (S-007) has five wires: ICD-02 section 8 says where each goes (`Vm` plus, `GND` minus, `FG` and `NC` insulated); what the speed wire `PWM` wants is published nowhere a run could read and stays `[assumed]` until B-002 step 3 tries open, the pump's own minus, then plus through 10 kΩ. "Ground is full speed" holds for one sister pump only. ICD-02 (Frozen) has change-log lines for this, for section 7's valve screws, the regulator's way round and the deck's comb (T-0541, T-0552, T-0562); no pin, output or label moved. Ready: T-0543.
 
 > **Status note (R-20261230-0641-synthesizer, 2026-12-30, morning).** Merged: T-0513. **No headline changed.** With column 2 opened as the manual's chapters 19 and 20 say, its two bins leave past every drawn piece left standing, at two and three columns (`lanes/elec/scripts/bins_out.py`, a new job of `elec cables`, which now starts on any change in `cad/`). ICD-02 section 7 says so with a change-log line; no name, shape or pin changed. Wires, ties, tape, the air tube and room for hands stay `[assumed]` until the first build. From T-0540 (bom): ADR-0019 section 5's label kind has a size (inbox). Ready: T-0543.
@@ -87,29 +91,27 @@ Written by R-20261204-0826-worker-elec (T-0033). It gathers decisions already ma
 
 ## Summary
 
-This lane chooses everything electrical: the control board, motors, power supplies, switches and sensors, where they sit, and how a first-time builder wires them. The parts are chosen and priced, and the plan is that you plug in two sealed power adapters and never wire mains. **You do pick up a soldering iron, at the bench, for parts' own lugs and leads only**: the eight contact switches, the eight cover reeds, the joint contacts and three small plugs, about 76 joints in all; every power wire and every connection at the board and the Pi is a plug or a lever connector (ADR-0019 decision 6, corrected by T-0194; this line said "never pick up a soldering iron" until then). **Nothing has been bought or powered up**: the power budget rests on allowances for the pump and valve. The control board's output limits are read from the maker's documents (heater output 8 A, bed 10 A, fans 1 A, under 15 A in all, from the V3.0.1 manual in the maker's folder at a pinned commit; T-0052, re-read by T-0159), and so are its five mounting holes (ICD-02 section 7, T-0159). The wiring itself is designed in ADR-0019 and ICD-02 section 8. Look first at decision 2: the machine has two wall plugs and no power switch or stop button of its own.
+This lane chooses everything electrical: the control board, motors, power supplies, switches and sensors, where they sit, and how a first-time builder wires them. The parts are chosen (what each costs and who sells it is in `release/bom/bom.csv`), and the plan is that you plug in two sealed power adapters and never wire mains. **You do pick up a soldering iron, at the bench, for parts' own lugs and leads only**: the eight contact switches, the eight cover reeds, the joint contacts, three small plugs and the light strips' pads, about 80 joints in all; every power wire and every connection at the board and the Pi is a plug or a lever connector (ADR-0019 decision 6, corrected by T-0194; this line said "never pick up a soldering iron" until then). **Nothing has been bought or powered up**: the power budget rests on allowances for the pump and valve. The control board's output limits are read from the maker's documents (heater output 8 A, bed 10 A, fans 1 A, under 15 A in all, from the V3.0.1 manual in the maker's folder at a pinned commit; T-0052, re-read by T-0159), and so are its five mounting holes (ICD-02 section 7, T-0159). The wiring itself is designed in ADR-0019 and ICD-02 section 8. Look first at decision 2: the machine has two wall plugs and no power switch or stop button of its own.
 
 ## Headline decisions
 
 ### 1. Controller board, motors, power supply, pump and valve
 
 Chosen: one 3D-printer control board runs everything that moves, using printer firmware (Klipper) on your
-Raspberry Pi 4. All three axes use the same ordinary printer motor. The machine runs on 24 V from a sealed laptop-style
+Raspberry Pi 4. Each axis has its own ordinary stepper motor. The machine runs on 24 V from a sealed laptop-style
 adapter.
 
-| Job | Part | Price | Tag |
+| Job | Part | Register row | Tag |
 | --- | --- | --- | --- |
-| Control board, motor drivers built in | BIGTREETECH SKR Mini E3 V3.0 | $44.99 | [verified: https://kb-3d.com/store/controllers-displays-drivers/420-bigtreetech-skr-mini-e3-v30-32-bit-control-board-1639888431041.html, 2026-12-01] |
-| Motors: track, lift, reach | **Since T-0166, T-0055 and T-0179:** track StepperOnline 17HS15-1504S1 (39 mm NEMA 17, 1.5 A, riding the cart; run 0.8 A, hold 0.4 A for the bin floor 3 mm above it); lift 17HS19-2004S1 (NEMA 17, 2 A, run 0.31 A); reach 11HS20-0674S (NEMA 11, run 0.5 A). Each on one bought 2 m cable. *First written: 3 × 17HS19-2004S1* | $9.13, $9.62, $10.27 | track [verified: https://www.omc-stepperonline.com/17hs15-1504s-x1.html, series table, 2026-12-10]; lift [verified: https://omc-stepperonline.com/nema-17-bipolar-59ncm-84oz-in-2a-42x48mm-4-wires-w-1m-cable-and-connector.html, 2026-12-01]; reach [verified: https://omc-stepperonline.com/nema-11-bipolar-1-8deg-12ncm-17oz-in-0-67a-6-2v-28x28x51mm-4-wires.html, 2026-12-05, via T-0055] |
-| Machine power | Mean Well GST90A24-P1M adapter: 24 V, 3.75 A, 90 W | $30.80 | [verified: https://www.onlinecomponents.com/en/mean-well/gst90a24p1m-48203268.html, 2026-12-01] |
-| Pi power | Official Raspberry Pi USB-C supply: 5.1 V, 3 A | $16.00 | [verified: https://sparkfun.com/products/15448, 2026-12-01] |
-| **Subtotal, this lane's choices** | | **$120.65** | [derived: 44.99 + 3 × 9.62 + 30.80 + 16.00] |
-| Vacuum pump and release valve (chosen by `mech`) | Kamoer KVP04-1.1-24 and Clippard EV-3-24, both 24 V (ADR-0002 Amendment 1, T-0534; Opulo's $40.00 set is no longer sold) | $75.20 + $41.18 | [verified: https://www.icolorpro.com/products/kvp04-1-1-24-ink-pump, 2026-12-29], [verified: https://aheinfo.com/product/clippard-ev-3-24-elec-valve/, 2026-12-29] |
-| Vacuum sensor ("is a card on the cup?") | Adafruit 3965 MPRLS | $29.95 | [verified: https://www.adafruit.com/products/3965, 2026-12-01] |
-| **Total with the vacuum parts** | | **$266.98** | [derived: 120.65 + 116.38 + 29.95] |
+| Control board, motor drivers built in | BIGTREETECH SKR Mini E3 V3.0 | S-017 | what it can do: the next table |
+| Motors: track, lift, reach | **Since T-0166, T-0055 and T-0179:** track StepperOnline 17HS15-1504S1 (39 mm NEMA 17, 1.5 A, riding the cart; run 0.8 A, hold 0.4 A for the bin floor 3 mm above it); lift 17HS19-2004S1 (NEMA 17, 2 A, run 0.31 A); reach 11HS20-0674S (NEMA 11, run 0.5 A). Each on one bought 2 m cable (S-064). *First written: 3 × 17HS19-2004S1* | S-047, S-026, S-048 | track [verified: https://www.omc-stepperonline.com/17hs15-1504s-x1.html, series table, 2026-12-10]; lift [verified: https://omc-stepperonline.com/nema-17-bipolar-59ncm-84oz-in-2a-42x48mm-4-wires-w-1m-cable-and-connector.html, 2026-12-01]; reach [verified: https://omc-stepperonline.com/nema-11-bipolar-1-8deg-12ncm-17oz-in-0-67a-6-2v-28x28x51mm-4-wires.html, 2026-12-05, via T-0055] |
+| Machine power | Mean Well GST90A24-P1M adapter: 24 V, 3.75 A, 90 W | S-018 | rating [verified: https://www.onlinecomponents.com/en/mean-well/gst90a24p1m-48203268.html, 2026-12-01] |
+| Pi power | Official Raspberry Pi USB-C supply: 5.1 V, 3 A | S-029 | rating [verified: https://sparkfun.com/products/15448, 2026-12-01] |
+| Vacuum pump and release valve (chosen by `mech`) | Kamoer KVP04-1.1-24 and Clippard EV-3-24, both 24 V (ADR-0002 Amendment 1, T-0534; Opulo's set is no longer sold) | S-007, S-089 | powers and sources: the 24 V budget below |
+| Vacuum sensor ("is a card on the cup?") | SparkFun Qwiic MicroPressure SEN-16476, no solder (since T-0194; the Adafruit 3965 this row named is only an optional spare, S-010) | S-049 | ADR-0019 decision 4 |
 
-Before shipping and tax, US prices (call C-02). Not yet priced: mains cord, barrel-plug adapter, USB cable, wire,
-connectors, the light strip's regulator, cable chain. The camera and lights belong to the `vision` report.
+Prices, sellers and stock are the register's alone, `release/bom/bom.csv`, which dates every one (T-0543); US prices before shipping and tax (call C-02).
+`python3 lanes/elec/scripts/no_prices.py` adds up this table's rows as they stand today. The camera and lights belong to the `vision` report.
 
 What the board has to do, and what is left over:
 
@@ -134,13 +136,12 @@ Power budget on the 24 V adapter:
 | Board | 3 | [assumed] |
 | **Total** | **55 of 90 W** | [derived]; 39 % spare against a target of 25 % |
 
-Why: the board is the best documented of the three compared and needs no separate driver modules; one motor part
-number keeps the build simple; a sealed adapter keeps mains away from the builder. Evidence: ADR-0005 (options and
+Why: the board is the best documented of the three compared and needs no separate driver modules; a sealed adapter keeps mains away from the builder. Evidence: ADR-0005 (options and
 arithmetic), ADR-0002 (pump, valve, sensor), ADR-0012 (how they were reconciled). Judgment call? Partly: C-02 (US
 parts) and the 24 V adapter over a cheaper open supply.
 
-Known weak points: the adapter is listed as discontinued though 683 were in stock [verified, same page]; the `bom`
-lane names a successor. The current each board output can switch is read from the maker's V3.0.1 manual (8 A heater, 10 A bed,
+Known weak points: one shop listed the adapter as discontinued on 2026-12-01; it is an active part (ADR-0005's note, T-0052), and the register
+names a successor (S-018). The current each board output can switch is read from the maker's V3.0.1 manual (8 A heater, 10 A bed,
 1 A fans, under 15 A in all) and used for the V3.0 board, where every load fits at half those figures (T-0052,
 re-read at a pinned commit by T-0159).
 
@@ -239,8 +240,8 @@ ADR-0019 decision 6). Judgment call? Yes: the solder promise narrowed (C-917), a
 - Wire gauges, connector types, fuse rating and position, cable lengths, cable-chain size, label wording.
 - Where each part mounts inside the base, and where the power leads and USB cable enter.
 - The light regulator part, and whether the board's own 5 V can run the lights instead.
-- A same-rating replacement for the discontinued 24 V adapter; where parts are bought; motor current settings.
-- Whether the Pi supply is bought at $16.00 or the $8.74 listing found later (finding T-0053).
+- A same-rating replacement for the 24 V adapter; where parts are bought; motor current settings.
+- Which official Pi supply is used (S-029; the register has it as owned already).
 - Adding a stop button or an inline power switch.
 
 ## Would need re-approval
@@ -251,7 +252,9 @@ ADR-0019 decision 6). Judgment call? Yes: the solder promise narrowed (C-917), a
   about 80 (decision 3; was 64 until T-0362, 76 until T-0478); any crimping by the builder.
 - A different control board family or different firmware, or a machine voltage other than 24 V.
 - Electronics other than motors and switches riding on the retriever (camera, Pi, pump, sensor).
-- The parts in decision 1's table costing more than about $240 in total (a quarter over today's $190.60) [assumed threshold].
+- The parts in decision 1's table costing more than about $240 in total [assumed threshold; a quarter over the total of 2026-12-01]. **Passed since
+  2026-12-29**, when the pump and the valve became parts with a published voltage (T-0534). The report is not ticked, so nothing is withdrawn: the tick
+  covers it. `lanes/elec/scripts/no_prices.py` prints today's total.
 - A fourth motor in the base machine.
 
 ## Supporting ADRs and findings
@@ -272,7 +275,7 @@ ADR-0019 decision 6). Judgment call? Yes: the solder promise narrowed (C-917), a
 | --- | --- |
 | The board has four motor drivers, five switched outputs, three end-switch inputs and a probe input, all usable from Klipper | Stock Klipper configuration file for this board, read 2026-12-01 (ADR-0005) |
 | The real firmware accepts a machine with three axes, two switched outputs (pump, valve) and a touch probe, and rejects a wrong pin name | CI job `sim-klipper`, Klipper v0.14.0 in batch mode (finding `lanes/sim/findings/T-0040.md`). It runs against a stand-in controller, **not this board's pin map**, and has no lights output yet |
-| Every part in decision 1 was on sale at the stated price on 2026-12-01 | Shop pages, links above. Some were read through a page summary, not a quoted line (finding T-0014) |
+| Every part in decision 1 has a seller and a dated price | Its row in `release/bom/bom.csv`, held to the order page by the CI job `bom` |
 | Klipper cannot read the vacuum sensor, so it must go to the Pi | Klipper's configuration reference (finding T-0015) |
 | 55 W is inside the 90 W adapter with 39 % to spare | Arithmetic on allowances (ADR-0005). **Not a measurement** |
 
@@ -285,10 +288,10 @@ anything stays cool inside a closed PLA base, or that a beginner can follow the 
 | Call | Chose | Alternative | Cost to switch |
 | --- | --- | --- | --- |
 | Where parts ship (C-02) | US, 120 V | UK or EU | Re-source links and both adapters; no design change |
-| Wall plugs (C-05) | Two: 24 V adapter and the Pi's own supply | One plug, with a regulator feeding the Pi | About $29 more, soldering, and a larger 24 V supply (the 90 W adapter drops to 20 % spare) |
-| 24 V supply style | Sealed desktop adapter, $30.80 | Open-frame supply, $9.61 to $16.60, with mains on screw terminals | One part and a printed cover; adds the only mains wiring in the build |
-| Control board | SKR Mini E3 V3.0, drivers built in | SKR Pico ($39.85) or Manta E3EZ ($55.99 plus drivers) | New pin table and firmware file; wiring similar |
-| Camera and Pi (C-07) | Fixed in the base; each card photographed once at intake | Camera riding the lift on an extender pair | About £14 and a heavier carriage (ADR-0013) |
+| Wall plugs (C-05) | Two: 24 V adapter and the Pi's own supply | One plug, with a regulator feeding the Pi | A dearer Pi feed, soldering, and a larger 24 V supply (the 90 W adapter drops to 20 % spare) |
+| 24 V supply style | Sealed desktop adapter | Open-frame supply, cheaper (ADR-0005), with mains on screw terminals | One part and a printed cover; adds the only mains wiring in the build |
+| Control board | SKR Mini E3 V3.0, drivers built in | SKR Pico, or Manta E3EZ with drivers bought apart (ADR-0005) | New pin table and firmware file; wiring similar |
+| Camera and Pi (C-07) | Fixed in the base; each card photographed once at intake | Camera riding the lift on an extender pair | An extender pair and a heavier carriage (ADR-0013) |
 | Stopping the machine | Pull the 24 V plug; no stop button or power switch | A latching stop button or inline switch on the 24 V lead | One bought part and one hole in the base |
 | Wiring rules (decision 3) | Solder at the bench on parts' own lugs and leads only (about 80 joints), lever connectors for every join, one table, labelled leads, cable chain | No solder at all: pre-wired D2HW switches (0.75 N against 0.25 N, new seats) and a crimped or wire-lead joint contact (none found); or soldered joins throughout, fewer lever connectors | Pre-wired: new switch seats and part rows; solder throughout: about 23 to 33 lever connectors fewer and a harder guide |
 | Report approval notice | Not added to `human/INBOX.md`, which ADR-0014 retired; the synthesizer lists this report in `human/REVIEW.md` | Append to the archived inbox as the task's older wording says | One line |

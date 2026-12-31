@@ -209,3 +209,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0427: `test_the_pi_cords_plug_goes_in…` checks the plug over the 24 V pair only, and as the guide builds it ten wires lie under it: 2 mm more in `PLUG_NOTCH` lets one crossing pass (proposed); nothing holds the Pi's cord against a pull from outside, the bung does not grip it: a tie inside the wall or a tighter notch (proposed); → see `lanes/docs/findings/T-0427.md`
 - from T-0445: T-0443 draws its holders from here: the mast foot's mouth is at z 19.3, the loop arm's chain mouth at X +61 → see `lanes/cad/findings/T-0445.md`
 - from T-0200: the comment beside `OUTSIDE` in `cad/parts/bin_shell.py` (line 296) still says 818 x 247 x 275; → see `lanes/sys/findings/T-0200.md`
+- from T-0424: T-0443: the cables are laid in from above while the bins are off, so what holds them must take a bundle from above or behind, without threading a plug. → see `lanes/docs/findings/T-0424.md`

@@ -954,6 +954,9 @@ TW_CEIL = 5.0                 # mm of that ceiling left behind it at the pocket'
 TW_RAMP_Z = 61.5              # mm a ramp's foot at the window: 3.5 under the window's top; below it 2.7 of wall still stops the case
 TW_RAMP_L = 30.0              # mm from the window to the ramp's top at the hollow's floor: 16 degrees
 FISH_D, FISH_JOIN_D = 1.75, 3.0    # mm the filament; filament and two 1.51 mm wires lapped flat under tape [assumed]
+LAP = (15.0, 3.0, 3.0)        # mm the lap step 19.5 pulls through, taken as one stiff piece: long, wide, thick [assumed: guide step 19.5]
+LABEL_ON_PAIR = (25.4, 4.2, 2.7)   # mm a pair with its wire label round it, taken as stiff [length verified: finding T-0551; the rest derived from
+                              # assumed film, the same finding]. It does NOT go in at a window: no tray pair gets a label before the pull (T-0585)
 
 
 def tray_wire_cuts():
@@ -1017,6 +1020,91 @@ def tray_wire_faults(io):
                 out.append(f"the filament from window {'ABC'[i]} meets plastic at x {p[0]:.0f}, y {p[1]:.1f}, z {p[2]:.1f}")
                 break
     return out
+
+
+def _window_cells(io, cx, cell=0.25):
+    """(free, lo): the drawn input/output bin round the switch window of the tray at cx as cells of `cell` mm, True where there is
+    no plastic, and the corner they start from. Plastic is counted along rays, off the drawn faces. The next bay is shut off."""
+    import numpy as np
+    lo, n = np.array([cx + _switch_room()[0][0] - 31.0, -31.0, 45.0]), (316, 200, 184)       # 79 x 50 x 46 mm
+    hi = lo + np.array(n) * cell
+    verts, tris = (io & box(lo[0] - 1, hi[0] + 1, lo[1] - 1, hi[1] + 1, lo[2] - 1, hi[2] + 1)).tessellate(0.02)
+    v = np.array([(p.X, p.Y, p.Z) for p in verts])
+    gy, gz = (lo[a] + (np.arange(n[a]) + 0.5) * cell + 1.3e-4 * a for a in (1, 2))           # rays along x, off every drawn edge
+    cross = np.zeros((n[0] + 1, n[1], n[2]), np.int16)
+    for t in tris:
+        (ax, ay, az), (bx, by, bz), (qx, qy, qz) = v[list(t)]
+        det = (by - ay) * (qz - az) - (qy - ay) * (bz - az)
+        if abs(det) < 1e-9:
+            continue
+        j = np.flatnonzero((gy >= min(ay, by, qy)) & (gy <= max(ay, by, qy)))
+        k = np.flatnonzero((gz >= min(az, bz, qz)) & (gz <= max(az, bz, qz)))
+        yy, zz = np.meshgrid(gy[j] - ay, gz[k] - az, indexing="ij")
+        a, b = (yy * (qz - az) - zz * (qy - ay)) / det, (zz * (by - ay) - yy * (bz - az)) / det
+        jj, kk = np.nonzero((a >= 0) & (b >= 0) & (a + b <= 1))
+        x = ax + a[jj, kk] * (bx - ax) + b[jj, kk] * (qx - ax)
+        np.add.at(cross, (np.clip(np.ceil((x - lo[0]) / cell - 0.5), 0, n[0]).astype(int), j[jj], k[kk]), 1)
+    free = np.cumsum(cross, axis=0)[:-1] % 2 == 0
+    free[np.ix_(lo[0] + (np.arange(n[0]) + 0.5) * cell > cx + PX / 2 - LINTEL_WEB / 2, gy > -SHELL)] = False
+    return free, lo
+
+
+def stiff_windows(io, piece, step=0.5, turn=3.0):
+    """The windows ("ABC", or fewer) through which a straight piece (long, wide, thick; mm) that does not bend gets from outside
+    the bin's face in and up the ramp, to lie whole in the lintel's hollow left of the window (T-0585).
+
+    A search over the piece's place (`step` mm), its yaw and its pitch (`turn` degrees), flat or on edge, in the drawn bin's
+    cells: every place the piece can be in is joined to those one step or one turn away. A yes is good to the cells' rounding,
+    about 0.2 mm; a no means no way on this grid. The wires before and behind it are left out: they bend. Windows whose
+    cells are the same are searched once."""
+    seen, through = [], ""
+    for name, cx in zip("ABC", POCKET_X):
+        free, lo = _window_cells(io, cx)
+        known = next((goes for cells, goes in seen if (cells == free).all()), None)
+        if known is None:
+            known = _stiff_piece_goes_in(free, lo, cx, piece, step, turn)
+            seen.append((free, known))
+        through += name if known else ""
+    return through
+
+
+def _stiff_piece_goes_in(free, lo, cx, piece, step, turn, cell=0.25):
+    import numpy as np
+    from scipy import ndimage
+    assert math.hypot(*piece) <= 29.0, "the cells round the window are too few for a piece this long"
+    S, n, x0 = section(), free.shape, cx + _switch_room()[0][0]
+    long, *across = piece
+    every = round(step / cell)
+    at = [np.arange(a, b, every) for a, b in ((60, 230), (62, 178), (56, 128))]       # the piece's middle, in cells
+    grid = np.stack(np.meshgrid(*at, indexing="ij"), -1).reshape(-1, 3)
+    shape, flat = tuple(len(a) for a in at), free.ravel()
+    index = grid @ np.array([n[1] * n[2], n[2], 1])
+    mid = lo + (grid + 0.5) * cell
+    yaws, pitches = np.radians(np.arange(0, 72.1, turn)), np.radians(np.arange(0, 36.1, turn))
+    for wide, thick in (across, across[::-1]):
+        ticks = [np.linspace(-s / 2, s / 2, math.ceil(s / 0.8) + 1) for s in (long, wide, thick)]
+        pts = np.stack(np.meshgrid(*ticks, indexing="ij"), -1).reshape(-1, 3)
+        pts = pts[(np.abs(pts) >= np.array([long, wide, thick]) / 2 - 1e-9).sum(1) >= 2]          # its twelve edges
+        pts = pts[np.argsort(-np.abs(pts).sum(1))]                                                # the corners first
+        ok = np.zeros((len(yaws), len(pitches), len(grid)), bool)
+        start, goal = ok.copy(), ok.copy()
+        for w, yaw in enumerate(yaws):
+            for p, pitch in enumerate(pitches):
+                cw, sw, cp, sp = math.cos(yaw), math.sin(yaw), math.cos(pitch), math.sin(pitch)
+                turned = pts @ np.array([(-cw * cp, sw * cp, sp), (sw, cw, 0.0), (cw * sp, -sw * sp, cp)])
+                off = np.rint(turned / cell).astype(int) @ np.array([n[1] * n[2], n[2], 1])
+                alive = np.arange(len(grid))
+                for o in off:
+                    alive = alive[flat[index[alive] + o]]
+                ok[w, p, alive] = True
+                m, reach = mid[alive], turned.max(0)
+                start[w, p, alive] = m[:, 1] + reach[1] < -SHELL
+                goal[w, p, alive] = (m[:, 1] > 0) & (m[:, 0] + reach[0] < x0) & (m[:, 2] - reach[2] > S.IO_SOLID_TO - cell)
+        joined, _ = ndimage.label(ok.reshape(len(yaws), len(pitches), *shape))
+        a, b = (np.unique(joined.ravel()[mask.ravel()]) for mask in (start, goal))
+        if len(np.intersect1d(a, b)):
+            return True
+    return False
 
 
 def _switch_room():
@@ -1764,7 +1852,7 @@ VALVE_SCREW = (3.8, 6.9, 82.0, 6.35)  # mm the hole's straight part, the counter
                               # The head must not stand out: the chain runs 0.6 mm below. No washer
 NUT_POCKET = (10.0, 20.0, 8.0, 0.8)  # mm from the valve's middle, both ways along x; width (y); depth in the deck's top, under the nuts of its two
                               # fittings (S-090): a corner of the nut hangs 4.62 below an axis 4.4 over the deck, so it turns free by 0.58 (T-0562)
-TEE_AXIS = 5.0                # mm the tee's straight way over the deck: its buttons, 10 mm high, just stand on it
+TEE_AXIS = 5.0                # mm the tee's straight way over the deck: it lies on the seat's pad, 0.9 high. An oval type's buttons, 10 mm high, would just stand on the deck
 TEE_SEAT = (8.5, 8.7, 2.0, 9.0)   # mm the tee's seat, a channel along x: half its length, width inside (the tee is 8.2 thick), a wall's thickness
                               # and height. The walls stand beside the tee's two ears, which are 8.7 high, so it cannot lean (T-0558) [assumed design value]
 TEE_TIE = (10.9, 3.2, 4.4, 1.8)   # mm one cable tie (S-076) across each arm of the tee, between seat and button: from the tee's middle; its slot's
@@ -3306,8 +3394,8 @@ def verify():
     curb = box(0, W, _rack.CURB_Y0, _rack.TIP_Y, SHELL, _rack.CURB_Z1_BIN + BASE_H)
     rk = _common(base, curb)
     assert abs(rk - _vol(_rack.rack(base_h=BASE_H, shell=SHELL))) < 1.0, "the rack is not where section_check.py puts it"
-    for xf in (0.0, W):                                   # a gap, not a tooth, at each face: two bases meet gap to gap
-        sliver = box(xf - 0.2, xf + 0.2, _rack.ROOT_Y + 0.01, _rack.TIP_Y, SHELL + 0.01, _rack.CURB_Z1_BIN + BASE_H - 0.01)
+    for xf in (0.0, W):                                   # a gap, not a tooth, at each face: two bases meet gap to gap (0.12 mm of flat before the rounded root, T-0561)
+        sliver = box(xf - 0.1, xf + 0.1, _rack.ROOT_Y + 0.01, _rack.TIP_Y, SHELL + 0.01, _rack.CURB_Z1_BIN + BASE_H - 0.01)
         assert _common(base, sliver) < eps, "a tooth stands at the base's face"
     inside_tower = box(SHELL, TOWER, _rack.CURB_Y0, _rack.TIP_Y, SHELL, _rack.CURB_Z1_BIN + BASE_H)   # less its outer wall
     assert _common(build_base(width=TOWER, end="tower"), inside_tower) < eps, "the tower base has a rack: ADR-0027 Amendment 1 says none"
