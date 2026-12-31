@@ -78,7 +78,8 @@ CUP_G = 2.0          # g [verified: ADR-0002, cup C1]
 FIT_AF = 8.0         # mm KQ2H04-M5A hex across flats [verified: finding T-0111, SMC table]
 FIT_ABOVE = 14.7     # mm from the thread's shoulder to the collet's end [verified: same]
 FIT_THREAD = 3.0     # mm: 17.7 overall less 14.7 [derived from verified]
-FIT_BUTTON_R = max(kq2.BUTTON) / 2   # 5.0: half the long way of the fitting's oval release button [verified: kq2.CATALOGUE, 2026-12-30]
+FIT_BUTTON_R = max(kq2.OVAL) / 2     # 5.0: room for half the long way of an oval release button [verified: kq2.CATALOGUE, 2026-12-30]. The one bought is
+                                     # round, 7.7 (T-0563); the slot stays, so the oval type (KQ2H04-M5A1) fits as well
 FIT_G = 4.0          # g [assumed] a brass M5 push-in fitting
 M5_TAP = 4.2         # mm tap drill for M5 x 0.8, cut with a tap after printing [assumed: judgment call, finding T-0060]
 M2_CLEAR, M2_HEAD_D, M2_HEAD_H = 2.4, 3.8, 2.0   # mm ISO 4762 M2 [assumed] standard sizes, not looked up

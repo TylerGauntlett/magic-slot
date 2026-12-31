@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0424: T-0443: the cables are laid in from above while the bins are off, so what holds them must take a bundle from above or behind, without threading a plug. → see `lanes/docs/findings/T-0424.md`
 - from T-0218: `demo/cad_sync.py` now also copies the lift's home switch from `beam_root.z_home_switch()`. → see `lanes/demo/findings/T-0218.md`
 - from T-0220: magnets, cover reeds, the shim strip and the 3 mm pins need a `model` block that names S-041, S-042, S-071, F-014 and F-015 (OP-4 and OP-8); → see `lanes/sys/findings/T-0220.md`
 - from T-0222: a new manifest instance that neither rides X, Z, Y or a tray nor stands still now fails `collide` until it is swept or named in `NOT_SWEPT`. → see `lanes/demo/findings/T-0222.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0573: the board's tray goes down 1 mm in front of the low wall, past a 1.2 mm wire taped to it: step 4.4 sets the tray's rear edge down first. → see `lanes/docs/findings/T-0573.md`
 - from the synthesizer (R-20261231-0405-synthesizer): T-0572 does not wait for T-0568, T-0579 or T-0580 (C-2614); T-0558, T-0561 and T-0572 are P2 and come before the rig's pieces (C-2615) → see `sync/runs/R-20261231-0405-synthesizer.md`
 - from T-0551: a labelled tray pair is about 4.2 × 2.7 mm; → see `lanes/docs/findings/T-0551.md`
+- from T-0563: `FIT_BUTTON_R` in `pick_head.py` now reads `kq2.OVAL` and is still 5.0; → see `lanes/demo/findings/T-0563.md`
