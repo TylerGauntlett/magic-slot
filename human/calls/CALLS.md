@@ -2682,3 +2682,7 @@ Smaller calls, each cheap to reverse; the finding named has the alternative and 
 | **C-2658** | Which way the tube goes at the head (T-0586) | A clip further in, which buys nothing and halves the push, though by calculation it still misses B-002's mark | An elbow fitting: about 0.4 N at the trip as well, softer below it, with the cage redrawn | Reprint cage and mount plate, two elbows at about $3 |
 | **C-2659** | What holds the tube (T-0586) | A printed snap clip, 0.1 mm a side tight | A cable tie: surer, but only where the bow is short and stiff | Reprint the mount plate |
 | **C-2660** | The bow's setting (T-0586) | It lifts the plunger by 0.12 N at rest, so that it pushes less at the trip | Set it to nothing at rest: 0.1 N more at the trip | None, it is set by hand |
+| **C-2661** | How commands are sent on the bench (T-0546) | Two pasted lines at the Pi's login, as on B-007 | Install a web console (Mainsail) on the Pi for the bench | One install step; the lines still work |
+| **C-2662** | Where the check runs (T-0546) | A workflow of its own | Longer `service moonraker` (33 of 45 min used) | Move one line |
+| **C-2663** | The rig's missing configuration (T-0546) | Run on the machine's | Wait for `rig.cfg` | Swap one line of the test |
+| **C-2664** | Motor drivers on the simulated board (T-0546) | Registers in memory, answering whole messages | The wire bit by bit, or leave `SET_TMC_CURRENT` out | One C file |

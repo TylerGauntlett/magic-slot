@@ -3,13 +3,13 @@ id: T-0546
 title: Run the pick rig's scripts and commands from B-002 against real Klipper and Moonraker on the simulated board
 lane: sim
 phase: F1
-status: todo
+status: done
 priority: 3
 model: opus
 depends_on: [T-0507, T-0525, T-0527]
 needs: none
 outputs: [software/service/moonraker_live/, .github/workflows/, human/bench/B-002-pick-rig.md, lanes/sim/findings/T-0546.md]
-claimed_by:
+claimed_by: R-20261231-1621-worker-T-0546
 ---
 
 ## Goal

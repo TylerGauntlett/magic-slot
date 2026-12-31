@@ -33,41 +33,18 @@ import hardware  # noqa: E402
 import motion  # noqa: E402
 import moonraker  # noqa: E402
 import serve  # noqa: E402
+from page import ANSWER, block, bullet, note, part  # noqa: E402
 from rig import CONFIG, PUMP, ROOT, Rig, until  # noqa: E402
 
 PAGE = (ROOT / "human" / "bench" / "B-007-first-build.md").read_text()
 UNIT = "card-catalog"                       # release/software/install.sh installs it under this name
 ROUNDS = 8                                  # of step 3.4's loop, in place of the page's count
-ANSWER = '{"result":"ok"}'                  # what Moonraker prints
 WALL = hardware.drawn_wall(3)
 MACHINE = (CONFIG / "machine.cfg").read_text()
 ACCEL, SPEED = (float(re.search(rf"(?m)^{k}: *(\S+)", MACHINE).group(1)) for k in ("max_accel", "max_velocity"))
 
 
-def note(*what, sep=" ") -> None:
-    print("   ", sep.join(str(w) for w in what), flush=True)
-
-
 # ---- the page ---------------------------------------------------------------------------------------------------------
-
-def part(page: str, heading: str) -> str:
-    """The text under the one heading that starts so, up to the next heading of its depth or above."""
-    found = re.findall(rf"(?ms)^(?={re.escape(heading)}\b)(#+) [^\n]*\n(.*?)(?=^#{{1,{heading.index(' ')}}} |\Z)", page)
-    assert len(found) == 1, f"{len(found)} headings {heading!r} on the page"
-    return found[0][1]
-
-
-def block(text: str) -> str:
-    found = re.findall(r"(?ms)^```\n(.*?)^```$", text)
-    assert len(found) == 1, f"{len(found)} code blocks where one was expected"
-    return found[0]
-
-
-def bullet(text: str, name: str) -> str:
-    found = re.findall(rf"(?m)^- \*\*{re.escape(name)}\*\*(.*)$", text)
-    assert len(found) == 1, f"{len(found)} bullets {name!r}"
-    return found[0]
-
 
 def typed(text: str) -> list[str]:
     """What a sentence tells a person to type: its inline code that starts with a command."""
