@@ -3,13 +3,13 @@ id: T-0592
 title: Count the corner at the printed rack's root in section_check.py, and say what B-006 step 4.12 has to settle
 lane: mech
 phase: F1
-status: todo
+status: claimed
 priority: 2
 model: opus
 depends_on: [T-0561]
 needs: none
 outputs: [lanes/mech/section_check.py, human/bench/B-006-base-joint.md, lanes/mech/findings/T-0592.md]
-claimed_by:
+claimed_by: R-20261231-1622-worker-T-0592
 ---
 
 ## Goal
