@@ -1,0 +1,46 @@
+name: bench pages
+# What the pick rig's page, B-002, has a person type at the Pi: its scripts and commands are taken out of the page and run against the real
+# Moonraker and Klipper as release/firmware/install.sh installs them on arm64 Debian 13, on the simulated board of `service moonraker`, here with
+# its motor drivers (T-0546, software/service/moonraker_live/pick_rig.py). A typo in one of them fails the job. Also the five commands of B-006
+# step 4.12. B-007's lines are in `service moonraker` (first_build.py). About 22 minutes: the moves take their real time.
+on:
+  pull_request:
+    paths: ["human/bench/B-002-pick-rig.md", "human/bench/B-006-base-joint.md", "software/service/moonraker_live/pick_rig.py", "software/service/moonraker_live/page.py", "software/service/moonraker_live/rig.py", "software/service/moonraker_live/run.sh", "software/service/moonraker_live/build_board.sh", "software/service/moonraker_live/board_gpio.c", "software/service/moonraker_live/board_tmcuart.c", "software/service/moonraker_live/stand_ins/**", "software/service/pi_inputs.py", "software/service/pi_camera.py", "software/service/motion.py", "simulation/twin/params.py", "simulation/twin/twin.py", "docs/interfaces/ICD-01-wall.json", "simulation/klipper/config/machine.cfg", "simulation/klipper/config/mcu-linux.cfg", "simulation/klipper/config/mcu-skr-mini-e3-v3.cfg", "release/firmware/install.sh", "release/firmware/versions.env", "release/firmware/pip-constraints-*.txt", ".github/workflows/bench-pages.yml"]
+  push:
+    branches: [main]
+    paths: ["human/bench/B-002-pick-rig.md", "human/bench/B-006-base-joint.md", "software/service/moonraker_live/pick_rig.py", "software/service/moonraker_live/page.py", "software/service/moonraker_live/rig.py", "software/service/moonraker_live/run.sh", "software/service/moonraker_live/build_board.sh", "software/service/moonraker_live/board_gpio.c", "software/service/moonraker_live/board_tmcuart.c", "software/service/moonraker_live/stand_ins/**", "software/service/pi_inputs.py", "software/service/pi_camera.py", "software/service/motion.py", "simulation/twin/params.py", "simulation/twin/twin.py", "docs/interfaces/ICD-01-wall.json", "simulation/klipper/config/machine.cfg", "simulation/klipper/config/mcu-linux.cfg", "simulation/klipper/config/mcu-skr-mini-e3-v3.cfg", "release/firmware/install.sh", "release/firmware/versions.env", "release/firmware/pip-constraints-*.txt", ".github/workflows/bench-pages.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  pick-rig:
+    name: B-002's scripts and commands on a simulated board
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: A clean Debian 13 arm64 machine with systemd running   # as service-moonraker makes it
+        run: |
+          docker build -q -t pi-trixie - <<'EOF'
+          FROM debian:trixie
+          RUN apt-get update -q && DEBIAN_FRONTEND=noninteractive apt-get install -y -q --no-install-recommends \
+                systemd systemd-sysv dbus sudo ca-certificates procps python3-pytest \
+              && useradd -m -s /bin/bash -G sudo pi && echo 'pi ALL=(ALL) NOPASSWD:ALL' > /etc/sudoers.d/pi
+          STOPSIGNAL SIGRTMIN+3
+          CMD ["/lib/systemd/systemd"]
+          EOF
+          docker run -d --name pi --privileged --cgroupns=host -v /sys/fs/cgroup:/sys/fs/cgroup:rw --tmpfs /run --tmpfs /run/lock pi-trixie
+          for _ in $(seq 60); do
+            case "$(docker exec pi systemctl is-system-running 2>/dev/null || true)" in running|degraded) break;; esac; sleep 1
+          done
+          docker cp "$GITHUB_WORKSPACE" pi:/home/pi/magic-slot
+          docker exec pi chown -R pi:pi /home/pi/magic-slot
+      - name: install.sh, as pi
+        run: docker exec -u pi -w /home/pi -e HOME=/home/pi pi magic-slot/release/firmware/install.sh
+      - name: The page's scripts and commands
+        run: |
+          docker exec pi sh -c 'systemctl stop klipper moonraker; DEBIAN_FRONTEND=noninteractive apt-get install -y -q --no-install-recommends gcc libc6-dev make curl python3-numpy python3-opencv > /dev/null'
+          docker exec -u pi -w /home/pi/magic-slot -e HOME=/home/pi pi software/service/moonraker_live/run.sh pick_rig.py
+      - name: Logs
+        if: failure()
+        run: docker exec pi sh -c 'for f in /tmp/moonraker-live.*/t/*/logs/*; do echo "== $f"; grep -av "^Stats" "$f" | tail -60; done' || true

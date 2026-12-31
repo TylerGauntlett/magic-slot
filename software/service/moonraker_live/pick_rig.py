@@ -32,7 +32,7 @@ HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE.parent), str(HERE)]
 
 import pi_inputs  # noqa: E402
-from first_build import ANSWER, bullet, note, part  # noqa: E402
+from page import ANSWER, bullet, note, part  # noqa: E402
 from rig import CONFIG, FLOOR_MM, LIGHTS, PER_MM, PUMP, ROOT, VALVE, Rig, State, until  # noqa: E402
 
 PAGE = (ROOT / "human" / "bench" / "B-002-pick-rig.md").read_text()
