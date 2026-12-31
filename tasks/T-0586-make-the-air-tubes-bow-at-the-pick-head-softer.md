@@ -3,13 +3,13 @@ id: T-0586
 title: Make the air tube's bow at the pick head softer, or show that it may stay, before the head is ordered and printed
 lane: cad
 phase: F1
-status: todo
+status: claimed
 priority: 2
 model: opus
 depends_on: [T-0558, T-0563]
 needs: none
 outputs: [cad/parts/pick_head.py, cad/parts/_head_tube.py, lanes/cad/findings/T-0586.md]
-claimed_by:
+claimed_by: R-20261231-1439-worker-T-0586
 ---
 
 ## Goal
