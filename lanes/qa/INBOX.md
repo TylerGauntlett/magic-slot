@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0368: TH-Y3 and B-002 step 23 compare every closing with the first. → see `lanes/sim/findings/T-0368.md`
 - from T-0478: B-001 gains four F-008, a soldered trial piece, a clip to measure → see `lanes/cad/findings/T-0478.md`
 - from T-0372: (proposed), two short rows for B-002, with T-0481 or the next change to that page: tilt a printed piece on the kit's anodized plate three times (slides at 10° or more: the assumed friction 0.2 holds well enough), and the depth of the reach motor's four holes (2.2 mm of thread or more; the sheet says 4.0) → see `lanes/mech/findings/T-0372.md`
 - from T-0405: B-004's rule B (deepen the pocket when 100 loose cards stand over 33 mm) also guards the calibration, by about 0.5 mm: at 33.2 mm no wall stops, at 33.6 mm 27 of 200 do. → see `lanes/fw/findings/T-0405.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0581: B-002 step 36 (c) uses S-077 and has six pulls, three folded in three and three in half; → see `lanes/elec/findings/T-0581.md`
 - from T-0561: a base printed before this change still serves B-006 Part A; → see `lanes/cad/findings/T-0561.md`
 - from T-0563: whoever has the fittings in hand for B-002 can read the button with calipers: 7.7 round is expected, 7.7 × 10 means the other type came, which fits as well → see `lanes/demo/findings/T-0563.md`
+- from T-0544: TH-R6's row and B-001 step 16 say what to expect and why the marks are stricter than the machine needs; → see `lanes/vision/findings/T-0544.md`

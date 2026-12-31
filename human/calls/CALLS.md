@@ -2670,3 +2670,7 @@ Smaller calls, each cheap to reverse; the finding named has the alternative and 
 | **C-2646** | Dated status notes in the report keep their old prices (T-0543) | Left as history | Rewrite them | Delete the figures |
 | **C-2647** | The round button's diameter, which SMC does not print for this size (T-0563) | 7.7 mm, by the maker's other sizes, for all three fittings | 7.3 to 7.6, scaled off the drawings | One number in `cad/bought/kq2.py` |
 | **C-2648** | The pick head's slot, now 3.3 mm wider than the round button (T-0563) | Left as it is, as the task says; a test holds that the oval type fits too | Narrow it, for a stiffer cage | Reprint cage and mount plate |
+| **C-2649** | TH-R6's free-memory marks (T-0544) | Left at 300 MB with Klipper and 450 MB without, though the bench run is about 230 MB harder than the machine | Lower them by that share: a 2 GB Pi passes more easily, with less reserve | One row and two lines of B-001 |
+| **C-2650** | The 2 GB run on Tyler's bench (T-0544) | Kept, and marked as one he may skip, since his Pi has 4 GB | Drop it and tell every builder to buy the 4 GB Pi ($32.50 more) | Delete step 16 and a Record row |
+| **C-2651** | How the sum counts program files (T-0544) | As used, the cautious way | Only what cannot be dropped: about 400 MB more left | None; both are in the table |
+| **C-2652** | The measuring script (T-0544) | Kept in `lanes/vision/pi_memory/`, started by hand | A workflow on every change of the service or the screen, about 8 minutes each | One workflow file and its row in PROTOCOL |
