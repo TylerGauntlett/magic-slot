@@ -20,7 +20,7 @@ def test_the_pinion_clears_the_rounded_root_at_the_closest_axis():
 
 
 def test_the_check_fails_when_the_axis_comes_too_near(monkeypatch):
-    assert K.root_clearance(0.6) < K.ROOT_CLEAR_MIN                   # 0.34 mm is what section_check.py allows
+    assert K.root_clearance(0.6) < K.ROOT_CLEAR_MIN                   # 0.35 mm is what section_check.py allows
     assert K.root_clearance(0.95) <= 0                                # the tip is on the floor
     monkeypatch.setattr(K.S, "centre_err", 0.6)
     with pytest.raises(AssertionError, match="of a rounded root"):
