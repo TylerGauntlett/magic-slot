@@ -2186,6 +2186,7 @@ def soak(seed, cards=300, retrievals=15, noise=0.0, reader=None, wrong=0.0, rere
         twin.visible_printing = station
     m = Machine(twin)
     record_creation(twin, m)
+    count_unread(m)
     m.answers, m.returned = {}, set()                             # `returned`: the `uid`s of the cards fed back in
     storage = [p.pocket_id for p in twin.pockets.values() if p.role == "storage"]
 
@@ -2295,6 +2296,32 @@ def record_creation(twin, m) -> None:
         m.made_for[card_id] = getattr(twin, "last_uid", None)
         return card_id
     m._new_card = new_card
+
+
+# Where the pockets' cards no reading took went, at the floors that read a card as `none` (T-0532); the first can only be that card.
+UNREAD = ("one, at the place of the only `none`", "that, but a card more or fewer was read", "one, the `none` at another place", "several cards or several `none`")
+
+
+def count_unread(m) -> None:
+    """Keep `m.unread`: at each floor, the cards of the pocket that no reading took although a reading was `none`, by UNREAD. And `m.given`:
+    [right, wrong], whether each such card of the first kind was made for the printing the unread card really is."""
+    m.unread, m.given = Counter(), [0, 0]
+    real = m._rematch
+    def rematch(start, job):
+        there = {c for c, in m.db.execute("SELECT card_id FROM placement")}
+        now_is = real(start, job)
+        none = [r for r in m.reads if r["printing"] is None]
+        left = set(start) - {now_is.get(r["card"], r["card"]) for r in m.reads if r["printing"] is not None}
+        if none and left:
+            card = min(left)
+            at = len(start) - 1 - start.index(card)
+            kind = (3 if len(left) > 1 or len(none) > 1 else 2 if none[0]["place"] != at else
+                    1 if len(m.reads) != len(start) or card not in there else 0)
+            m.unread[UNREAD[kind]] += len(left)
+            if kind == 0:
+                m.given[m.created_as[card] != m.created_as[none[0]["card"]]] += 1
+        return now_is
+    m._rematch = rematch
 
 
 def person_names_cards(m, storage, share, rng) -> None:
@@ -8458,7 +8485,7 @@ def test_every_transition_the_model_takes_is_in_the_document_and_the_reverse():
     unexercised = {step for step, how in rows.items() if "not exercised" in how}
     if len(seen) > 30:                                            # only meaningful when the whole file ran
         assert set(rows) - seen == unexercised, "a documented transition was never taken, or is wrongly marked"
-    known = Path(__file__).read_text() + (Path(__file__).parent / "test_moonraker.py").read_text() + (Path(__file__).parent / "test_corrections.py").read_text() + (Path(__file__).resolve().parents[2] / "simulation/twin/test_controller.py").read_text()
+    known = "".join((Path(__file__).parent / f"{name}.py").read_text() for name in ("test_pickplace", "test_moonraker", "test_corrections", "test_photos")) + (Path(__file__).resolve().parents[2] / "simulation/twin/test_controller.py").read_text()
     cited = set(re.findall(r"`(test_\w+)`", (Path(__file__).parent / "STATE_MACHINE.md").read_text()))
     assert len(cited) > 25
     for name in cited:                                            # every test the document cites exists

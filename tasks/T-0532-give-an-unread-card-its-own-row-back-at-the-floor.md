@@ -3,13 +3,13 @@ id: T-0532
 title: Give a card the camera could not read its own row back at the pocket's floor, when only one card can be it
 lane: app
 phase: F1
-status: todo
+status: done
 priority: 3
 model: opus
 depends_on: [T-0499]
 needs: none
 outputs: [software/service/pickplace.py, software/service/STATE_MACHINE.md, docs/interfaces/ICD-05-catalog-schema.md, lanes/app/findings/T-0532.md]
-claimed_by:
+claimed_by: R-20261230-2222-worker-T-0532
 ---
 
 ## Goal

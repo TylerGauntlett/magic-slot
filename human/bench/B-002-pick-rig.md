@@ -3,7 +3,7 @@
 Requested by: T-0010, extended by T-0054, brought into line with O-001 and the thresholds by T-0090; stage 2's parts brought to the register by R-20261205-0802-synth; steps 11b, 33, 34, the leak-down and the travel check added by T-0113; M3 fasteners added by T-0136; the pump hold, the board checks, the trip setting, steps 29b and 35 to 39 and the bench's sensor (S-049) added by T-0161; step 40 (rail readings) added by T-0146; the switch sort (41), the ride test (42), the cover loop (43, 44), the meter check at the jack, the low-current press count and the homing speed ceiling added by T-0234; register rows named, the reuse of the cover parts and the place of the press count settled by T-0277; the cover loop's marks for a 15 mm lift at each cover's own place, the 12 mm/s ceiling, step 41's 6.0 floor, step 45 (the cart plate) and the head's supports by T-0288; step 45 brought to the bridge's settled grip (nothing is drilled) and step 39 (c), the lift's push at a stall, by T-0344; steps 46 to 48 (the reach belt's weight, note and clamp), the head's own screws and the look at the clamp's ribs in the slicer by T-0411; the lift's limit at 5.8 kg, the bought lift parts read before the root block is printed (49), the machine's own sensor file and the tray switches (50), the bare tray floor (51), the restart's time (52), the floor over the track motor (53), the mast loop (54) and a stop with a card held (55) by T-0239; the touch at a pile's edge (11c), added by T-0488, taken out by T-0522; the pile off its middle (58) by T-0525 · Status: requested
 
 Stages: stage 1 (hand rig) waits on bought parts (O-003, the one order) and on printed parts: the pick head and its
-posts are drawn (T-0060), the test pocket, lip inserts and handle are not. Stage 2 (lift rig) waits on bought parts
+posts are drawn (T-0060), the test pocket too (T-0528), the lip inserts and the handle are not. Stage 2 (lift rig) waits on bought parts
 (O-003), on its printed parts and on a cycle script. Tyler places one order for everything, at the order point
 (ADR-0023); the lines this page needs are its bench subset, marked ⚑ in `human/orders/order-03-one-order.md`.
 
@@ -74,7 +74,7 @@ Already yours:
 | 120 unsleeved bulk cards you do not care about: at least 20 visibly curled, 20 new from a pack, 20 well played | Non-foil; note it if any are foil |
 
 Printed (PLA, on the A1). The head and posts are drawn (T-0060: `cad/parts/pick_head.py`, `pick_head_plunger.py`,
-`pick_head_mount.py`, `peel_post_2.py`, `peel_post_2_5.py`, `peel_post_3.py`); the pocket, lip inserts and handle are not. The names are
+`pick_head_mount.py`, `peel_post_2.py`, `peel_post_2_5.py`, `peel_post_3.py`), and the pocket (T-0528: `rig_pocket.py`, two on plate B7); lip inserts and handle are not. The names are
 this page's and may change when `cad` issues its print plan. **Supports** (`lanes/qa/supports.md`, whose limits are
 `[assumed]`): turn them on in the slicer for `pick_head` (a thin flange between its walls, 9 mm up) and
 `pick_head_plunger` (the feet of its two post legs, 3.3 mm up, and two edges under its hub), and clear every scrap from the
@@ -99,7 +99,7 @@ preview with the results: `cad` then draws wider ribs.
 | --- | --- | --- |
 | Pick head: M5 cup mount on a sprung plunger, switch seat, tube and wire exit | P-003 | "Head geometry" below gives `cad` its numbers. `pick_head_mount` twice, see above |
 | Peel-post inserts, 3 variants: post tips 2, 2.5 and 3 mm behind the relaxed cup lip, 34 mm apart (T-0482) | P-004 | Swap without tools. Longest post = shortest set-back: 13, 12.5 and 12 mm long with the peg; mark each pair as it comes off the bed |
-| Test pocket for a stack of 100 cards (63.5 × 88.9 mm design card), open top, with the machine's 30° lead-in round the mouth | P-005 | Print 2. **Stage 1:** steps 5 to 8. **Stage 2:** 10 to 17, 21, 22, 27 to 29, 32, 33 and 58, nearly all on the shuttle (P-009). **One of the two must come free of the shuttle**: step 11b tapes it down by itself. Its long sides may stand at most 40 mm from its middle (step 11b) |
+| Test pocket for a stack of 100 cards (63.5 × 88.9 mm design card), open top, with the machine's 30° lead-in round the mouth | P-005 | `rig_pocket`, plate B7: print 2. **Stage 1:** steps 5 to 8. **Stage 2:** 10 to 17, 21, 22, 27 to 29, 32, 33 and 58, nearly all on the shuttle (P-009). **One of the two must come free of the shuttle**: step 11b tapes it down by itself. Its long sides may stand at most 40 mm from its middle (step 11b) |
 | Pocket-mouth lip inserts, 3 variants: none, 0.5 mm and 1.0 mm overhang | P-006 | |
 | Hand handle that holds P-003 | P-007 | Stage 1 only |
 | Ride strip for step 42: two printed bars, each about 100 × 10 × 3 mm, with a 1.0 mm × 45° lead-in along both edges of one end face (finding T-0228) | — | **Not drawn, no P- number yet** (proposed to `cad` by T-0234). Until it is, file the lead-in on two offcuts of any flat print and measure it with the calipers |

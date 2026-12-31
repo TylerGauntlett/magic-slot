@@ -3,13 +3,13 @@ id: T-0531
 title: Hold the calibration figures that the bench pages and thresholds quote to their sources, by a check
 lane: qa
 phase: F1
-status: todo
+status: done
 priority: 3
 model: opus
 depends_on: [T-0522]
 needs: none
 outputs: [lanes/qa/release_checks.py, lanes/qa/findings/T-0531.md]
-claimed_by:
+claimed_by: R-20261230-2215-worker-T-0531
 ---
 
 ## Goal
@@ -26,10 +26,10 @@ then turns `release checks` red until the figures follow.
 
 ## Acceptance criteria
 
-- [ ] The check fails, naming the page and the figure, when TH-H5's worst pocket at 0.050 or a `JOINT_STOPS` count differs between its source and any page that quotes it; the self-test shows each failing.
-- [ ] A figure whose source no longer has it fails too, and is not passed over silently.
-- [ ] The workflow's path filter covers the sources (`lanes/sys/check_trigger_paths.py` passes). The finding lists the quoted figures that stay unheld and why.
-- [ ] `release checks` and `board` pass. Finding with evidence tags, Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
+- [x] The check fails, naming the page and the figure, when TH-H5's worst pocket at 0.050 or a `JOINT_STOPS` count differs between its source and any page that quotes it; the self-test shows each failing.
+- [x] A figure whose source no longer has it fails too, and is not passed over silently.
+- [x] The workflow's path filter covers the sources (`lanes/sys/check_trigger_paths.py` passes). The finding lists the quoted figures that stay unheld and why.
+- [x] `release checks` and `board` pass. Finding with evidence tags, Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
 
 ## Out of scope
 

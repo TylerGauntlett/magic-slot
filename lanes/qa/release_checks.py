@@ -26,6 +26,10 @@ Reports what stands between `release/` and an honest release, and fails only whe
      against `held_card_hang.py`, `bin_placement.py` and `magnet_pull.py`. It runs them all. It says
      that page and script disagree, not which is right: the pull request that moves the script brings the page after
      it, whatever its lane. A mark whose wording is no longer found fails too: move its pattern in `expected_marks()`.
+     The calibration's figures (T-0531) are read as text, nothing is run: ICD-03 section 6 (b)'s words and tables, and
+     `JOINT_STOPS` in `simulation/twin/test_calibration.py`, against TH-H5, TH-J2c, TH-J2d, TH-C1 and TH-F12 in
+     `thresholds.md`, B-002, B-006 and B-007, and ICD-03's own words on the joints. A figure the source no longer has
+     fails every page that quotes it. What stays unheld: the list above `MARK_TEXTS`.
 
 Check 1's rule (T-0394): **tag an assumed figure where it is used, and say in the tag what settles it.** Any number of
 such tags pass; nothing is gained by moving a figure under another chapter's tag. The form, anywhere in the tag:
@@ -609,6 +613,7 @@ def skeleton_guides():
 
 # ---- check 7: bench marks copied from a script (T-0321) ------------------------------------------------------------
 B002, THRESHOLDS = "human/bench/B-002-pick-rig.md", "lanes/qa/thresholds.md"
+B006 = "human/bench/B-006-base-joint.md"           # the base joint (T-0531)
 B007 = "human/bench/B-007-first-build.md"          # the first build (T-0481)
 # script -> {name: expression in the script's own names}. `room(row)`: value less limit of a row of section_check.py,
 # found by the words B-002 quotes it by, so a renamed row fails here as well.
@@ -638,6 +643,25 @@ MARK_SCRIPTS = {
     "lanes/mech/bin_placement.py": {"worst": "[max(placement(n)[i] for n in (0, 1)) for i in (3, 4, 5, 6)]", "max": "MAX_OFFSET"},
     "lanes/cad/magnet_pull.py": {"most": "MAX_LIFT_N", "off": "take_off_n()"},
 }
+# The calibration's figures (T-0531), read as text: `release checks` neither imports the twin nor runs a sweep. For ICD-03,
+# {the words round the figures, with `#` for each: the names of the figures}; the words must stand there exactly once.
+# Quoted on the pages and held by nothing, because no file has them but a sweep's output: TH-H5's 0.46 mm at sd 0.070 and
+# 0.56 mm (3 builds) at give 0.9; every base-gap figure (2 of 24 at 0.35, 3 to 5 at 0.45, about 2.4 mm as drawn; at three
+# columns 2 of 24 at 0.30); and that the tooth spacing does not start before 0.15 (0.12 was swept, JOINT_STOPS skips it).
+ICD03, STOPS_FILE = "docs/interfaces/ICD-03-motion.md", "simulation/twin/test_calibration.py"
+MARK_TEXTS = {
+    ICD03: {
+        "TH-H5's # mm is the line (lanes/qa/thresholds.md;": ("line",),
+        "(lanes/qa/thresholds.md; # worst at 0.050)": ("worst",),
+        "Where the # mm holds (worst of 200 walls,": ("bar",),
+        "| Bellows give, unequal between walls | ±0.6 (#; #) |": ("give_service", "give_twin"),
+        "after a first calibration | median # mm, 95th percentile #, worst of 200 #": ("median", "p95", "worst_first"),
+        "| First calibration, MVP (three columns) | about # minutes,": ("min3",),
+        "Two columns about # min, four about # (": ("min2", "min4"),
+        "a four-column wall first stops at joints of # mm": ("drawn",),
+    },
+    STOPS_FILE: "JOINT_STOPS",
+}
 # Run in its own process, so a script's modules and paths never mix with this one's or a scratch copy's. Loaded, not
 # run as main; section_check.py ends in sys.exit() when one of its own rows fails, and its figures still count here.
 _READ_SCRIPT = """
@@ -662,11 +686,36 @@ print(json.dumps({k: eval(e, vars(m)) for k, e in json.loads(sys.argv[2]).items(
 
 def mark_values(script):
     """(the script's figures by name, None), or (None, why it gave none)."""
+    if script in MARK_TEXTS:
+        return text_values(script), None
     r = subprocess.run([sys.executable, "-c", _READ_SCRIPT, str(ROOT / script), json.dumps(MARK_SCRIPTS[script])],
                        capture_output=True, text=True)
     if r.returncode:
         return None, (r.stderr.strip().splitlines() or ["no output"])[-1]
     return json.loads(r.stdout), None
+
+
+class Gone(str):
+    """In place of a figure its source no longer has: what was looked for. A page that quotes it fails (T-0531)."""
+
+
+def text_values(source):
+    """The figures of a source of MARK_TEXTS, by name: as written in ICD-03, by (columns, joint) from JOINT_STOPS."""
+    words = MARK_TEXTS[source]
+    if words == "JOINT_STOPS":
+        try:
+            tables = [ast.literal_eval(n.value) for n in ast.parse((ROOT / source).read_text()).body
+                      if isinstance(n, ast.Assign) and any(getattr(t, "id", "") == words for t in n.targets)]
+            return dict(tables[0]) if len(tables) == 1 else {}
+        except (OSError, SyntaxError, TypeError, ValueError):      # nothing to read there: every count of it is gone
+            return {}
+    text = _page_part(source, "all") if (ROOT / source).exists() else ""
+    out = {}
+    for pattern, names in words.items():
+        found = re.findall(_figures(pattern), text)
+        got = found[0] if len(found) == 1 else [Gone(f"{pattern!r}, found {len(found)} times")] * len(names)
+        out.update(zip(names, [got] if isinstance(got, str) else got))
+    return out
 
 
 def expected_marks(script, v):
@@ -763,6 +812,67 @@ def expected_marks(script, v):
             ("TH-V1 (b) lifting a lid", B007, "all", "Drawn: # N a bin's lid, # N the lift tower's, # N the end cap's", off),
             ("TH-V1 (b) lifting a lid", B007, "row TH-V1 (b)", "# N, 1.5 kg, or less each", [most]),
         ]
+    if script == ICD03:
+        def about(names, work, digits):          # a figure worked out of the source's, or the one of them that is gone
+            got = [v[n] for n in names]
+            return next((g for g in got if isinstance(g, Gone)), None) or f"{work(*map(float, got)):.{digits}f}"
+        give = about(("give_service", "give_twin"), max, 2)                 # the worse of the two jobs
+        min3, min4 = about(("min3",), float, 0), about(("min4",), float, 0)
+        more = about(("min3", "min4"), lambda a, b: b - a, 0)
+        h5, page5 = "row TH-H5", "≤ # mm each: # mm is the line calibration rests on (ICD-03 section 6 (b);"
+        return [
+            ("TH-H5 the line", THRESHOLDS, h5, "≤ # mm pass", [v["line"]]),
+            ("TH-H5 the line", THRESHOLDS, h5, "# mm sd is the line calibration rests on", [v["line"]]),
+            ("TH-H5 the line", B002, h5, page5, [v["line"]] * 2),
+            ("TH-H5 the worst pocket", THRESHOLDS, h5, "the worst pocket is # mm out at touch sd 0.050", [v["worst"]]),
+            ("TH-H5 the worst pocket", THRESHOLDS, h5, "against the # mm budget", [v["bar"]]),
+            ("TH-H5 the worst pocket", B002, h5, "worst pocket # mm of 200 builds at 0.050, 0.46 at 0.070, against # `", [v["worst"], v["bar"]]),
+            ("TH-H5 the bar", THRESHOLDS, h5, "leaves no pocket of 200 simulated builds over # mm", [v["bar"]]),
+            ("TH-H5 the bar", B002, h5, "leaves no pocket over # mm in 200 builds", [v["bar"]]),
+            ("TH-H5 the give", THRESHOLDS, h5, "Unequal give of ±0.6 mm holds # mm (#)", [v["bar"], give]),
+            ("TH-J2d a wall as drawn", THRESHOLDS, "row TH-J2d", "on a wall as drawn at # (`test_calibration.py`)", [v["drawn"]]),
+            ("TH-J2d a wall as drawn", B006, "row **Tooth spacing**", "# mm on a wall as drawn", [v["drawn"]]),
+            ("TH-J2d a wall as drawn", B006, "row **s = M_P", "# on a wall as drawn", [v["drawn"]]),
+            ("TH-C1 what calibration leaves", THRESHOLDS, "row TH-C1", "worst pocket # mm at the 95th percentile, about # min for the MVP", [v["p95"], min3]),
+            ("TH-F12 how long", THRESHOLDS, "row TH-F12", "the simulated job takes about # min", [min3]),
+            ("TH-F12 how long", THRESHOLDS, "row TH-F12", "A fourth column adds about # min (about # in all)", [more, min4]),
+            ("TH-F12 how long", B007, "all", "up to three columns, where about # is expected. A fourth column adds about #, so", [min3, more]),
+            ("TH-F12 how long", B007, "all", "26 or less, with about # expected", [min4]),
+        ]
+    if script == STOPS_FILE:
+        def stops(columns, joint):               # the count, or that the table has no such case
+            return str(v[columns, joint]) if (columns, joint) in v else Gone(f"JOINT_STOPS[{columns}, {joint}]")
+
+        def pair(columns, joint, rank=False):    # with every joint long, then short; or the smaller first
+            two = [stops(columns, joint), stops(columns, -joint)]
+            return sorted(two, key=int) if rank and not any(isinstance(t, Gone) for t in two) else two
+
+        def both(columns, joint):                # where a page gives one count for the two signs
+            two = pair(columns, joint, True)
+            return next((t for t in two if isinstance(t, Gone)), None) or (two[0] if two[0] == two[1] else " to ".join(two))
+
+        def start(columns):                      # the smallest joint of the table that stops more walls than no joint error
+            none = v.get((columns, 0.0))
+            over = [abs(j) for (n, j), count in v.items() if n == columns and none is not None and count > none]
+            return f"{min(over):.2f}" if over else Gone(f"a joint in JOINT_STOPS that stops more than none does, {columns} columns")
+        none4, none3, at4, at3 = stops(4, 0.0), stops(3, 0.0), both(4, 0.15), both(3, 0.15)
+        c, d, s7 = "TH-J2c no joint error", "TH-J2d the joints", "JOINT_STOPS in ICD-03"
+        return [
+            (c, THRESHOLDS, "row TH-J2c", "0.35 mm a joint (2 of 24 against #)", [none4]),
+            (c, B006, "row **Base gap**", "against # of 24 with no joint error", [none4]),
+            (d, THRESHOLDS, "row TH-J2d", "at # mm a joint (# of 24 against #), # to # of 24 at ADR-0027's 0.45", [start(4), at4, none4, *pair(4, 0.45, True)]),
+            (d, THRESHOLDS, "all", "(tooth spacing # of 24 at # mm; base gap 2 of 24 at 0.30, from # with no joint error)", [at3, start(3), none3]),
+            (d, B006, "row **Tooth spacing**", "# mm a joint on built walls (# of 24 stop, against # with no joint error)", [start(4), at4, none4]),
+            (d, B006, "all", "`JOINT_STOPS`, # and # of 24 at ±0.45 mm", pair(4, 0.45)),
+            (d, B006, "all", "stops calibration on # or # of 24 four-column walls", pair(4, 0.45, True)),
+            (d, B006, "row **s = M_P", "starts to stop at #;", [start(4)]),
+            (d, B006, "all", "with perfect joints (0.35 and # mm, table above)", [start(4)]),
+            (d, B006, "all", "for both together is # or # of 24 stopped walls", pair(4, 0.45, True)),
+            (d, B006, "all", "at 0.30 mm (2 of 24, from #), tooth spacing at # mm (# of 24)", [none3, start(3), at3]),
+            (s7, ICD03, "all", "on # and # of 24 at four columns (# and # of 24 at three, # and # at two)", pair(4, 0.45) + pair(3, 0.45) + pair(2, 0.45)),
+            (s7, ICD03, "all", "(at ±0.15 the four-column wall stops on # of 24 either way)", [at4]),
+            (s7, ICD03, "all", "# and # of 24 stop with every joint at ±0.45", pair(3, 0.45)),
+        ]
     edge, wheels = f"{v['edge']:.1f}", f"{v['wheel_x']:.1f}"
     under, over = v["over_bar"] + v["bar"], v["over_bar"] + v["bar"] + v["cart_t"]
     tol, s45 = v["z_tol"], "step 45"
@@ -805,17 +915,24 @@ def _page_part(page, where):
     return re.sub(r"\s+", " ", text.replace("**", ""))
 
 
+def _figures(pattern):
+    """The regular expression of a pattern: `#` is one figure, and a leading `#` is a whole one."""
+    return r"(?<![\d.])" * pattern.startswith("#") + re.escape(pattern).replace(r"\#", r"(\d+(?:\.\d+)?)")
+
+
 def _judge(text, pattern, want):
     """None when every place the pattern is found reads `want`, or what is wrong."""
-    rx = r"(?<![\d.])" * pattern.startswith("#") + re.escape(pattern).replace(r"\#", r"(\d+(?:\.\d+)?)")
-    found = [m.groups() for m in re.finditer(rx, text)]
+    gone = [w for w in want if isinstance(w, Gone)]
+    if gone:
+        return f"the page quotes {pattern!r}, and its source no longer has {'; '.join(gone)}"
+    found = [m.groups() for m in re.finditer(_figures(pattern), text)]
     if not found:
         return f"not found on the page: {pattern!r}"
     wrong = [f for f in found if list(f) != want]
-    return f"page {', '.join(wrong[0])}; script {', '.join(want)}" if wrong else None
+    return f"page {', '.join(wrong[0])}; source {', '.join(want)}" if wrong else None
 
 
-def bench_marks(scripts=tuple(MARK_SCRIPTS), values=None):
+def bench_marks(scripts=(*MARK_SCRIPTS, *MARK_TEXTS), values=None):
     """Check 7: [(mark, page and place, script, None or what is wrong)]; a script that gives no figures is one row.
     `values`: {script: its figures}, when they are in hand (the self-test; a run of all three takes about 10 s)."""
     out = []
@@ -895,7 +1012,7 @@ def main():
     print(f"  {len(bad)} wrong")
     failed |= bool(bad)
 
-    print("\n## 7. Bench marks against the scripts they come from (T-0321)")
+    print("\n## 7. Bench marks against the scripts, the ICD and the test table they come from (T-0321, T-0531)")
     marks = bench_marks()
     for script, n in Counter(script for _, _, script, _ in marks).items():
         print(f"  {script}: {n} places read")
@@ -913,6 +1030,8 @@ def self_test_marks(tmp):
     scripts = [s for s in MARK_SCRIPTS if "home_overtravel" in s or "held_card_hang" in s or "bin_placement" in s or importlib.util.find_spec("numpy")]
     if len(scripts) < len(MARK_SCRIPTS):
         print("NOT TESTED here, no numpy: check 7's marks from cover_sensor.py, section_check.py and magnet_pull.py (`release checks` has it)")
+    small = len(scripts) < len(MARK_SCRIPTS)
+    scripts += MARK_TEXTS
     # the page: each figure of each mark changed in turn, then its words
     values = {}
     for script in scripts:
@@ -943,8 +1062,13 @@ def self_test_marks(tmp):
             (B002, "**14.6 mm** or less", "**14.0 mm** or less", "step 43's table, lids"),
             (THRESHOLDS, "(back cover), every closing gap ≥ 1.6", "(back cover), every closing gap ≥ 1.4", "TH-V2 the seated stacks"),
             (B002, "centre (to its near side, plus half its diameter): **12.9 mm**", "centre (to its near side, plus half its diameter): **10.4 mm**", "step 45 (c) the screw's hole"),
-            (B002, "at three places: **3.0 mm**", "at three places: **6.0 mm**", "step 45 (b) the plate's thickness")):
-        if len(scripts) < len(MARK_SCRIPTS) and not any(w in name for w in ("TH-H6", "homing", "TH-P16", "TH-F13")):
+            (B002, "at three places: **3.0 mm**", "at three places: **6.0 mm**", "step 45 (b) the plate's thickness"),
+            # T-0531: what T-0288 and T-0522 found stale by hand
+            (THRESHOLDS, "0.42 mm out at touch sd 0.050", "0.44 mm out at touch sd 0.050", "TH-H5 the worst pocket"),
+            (B002, "worst pocket 0.42 mm of 200", "worst pocket 0.44 mm of 200", "TH-H5 the worst pocket"),
+            (THRESHOLDS, "16 to 17 of 24 at ADR-0027's", "18 to 18 of 24 at ADR-0027's", "TH-J2d the joints"),
+            (B006, "starts to stop at 0.15;", "starts to stop at 0.12;", "TH-J2d the joints")):
+        if small and not any(w in name for w in ("TH-H6", "homing", "TH-P16", "TH-F13", "TH-H5", "TH-J2")):
             continue
         f = tmp / page
         was = f.read_text()
@@ -968,6 +1092,25 @@ def self_test_marks(tmp):
         f.write_text(now)
         got = {name for name, _, _, wrong in bench_marks([script]) if wrong}
         assert names <= got, (constant, names - got)
+        f.write_text(was)
+    # T-0531, the sources read as text: a figure moved turns every page that quotes it red, and so does a figure that is gone
+    h5 = {("TH-H5 the worst pocket", THRESHOLDS), ("TH-H5 the worst pocket", B002)}
+    joints = {("TH-J2d the joints", THRESHOLDS), ("TH-J2d the joints", B006), ("JOINT_STOPS in ICD-03", ICD03)}
+    none = {("TH-J2c no joint error", THRESHOLDS), ("TH-J2c no joint error", B006), ("TH-J2d the joints", THRESHOLDS), ("TH-J2d the joints", B006)}
+    for source, old, new, want, gone in (
+            (ICD03, "0.42 worst at 0.050", "0.44 worst at 0.050", h5, False),
+            (ICD03, "0.42 worst at 0.050", "the worst is in finding T-0522", h5, True),
+            (STOPS_FILE, "(4, 0.45): 16", "(4, 0.45): 18", joints, False),
+            (STOPS_FILE, "(4, 0.45): 16, ", "", joints, True),
+            (STOPS_FILE, "(4, 0.0): 1", "(4, 0.0): 0", none, False),
+            (STOPS_FILE, "\nJOINT_STOPS = {", "\nJOINTS_THAT_STOP = {", joints | none, True)):
+        f = tmp / source
+        was = f.read_text()
+        assert was.count(old) == 1, (source, old, was.count(old))
+        f.write_text(was.replace(old, new))
+        got = [(name, place.split()[0], wrong) for name, place, _, wrong in bench_marks(MARK_TEXTS) if wrong]
+        assert {g[:2] for g in got} == want, (old, new, got)
+        assert any("no longer has" in g[2] for g in got) == gone, (old, new, got)
         f.write_text(was)
     # a script that will not load, or no longer has a name the marks need, is a failure and not a skip
     f = tmp / "lanes/fw/home_overtravel.py"

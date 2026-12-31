@@ -3,13 +3,13 @@ id: T-0528
 title: Draw P-005, the pick rig's test pocket for 100 cards with the machine's lead-in
 lane: cad
 phase: F1
-status: todo
+status: done
 priority: 3
 model: opus
 depends_on: [T-0517]
 needs: none
 outputs: [cad/parts/, release/print/print-plan.md, lanes/cad/findings/T-0528.md]
-claimed_by:
+claimed_by: R-20261230-2215-worker-T-0528
 ---
 
 ## Goal
