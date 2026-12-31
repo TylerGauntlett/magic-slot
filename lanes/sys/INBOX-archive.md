@@ -139,3 +139,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0324: ICD-04 gained two error codes, a `stopped_because` value, an object and a path before the freeze; → see `lanes/app/findings/T-0324.md`
 - from T-0336: `cad.yml` and `sim-klipper.yml` gain `lanes/elec/scripts/lift_current.py` in their paths, because `section_check.py` imports it now and the board check asks for it → see `lanes/mech/findings/T-0336.md`
 - from T-0341: ADR-0008 section 1 says `MAGIC_SLOT_HARDWARE` defaults to `twin`; → see `lanes/app/findings/T-0341.md`
+- from T-0162: `release/MANIFEST.md`'s Setup guide row says which chapters are written (changed on review) → see `lanes/docs/findings/T-0162.md`
