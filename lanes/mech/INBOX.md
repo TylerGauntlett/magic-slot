@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0408: `section_check.py` block "T-0391" has the new screws in place of the F-006 rows, and `rail_y0` is 3.0 from the beam's front instead of the middle of the rail's spare → see `lanes/cad/findings/T-0408.md`
 - from T-0409: step 12.10 adds two things C9 does not say: roll the head to and fro between readings, so that both strands pull alike, and pull the scale by a strip of wood clamped across the beam's front end, in line with the belt → see `lanes/docs/findings/T-0409.md`
 - from T-0411: TH-P17 and TH-P18 are the evidence C9 items 3 and 5 wait for. → see `lanes/qa/findings/T-0411.md`
 - from T-0418: nothing in `section_check.py` changes; → see `lanes/cad/findings/T-0418.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0537: `base_layout.py` is what OP-3 relies on for nine parts' places; → see `lanes/sys/findings/T-0537.md`
 - from T-0558: done here: the tee's box in `base_layout.py`, `HEAD_DRAWN_KG` 0.028. → see `lanes/cad/findings/T-0558.md`
 - from T-0561: block "T-0515" counts no corner; → see `lanes/cad/findings/T-0561.md`
+- from T-0563: done here: the tee's box in `base_layout.py` is 19.4 high on a pad of 0.9, its top where it was → see `lanes/demo/findings/T-0563.md`
