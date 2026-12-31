@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0420: B-002's row for the held cart should record how many pole pairs are lost and how far the bridge turned: both numbers decide the tables above → see `lanes/sim/findings/T-0420.md`
 - from T-0483: B-003's printed pocket scatter now matters twice: at sd 0.15 mm about one sound wall in five stops, at 0.05 none. → see `lanes/app/findings/T-0483.md`
 - from T-0489: B-002's row for the held cart decides whether 50 stands: it is one constant, `HOME_EVERY` → see `lanes/app/findings/T-0489.md`
 - from T-0440: the page names TH-P2, TH-P3 and section 1's jam target with their limits (`rate_sets()` in `demo/play/vm.py`); → see `lanes/demo/findings/T-0440.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0546: B-002's commands are read by `pick_rig.py`: a new or changed command there starts `bench pages`, and a step with a new one fails until the test has it. → see `lanes/sim/findings/T-0546.md`
 - from T-0547: the calibration's `lens_position` in `service_station_cal.settings` can be read at the first build and compared with B-001 row A4's best → see `lanes/app/findings/T-0547.md`
 - from T-0548: B-001 step 6 photographs "one with a dark" face among its five: if that card is dark at one end it is the case to look at → see `lanes/vision/findings/T-0548.md`
+- from T-0591: B-002 step 36 (c) has three pulls instead of six; → see `lanes/elec/findings/T-0591.md`
