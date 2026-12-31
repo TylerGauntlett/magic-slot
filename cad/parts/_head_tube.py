@@ -252,6 +252,27 @@ def check_guide():
     return {"turn_mm": round(float(least_bend(run)), 2), "squeeze_mm": round(-gap, 2), "held_mm": round(held, 1), "off_mm": {k: round(v, 2) for k, v in off.items()}}
 
 
+def pair_line():
+    """Middle of the cup switch's two wires, one over the other, from the guide's hole inside the clip's inner wall to the tube's inner side behind it:
+    on the loop that is the outer side, where they are taped (ADR-0016 Amendment 3)."""
+    h = PH.TG_HOLE
+    x, y, z = (h[0] + h[1]) / 2, (h[2] + h[3]) / 2, ON_FLAT - 0.3
+    r = PH.TG_R - PH.TG_WAY[0] / 2 - PH.TG_WALL - PH.WIRE_D - 0.3
+    return [(x, y, PH.TG_FOOT[4] + 0.5), (x - 0.8, y + 2.0, z)] + _arc(*PH.TG_C[:2], r, 35.0, 90.0, z, 12)
+
+
+def check_pair():
+    """That way is free: guide, flat, band and the tube's bow."""
+    pts, half = pair_line(), PH.WIRE_D                                         # two wires high: a round of that radius holds both
+    flat = PH.box(-S.FLAT_W / 2, S.FLAT_W / 2, -60.0, 60.0, PH.HEAD_DROP + PH.FLAT_Z, PH.HEAD_DROP + PH.FLAT_Z + S.FLAT_T)
+    w = line(pts[1:])
+    gaps = {"guide": w.distance_to(PH.tube_guide()) - half, "flat": w.distance_to(flat) - half,
+            "tube": min(line(bow(u)[0]).distance_to(line(pts)) for u in (0.0, PH.TRAVEL)) - OD / 2 - half}
+    assert min(gaps.values()) >= 0.1, f"no way for the cup switch's wires beside the clip: {gaps}"
+    assert max(p[2] for p in pts) + half <= PH.HEAD_DROP + R.BAND, "the cup switch's wires stand over the band"
+    return {k: round(v, 2) for k, v in gaps.items()}
+
+
 def check_flat(step=13.0):
     """The loop on the flat at every reach, from the front to the hard stop: its bends, the flat's screws, itself, the root; and the head with its
     guide against the drive, right back."""
@@ -328,7 +349,7 @@ def for_the_page():
     cup_y, x_mast, b = R.HEAD_Y[1], R.X_WELL, R.b_travel(0)
     fixed = [p for p in loop(R.HEAD_Y[0]) if p[0] < 12.4]                          # the head at the front: the side that moves with it left out
     fixed = [p for k, p in enumerate(fixed) if p[1] >= U_FRONT + 0.01 or k % 2 == 0]
-    fixed = [p for p in fixed if not (p[0] > -10.0 and U_FRONT < p[1] < 190.0)]                      # neither its first bend nor what lies beside the way onto the flat
+    fixed = [p for p in fixed if not (p[1] > U_FRONT and (p[0] > 8.0 or p[0] > -10.0 and p[1] < 190.0))]                      # neither its first bend nor what lies beside the way onto the flat
     root = [(10.5, 200.0, ON_FLAT - PH.HEAD_DROP)] + fixed[::-1][::3]
     moving = [loop(cup_y)[0]] + to_beam(turn(), cup_y)[-4::-4] + to_beam(bow(0.0)[0], cup_y)[-1::-4] 
     out, band = [], []
@@ -347,5 +368,5 @@ if __name__ == "__main__":
         import json
         print(json.dumps(for_the_page()))
         sys.exit()
-    for f in (check_bow, check_guide, check_flat, check_wall):
+    for f in (check_bow, check_guide, check_pair, check_flat, check_wall):
         print(f.__name__, f())

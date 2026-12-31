@@ -60,6 +60,10 @@ def test_a_clip_that_is_too_wide_is_refused(monkeypatch):
         H.check_guide()
 
 
+def test_the_cup_switchs_wires_pass_inside_the_clip():
+    H.check_pair()
+
+
 def test_the_loop_on_the_flat_at_every_reach():
     H.check_flat()
 
