@@ -20,7 +20,7 @@ A slow runner no longer ends `cad / build` as `cancelled`, which skips the `demo
 
 - On #806 the job was stopped at 35 min inside "Pipeline tests", after 19 min of them; no step had failed (run 52851238098, first attempt). The re-run took 20 min.
 - Twenty green runs of 2026-12-30 and 31 took 16 to 27 min, the pipeline tests 8 to 14 of them (read from GitHub's job times). The comment beside `timeout-minutes` in `cad.yml` still names 24.0 as the slowest.
-- `lanes/sys/findings/T-0307.md` if it is there, else `git log -S T-0307 -- .github/workflows/cad.yml`: how the limit was set, and the runner's processor in the job's first step
+- `lanes/qa/findings/T-0307.md`: how the limit was set, and the runner's processor in the job's first step
 - T-0561 changes every base and T-0572 slices them: both make this job matter more
 
 ## Acceptance criteria
