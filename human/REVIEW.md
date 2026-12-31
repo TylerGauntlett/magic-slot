@@ -388,6 +388,9 @@ is in [`human/calls/CALLS.md`](calls/CALLS.md).
 | **C-2666** | A card with no sharpest focus (T-0547) | The calibration stops and names the card | Leave it out and average the rest; the mean of fewer cards is less sure | One line in `settle_focus` |
 | **C-2667** | Where the two settings are kept (T-0547) | The calibration's own row, so they always belong to the calibration in use | A settings table of their own, which would need an ADR for ICD-05 | A migration of two numbers |
 | **C-2668** | The simulated camera (T-0547) | Left without a lens: the playground's calibration stays as quick as it was | Give it one: 30 more drawn pictures each time, slow in a browser | A task in `sim` |
+| **C-2669** | A card seen only in part (T-0548) | Left out of the mean; three whole cards of five are enough | Refuse the set and ask for other cards, as until now: stricter, and 17 of 100 sets fail | One condition in `recog.calibrate` |
+| **C-2670** | What the person is told about cards (T-0548) | One sentence: leave out cards with a black text box | Name card kinds (Double Feature, some promos), which few owners could look up | One sentence |
+| **C-2671** | What turns the new job red (T-0548) | Over 3 sound sets refused, over 10 displaced ones taken, or over 3 places past 1.45 mm, of 100; loosened from 3 taken after the first run | Keep 3 taken: red today for two sets whose places are good | Three constants in `real_eval.py` |
 
 <!-- calls:previous -->
 The run before: C-2616 to C-2657, in [`human/calls/CALLS.md`](calls/CALLS.md).
