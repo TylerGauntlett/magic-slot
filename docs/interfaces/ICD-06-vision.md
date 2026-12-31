@@ -100,7 +100,9 @@ Each card hangs anywhere within ±1.45 mm and about ±2°, so the place is itsel
 corner is within 1.31 mm in 95 of 100 calibrations and past the grid's 1.45 mm in about 2; from the median of three, as
 first written, in about 41 `[assumed: BACKGROUND-SWEEP.md section 11]`. The grid does not widen for those 2: (b) finds
 the card then. `calibrate` refuses (`ValueError`, take the pictures again) a picture in which no card is found, or
-one whose card is more than 3.4 mm from the middle of the others. **Retaken** whenever any key of
+one whose card is more than 3.4 mm from the middle of the others. A card's black parts do not differ from the empty
+station, so a card dark at one end is seen short; `calibrate` leaves such a picture out of the mean, and refuses when they
+are half or more of the pictures (T-0548). **Retaken** whenever any key of
 `settings` changes (the exposure, the gain, the focus position; level 1's calibrated offset and the station's own X and Y
 offset, which move the card and may move the walls in the picture, each past its tolerance below), whenever the head or anything in the window is reprinted or moved, and whenever the camera's
 picture size changes (which `recog` refuses on its own). The service stores it as a file beside the catalog, named by a row
@@ -430,3 +432,4 @@ T-0396), tried on stand-ins only: no real camera, pin or sensor has been read ye
 - 2026-12-29, T-0508 (`vision`), after the freeze: section 1's row "Focus" moves from a flat card's 8.9 dioptres to 8.7, 2.0 mm beyond it, for a card the
   head has bowed, and says how the calibration finds it (`app` builds that). Row "Field at the card" gives
   the pixels per mm of a held card, 30.1, for `px_per_mm`. Tuning values; no name, shape, frame or field changed.
+- 2026-12-31, T-0548 (`vision`): section 1a, "Taken": a sentence on cards that are black at one end, which `calibrate` leaves out of the mean instead of refusing the set. No field, name or tolerance changed.

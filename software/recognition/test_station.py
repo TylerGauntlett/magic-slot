@@ -135,6 +135,78 @@ def test_calibration_takes_the_middle_of_the_cards_and_refuses_one_far_from_the_
         recog.calibrate(empty, [card(d) for d in (1.4, 1.4, 0.0, -1.4, 6.0)], PX)
 
 
+# ---------------------------------------------------------------- cards with black parts at the calibration (T-0548)
+
+def _blackened(master, top, bottom):
+    """The card with this band of it (shares of its length from its top) as black as its border."""
+    m = master.copy()
+    m[int(top * len(m)):int(bottom * len(m))] = 18
+    return m
+
+
+def _five(station, changed, **kw):
+    """The empty station and five pictures, the same poses and noise each time; `changed`: {picture: (its card, keywords)}."""
+    recs, masters, *_ = station
+    shots = []
+    for i in range(5):
+        card, more = changed.get(i, (masters[recs[i]["id"]], {}))
+        shots.append(synth.station_photo(card, np.random.default_rng((548, i)), margin=1.36, bridge=synth.StationBridge(), **more))
+    return shots[0][1], [s[0] for s in shots], shots[0][2]
+
+
+def _off(cal, nominal):
+    return np.abs(cal.place + np.array(cal.window[:2], np.float32) - nominal).max() / PX
+
+
+@pytest.mark.parametrize("top, bottom", [(0.0, 0.25), (0.8, 1.0), (0.6, 1.0), (0.45, 1.0)])
+def test_a_card_black_at_one_end_is_left_out_of_the_place(station, top, bottom):
+    """As "Ballista Watcher" with its dark text box: the outline ends where the black begins, its middle 5 to 20 mm off."""
+    dark = _blackened(station[1][station[0][3]["id"]], top, bottom)
+    empty, photos, nominal = _five(station, {3: (dark, {})})
+    cal = recog.calibrate(empty, photos, PX)
+    assert np.array_equal(cal.place, recog.calibrate(empty, photos[:3] + photos[4:], PX).place)
+    assert _off(cal, nominal) < 1.45
+
+
+def test_a_card_parted_by_a_dark_line_is_one_card(station):
+    """As "Midnight Entourage": a dark band under the picture leaves two pieces, and the larger alone lies 20 mm off."""
+    parted = _blackened(station[1][station[0][3]["id"]], 0.5, 0.58)
+    empty, photos, nominal = _five(station, {3: (parted, {})})
+    (_, size, _) = cv2.minAreaRect(recog.locate_on_difference(photos[3], empty)[0])
+    assert max(size) / PX < 65                                                    # what the search alone finds
+    whole = recog.locate_on_difference(photos[3], empty, card_px=(63.5 * PX, 88.9 * PX))[0]
+    assert max(cv2.minAreaRect(whole)[1]) / PX > 80
+    others = recog.calibrate(empty, photos[:3] + photos[4:], PX).place
+    cal = recog.calibrate(empty, photos, PX)
+    assert not np.array_equal(cal.place, others) and _off(cal, nominal) < 1.45     # it counts
+
+
+@pytest.mark.parametrize("at", [(6.0, 0.0), (-6.0, 0.0), (0.0, 7.0), (0.0, -7.0), (5.0, 6.0)])
+@pytest.mark.parametrize("black", [None, (0.8, 1.0)])
+def test_a_card_out_of_place_in_the_station_is_refused(station, at, black):
+    """The wall hides what hangs past the gap, so such a card is seen short too: it may not pass for a dark one. A dark card
+    is turned so that its light end points the way it is out; the other way round, its place cannot be told, and it is left out."""
+    card = station[1][station[0][3]["id"]]
+    if black:
+        card = _blackened(card, *black)
+        flipped = np.random.default_rng((548, 3)).uniform(size=2)[1] < 0.5          # how `station_photo` lays picture 4
+        if (at[1] > 0) != flipped:
+            card = card[::-1, ::-1]
+    empty, photos, _ = _five(station, {3: (card, {"card_at_mm": at})})
+    with pytest.raises(ValueError, match="picture 4 found .* from the others"):
+        recog.calibrate(empty, photos, PX)
+
+
+def test_too_many_dark_cards_are_refused_and_the_words_say_what_to_change(station):
+    recs, masters, *_ = station
+    dark = {i: (_blackened(masters[recs[i]["id"]], 0.75, 1.0), {}) for i in (0, 2, 4)}
+    empty, photos, nominal = _five(station, dark)
+    with pytest.raises(ValueError, match="3 of 5 cards are too dark at one end .* use cards with a light text box"):
+        recog.calibrate(empty, photos, PX)
+    del dark[4]
+    assert _off(recog.calibrate(*_five(station, dark)[:2], PX), nominal) < 1.8       # from three cards
+
+
 # ---------------------------------------------------------------- the bar across the picture (T-0468)
 
 def test_the_bridge_changes_only_its_own_end_of_the_picture(station):

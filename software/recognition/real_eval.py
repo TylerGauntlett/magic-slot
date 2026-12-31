@@ -13,6 +13,9 @@
                                      T-0042) and by synth.photograph at clean / expected / harsh, plus a tilt sweep
                                      (T-0160); degraded photos exist only in memory. With --check, exit 1
                                      when a certain answer is wrong or nothing was scored (T-0221)
+  real_eval.py bowed --data DIR      the same cards held in the photo station flat and bowed by the pick head (T-0508)
+  real_eval.py calibration --data DIR   sets of five cards given to the camera's calibration: how many are refused, how
+                                     far off the place is, and whether a card out of place is refused (T-0548)
 
 Agent sessions cannot reach Scryfall; a CI runner can (`.github/workflows/vision-real.yml`).
 
@@ -37,6 +40,7 @@ import os
 import pathlib
 import platform
 import random
+import re
 import resource
 import statistics
 import sys
@@ -1045,6 +1049,108 @@ def bowed_report(found, rows, wall, workers):
     return "\n".join(L)
 
 
+# ---------------------------------------------------------------- calibration (T-0548)
+#
+# Sets of five real cards, held as the head holds them, each given to `recog.calibrate` and to the rule it had until T-0548. Sets 4 and 8
+# are the two that T-0508's run saw refused.
+
+CALIB_SETS = 100
+CALIB_OUT_MM = 6.0           # how far the fourth card of each set is moved in the second reading: it must be refused
+CALIB_REFUSED = 0.03         # share of sound sets that may be refused, and of sets with a card out of place that may pass [assumed]
+
+
+def calibrate_until_t0548(empty, photos, px_per_mm):
+    """The middle of the place, px, by the rule until T-0548: the largest piece's middle, and no question how much of a card it is."""
+    found = []
+    for n, pic in enumerate(photos, 1):
+        quads = recog.locate_on_difference(pic, empty)
+        if not quads:
+            raise ValueError(f"no card in picture {n}")
+        found.append(cv2.minAreaRect(quads[0])[0])
+    off = np.abs(np.array(found) - np.median(found, axis=0)).max(axis=1) / px_per_mm
+    if off.max() > 2 * recog.STATION_TOLERANCE_MM + 0.5:
+        raise ValueError(f"card in picture {off.argmax() + 1} found {off.max():.1f} mm from the others")
+    return np.mean(found, axis=0)
+
+
+def calibration_job(job):
+    """(level, moved, set, {rule: (mm the place is off, or None; why refused)})."""
+    level, moved, k, five = job
+    li, px = BOWED_LEVELS.index(level), synth.HELD_PX_PER_MM
+    shots = []
+    for j, i in enumerate(five):
+        r = _WORK["rows"][i]
+        card = cv2.resize(cv2.imread(str(_WORK["data"] / "large" / face_file(r, r["face"]))), (synth.MW, synth.MH), interpolation=cv2.INTER_CUBIC)
+        at = ((CALIB_OUT_MM, 0.0), (-CALIB_OUT_MM, 0.0), (0.0, CALIB_OUT_MM), (0.0, -CALIB_OUT_MM))[k % 4] if moved and j == 3 else (0.0, 0.0)
+        shots.append(synth.station_photo(card, np.random.default_rng((508, li, k, j)), level=level, margin=1.36, bridge=synth.StationBridge(),
+                                         bow=synth._SET[(k + j) % len(synth._SET)], card_at_mm=at))
+    empty, photos = shots[0][1], [s[0] for s in shots]
+    middle = np.array(empty.shape[1::-1]) / 2
+
+    def now():
+        cal = recog.calibrate(empty, photos, px)
+        return cal.place.mean(axis=0) + cal.window[:2]
+    out = {}
+    for rule, place in (("until T-0548", lambda: calibrate_until_t0548(empty, photos, px)), ("now", now)):
+        try:
+            out[rule] = float(np.abs(place() - middle).max() / px), None
+        except ValueError as err:
+            out[rule] = None, str(err)
+    return level, moved, k, out
+
+
+def cmd_calibration(a):
+    data = pathlib.Path(a.data)
+    cv2.setNumThreads(1)
+    rows, index, _, _ = build_index(data, load_sample(data, a.extra)[0])
+    _WORK.update(rows=rows, data=data)
+    order = [int(i) for i in np.random.default_rng(508).permutation(len(rows))]
+    spare = order[250:] or order                                        # the cards `bowed` leaves for its calibrations
+    sets = [[spare[(5 * k + j) % len(spare)] for j in range(5)] for k in range(a.sets)]
+    jobs = [(level, moved, k, five) for level in BOWED_LEVELS for moved in (False, True) for k, five in enumerate(sets)]
+    import multiprocessing
+    with multiprocessing.get_context("fork").Pool(a.workers or os.cpu_count() or 1) as pool:
+        results = pool.map(calibration_job, jobs, chunksize=4)
+    print(calibration_report(results, rows, sets))
+    if a.check:
+        exit_on(calibration_faults(results))
+
+
+def calibration_faults(results):
+    faults = []
+    for level in BOWED_LEVELS:
+        for moved, what in ((False, "sound sets refused"), (True, "sets with a card out of place taken")):
+            got = [out["now"][0] is None for lv, mv, _, out in results if (lv, mv) == (level, moved)]
+            bad = sum(g != moved for g in got)
+            if not got or bad > CALIB_REFUSED * len(got):
+                faults.append(f"{level}: {bad} of {len(got)} {what}; at most {CALIB_REFUSED:.0%}")
+    return faults
+
+
+def calibration_report(results, rows, sets):
+    L = ["# The camera's calibration on sets of five real cards\n",
+         "Generated by `software/recognition/real_eval.py calibration` in the `vision real` workflow (T-0548). Do not edit by hand. "
+         "**Computed, not measured**: real card scans drawn into the photo station as the head holds them, with [assumed] light and noise.\n",
+         f"| Level | The cards | Rule | Sets | Refused | Place off its true middle, median | 95 of 100 | Over {recog.STATION_TOLERANCE_MM} mm |\n"
+         "| --- | --- | --- | --- | --- | --- | --- | --- |"]
+    for level in BOWED_LEVELS:
+        for moved in (False, True):
+            for rule in ("until T-0548", "now"):
+                got = [out[rule][0] for lv, mv, _, out in results if (lv, mv) == (level, moved)]
+                off = [v for v in got if v is not None]
+                mm = [f"{q:.2f} mm" for q in np.percentile(off, (50, 95))] if off else ["—", "—"]
+                L.append(f"| {level} | {f'the fourth {CALIB_OUT_MM:g} mm out of place' if moved else 'all in place'} | {rule} | {len(got)} | {pct(got.count(None), len(got))} | "
+                         f"{mm[0]} | {mm[1]} | {sum(v > recog.STATION_TOLERANCE_MM for v in off)} |")
+    L.append("\nSound sets refused, `expected`:\n")
+    for lv, moved, k, out in results:
+        for rule, (_, why) in out.items():
+            if lv == BOWED_LEVELS[0] and not moved and why:
+                at = re.search(r"picture (\d+)", why)
+                r = rows[sets[k][int(at.group(1)) - 1]] if at else None
+                L.append(f"- set {k}, {rule}: {why}" + (f" — {r['name']} [{r['set']} {r['collector_number']}]" if r else ""))
+    return "\n".join(L)
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -1067,6 +1173,10 @@ def main():
     b.add_argument("--check", action="store_true",
                    help="after the report, exit 1 if a certain answer was wrong, nothing was scored, or the bow costs names")
     b.set_defaults(fn=cmd_bowed)
+    k = sub.add_parser("calibration"); k.add_argument("--data", required=True); k.add_argument("--extra", default=None)
+    k.add_argument("--sets", type=int, default=CALIB_SETS, help="sets of five cards"); k.add_argument("--workers", type=int, default=0)
+    k.add_argument("--check", action="store_true", help="after the report, exit 1 if too many sound sets are refused or sets with a card out of place taken")
+    k.set_defaults(fn=cmd_calibration)
     a = ap.parse_args()
     a.fn(a)
 
