@@ -15,12 +15,12 @@
 #     that lost power half written, on which Klipper would not start, is moved aside (T-0348; ICD-03 section 3 c)
 #   - the recognition index (ICD-06 section 5) in ~/card-catalog/index: index.npz and index.json from the release
 #     INDEX_TAG, both checked against versions.env; the one it replaces is kept in ~/card-catalog/index/previous (T-0212);
-#     an installed index newer than INDEX_TAG (the service's "Check for an update") is kept and said (T-0256)
+#     an installed index newer than INDEX_TAG (put there by hand or by a newer release) is kept and said (T-0256)
 #   - the guide pages (lanes/docs/RECORD.md decision 4) in ~/card-catalog/guide, from the release GUIDE_TAG, for the
 #     service's help link; if versions.env names no guide release (GUIDE_TAG empty) this step says so and skips
 # Every version comes from versions.env and nothing else. Updates are off: Moonraker's update manager is not
 # configured, the index is never fetched newer than INDEX_TAG, and a version changes only when versions.env changes
-# and this script runs again. (A newer index on the user's say is the service's "Check for an update", not this.)
+# and this script runs again.
 #
 # Running it twice is harmless: a step whose result is already in place says "unchanged" and does nothing; a service
 # is restarted only when something it runs changed. This script never touches the
@@ -354,9 +354,9 @@ fi
 
 # 6. The recognition index (ICD-06 section 5; T-0212, T-0256). The release INDEX_TAG is the floor, never fetched newer:
 # both files must have the SHA256 pinned in versions.env, and index.json must name that index.npz and the format and
-# hash version the software reads. An installed index newer than the pin (put there by the service's "Check for an
-# update", or by hand) is kept, and the script says so; CARD_CATALOG_INDEX=pinned installs the pin over it. The index
-# it replaces goes to $IDX/previous (one step back); the older one there is removed, and the script says so.
+# hash version the software reads. An installed index newer than the pin (it can only have been put there by hand, or by
+# a newer release of this script) is kept, and the script says so; CARD_CATALOG_INDEX=pinned installs the pin over it.
+# The index it replaces goes to $IDX/previous (one step back); the older one there is removed, and the script says so.
 # Where the files come from, in order: $IDX/previous (a step back to a pin used before needs no download),
 # $INCOMING (copied in by hand; a copy there of a file in place is removed, with a line), the release on GitHub.
 #
@@ -522,7 +522,7 @@ else
   read -r cur_state cur_date cur_printings <<< "$(index_about "$IDX")"
   if [ "$cur_state" = ok ] && [[ "$cur_date" =~ ^[0-9]{8}$ ]] && [[ "$pin_date" =~ ^[0-9]{8}$ ]] &&
      [ "$cur_date" -gt "$pin_date" ] && [ "${CARD_CATALOG_INDEX:-}" != pinned ]; then
-    say "index: kept the one in $IDX ($(describe "$cur_state" "$cur_date" "$cur_printings")): it is newer than the pinned $INDEX_TAG, so it was put there after this script (the service's \"Check for an update\", or by hand), and nothing was replaced. To put $INDEX_TAG in its place: CARD_CATALOG_INDEX=pinned $0"
+    say "index: kept the one in $IDX ($(describe "$cur_state" "$cur_date" "$cur_printings")): it is newer than the pinned $INDEX_TAG, so it was put there by hand or by a newer release, and nothing was replaced. To put $INDEX_TAG in its place: CARD_CATALOG_INDEX=pinned $0"
   else
     new="$CC/.index.new"; building+=("$new")
     rm -rf "$new"; mkdir -p "$new"
