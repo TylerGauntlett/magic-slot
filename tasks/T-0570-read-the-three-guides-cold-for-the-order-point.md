@@ -6,7 +6,7 @@ phase: F1
 status: todo
 priority: 2
 model: opus
-depends_on: [T-0309, T-0523, T-0549, T-0550, T-0551, T-0565, T-0573, T-0581, T-0585]
+depends_on: [T-0309, T-0523, T-0549, T-0550, T-0551, T-0565, T-0573, T-0581, T-0585, T-0588]
 needs: none
 outputs: [lanes/qa/findings/T-0570.md]
 claimed_by:

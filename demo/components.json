@@ -2003,15 +2003,15 @@
    "category": "pneumatics",
    "shape": "box",
    "size_mm": [
-    37,
-    25,
-    10
+    30.6,
+    8.2,
+    20.3
    ],
-   "size_tag": "[assumed] 37 x 25 x 10 mm is the room cad keeps on the deck for a tee lying down; the tee itself is 30.6 long, 8.2 thick and 20.3 from the deck to its third mouth [verified: https://docs.rs-online.com/35f3/A700000013284524.pdf, 2026-12-30] p. 19",
+   "size_tag": "[verified: https://docs.rs-online.com/35f3/A700000013284524.pdf, 2026-12-30] p. 19, KQ2T04-00A: 30.6 long, 8.2 thick, 20.3 from its lower button's edge to its third mouth, standing",
    "position_mm": [
     372.5,
     111,
-    -42
+    -36.85
    ],
    "rotation_deg": [
     0,
@@ -2025,10 +2025,10 @@
     "t-tee-loop"
    ],
    "fidelity": "concept",
-   "source": "cad/parts/bin_shell.py (T-0183 draws its seat; place from lanes/mech/base_layout.py, T-0089)",
+   "source": "cad/parts/bin_shell.py (tee_seat(), T-0558)",
    "model": "kq2t04",
    "replaced_by": null,
-   "note": "On base 2's deck; cad's two slots are for one cable tie along it (T-0183). Drawn standing, its third mouth up, 10.3 mm out of the room cad keeps: lying down, a tube bent at 10 mm has no way out of that mouth between the cables' coil in front and the track trough behind (T-0536). 34 mm from the track loop's fixed end at x 425.",
+   "note": "Stands on base 2's deck, third mouth up, in a seat of two walls beside its ears and a pad under its straight way; a cable tie over each arm, down through two slots and across under the deck in a groove (T-0558). 34 mm from the track loop's fixed end at x 425.",
    "outside": false
   },
   {
@@ -4141,11 +4141,6 @@
      -26.5,
      200.0,
      96.0
-    ],
-    [
-     -27,
-     193,
-     96
     ]
    ],
    "closed": false,
@@ -4335,56 +4330,353 @@
    "category": "wiring",
    "kind": "chain",
    "diameter_mm": 6,
-   "size_tag": "[assumed] the 4 mm tube (S-011) and the cup switch pair lying on the beam's flat, z b + 10.88 to b + 14.88 (ADR-0016 Amendment 3); loop radius 12.5 mm (ADR-0016)",
+   "size_tag": "[assumed] drawn 6 mm thick: the 4 mm tube (S-011) and the cup switch's two wires taped along its outer side, on the beam's flat (ADR-0016 Amendment 3); loop radius 12.5 mm (ADR-0016)",
    "points_mm": [
-    {
-     "at": [
-      1,
-      1,
-      1
-     ],
-     "offset_mm": [
-      -10.0,
-      -1.0,
-      -2.1
-     ]
-    },
-    {
-     "at": [
-      1,
-      1,
-      1
-     ],
-     "offset_mm": [
-      -10.0,
-      -29.0,
-      -2.1
-     ]
-    },
-    {
-     "at": [
-      0.5,
-      1,
-      1
-     ],
-     "offset_mm": [
-      0,
-      -37.0,
-      -2.1
-     ]
-    },
     [
-     -9,
-     150,
-     81
+     -26.5,
+     200.0,
+     95.98
     ],
     [
-     -6,
-     155.5,
-     77
+     -29.21,
+     197.95,
+     95.98
     ],
     [
-     -17,
+     -31.3,
+     196.78,
+     95.98
+    ],
+    [
+     -33.61,
+     196.13,
+     95.98
+    ],
+    [
+     -36.0,
+     196.0,
+     95.98
+    ],
+    [
+     -40.63,
+     195.91,
+     95.98
+    ],
+    [
+     -42.58,
+     195.46,
+     95.98
+    ],
+    [
+     -44.4,
+     194.63,
+     95.98
+    ],
+    {
+     "at": [
+      1,
+      1,
+      1
+     ],
+     "offset_mm": [
+      -29.03,
+      -0.53,
+      -2.12
+     ]
+    },
+    {
+     "at": [
+      1,
+      1,
+      1
+     ],
+     "offset_mm": [
+      -30.39,
+      -1.99,
+      -2.12
+     ]
+    },
+    {
+     "at": [
+      1,
+      1,
+      1
+     ],
+     "offset_mm": [
+      -31.45,
+      -3.69,
+      -2.12
+     ]
+    },
+    {
+     "at": [
+      1,
+      1,
+      1
+     ],
+     "offset_mm": [
+      -32.15,
+      -5.56,
+      -2.12
+     ]
+    },
+    {
+     "at": [
+      1,
+      1,
+      1
+     ],
+     "offset_mm": [
+      -32.48,
+      -7.53,
+      -2.12
+     ]
+    },
+    {
+     "at": [
+      1,
+      1,
+      1
+     ],
+     "offset_mm": [
+      -32.5,
+      -160.4,
+      -2.12
+     ]
+    },
+    {
+     "at": [
+      1,
+      1,
+      1
+     ],
+     "offset_mm": [
+      -31.55,
+      -165.18,
+      -2.12
+     ]
+    },
+    {
+     "at": [
+      1,
+      1,
+      1
+     ],
+     "offset_mm": [
+      -28.84,
+      -169.24,
+      -2.12
+     ]
+    },
+    {
+     "at": [
+      1,
+      1,
+      1
+     ],
+     "offset_mm": [
+      -24.78,
+      -171.95,
+      -2.12
+     ]
+    },
+    {
+     "at": [
+      1,
+      1,
+      1
+     ],
+     "offset_mm": [
+      -20.0,
+      -172.9,
+      -2.12
+     ]
+    },
+    {
+     "at": [
+      1,
+      1,
+      1
+     ],
+     "offset_mm": [
+      -15.22,
+      -171.95,
+      -2.12
+     ]
+    },
+    {
+     "at": [
+      1,
+      1,
+      1
+     ],
+     "offset_mm": [
+      -11.16,
+      -169.24,
+      -2.12
+     ]
+    },
+    {
+     "at": [
+      1,
+      1,
+      1
+     ],
+     "offset_mm": [
+      -8.45,
+      -165.18,
+      -2.12
+     ]
+    },
+    {
+     "at": [
+      1,
+      1,
+      1
+     ],
+     "offset_mm": [
+      -10.5,
+      -18.0,
+      -2.12
+     ]
+    },
+    {
+     "at": [
+      1,
+      1,
+      1
+     ],
+     "offset_mm": [
+      -10.14,
+      -15.28,
+      -2.12
+     ]
+    },
+    {
+     "at": [
+      1,
+      1,
+      1
+     ],
+     "offset_mm": [
+      -8.81,
+      -12.28,
+      -2.12
+     ]
+    },
+    {
+     "at": [
+      1,
+      1,
+      1
+     ],
+     "offset_mm": [
+      -6.61,
+      -9.84,
+      -2.12
+     ]
+    },
+    {
+     "at": [
+      1,
+      1,
+      1
+     ],
+     "offset_mm": [
+      -3.76,
+      -8.2,
+      -2.12
+     ]
+    },
+    {
+     "at": [
+      1,
+      1,
+      1
+     ],
+     "offset_mm": [
+      -0.55,
+      -7.51,
+      -2.25
+     ]
+    },
+    [
+     -14.28,
+     186.14,
+     95.56
+    ],
+    [
+     -11.28,
+     184.81,
+     95.22
+    ],
+    [
+     -8.84,
+     182.61,
+     94.93
+    ],
+    [
+     -7.2,
+     179.76,
+     94.8
+    ],
+    [
+     -6.51,
+     176.55,
+     94.8
+    ],
+    [
+     -6.5,
+     176.0,
+     94.8
+    ],
+    [
+     -6.25,
+     172.21,
+     94.36
+    ],
+    [
+     -5.68,
+     168.66,
+     93.07
+    ],
+    [
+     -5.07,
+     165.47,
+     91.05
+    ],
+    [
+     -4.7,
+     162.7,
+     88.44
+    ],
+    [
+     -4.81,
+     160.38,
+     85.41
+    ],
+    [
+     -5.64,
+     158.51,
+     82.18
+    ],
+    [
+     -7.33,
+     157.09,
+     79.06
+    ],
+    [
+     -9.91,
+     156.15,
+     76.42
+    ],
+    [
+     -13.24,
+     155.64,
+     74.63
+    ],
+    [
+     -17.0,
      155.5,
      74.0
     ]
@@ -4393,7 +4685,7 @@
    "rides": "lift",
    "tail": {
     "rides": "reach",
-    "from": 2
+    "from": 21
    },
    "connects_to": [
     "w-way-lift",
@@ -4405,16 +4697,16 @@
     "vacuum tube (S-011)"
    ],
    "fidelity": "designed",
-   "source": "docs/interfaces/ICD-02-electrical.md",
-   "replaced_by": "T-0071, T-0060",
-   "note": "Not a chain: the tube and the cup switch pair lie on the beam's flat (ADR-0016 Amendment 3), from the root (point 0) to over the head (point 2), then turn round into the fitting's mouth, which points along +x (cad/parts/pick_head.py; how the tube really turns back there is not drawn by cad). No register row of its own: the tube is S-011.",
+   "source": "cad/parts/_head_tube.py",
+   "replaced_by": null,
+   "note": "Not a chain: tube and cup switch pair lie on the beam's flat. From the cable post the tube crosses to the left side between the flat's two screws, runs to the front, turns and comes back on the right; there the guide on the head's mount plate turns it off the flat, and it bows down into the fitting (T-0558). The page rolls no loop: the big turn is drawn where it is with the head at the front, so at home the right side is drawn longer than the tube is. The free bow is a computed shape, not a drawn one. No register row of its own: the tube is S-011.",
    "cad": {
     "ref": "envelope:beam band",
     "points": [
-     0,
-     2
+     8,
+     26
     ],
-    "tag": "[assumed] the tube lies on the flat inside cad's beam band; the drop from the band to the cup fitting (point 2 to 3) is this lane's placement (T-0134)"
+    "tag": "[assumed] the tube's middle line as cad works it out (cad/parts/_head_tube.py, T-0558): nobody has bent the tube yet"
    }
   }
  ],

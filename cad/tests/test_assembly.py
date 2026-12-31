@@ -243,7 +243,8 @@ def test_what_rides_the_top_rail_is_drawn_inside_its_envelopes(built):
 def test_the_head_is_drawn_inside_its_envelope(built):
     """T-0060: the head's pieces replace its envelope, ride X, Z and Y, and stay inside the box the sweep checks: across and
     along the beam everywhere, and in height from the cup's lip to b, except the mount plate's spring seat and belt
-    clamp, which stand in the band above b (the beam's envelope)."""
+    clamp, which stand in the band above b (the beam's envelope), and its guide for the air tube, which stands outside on the
+    right and at the rear: `_head_tube.check_wall()` holds that to the wall (T-0558)."""
     _, manifest, _ = built
     import retriever_envelope as R
     from simulation.twin import params as P
@@ -251,13 +252,16 @@ def test_the_head_is_drawn_inside_its_envelope(built):
     env = [bx for name, _, bx in R.retriever(R.X_WELL, R.b_travel(0), R.ROW_REAR + P.REACH_HOME_TO_REAR_ROW_MM, card=False)
            if name == "head"][0]
     assert manifest["parts"]["pick_head"]["replaces_envelope"] == "head"
+    import pick_head as PH
+    cup, room = ((env[0] + env[1]) / 2, (env[2] + env[3]) / 2), PH.guide_room()
     for piece in assembly.HEAD:
         i = inst[piece]
         part = manifest["parts"][i["part"]]
         assert i["moves_with"] == ["X", "Z", "Y"] and i["module"] == "retriever" and part["fidelity"] == "designed"
         lo, hi = part["bbox_mm"]
         box = [i["position_mm"][k] + lo[k] for k in range(3)] + [i["position_mm"][k] + hi[k] for k in range(3)]
-        assert env[0] - 1e-3 <= box[0] and box[3] <= env[1] + 1e-3 and env[2] - 1e-3 <= box[1] and box[4] <= env[3] + 1e-3, (piece, box, env)
+        right, rear = (max(env[1], cup[0] + room[1]), max(env[3], cup[1] + room[3])) if piece == "pick_head_mount" else (env[1], env[3])
+        assert env[0] - 1e-3 <= box[0] and box[3] <= right + 1e-3 and env[2] - 1e-3 <= box[1] and box[4] <= rear + 1e-3, (piece, box, env)
         top = env[5] + (P.BEAM_BAND_MM if piece == "pick_head_mount" else 0.0)
         assert env[4] - 1e-3 <= box[2] and box[5] <= top + 1e-3, (piece, box, env)
 

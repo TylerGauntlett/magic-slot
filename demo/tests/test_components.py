@@ -396,7 +396,7 @@ def test_a_loop_takes_its_place_from_cads_room_and_only_its_stated_stretch_must_
     runs = {e["id"]: e for e in doc["paths"]}
     assert runs["w-loop-track"]["fidelity"] == "designed"           # drawn link by link since T-0406
     assert runs["w-loop-mast"]["fidelity"] == "designed"            # the same
-    for rid, stretch in (("w-loop-track", [3, 4]), ("w-loop-mast", [0, 1]), ("w-loop-beam", [0, 2])):
+    for rid, stretch in (("w-loop-track", [3, 4]), ("w-loop-mast", [0, 1]), ("w-loop-beam", [8, 26])):
         assert runs[rid]["cad"]["points"] == stretch
     moved = copy.deepcopy(DOC)
     next(e for e in moved["paths"] if e["id"] == "w-loop-mast")["points_mm"][1]["offset_mm"][1] = -9.0      # out of the chain
@@ -405,10 +405,10 @@ def test_a_loop_takes_its_place_from_cads_room_and_only_its_stated_stretch_must_
     next(e for e in feed["paths"] if e["id"] == "w-loop-track")["points_mm"][0][1] = 50.0         # the feed may go anywhere
     assert build.place_from_cad(feed, CAD)[0] == []
     short = copy.deepcopy(DOC)
-    next(e for e in short["paths"] if e["id"] == "w-loop-beam")["cad"]["points"] = [0, 1]             # a point in cad's room left out of the stretch
+    next(e for e in short["paths"] if e["id"] == "w-loop-beam")["cad"]["points"] = [8, 25]             # a point in cad's room left out of the stretch
     assert any("not in the stretch" in p for p in build.place_from_cad(short, CAD)[0])
     bad = copy.deepcopy(DOC)
-    next(e for e in bad["paths"] if e["id"] == "w-loop-beam")["cad"]["points"] = [2, 9]
+    next(e for e in bad["paths"] if e["id"] == "w-loop-beam")["cad"]["points"] = [2, 99]
     assert any("is not a stretch" in p for p in build.place_from_cad(bad, CAD)[0])
 
 
