@@ -3,13 +3,13 @@ id: T-0538
 title: Warn when the pinned card data falls behind the newest published index, and move the pin when there is a newer one
 lane: fw
 phase: F1
-status: todo
+status: claimed
 priority: 3
 model: opus
 depends_on: [T-0500]
 needs: none
 outputs: [lanes/fw/, .github/workflows/, release/firmware/versions.env, release/firmware/README.md, release/firmware/install.sh, lanes/fw/findings/T-0538.md]
-claimed_by:
+claimed_by: R-20261231-0242-worker-T-0538
 ---
 
 ## Goal
