@@ -62,3 +62,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0527: B-002 now asks that one P-005 can be lifted out of the shuttle (P-009) and taped down by itself; → see `lanes/qa/findings/T-0527.md`
 - from T-0529: B-001 step 18 (a) reads where the display's flat-cable socket sits with the picture upright, which `SOCKET_UP` assumes → see `lanes/qa/findings/T-0529.md`
 - from T-0573: the board's tray goes down 1 mm in front of the low wall, past a 1.2 mm wire taped to it: step 4.4 sets the tray's rear edge down first. → see `lanes/docs/findings/T-0573.md`
+- from the synthesizer (R-20261231-0405-synthesizer): T-0572 does not wait for T-0568, T-0579 or T-0580 (C-2614); T-0558, T-0561 and T-0572 are P2 and come before the rig's pieces (C-2615) → see `sync/runs/R-20261231-0405-synthesizer.md`
