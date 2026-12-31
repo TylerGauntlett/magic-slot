@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0476: B-001 step 2 could try step 20.8's way of setting the ring, and step 21 the folded end through a 24 × 3 mm slot → see `lanes/docs/findings/T-0476.md`
 - from T-0356: B-002 setup J still sends the reader to a workflow artifact that expires; → see `lanes/fw/findings/T-0356.md`
 - from T-0363: for T-0394: the manual's wire table (chapter 16), chapter 17's distances and the 20 minutes in chapter 8 are figures that want an assumed tag. → see `lanes/docs/findings/T-0363.md`
 - from the synthesizer (R-20261227-0530-synthesizer): the first-build page is a task now, **T-0481** (B-007). (proposed), left to that task's finding: a coupon with one saddle snap, the socket's two strips and a frame's snap pulled with a known weight (T-0333), unless B-006 step 3.4 covers it. B-006 cites guide steps by number (2.5, 3.7, 3.8, 8.5, 23.4, 23.6, 24.2, 24.3): chapters 20 and 21 swapped places on 2026-12-27 (T-0476), 23 and 24 did not move → see `sync/runs/R-20261227-0530-synthesizer.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0565: B-002 "What you need" has two new rows (S-060, S-091), step 3 state C says which wire goes in which connector, and the switch count's 3.3 kΩ is three S-091 side by side → see `lanes/bom/findings/T-0565.md`
 - from T-0573: B-006 Part C can read whether a hand reaches round the post into the pocket, beside the bars themselves (T-0574) → see `lanes/docs/findings/T-0573.md`
 - from T-0550: T-0570 reads by the changed point 2; → see `lanes/qa/findings/T-0550.md`
+- from T-0558: B-002 stage 1 must weigh the push at the trip with the tube tied in the guide, and without it. → see `lanes/cad/findings/T-0558.md`
