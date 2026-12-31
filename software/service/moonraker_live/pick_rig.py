@@ -1,6 +1,6 @@
 """What `human/bench/B-002-pick-rig.md` has a person type, taken out of the page and run (T-0546), and the five commands of B-006 step 4.12.
 
-    run.sh pick_rig.py            (the workflow `bench pages`; about 15 min)
+    run.sh pick_rig.py            (the workflow `bench pages`; about 23 min)
 
 The same real Moonraker and Klipper on the same simulated board as `first_build.py`, on port 7125, but with the machine's three motor drivers
 (`board_tmcuart.c`), so that a current is set and HOME has the track motor's step count to compare.
@@ -569,6 +569,7 @@ def switches(folder: Path, page: str) -> None:
         late = []
         try:
             for n in range(1, 6):
+                assert len(seen) == n - 1, "a line nobody lifted a cover for"
                 t0 = time.monotonic()
                 r.board.cover_open = 1
                 assert until(lambda: len(seen) == n, 2, 0.01), f"{len(seen)} lines after {n} lifts"
@@ -577,8 +578,8 @@ def switches(folder: Path, page: str) -> None:
                 time.sleep(0.3)
         finally:
             os.killpg(watch.pid, 15)
-        note(f"step 43 (d): the line is there after {max(late):.2f} s at most")
-        assert max(late) < 0.5
+        note(f"step 43 (d): the line is there after {1000 * max(late):.0f} ms at most")
+        assert 0 < max(late) < 0.5
     finally:
         r.close()
 
