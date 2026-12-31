@@ -343,9 +343,9 @@ The lengths and distances in the two tables above and in steps 0.2, 0.7, 1.1, 1.
 - **Parts:** wire labels (S-069)
 - **Tools:** fine marker
 - **Picture:** required (a label lying flat, white part at the bottom, one line of text at the top edge of the white, next to the clear part; beside it the same label round a pair, the text showing through the clear) — `img/A-0.8.png`, not rendered yet
-- **Way round:** Each label is a white part to write on and a longer clear part. They are made for thicker cables: on these wires the white goes round more than twice and covers its own text, all but the last turn. So write **one line only, in the white, within 4 mm of the edge where the clear part begins**, along that edge, with letters 2 to 3 mm high `[derived: finding T-0551]`. The text is the first column of the table above. Write with a permanent marker and let it dry. With a laser printer you can print the sheets instead, in 7 point type at the same place; the maker's page has a Word template. They are not made for an inkjet printer `[verified: https://mr-label.com/product/mr-label-self-laminating-wrap-around-cable-labels-us-letter-sheets-letter-sheet-laser-printer-only-for-wire-marking-identification, 2026-12-29, "Laser Printer Only", "A fine permanent marker is a necessity"]`. Lay the pair's two wires side by side on the sticky side, along the white edge farthest from the clear part. Roll the white on first and the clear part over it, tight, with the text facing out. `W11` to `W14` get one label about 50 mm from the switch and one near the free ends, and the three pairs of 600 mm one near each end. `W10` gets only the one near its free ends: beside its switch the wires lie in a place too narrow for a label. The three tray switches get only the one near the switch: their free ends are pulled through a narrow way in chapter 19 and get theirs after it.
+- **Way round:** Each label is a white part to write on and a longer clear part. They are made for thicker cables: on these wires the white goes round more than twice and covers its own text, all but the last turn. So write **one line only, in the white, within 4 mm of the edge where the clear part begins**, along that edge, with letters 2 to 3 mm high `[derived: finding T-0551]`. The text is the first column of the table above. Write with a permanent marker and let it dry. With a laser printer you can print the sheets instead, in 7 point type at the same place; the maker's page has a Word template. They are not made for an inkjet printer `[verified: https://mr-label.com/product/mr-label-self-laminating-wrap-around-cable-labels-us-letter-sheets-letter-sheet-laser-printer-only-for-wire-marking-identification, 2026-12-29, "Laser Printer Only", "A fine permanent marker is a necessity"]`. Lay the pair's two wires side by side on the sticky side, along the white edge farthest from the clear part. Roll the white on first and the clear part over it, tight, with the text facing out. `W11` to `W14` get one label about 50 mm from the switch and one near the free ends, and the three pairs of 600 mm one near each end. `W10` gets only the one near its free ends: beside its switch the wires lie in a place too narrow for a label. The three tray switches get no label yet: their pairs are pulled through a narrow way in chapter 19, and a label, which does not bend, sticks in it `[derived from CAD: finding T-0585]`. Until then their lengths tell them apart: `W21` 400 mm, `W22` 500 mm, `W23` 600 mm. They get theirs in step 19.6.
 - **Do:** At each of these places, wrap the pair's label round its two wires.
-- **Check:** You can read the whole text on every label through the clear part. There are eleven pairs with eighteen labels, not counting the light strips': `W10` and the three tray switches have one each. The length of each pair fits its label.
+- **Check:** You can read the whole text on every label through the clear part. There are eight pairs with fifteen labels, not counting the light strips': `W10` has one, the others two. The three tray switches have none. The length of each pair fits its label.
 - **If not:** If white covers the text, peel the label off and make a new one, with the text closer to the clear part: the sheets have far more labels than you need. If you are not sure which pair is which, measure it. The three loose pairs of 600 mm may be swapped. `W11` and `W12` are equally long too, but they may not: `W12` is the pair on the switch marked `Z`.
 
 ### Step 0.9 · Cut two pieces of light strip
@@ -3088,7 +3088,7 @@ start of chapter 3.
 From above, the space behind the bins is open from one end wall to the other, and the back is open.
 
 ## 19. Input/output bin: tray switches and trays, at the bench
-<!-- source: ADR-0016 Amendment 4 (D2 the magnet pair, D3 the seated switch); findings T-0182 (seat, plug), T-0228 (M2 × 8, 0.15 mm feeler), T-0415 (the wires' way), T-0428, T-0465 (the strip); cad/parts/bin_shell.py _io_seats, build_plug, build_tray, tray_wire_cuts; ICD-02 section 8 (W21 to W23) -->
+<!-- source: ADR-0016 Amendment 4 (D2 the magnet pair, D3 the seated switch); findings T-0182 (seat, plug), T-0228 (M2 × 8, 0.15 mm feeler), T-0415 (the wires' way), T-0428, T-0465 (the strip), T-0585 (no label before the pull); cad/parts/bin_shell.py _io_seats, build_plug, build_tray, tray_wire_cuts; ICD-02 section 8 (W21 to W23) -->
 
 Parts for this chapter: 1 input/output bin, 3 trays, 3 window plugs, 6 disc magnets, 3 grub screws M2 × 8, glue, wire labels, polyimide
 tape, and the 3 tray switches with their wires from chapter 0. Tools: fine marker, 300 mm of printer filament, steel ruler, scissors, wire
@@ -3154,20 +3154,20 @@ Nobody has printed this bin or tried these steps yet.
 - **Parts:** polyimide tape (S-085)
 - **Tools:** scissors
 - **Picture:** required (the lap at the window: two wires flat beside the filament's tail, one turn of tape, 15 mm long) — `img/A-19.5.png`, not rendered yet
-- **Way round:** `W23` goes through the right-hand window, `W22` through the middle one, `W21` through the left one. Lay the free ends of the pair's two wires flat beside the filament's tail, 15 mm of overlap, and wrap one turn of tape round all three. A thicker lap gets stuck.
+- **Way round:** The tray switches carry no labels yet: go by the length of their wires. `W23`, 600 mm, goes through the right-hand window, `W22`, 500 mm, through the middle one, `W21`, 400 mm, through the left one. If someone put a label on one of them, take it off first: it does not go through. Lay the free ends of the pair's two wires flat beside the filament's tail, 15 mm of overlap, and wrap one turn of tape round all three. A thicker lap gets stuck.
 - **Do:** At the bin's left end, pull the filament out until the wires follow and the switch hangs close to its window.
-- **Check:** Both wires come out at the left end. The label near the switch names this window's pair.
-- **If not:** If it sticks, do not pull harder: push back at the window, and wrap the lap thinner. If the tape lets go, pull the wires back out and do step 19.4 again.
+- **Check:** Both wires come out at the left end, about 300 mm of them or more `[derived from CAD: finding T-0585]`.
+- **If not:** If it sticks, do not pull harder: push back at the window, and wrap the lap thinner. If the tape lets go, pull the wires back out and do step 19.4 again. If clearly less than 300 mm comes out, this is another window's pair: pull it back out and take the longer one.
 
 ### Step 19.6 · Strip the pair's free ends and label them
 
 - **Parts:** wire labels (S-069)
 - **Tools:** wire stripper, fine marker
 - **Picture:** none needed
-- **Way round:** Take the tape and the filament off first. Read the text from the label near the switch. Make the new label as in step 0.8; it goes about 30 mm from the ends.
+- **Way round:** Take the tape and the filament off first. The window says the text: `W23 TRAY-C` right, `W22 TRAY-B` middle, `W21 TRAY-A` left. Make the label as in step 0.8; it goes about 30 mm from the ends. It is this pair's only label on this side of the lift tower.
 - **Do:** Strip 11 mm off both free ends and wrap the pair's label round the two wires.
-- **Check:** With the meter on the two ends, it is silent, and beeps while you press the lever. The labels at both ends of the pair say the same.
-- **If not:** If the labels differ, follow the pair back to its switch and correct the new one. If the meter stays silent, a wire has come off its lug: pull the pair back out and do step 0.6 again.
+- **Check:** With the meter on the two ends, it is silent, and beeps while you press the lever of the switch at this window. The label names this window's tray.
+- **If not:** If the label names another tray, take it off and make a new one. If the meter stays silent, a wire has come off its lug: take the label off, pull the pair back out and do step 0.6 again, then steps 0.7, 19.4 and 19.5.
 
 Do steps 19.4 to 19.6 twice more for the middle window with `W22` and the left window with `W21`.
 
