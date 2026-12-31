@@ -3,7 +3,7 @@ id: T-0548
 title: Say why some real cards are found 4 to 7 mm off at the camera's calibration, and which five cards a person should use
 lane: vision
 phase: F1
-status: claimed
+status: review
 priority: 3
 model: opus
 depends_on: [T-0508]
