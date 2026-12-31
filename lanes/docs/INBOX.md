@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0478: chapter 0 has eleven steps and cuts the nine wire pieces another way; → see `lanes/cad/findings/T-0478.md`
 - from T-0479: for T-0449: the manual's chapters 12 to 15 name the screen **Columns**; → see `lanes/app/findings/T-0479.md`
 - from T-0372: guide step 11.10 does not say how hard: the four M2.5 × 6 are driven with the driver pinched by its bare shank, as the flange's; → see `lanes/mech/findings/T-0372.md`
 - from T-0383: Review says why it asks, Search has "Show more" after 50 printings, and each pile under Decks opens its cards (manual chapters 4 and 7). → see `lanes/app/findings/T-0383.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0565: when B-002 step 3 ends in state C, the guide's step for `W06` uses S-091, one S-060 and one S-058 → see `lanes/bom/findings/T-0565.md`
 - from T-0550: `STYLE.md`, "The cold read", has one exception: a step may name a first-build bench page without an `OPEN`; → see `lanes/qa/findings/T-0550.md`
 - from T-0558: assembly's parts table and step 4.2 still say two slots and one tie for the tee: it is a seat, four slots, two ties. → see `lanes/cad/findings/T-0558.md`
+- from T-0581: BL and Return are both 350 mm in `ASSEMBLY.md` chapter 1 and `USER_MANUAL.md` chapter 16 (edited here); → see `lanes/elec/findings/T-0581.md`

@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0363: for T-0394: the manual's wire table (chapter 16), chapter 17's distances and the 20 minutes in chapter 8 are figures that want an assumed tag. → see `lanes/docs/findings/T-0363.md`
 - from the synthesizer (R-20261227-0530-synthesizer): the first-build page is a task now, **T-0481** (B-007). (proposed), left to that task's finding: a coupon with one saddle snap, the socket's two strips and a frame's snap pulled with a known weight (T-0333), unless B-006 step 3.4 covers it. B-006 cites guide steps by number (2.5, 3.7, 3.8, 8.5, 23.4, 23.6, 24.2, 24.3): chapters 20 and 21 swapped places on 2026-12-27 (T-0476), 23 and 24 did not move → see `sync/runs/R-20261227-0530-synthesizer.md`
 - from T-0364: TH-Y3's ±0.5 mm no longer costs doubts after a jam: 0 in 3,360 runs. → see `lanes/app/findings/T-0364.md`
 - from T-0368: TH-Y3 and B-002 step 23 compare every closing with the first. → see `lanes/sim/findings/T-0368.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0550: T-0570 reads by the changed point 2; → see `lanes/qa/findings/T-0550.md`
 - from T-0558: B-002 stage 1 must weigh the push at the trip with the tube tied in the guide, and without it. → see `lanes/cad/findings/T-0558.md`
 - from T-0549: a step of B-007 that is added, renumbered or given another "When" turns `guide pages` red until the guide's `**First build:**` line follows; → see `lanes/docs/findings/T-0549.md`
+- from T-0581: B-002 step 36 (c) uses S-077 and has six pulls, three folded in three and three in half; → see `lanes/elec/findings/T-0581.md`

@@ -321,7 +321,8 @@ PLUG_FREE = 60.0                     # each half reaches this far past its place
 PLUG_Z = 20.0                        # its middle, upright in the pocket in the post's foot [assumed]
 PLUG_ROOM = _B["PLUG_POCKET"]        # (8, 4, 55), as drawn (T-0309): x0 + 206 to 214, y 241 to 245, over the foot's 3 mm sole [assumed size]
 PLUG_TOP = _B["PLUG_SOLE"] + PLUG_ROOM[2]   # 58: the pocket's top, where the post's channel begins
-BASE_SPARE = 50.0                    # BL and BR over their way as drawn: a stripped joint at each end and a hand's pull (T-0400) [assumed]
+BASE_SPARE = 50.0                    # BL, BR and Return over their way as drawn: a stripped joint at each end and a hand's pull (T-0400) [assumed]
+JOINT_STRIP = 5.0                    # of it, what each soldered end takes [assumed]
 BRIDGE = 25.0                        # the insulated wire from pin 1 to pin 6 behind each contact half (T-0385) [assumed]
 STRUT_SLACK = 30.0                   # both wires in the strut: it is laid 27 mm aside when a column is added (T-0332) [assumed]
 
@@ -330,12 +331,44 @@ def _path(points, f):
     return sum(manhattan(a, b) for a, b in zip(points, points[1:])) * f
 
 
-def cover_loop_paths(ncols=3, board_col=1):
+# BL and Return in the two bases that hold the electronics (T-0581): straight across the floor stand the regulator, the pump and the board's
+# tray, so the wires are taped along the deck wall's front face, close under its top edge, and round the front of its three posts (guide 2.11).
+_WALL_Y = cad_value("DECK_WALL_Y")[0] - WIRE_D / 2                           # 82.4: a wire's middle, against the wall
+_WALL_Z = cad_value("DECK_TOP") - cad_value("DECK_T") - WIRE_D - P.ENCLOSURE_BASE_MM    # -50.2: the middle of two wires, one over the other
+_POSTS, _POST_Y0 = cad_value("DECK_POSTS"), cad_value("DECK_POST_Y0")
+_BY_THE_WALL = {"pi": cad_value("REG_BODY"), "board": cad_value("TRAY_RECT")}    # what stands within a post's depth of the wall: the way back
+                                     # to it is as steep as the room beside the post makes it. The pump (to y 72) stands clear of both slants
+
+
+def deck_wall_way(which):
+    """[(x, y, z)] of a wire's middle along the deck wall of base `which` ("pi" or "board"), left to right: before each post it comes forward,
+    behind it it goes back, over a length no longer than the post is deep and than the room to what stands beside it."""
+    front, (left, right) = _POST_Y0[which] - WIRE_D / 2, _BY_THE_WALL[which][:2]
+    deep, posts, out = _WALL_Y - front, sorted(p[:2] for p in _POSTS[which]), []
+    for i, (xa, xb) in enumerate(posts):
+        xa, xb = xa - WIRE_D / 2, xb + WIRE_D / 2
+        before = max(0.0, min(deep, xa - right)) if left < xa else deep       # 0: straight back, beside the post
+        after = max(0.0, min(deep, left - xb)) if right > xb else deep
+        out += [] if i == 0 else [(xa - before, _WALL_Y, _WALL_Z)]           # the first and the last post stand beside the contacts
+        out += [(xa, front, _WALL_Z), (xb, front, _WALL_Z)]
+        out += [] if i == len(posts) - 1 else [(xb + after, _WALL_Y, _WALL_Z)]
+    assert all(b[0] >= a[0] for a, b in zip(out, out[1:])), out
+    return out
+
+
+def slants(points):
+    """mm a wire saves on `_path()`'s square corners where it runs slantwise across the floor plan."""
+    return sum(manhattan(a, b) - math.dist(a, b) for a, b in zip(points, points[1:]))
+
+
+def cover_loop_paths(ncols=3, board_col=1, pi_col=0):
     """Every cover-loop wire as (name, polyline, mm to add): one row per wire, each going its own way once. What is added
     is negative for the reed leads at its ends, positive for the slack it carries. Lengths and channel counts both come
-    from these."""
+    from these. The Pi's base is column `pi_col`, the board's `board_col`; None: a wall without it."""
     out = []
     for c in range(ncols):
+        which = "pi" if c == pi_col else "board" if c == board_col else None
+        wall = deck_wall_way(which) if which else []
         x0 = c * COL_W
         cl = (x0 + CONTACT_IN, *CONTACT)
         cr = (x0 + COL_W - CONTACT_IN, *CONTACT)
@@ -349,7 +382,7 @@ def cover_loop_paths(ncols=3, board_col=1):
                   (lid[0], LID_REED[1], LINTEL_Z), lid]                             # strut, down to the lintel, along it
         to_back = [(x0 + POST_X, REAR_Y, BACK_REED[2]), (x0 + POST_X, SLOT_Y, BACK_REED[2]),
                    (back[0], SLOT_Y, BACK_REED[2]), back]                           # out of the post at the rail's height
-        out.append((f"col{c} base: left contact to plug", [cl, cr] + foot, PLUG_FREE - BASE_TAIL))
+        out.append((f"col{c} base: left contact to plug", [cl] + wall + [cr] + foot, PLUG_FREE - BASE_TAIL - slants(wall)))
         out.append((f"col{c} post: plug to lid reed", post + [top] + to_lid, PLUG_FREE - POST_TAIL + STRUT_SLACK - SPLICE_LID))
         out.append((f"col{c} link: lid reed to back reed", to_lid[::-1] + [top] + to_back,
                     STRUT_SLACK - SPLICE_LID - SPLICE_BACK))
@@ -360,7 +393,7 @@ def cover_loop_paths(ncols=3, board_col=1):
             out.append((f"col{c} W15 return in: right contact to board", [cr, BOARD], 0.0))
             out.append((f"col{c} W15 return out: board to left contact", [BOARD, cl], 0.0))
         else:
-            out.append((f"col{c} return: right contact to left contact", [cr, cl], 0.0))
+            out.append((f"col{c} return: right contact to left contact", [cr] + wall[::-1] + [cl], -slants(wall)))
     for name, outer, sgn, face in (("tower", TOWER_X, 1, 0.0), ("cap", ncols * COL_W + CAP_W, -1, ncols * COL_W)):
         con = (face - sgn * CONTACT_IN, *CONTACT)
         reed = (outer + sgn * END_REED_IN, END_REED_Y, LID_REED[2])
@@ -415,9 +448,9 @@ def plug_problems():
     return out
 
 
-def cover_loop_runs(f, ncols=3, board_col=1):
+def cover_loop_runs(f, ncols=3, board_col=1, pi_col=0):
     """Every cover-loop wire, as (name, mm), for routing factor f. Single wires; a pair is two rows."""
-    return [(n, _path(pts, f) + add) for n, pts, add in cover_loop_paths(ncols, board_col)]
+    return [(n, _path(pts, f) + add) for n, pts, add in cover_loop_paths(ncols, board_col, pi_col)]
 
 
 # --- the loop's channels (ICD-02 section 6, T-0272; counted from the polylines above since T-0289) -------------------
@@ -450,7 +483,7 @@ def passes(paths, axis, at):
 
 def channels():
     """{name: (wires, mm wide they need, mm wide cad draws it or None)}, for one bin column and the tower's corner."""
-    paths = cover_loop_paths(1, board_col=None)
+    paths = cover_loop_paths(1, board_col=None)      # with the Pi base's way along the deck wall
     out = {}
     for name, (axis, at, key) in CHANNELS.items():
         n = passes(paths, axis, at)
@@ -562,22 +595,51 @@ def cut_lengths():
 
 
 def in_groove(name):
-    """BL and BR (T-0400): the base's two wires on the plug's long lead. They lie in a groove, or straight across the floor from
-    contact to contact, so nothing wanders and the way as drawn is the length."""
+    """BL and BR (T-0400): the base's two wires on the plug's long lead. BL crosses the base from contact to contact, taped down."""
     return " base: " in name
 
 
+def laid(name):
+    """BL, BR and Return: taped down in a groove, straight across the floor or along the deck wall (T-0581), so nothing wanders and
+    the way as drawn is the length."""
+    return in_groove(name) or " return: " in name
+
+
 def cut_groove(way_mm):
-    """Length to cut a wire that lies in a groove: its way as drawn, BASE_SPARE for its two joints, up to the next 50 mm."""
+    """Length to cut a wire that is laid: its way as drawn, BASE_SPARE for its two joints, up to the next 50 mm."""
     return math.ceil((way_mm + BASE_SPARE) / 50.0) * 50
 
 
 def cover_loop_summary(ncols=3):
     """(wire to cut per leg with allowance, total cut, worst factor) for a wall of ncols columns. Without the contacts' bridges."""
     worst = max(ROUTE_FACTORS)
-    drawn = dict(cover_loop_runs(1.0, ncols))
-    rows = [(n, cut_groove(drawn[n]) if in_groove(n) else to_cut(mm)) for n, mm in cover_loop_runs(worst, ncols)]
+    way = laid_ways(ncols)
+    rows = [(n, cut_groove(max(way[_kind(n)].values())) if laid(n) else to_cut(mm)) for n, mm in cover_loop_runs(worst, ncols)]
     return rows, sum(mm for _, mm in rows)
+
+
+def _kind(name):
+    return name.split(" ", 1)[1]                 # without the column: every base gets the same wire, cut for the longest way
+
+
+def laid_ways(ncols=3):
+    """{wire: {"pi" | "board" | "plain": mm as drawn}} for BL, BR and Return in each kind of base."""
+    out = {}
+    for base, cols in (("pi", (None, 0)), ("board", (1, None)), ("plain", (None, None))):
+        c = 1 if base == "board" else 0
+        for n, mm in cover_loop_runs(1.0, max(ncols, 2), *cols):
+            if laid(n) and n.startswith(f"col{c} "):
+                out.setdefault(_kind(n), {})[base] = mm
+    return out
+
+
+def laid_problems():
+    """One line per laid wire too short when it is pressed into every corner of the deck wall instead of cutting them (T-0581)."""
+    cut = {_kind(n): mm for n, mm in cover_loop_summary(3)[0] if laid(n)}
+    tight = {b: slants(deck_wall_way(b)) for b in ("pi", "board")}
+    return [f"{n}, {b} base: {mm + tight.get(b, 0.0):.0f} mm round square corners, {cut[n] - 2 * JOINT_STRIP:.0f} mm of wire between its joints"
+            for n, ways in laid_ways().items() if n != "base: plug to right contact"          # BR goes nowhere near the wall
+            for b, mm in ways.items() if mm + tight.get(b, 0.0) > cut[n] - 2 * JOINT_STRIP]
 
 
 def bridges(ncols=3):
@@ -589,7 +651,7 @@ def bridges(ncols=3):
 def lead_joint():
     """mm of the plug's long lead past the floor groove's front end, the plug hanging PLUG_FREE out: the joints on BL and BR, under
     sleeves thicker than the groove is deep, must lie outside it (T-0400). Negative: they lie in the groove."""
-    foot = cover_loop_paths(1, None)[0][1][2:]             # contact zone, down to the floor, back along it, up to the plug
+    foot = cover_loop_paths(1, None, None)[0][1][2:]             # contact zone, down to the floor, back along it, up to the plug
     return BASE_TAIL - PLUG_FREE - _path(foot[1:], 1.0)
 
 
@@ -660,7 +722,7 @@ def main():
         print(f"  {name:28s} {at13:6.0f} at x1.3  {cut:5d} mm")
     print()
     print("Cover loop (T-0178), fixed 28 AWG single wires, cut at the worst factor + 100 mm, to 50 mm up; the base's two on the")
-    print(f"plug's lead (T-0400) at their way as drawn + {BASE_SPARE:.0f} mm, to 50 mm up:")
+    print(f"plug's lead (T-0400) and the return wire (T-0581) at their way as drawn + {BASE_SPARE:.0f} mm, to 50 mm up:")
     rows, total = cover_loop_summary(3)
     for n, mm in rows:
         print(f"  {n:44s} {mm:5d} mm")
@@ -670,10 +732,10 @@ def main():
         print(f"  {n} columns: {len(r)} wires, {t / 1000:.2f} m;", end="")
     per_col = [mm for n, mm in cover_loop_summary(3)[0] if n.startswith("col0")]
     print(f"\n  one add-on column's harness: {len(per_col)} wires, {sum(per_col)} mm")
-    way = dict(cover_loop_runs(1.0, 1, None))
-    for n in way:
-        if in_groove(n):
-            print(f"  {n}: {way[n]:.0f} mm as drawn, past the lead's {BASE_TAIL:.0f}")
+    for n, ways in laid_ways().items():
+        print(f"  {n}: " + ", ".join(f"{b} base {mm:.0f}" for b, mm in ways.items()) + " mm as drawn"
+              + (f", past the lead's {BASE_TAIL:.0f}" if n.startswith("base: ") else ""))
+    print("  round square corners at the deck wall: " + ", ".join(f"{b} base {slants(deck_wall_way(b)):.0f} mm more" for b in ("pi", "board")))
     print(f"  and {bridges(3)[0]} bridges of {BRIDGE:.0f} mm behind the contact halves at three columns, {bridges(3)[1]:.0f} mm in all")
     print(f"  the lead's joints lie {lead_joint():.1f} mm past the front end of the floor groove")
     print()
@@ -682,7 +744,7 @@ def main():
         print(f"  {name:22s} {n} wires  needs {wide:.1f} mm  " + (f"drawn {drawn:.1f}" if drawn else "no width of its own in cad"))
     print("  solder joints: " + "; ".join(f"{who} {where}" for who, where in splice_places()))
     print(f"  plugs: {ncols_plugs(3)} at three columns; leads {POST_TAIL:.0f} mm on the post, {BASE_TAIL:.0f} mm on the base, of a {PLUG_CABLE:.0f} mm cable")
-    problems = channel_problems(ICD.read_text()) + plug_problems() + way_problems() + lift_way_problems() + home_wire_problems()
+    problems = channel_problems(ICD.read_text()) + plug_problems() + laid_problems() + way_problems() + lift_way_problems() + home_wire_problems()
     for p in problems:
         print("  WRONG: " + p)
     return 1 if problems else 0
