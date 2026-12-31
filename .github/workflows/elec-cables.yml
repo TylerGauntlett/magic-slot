@@ -9,6 +9,7 @@ on:
   pull_request:
     paths:
       - "docs/interfaces/ICD-02-electrical.md"
+      - "lanes/elec/RECORD.md"
       - "lanes/elec/scripts/**"
       - "lanes/cad/magnet_pull.py"
       # `cad/**` and the lines down to ASSEMBLY.md are for the job `way-out` (what cad's build and the two sweeps it borrows from read)
@@ -42,6 +43,7 @@ on:
     branches: [main]
     paths:
       - "docs/interfaces/ICD-02-electrical.md"
+      - "lanes/elec/RECORD.md"
       - "lanes/elec/scripts/**"
       - "lanes/cad/magnet_pull.py"
       # `cad/**` and the lines down to ASSEMBLY.md are for the job `way-out` (what cad's build and the two sweeps it borrows from read)
@@ -95,6 +97,8 @@ jobs:
         run: python3 lanes/elec/scripts/pi_reach.py
       - name: ICD-02 states what the scripts give, and a changed figure is caught
         run: python3 lanes/elec/scripts/check_icd02.py --self-test
+      - name: ICD-02 and elec's report leave prices, stock and shops to the register (T-0543)
+        run: python3 lanes/elec/scripts/no_prices.py --self-test
   # The one part of section 7 that needs cad's solids (T-0513): with column 2 opened as the user manual does it, do its two bins leave
   # past every drawn piece left standing? A job of its own, so the check above still answers in a minute.
   way-out:
