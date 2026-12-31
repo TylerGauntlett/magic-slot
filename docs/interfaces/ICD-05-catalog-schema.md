@@ -36,7 +36,8 @@ the order of a corrected card in its own pocket, by T-0451, 2026-12-28: section 
 a source tray that is out is not touched again in a cycle, by T-0487, 2026-12-29: section 3.8;
 a reading of `none` kept in its place (`service_reverify_read.scryfall_id` may be NULL, a `service_…` table, outside the freeze: C-2343), and a check's new
 cards always in the floor's match, by T-0499, 2026-12-29: sections 2, 3.4, 3.9;
-the one card of a pocket that could not be read keeps its row, by T-0532, 2026-12-30: sections 3.3, 3.4, 3.5; no table, view or column changed).
+the one card of a pocket that could not be read keeps its row, by T-0532, 2026-12-30: sections 3.3, 3.4, 3.5;
+the camera's scale and focus given back from the calibration's row at a start, by T-0547, 2026-12-31: section 3.12; no table, view or column changed).
 Frozen at G2. Owner: `app`.
 Boundary: the SQLite database on the Pi, as read and written by the service (planner, intake, API)
 and read by the simulation twin and the export tools.
@@ -1002,6 +1003,9 @@ The service takes it (`Machine.calibrate_camera`), stores it and decides whether
   lanes/vision/OFFSET-SWEEP.md]`: more than a second calibration of the same wall scatters, less than what loses cards when
   the station's bin has moved (ICD-06 section 1a, T-0325). Only a calibration of the whole wall writes them; one of that bin
   alone does not, so a bin seated again needs the whole wall's. A setting put back makes the calibration usable again.
+- **The camera's scale and focus come back from it.** The calibration finds `px_per_mm` and `lens_position` (ICD-06 section 1), and the
+  service sets the camera to this row's two when it starts (`Station.attach`, T-0547), whether or not the calibration may be used. Without a row the
+  camera's defaults stand. Exposure and gain are the program's own and are not taken from here.
 - `stale` is set when a picture did not fit the calibration's `frame` (`recog.CaptureError`, "retake the calibration").
   Only a new calibration clears it.
 - **Without a usable one nothing is filed at the station**: intake, re-verify and resolve cycles are refused before

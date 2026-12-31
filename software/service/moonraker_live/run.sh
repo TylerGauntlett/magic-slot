@@ -4,6 +4,7 @@
 # folder, on its own sockets and port. Needs gcc, make, and Python with pytest. Arguments go to pytest (-k stop, say).
 # Then the shell lines of the first-build page, B-007 (T-0507, first_build.py): these need port 7125 free, as the page names it, port 80,
 # curl, and the service's libraries (release/software/install.sh lists Debian's).
+# A first argument that ends in .py runs that file of this folder in their place (the workflow `bench pages` does: T-0546).
 #   Elsewhere: KLIPPER, MOONRAKER (checkouts), KLIPPER_PY, MOONRAKER_PY (their Python), MOONRAKER_CONF (may be empty).
 set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
@@ -14,4 +15,6 @@ work="$(mktemp -d /tmp/moonraker-live.XXXXXX)"            # short: a Unix socket
 echo "Klipper $(git -C "$KLIPPER" describe --tags --always), Moonraker $(git -C "$MOONRAKER" describe --tags --always), logs in $work"
 "$here/build_board.sh" "$KLIPPER" "$work/board"
 export BOARD_ELF="$work/board/out/klipper.elf"
-python3 -m pytest "$here/live.py" "$here/first_build.py" -v -s -p no:cacheprovider --basetemp="$work/t" "$@"
+tests=("$here/live.py" "$here/first_build.py")
+case "${1:-}" in *.py) tests=("$here/$1"); shift;; esac
+python3 -m pytest "${tests[@]}" -v -s -p no:cacheprovider --basetemp="$work/t" "$@"

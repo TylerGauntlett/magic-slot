@@ -3,10 +3,13 @@
 // these "motors" in real time, and the switches answer from where the steps have taken them. No gpiochip, no kernel module.
 //
 // Everything is in one file that the test maps too (BOARD_STATE): `struct board` below, whose twin is `Board` in live.py.
-// Pins are those of simulation/klipper/config/mcu-linux.cfg. Steps are counted on the step pin's rising edge.
-// What it does not have: friction, lost steps, bounce, vacuum, cards. A switch is a threshold on a step count.
+// Pins are those of simulation/klipper/config/mcu-linux.cfg. Steps are counted on the step pin's
+// rising edge, on both when the axis's driver was told so.
+// What it does not have: friction, bounce, vacuum, cards. A switch is a threshold on a step count. Steps are lost in one place only: a cart
+// driven against the track's hard stop (`stop`, T-0546) falls back a pole pair at a time.
 #include <fcntl.h> // open
 #include <stdlib.h> // getenv
+#include <string.h> // memset
 #include <sys/mman.h> // mmap
 #include <unistd.h> // ftruncate
 #include "command.h" // shutdown
@@ -30,8 +33,14 @@ struct board {
     int32_t cover_open;   // the cover loop
     int32_t boots;        // how often the board has started
     uint8_t out[32];      // each output pin's level
+    int32_t stop;         // the cart goes no further than this X, in steps; 0: no stop
+    int32_t slips;        // how often it has fallen back from there
+    uint32_t driver[4][2]; // what each TMC2209 was last told, by its address: IHOLD_IRUN, CHOPCONF (board_tmcuart.c)
 };
 static struct board *b;
+
+enum { POLE_PAIR = 64, DEDGE = 1 << 29 };                       // 4 full steps of 16 microsteps; CHOPCONF: step on both edges
+static const uint8_t address_of[3] = { 0, 2, 1 };               // X, Y, Z in mcu-skr-mini-e3-v3.cfg
 
 static struct board *
 board(void)
@@ -48,6 +57,12 @@ board(void)
     return b;
 }
 
+uint32_t *
+board_driver(int address, int which)
+{
+    return &board()->driver[address][which];
+}
+
 void
 board_init(void)
 {
@@ -55,6 +70,7 @@ board_init(void)
     int i;
     for (i = 0; i < 32; i++)
         board()->out[i] = 0;
+    memset(board()->driver, 0, sizeof(b->driver));
     board()->boots++;
 }
 DECL_INIT(board_init);
@@ -80,9 +96,16 @@ void
 gpio_out_write(struct gpio_out g, uint8_t val)
 {
     int pin = g.line->pin;
-    if (val && !b->out[pin] && (pin == X_STEP || pin == Y_STEP || pin == Z_STEP)) {
-        b->pos[(pin - X_STEP) / 4] += b->out[pin + 1] ? 1 : -1;
-        b->steps++;
+    if (pin == X_STEP || pin == Y_STEP || pin == Z_STEP) {
+        int axis = (pin - X_STEP) / 4;
+        if (!val != !b->out[pin] && (val || b->driver[address_of[axis]][1] & DEDGE)) {
+            b->pos[axis] += b->out[pin + 1] ? 1 : -1;
+            b->steps++;
+        }
+        if (axis == 0 && b->stop && b->pos[0] > b->stop) {
+            b->pos[0] -= POLE_PAIR;
+            b->slips++;
+        }
     }
     b->out[pin] = !!val;
 }
