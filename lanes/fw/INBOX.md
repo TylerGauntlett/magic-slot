@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0162: the guide has the reader pick the newest Raspberry Pi OS Lite in Imager's list, not `PIOS_IMAGE`; → see `lanes/docs/findings/T-0162.md`
 - from T-0344: sets `run_current` from that. → see `lanes/qa/findings/T-0344.md`
 - from T-0172: ADR-0027 says the motors hold while a column goes on; → see `lanes/docs/findings/T-0172.md`
 - from T-0173: `fw-board` and `fw-pi-install` are must-be-green for every pull request that starts them; → see `lanes/sys/findings/T-0173.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0531: whoever rewords or re-measures ICD-03 section 6 (b)'s table, its line on TH-H5 or its paragraph on the joints also edits the pages `release checks` names; → see `lanes/qa/findings/T-0531.md`
 - from T-0550: both guides changed, so the pinned guide release is behind them until T-0571, as after every guide edit → see `lanes/qa/findings/T-0550.md`
 - from T-0546: `rig.cfg` needs `[force_move]`, an empty `press_gcode:` in its `cover` button, and the lift's `[tmc2209 stepper_z]`; → see `lanes/sim/findings/T-0546.md`
+- from T-0548: the guide pages changed by a sentence, so `GUIDE_TAG` is behind by it too (T-0571 pins them last) → see `lanes/vision/findings/T-0548.md`

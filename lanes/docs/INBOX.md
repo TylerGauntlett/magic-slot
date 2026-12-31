@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0384: the manual can say that a minute after a cancelled check or retrieval, or after a restart, the machine may move by itself to put waiting cards away, and that "Stop after this card" ends it. → see `lanes/app/findings/T-0384.md`
 - from T-0394: a new step may carry its own tag; → see `lanes/qa/findings/T-0394.md`
 - (proposed) from T-0394: put the assumed tags back where the figures are used, each with what settles it, and bring STYLE.md to the rule; not beside T-0419, T-0442, T-0477 → see `lanes/qa/findings/T-0394.md`
 - from T-0397: the manual's steps 8.8 to 8.10 look for a loose card along the pocket walls and the trough. → see `lanes/sim/findings/T-0397.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0585: steps 0.8, 19.5 and 19.6 of the assembly guide changed (text only): fifteen labels instead of eighteen, the tray pairs go by length, and the first label they get is the one at the free ends → see `lanes/cad/findings/T-0585.md`
 - from T-0586: no tie at the head, so S-076's count does not grow there. → see `lanes/cad/findings/T-0586.md`
 - from T-0547: step 7.8 of `SETUP.md` may say "about two minutes"; → see `lanes/app/findings/T-0547.md`
+- from T-0548: `SETUP.md` step 7.5 asks to leave out cards with a black text box → see `lanes/vision/findings/T-0548.md`
