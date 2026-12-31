@@ -3,7 +3,7 @@ id: T-0538
 title: Warn when the pinned card data falls behind the newest published index, and move the pin when there is a newer one
 lane: fw
 phase: F1
-status: review
+status: done
 priority: 3
 model: opus
 depends_on: [T-0500]

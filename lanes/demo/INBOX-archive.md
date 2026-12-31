@@ -156,3 +156,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0422: `w-loop-track` points 4 to 10 in `components.json` pass under the track rail, where its saddles stand, and through the loop arm's post, the wall-end web and the mast loop's foot; → see `lanes/elec/findings/T-0422.md`
 - from T-0423: `w-loop-mast` names S-083; → see `lanes/bom/findings/T-0423.md`
 - from T-0427: three new pictures, `A-8.10` to `A-8.12`; → see `lanes/docs/findings/T-0427.md`
+- from T-0428: pictures `A-15.*` are new ones, and the old `A-15.*` are `A-16.*` → see `lanes/docs/findings/T-0428.md`
