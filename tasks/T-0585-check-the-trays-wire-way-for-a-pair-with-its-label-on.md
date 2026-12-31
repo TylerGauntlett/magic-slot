@@ -27,7 +27,7 @@ Each tray switch's pair (`W21` to `W23`) gets a wire label about 50 mm from the 
 - [x] A check moves the labelled piece along the part of the way it travels at each of the three windows, bends included, with the label's stiffness taken as "does not bend" (25 mm straight); a planted label that is too large fails.
 - [x] If it does not pass, the cheapest of these is done and the finding says why: another distance from the switch in step 0.8, the label put on after step 19.5, or a wider way.
 - [x] If a printed piece changed, `release/print/print-plan.md` and the derived lists follow; if a guide step changed, no step is renumbered.
-- [x] `cad`, `demo`, `guide pages`, `release checks`, `board` pass. Finding with evidence tags, Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
+- [ ] `cad`, `demo`, `guide pages`, `release checks`, `board` pass. Finding with evidence tags, Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
 
 ## Out of scope
 
