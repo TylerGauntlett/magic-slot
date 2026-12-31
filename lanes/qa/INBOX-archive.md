@@ -259,3 +259,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0465: `HOME` over the first pocket column is no longer ruled out once this bin is the one printed → see `lanes/cad/findings/T-0465.md`
 - from T-0467: the bench step T-0464 proposed (the cart half out on the bottom level, `HOME` commanded) should end with these six steps, by someone who has only the manual → see `lanes/app/findings/T-0467.md`
 - from T-0468: B-001's stand needs no bridge. → see `lanes/vision/findings/T-0468.md`
+- from T-0453: OP-4 is met; → see `lanes/cad/findings/T-0453.md`

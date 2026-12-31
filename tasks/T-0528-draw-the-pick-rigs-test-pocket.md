@@ -3,7 +3,7 @@ id: T-0528
 title: Draw P-005, the pick rig's test pocket for 100 cards with the machine's lead-in
 lane: cad
 phase: F1
-status: review
+status: done
 priority: 3
 model: opus
 depends_on: [T-0517]
