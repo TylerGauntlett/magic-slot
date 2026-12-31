@@ -3,13 +3,13 @@ id: T-0549
 title: Hold the guides' first-build lines to B-007's readings by a check, and let the user manual's tags name B-007
 lane: docs
 phase: F1
-status: todo
+status: claimed
 priority: 2
 model: opus
 depends_on: [T-0542, T-0529]
 needs: none
 outputs: [release/guide/USER_MANUAL.md, release/guide/ASSEMBLY.md, lanes/docs/, .github/workflows/guide-pages.yml, lanes/docs/findings/T-0549.md]
-claimed_by:
+claimed_by: R-20261231-0807-worker-T-0549
 ---
 
 ## Goal
