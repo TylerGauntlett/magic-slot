@@ -3,13 +3,13 @@ id: T-0563
 title: Draw the cup's fitting and the tee as SMC's round type, which is the type on the order
 lane: demo
 phase: F1
-status: todo
+status: claimed
 priority: 2
 model: opus
 depends_on: [T-0555, T-0557]
 needs: none
 outputs: [cad/bought/, lanes/demo/RECORD.md, lanes/demo/findings/T-0563.md]
-claimed_by:
+claimed_by: R-20261231-1100-worker-T-0563
 ---
 
 ## Goal
