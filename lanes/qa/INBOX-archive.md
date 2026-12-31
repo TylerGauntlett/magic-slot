@@ -260,3 +260,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0467: the bench step T-0464 proposed (the cart half out on the bottom level, `HOME` commanded) should end with these six steps, by someone who has only the manual → see `lanes/app/findings/T-0467.md`
 - from T-0468: B-001's stand needs no bridge. → see `lanes/vision/findings/T-0468.md`
 - from T-0453: OP-4 is met; → see `lanes/cad/findings/T-0453.md`
+- from T-0469: B-002 step 36 (j) uses F-020 with the kit's plate and two spacers; → see `lanes/bom/findings/T-0469.md`

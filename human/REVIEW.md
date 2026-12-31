@@ -398,6 +398,9 @@ is in [`human/calls/CALLS.md`](calls/CALLS.md).
 | **C-2604** | Two unread cards in one pocket, each where one is missing (T-0532) | Nothing is given back, as the task says (0.40 cards a run) | Give both back: the places say as much as for one | A few lines in `_give_back` |
 | **C-2605** | How Review knows such a card (T-0532) | By the two rows the check writes | A move reason of its own, which adds a word to a frozen list | One reason and an ADR |
 | **C-2606** | A settle that rests on an `exact` card's first claim (T-0532) | Not made; the card stays in Review | Keep it: one more settle in 40 runs, and it was wrong | One line in `_decided` |
+| **C-2607** | Which bag of resistors (T-0565) | SparkFun's with thick leads, $1.50 | Adafruit's, $0.75, whose leads are thinner than the connector takes | One register row, any time before the order |
+| **C-2608** | A fourth 221-413 (T-0565) | Buy one more, $0.57, so that a spare is left after B-002 step 3 | Stay at three, with no spare in states B and C | One number |
+| **C-2609** | How the resistor is counted (T-0565) | An alternate, as the barbed tees are: needed, but outside the machine total until B-002 step 3 asks for it | A machine line, $1.50 more in the machine's total | One word in the register |
 
 <!-- calls:previous -->
 The run before: C-2531 to C-2572, in [`human/calls/CALLS.md`](calls/CALLS.md).

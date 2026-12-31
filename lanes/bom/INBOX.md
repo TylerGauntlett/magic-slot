@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0345: polyimide tape is used in steps 10.5, 10.8, 10.12, 11.10, 11.11 and 12.8, still `S- not allocated` (T-0284). → see `lanes/docs/findings/T-0345.md`
 - from T-0373: two more M2 × 10 (F-008) and two more M2 nuts (F-009), from packs that have 43 over. → see `lanes/mech/findings/T-0373.md`
 - from T-0374: S-020 is trimmed to 175 mm, not 182 (its name and spares note); → see `lanes/mech/findings/T-0374.md`
 - from T-0362: new row: Molex 2181130204, 3 in the MVP and 1 an added column; → see `lanes/elec/findings/T-0362.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0556: one 10 kΩ, 1/4 W resistor (or the smallest pack) is proposed as a row, for B-002 step 3 state C and then the machine; → see `lanes/elec/findings/T-0556.md`
 - from the synthesizer (R-20261230-1704-synthesizer): (proposed) West3D's 6 × 3 mm N52 disc as S-041's named fallback in the register's note, with the next task that opens the row; → see `lanes/bom/findings/T-0514.md`
 - from T-0528: the black spools reach while the first bin weighs at most 348 g, not 354 (two test pockets more). → see `lanes/cad/findings/T-0528.md`
+- from T-0565: S-091 is new and S-060 is four; → see `lanes/bom/findings/T-0565.md`
