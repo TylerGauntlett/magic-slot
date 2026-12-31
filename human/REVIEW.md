@@ -384,6 +384,10 @@ is in [`human/calls/CALLS.md`](calls/CALLS.md).
 | **C-2662** | Where the check runs (T-0546) | A workflow of its own | Longer `service moonraker` (33 of 45 min used) | Move one line |
 | **C-2663** | The rig's missing configuration (T-0546) | Run on the machine's | Wait for `rig.cfg` | Swap one line of the test |
 | **C-2664** | Motor drivers on the simulated board (T-0546) | Registers in memory, answering whole messages | The wire bit by bit, or leave `SET_TMC_CURRENT` out | One C file |
+| **C-2665** | Which empty picture places the cards (T-0547) | Two empty pictures: one at the expected focus with the cards' own, one at the focus found, which is kept | One, after the cards, compared with pictures taken at another focus: about 5 s less, and a card's place found against a slightly different picture | A few lines in `calibrate_camera` |
+| **C-2666** | A card with no sharpest focus (T-0547) | The calibration stops and names the card | Leave it out and average the rest; the mean of fewer cards is less sure | One line in `settle_focus` |
+| **C-2667** | Where the two settings are kept (T-0547) | The calibration's own row, so they always belong to the calibration in use | A settings table of their own, which would need an ADR for ICD-05 | A migration of two numbers |
+| **C-2668** | The simulated camera (T-0547) | Left without a lens: the playground's calibration stays as quick as it was | Give it one: 30 more drawn pictures each time, slow in a browser | A task in `sim` |
 
 <!-- calls:previous -->
 The run before: C-2616 to C-2657, in [`human/calls/CALLS.md`](calls/CALLS.md).
