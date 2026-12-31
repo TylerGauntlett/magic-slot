@@ -1,5 +1,5 @@
 """T-0558: the air tube from the pick head's fitting onto the beam's flat (cad/parts/_head_tube.py): never bent under its maker's 10 mm, clear of head, belt,
-root and every pocket at every place the head goes, and held by a guide with a way for its tie."""
+root and every pocket at every place the head goes, and held by a guide's clip (T-0586)."""
 import math
 import sys
 from pathlib import Path
@@ -28,21 +28,40 @@ def test_the_free_bow_bends_gently_and_clears_the_head_over_the_plungers_travel(
     assert PH.verify()["push_at_trip_n"] + out["push_on_the_plunger_n"][PH.TRIP] <= 1.5
 
 
-@pytest.mark.parametrize("length, says", [(34.5, "bends at"), (36.5, "bends at|lifts the plunger")])
+@pytest.mark.parametrize("length, says", [(38.5, "bends at"), (41.0, "bends at|lifts the plunger")])
 def test_a_shorter_bow_is_refused(length, says):
     with pytest.raises(AssertionError, match=says):
         H.check_bow(length)
 
 
+def test_half_a_millimetre_more_or_less_of_tube_still_works():
+    """The length is set by hand at the clip. T-0558's bow, 38.3 mm long, pushed 0.67 N at the trip and 2.13 at the hard stop."""
+    for d in (-0.5, 0.5):
+        assert H.bow(PH.TRAVEL, H.FREE_L + d)[1] >= H.BEND and H.bow(0.0, H.FREE_L + d)[1] >= H.BEND
+        assert -0.4 < H.push_n(0.0, H.FREE_L + d) and H.push_n(PH.TRIP, H.FREE_L + d) < 0.55
+    out = H.check_bow()["push_on_the_plunger_n"]
+    assert out[PH.TRIP] < 0.35 and out[PH.TRAVEL] < 1.35
+
+
 def test_a_longer_bow_presses_on_the_plunger():
-    """Why its length is set by hand at the tie: 2 mm more is over a newton at the trip."""
-    assert H.push_n(PH.TRIP, H.FREE_L + 2.0) > 1.0
+    """Why its length is set by hand: 3 mm more is over 0.8 N at the trip."""
+    assert H.push_n(PH.TRIP, H.FREE_L + 3.0) > 0.8
 
 
-def test_the_guide_holds_the_tube_and_its_tie_goes_in():
+def test_the_guides_clip_holds_the_tube():
     H.check_guide()
     g = PH.tube_guide()
     assert g.is_valid and len(g.solids()) == 1
+
+
+def test_a_clip_that_is_too_wide_is_refused(monkeypatch):
+    monkeypatch.setattr(PH, "TG_WAY", (4.2, 3.9, 54.0))
+    with pytest.raises(AssertionError, match="squeezes"):
+        H.check_guide()
+
+
+def test_the_cup_switchs_wires_pass_inside_the_clip():
+    H.check_pair()
 
 
 def test_the_loop_on_the_flat_at_every_reach():

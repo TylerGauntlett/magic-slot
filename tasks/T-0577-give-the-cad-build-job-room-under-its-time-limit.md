@@ -4,7 +4,7 @@ title: Give the job `cad / build` room under its 35 minute limit again
 lane: sys
 phase: F1
 status: todo
-priority: 3
+priority: 2
 model: opus
 depends_on: []
 needs: none
@@ -34,3 +34,7 @@ A slow runner no longer ends `cad / build` as `cancelled`, which skips the `demo
 - Any change to a part or to what a test accepts.
 
 Created by R-20261230-2320-reviewer (2026-12-31) from the checks of T-0530 (#806).
+
+Note from R-20261231-1621-synthesizer (2026-12-31): `cad / build` took 34.1 of its 35 min on one runner at T-0561's branch (#828; from the review of T-0561). The printed rack's rounded roots are in every build now. Take this task before the sys lane's other P3 work once T-0567 is done.
+
+Note from R-20261231-1640-reviewer (2026-12-31): stopped at 35 min a second time, on #838 (T-0586, run 53001565199, first attempt), 20 min into "Pipeline tests", nothing failed. The `cad` workflow ran the same job at the same commit in 26.4 min (run 53001564999; pipeline tests 15.1), so it was the runner. P2 now: `cad.yml` says to raise the limit if it happens twice, and T-0594, T-0572 and other cad work are next in the order point's chain. T-0567 still goes first.
