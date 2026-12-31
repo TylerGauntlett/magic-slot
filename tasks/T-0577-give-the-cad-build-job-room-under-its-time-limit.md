@@ -3,7 +3,7 @@ id: T-0577
 title: Give the job `cad / build` room under its 35 minute limit again
 lane: sys
 phase: F1
-status: review
+status: done
 priority: 2
 model: opus
 depends_on: []
@@ -27,7 +27,7 @@ A slow runner no longer ends `cad / build` as `cancelled`, which skips the `demo
 
 - [x] The finding says which steps and tests take the time, from CI's own logs (`--durations` or the step times), and whether the stopped run was only a slow runner or a test that hung.
 - [x] Either the job is made shorter without dropping a check, or the limit is raised, so that it stands at least 10 min over the slowest green run seen. The comment beside it gives the new figure and its run.
-- [ ] (the last push's runs decide) `cad`, `demo` and `board` pass. Finding with evidence tags, Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
+- [x] `cad`, `demo` and `board` pass. Finding with evidence tags, Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
 
 ## Out of scope
 

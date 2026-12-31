@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0483: B-003's printed pocket scatter now matters twice: at sd 0.15 mm about one sound wall in five stops, at 0.05 none. → see `lanes/app/findings/T-0483.md`
 - from T-0489: B-002's row for the held cart decides whether 50 stands: it is one constant, `HOME_EVERY` → see `lanes/app/findings/T-0489.md`
 - from T-0440: the page names TH-P2, TH-P3 and section 1's jam target with their limits (`rate_sets()` in `demo/play/vm.py`); → see `lanes/demo/findings/T-0440.md`
 - from T-0447: `DECKS.md` has new times; → see `lanes/app/findings/T-0447.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0547: the calibration's `lens_position` in `service_station_cal.settings` can be read at the first build and compared with B-001 row A4's best → see `lanes/app/findings/T-0547.md`
 - from T-0548: B-001 step 6 photographs "one with a dark" face among its five: if that card is dark at one end it is the case to look at → see `lanes/vision/findings/T-0548.md`
 - from T-0591: B-002 step 36 (c) has three pulls instead of six; → see `lanes/elec/findings/T-0591.md`
+- from T-0577: `T-0307.md`'s limit (35 min) and worker count (two) are out of date: 50 min and four → see `lanes/sys/findings/T-0577.md`

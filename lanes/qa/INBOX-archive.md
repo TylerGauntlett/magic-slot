@@ -275,3 +275,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0404: B-002 step 11's touch noise also decides how long a pair can stay hidden after a cancel (above); → see `lanes/sim/findings/T-0404.md`
 - from T-0419: B-002 step 19 (does the lift stay where the hand leaves it) now also settles a tag in guide step 25.4 → see `lanes/docs/findings/T-0419.md`
 - from T-0420: B-002's row for the held cart should record how many pole pairs are lost and how far the bridge turned: both numbers decide the tables above → see `lanes/sim/findings/T-0420.md`
+- from T-0483: B-003's printed pocket scatter now matters twice: at sd 0.15 mm about one sound wall in five stops, at 0.05 none. → see `lanes/app/findings/T-0483.md`
