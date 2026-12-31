@@ -3,13 +3,13 @@ id: T-0551
 title: Say how the wire labels are printed and wrapped, so their text can still be read on thin wires
 lane: docs
 phase: F1
-status: todo
+status: done
 priority: 2
 model: opus
 depends_on: [T-0540]
 needs: none
 outputs: [release/guide/ASSEMBLY.md, lanes/docs/findings/T-0551.md]
-claimed_by:
+claimed_by: R-20261231-0547-worker-T-0551
 ---
 
 ## Goal
@@ -25,11 +25,11 @@ Step 0.8 says only "print or write the text from the table above". After this ta
 
 ## Acceptance criteria
 
-- [ ] Step 0.8 says where on the label the text goes, how many lines fit round our thinnest and thickest labelled wires (the arithmetic is in the finding), and which way round it is wrapped: white part first, clear part over it.
-- [ ] It says the sheets are for a laser printer, and what a builder without one does (write by hand, with what pen).
-- [ ] The later steps that use a label point to step 0.8 and do not repeat it. The step's check includes that the text can be read once the label is on.
-- [ ] If the text cannot stay readable on our wires, the finding says so and proposes another way (a flag label, another product) to bom.
-- [ ] `guide pages`, `release checks` and `board` pass. Finding with evidence tags, Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
+- [x] Step 0.8 says where on the label the text goes, how many lines fit round our thinnest and thickest labelled wires (the arithmetic is in the finding), and which way round it is wrapped: white part first, clear part over it.
+- [x] It says the sheets are for a laser printer, and what a builder without one does (write by hand, with what pen).
+- [x] The later steps that use a label point to step 0.8 and do not repeat it. The step's check includes that the text can be read once the label is on.
+- [x] If the text cannot stay readable on our wires, the finding says so and proposes another way (a flag label, another product) to bom.
+- [x] `guide pages`, `release checks` and `board` pass. Finding with evidence tags, Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
 
 ## Out of scope
 

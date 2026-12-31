@@ -373,6 +373,12 @@ is in [`human/calls/CALLS.md`](calls/CALLS.md).
 | **C-2625** | How far the check reads (T-0542) | The app's two files only. The install's and the firmware's messages are fw's, as the task says | Every program that prints a guide's number | Add the files to `app_and_guides()` and their paths to `guide-pages.yml` |
 | **C-2626** | How the bench pages reach the first builder (T-0550) | The guides say that the first build needs the whole repository, and where it is | Publish the three pages with the guide release | Two paragraphs, plus a page builder that takes `human/bench/` and its links |
 | **C-2627** | What the cold reader is given (T-0550) | `release/` only; a pointer to a bench page is not a gap | Give it the three pages too, about 215 kB more to read, whose part IDs CI already checks | One paragraph in `lanes/qa/RECORD.md` |
+| **C-2628** | How the wire labels get their text (T-0551) | Written by hand with the fine permanent marker already in the tool list; printing is named as the other way | Printing first, with a sheet made for it | Reword step 0.8; draw the sheet |
+| **C-2629** | The label at the home switch (`W10`) (T-0551) | Left out: no room between the stem's legs or in the groove | A label cut narrower, or a wider groove in the lift tower base | One sentence and a count in step 0.8; a wider groove changes a printed base |
+| **C-2630** | How the tee is held (T-0558) | A channel beside its ears and a tie over each arm, all from what is on the order | Two M3 screws through its own holes into a wall: firmer, but screws and nuts to add | Reprint the board deck (31 g) |
+| **C-2631** | Where the tube is held at the head (T-0558) | A guide that is part of the mount plate, outside the 40 × 40 mm head | Leave it free from the beam to the fitting: the loop's push would then lean on the plunger | Reprint the mount plate (5 g) |
+| **C-2632** | A stiff bow now, or another fitting first (T-0558) | Draw the bow with the fitting that is on the order, and say what it costs | Stop and redraw the plunger for an elbow fitting | Reprint plunger, cage and plate, and one order row |
+| **C-2633** | Which way the cup switch's wires go (T-0558) | With the tube, at the right | Their old way at the left, over the tube's fixed side: no height for it | Reprint the mount plate |
 
 <!-- calls:previous -->
 The run before: C-2573 to C-2615, in [`human/calls/CALLS.md`](calls/CALLS.md).

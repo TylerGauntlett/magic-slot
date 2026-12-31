@@ -26,7 +26,7 @@ G = 9.81e-3               # N per gram
 # valve, the tee with its tube ends, three lever connectors, 2 m of spare
 # motor cable (T-0456); the sensor board with its cable.
 LOADS = {"pi": [(80.0, 17.5, 102.5, 86.0, 126.0), (10.0, 150.0, 175.0, 95.0, 120.0)],
-         "board": [(80.0, 295.0, 335.0, 100.0, 122.0), (20.0, 354.0, 391.0, 98.5, 123.5), (15.0, 233.0, 276.0, 94.0, 118.0),
+         "board": [(80.0, 295.0, 335.0, 100.0, 122.0), (20.0, 364.0, 381.0, 106.65, 115.35), (15.0, 233.0, 276.0, 94.0, 118.0),
                    (50.0, 286.0, 400.0, 84.0, 96.0)]}
 
 
@@ -85,9 +85,7 @@ class Plate:
                     cells.append((i, j))
         k, thin = element(STEP, STEP, B.DECK_T), element(STEP, STEP, B.DECK_T - max(B.STRAP_GROOVE[1], B.NUT_POCKET[3]))
         grooves = []                                                 # the straps' grooves in the board deck's underside (T-0412)
-        for (sx0, sx1), sy in B.STRAPS[1:] if which == "board" and ribs else ():
-            y1 = sum(sy) / 2 + B.STRAP_SLOT[1] / 2
-            grooves.append((sx0 - B.STRAP_SLOT[2], sx1 + B.STRAP_SLOT[2], y1 - B.STRAP_GROOVE[0], y1))
+        grooves += B.tee_ties()[1] if which == "board" and ribs else []
         if which == "board" and ribs:
             grooves += B.nut_pockets()                               # under the valve's fittings (T-0562), taken as deep as the grooves
         rows, cols, vals = [], [], []

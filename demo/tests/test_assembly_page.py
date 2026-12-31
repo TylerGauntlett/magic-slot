@@ -239,14 +239,16 @@ def test_the_page_draws_every_placed_instance_and_drops_a_deleted_part(built, tm
     # from b. The head is drawn as five pieces (T-0060), not one envelope; the cup under them is a bought part drawn from
     # components.json, so the lip is tied through the pieces: the cage, which replaces the envelope, is centred on the cup's
     # axis; the mount plate's face (its 3 mm plate's top, cad/parts/pick_head.py CAGE_TOP) is b = lip + HEAD_DROP; the fitted
-    # 2.5 mm peel posts' tips are 2.5 mm above the lip. The union of the pieces is centred to 0.2 mm (the plunger's fitting boss).
+    # 2.5 mm peel posts' tips are 2.5 mm above the lip. The pieces but the mount plate are centred together to 0.2 mm
+    # (the plunger's fitting boss); the plate has the air tube's guide on its right rear corner (T-0558), so its left and front edges are read, 19.5 mm out.
     at = page.evaluate("""(() => { go(F.findIndex(f => f.op == 'photo'), true); applyPose(to);
         const all3 = insts.filter(m => m.userData.rides.length == 3), ms = all3.filter(m => m.userData.inst.part != 'reach_carriage');
         const u = new THREE.Box3(), rel = b => {
             const c = b.getCenter(new THREE.Vector3()); return [c.x - M.position.x, -(c.z - M.position.z), b.min.y]; };
-        ms.forEach(m => u.expandByObject(m));
+        ms.filter(m => m.userData.inst.part != 'pick_head_mount').forEach(m => u.expandByObject(m));
         const box = part => new THREE.Box3().setFromObject(ms.find(m => m.userData.inst.part == part));
-        return {union: rel(u), cage: rel(box('pick_head')), mount: rel(box('pick_head_mount')), post: rel(box('peel_post_2_5_left')),
+        const plate = box('pick_head_mount');
+        return {edges: [plate.min.x - M.position.x, -(plate.max.z - M.position.z)], union: rel(u), cage: rel(box('pick_head')), mount: rel(box('pick_head_mount')), post: rel(box('peel_post_2_5_left')),
                 car: rel(new THREE.Box3().setFromObject(all3.find(m => m.userData.inst.part == 'reach_carriage'))),
                 parts: ms.map(m => m.userData.inst.part).sort(), want: [stTop.centre_mm[0], stTop.centre_mm[1], travelZ(stTop.level)]}; })()""")
     cx, cy, lip = at["want"]
@@ -256,6 +258,7 @@ def test_the_page_draws_every_placed_instance_and_drops_a_deleted_part(built, tm
     # the reach carriage (T-0168) rides with the head: centred on the cup along the beam, its rail 4.5 mm toward the tower, face at b
     assert at["car"] == pytest.approx([cx - 4.5, cy, lip + build.P.HEAD_DROP_MM], abs=0.01)
     assert at["union"][:2] == pytest.approx([cx, cy], abs=0.2)
+    assert at["edges"] == pytest.approx([cx - 19.5, cy - 19.5], abs=0.01)
     assert at["mount"][2] + 3.0 == pytest.approx(lip + build.P.HEAD_DROP_MM, abs=0.01)
     assert at["post"][2] == pytest.approx(lip + 2.5, abs=0.01) and at["union"][2] == pytest.approx(lip + 2.5, abs=0.01)
     # a motor's shaft has turned by the twin's travel on its axis over the firmware's travel per turn, about its own axis

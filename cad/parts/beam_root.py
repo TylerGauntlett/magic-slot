@@ -608,15 +608,15 @@ def y_home_check(seat=None, head=None, switch=y_home_switch):
     assert on >= 6.0, f"the hard stop bears on {on:.1f} mm2"
     way = head(stop + 0.1) & blk
     assert way.bounding_box().min.X > 0, "past the stop the head meets the switch's seat, not the nose"
-    # the 1.5 mm key goes up into the gap from under the plate's level; the cup switch's wires have their way round the beam's edge
+    # the 1.5 mm key goes up into the gap from under the plate's level; the cup switch's wires have their way behind the head
     import pick_head as PH
     x, y = sum((max(S.YH_NOSE_X[0], S.CL_LUG_X[0]), S.YH_NOSE_X[1])) / 2, (S.YH_LUG_Y + S.YH_NOSE_Y) / 2
     key = Pos(x, y, -30.0) * extrude(RegularPolygon(1.49 / math.sqrt(3), 6), 34.0)                             # its flats against clamp and nose
     assert not meets(key, blk) and not meets(key, head(zero)), "the 1.5 mm key does not go into the hard stop's gap"
-    wx0, wx1, wy0, wy1 = PH.WIRE_WAY
-    wires = box(wx0, wx1, stop + wy0, stop + wy1, STRIKER_TOP + 0.1, UNDER_FLAT + FLAT_T)
-    assert not meets(wires, blk) and not meets(wires, switch(0.0, d2f.OP)[0]) and not meets(wires, switch(0.0, d2f.OP)[1]) and not meets(wires, y_home_screws(S.YH_SLOT)), \
-        "the cup switch's wires, going up past the beam's edge, meet the reach's home switch"
+    for x0, x1, y0, y1, z0, z1 in PH.PAIR_WAY:                                                                          # they go round the head's rear, below b (T-0558)
+        wires = box(x0, x1, stop + y0, stop + y1, z0 - PH.HEAD_DROP, z1 - PH.HEAD_DROP)
+        assert not any(meets(wires, v) for v in (blk, switch(0.0, d2f.OP)[0], switch(0.0, d2f.OP)[1], y_home_screws(S.YH_SLOT))), \
+            "the cup switch's wires, going round the head's rear, meet the root block or the reach's home switch"
     bb = switch(0.0, d2f.FREE_TIP)[0].bounding_box()
     return {"y_home_case_xyz_mm": [round(v, 2) for v in (bb.min.X, bb.max.X, bb.min.Y, bb.max.Y, bb.min.Z, bb.max.Z)], "y_home_stop_on_mm2": round(on, 1)}
 

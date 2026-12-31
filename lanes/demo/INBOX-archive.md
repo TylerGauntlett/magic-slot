@@ -157,3 +157,5 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0423: `w-loop-mast` names S-083; → see `lanes/bom/findings/T-0423.md`
 - from T-0427: three new pictures, `A-8.10` to `A-8.12`; → see `lanes/docs/findings/T-0427.md`
 - from T-0428: pictures `A-15.*` are new ones, and the old `A-15.*` are `A-16.*` → see `lanes/docs/findings/T-0428.md`
+- from T-0441: `demo/play/README.md` still says that Review's confirm, corrections and exports are missing; → see `lanes/app/findings/T-0441.md`
+- from T-0445: the two loops' end points in `components.json` moved with cad's chains; → see `lanes/cad/findings/T-0445.md`

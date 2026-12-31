@@ -173,10 +173,6 @@ def test_the_deck_parts_stand_on_the_deck_and_the_pump_on_its_feet(decks):
         f = foot.bounding_box()
         assert f.max.Z == pytest.approx(pump[4])                                     # the pump lies on the feet's tops
         assert pump[0] <= f.min.X and f.max.X <= pump[1] and pump[2] <= f.min.Y and f.max.Y <= pump[3]    # each foot whole under it
-    for (bx0, bx1), (by0, by1) in B.STRAPS[1:]:                                     # a strap slot each side, through the deck
-        for x in (bx0 - B.STRAP_SLOT[2] - B.STRAP_SLOT[0] / 2, bx1 + B.STRAP_SLOT[2] + B.STRAP_SLOT[0] / 2):
-            probe = B.box(x - 0.5, x + 0.5, (by0 + by1) / 2 - 0.5, (by0 + by1) / 2 + 0.5, B.DECK_TOP - B.DECK_T, B.DECK_TOP)
-            assert B._vol(decks["board"] & (B.Pos(-B.W, 0, 0) * probe)) < 1e-6
 
 
 def test_nothing_is_added_in_the_joint_reserve_or_the_trough():
@@ -347,16 +343,57 @@ def test_the_pi_cords_plug_goes_in_and_its_bung_closes_the_slot(pieces):
     assert B.see_through(lo, hi, 0, [t]) > 100.0 and B.see_through(lo, hi, 0, [t, bung, cord], thin=0.05, probe=0.1) < 0.1
 
 
-def test_the_straps_lie_inside_the_deck(decks):
-    under, (gw, gd) = B.DECK_TOP - B.DECK_T, B.STRAP_GROOVE
-    sw, sl, gap = B.STRAP_SLOT
-    assert gd >= 1.1 and gw >= 2.4 + 1.0 and B.DECK_T - gd >= 0.8                  # the tie (S-076) and four layers over it
-    for (x0, x1), ys in B.STRAPS[1:]:
-        y1 = sum(ys) / 2 + sl / 2
-        strap = B.box(x0 - gap - sw - B.W, x1 + gap + sw - B.W, y1 - gw / 2 - 1.2, y1 - gw / 2 + 1.2, under, under + 1.1)
-        assert B._vol(decks["board"] & strap) < 1e-6
-        roof = B.box(x0 - B.W, x1 - B.W, y1 - gw, y1, under + gd, B.DECK_TOP)
-        assert B._vol(decks["board"] & roof) == pytest.approx(roof.volume, rel=1e-6)
+def _tee():
+    """The tee as bought, where the page has it, in the board deck's frame."""
+    from bought import kq2t04
+    at = B.Pos(*_in_piece("board", *COMPONENTS["tee"]["position_mm"]))
+    return {k: at * v for k, (v, _) in kq2t04.bodies().items()}
+
+
+def test_the_tee_stands_in_its_seat_and_cannot_lean(decks):
+    """T-0558: the bought tee between two walls, on a pad and on its buttons; free by a hand's fit, stopped by the walls when it leans."""
+    from bought import kq2t04
+    from build123d import Axis
+    tee, deck = _tee(), decks["board"]
+    assert COMPONENTS["tee"]["size_mm"] == pytest.approx(kq2t04.ENVELOPE)
+    (x0, x1), (y0, y1) = B.STRAPS[1]
+    assert (x1 - x0, y1 - y0) == pytest.approx(kq2t04.ENVELOPE[:2])
+    whole = tee["body"] + tee["buttons"]
+    assert B._vol(whole & deck) < 1e-3, "the tee meets its seat"
+    assert B._vol((B.Pos(0, 0, -0.1) * whole) & deck) > 0.05, "nothing carries the tee"
+    play = (B.TEE_SEAT[1] - kq2t04.D) / 2
+    assert 0.2 <= play <= 0.3 and B.TEE_SEAT[3] >= B.TEE_AXIS + 3.0
+    for s in (-1, 1):
+        assert B._vol((B.Pos(0, s * (play + 0.1), 0) * tee["body"]) & deck) > 1.0
+        hub = Axis((0, (y0 + y1) / 2, B.DECK_TOP + B.TEE_AXIS), (1, 0, 0))
+        assert B._vol(tee["body"].rotate(hub, s * 8.0) & deck) > 0.5, "the tee can lean by 8 degrees"
+
+
+def test_the_tees_two_ties_go_round_its_arms_and_lie_inside_the_deck(decks, layout):
+    """Each tie (S-076: 2.4 x 1.1) goes over an arm between seat and button, down through two slots and across in a groove under the deck."""
+    from bought import kq2, kq2t04
+    tee, deck, under, (gw, gd) = _tee(), decks["board"], B.DECK_TOP - B.DECK_T, B.STRAP_GROOVE
+    assert gd >= 1.1 and gw >= 2.4 + 1.0 and B.DECK_T - gd >= 0.8                  # the tie and four layers over it
+    (x0, x1), (y0, y1) = B.STRAPS[1]
+    xm, ym, at, near = (x0 + x1) / 2 - B.W, (y0 + y1) / 2, B.TEE_TIE[0], B.TEE_TIE[2]
+    assert at - 1.2 >= B.TEE_SEAT[0] and at + 1.2 <= kq2t04.L1 - kq2.BUTTON_T - kq2.NECK[1], "the tie is not on the arm alone"
+    top = B.DECK_TOP + B.TEE_AXIS + kq2t04.D / 2
+    slots, grooves = B.tee_ties()
+    assert len(slots) == 4 and len(grooves) == 2
+    for s in (-1, 1):
+        xa, xb = xm + s * at - 1.2, xm + s * at + 1.2
+        tie = B.box(xa, xb, ym - near - 1.3, ym + near + 1.3, under, under + 1.1) + B.box(xa, xb, ym - near - 1.3, ym + near + 1.3, top, top + 1.1)
+        for sy in (-1, 1):
+            tie += B.box(xa, xb, *sorted((ym + sy * (near + 0.2), ym + sy * (near + 1.3))), under, top + 1.1)
+        assert B._vol(tie & deck) < 1e-3 and B._vol(tie & (tee["body"] + tee["buttons"])) < 1e-3
+        box = (xa + B.W, xb + B.W, ym - near - 1.3, ym + near + 1.3, B.DECK_TOP - B.BASE_H, top + 1.1 - B.BASE_H)
+        assert max(layout["overlap"](box, b) for n, b in layout["bodies"].items() if n != "tee") == 0.0
+        assert max(layout["overlap"](box, (*b, *_deck_z())) for b in B.DECK_RIBS["board"]) == 0.0
+        assert B._vol(deck & B.box(xa, xb, ym - 4.0, ym + 4.0, under + gd, B.DECK_TOP)) == pytest.approx(2.4 * 8.0 * (B.DECK_T - gd), rel=1e-6)
+
+
+def _deck_z():
+    return B.DECK_TOP - B.BASE_H, B.DECK_TOP + B.DECK_RIB_H - B.BASE_H
 
 
 def test_the_valves_screws_hold_it_and_stay_inside_the_deck(layout, decks):
@@ -382,9 +419,9 @@ def test_the_valves_screws_hold_it_and_stay_inside_the_deck(layout, decks):
         assert B._vol(decks["board"] & s) < 1e-3 and s.bounding_box().min.Z >= under
         assert B._vol(decks["board"] & (B.Pos(0, 0, 0.3) * s)) > 1.0, "the plastic does not stop the head"
         assert B._vol(decks["board"] & B._cyl_z(x - B.W, y, top - 0.5, top, 8.0)) > 60.0, "no plate round the screw"
-    for (bx0, bx1), (by0, by1) in B.STRAPS[:1]:                                         # no slot is left for a tie over the vent
-        x = bx0 - B.STRAP_SLOT[2] - B.STRAP_SLOT[0] / 2 - B.W
-        assert B._vol(decks["board"] & B.box(x - 0.5, x + 0.5, (by0 + by1) / 2 - 0.5, (by0 + by1) / 2 + 0.5, under, top)) == pytest.approx(B.DECK_T, rel=1e-6)
+    xm, (y0, y1) = sum(B.STRAPS[0][0]) / 2 - B.W, B.STRAPS[0][1]                        # no slot is left for a tie over the vent
+    ring = [B.box(x - 0.5, x + 0.5, (y0 + y1) / 2 - 5, (y0 + y1) / 2 + 5, under, top) for x in (xm - 25.0, xm + 25.0)]
+    assert all(B._vol(decks["board"] & r) == pytest.approx(r.volume, rel=1e-6) for r in ring)
 
 
 # --- the motor cables' spare length on the board deck (T-0456) ---------------------------------------------------------
