@@ -269,6 +269,11 @@ and nothing moves. The machine has no desktop (Raspberry Pi OS Lite), so this pa
     Then **delete that line and restart**, and check `free -m` shows about 3,800 MB again. (The firmware limits the
     memory the board uses to the number given, in MB `[verified: https://www.raspberrypi.com/documentation/computers/config_txt.html, 2026-12-09, "Memory options", total_mem, read through a summary of the page]`.)
 
+    **What to expect:** a pass. The lowest free memory should be about 650 MB with Klipper running and 700 MB without it, give or take 150, and it comes in the first
+    seconds, while `ident.py` makes its calibration; in step 15 about 1,900 MB more `[derived from partly assumed: finding T-0544; its parts were read on a
+    computer that is not a Pi]`. **If it fails, your own machine is not touched:** it has the 4 GB Pi. Write the readings down, take the line out again, and go on; only
+    the advice to other builders changes (the table under "What Part C decides"). If you would rather skip this step, write "skipped": builders are then told to buy the 4 GB Pi.
+
 The next four need the screen (S-043) and its 457 mm cable (S-056). Wire the screen as the maker says: the flat
 cable into the Pi's `DISPLAY` socket, the screen's three-pin power plug on header pins 2, 4 and 6, red on pin 2
 (`docs/interfaces/ICD-02-electrical.md` section 3). Connecting the power plug wrongly can damage the screen.
@@ -359,12 +364,11 @@ a camera that reads the collector line worse than the test images did. It is set
 as the test images comes back `name_only` on about 20 of 40 and would fail 20 half the time; at 25 it passes 19 times
 in 20 (T-0113, `lanes/qa/thresholds_calc.py` §12).
 
-**What Part C decides** (TH-R6). The 300 MB of free memory a 2 GB Pi must keep is about what loading the card
-index costs again at its peak (300 MB at peak against 176 MB once loaded, so 124 MB more) plus room for the app's
-page `[derived from: software/recognition/RESULTS-full-index.md, measured
-on a desktop processor, not a Pi; the room for the app is assumed]`. Without Klipper running the mark is 150 MB
-higher, the room Klipper and the machine's service are given `[assumed]`. Both marks were set when the browser showed a sketch and no service ran. Since T-0529 the real page and
-a service are inside the reading, so they are stricter than they were meant; T-0544 works the sum again. Reading the two runs together:
+**What Part C decides** (TH-R6). The 300 MB of free memory a 2 GB Pi must keep is a reserve for what this reading leaves out: the camera's pictures in memory
+(about 60 MB `[assumed]`) and a page that grows over weeks `[assumed]`. Without Klipper running the mark is 150 MB higher; Klipper and Moonraker took 73 MB on CI's arm64
+computer, not a Pi `[verified: https://github.com/TylerGauntlett/magic-slot/actions/runs/52964166145, 2026-12-31]`. Both marks are stricter than the machine needs, and stay so on purpose (T-0544): here
+the card index is in memory twice, once in the service and once in `ident.py`, which costs about 230 MB more than the machine's own calibration does
+`[derived: finding T-0544]`. So a pass is safe to build on, and a narrow failure costs a builder the dearer Pi, not a machine that stops. Reading the two runs together:
 
 | Step 15 (4 GB) | Step 16 (as 2 GB) | Then |
 | --- | --- | --- |

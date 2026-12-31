@@ -3,7 +3,7 @@ id: T-0544
 title: Say whether a 2 GB Pi still holds recognition beside the screen's browser, now that the browser's size is measured in CI
 lane: vision
 phase: F1
-status: claimed
+status: review
 priority: 3
 model: opus
 depends_on: []
@@ -26,10 +26,10 @@ Klipper running while a card is recognised. After this task the memory sum is wo
 
 ## Acceptance criteria
 
-- [ ] The sum (index and reader loaded, the service, Klipper and Moonraker, the browser at the CI figure, the system) is written with each term's evidence tag, for 2 GB and 4 GB.
-- [ ] TH-R6 and B-001 steps 15 and 16 either stay as they are with the reason, or change their wording or expectation (never a pass mark loosened without a call); if the 2 GB case cannot pass on the sum, the page says so before Tyler runs it.
-- [ ] ADR-0025's assumed range carries a dated note with the CI figure.
-- [ ] `release checks`, `bom` (it starts on `human/bench/**`) and `board` pass. Finding with Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
+- [x] The sum (index and reader loaded, the service, Klipper and Moonraker, the browser at the CI figure, the system) is written with each term's evidence tag, for 2 GB and 4 GB.
+- [x] TH-R6 and B-001 steps 15 and 16 either stay as they are with the reason, or change their wording or expectation (never a pass mark loosened without a call); if the 2 GB case cannot pass on the sum, the page says so before Tyler runs it.
+- [x] ADR-0025's assumed range carries a dated note with the CI figure.
+- [x] `release checks`, `bom` (it starts on `human/bench/**`) and `board` pass. Finding with Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
 
 ## Out of scope
 
