@@ -123,8 +123,8 @@ PLATES = [
 
 # Not to be printed for the machine yet: pieces, until what, why. The change that settles a row takes it out.
 WAITS = [
-    (["bin_base", "bin_base_board", "bin_base_pi", "bin_tower_base", "bin_cap_base"], "B-006 Part A is read and the rack's roots are rounded (T-0561)",
-     "Both can change every base once more. T1 and T2 are printed before that, as test pieces only"),
+    (["bin_base", "bin_base_board", "bin_base_pi", "bin_tower_base", "bin_cap_base"], "B-006 Part A is read",
+     "It can change every base once more. T1 and T2 are printed before that, as test pieces only"),
     (["bin_base_board"], "also B-002 step 1 is read and the pump's seat is drawn (T-0413)", "The seat is drawn for a guessed pump"),
     (["bin_frame", "bin_strut"], "B-006 step 3.12 has measured the joined plug and the slot",
      "The plug's pocket in the frame's foot is drawn for guessed sizes; one wrong size costs all three frames"),

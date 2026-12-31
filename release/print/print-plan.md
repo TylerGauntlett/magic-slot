@@ -107,7 +107,7 @@ B-002 also wants one bay of `bin_shell_io` (steps 23 to 25, 31 and 32): cut it o
 
 | Piece | Not before | Why |
 | --- | --- | --- |
-| `bin_base`, `bin_base_board`, `bin_base_pi`, `bin_tower_base`, `bin_cap_base` | B-006 Part A is read and the rack's roots are rounded (T-0561) | Both can change every base once more. T1 and T2 are printed before that, as test pieces only |
+| `bin_base`, `bin_base_board`, `bin_base_pi`, `bin_tower_base`, `bin_cap_base` | B-006 Part A is read | It can change every base once more. T1 and T2 are printed before that, as test pieces only |
 | `bin_base_board` | Also B-002 step 1 is read and the pump's seat is drawn (T-0413) | The seat is drawn for a guessed pump |
 | `bin_frame`, `bin_strut` | B-006 step 3.12 has measured the joined plug and the slot | The plug's pocket in the frame's foot is drawn for guessed sizes; one wrong size costs all three frames |
 | `bin_shell_cam` | B-001 is read | The strips' and the camera's seats in it are drawn on guessed sizes |
@@ -139,12 +139,12 @@ Every other piece prints bare. Never support the thin springy leaf at a base's r
 | `beam_root` ⏳ | P-028 | 1 | 1 | S-086 | 23 | 1 h 36 | 52.5 × 54.0 × 94.7 | R2 | `4443d4bd` |
 | `bin_back` | — | 2 | 2 | S-086 | 91 | 2 h 18 | 195.6 × 199.0 × 5.0 | W19, W20 | `8f6cc40f` |
 | `bin_back_first` | — | 1 | 1 | S-086 | 96 | 2 h 24 | 205.6 × 199.0 × 5.0 | W18 | `edc1a445` |
-| `bin_base` ⏳ | — | 1 | 2 | S-086 | ~273 | ~7 h 55 | 228.0 × 247.0 × 71.6 | T2, W10 | `52c685e4` |
-| `bin_base_board` ⏳ | — | 1 | 2 | S-086 | ~277 | ~8 h 07 | 228.0 × 247.0 × 71.6 | T1, W9 | `3e8aa9cc` |
-| `bin_base_pi` ⏳ | — | 1 | 1 | S-086 | ~282 | ~8 h 19 | 228.0 × 247.0 × 71.6 | W8 | `6cd9fe05` |
+| `bin_base` ⏳ | — | 1 | 2 | S-086 | ~273 | ~7 h 55 | 228.0 × 247.0 × 71.6 | T2, W10 | `45f613b6` |
+| `bin_base_board` ⏳ | — | 1 | 2 | S-086 | ~277 | ~8 h 07 | 228.0 × 247.0 × 71.6 | T1, W9 | `effb0883` |
+| `bin_base_pi` ⏳ | — | 1 | 1 | S-086 | ~282 | ~8 h 19 | 228.0 × 247.0 × 71.6 | W8 | `d7ccd2e0` |
 | `bin_board_tray` | — | 1 | 1 | S-087 | 18 | 47 min | 126.3 × 74.0 × 7.0 | R4 | `0c2ae506` |
 | `bin_cap` | — | 1 | 1 | S-086 | 98 | 3 h 08 | 82.0 × 247.0 × 101.6 | W13 | `dc83aa12` |
-| `bin_cap_base` ⏳ | — | 1 | 1 | S-086 | ~141 | ~4 h 10 | 82.0 × 247.0 × 71.6 | B6 | `6bbc9128` |
+| `bin_cap_base` ⏳ | — | 1 | 1 | S-086 | ~141 | ~4 h 10 | 82.0 × 247.0 × 71.6 | B6 | `3d890fb5` |
 | `bin_cap_lid` | — | 1 | 1 | S-086 | 50 | 1 h 22 | 71.8 × 247.0 × 5.0 | W24 | `9e1bcafe` |
 | `bin_cap_top` | — | 1 | 1 | S-086 | 100 | 3 h 15 | 82.0 × 247.0 × 101.6 | W14 | `caba73bb` |
 | `bin_clip` | — | 9 | 9 | S-086 | 0.2 | 8 min | 5.5 × 5.4 × 3.9 | W17 | `0a36cc5e` |
