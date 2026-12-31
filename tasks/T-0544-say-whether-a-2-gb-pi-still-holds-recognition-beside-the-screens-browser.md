@@ -3,7 +3,7 @@ id: T-0544
 title: Say whether a 2 GB Pi still holds recognition beside the screen's browser, now that the browser's size is measured in CI
 lane: vision
 phase: F1
-status: review
+status: done
 priority: 3
 model: opus
 depends_on: []

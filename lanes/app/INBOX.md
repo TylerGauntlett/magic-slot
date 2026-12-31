@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0369: read `track_slips` from `save_variables` (ICD-03 sections 2 and 4) beside the saved offsets, keep the number with each full calibration, and when it has gone up treat every pocket's calibration as lost. → see `lanes/fw/findings/T-0369.md`
 - from T-0370: the manual promises nothing about backups; → see `lanes/docs/findings/T-0370.md`
 - from T-0371: `PiInputs` reads three tray pins, one answer per tray (ADR-0008 section 3 is marked); → see `lanes/sys/findings/T-0371.md`
 - from T-0376: the web app shows the opening picture when its first `status` comes, replaces objects whole, and treats 30 s without an event as a lost connection. → see `lanes/app/findings/T-0376.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0525: `HOME_EVERY` is settled by B-002 step 58 and B-007 step 4.3 together; → see `lanes/qa/findings/T-0525.md`
 - from T-0529: a miss in reading 3.7 comes to you: one number in `screen.py` for a dimmed light or a longer wait for the panel. → see `lanes/qa/findings/T-0529.md`
 - from T-0542: a new chapter or step number in `app.js` or `index.html` needs the guide's name in the same quoted text, and a row in `NAMED` in `lanes/docs/test_check_guides.py`; → see `lanes/docs/findings/T-0542.md`
+- from T-0544: the browser's 490 to 517 MB is about 185 MB of its own and 310 MB of program files; → see `lanes/vision/findings/T-0544.md`

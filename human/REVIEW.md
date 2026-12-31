@@ -394,6 +394,7 @@ is in [`human/calls/CALLS.md`](calls/CALLS.md).
 | **C-2646** | Dated status notes in the report keep their old prices (T-0543) | Left as history | Rewrite them | Delete the figures |
 | **C-2647** | The round button's diameter, which SMC does not print for this size (T-0563) | 7.7 mm, by the maker's other sizes, for all three fittings | 7.3 to 7.6, scaled off the drawings | One number in `cad/bought/kq2.py` |
 | **C-2648** | The pick head's slot, now 3.3 mm wider than the round button (T-0563) | Left as it is, as the task says; a test holds that the oval type fits too | Narrow it, for a stiffer cage | Reprint cage and mount plate |
+| **C-2649 to C-2652** | The 2 GB Pi's memory sum: TH-R6's marks stay, B-001 step 16 may be skipped, how the sum counts, the script started by hand (T-0544) | See [`CALLS.md`](calls/CALLS.md) | – | A few lines |
 
 <!-- calls:previous -->
 The run before: C-2573 to C-2615, in [`human/calls/CALLS.md`](calls/CALLS.md).

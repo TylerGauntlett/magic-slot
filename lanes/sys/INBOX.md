@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0342: ICD-04 2a and 2b and ICD-05 sections 1, 2, 3.5 and 3.8 changed before the freeze; → see `lanes/app/findings/T-0342.md`
 - from T-0172: P-031 and P-033 are still not in ADR-0012 section 7, so `release_checks.py` fails a guide that cites them → see `lanes/docs/findings/T-0172.md`
 - from T-0173: T-0220's criterion on naming `release checks` in the protocol is done here; → see `lanes/sys/findings/T-0173.md`
 - from T-0292: ADR-0012 section 7 needs rows P-027 to P-033; → see `lanes/docs/findings/T-0292.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0538: `board` has one more step. → see `lanes/fw/findings/T-0538.md`
 - from T-0561: for T-0577, a new slowest green `cad / build`: 34.1 of its 35 min (run 52947068520, Intel Xeon 8573C), while the same commit took 23.3 min in `demo` (run 52947068439, AMD EPYC 9V74). → see `lanes/cad/findings/T-0561.md`
 - from T-0543: elec's report passes its own cost limit ($273.20 against about $240, since T-0534); → see `lanes/elec/findings/T-0543.md`
+- from T-0544: `docs/risks.md` RK-32 can take these figures: the service with the index is about 247 MB on arm64, the browser about 510 → see `lanes/vision/findings/T-0544.md`
