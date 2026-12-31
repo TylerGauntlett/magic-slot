@@ -3,13 +3,13 @@ id: T-0544
 title: Say whether a 2 GB Pi still holds recognition beside the screen's browser, now that the browser's size is measured in CI
 lane: vision
 phase: F1
-status: todo
+status: claimed
 priority: 3
 model: opus
 depends_on: []
 needs: none
 outputs: [lanes/vision/, lanes/qa/thresholds.md, human/bench/B-001-recognition-bench.md, lanes/vision/findings/T-0544.md]
-claimed_by:
+claimed_by: R-20261231-1205-worker-T-0544
 ---
 
 ## Goal
