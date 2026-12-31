@@ -3,7 +3,7 @@ id: T-0542
 title: Hold the chapter numbers the app names to the guides' headings, by a check
 lane: docs
 phase: F1
-status: claimed
+status: review
 priority: 2
 model: opus
 depends_on: [T-0510]
@@ -26,9 +26,9 @@ prints no longer names the chapter it means. After this task a test does.
 
 ## Acceptance criteria
 
-- [ ] A test lists every guide chapter or step number the app's text names, and fails when that chapter or step is missing or its heading no longer holds the word the app's sentence is about; a planted renumbering fails it.
-- [ ] Every number the app names today is right, or corrected here (app text or guide heading, whichever is wrong).
-- [ ] `guide pages`, `service` and `board` pass. Finding with Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
+- [x] A test lists every guide chapter or step number the app's text names, and fails when that chapter or step is missing or its heading no longer holds the word the app's sentence is about; a planted renumbering fails it.
+- [x] Every number the app names today is right, or corrected here (app text or guide heading, whichever is wrong).
+- [x] `guide pages`, `service` and `board` pass. Finding with Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
 
 ## Out of scope
 
