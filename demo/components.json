@@ -4330,7 +4330,7 @@
    "category": "wiring",
    "kind": "chain",
    "diameter_mm": 6,
-   "size_tag": "[verified: https://pneumaticdepot.com/u-5-32-2-5-100f-w.html, 2026-12-29] (S-011) 4 mm; drawn 6 mm thick for the cup switch's two wires taped along its outer side (ADR-0016 Amendment 3); loop radius 12.5 mm (ADR-0016)",
+   "size_tag": "[assumed] drawn 6 mm thick: the 4 mm tube (S-011) and the cup switch's two wires taped along its outer side, on the beam's flat (ADR-0016 Amendment 3); loop radius 12.5 mm (ADR-0016)",
    "points_mm": [
     [
      -26.5,
@@ -4706,7 +4706,7 @@
      8,
      26
     ],
-    "tag": "[derived from CAD: cad/parts/_head_tube.py, T-0558] the tube's middle line, held to cad's own by cad/tests/test_head_tube.py"
+    "tag": "[assumed] the tube's middle line as cad works it out (cad/parts/_head_tube.py, T-0558): nobody has bent the tube yet"
    }
   }
  ],

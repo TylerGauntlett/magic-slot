@@ -39,7 +39,7 @@ readings are in, set `BRIDGE_MM` to the bridge reading + 0.5, `REACH_MM` to the 
 | `bin_cap_top` | 82.0 × 247.0 × 101.6 | yes | 400 | 2 | — | — | — | no supports |
 | `bin_clip` | 5.5 × 5.4 × 3.9 | yes | 0 | — | — | — | — | no supports |
 | `bin_cord_bung` | 13.0 × 19.0 × 4.5 | yes | 0 | — | — | — | — | no supports |
-| `bin_deck_board` | 186.0 × 60.0 × 10.0 | yes | 240 | 4 | — | — | — | no supports |
+| `bin_deck_board` | 186.0 × 60.0 × 11.0 | yes | 140 | 12 | — | — | — | no supports |
 | `bin_deck_pi` | 186.0 × 64.0 × 8.0 | yes | 0 | — | — | — | — | no supports |
 | `bin_frame` | 205.0 × 47.0 × 22.0 | yes | 310 | 7 | 2 | — | — | no supports |
 | `bin_keeper` | 12.0 × 10.6 × 3.5 | yes | 0 | — | — | — | — | no supports |
@@ -72,7 +72,7 @@ readings are in, set `BRIDGE_MM` to the bridge reading + 0.5, `REACH_MM` to the 
 | `photo_station_frame` (B-001 stand) | 134.2 × 158.6 × 44.0 | yes | 42 | 6 | — | — | — | no supports |
 | `photo_station_frame_wide` (B-001 stand) | 134.2 × 158.6 × 8.2 | yes | 440 | 30 | 2 | — | — | no supports |
 | `pick_head` | 39.0 × 39.0 × 11.0 | yes | 310 | 8 | 4 | 110 | < 1 | **supports here** |
-| `pick_head_mount` | 39.0 × 39.0 × 11.0 | yes | 64 | 6 | 1 | — | — | no supports |
+| `pick_head_mount` | 52.3 × 49.8 × 16.4 | yes | 75 | 5 | 3 | — | — | no supports |
 | `pick_head_plunger` | 38.2 × 21.7 × 30.3 | yes | 470 | 4 | 1 | 110 | < 1 | **supports here** |
 | `pocket_study` (bench study) | 144.0 × 194.0 × 40.8 | yes | 40 | — | 1 | — | — | no supports |
 | `reach_motor_mount` | 46.0 × 29.7 × 24.2 | yes | 58 | 4 | 1 | — | — | no supports |
@@ -109,5 +109,5 @@ Left bare on purpose, although past the one-sided limit:
 
 With a 10 mm bridge and a 2 mm one-sided reach in place of 60 and 6:
 
-- would then need supports: `bin_base`, `bin_base_board`, `bin_base_pi`, `bin_cap_base`, `bin_shell`, `bin_shell_cam`, `bin_tower`, `bin_tower_base`, `bin_tray`, `photo_station`, `screen_frame`.
-- still none: `bin_back`, `bin_back_first`, `bin_board_tray`, `bin_cap`, `bin_cap_lid`, `bin_cap_top`, `bin_clip`, `bin_cord_bung`, `bin_deck_board`, `bin_deck_pi`, `bin_frame`, `bin_keeper`, `bin_lid`, `bin_lid_first`, `bin_plug`, `bin_prop`, `bin_reed_holder`, `bin_strut`, `bin_tower_lid`, `bin_tower_stop`, `bin_window`, `lens_film_cap`, `lens_film_ring`, `loop_arm`, `mast_loop_foot`, `peel_post_2`, `peel_post_2_5`, `peel_post_3`, `photo_station_frame`, `photo_station_frame_wide`, `pick_head_mount`, `pocket_study`, `reach_motor_mount`, `rig_pocket`, `sample_tray`, `track_motor_mount`.
+- would then need supports: `bin_base`, `bin_base_board`, `bin_base_pi`, `bin_cap_base`, `bin_shell`, `bin_shell_cam`, `bin_tower`, `bin_tower_base`, `bin_tray`, `photo_station`, `pick_head_mount`, `screen_frame`.
+- still none: `bin_back`, `bin_back_first`, `bin_board_tray`, `bin_cap`, `bin_cap_lid`, `bin_cap_top`, `bin_clip`, `bin_cord_bung`, `bin_deck_board`, `bin_deck_pi`, `bin_frame`, `bin_keeper`, `bin_lid`, `bin_lid_first`, `bin_plug`, `bin_prop`, `bin_reed_holder`, `bin_strut`, `bin_tower_lid`, `bin_tower_stop`, `bin_window`, `lens_film_cap`, `lens_film_ring`, `loop_arm`, `mast_loop_foot`, `peel_post_2`, `peel_post_2_5`, `peel_post_3`, `photo_station_frame`, `photo_station_frame_wide`, `pocket_study`, `reach_motor_mount`, `rig_pocket`, `sample_tray`, `track_motor_mount`.
