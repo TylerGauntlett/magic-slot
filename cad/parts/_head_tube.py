@@ -1,12 +1,12 @@
 """The air tube from the pick head's fitting to the beam's flat, and its loop on the flat (T-0558). Not a printed part; checked by cad/tests/test_head_tube.py.
 
-The way, from the cup: straight out of the fitting (+x, 9 mm under b), a FREE bow up and to the rear outside the belt's outer strand, a tie at the
-guide on the mount plate (`pick_head.tube_guide()`), half a turn at 10.5 mm onto the flat, forward along the flat's right side, the loop's big
+The way, from the cup: straight out of the fitting (+x, 9 mm under b), a FREE bow up and to the rear outside the belt's outer strand, a clip on
+the mount plate's guide (`pick_head.tube_guide()`, T-0586), on round at 10.5 mm onto the flat, forward along the flat's right side, the loop's big
 turn, back along the LEFT side, across between the flat's two screws, and onto the cable post. The moving side has to be the right one: the fitting
 points right, and a tube coming from the left side would have to cross its own fixed side with 0.1 mm of height to spare.
 
 The free bow is what lets the plunger rise by 4 mm. Nothing shapes it, so it is not drawn but computed: the shape of least bending energy of an
-elastic rod of given length, clamped at the fitting and at the tie, free to turn about its own axis. Its shape needs no stiffness; the push it gives
+elastic rod of given length, clamped at the fitting and at the clip, free to turn about its own axis. Its shape needs no stiffness; the push it gives
 the plunger does, and that is [assumed] until B-002: E_TUBE, no set from the roll, no pressure.
 
 Frame: pick_head.py's (cup's axis, z 0 at the lip, b at 40), or x from the mast, y of the bin frame and z from b on the beam.
@@ -28,11 +28,13 @@ from bought import kq2   # noqa: E402
 R, S, B = PH.R, PH.S, PH.R.B
 OD, ID = S.TUBE_OD, 2.5       # mm S-011 [verified: https://pneumaticdepot.com/u-5-32-2-5-100f-w.html, 2026-12-29]
 BEND = 10.0                   # mm least radius its maker allows [verified: the same page, finding T-0533]
-FREE_L = 38.3                 # mm of tube between the fitting's mouth and the tie [assumed design value]: here the bow hardly pushes the plunger at rest
+FREE_L = 42.7                 # mm of tube between the fitting's mouth and the clip [assumed design value]: here the bow lifts the plunger a little at rest
 E_TUBE = 45.0                 # MPa [assumed]: polyurethane of Shore A 95 at small strain; pages give 30 to 60, none for this tube
 N = 40                        # pieces of the rod
 MOUTH = (PH.HUB_X[1] + PH.FIT_ABOVE, 0.0, PH.PORT_Z)      # 20, 0, 30.9: the fitting's mouth, plunger at rest
-TIED = (PH.TG_C[0] + PH.TG_R, PH.TG_C[1], PH.TG_Z)        # where the round corner takes the tube, heading to the rear
+_A0 = math.radians(PH.TG_CLIP[0])
+TIED = (PH.TG_C[0] + PH.TG_R * math.cos(_A0), PH.TG_C[1] + PH.TG_R * math.sin(_A0), PH.TG_Z)        # where the guide's clip takes the tube
+HEADING = (-math.sin(_A0), math.cos(_A0), 0.0)            # and which way it goes there: to the rear and already inward
 ON_FLAT = PH.HEAD_DROP + PH.FLAT_Z + S.FLAT_T + OD / 2    # 52.88: the tube's middle lying on the flat
 AIR = 0.3                     # mm least air beside the free bow; it touches nothing hard
 
@@ -80,8 +82,8 @@ def _rod(a, ta, b, tb, length, start=None):
 @lru_cache(maxsize=None)
 def bow(u=0.0, length=FREE_L):
     """(points in the head frame, least radius mm, energy / EI) of the free bow with the plunger risen by u."""
-    start = None if u <= 0.0 else _rod(MOUTH, (1, 0, 0), TIED, (0, 1, 0), length)[3]
-    pts, r, e, _ = _rod((MOUTH[0], MOUTH[1], MOUTH[2] + u), (1, 0, 0), TIED, (0, 1, 0), length, start)
+    start = None if u <= 0.0 else _rod(MOUTH, (1, 0, 0), TIED, HEADING, length)[3]
+    pts, r, e, _ = _rod((MOUTH[0], MOUTH[1], MOUTH[2] + u), (1, 0, 0), TIED, HEADING, length, start)
     return pts, r, e
 
 
@@ -98,16 +100,12 @@ def _arc(cx, cy, r, a0, a1, z, n=24):
 
 
 def turn():
-    """From the tie half round onto the flat, head frame; it climbs the 1.2 mm to the flat's top behind the tie, before it is over the flat."""
-    out = []
-    for k in range(61):
-        a = 180.0 * k / 60
-        s = min(max((a - 20.0) / 92.0, 0.0), 1.0)
-        z = PH.TG_Z + (ON_FLAT - PH.TG_Z) * s * s * (3 - 2 * s)
-        out.append((PH.TG_C[0] + PH.TG_R * math.cos(math.radians(a)), PH.TG_C[1] + PH.TG_R * math.sin(math.radians(a)), z))
-    return out
+    """From the clip's near end round onto the flat, head frame, all at the flat's height."""
+    a0 = PH.TG_CLIP[0]
+    return _arc(*PH.TG_C, PH.TG_R, a0, 180.0, PH.TG_Z, 36)
 
 
+EASE = 22.0                           # mm the moving side takes to ease out from the turn's end to LEG_X, in two equal bends
 LEG_X = S.BEND_R["y"]                 # 12.5: the loop's two sides, left and right of the beam's middle
 CROSS_R = 10.2                        # mm the bends where the fixed side crosses to the left
 CROSS_Y = 196.0                       # y it crosses at: half way between the flat's two screws (186 and 206)
@@ -136,9 +134,10 @@ def _ess(x0, y0, x1, y1, r, z, along):
 def loop(cup_y):
     """The tube on the flat with the cup at cup_y, x from the mast, y of the bin frame, z from b: from the end of the guide's turn to the cable post."""
     z = ON_FLAT - PH.HEAD_DROP
-    y_leg, x_leg = cup_y + PH.TG_C[1], PH.TG_C[0] - PH.TG_R                           # 9.5: it eases out to 12.5 in the next 20 mm
+    y_leg, x_leg = cup_y + PH.TG_C[1], PH.TG_C[0] - PH.TG_R                           # 2.2: it eases out to 12.5 in the next EASE mm
     yu = U_FRONT + (cup_y - R.HEAD_Y[0]) / 2
-    pts = _ess(x_leg, y_leg, LEG_X, y_leg - 20.0, 30.0, z, "y")
+    side = LEG_X - x_leg
+    pts = _ess(x_leg, y_leg, LEG_X, y_leg - EASE, (side ** 2 + EASE ** 2) / 4 / side - 1e-6, z, "y")
     pts += _arc(0.0, yu, LEG_X, 0.0, -180.0, z, 48)
     pts += [(-LEG_X, CROSS_Y - CROSS_R, z)] + _arc(-LEG_X + CROSS_R, CROSS_Y - CROSS_R, CROSS_R, 180.0, 90.0, z)
     pts += _ess(1.0, CROSS_Y, 22.0, POST_Y, CROSS_R, z, "x")
@@ -199,15 +198,13 @@ def _each(solids):
     return [(n, s) for n, v in solids.items() for s in (v if isinstance(v, (list, tuple)) else [v])]
 
 
-def beside_the_bow(guide=None):
-    """What stands still on the head and beam beside the free bow, head frame, but for the guide itself, which it is tied to."""
+def beside_the_bow():
+    """What stands still on the head and beam beside the free bow, head frame, but for the guide itself, which holds it (check_bow() looks at that by itself)."""
     up = PH.Pos(0, 0, PH.HEAD_DROP)
-    plate = PH.mount() - PH.box(PH.TG_FOOT[0] - 0.2, 40.0, PH.TG_FOOT[2] - 0.1, 40.0, PH.CAGE_TOP - 1.0, PH.TG_TOP + 1.0)
+    plate = PH.mount() - PH.box(PH.guide_room()[0], 40.0, PH.TG_FOOT[2] - 0.1, 40.0, PH.CAGE_TOP - 1.0, PH.TG_TOP + 1.0)
     belt = PH.box(S.x_out - S.BELT_T / 2, S.x_out + S.BELT_T / 2, -60.0, 60.0, *PH.BELT_Z)
     flat = PH.box(-S.FLAT_W / 2, S.FLAT_W / 2, -60.0, 60.0, PH.FLAT_Z, PH.FLAT_Z + S.FLAT_T)
-    f = PH.TG_FOOT
-    foot = PH.box(*f[:4], PH.CAGE_TOP, f[4])
-    return {"cage": PH.cage(), "plate": plate, "belt": up * belt, "flat": up * flat, "guide's foot": guide or foot}
+    return {"cage": PH.cage(), "plate": plate, "belt": up * belt, "flat": up * flat}
 
 
 def check_bow(length_mm=FREE_L):
@@ -219,10 +216,14 @@ def check_bow(length_mm=FREE_L):
     # its first 3 mm are in the slot of cage and plate, which is cut for the fitting's button
     gaps = {u: air(bow(u, length_mm)[0], fixed) for u in us}
     worst = min(gaps.values())
+    guide = PH.tube_guide()                                                    # but for the last 3 mm before the clip, which opens to the bow
+    by_guide = min(air(bow(u, length_mm)[0][:-round(3.0 * N / length_mm)], {"guide": guide})[0] for u in us)
+    assert by_guide >= AIR, f"the free bow passes {by_guide:.2f} mm from the guide it runs into"
     assert worst[0] >= AIR, f"the free bow passes {worst[0]:.2f} mm from the {worst[1]}"
     top = max(float(bow(u, length_mm)[0][:, 2].max()) for u in us) + OD / 2 - PH.HEAD_DROP
     assert top <= R.BAND, f"the free bow rises to b + {top:.1f}"
     out["least_bend_mm"], out["air_mm"] = round(float(min(bends.values())), 2), (round(worst[0], 2), worst[1])
+    out["air_to_the_guide_mm"] = round(by_guide, 2)
     out["reaches_x_y_mm"] = tuple(round(max(float(bow(u, length_mm)[0][:, k].max()) for u in us) + OD / 2, 1) for k in (0, 1))
     push = {u: round(float(push_n(u, length_mm)), 2) for u in (0.0, PH.TRIP, PH.TRAVEL)}
     assert push[0.0] > -(PH.PRELOAD_N + PH.PLUNGER_N_B002) / 2, f"the bow lifts the plunger with {-push[0.0]:.2f} N: spring and weight may not bring it down"
@@ -231,21 +232,24 @@ def check_bow(length_mm=FREE_L):
 
 
 def check_guide():
-    """The tube's half turn in the guide: it lies on the ledge against the corner, and tube and tie stay inside the band."""
+    """The tube in the guide's clip: it lies on the floor, the walls squeeze it a little, the lips keep it in, and all of it stays in the band and off belt and flat."""
     g, run = PH.tube_guide(), turn()
     assert least_bend(run) >= BEND, f"the guide's turn is {least_bend(run):.2f} mm"
     gap = air(run, {"guide": g})[0]
-    assert -0.01 <= gap <= 0.15, f"the tube is {gap:.2f} mm off its guide"
-    tie_top = PH.TG_Z + OD / 2 + R.TIE
-    assert tie_top <= PH.HEAD_DROP + R.BAND, f"the tie ends at b + {tie_top - PH.HEAD_DROP:.2f}, over the band"
-    # the tie's loop: down through the corner, out under the tube, up outside it, back over the top; 2.4 wide, 1.1 thick
-    at, w, shaft, window = PH.TG_TIE
-    r_out = PH.TG_R + OD / 2
-    loop_ = PH.box(shaft[0] + 0.3, shaft[0] + 1.4, -1.2, 1.2, window[0] + 0.5, tie_top) + PH.box(shaft[0] + 0.3, r_out + 1.2, -1.2, 1.2, window[0] + 0.5, window[0] + 1.6) \
-        + PH.box(r_out + 0.1, r_out + 1.2, -1.2, 1.2, window[0] + 0.5, tie_top) + PH.box(shaft[0] + 0.3, r_out + 1.2, -1.2, 1.2, tie_top - R.TIE, tie_top)
-    loop_ = PH.Pos(PH.TG_C[0], PH.TG_C[1], 0) * PH.Rot(0, 0, at) * loop_
-    assert PH._vol(loop_, g) < 1e-3, "no way for the guide's tie"
-    return {"turn_mm": round(float(least_bend(run)), 2), "tie_under_the_band_mm": round(PH.HEAD_DROP + R.BAND - tie_top, 2)}
+    assert -0.2 <= gap <= -0.05, f"the clip squeezes the tube by {-gap:.2f} mm; 0.05 to 0.2 are meant to hold it"
+    k0, k1 = PH.TG_CLIP
+    held = math.radians(k1 - k0) * PH.TG_R
+    assert held >= 4.0, f"the clip holds {held:.1f} mm of tube"
+    top = g.bounding_box().max.Z
+    assert top <= PH.HEAD_DROP + R.BAND and ON_FLAT + OD / 2 <= PH.HEAD_DROP + R.BAND, "clip or tube stands over the band"
+    wide, mouth, z_lip = PH.TG_WAY
+    chord = 2 * math.sqrt((OD / 2) ** 2 - (z_lip - PH.TG_Z) ** 2)
+    assert chord - mouth >= 0.25, f"the lips leave the tube {chord - mouth:.2f} mm to slip out by"
+    flat = PH.box(-S.FLAT_W / 2, S.FLAT_W / 2, -60.0, 60.0, PH.HEAD_DROP + PH.FLAT_Z, PH.HEAD_DROP + PH.FLAT_Z + S.FLAT_T)
+    belt = PH.box(S.x_out - S.BELT_T / 2, S.x_out + S.BELT_T / 2, -60.0, 60.0, *(PH.HEAD_DROP + v for v in PH.BELT_Z))
+    off = {"flat": g.distance_to(flat), "belt": g.distance_to(belt)}
+    assert min(off.values()) >= 0.5, f"the guide stands too near: {off}"
+    return {"turn_mm": round(float(least_bend(run)), 2), "squeeze_mm": round(-gap, 2), "held_mm": round(held, 1), "off_mm": {k: round(v, 2) for k, v in off.items()}}
 
 
 def check_flat(step=13.0):
@@ -286,7 +290,7 @@ def check_wall(err=None):
     wall = [(tag, s, B._bb(s)) for tag, _, s in B.wall_assembly()]
     guide = PH.tube_guide()
     gb = PH.guide_room()
-    down = [tuple(p) for p in bow(1.5)[0]] + turn()[:31]
+    down = [tuple(p) for p in bow(1.5)[0]] + turn()
     best = {}
 
     def note(k, mm, what):
@@ -324,9 +328,9 @@ def for_the_page():
     cup_y, x_mast, b = R.HEAD_Y[1], R.X_WELL, R.b_travel(0)
     fixed = [p for p in loop(R.HEAD_Y[0]) if p[0] < 12.4]                          # the head at the front: the side that moves with it left out
     fixed = [p for k, p in enumerate(fixed) if p[1] >= U_FRONT + 0.01 or k % 2 == 0]
-    fixed = [p for p in fixed if not (p[0] > 8.0 and p[1] > U_FRONT)]                      # neither its first bend nor what lies beside the way onto the flat
+    fixed = [p for p in fixed if not (p[0] > -10.0 and U_FRONT < p[1] < 190.0)]                      # neither its first bend nor what lies beside the way onto the flat
     root = [(10.5, 200.0, ON_FLAT - PH.HEAD_DROP)] + fixed[::-1][::3]
-    moving = [loop(cup_y)[0]] + to_beam(turn(), cup_y)[-6::-6] + to_beam(bow(0.0)[0], cup_y)[-1::-4] 
+    moving = [loop(cup_y)[0]] + to_beam(turn(), cup_y)[-4::-4] + to_beam(bow(0.0)[0], cup_y)[-1::-4] 
     out, band = [], []
     for k, (x, y, z) in enumerate(root + moving):
         if -R.HEAD_HALF <= x <= R.HEAD_HALF and R.BEAM[2] <= y <= R.BEAM[3] and z >= 0.0:
