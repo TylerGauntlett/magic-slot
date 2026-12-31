@@ -264,3 +264,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0333: B-006 has the new volumes, a note that an older base still serves Part A but not the machine, and in step 3.4 a record-only reading of the snaps; → see `lanes/cad/findings/T-0333.md`
 - from T-0472: OP-3 is met; → see `lanes/cad/findings/T-0472.md`
 - from T-0476: B-001 step 2 could try step 20.8's way of setting the ring, and step 21 the folded end through a 24 × 3 mm slot → see `lanes/docs/findings/T-0476.md`
+- from T-0356: B-002 setup J still sends the reader to a workflow artifact that expires; → see `lanes/fw/findings/T-0356.md`

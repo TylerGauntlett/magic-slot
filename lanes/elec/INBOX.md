@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0327: ICD-02 section 6 says every reed's leads are cut to 60 mm; → see `lanes/docs/findings/T-0327.md`
 - from T-0332: the loop's wires stay in the strut's channel and pass under the joint. → see `lanes/cad/findings/T-0332.md`
 - from T-0162: T-0300 should also say how the Pi's card slot is reached (step 2.4) and whether a light on the Pi or the board can be seen → see `lanes/docs/findings/T-0162.md`
 - from T-0344: a push over 6.1 kg in step 39 (c) comes to it: current × 5.0 ÷ (reading − 1.1), then the next Klipper step below; → see `lanes/qa/findings/T-0344.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0573: `cable_runs.py` and ICD-02 section 6 take BL and Return straight across the floor; → see `lanes/docs/findings/T-0573.md`
 - from T-0551: `W10` has a label at the board end only; → see `lanes/docs/findings/T-0551.md`
 - from T-0558: `cable_runs.py` ends the tube's and `W13`'s way at the root plus the loop; → see `lanes/cad/findings/T-0558.md`
+- from T-0549: the comment at `RETRIEVER_ASIDE` in `lanes/elec/scripts/bins_out.py` quotes the manual's step 19.3 as "about 12 cm"; → see `lanes/docs/findings/T-0549.md`
