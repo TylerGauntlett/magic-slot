@@ -371,8 +371,11 @@ is in [`human/calls/CALLS.md`](calls/CALLS.md).
 | **C-2623** | Which heading of a chapter has to hold the word (T-0542) | Its title or any heading between its steps, because manual chapter 10 is called "Maintenance" and its card data part has its own heading | Only the title: then the chapter or the app's sentence has to be reworded | One line in `headings()` |
 | **C-2624** | How the test knows what a sentence is about (T-0542) | A small table in the test, one row for each number, and the word must stand in the app's sentence too | Guess it from the words the sentence and the heading share: no table to keep, but common words would let a wrong chapter pass | Replace the table; two rows today |
 | **C-2625** | How far the check reads (T-0542) | The app's two files only. The install's and the firmware's messages are fw's, as the task says | Every program that prints a guide's number | Add the files to `app_and_guides()` and their paths to `guide-pages.yml` |
+<<<<<<< HEAD
 | **C-2626** | How the bench pages reach the first builder (T-0550) | The guides say that the first build needs the whole repository, and where it is | Publish the three pages with the guide release | Two paragraphs, plus a page builder that takes `human/bench/` and its links |
 | **C-2627** | What the cold reader is given (T-0550) | `release/` only; a pointer to a bench page is not a gap | Give it the three pages too, about 215 kB more to read, whose part IDs CI already checks | One paragraph in `lanes/qa/RECORD.md` |
+=======
+>>>>>>> origin/main
 
 <!-- calls:previous -->
 The run before: C-2573 to C-2615, in [`human/calls/CALLS.md`](calls/CALLS.md).

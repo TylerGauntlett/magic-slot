@@ -61,4 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0530: chapter 2 of `USER_MANUAL.md` has one sentence more, no step changed; → see `lanes/app/findings/T-0530.md`
 - from T-0532: Review has a new sentence for a card on the reject tray ("The machine could not read this card when it checked its pocket …"), and "Another card" stands under every card there with a known name; → see `lanes/app/findings/T-0532.md`
 - from T-0565: when B-002 step 3 ends in state C, the guide's step for `W06` uses S-091, one S-060 and one S-058 → see `lanes/bom/findings/T-0565.md`
-- from T-0550: `STYLE.md` still says that a guide sending the reader outside `release/` "has a gap, and says so with `OPEN`"; → see `lanes/qa/findings/T-0550.md`
+- from T-0550: `STYLE.md`, "The cold read", has one exception: a step may name a first-build bench page without an `OPEN`; → see `lanes/qa/findings/T-0550.md`
