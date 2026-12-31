@@ -200,9 +200,22 @@ WORDS = (                                                        # ICD-06 `reaso
 )
 
 
-def why(outcome: str, possible: int, reason: str | None) -> str:
+UNREAD = ("The machine could not read this card when it checked its pocket, so it goes by the place the card lay in. "
+          "If it is another card, say which. Then feed it in again.")
+# SQL: the card `q.card_id` got its row back at a check's floor although nothing could be read from it (`pickplace._give_back`, T-0532): its
+# last move is the correction right after the removal of the unread new card. Not once a person has said since
+# that picture which card it is (by `seq`: a Pi has no clock of its own after a power cut).
+unread_at_its_check = """EXISTS (SELECT 1 FROM move_log m JOIN move_log n ON n.seq = m.seq - 1 JOIN card_identity x ON x.card_id = n.card_id
+    WHERE m.card_id = q.card_id AND m.seq = (SELECT MAX(seq) FROM move_log WHERE card_id = q.card_id)
+    AND m.kind = 'correction' AND m.reason = 'rematch' AND n.kind = 'remove' AND n.reason = 'rematch' AND n.from_pocket = m.to_pocket
+    AND x.outcome = 'none' AND NOT EXISTS (SELECT 1 FROM ident_log u WHERE u.card_id = q.card_id AND u.source = 'user' AND u.seq > x.ident_seq))"""
+
+
+def why(outcome: str, possible: int, reason: str | None, unread: bool = False) -> str:
     """ICD-04 `ReviewItem.reason`. `reason`: ICD-06's, as `ident_log` keeps it; None for a card read before T-0383. One with no words here
-    adds nothing, and `test_every_reason_recognition_gives_has_words` fails."""
+    adds nothing, and `test_every_reason_recognition_gives_has_words` fails. `unread`: `unread_at_its_check`; what an earlier picture said is no help then."""
+    if unread:
+        return UNREAD
     if outcome == "exact":                                       # taken off, it leaves this list (T-0382)
         return "The printing is known. Take the card off the reject tray and feed it in again."
     if outcome == "none":
@@ -229,12 +242,12 @@ def review(db, outcome: list[str], candidates: list[str], limit: list[str] = (),
     count = db.execute("SELECT COUNT(*) FROM review_queue").fetchone()[0]
     matching = db.execute(f"SELECT COUNT(*) {_LANE}", asked).fetchone()[0]
     items = []
-    for card, what, guess, seq, reason, photo in db.execute(
+    for card, what, guess, seq, reason, photo, unread in db.execute(
             f"SELECT q.card_id, q.outcome, q.scryfall_id, q.ident_seq, (SELECT reason FROM ident_log WHERE seq = q.ident_seq), "
-            f"(SELECT file FROM service_photo WHERE card_id = q.card_id) {_LANE} "
+            f"(SELECT file FROM service_photo WHERE card_id = q.card_id), {unread_at_its_check} {_LANE} "
             "AND q.card_id > :after ORDER BY q.card_id LIMIT :rows", {**asked, "after": last or 0, "rows": size + 1}).fetchall():
         choices = [p for (p,) in db.execute("SELECT scryfall_id FROM ident_candidate WHERE ident_seq = ? ORDER BY rank", (seq,))]
-        items.append({"card_id": card, "outcome": what, "reason": why(what, len(choices), reason), "candidates": choices, **photos.url(card, photo),
+        items.append({"card_id": card, "outcome": what, "reason": why(what, len(choices), reason, unread), "candidates": choices, **photos.url(card, photo),
                       **({} if guess is None else {"guess": guess})})
     items, more = _paged(items, size, "card_id")
     return {"count": count, "matching": matching, "items": items,

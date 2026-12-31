@@ -383,6 +383,21 @@ is in [`human/calls/CALLS.md`](calls/CALLS.md).
 | **C-2589** | When the touch that wakes the dark screen is first tried (T-0529) | On the bench in B-001, and again in the first build | Only in the first build, as asked | Delete one line; a miss would then show weeks later |
 | **C-2590** | Whether a failed screen stops the build (T-0529) | No: the phone shows the same app | Stop until it is right | One word in reading 3.7 |
 | **C-2591** | The five starts (T-0529) | With the 24 V left out, so nothing moves | As in daily use, with the machine finding home five times | One sentence |
+| **C-2592** | Dark sooner than 2 minutes (T-0530) | Home as it goes dark; the search text itself lives until the 2 minutes are over | Keep the page until 2 minutes, dark or not | One condition in `darkens()` |
+| **C-2593** | What keeps its page (T-0530) | A question at the machine, a column being changed, a tray that is out | Always Home, with the bar at the top naming the question | One function, `stays()` |
+| **C-2594** | A half-typed search or correction (T-0530) | Dropped | Kept, or longer than 2 minutes | A line in `stays()` or `forgetSearch()` |
+| **C-2595** | What the next person still finds (T-0530) | The pull list with its deck name, and the ticks in Review | Cleared as well | One line each in `forgetSearch()` |
+| **C-2596** | Which quotes to hold (T-0531) | Also TH-C1, TH-F12, B-007 step 3.2 and ICD-03's own joint sentences: same sources, and T-0522 had to correct most of them too | Only TH-H5, TH-J2c and TH-J2d as the title says | Delete the rows |
+| **C-2597** | The stale figure in B-006, a file outside this task's outputs (T-0531) | Corrected here (one figure in a record row; no pass mark moved), since the check cannot be green with it | Leave the row out of the check and make a task | None |
+| **C-2598** | Where the "0.15, starts to stop" comes from (T-0531) | The smallest joint in `JOINT_STOPS` that stops more walls than no joint error | Add 0.12 to the twin's table, which costs CI time in `sim twin` | Two entries in the table |
+| **C-2599** | How wide the test pocket is outside (T-0528) | As narrow as prints, so two fit at the machine's pitch | Up to 80 mm, sturdier, with the shuttle at a wider pitch | One constant; two prints again |
+| **C-2600** | The machine's separator lip (T-0528) | Left out, as B-002 step 5 asks | Draw it in: the bench then tries the machine's wall first, but never a wall without a lip | One line; two prints again |
+| **C-2601** | A seat for the lip inserts (T-0528) | None: P-006's shape decides it, and that is its own task | Guess a slot now | None until the pockets are printed |
+| **C-2602** | Filament (T-0528) | Black, as the bins | Grey or whatever is on the printer | One list entry |
+| **C-2603** | Which card an unread one is (T-0532) | The pocket's one card that no reading took, when it lay at that very place; Review says that it is taken by its place | Always a new card for a person to name, and the old one missing: never wrong, but about three more cards a run to sort out by hand | One call in `reverify_one` |
+| **C-2604** | Two unread cards in one pocket, each where one is missing (T-0532) | Nothing is given back, as the task says (0.40 cards a run) | Give both back: the places say as much as for one | A few lines in `_give_back` |
+| **C-2605** | How Review knows such a card (T-0532) | By the two rows the check writes | A move reason of its own, which adds a word to a frozen list | One reason and an ADR |
+| **C-2606** | A settle that rests on an `exact` card's first claim (T-0532) | Not made; the card stays in Review | Keep it: one more settle in 40 runs, and it was wrong | One line in `_decided` |
 
 <!-- calls:previous -->
 The run before: C-2531 to C-2572, in [`human/calls/CALLS.md`](calls/CALLS.md).

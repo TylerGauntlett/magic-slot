@@ -64,7 +64,9 @@ Home itself shows the job that runs and how far it is, and below it:
 aside. The job is called **Putting waiting cards back**, and **Stop after this card** ends it.
 
 **The machine's own screen goes dark**, and its light goes off, when nobody has touched it for 5 minutes. Touch it once to wake it: that touch presses nothing. It
-also wakes by itself when the machine needs you, when a tray is pulled out and when a job ends.
+also wakes by itself when the machine needs you, when a tray is pulled out and when a job ends. After 2 minutes without a touch, or
+when it goes dark if that is sooner, it goes back to Home and forgets a search, except from a screen that
+asks you something, or that says what to do with a tray that is out.
 
 ### Step 2.1 · Open the setting of the machine's screen
 
@@ -361,6 +363,7 @@ Each card in the list says why the machine asks:
 | **The name is certain. The printing is one of 4.**, and often why it could not tell them apart | Compare the picture with the printings, then tap the right one |
 | **The machine could not read this card.**, and why | The card is on the reject tray. Pull the tray out, read the card's name, leave the card on the tray and push it in again. Tap **Say which card it is** |
 | **The printing is known. Take the card off the reject tray and feed it in again.** | Do that: there is nothing to pick |
+| **The machine could not read this card when it checked its pocket, so it goes by the place the card lay in.** | The card is on the reject tray under the name the machine expected there. Compare the picture with that name. If it is another card, tap **Another card** and do step 7.5. Then feed it in again |
 
 **Nothing is ticked for you.** The printing marked "best guess" is only that. Beside the printings
 stands the picture the machine took of the card. Tap it to see it large: the set code and number stand at the card's bottom left. If you
@@ -398,7 +401,7 @@ Where the app says **The machine has no picture of this card**, none was kept, f
 - **Picture:** none needed
 - **Do:** Under that card, tap **Another card**, or **Say which card it is** where no printing is offered.
 - **Check:** The screen asks which card it really is, with a box to type in.
-- **If not:** If the card has neither button, its printing is known already: read what its line says.
+- **If not:** If no box appears, go back with **‹ Back** and tap the button again.
 
 ### Step 7.5 · Find the printing and confirm it
 

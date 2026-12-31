@@ -2907,7 +2907,7 @@ class Machine:
         settles it where `_decided` says the evidence decides it. A reading that took a card from another suspect pocket
         keeps it. One that made a new card takes part with that card (T-0446, T-0499): another reading may have taken this
         one's card first. A new card given to another reading takes that reading's identity, and one no reading needs was
-        never a card and is removed. A reading of `none` is matched to nothing and only counts for the places (T-0499).
+        never a card and is removed. A reading of `none` is matched to nothing and only counts for the places (T-0499); `_give_back` looks at it after.
         Returns, by the card each matched reading had, the card it has now."""
         for k, r in enumerate(self.reads):
             r["place"] = k                                        # read k-th from the top of the pocket
@@ -2948,13 +2948,13 @@ class Machine:
             return [old[c][p] + rank for rank, p in enumerate(r["ids"])
                     if p in old.get(c, ()) and not (c in lost and r["exact"] and old[c][p])]
         here = self.KEPT_COST if len(every) + len(unread) == len(start) else self.MISREAD_COST   # none lost, none added: the places count (T-0451)
-        def cost(r, c, places=True):
+        def cost(r, c, places=True, first=True):
             if c in new:
                 return self.NEW_COST
             shared, sure, extra = [options[c][p] + rank for rank, p in enumerate(r["ids"]) if p in options[c]], False, 0
             if shared:
                 sure = r["exact"] and ident.get(c) == (r["printing"], "exact")
-                extra = 0 if sure or not r["exact"] else self.PASS_COST
+                extra = 0 if sure or not r["exact"] or not first else self.PASS_COST
             else:                                                 # its own card always can be: a person may have named it since
                 shared = misread(r, c) or ([0] if c == r["card"] else [])
                 extra = self.FAR_COST if c in lost else here
@@ -2966,6 +2966,7 @@ class Machine:
             return extra + (self.LOST_COST if c in lost else 0) + self.PLACE_COST * place + min(shared)
         table = [[cost(r, c) for c in pool] for r in reads]
         bare = [[cost(r, c, places=False) for c in pool] for r in reads]   # the same without the stack's order (T-0291)
+        order = [[cost(r, c, first=False) for c in pool] for r in reads]    # and without an exact card's claim to an exact reading (T-0532)
         # Ties keep the one-by-one choice: each reading's own card a hair cheaper.
         own = [pool.index(r["card"]) for r in reads]
         weights = [[(w * 2 if w is not None else None) for w in row] for row in table]
@@ -2983,11 +2984,33 @@ class Machine:
             if pool[j] in new:
                 if pool[j] != r["card"]:                          # made for another reading: it is what this one says
                     self._ident(pool[j], r["printing"], r["confidence"], r["candidates"], r["why"])
-            elif r["exact"] and ident.get(pool[j], (None, None))[1] == "name_only" and self._decided(table, bare, i, j, whole):
+            elif r["exact"] and ident.get(pool[j], (None, None))[1] == "name_only" and self._decided(table, bare, order, i, j, whole):
                 if pool[j] in lost and any(misread(r, c) for c in lost):   # a lost corrected card may be the one read (T-0446)
                     continue
                 self._settle(pool[j], r["printing"], r["confidence"], None, r["why"])
         return moves
+
+    def _give_back(self, start: list[int], now_is: dict[int, int], job) -> dict[int, int]:
+        """After `_rematch`, in its transaction: the card nothing could be read from is the pocket's one card no reading took, if it
+        lay at that card's place and as many cards were read as the pocket held (T-0532; ICD-05 3.4). Its row takes the new card's place on
+        the reject tray, and the new card was never one. Its identity stays: nothing was read that speaks against it. What the camera
+        said is in the removed card's `ident_log` row, and `catalog_read.unread_at_its_check` finds it for the review list. Two such cards, a
+        `none` elsewhere in the pile, a card lost or added, or a new card that a person named or took away meanwhile: nothing changes.
+        Returns the new card and whose row it has now, or nothing."""
+        none = [r for r in self.reads if r["printing"] is None]
+        left = set(start) - {now_is.get(r["card"], r["card"]) for r in self.reads if r["printing"] is not None}
+        if len(none) != 1 or len(left) != 1 or len(self.reads) != len(start):
+            return {}
+        card, new = left.pop(), none[0]["card"]
+        at = self._place(new)                                     # `placement` is still that of before the floor: no pile on a tray changed since
+        if none[0]["place"] != len(start) - 1 - start.index(card) or at is None or self._place(card) is None or self.db.execute(
+                "SELECT 1 FROM ident_log WHERE card_id = ? AND source = 'user'", (new,)).fetchone():
+            return {}
+        src, = self.db.execute("SELECT to_pocket FROM move_log WHERE card_id = ? ORDER BY seq DESC LIMIT 1", (card,)).fetchone()
+        self._move(new, "remove", at[0], None, "rematch", job)
+        self.db.execute("INSERT INTO move_log (ts, card_id, kind, from_pocket, to_pocket, to_position, reason, job_id) "
+                        "VALUES (?, ?, 'correction', ?, ?, ?, 'rematch', ?)", (now(), card, src, *at, job))
+        return {new: card}
 
     def _reseat(self, want: dict, out: set, job, made: set = frozenset()) -> None:
         """Write the `rematch` corrections that put card `want[(pocket, position)]` at each of those places, every other
@@ -3014,19 +3037,20 @@ class Machine:
         for c in sorted(out):                                     # read as some other card: it is not here
             self._move(c, *(("remove", at(c), None, "rematch") if c in made else ("correction", at(c), None, "missing")), job)
 
-    def _decided(self, table: list[list], bare: list[list], i: int, j: int, whole: bool) -> bool:
+    def _decided(self, table: list[list], bare: list[list], order: list[list], i: int, j: int, whole: bool) -> bool:
         """May reading `i`, matched to `name_only` card `j`, settle it (T-0280, T-0291)? `table` holds the costs with the
-        stack's order, `bare` the same without it. A rank score alone never decides a settle: wrong best guesses invert it.
+        stack's order, `bare` the same without it, `order` the same without the first claim an `exact` card has to an `exact` reading. A rank score alone never decides a settle: wrong best guesses invert it.
         So, with every card of the pocket read (`whole`): every complete match that gives the reading another card is
         worse by at least one step of the stack's order, or impossible; and the ranks do not prefer another card for it
         (without the order, the best match that gives it another card is no cheaper). When the order and the ranks
         disagree nothing tells right from wrong: two `name_only` partners each filed with the other's printing first,
-        and the same two filed rightly with their places swapped, read the same. With a card of the pocket unread, the
+        and the same two filed rightly with their places swapped, read the same. And the order has to say so by itself (`order`, T-0532): an
+        `exact` card that takes the reading of an unsettled copy above it pushes that one onto its neighbour's reading. With a card of the pocket unread, the
         order is no evidence: only a margin of a whole step without it (an exact card, a lost card, or nothing else
         possible) decides. Two lost `name_only` cards with the same candidates are told apart by nothing, so an exact
         reading settles neither and both stay in the review queue."""
         if whole:
-            return self._margin(table, i, j) >= self.PLACE_COST and self._margin(bare, i, j) >= 0
+            return min(self._margin(table, i, j), self._margin(order, i, j)) >= self.PLACE_COST and self._margin(bare, i, j) >= 0
         return self._margin(bare, i, j) >= self.PLACE_COST
 
     @staticmethod
@@ -3375,6 +3399,7 @@ class Machine:
             with self.db:
                 self.db.execute("BEGIN IMMEDIATE")                # as in `_log`: a lost card may be written off meanwhile
                 now_is = self._rematch(start, job_id)
+                now_is.update(self._give_back(start, now_is, job_id))
                 for r in self.reads:
                     if r["photo"]:
                         self._photo_of(now_is.get(r["card"], r["card"]), r["photo"])

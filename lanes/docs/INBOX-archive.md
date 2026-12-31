@@ -220,3 +220,5 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0472: chapter 21 of `ASSEMBLY.md` is still unwritten and says nothing is drawn; → see `lanes/cad/findings/T-0472.md`
 - from T-0343: nothing must change. → see `lanes/fw/findings/T-0343.md`
 - from T-0350: steps 3.12, 11.6, 11.7 and 15.3 name S-088 (marker only, edited here), but still say "one drop": it must be brushed on and dried first. → see `lanes/bom/findings/T-0350.md`
+- from T-0355: `SETUP.md` chapter 4 now keeps the lift tower's lid on while the mast slides; → see `lanes/qa/findings/T-0355.md`
+- from T-0476: the upper level is chapter 21 and the photo station 20 (noted in T-0309, T-0363, T-0393, T-0394, T-0414, T-0419, T-0442, T-0462) → see `lanes/docs/findings/T-0476.md`

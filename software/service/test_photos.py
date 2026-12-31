@@ -11,6 +11,7 @@ import cv2
 import numpy as np
 import pytest
 
+import catalog_read
 import photos
 import station
 from test_corrections import filed, rows
@@ -113,6 +114,32 @@ def test_photos_follow_the_cards_when_the_floor_says_which_reading_was_which(run
     r.do(swapped)
     ended(r, check(r, item))
     assert dict(rows(r, FILES)) == seen and None not in seen.values() and on_disk(r) == set(seen.values())
+
+
+def test_a_card_a_check_could_not_read_keeps_its_name_and_shows_the_picture_that_said_nothing(running):
+    """T-0532, through the service: the middle card of three comes back as `none`. It is listed for review under its own `card_id`, with the new
+    picture and why, the job says where it went and misses no card, and a person can say that it is another one."""
+    r, pocket, item = piled(running)
+    before, seen = urls(r), []
+    top, middle, bottom = [c for c, in rows(r, f"SELECT card_id FROM placement WHERE pocket_id = {pocket} ORDER BY position DESC")]
+
+    def deaf(m):
+        real = m.station.identify
+
+        def identify():
+            seen.append(real())
+            return {**seen[-1], "outcome": "none", "id": None, "name": None, "candidates": [], "reason": "no card found"} if len(seen) == 2 else seen[-1]
+        m.station.identify = identify
+    r.do(deaf)
+    done = ended(r, check(r, item))
+    assert len(seen) == 3 and done["state"] == "finished" and "message" not in done, done
+    assert {x["card_id"]: x["placed"] for x in done["results"]} == {top: "pocket", middle: "reject_tray", bottom: "pocket"}
+    of_it = lambda: next(i for i in ask(r, "GET", "/review", schema="ReviewQueue")["items"] if i["card_id"] == middle)
+    after = urls(r)
+    assert of_it()["reason"] == catalog_read.UNREAD and of_it()["guess"] and of_it()["photo_url"] == after[middle] != before[middle]
+    assert set(after) == {top, middle, bottom} and on_disk(r) == {file for _, file in rows(r, FILES)} and rows(r, "SELECT * FROM missing") == []
+    ask(r, "POST", f"/cards/{middle}/identity", {"scryfall_id": of_it()["guess"]}, "Identity")
+    assert of_it()["outcome"] == "exact" and of_it()["reason"] == catalog_read.why("exact", 0, None)
 
 
 def test_a_check_that_stops_before_the_floor_leaves_the_photos_as_they_were(running):
