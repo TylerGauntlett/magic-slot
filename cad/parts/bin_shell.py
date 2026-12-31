@@ -3306,8 +3306,8 @@ def verify():
     curb = box(0, W, _rack.CURB_Y0, _rack.TIP_Y, SHELL, _rack.CURB_Z1_BIN + BASE_H)
     rk = _common(base, curb)
     assert abs(rk - _vol(_rack.rack(base_h=BASE_H, shell=SHELL))) < 1.0, "the rack is not where section_check.py puts it"
-    for xf in (0.0, W):                                   # a gap, not a tooth, at each face: two bases meet gap to gap
-        sliver = box(xf - 0.2, xf + 0.2, _rack.ROOT_Y + 0.01, _rack.TIP_Y, SHELL + 0.01, _rack.CURB_Z1_BIN + BASE_H - 0.01)
+    for xf in (0.0, W):                                   # a gap, not a tooth, at each face: two bases meet gap to gap (0.12 mm of flat before the rounded root, T-0561)
+        sliver = box(xf - 0.1, xf + 0.1, _rack.ROOT_Y + 0.01, _rack.TIP_Y, SHELL + 0.01, _rack.CURB_Z1_BIN + BASE_H - 0.01)
         assert _common(base, sliver) < eps, "a tooth stands at the base's face"
     inside_tower = box(SHELL, TOWER, _rack.CURB_Y0, _rack.TIP_Y, SHELL, _rack.CURB_Z1_BIN + BASE_H)   # less its outer wall
     assert _common(build_base(width=TOWER, end="tower"), inside_tower) < eps, "the tower base has a rack: ADR-0027 Amendment 1 says none"
