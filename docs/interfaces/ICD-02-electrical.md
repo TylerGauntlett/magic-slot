@@ -379,7 +379,8 @@ outer holes (top left, top right, left, bottom right) are enough `[assumed]`; th
 
 ### 8. The wiring table (ADR-0019)
 
-One row per lead. The **label** is printed and wrapped on **both ends** of the lead (ADR-0019 decision 5); the
+One row per lead. The **label** is printed and wrapped on **both ends** of the lead (ADR-0019 decision 5, with
+its exceptions at the switches of `W10` and `W21` to `W23`, T-0585); the
 guide's wiring step is "match the label to the socket". Sizes, connectors and the fuse are ADR-0019 decisions 1 to
 3; lengths are section 4's (buy or cut), or section 7's for fixed runs. "Pigtail" is a pre-crimped plug with a short
 lead, joined to the run by a WAGO 221 lever connector where the wire is clamped on both sides: at a fixed end, or on the cart or lift
@@ -631,3 +632,4 @@ motor's connector faces is `cad`'s (section 4 assumes its front face).
   4 mm more; its cut is the same. No pin, name, wire or label changes.
 - 2026-12-31, T-0543: sections 4, 5, 6 and 8: prices, stock counts and shops' order numbers taken out; the bought part is named by its register id (S-042, S-051, S-056, S-061,
   S-064, S-084), and `release/bom/bom.csv` alone says who sells it and for how much. `lanes/elec/scripts/no_prices.py` keeps it so. No pin, name, part or value changes.
+- 2026-12-31, T-0585 (cad): section 8: the leads that have no label at the switch are named. No pin, name, wire, length or part changes.

@@ -233,7 +233,7 @@ lever is pressed); the same letters stand on the case
 - **Three switches sit behind the trays and use C and NO,** the hinge's end and the middle. A tray that is home presses its
   switch. A broken wire then looks like a missing tray, and the machine leaves that tray alone.
 
-Cut the wires to these lengths, two of each. All of it is black: the label tells the wires apart. The trays' wires come in two halves,
+Cut the wires to these lengths, two of each. All of it is black: the label tells the wires apart, and the length does for the three tray switches until chapter 19. The trays' wires come in two halves,
 because the Pi and the trays' switches are never within reach together: you join the halves in the lift tower, in chapter 21.
 
 | Label | Switch | Lugs | Length of each wire |
