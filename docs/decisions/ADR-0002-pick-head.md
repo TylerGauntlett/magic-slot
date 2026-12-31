@@ -16,6 +16,9 @@ Note 2026-12-25 (T-0240): with both cable loops drawn (T-0406, T-0445), the one 
 columns alike** `[derived from assumed: lanes/elec/scripts/cable_runs.py]`: the chains are as long at every width, so no 216 mm is added a column. **2.0 m
 in one piece is enough**, and replaces the 2,022 mm above. ICD-02 section 4 has the figure.
 
+Note 2026-12-31 (T-0587): counted on round the pick head to the stop in its fitting, that piece is 2,050 mm to cut: **cut 2.1 m**, not 2.0. "2.0 m" below
+is the sizing of that time; 5 % more tube changes nothing decided here.
+
 **Amendment 1 (T-0534, 2026-12-29) at the end replaces the pump and the valve (P1): Opulo's set is no longer sold.** The cup, the circuit and
 the double-pick decisions stand. "P1" and "LumenPnP pump" below are the history of the choice.
 

@@ -318,7 +318,7 @@ input, and `check_pins.py` fails CI when the two part.
   (replaces 18 AWG 1 m each and 22 AWG 2 m) `[derived from assumed: 0.95 m supply (1.05 m since T-0243: still inside 3 m), pump, valve and regulator runs in
   bases 1 and 2]`; WAGO 221-412 **×40** (was 30, T-0400) and 221-413 ×2; pre-crimped XH
   pigtails (2-pin ×6, S-055; 5-pin ×1, not found); six female-socket jumper wires; three 2 m motor cables (no stocked
-  listing yet); 24 AWG high-flex (23.7 m in one colour, ICD-02 section 8; was "about 20 m in two colours"); wrap labels. A second seller for the joint contacts
+  listing yet); 24 AWG high-flex (23.9 m in one colour since T-0587, ICD-02 section 8; was "about 20 m in two colours"); wrap labels. A second seller for the joint contacts
   (S-051): **Core Electronics** (AUD 13.95 ex GST, "We can dispatch 2 today, and up to 2 more in 8–12 days") and
   **The Pi Hut** (GBP 7.70) [verified:
   https://core-electronics.com.au/diy-magnetic-connector-straight-6-contact-pins-22mm-pitch.html (read as a stored

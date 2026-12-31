@@ -241,7 +241,7 @@ because the Pi and the trays' switches are never within reach together: you join
 | `W10 XSTOP` | home, in the lift tower base | C and NC | 1450 mm |
 | `W11 YSTOP` | the reach's home | C and NC | 1900 mm |
 | `W12 ZSTOP` | the lift's home | C and NC | 1900 mm |
-| `W13 PROBE-CUP` | pick head | C and NC | 2050 mm |
+| `W13 PROBE-CUP` | pick head | C and NC | 2150 mm |
 | `W14 PROBE-END` | wall end, behind the track motor | C and NC | 1250 mm |
 | `W21 TRAY-A` | feed tray | C and NO | 400 mm |
 | `W22 TRAY-B` | retrieved tray | C and NO | 500 mm |
@@ -255,13 +255,14 @@ The wire comes as pieces of 3 m, and you need nine. Cut them so, and each leaves
 
 | Piece | Cut it into |
 | --- | --- |
-| 1 | 2050 + 500 + 350 mm |
-| 2 | 2050 + 600 mm |
+| 1 | 2150 + 500 mm |
+| 2 | 2150 + 350 + 350 mm |
 | 3 | 1900 + 600 + 400 mm |
-| 4 | 1900 + 500 + 400 mm |
-| 5 and 6 | 1900 + 600 + 350 mm each |
-| 7 and 8 | 1450 + 1250 mm each |
-| 9 | 600 + 600 + 600 + 600 + 350 mm |
+| 4 and 5 | 1900 + 600 + 350 mm each |
+| 6 | 1900 + 600 mm |
+| 7 | 1450 + 1450 mm |
+| 8 | 1250 + 1250 + 400 mm |
+| 9 | 600 + 600 + 600 + 600 + 500 mm |
 
 The lengths and distances in the two tables above and in steps 0.2, 0.7, 1.1, 1.2, 1.4, 1.8, 1.10, 2.9, 2.11, 4.1, 4.2, 5.1, 5.2, 6.2, 6.12, 7.10, 16.1, 16.3, 16.4, 16.6, 16.10, 17.2 to 17.7, 17.10, 17.12, 18.1, 18.3, 18.5, 18.11, 19.4, 19.5, 19.6, 19.7, 19.11, 21.8, 22.4, 22.5, 22.6, 22.9, 22.10 and 22.11, and the lengths in chapter 1's two tables, are design values that nobody has tried yet
 `[derived from assumed: ICD-02 sections 4 and 6 to 8 and lanes/elec/scripts/cable_runs.py, whose routing factor is a guess; ADR-0019 decision 3; places from CAD; the tray switches: findings T-0415, T-0228]`.
@@ -2693,7 +2694,7 @@ the cables go this way:
 
 ### Step 16.3 · Push the air tube into the pick head's fitting
 
-- **Parts:** 1 × air tube (S-011, 2 m cut from the roll)
+- **Parts:** 1 × air tube (S-011, 2.1 m cut from the roll)
 - **Tools:** scissors, steel ruler
 - **Picture:** none needed
 - **Way round:** Cut both ends square, and make sure that they are still round.
