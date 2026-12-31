@@ -301,15 +301,16 @@ def calibrate(empty, with_card, px_per_mm, tolerance_mm=STATION_TOLERANCE_MM, ma
         raise ValueError(f"{len(found) - len(whole)} of {len(found)} cards are too dark at one end to show where they lie: "
                          "use cards with a light text box")
     mid = np.median([found[i][:2] for i in whole], axis=0)
-    u = np.array([np.cos(np.radians(lie)), np.sin(np.radians(lie))])                      # across the card, and along it
+    turn = np.radians(lie)
+    axes = np.array([[np.cos(turn), np.sin(turn)], [-np.sin(turn), np.cos(turn)]])        # across the card, along it
     for i, f in enumerate(found):
-        d = np.array(f[:2]) - mid
-        off = float(np.abs(d).max()) / px_per_mm
-        if i in whole:
-            wrong = off > 2 * tolerance_mm + 0.5      # 0.5 mm: how finely the difference places a card
-        else:                                         # what is seen of it must lie where a card can
-            past = (abs(d @ u) + short[i][2] / 2 - cw / 2, abs(d @ [-u[1], u[0]]) + short[i][3] / 2 - ch / 2)
-            wrong = max(past) / px_per_mm > tolerance_mm + 0.5
+        d = np.abs(axes @ (np.array(f[:2]) - mid)) / px_per_mm
+        off, wrong = float(d.max()), False
+        for k, card in enumerate((cw, ch)):
+            if short[i][k] <= CALIBRATION_CUT_MM * px_per_mm:
+                wrong |= bool(d[k] > 2 * tolerance_mm + 0.5)      # 0.5 mm: how finely the difference places a card
+            else:                                     # seen short this way: what is seen must lie where a card can
+                wrong |= bool(d[k] + (short[i][k + 2] - card) / 2 / px_per_mm > tolerance_mm + 0.5)
         if wrong:
             raise ValueError(f"card in picture {i + 1} found {off:.1f} mm from the others: take the pictures again")
     found = [found[i] for i in whole]

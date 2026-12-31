@@ -1056,7 +1056,10 @@ def bowed_report(found, rows, wall, workers):
 
 CALIB_SETS = 100
 CALIB_OUT_MM = 6.0           # how far the fourth card of each set is moved in the second reading: it must be refused
-CALIB_REFUSED = 0.03         # share of sound sets that may be refused, and of sets with a card out of place that may pass [assumed]
+CALIB_REFUSED = 0.03         # share of sound sets that may be refused [assumed]
+CALIB_TAKEN = 0.10           # share of sets with a card out of place that may be taken: a card black at the end that is hidden cannot be told
+#                              from one in place, and is left out of the mean, so it does no harm [assumed]
+CALIB_HARMED = 0.03          # share of sets, of either kind, that may give a place further off than the grid of places reaches [assumed]
 
 
 def calibrate_until_t0548(empty, photos, px_per_mm):
@@ -1119,11 +1122,14 @@ def cmd_calibration(a):
 def calibration_faults(results):
     faults = []
     for level in BOWED_LEVELS:
-        for moved, what in ((False, "sound sets refused"), (True, "sets with a card out of place taken")):
-            got = [out["now"][0] is None for lv, mv, _, out in results if (lv, mv) == (level, moved)]
-            bad = sum(g != moved for g in got)
-            if not got or bad > CALIB_REFUSED * len(got):
-                faults.append(f"{level}: {bad} of {len(got)} {what}; at most {CALIB_REFUSED:.0%}")
+        for moved, what, most in ((False, "sound sets refused", CALIB_REFUSED), (True, "sets with a card out of place taken", CALIB_TAKEN)):
+            off = [out["now"][0] for lv, mv, _, out in results if (lv, mv) == (level, moved)]
+            bad = sum((v is None) != moved for v in off)
+            harmed = sum(v is not None and v > recog.STATION_TOLERANCE_MM for v in off)
+            if not off or bad > most * len(off):
+                faults.append(f"{level}: {bad} of {len(off)} {what}; at most {most:.0%}")
+            if harmed > CALIB_HARMED * len(off):
+                faults.append(f"{level}: {harmed} of {len(off)} places over {recog.STATION_TOLERANCE_MM} mm off, {'a card' if moved else 'no card'} out of place; at most {CALIB_HARMED:.0%}")
     return faults
 
 
@@ -1148,6 +1154,12 @@ def calibration_report(results, rows, sets):
                 at = re.search(r"picture (\d+)", why)
                 r = rows[sets[k][int(at.group(1)) - 1]] if at else None
                 L.append(f"- set {k}, {rule}: {why}" + (f" — {r['name']} [{r['set']} {r['collector_number']}]" if r else ""))
+    L.append(f"\nSets taken although the fourth card was {CALIB_OUT_MM:g} mm out of place:\n")
+    for lv, moved, k, out in results:
+        for rule, (off, _) in out.items():
+            if moved and off is not None:
+                r = rows[sets[k][3]]
+                L.append(f"- {lv}, set {k}, {rule}: the place is {off:.2f} mm off — {r['name']} [{r['set']} {r['collector_number']}]")
     return "\n".join(L)
 
 

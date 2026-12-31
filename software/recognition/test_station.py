@@ -168,6 +168,16 @@ def test_a_card_black_at_one_end_is_left_out_of_the_place(station, top, bottom):
     assert _off(cal, nominal) < 1.45
 
 
+def test_a_dark_card_as_far_aside_as_a_card_can_hang_is_not_refused(station):
+    """As "Leyline of Mutation", coloured to its side edges: the way it is not cut, it is judged like any card."""
+    recs, masters, *_ = station
+    dark = _blackened(np.maximum(masters[recs[3]["id"]], 90), 0.8, 1.0)
+    changed = {i: (masters[recs[i]["id"]], {"tol_mm": 0.0, "card_at_mm": (-0.7, 0.0)}) for i in range(5)}
+    changed[3] = dark, {"tol_mm": 0.0, "card_at_mm": (1.45, 0.0)}
+    empty, photos, nominal = _five(station, changed)
+    assert np.array_equal(recog.calibrate(empty, photos, PX).place, recog.calibrate(empty, photos[:3] + photos[4:], PX).place)
+
+
 def test_a_card_parted_by_a_dark_line_is_one_card(station):
     """As "Midnight Entourage": a dark band under the picture leaves two pieces, and the larger alone lies 20 mm off."""
     parted = _blackened(station[1][station[0][3]["id"]], 0.5, 0.58)
