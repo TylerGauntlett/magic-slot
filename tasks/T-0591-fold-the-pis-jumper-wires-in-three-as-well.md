@@ -3,7 +3,7 @@ id: T-0591
 title: Fold the Pi's 28 AWG jumper wires in three as well, or say on the maker's word why in half is enough
 lane: elec
 phase: F1
-status: review
+status: done
 priority: 2
 model: opus
 depends_on: [T-0581]
