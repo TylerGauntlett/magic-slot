@@ -219,7 +219,7 @@ Every bought ID the two bench pages cite is in it, is already yours, or is named
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | S-021 | [Traveling nut for TR8x8(P2), plain brass, 8 mm lead, flange …](https://www.pololu.com/product/2688) | 2688 | 1 | $9.95 | $9.95 | 2026-12-29 | machine | ⚑ B-002 | 1 used; none spare ($9.95) | B-002 stage 2 |
 | S-055 | [Female JST XH-style cable, 2-pin, 15 cm](https://www.pololu.com/product/1164) | 1164 | 6 | $1.95 | $11.70 | 2026-12-29 | machine | ⚑ B-002 | 6 used; none spare (machine only) | — |
-| S-077 | [Stranded hook-up wire, 28 AWG, black, 90 ft](https://www.pololu.com/product/2610) | 2610 | 1 | $9.95 | $9.95 | 2026-12-29 | machine | ⚑ B-002 | 27.4 m for 10.95 m at three columns, bridges included: 16.4 m over; each added column takes 2.70 m, so a fifth column (16.35 m in all) is covered [derived: ICD-02 section 6] | — |
+| S-077 | [Stranded hook-up wire, 28 AWG, black, 90 ft](https://www.pololu.com/product/2610) | 2610 | 1 | $9.95 | $9.95 | 2026-12-29 | machine | ⚑ B-002 | 27.4 m for 11.0 m at three columns, bridges included: 16.4 m over; each added column takes 2.70 m, so a fifth column (16.4 m in all) is covered [derived: ICD-02 section 6] | — |
 
 ### Newegg (PISKEKAT) — $29.66, 1 line
 

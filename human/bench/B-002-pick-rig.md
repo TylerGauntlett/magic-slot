@@ -50,6 +50,7 @@ Delivered by O-003 (its bench subset, ⚑):
 | Cable ties, 4 in | S-076 | 4 | Steps 47 and 48: two at the foot of each test piece |
 | M3 × 10 socket screws; M3 thin nuts | F-003; F-005 | 2; 2 | The head's own: cage to mount plate, from below into the plate's two larger six-sided pockets |
 | M2 × 10 socket screws; M2 nuts | F-008; F-009 | 3; 3 | The head's own: two hold the switch, one is the third screw of cage to plate, into the small pocket at the left |
+| The cover loop's 28 AWG wire | S-077 | 0.3 m of the spool | Step 36's pull test; stage 2 uses 2 m more |
 | Lever connectors, WAGO 221-412 | S-058 | 1 pack | Step 36's pull test, and step 3's state C if it comes to that; the machine's joins use the same part |
 | Lever connector, three wires, WAGO 221-413 | S-060 | 1 | Step 3, states B and C: it joins `PWM` to one of the pump's own two wires. The machine then keeps it |
 | Resistor, 10 kΩ, 1/4 W, bag of 20 | S-091 | 1 | Step 3, **state C only**. Brown, black, orange, gold; check one with the multimeter: 9.5 to 10.5 kΩ |
@@ -261,10 +262,11 @@ check again.
     (M3, about 3.1 mm, `[assumed]`).
     (b) The board's plug sockets by eye: are the motor (XM, YM, ZAM, ZBM, EM), thermistor (TH0, THB) and fan sockets
     2.54 mm JST XH, the kind the pigtails S-055 fit? Photograph them with the ruler beside.
-    (c) Pull test: strip one end of a thin wire (the strip clip's lead, S-030, if B-001 is on the same table, or a
-    length of S-035), fold the bare end back on itself as the wiring chapter says for wire under 24 AWG (ADR-0019),
-    push it into one WAGO 221 (S-058) and close the lever. Hang the 1 litre bottle from the wire on the string for
-    10 s. Did it pull out? Three times, with a fresh fold each.
+    (c) Pull test, with the cover loop's own wire, **S-077** (28 AWG, stage 2's spool; about 0.3 m). Strip 33 mm of one end, fold
+    the bare part twice, in three, to 11 mm (ADR-0019 decision 3), push it into one WAGO 221 (S-058) until it stops and
+    close the lever. Hang the 1 litre bottle from the wire on the string for 10 s. Did it pull out? Three times, with a
+    fresh end each. Then three times more with 22 mm bare, folded once, in half: that is how the Pi's jumper wires, with the same
+    seven strands, go in. If the wire tears instead of slipping, write that down.
     (d) Only if `cad`'s T-0202 has not already read them from a drawing (look in `cad/bought/mgn7.py` for a
     `[verified]` tag on each): the reach rail's (S-045) counterbore depth at one of its screw holes, by the depth
     rod, and the usable thread depth of one of its carriage's four tapped holes (screw in an M2 screw until it stops
@@ -465,7 +467,7 @@ Added by T-0239: two things to read before anything big is printed or cut.
 | TH-P15 | Step 35: pump case (and valve case, if powered) temperature at 0, 15, 30 min and every 30 min to 4 h; room temperature; `vac.py`; pump current at 0 and 4 h; after ≥ 10 h: card held, pump running, reading | at 4 h case ≤ 50 °C and rising ≤ 2 °C over the last hour; after 10 h card held, pump running, reading within 5 kPa of the 4 h reading | |
 | — | Step 36 (a): five hole diameters and centres (mm) | record only: `cad` and `mech` set the standoffs from them (M3 `[assumed]`) | |
 | — | Step 36 (b): socket kind, photographed | record only: the pigtails S-055 fit, or what does | |
-| — | Step 36 (c): folded thin wire in a WAGO 221 under 10 N, three times | holds every time (ADR-0019 section 3 `[assumed adequate]`) | |
+| — | Step 36 (c): S-077 in a WAGO 221 under 10 N, three times folded in three, three times in half | in three: holds every time (ADR-0019 decision 3 `[assumed adequate]`), or `elec` changes the join. In half: record only; if one slips, `elec` has the Pi's jumpers folded in three as well | |
 | — | Step 36 (d): rail counterbore depth; carriage thread depth (mm), or "read by T-0202" | record only: `cad` checks the M2 × 5 rail screws against them (finding T-0168) | |
 | — | Step 36 (e): the control board's thickness, three places (mm) | **1.0 mm or more** (1.6 drawn `[assumed]`); under it `cad` changes the board tray (finding T-0412) | |
 | — | Step 36 (f): what is printed at `POWER`, `FAN0` and `FAN1`; which screw of `POWER` beeps against `X-STOP`'s left contact | the **front** screw beeps, the **rear** one does not (ICD-02 section 8); the printing is record only | |
@@ -604,7 +606,7 @@ For steps 43 and 44 (the cover loop, ICD-02 section 6): the machine's **eight co
 magnets from the S-041 pack**, the covers' own sensing magnets, used loose; the **four S-051 contact pairs** (the
 machine's own, N + 1 for three columns, none spare: step 44 says how they are joined so they still go in); about
 2 m of thin hook-up wire for the bench: the loop's own 28 AWG wire **S-077** (a 27 m spool `[verified: register
-S-077, 2026-12-11]`; the machine uses about 10.95 m, bridges included `[derived from assumed route: ICD-02 section 6]`) or any you own (its resistance at the
+S-077, 2026-12-11]`; the machine uses about 11.0 m, bridges included `[derived from assumed route: ICD-02 section 6]`) or any you own (its resistance at the
 machine's lengths is computed, not measured here); solder and insulating tape for step 44's bench joints (the machine's heat-shrink S-080 is not
 used here: those joints are cut off); the 120 bulk cards as spacers.
 

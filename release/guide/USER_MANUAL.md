@@ -1428,9 +1428,9 @@ Cut the wires to these lengths. All of it is the same black wire, so tie a label
 
 | Wire | Length | From | To |
 | --- | --- | --- | --- |
-| BL | 300 mm | the plug | the contact at the base's left |
+| BL | 350 mm | the plug | the contact at the base's left |
 | BR | 100 mm | the plug | the contact at the base's right |
-| Return | 400 mm | the contact at the base's left | the contact at its right |
+| Return | 350 mm | the contact at the base's left | the contact at its right |
 | L | 750 mm | the lid's sensor | the plug's socket |
 | Link | 650 mm | the lid's sensor | the back cover's sensor |
 | R | 450 mm | the back cover's sensor | the plug's socket |

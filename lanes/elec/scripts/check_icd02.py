@@ -96,8 +96,14 @@ def rules():
         rf"{NUM} m at four columns\*\*", len(rows), total / 1000, sum(harness) / 1000, CR.cover_loop_summary(4)[1] / 1000, dp=2)
     add("BL and BR, section 6", "6", rf"\*\*BL \(left contact to the plug's lead\) {NUM} mm, BR \(right contact to it\) {NUM} mm\*\*",
         *(mm for n, mm in harness_rows if CR.in_groove(n)))
-    add("BL and BR's way, section 6", "6", rf"BL has {NUM} mm left to go and BR {NUM} mm",
-        *(mm for n, mm in CR.cover_loop_runs(1.0, 1, None) if CR.in_groove(n)))
+    ways = CR.laid_ways()                                     # T-0581: BL and Return round the deck wall's posts in two of the bases
+    bl, br, back = (ways[n] for n in ("base: left contact to plug", "base: plug to right contact", "return: right contact to left contact"))
+    add("Return, section 6", "6", rf"\*\*Return \(right contact to left\) {NUM} mm\*\*", next(mm for n, mm in harness_rows if " return: " in n))
+    add("BL and BR's way, section 6", "6", rf"BL has {NUM} mm left to go in the plain base, {NUM} in the board's and {NUM} in the Pi's, and BR {NUM} mm",
+        bl["plain"], bl["board"], bl["pi"], br["plain"])
+    add("Return's way, section 6", "6", rf"Return has {NUM} mm in the plain base and {NUM} in the Pi's", back["plain"], back["pi"])
+    add("the posts' square corners, section 6", "6", rf"pressed into every corner of the posts it needs {NUM} mm more in the Pi base and {NUM} in the board's",
+        *(CR.slants(CR.deck_wall_way(b)) for b in ("pi", "board")))
     add("the lead's joints, section 6", "6", rf"joints fall {NUM} mm in front of a groove", CR.lead_joint(), dp=1)
     tray = list(CR.tray_cuts().values())                      # T-0400: Pi to tower, then A, B, C
     add("W21, section 8", "8", rf"^\| `W21 TRAY-A` .*\*\*{NUM} mm\*\*, to the lift tower; .*\*\*{NUM} mm\*\* \(section 7", tray[0], tray[1])
