@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0374: S-020 is trimmed to 175 mm, not 182 (its name and spares note); → see `lanes/mech/findings/T-0374.md`
 - from T-0362: new row: Molex 2181130204, 3 in the MVP and 1 an added column; → see `lanes/elec/findings/T-0362.md`
 - from T-0358: F-022 (M3 washers, 50 in the pack) is used 5 times, not 3; → see `lanes/mech/findings/T-0358.md`
 - from T-0365: F-022 is used 5 times; → see `lanes/cad/findings/T-0365.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0528: the black spools reach while the first bin weighs at most 348 g, not 354 (two test pockets more). → see `lanes/cad/findings/T-0528.md`
 - from T-0565: S-091 is new and S-060 is four; → see `lanes/bom/findings/T-0565.md`
 - from T-0573: S-076's count from the guide is 10 in chapter 6, was 8 (53 used, 39 over); → see `lanes/docs/findings/T-0573.md`
+- from T-0551: `order-03-one-order.md` was made again, because it copies the guide's tool table (two tool lines, no row or price). → see `lanes/docs/findings/T-0551.md`
