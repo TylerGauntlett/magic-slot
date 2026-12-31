@@ -3,7 +3,7 @@ id: T-0585
 title: Check the tray switches' wire way for a pair with its label on, or name the place where the label must sit
 lane: cad
 phase: F1
-status: review
+status: done
 priority: 2
 model: opus
 depends_on: [T-0551]
