@@ -25,7 +25,7 @@ T-0558 changed two printed pieces and the guide still describes the old ones. St
 
 - [ ] Step 4.2 and the parts table: the tee stands in its seat, third mouth up, one tie over each arm through four slots, both ties in their grooves under the deck; picture, check and "If not" follow.
 - [ ] Step 14.8 leads `W13`'s wires out at the cage's rear, round the head and up through the guide, clear of the home switch of step 14.9.
-- [ ] Steps 16.3 and 16.7 (or a new step at the end of the chapter's order that renumbers nothing): the tube through the guide's tie, its free length set the way the finding says, the loop's fixed side left and moving side right, `W13` along the tube. A check says how the builder sees that the plunger still falls by itself.
+- [ ] Steps 16.3 and 16.7 (or a new step at the end of the chapter's order that renumbers nothing): the tube pressed from above into the guide's clip (no tie there, T-0586), its free length set the way T-0586's finding says, the loop's fixed side left and moving side right, `W13` along the tube. A check says how the builder sees that the plunger still falls by itself.
 - [ ] Every tie, part and tool count of the changed chapters is right, and the number of S-076 the register's row counts agrees or is routed to bom.
 - [ ] `guide pages`, `release checks`, `board` pass. Finding with evidence tags, Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
 
