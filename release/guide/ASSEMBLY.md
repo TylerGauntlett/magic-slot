@@ -1,6 +1,6 @@
 # Assembly guide
 
-Status: Draft (T-0106, T-0115, T-0206, T-0257, T-0296, T-0327, T-0292, T-0345, T-0375, T-0378, T-0380, T-0385, T-0399, T-0301, T-0416, T-0409, T-0428, T-0424, T-0450, T-0461, T-0476, T-0419, T-0477, T-0503, T-0510, 2026-12-29). Chapters 1, 2, 18, 19 and 21 to 25 are written from the shell as drawn (`cad/parts/bin_shell.py`): three bin columns, two levels, the bases joined by pins and a snap latch (T-0187). Chapters 3, 7, 8 and 11 to 15 are written from the retriever as drawn (T-0168, T-0060, T-0305, T-0319, T-0338, T-0365, T-0392, T-0408), and so are 16 and 17, the cable chains (T-0406, T-0422, T-0423, T-0445). Chapters 0, 5 and 6 are written from the wiring as designed (ADR-0019, ICD-02 section 8), chapter 4 from the bases as drawn (T-0183, T-0311) and ICD-02 section 7, chapters 9 and 10 from the firmware's own route (T-0117) and what the closed machine hides (T-0300). Nothing has been printed, so every fit is `[assumed]`. Chapter 20 is written from the photo station as drawn (T-0217, T-0274, T-0472). The last chapter is open. The chapters were last numbered anew on 2026-12-27 (T-0476): the photo station, which was chapter 21, is chapter 20, before the upper level that covers it, now chapter 21; and steps 18.1 to 18.5 are 18.8 to 18.12. The same day (T-0419) steps 0.4 to 0.11 became 0.5 to 0.12, and 25.1 to 25.5 became 25.8, 25.7 and 25.10 to 25.12. Steps follow `STYLE.md` and pass `python3 lanes/docs/check_guides.py`. The wall is drawn as a starter of two columns and one column added to it (ADR-0027, T-0192); this guide builds all three at once. The top guide rail's steps follow the rail as cut per column (T-0252).
+Status: Draft (T-0106, T-0115, T-0206, T-0257, T-0296, T-0327, T-0292, T-0345, T-0375, T-0378, T-0380, T-0385, T-0399, T-0301, T-0416, T-0409, T-0428, T-0424, T-0450, T-0461, T-0476, T-0419, T-0477, T-0503, T-0510, T-0550, 2026-12-31). Chapters 1, 2, 18, 19 and 21 to 25 are written from the shell as drawn (`cad/parts/bin_shell.py`): three bin columns, two levels, the bases joined by pins and a snap latch (T-0187). Chapters 3, 7, 8 and 11 to 15 are written from the retriever as drawn (T-0168, T-0060, T-0305, T-0319, T-0338, T-0365, T-0392, T-0408), and so are 16 and 17, the cable chains (T-0406, T-0422, T-0423, T-0445). Chapters 0, 5 and 6 are written from the wiring as designed (ADR-0019, ICD-02 section 8), chapter 4 from the bases as drawn (T-0183, T-0311) and ICD-02 section 7, chapters 9 and 10 from the firmware's own route (T-0117) and what the closed machine hides (T-0300). Nothing has been printed, so every fit is `[assumed]`. Chapter 20 is written from the photo station as drawn (T-0217, T-0274, T-0472). The last chapter is open. The chapters were last numbered anew on 2026-12-27 (T-0476): the photo station, which was chapter 21, is chapter 20, before the upper level that covers it, now chapter 21; and steps 18.1 to 18.5 are 18.8 to 18.12. The same day (T-0419) steps 0.4 to 0.11 became 0.5 to 0.12, and 25.1 to 25.5 became 25.8, 25.7 and 25.10 to 25.12. Steps follow `STYLE.md` and pass `python3 lanes/docs/check_guides.py`. The wall is drawn as a starter of two columns and one column added to it (ADR-0027, T-0192); this guide builds all three at once. The top guide rail's steps follow the rail as cut per column (T-0252).
 
 ## Before you start
 <!-- source: STYLE.md (reader, directions, how to read a step); release/MANIFEST.md "How the pieces combine" steps 1-3 -->
@@ -18,15 +18,21 @@ frame, at the lift tower, 21 mm proud of their front
 `[derived from CAD: demo/cad_positions.json, "wall", "frame0", "tray0" and "screen_frame"; end cap 82 mm, T-0191]`.
 Build it on a flat table where it can stay.
 
+### The first build needs the whole repository
+<!-- source: human/bench/; lanes/qa/findings/T-0550.md; lanes/qa/RECORD.md decision 3 -->
+
+**If you are the first to build this machine, get the whole repository, not only the guides: `https://github.com/TylerGauntlett/magic-slot`, free and without an account.**
+Nobody has built it yet, so some things are tested or measured on the way, by the bench pages: B-001, B-002 and B-007 here and in the setup guide. They are
+files in the repository's folder `human/bench/`, each named by its number. Follow the guides in that same copy: the pages name their steps by number. Each page lists what it needs.
+Write what you find into the page itself, in its record tables and under **Results**: that is the one place where results are kept.
+
 ### Readings for the first build
 <!-- source: human/bench/B-007-first-build.md (chapter 1 and the table "When"); lanes/qa/findings/T-0481.md -->
 
-Nobody has built this machine yet. Some of its figures can only be read while the first one is built, each at one moment. Bench page
+Some of the machine's figures can only be read while the first one is built, each at one moment. Bench page
 B-007 has these readings, numbered 1.1, 1.2 and so on: they are the steps of that page, not of this guide. A step here that has one ends with
 a line that starts **First build:** and gives its number. Look for that line before you start a step: one reading is taken while a screw is still
 going in. A missed mark stops the build only where B-007 says "stop".
-
-> OPEN: B-007 lives in `human/bench/`, outside `release/`, so a builder holding only this folder cannot take the readings → `sys`, `qa` (with B-001 and B-002, below; proposed in finding T-0115)
 
 ### Bench first, then print the wall
 <!-- source: docs/decisions/ADR-0023-one-order-at-the-order-point.md, Decision point 5; lanes/sys/findings/T-0118.md -->
@@ -34,8 +40,6 @@ going in. A missed mark stops the build only where B-007 says "stop".
 Run the two bench tests before you print the wall. B-001 tests the camera and lights; B-002 tests the pick head, the
 pump and the lift on a few small printed parts. If a test fails, the fix costs a bought part, not a week of printing
 the wall's printed pieces (the table below counts them).
-
-> OPEN: the bench procedures B-001 and B-002 live in `human/bench/`, outside `release/`, so a builder holding only this folder cannot run them → `sys`, `qa` (proposed in finding T-0115)
 
 ### What you need on the table
 <!-- source: release/bom/bom.csv; release/print/print-plan.md, made by cad/print_set.py (T-0473, T-0506) -->

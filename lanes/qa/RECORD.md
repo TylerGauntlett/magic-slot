@@ -228,7 +228,8 @@ this report adds is in bold):
 3. A cold read of the guides: an agent session **given only the `release/` folder, with no access to the rest of the
    repository**, follows the three guides on paper and lists every step it could not carry out. **A blocking gap is
    a step that cannot be done from the words, part IDs and tools on the page.** Pass: none. (Before the order, at
-   G3, the same reader runs a narrower read, OP-11: only missing parts and tools count.)
+   G3, the same reader runs a narrower read, OP-11: only missing parts and tools count.) The bench pages in
+   `human/bench/` are not given, and a step that sends the first builder to one is not a gap: point 2 below (T-0550).
 4. Your build at G4 from the draft guide, with every stumble logged in `human/bench/`, and each stumble closed.
 5. The 3D demo matches the release and every lane report is ticked by you and matches what was built.
 
@@ -241,6 +242,11 @@ under `release/guide/` or `release/bom/` before the declaration.
 2. **What it is given.** A copy of the `release/` folder at the commit, and this procedure. Nothing else: no other
    path of the repository, no web. In practice: `git archive <sha> release | tar -x -C /tmp/cold` and the reader
    opens files only under `/tmp/cold/release`.
+   **What the reader does not get, and does not count (T-0550):** the bench pages B-001, B-002 and B-007. The assembly and setup
+   guides say at their start that the first build needs the whole repository, and where to get it. So a `First build:` line, or a sentence
+   that sends the reader to a bench page, is not a gap as long as that notice stands there; a part or tool that the *guide's own*
+   step needs still counts. The bench pages' parts are held by `release checks` (check 2: every `S-`, `P-` and `F-` ID under `human/bench/`
+   has a row); their tools stand on each page. Any other file outside `release/` that a step cannot do without is a gap.
 3. **What it reads.** `guide/ASSEMBLY.md`, then `guide/SETUP.md`, then `guide/USER_MANUAL.md`, every step in order.
    For each step it lists every part (by ID or by name), every tool and every consumable the step needs.
 4. **What it checks, and only this.** Each part named by ID has a row in `bom/bom.csv` or `print/print-plan.md`;

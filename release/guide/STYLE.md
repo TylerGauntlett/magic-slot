@@ -28,6 +28,8 @@ the ones it uses.
 repository (`lanes/qa/RECORD.md`, decision 3: release check 3, and OP-11 before the order). So a step may rely only
 on what is in `release/`: a part ID in the parts list or the print plan, a tool in the tool list, a file in
 `release/`. A guide that sends the reader to a file outside `release/` has a gap, and says so with `OPEN`.
+One exception: the first build's bench pages in `human/bench/`. The assembly and setup guides say at their start that the
+first build needs the whole repository, so a step may name one without an `OPEN` (T-0550).
 
 ## The three guides
 
