@@ -40,13 +40,17 @@ AIR = 0.3                     # mm least air beside the free bow; it touches not
 
 
 # --- the free bow ---------------------------------------------------------------------------------------------------
-def _rod(a, ta, b, tb, length, start=None):
-    """(points, least radius, bending energy / EI, tangents) of the rod from a (heading ta) to b (heading tb)."""
+def _rod(a, ta, b, tb, length, start=None, stiff=None):
+    """(points, least radius, bending energy / EI, tangents) of the rod from a (heading ta) to b (heading tb). `stiff`: how many times stiffer than EI
+    it is at each of the N + 1 places it bends at, for a tube put together from two kinds (lanes/cad/tube_ways.py); without it, one tube all along."""
     from scipy.optimize import minimize
     a, b, ta, tb = (np.asarray(v, float) for v in (a, b, ta, tb))
     ds, want = length / N, (b - a) * N / length
     ends = np.ones(N + 1)
     ends[[0, -1]] = 2.0                                                          # a clamp stands half a piece from the first tangent
+
+    if stiff is not None:
+        ends *= stiff
 
     def unit(q):
         v = q.reshape(-1, 3)
