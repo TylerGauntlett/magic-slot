@@ -585,7 +585,7 @@ def scan_clearance(cg=None, mt=None, bin_mm=0.1):
 
 # --- the head from below, for calibration touches (T-0517; every place of the job: _head_scan.py) ---------------
 SCAN_CELL = 0.2            # mm, the grid the head is looked at from below on; half of it moves no worst figure by over 0.2, and only up (finding T-0517)
-RIG_OUT_X = 40.0           # mm: how far a test pocket's long side may reach from the pocket's middle, wall and land (P-005, not drawn yet;
+RIG_OUT_X = 40.0           # mm: how far a test pocket's long side may reach from the pocket's middle, wall and land (P-005, rig_pocket.py;
                            # B-002 step 11b): 41.2 is where a post would meet it, less a millimetre for taping it down (rig_reach())
 
 
