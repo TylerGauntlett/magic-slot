@@ -327,3 +327,19 @@ Figures live in the files named here; read the file, do not copy from this page.
   **Service:** one unread card at the place of the one card no reading took keeps its own row (`Machine._give_back`, T-0532).
   **Demo:** `preview.py` shoots a still frame; `pictures` green on `main` since b647a650 (T-0526). **Parts list:** 109 lines, 32
   sellers (S-091, a fourth S-060; T-0565).
+- **Settled by the 13 merges of 2026-12-31 (detail in each lane's newest RECORD status note):** **Order point script:**
+  `meta/order_point.py` reads cad's manifest and `demo/components.json`; OP-4 wants a model of the register row for every bought
+  part either places, OP-3 wants a bought part with no seat of cad's in `HELD` (twelve ids; a rename turns `board` red; ADR-0023
+  Amendment 3, T-0537). **Card data's pin:** `board` runs `lanes/fw/index_pin.py --warn`; `--pins` and
+  `release/firmware/README.md` give the steps (T-0538). **Guides:** `guide pages` holds the numbers the app names (`NAMED`,
+  T-0542), B-007's readings against the guides' `**First build:**` lines and numbers beside another guide's name (`cross_refs()`,
+  T-0549); both build guides open with "the first build needs the whole repository" and the bench pages stay in `human/bench/`
+  (T-0550); step 0.8 makes a wire label (one line, pen; T-0551), and `W10` and `W21` to `W23` carry none at the switch
+  (`stiff_windows()`, T-0585; ICD-02 section 8, ADR-0019 decision 5). **Head and deck:** the tee's seat and ties on the board deck
+  (`tee_seat()`, `tee_ties()`), the air tube's computed way (`cad/parts/_head_tube.py`), the cup switch's wires out at the rear
+  (T-0558); fitting and tee as SMC's round type (`cad/bought/kq2.py`, T-0563). **Rack:** every root rounded 0.3 mm (`ROOT_R` in
+  `cad/parts/_rack.py`), the pinion held clear by `_rack.verify()` (T-0561); the tooth's strength with the corner is T-0592.
+  **Wires:** `W15` folded in three in its lever connector, BL and Return 350 mm, `elec cables` fails on a cut shorter than its way
+  (T-0581); ICD-02 and elec's report quote no price (`no_prices.py`, T-0543). **Pi memory:** 2 GB holds on the sum
+  (`lanes/vision/findings/T-0544.md`); B-001 step 16 may be skipped. **Parts list:** 109 lines, 32 sellers, totals unchanged
+  (S-077's text only).
