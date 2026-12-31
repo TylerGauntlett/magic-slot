@@ -64,7 +64,9 @@ Home itself shows the job that runs and how far it is, and below it:
 aside. The job is called **Putting waiting cards back**, and **Stop after this card** ends it.
 
 **The machine's own screen goes dark**, and its light goes off, when nobody has touched it for 5 minutes. Touch it once to wake it: that touch presses nothing. It
-also wakes by itself when the machine needs you, when a tray is pulled out and when a job ends.
+also wakes by itself when the machine needs you, when a tray is pulled out and when a job ends. After 2 minutes without a touch, or
+when it goes dark if that is sooner, it goes back to Home and forgets a search, except from a screen that
+asks you something, or that says what to do with a tray that is out.
 
 ### Step 2.1 · Open the setting of the machine's screen
 

@@ -134,3 +134,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0318: the lift's `run_current` stays at 0.31 A. → see `lanes/mech/findings/T-0318.md`
 - from T-0323: ICD-03 gains one status row (`save_variables`) and new text for Restore, step 3 and the part run's *r*. → see `lanes/app/findings/T-0323.md`
 - from T-0324: the service settles `.index.*` and `.guide.*` at start, so a service start during a running install can remove a half-built `.index.new`, and that install run then fails. → see `lanes/app/findings/T-0324.md`
+- from T-0336: after a track motor stall with the cart jammed, treat the wall's calibration as lost → see `lanes/mech/findings/T-0336.md`

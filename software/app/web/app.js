@@ -145,6 +145,7 @@
   const COLUMN = { ready: "ready", uncalibrated: "not checked yet", absent: "off the wall" };
   const WALL_JOBS = ["add_column", "empty_column", "check_columns"];
   const WAITED_FOR = ["jam", "loose_card", "cover_open", "tray_open", "fault"];       // the prompts that refuse a job (ICD-04 section 1)
+  const WALL_ASKS = ["add_column", "take_column_off", "column_missing"];             // what the Columns screen itself asks
   const MOST = 4;                                 // columns a wall can have (ADR-0027 section 4)
 
   // ---- tiny DOM ------------------------------------------------------------------------------------------------------------
@@ -573,7 +574,7 @@
   }
   function columns(st) {
     const w = st.wall, j = st.job, why = notNow(st), from = w.column_states.filter(c => c.column >= 2 && c.state === "ready");
-    const unchecked = w.column_states.filter(c => c.state === "uncalibrated"), mine = S.attention.filter(i => ["add_column", "take_column_off", "column_missing"].includes(i.kind));
+    const unchecked = w.column_states.filter(c => c.state === "uncalibrated"), mine = S.attention.filter(i => WALL_ASKS.includes(i.kind));
     const last = S.lastWall, out = [back("more", "More"), refusedCard(st)];
     out.push(mine.map(i => attnCard(st, i)));
     if (j && !parked(j)) out.push(jobCard(st));
@@ -756,7 +757,7 @@
     const more = document.querySelector('#tabs a[data-tab="more"]');
     if (S.attention.length) more.dataset.n = S.attention.length; else delete more.dataset.n;
     const first = S.attention.find(i => !waitsFor(i)), open = st.trays.find(x => !x.seated);
-    if (first && t !== "attention" && !(t === "columns" && ["add_column", "take_column_off", "column_missing"].includes(first.kind))) { const [title, , bt] = attn(first); banner.hidden = false; banner.className = bt === "bad" ? "bad" : ""; banner.replaceChildren(h("b", {}, title), where(first.where) || "Tap to see what to do."); banner.onclick = () => go("attention"); }
+    if (first && t !== "attention" && !(t === "columns" && WALL_ASKS.includes(first.kind))) { const [title, , bt] = attn(first); banner.hidden = false; banner.className = bt === "bad" ? "bad" : ""; banner.replaceChildren(h("b", {}, title), where(first.where) || "Tap to see what to do."); banner.onclick = () => go("attention"); }
     else if (st.state === "tray_open" && open) { banner.hidden = false; banner.className = ""; banner.replaceChildren(h("b", {}, `The ${open.tray} tray is out`), "Nothing moves until it is pushed in."); banner.onclick = null; }
     else banner.hidden = true;
     if (st.last_job && lastJobEnd && st.last_job.ended_at !== lastJobEnd) { if (t === "add" || t === "columns") openQuiet(t); else if (CALIBRATES.includes(t)) lastCalibration(); if (SUB[t]) openQuiet(t); }
@@ -776,6 +777,15 @@
   // The screen on the tower goes dark (ADR-0025, ICD-04 `Settings`). The time is read from every status, so a change on a phone counts at once.
   // The page paints itself black and tells the program that shows it on the tower (release/software/screen.py), which switches the backlight.
   // Only that browser has `machineBacklight`; in any other the page is just black.
+  // It also goes back to Home, for whoever walks up next: after two minutes without a touch, or as it goes dark if that is sooner (T-0530).
+  const HOME_AFTER = 120;                         // s [assumed: the wireframes' figure; settled by the first build]
+  function stays(t) {                             // somebody may be at the machine with full hands, following what this screen says
+    const asked = S.attention.filter(i => !waitsFor(i));
+    return t === "attention" && asked.some(i => i.kind !== "suspect_pocket") || t === "columns" && asked.some(i => WALL_ASKS.includes(i.kind))
+      || ["attention", "add", "setup"].includes(t) && !!S.status && !traysShut(S.status);
+  }
+  function goHome() { if (location.hash !== "#home") go("home"); document.getElementById("main").scrollTop = 0; }
+  function forgetSearch() { clearTimeout(searchTimer); S.q = ""; S.rows = S.searchErr = null; }
   function darkens() {
     let last = performance.now(), had = null, lit = null;
     const dark = h("div", { id: "dark", hidden: true }, "Touch to wake"), show = () => {
@@ -787,7 +797,7 @@
     // The touch that wakes it lands on the black sheet, which stays until that touch is over: nothing under it is pressed.
     for (const e of ["click", "pointercancel"]) dark.addEventListener(e, wake);
     dark.addEventListener("pointerup", () => setTimeout(wake, 300));   // a long press ends without a click
-    for (const e of ["pointerdown", "keydown"]) window.addEventListener(e, ev => { if (dark.hidden) last = performance.now(); else if (e === "keydown") { ev.preventDefault(); ev.stopPropagation(); wake(); } }, true);
+    for (const e of ["pointerdown", "keydown", "input"]) window.addEventListener(e, ev => { if (dark.hidden) last = performance.now(); else if (e === "keydown") { ev.preventDefault(); ev.stopPropagation(); wake(); } }, true);
     document.body.append(dark);
     setInterval(() => {
       if (S.status) {
@@ -795,12 +805,18 @@
         if (had !== null && now !== had) last = performance.now();
         had = now;
       }
+      const idle = (performance.now() - last) / 1000;
+      if (idle >= Math.min(HOME_AFTER, S.status ? S.status.screen_dim_after_s : HOME_AFTER) && !stays(tab())) {
+        if (idle >= HOME_AFTER) forgetSearch();
+        goHome();
+      }
       show();
     }, 500);
   }
   if (MACHINE) darkens();
 
-  window.addEventListener("hashchange", e => { small(); if (tab() === "correct") fixStart(new URL(e.oldURL).hash.slice(1)); S.selPocket = S.ask = S.refused = S.sure = null; S.sub = null; paint(); open(tab()); });
-  refresh().then(() => open(tab()));
+  let opened = null;                              // the address a tap opened while the first status was still on its way
+  window.addEventListener("hashchange", e => { opened = location.hash; small(); if (tab() === "correct") fixStart(new URL(e.oldURL).hash.slice(1)); S.selPocket = S.ask = S.refused = S.sure = null; S.sub = null; paint(); open(tab()); });
+  refresh().then(() => { if (opened !== location.hash || !SUB[tab()]) open(tab()); });       // its list is there already: not emptied and asked for again
   live();
 })();
