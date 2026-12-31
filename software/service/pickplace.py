@@ -1665,10 +1665,10 @@ class Machine:
     @a_job
     def calibrate_camera(self, job_id=None) -> dict | None:
         """ICD-04 `POST /jobs` kind `calibrate`, `what` `camera`. From `IDLE`: a picture of the empty station, then
-        (the lens finds its focus on each card, and the empty station is pictured once more at the mean; T-0547)
         `station.cards` (five) cards from the feed tray, one after another, each held at the station for a picture and
         set down on the retrieved tray. Different cards, not one card five times: a card put down and picked up again
         hangs where it hung before, and the calibration is the mean of where cards hang (judgment call, T-0295).
+        A camera whose lens can be set looks for its focus on each card, and pictures the empty station again at the mean (T-0547).
 
         The cards get no catalog rows; the journal has each while it is carried, as a `transfer` with no `card_id`, so a
         restart sets it down on the retrieved tray. Returns `station.status()`, or None when it did not finish:
@@ -1704,6 +1704,8 @@ class Machine:
             self._ready()
             self.twin.goto_station()
             empty = self._lit(self.station.capture)
+            if self.cover_event or self._cover_reads_open():      # daylight in it: not kept, as with a card (`_over_station`)
+                raise MotionError(None, "a cover came off at the empty station: its picture is not used")
         except motion.HomeFailed:
             self._fault("home_failed")
             return None
