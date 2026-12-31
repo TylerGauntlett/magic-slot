@@ -3,13 +3,13 @@ id: T-0577
 title: Give the job `cad / build` room under its 35 minute limit again
 lane: sys
 phase: F1
-status: todo
+status: claimed
 priority: 2
 model: opus
 depends_on: []
 needs: none
 outputs: [.github/workflows/cad.yml, lanes/sys/findings/T-0577.md]
-claimed_by:
+claimed_by: R-20261231-2118-worker-T-0577
 ---
 
 ## Goal
