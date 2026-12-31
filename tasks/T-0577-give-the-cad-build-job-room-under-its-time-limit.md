@@ -1,0 +1,36 @@
+---
+id: T-0577
+title: Give the job `cad / build` room under its 35 minute limit again
+lane: sys
+phase: F1
+status: todo
+priority: 3
+model: opus
+depends_on: []
+needs: none
+outputs: [.github/workflows/cad.yml, lanes/sys/findings/T-0577.md]
+claimed_by:
+---
+
+## Goal
+
+A slow runner no longer ends `cad / build` as `cancelled`, which skips the `demo` build behind it and costs a pull request a second round of about 40 minutes.
+
+## Context
+
+- On #806 the job was stopped at 35 min inside "Pipeline tests", after 19 min of them; no step had failed (run 52851238098, first attempt). The re-run took 20 min.
+- Twenty green runs of 2026-12-30 and 31 took 16 to 27 min, the pipeline tests 8 to 14 of them (read from GitHub's job times). The comment beside `timeout-minutes` in `cad.yml` still names 24.0 as the slowest.
+- `lanes/sys/findings/T-0307.md` if it is there, else `git log -S T-0307 -- .github/workflows/cad.yml`: how the limit was set, and the runner's processor in the job's first step
+- T-0561 changes every base and T-0572 slices them: both make this job matter more
+
+## Acceptance criteria
+
+- [ ] The finding says which steps and tests take the time, from CI's own logs (`--durations` or the step times), and whether the stopped run was only a slow runner or a test that hung.
+- [ ] Either the job is made shorter without dropping a check, or the limit is raised, so that it stands at least 10 min over the slowest green run seen. The comment beside it gives the new figure and its run.
+- [ ] `cad`, `demo` and `board` pass. Finding with evidence tags, Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
+
+## Out of scope
+
+- Any change to a part or to what a test accepts.
+
+Created by R-20261230-2320-reviewer (2026-12-31) from the checks of T-0530 (#806).
