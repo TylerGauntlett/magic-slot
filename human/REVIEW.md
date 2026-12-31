@@ -388,6 +388,10 @@ is in [`human/calls/CALLS.md`](calls/CALLS.md).
 | **C-2640** | Return's length (T-0581) | 350 mm, by the rule of the other taped wires | Leave it at 400: it reaches too, with 50 mm more to stow | One row in each guide |
 | **C-2641** | How round the rack's roots are (T-0561) | 0.3 mm | 0.38 mm, the usual rack's: about 3 % less stress, but only 0.12 mm of flat between two roundings, less than a joint may close | One number in `_rack.py`; four base pieces printed again |
 | **C-2642** | The tooth may be over its limits once the corner is counted (T-0561) | Keep the tooth, say so, and let B-006 step 4.12 decide, as T-0515 did | A coarser tooth now | A new pinion (S-044), the motor's axis and the bases redrawn, ICD-01 section 6 |
+| **C-2643** | How prices are kept from going stale in elec's pages (T-0543) | Taken out; the register has them | Keep them and hold each equal to the register by a test, which makes every price change edit two lanes' files | Put a column back and one comparison in the script |
+| **C-2644** | Elec's report has no price column for its nine main parts (T-0543) | A register row in its place; a script prints the sum | A total in the text, right on one day only | One line |
+| **C-2645** | The report's own cost limit of about $240 is passed (T-0543) | Kept at $240 and said to be passed, for you to see when you read the report | Raise it to a quarter over today's total (about $340), which would hide that it was passed | One number |
+| **C-2646** | Dated status notes in the report keep their old prices (T-0543) | Left as history | Rewrite them | Delete the figures |
 
 <!-- calls:previous -->
 The run before: C-2573 to C-2615, in [`human/calls/CALLS.md`](calls/CALLS.md).

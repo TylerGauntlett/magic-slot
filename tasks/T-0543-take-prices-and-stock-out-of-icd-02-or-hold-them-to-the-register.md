@@ -3,7 +3,7 @@ id: T-0543
 title: Take prices and stock counts out of ICD-02, or hold them to the register by a check
 lane: elec
 phase: F1
-status: review
+status: done
 priority: 3
 model: opus
 depends_on: []
