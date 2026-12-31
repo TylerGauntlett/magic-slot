@@ -269,3 +269,4 @@ Older entries, oldest first. Agents do not read this file.
 - from the synthesizer (R-20261227-0530-synthesizer): the first-build page is a task now, **T-0481** (B-007). (proposed), left to that task's finding: a coupon with one saddle snap, the socket's two strips and a frame's snap pulled with a known weight (T-0333), unless B-006 step 3.4 covers it. B-006 cites guide steps by number (2.5, 3.7, 3.8, 8.5, 23.4, 23.6, 24.2, 24.3): chapters 20 and 21 swapped places on 2026-12-27 (T-0476), 23 and 24 did not move → see `sync/runs/R-20261227-0530-synthesizer.md`
 - from T-0364: TH-Y3's ±0.5 mm no longer costs doubts after a jam: 0 in 3,360 runs. → see `lanes/app/findings/T-0364.md`
 - from T-0368: TH-Y3 and B-002 step 23 compare every closing with the first. → see `lanes/sim/findings/T-0368.md`
+- from T-0478: B-001 gains four F-008, a soldered trial piece, a clip to measure → see `lanes/cad/findings/T-0478.md`
