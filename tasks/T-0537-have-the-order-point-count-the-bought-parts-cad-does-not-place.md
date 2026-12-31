@@ -3,13 +3,13 @@ id: T-0537
 title: Have the order point count the bought parts that only the demo's list places
 lane: sys
 phase: F1
-status: todo
+status: claimed
 priority: 3
 model: opus
 depends_on: [T-0512]
 needs: none
 outputs: [meta/order_point.py, docs/decisions/, lanes/sys/findings/T-0537.md]
-claimed_by:
+claimed_by: R-20261231-0225-worker-T-0537
 ---
 
 ## Goal
