@@ -3,7 +3,7 @@ id: T-0565
 title: Put a 10 kΩ resistor for the pump's speed wire into the register, before the one order
 lane: bom
 phase: F1
-status: review
+status: done
 priority: 2
 model: opus
 depends_on: [T-0556]

@@ -153,3 +153,4 @@ Older entries, oldest first. Agents do not read this file.
 - from R-20261224-1913-human-assist: (proposed) a session kept across a reload (the catalog file and the twin's piles in the browser's storage); → see `docs/decisions/ADR-0030-playground.md`
 - from R-20261224-1913-human-assist: (proposed) the machine's fault rates from `lanes/qa/thresholds.md` as a switch in the playground, once B-002 has measured them; → see `docs/decisions/ADR-0030-playground.md`
 - from T-0417: `y-home-switch` is drawn in its place, its note no longer says "No BOM row" (T-0218's list is one shorter); → see `lanes/mech/findings/T-0417.md`
+- from T-0422: `w-loop-track` points 4 to 10 in `components.json` pass under the track rail, where its saddles stand, and through the loop arm's post, the wall-end web and the mast loop's foot; → see `lanes/elec/findings/T-0422.md`

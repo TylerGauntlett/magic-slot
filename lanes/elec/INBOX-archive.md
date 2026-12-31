@@ -103,3 +103,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0274: ICD-02 section 5's camera cable text is out of date. → see `lanes/cad/findings/T-0274.md`
 - from T-0288: step 43 brings back closing and opening gaps for five reeds at the lid place and three at the back cover place, each with its own magnet; → see `lanes/qa/findings/T-0288.md`
 - from T-0311: ICD-02 section 7 names `PI_SHELF`, `PI_STANDOFF`, `SENSOR_*` and `STRAPS` under the bases; → see `lanes/cad/findings/T-0311.md`
+- from T-0305: the lugs face the tower at X +91.3, z −3.3 to −13.5, y 233: `W14`'s wires start there → see `lanes/cad/findings/T-0305.md`
