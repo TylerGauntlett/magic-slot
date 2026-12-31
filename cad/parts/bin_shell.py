@@ -1852,7 +1852,7 @@ VALVE_SCREW = (3.8, 6.9, 82.0, 6.35)  # mm the hole's straight part, the counter
                               # The head must not stand out: the chain runs 0.6 mm below. No washer
 NUT_POCKET = (10.0, 20.0, 8.0, 0.8)  # mm from the valve's middle, both ways along x; width (y); depth in the deck's top, under the nuts of its two
                               # fittings (S-090): a corner of the nut hangs 4.62 below an axis 4.4 over the deck, so it turns free by 0.58 (T-0562)
-TEE_AXIS = 5.0                # mm the tee's straight way over the deck: its buttons, 10 mm high, just stand on it
+TEE_AXIS = 5.0                # mm the tee's straight way over the deck: it lies on the seat's pad, 0.9 high. An oval type's buttons, 10 mm high, would just stand on the deck
 TEE_SEAT = (8.5, 8.7, 2.0, 9.0)   # mm the tee's seat, a channel along x: half its length, width inside (the tee is 8.2 thick), a wall's thickness
                               # and height. The walls stand beside the tee's two ears, which are 8.7 high, so it cannot lean (T-0558) [assumed design value]
 TEE_TIE = (10.9, 3.2, 4.4, 1.8)   # mm one cable tie (S-076) across each arm of the tee, between seat and button: from the tee's middle; its slot's
@@ -3394,8 +3394,8 @@ def verify():
     curb = box(0, W, _rack.CURB_Y0, _rack.TIP_Y, SHELL, _rack.CURB_Z1_BIN + BASE_H)
     rk = _common(base, curb)
     assert abs(rk - _vol(_rack.rack(base_h=BASE_H, shell=SHELL))) < 1.0, "the rack is not where section_check.py puts it"
-    for xf in (0.0, W):                                   # a gap, not a tooth, at each face: two bases meet gap to gap
-        sliver = box(xf - 0.2, xf + 0.2, _rack.ROOT_Y + 0.01, _rack.TIP_Y, SHELL + 0.01, _rack.CURB_Z1_BIN + BASE_H - 0.01)
+    for xf in (0.0, W):                                   # a gap, not a tooth, at each face: two bases meet gap to gap (0.12 mm of flat before the rounded root, T-0561)
+        sliver = box(xf - 0.1, xf + 0.1, _rack.ROOT_Y + 0.01, _rack.TIP_Y, SHELL + 0.01, _rack.CURB_Z1_BIN + BASE_H - 0.01)
         assert _common(base, sliver) < eps, "a tooth stands at the base's face"
     inside_tower = box(SHELL, TOWER, _rack.CURB_Y0, _rack.TIP_Y, SHELL, _rack.CURB_Z1_BIN + BASE_H)   # less its outer wall
     assert _common(build_base(width=TOWER, end="tower"), inside_tower) < eps, "the tower base has a rack: ADR-0027 Amendment 1 says none"

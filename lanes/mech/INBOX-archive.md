@@ -167,3 +167,5 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0386: ICD-01 has a data file. → see `lanes/app/findings/T-0386.md`
 - from T-0392: ADR-0016 line 571 names M3 for the beam's screws; → see `lanes/cad/findings/T-0392.md`
 - from T-0301: ADR-0016 Amendment 4 D4 sets the lift "1.9 mm under the lid" with feelers on the band's top; → see `lanes/docs/findings/T-0301.md`
+- from T-0406: `section_check.py` still has `LOOP_FIX_X` 425, `BEND_R["z"]` 20 and a 17 mm chain (17.2 to 17.4); → see `lanes/cad/findings/T-0406.md`
+- from T-0408: `section_check.py` block "T-0391" has the new screws in place of the F-006 rows, and `rail_y0` is 3.0 from the beam's front instead of the middle of the rail's spare → see `lanes/cad/findings/T-0408.md`

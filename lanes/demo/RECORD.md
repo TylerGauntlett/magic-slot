@@ -228,7 +228,7 @@ second, real card pictures on the published page (C-1971), the filled machines' 
 | 4 | Track drive | 1 part (pinion, S-044); belt and idler removed (ADR-0027) | **model** (`khk_ss1_20a`), with this lane's plain cylinder drawn over it | turns with the track motor's shaft | T-0151, T-0190, done but for the cylinder |
 | 5 | V-wheel gantries | 10 (2 plates, 8 wheels) | **models** (`v_wheel`; the plates in `retriever_envelope.py`) | with the cart and the lift; the wheels do not roll | T-0453, done |
 | 6 | Leadscrew | 3 (screw S-020, coupler S-025, nut S-021) | **models** (`t8_screw`, `coupler_5x8`, `t8_nut`) | screw and coupler turn with the lift, 8 mm a turn | T-0151, done |
-| 7 | Air parts | 8 (cup, fitting, tee, vacuum sensor, pump, valve, the valve's two fittings) | **models** (`fsga11`, `kq2h04_m5a`, `kq2h03_32a`, `kq2t04`, `sen16476`; `kvp04` and `ev3`, sizes published, the pump's ports `[assumed]` until B-002) | cup and fitting with the head | T-0536, T-0555, done |
+| 7 | Air parts | 8 (cup, fitting, tee, vacuum sensor, pump, valve, the valve's two fittings) | **models** (`fsga11`, `kq2h04_m5a`, `kq2h03_32a`, `kq2t04`, `sen16476`; `kvp04` and `ev3`, sizes published, the pump's ports `[assumed]` until B-002) | cup and fitting with the head | T-0536, T-0555, T-0563, done |
 | 8 | Boards, camera, light, screen | 11 | **models**: camera, 2 light strips, camera cable, screen, display cable; Pi (`pi4b`), its card (`microsd`), control board (`skr_mini_e3`), lights regulator (`ddr15g5`), DC jack (`dc_jack_335_373`, body `[assumed]`) | the station's light comes on | T-0217, T-0144, T-0274, T-0535, done |
 | 9 | Power outside | 2 (24 V adapter, Pi's supply) | **models** (`gst90a24`, `pi_supply_15w`) | — | T-0535, done |
 | 10 | Beam flat | 1 | **model**: cad's drawn flat | with the lift | T-0168, done |
@@ -249,7 +249,6 @@ Checked line by line against `main` on 2026-12-29 (T-0504).
 
 **Details, not headline decisions:**
 
-- The cup's fitting and the tee are drawn with SMC's oval release buttons; the numbers bought are its round type (finding T-0555, proposed).
 - The pump's ports and the lengths of its parts are `[assumed]` until B-002: its maker publishes the outside box only (T-0536).
 - The beam's tube loop does not roll: its big turn is drawn where it is with the head at the front, so with the head at home its right side is
   drawn longer than the tube is (finding T-0558).
