@@ -3,13 +3,13 @@ id: T-0550
 title: Put B-001, B-002 and B-007 where a reader of the release alone can open them, or say that the first builder has the repository
 lane: qa
 phase: F1
-status: todo
+status: done
 priority: 2
 model: opus
 depends_on: [T-0510]
 needs: none
 outputs: [release/guide/ASSEMBLY.md, release/guide/SETUP.md, lanes/qa/findings/T-0550.md]
-claimed_by:
+claimed_by: R-20261231-0413-worker-T-0550
 ---
 
 ## Goal
@@ -25,10 +25,10 @@ Decide how those pages reach the reader, and close the marks before that read.
 
 ## Acceptance criteria
 
-- [ ] One way is chosen and carried out: the pages go out with the guide release, or the guides say in one sentence at the start that the first build needs the whole repository and where to get it. A page is never kept twice by hand.
-- [ ] The three `OPEN` marks are closed, and the cold read's rule says what the reader is given.
-- [ ] Results are still written into `human/bench/`, the one place agents read them from.
-- [ ] `guide pages`, `release checks` and `board` pass. Finding with Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
+- [x] One way is chosen and carried out: the pages go out with the guide release, or the guides say in one sentence at the start that the first build needs the whole repository and where to get it. A page is never kept twice by hand.
+- [x] The three `OPEN` marks are closed, and the cold read's rule says what the reader is given.
+- [x] Results are still written into `human/bench/`, the one place agents read them from.
+- [x] `guide pages`, `release checks` and `board` pass. Finding with Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
 
 ## Out of scope
 

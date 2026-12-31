@@ -1,6 +1,6 @@
 # Setup guide
 
-Status: Draft (T-0021, T-0207, 2026-12-11; corrected by T-0267, 2026-12-13; chapters 2 to 4 and the camera steps by T-0162, 2026-12-23; the address by T-0301, 2026-12-24; the service's install, chapter 5 and the app's words by T-0429, 2026-12-25; the board's firmware and the Pi's card moved to the assembly guide by T-0461, 2026-12-26; read cold and corrected by T-0355, 2026-12-26; the first build's readings by T-0510, 2026-12-29). Chapters 1 to 7 are written from the design; nothing has been followed on hardware. Chapter 8 is not written. Steps follow `STYLE.md` and pass `python3 lanes/docs/check_guides.py`. Starts where `ASSEMBLY.md` ends: a closed machine whose control board has its firmware and whose Pi has started once.
+Status: Draft (T-0021, T-0207, 2026-12-11; corrected by T-0267, 2026-12-13; chapters 2 to 4 and the camera steps by T-0162, 2026-12-23; the address by T-0301, 2026-12-24; the service's install, chapter 5 and the app's words by T-0429, 2026-12-25; the board's firmware and the Pi's card moved to the assembly guide by T-0461, 2026-12-26; read cold and corrected by T-0355, 2026-12-26; the first build's readings by T-0510, 2026-12-29; where its pages are by T-0550, 2026-12-31). Chapters 1 to 7 are written from the design; nothing has been followed on hardware. Chapter 8 is not written. Steps follow `STYLE.md` and pass `python3 lanes/docs/check_guides.py`. Starts where `ASSEMBLY.md` ends: a closed machine whose control board has its firmware and whose Pi has started once.
 
 ## Before you start
 <!-- source: STYLE.md; release/MANIFEST.md "How the pieces combine" steps 4-5; release/firmware/README.md -->
@@ -28,7 +28,8 @@ has finished when the line that ends in `$` comes back.
 are due. They need the assembly guide's tools as well.
 Some come before the machine first moves by itself, and B-007 says "stop" where a missed mark must be put right first.
 
-> OPEN: B-007 lives in `human/bench/`, outside `release/`, so a builder holding only this folder cannot take the readings → `sys`, `qa` (proposed in finding T-0115)
+**The first build needs the whole repository**, not only the guides: `https://github.com/TylerGauntlett/magic-slot`, free and without an account. B-007 is a
+file in its folder `human/bench/`. Write what you read into that page, in its record table and under **Results**.
 
 ### What you need
 <!-- source: gathered from the steps below; release/bom/bom.csv rows S-028, S-029, S-018; release/firmware/README.md -->

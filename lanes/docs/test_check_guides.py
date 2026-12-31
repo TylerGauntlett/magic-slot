@@ -406,3 +406,103 @@ def test_a_renamed_screen_or_button_is_found():
     assert app_gaps(manual, app.replace('review: "Review"', 'review: "Look again"'), page) == ["no such screen: Review"]
     assert app_gaps(manual, app, page.replace(">Home<", ">Start<")) == ["no such screen: Home"]
     assert app_gaps(manual, app.replace("Yes, it is this printing", "That is it"), page) == ["no such words: Yes, it is this printing"]
+
+
+# The guides' numbers in the app's text (T-0542): "The setup guide, chapter 6, says how to put it on." Each number the app names
+# has a row here with the word its sentence is about. That word has to stand in the sentence, and in the heading the number
+# leads to: a step's own title, or a chapter's title or one of its headings between steps. When a renumbering turns this red,
+# correct the app's text (and software/app/test_app_in_browser.py, which expects the same words) or the guide, and the row.
+NAMED = {
+    ("USER_MANUAL.md", "10"): "card data",
+    ("SETUP.md", "6"): "card data",
+}
+BOOK = {"USER_MANUAL.md": r"user_manual\.md|(?:user )?manual|user guide", "SETUP.md": r"setup\.md|setup guide",
+        "ASSEMBLY.md": r"assembly\.md|assembly guide"}
+NUMBERS = r"((?:\d+(?:\.\d+)?(?:, and |, | and | or | to )?)+)"
+NUMBER = re.compile(rf"\bchapters?\b(?: {NUMBERS})?|\bsteps? (?=\d+\.\d){NUMBERS}", re.I)
+
+
+def named_numbers(source):
+    """[(guide, number, the sentence)] for every chapter or step the app's text names. The guide is the one named nearest to
+    it in the same quoted text; None when there is none. The number is None for a "chapter" that no number follows."""
+    found = []
+    for text in re.split(r'["`\n]', source):
+        books = [(m, guide) for guide, words in BOOK.items() for m in re.finditer(rf"\b(?:{words})\b", text, re.I)]
+        for m in NUMBER.finditer(text):
+            near = min(books, key=lambda b: max(b[0].start() - m.end(), m.start() - b[0].end()), default=(None, None))[1]
+            found += [(near, n, text) for n in re.findall(r"\d+(?:\.\d+)?", m.group(1) or m.group(2) or "") or [None]]
+    return found
+
+
+def headings(guide, number):
+    """The headings `number` leads to in the guide's text; none when it has no such chapter or step."""
+    if "." in number:
+        return re.findall(rf"^### Step {re.escape(number)} · (.+)$", guide, re.M)
+    chapter = re.search(rf"^## {number}\. .*?(?=^## |\Z)", guide, re.M | re.S)
+    return re.findall(r"^###? (?!Step )(.+)$", chapter.group(), re.M) if chapter else []
+
+
+def number_gaps(source, guides, named=NAMED):
+    gaps, seen = [], set()
+    for guide, number, text in named_numbers(source):
+        at = f"{guide} {number}"
+        seen.add((guide, number))
+        if guide is None or number is None:
+            gaps.append(f"which guide, which number: {text}")
+        elif (guide, number) not in named:
+            gaps.append(f"no row in NAMED: {at}")
+        elif named[guide, number] not in text.lower():
+            gaps.append(f"the app's sentence is not about {named[guide, number]}: {text}")
+        elif not headings(guides[guide], number):
+            gaps.append(f"no such chapter or step: {at}")
+        elif not any(named[guide, number] in h.lower() for h in headings(guides[guide], number)):
+            gaps.append(f"not about {named[guide, number]}: {at}")
+    return gaps + [f"the app does not name it: {guide} {number}" for guide, number in named if (guide, number) not in seen]
+
+
+def app_and_guides():
+    source = "\n".join((WEB / name).read_text() for name in ("app.js", "index.html"))
+    return source, {name: (cg.GUIDE / name).read_text() for name in cg.GUIDES}
+
+
+def renumbered(guide, first, by):
+    """The guide after a chapter was put in before chapter `first` (by 1) or taken out there (by -1)."""
+    def moved(m):
+        return m.group(1) + str(int(m.group(2)) + (by if int(m.group(2)) >= first else 0)) + m.group(3)
+    if by < 0:
+        guide = re.sub(rf"^## {first}\. .*?(?=^## )", "", guide, flags=re.M | re.S)
+    else:
+        guide = re.sub(rf"^(?=## {first}\. )", "## 0. A new chapter\n\n", guide, flags=re.M)
+    guide = re.sub(r"^(## |### Step )(\d+)(\.)", moved, guide, flags=re.M)
+    return guide.replace("## 0. A new chapter", f"## {first}. A new chapter") if by > 0 else guide
+
+
+def test_the_chapters_and_steps_the_app_names_are_the_ones_it_means():
+    source, guides = app_and_guides()
+    assert number_gaps(source, guides) == []
+
+
+def test_a_renumbered_guide_is_found():
+    source, guides = app_and_guides()
+    for name, chapter in (("USER_MANUAL.md", 10), ("SETUP.md", 6)):
+        for first, by in ((chapter, 1), (chapter - 1, 1), (chapter - 1, -1)):
+            moved = {**guides, name: renumbered(guides[name], first, by)}
+            assert number_gaps(source, moved) == [f"not about card data: {name} {chapter}"], (first, by)
+        assert number_gaps(source, {**guides, name: renumbered(guides[name], chapter + 1, 1)}) == []     # behind it: nothing moves
+    cut = guides["SETUP.md"].split("## 6. ")[0]
+    assert number_gaps(source, {**guides, "SETUP.md": cut}) == ["no such chapter or step: SETUP.md 6"]
+
+
+def test_a_number_the_app_names_anew_or_wrongly_is_found():
+    source, guides = app_and_guides()
+    assert number_gaps(source.replace("manual, chapter 10", "manual, chapter 11"), guides) == [
+        "no row in NAMED: USER_MANUAL.md 11", "the app does not name it: USER_MANUAL.md 10"]
+    assert number_gaps(source + '\n"See step 6.2 of the setup guide."', guides) == ["no row in NAMED: SETUP.md 6.2"]
+    assert number_gaps(source + '\n"See chapter 6."', guides) == ["which guide, which number: See chapter 6."]
+    assert number_gaps(source + "\n`The setup guide, chapter ${n}.`", guides) == ["which guide, which number: The setup guide, chapter ${n}."]
+    step = {("SETUP.md", "6.2"): "card data"}
+    assert number_gaps('"Card data: `SETUP.md`"\n"Fetch the card data: SETUP.md step 6.2"', guides, step) == []
+    assert number_gaps('"Fetch the card data: SETUP.md step 6.2"', {**guides, "SETUP.md": renumbered(guides["SETUP.md"], 6, 1)}, step) == [
+        "no such chapter or step: SETUP.md 6.2"]
+    said = [n[:2] for n in named_numbers('"The user manual, chapters 19 to 21, or step 4.8 of the setup guide."')]
+    assert said == [("USER_MANUAL.md", "19"), ("USER_MANUAL.md", "21"), ("SETUP.md", "4.8")]
