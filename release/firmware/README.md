@@ -66,10 +66,10 @@ machine by copying a file someone else built.
    | Recognition index (`index.npz`, `index.json`) | `~/card-catalog/index/`; the one it replaced in `~/card-catalog/index/previous/` | release `INDEX_TAG` (`index-20261204`), never a newer one by itself | both files' SHA256 as pinned; `index.json` names that `index.npz` and format `INDEX_FORMAT`, hash version `INDEX_HASH_VERSION` |
    | Guide pages (`index.html` and the rest) | `~/card-catalog/guide/`, served by the service for its help link | asset `GUIDE_ASSET` of release `GUIDE_TAG` (`guide-20261226`), never a newer one by itself | the archive's SHA256 as pinned; only plain files and folders inside its own folder |
 
-   A newer index comes only from the app's "Check for an update", on your say (ICD-06 section 5), or from a new
-   `INDEX_TAG` here and the script run again. The pin is a floor: running the script again over an index newer than
-   `INDEX_TAG` (by the Default Cards date in its `index.json`) keeps it and says `index: kept …`; to put the pinned
-   one back over it, run `CARD_CATALOG_INDEX=pinned release/firmware/install.sh`. Whenever the script replaces an
+   A newer index comes with a newer release of this software, whose `INDEX_TAG` has moved ("Moving the card data's pin"
+   below), and the script run again; the app has no button for it. The pin is a floor: an index newer than `INDEX_TAG`
+   (by the Default Cards date in its `index.json`) can only have been put there by hand or by a newer release, and the
+   script keeps it and says `index: kept …`; to put the pinned one back over it, run `CARD_CATALOG_INDEX=pinned release/firmware/install.sh`. Whenever the script replaces an
    index, the one it replaces goes to `previous/`, and its line says so; the older one that was in `previous/` is
    removed, and the line says that too. An index it cannot read, or whose two files do not belong together, is
    replaced by the pin whatever its date. The service reads the index only when it starts, so when a run has replaced the
@@ -100,6 +100,19 @@ machine by copying a file someone else built.
    5 mm the right way; a motor that turns the other way is turned round in `~/printer_data/config/card-catalog-direction-<axis>.cfg`,
    which the install never touches. Only the last word lets the Card Catalog service start. After the 24 V plug was out Klipper
    stays stopped; `check-motors.py` starts it again by itself (T-0480), and by hand it is `sudo systemctl restart klipper`.
+
+## Moving the card data's pin
+
+For whoever maintains this repository, not for the builder. A new index is published about once a month
+(`.github/workflows/vision-index.yml`), and nobody gets it until the pin moves. The `board` check warns on every pull request,
+"Pinned card data", while a newer one is published.
+
+1. From the repository's folder, run `python3 lanes/fw/index_pin.py --pins`. It downloads the newest index and compares its
+   format and hash version with the ones pinned, and the renumbered sets it was audited with (`audit.renumbered_sets`)
+   with `RENUMBERED_SETS` in `software/recognition/recog.py`. If it says "Do not move the pin", the software has to change first.
+2. Put the five `INDEX_` lines it prints (the tag, the SHA256 of each file, the format, the hash version) into
+   `versions.env`, and the new tag into the comment above them (with today's date and the number of printings) and into step 4's table above.
+3. Open a pull request with that and nothing else. `fw-pi-install` installs the new index on a clean machine; `board` stops warning.
 
 ## Files
 
