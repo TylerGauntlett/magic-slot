@@ -16,7 +16,8 @@ jobs:
         workers: [2, 3, 4]
         again: [1, 2, 3]
     steps:
-      - run: echo "Runner: $(nproc) cores, $(lscpu | sed -n 's/^Model name: *//p' | head -1), $(lscpu | grep -i 'per core')"; free -m
+      - run: |
+          echo "Runner: $(nproc) cores, $(lscpu | sed -n 's/^Model name: *//p' | head -1), $(lscpu | grep -i 'per core')"; free -m
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
         with:
           persist-credentials: false
