@@ -258,3 +258,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0316: `T-0307.md`'s figures for the test step (1.8 times the build step, `test_build.py` as the floor) are out of date: it is about 1.65 and no single file dominates; → see `lanes/cad/findings/T-0316.md`
 - from T-0465: `HOME` over the first pocket column is no longer ruled out once this bin is the one printed → see `lanes/cad/findings/T-0465.md`
 - from T-0467: the bench step T-0464 proposed (the cart half out on the bottom level, `HOME` commanded) should end with these six steps, by someone who has only the manual → see `lanes/app/findings/T-0467.md`
+- from T-0468: B-001's stand needs no bridge. → see `lanes/vision/findings/T-0468.md`

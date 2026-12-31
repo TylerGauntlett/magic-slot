@@ -2613,3 +2613,7 @@ Smaller calls, each cheap to reverse; the finding named has the alternative and 
 | **C-2589** | When the touch that wakes the dark screen is first tried (T-0529) | On the bench in B-001, and again in the first build | Only in the first build, as asked | Delete one line; a miss would then show weeks later |
 | **C-2590** | Whether a failed screen stops the build (T-0529) | No: the phone shows the same app | Stop until it is right | One word in reading 3.7 |
 | **C-2591** | The five starts (T-0529) | With the 24 V left out, so nothing moves | As in daily use, with the machine finding home five times | One sentence |
+| **C-2592** | Dark sooner than 2 minutes (T-0530) | Home as it goes dark; the search text itself lives until the 2 minutes are over | Keep the page until 2 minutes, dark or not | One condition in `darkens()` |
+| **C-2593** | What keeps its page (T-0530) | A question at the machine, a column being changed, a tray that is out | Always Home, with the bar at the top naming the question | One function, `stays()` |
+| **C-2594** | A half-typed search or correction (T-0530) | Dropped | Kept, or longer than 2 minutes | A line in `stays()` or `forgetSearch()` |
+| **C-2595** | What the next person still finds (T-0530) | The pull list with its deck name, and the ticks in Review | Cleared as well | One line each in `forgetSearch()` |

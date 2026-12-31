@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0468: B-001's stand needs no bridge. → see `lanes/vision/findings/T-0468.md`
 - from T-0453: OP-4 is met; → see `lanes/cad/findings/T-0453.md`
 - from T-0469: B-002 step 36 (j) uses F-020 with the kit's plate and two spacers; → see `lanes/bom/findings/T-0469.md`
 - from T-0333: B-006 has the new volumes, a note that an older base still serves Part A but not the machine, and in step 3.4 a record-only reading of the snaps; → see `lanes/cad/findings/T-0333.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0520: B-002's held cart settles `look_every` and `HOME_EVERY` together; → see `lanes/sim/findings/T-0520.md`
 - from T-0523: TH-F12's note says its 20 minutes are "what the user manual's chapter 8 tells the reader"; → see `lanes/app/findings/T-0523.md`
 - from T-0309: B-006 Part A's prints stay valid. → see `lanes/cad/findings/T-0309.md`
+- from T-0530: the tower's screen in B-007 (T-0529) can check that it is on Home after 2 minutes, and that a pulled tray keeps Add cards → see `lanes/app/findings/T-0530.md`
