@@ -22,6 +22,8 @@ Rules checked (STYLE.md marks each with a tick):
     with `**Chapter check.**` or a `> OPEN:` after its last step;
   * every "step n.n" the guide mentions exists in it, every number of a list included ("steps 1.2, 1.3 and 1.4");
     a Warning's "until step n.n" names a later step;
+  * a chapter or step number that stands beside another guide's name ("chapters 19 to 21 of the user manual", "the setup
+    guide's step 3.5", "SETUP.md chapter 4") exists in the guide it names, not in the one it stands in (T-0549);
   * a range of steps is written with "to": a dash between two step numbers, or "repeat" before a step number, is an
     error (T-0206);
   * a repeat line has exactly the form `Do steps 7.1 to 7.4 twice more for <what>.` (or `and`, `once more`, `<n> more
@@ -84,6 +86,15 @@ POSITIONS = ROOT / "demo" / "cad_positions.json"
 TABLE_HEAD = re.compile(r"^\| Piece \| File name \| How many \|")
 TABLE_ROW = re.compile(r"^\| [^|]+ \| `(\w+)` \| (\d+) \|")
 TABLE_TOTAL = re.compile(r"^\| \*\*In all\*\* \|[^|]*\| \*\*(\d+)\*\* \|")
+# A number of another guide (T-0549), in the three ways the guides write it: "chapter 7 of the setup guide"; "the assembly
+# guide's chapter 1", "user manual, chapters 12 and 13", "SETUP.md chapter 4"; "as the assembly guide says at the end of its chapter 3"
+BOOKS = {"assembly guide": "ASSEMBLY.md", "setup guide": "SETUP.md", "user manual": "USER_MANUAL.md", "user guide": "USER_MANUAL.md"}
+BOOK = r"(?P<book>(?:assembly|setup|user)\s+guide|user\s+manual|(?:ASSEMBLY|SETUP|USER_MANUAL)\.md)"
+PLACE = rf"\b(?:chapters?|steps?)\s+(?P<nums>\d+(?:\.\d+[a-z]?)?(?:(?:,?\s+(?:and|or|to)\s+|,\s+)\d+(?:\.\d+[a-z]?)?)*)"
+CROSS = [re.compile(p, re.I) for p in (
+    rf"{PLACE},?\s+(?:of|in)\s+(?:the\s+)?{BOOK}",
+    rf"\b{BOOK}(?:'s|,)?\s+{PLACE}",
+    rf"\b{BOOK}[^.;:|]{{0,60}}?\bits\s+{PLACE}")]
 REPEAT = re.compile(r"^Do steps? (\d+\.\d+[a-z]?)(?: (?:and|to) (\d+\.\d+[a-z]?))? (once more|twice more|\w+ more times) for .+\.$")
 
 
@@ -216,6 +227,44 @@ def check_fields(name, st, ids, release, errors, warnings, counts):
             errors.append(f"{where}: {f}: write an open point as `OPEN`: <what> → <task>")
 
 
+def spread(text):
+    """The numbers of a list: "19 to 21" gives 19, 20 and 21; "4.1 to 4.4" the four; "4, 9 and 10" the three."""
+    out = re.findall(r"\d+(?:\.\d+)?[a-z]?", text)
+    for a, b in re.findall(r"(\d+(?:\.\d+)?) to (\d+(?:\.\d+)?)(?![\d.]*[a-z])", " ".join(text.split())):
+        head, first = a.rpartition(".")[::2]
+        if head == b.rpartition(".")[0]:
+            out += [f"{head}.{n}" if head else str(n) for n in range(int(first) + 1, int(b.rpartition(".")[2]))]
+    return sorted(set(out), key=lambda n: key(n) if "." in n else (int(n), -1, ""))
+
+
+def headings(guide, number):
+    """The headings `number` leads to in the guide's text; none when it has no such chapter or step."""
+    if "." in number:
+        return re.findall(rf"^### Step {re.escape(number)} · (.+)$", guide, re.M)
+    chapter = re.search(rf"^## {number}\. .*?(?=^## |\Z)", guide, re.M | re.S)
+    return re.findall(r"^###? (?!Step )(.+)$", chapter.group(), re.M) if chapter else []
+
+
+def cross_refs(name, text):
+    """[(guide, numbers, start, end)] for the numbers that `text`, the guide `name`, gives of another guide; the place is
+    that of the numbers. A number beside the guide's own name is its own and is left out."""
+    found = {}
+    for form in CROSS:
+        for m in form.finditer(text):
+            if "\n\n" in m.group():
+                continue
+            book = " ".join(m.group("book").split())
+            guide = BOOKS.get(book.lower(), book.upper().replace(".MD", ".md"))
+            found.setdefault(m.span("nums"), (guide, spread(m.group("nums"))))
+    return [(guide, nums, *at) for at, (guide, nums) in sorted(found.items()) if guide != name]
+
+
+def check_cross_refs(name, text, guides):
+    """Every number `name` gives of another guide leads somewhere in that guide's text (`guides`: name -> text)."""
+    return [f"{name}:{text.count(chr(10), 0, start) + 1}: names {'step' if '.' in n else 'chapter'} {n} of {guide}, which does not exist"
+            for guide, nums, start, _ in cross_refs(name, text) for n in nums if not headings(guides[guide], n)]
+
+
 def check_structure(name, lines, sts, errors):
     """Chapters, numbering, chapter checks, cross-references and repeat lines (guides with numbered chapters)."""
     nums = {s["num"] for s in sts}
@@ -249,10 +298,15 @@ def check_structure(name, lines, sts, errors):
         if not any(l.startswith("**Chapter check.**") or l.startswith("> OPEN:") for l in tail):
             errors.append(f"{name}:{start + 1}: chapter {chap} has steps but no '**Chapter check.**' "
                           "(or a '> OPEN:') after its last step")
+    elsewhere = [(a, b) for _, _, a, b in cross_refs(name, "\n".join(lines))]     # looked up there: check_cross_refs()
+    begin = 0
     for i, line in enumerate(lines, 1):
+        here, begin = begin, begin + len(line) + 1
         if STEP.match(line):
             continue
         for m in STEP_REF.finditer(line):
+            if any(a <= here + m.start(1) < b for a, b in elsewhere):
+                continue
             for ref in STEP_NUM.findall(m.group(1)):
                 if ref not in nums:
                     errors.append(f"{name}:{i}: mentions step {ref}, which does not exist")
@@ -380,6 +434,10 @@ def main(argv=None):
     argv = sys.argv[1:] if argv is None else argv
     release = "--release" in argv
     errors, warnings, ids = [], [], bom_ids()
+    guides = {name: (GUIDE / name).read_text() for name in GUIDES if (GUIDE / name).exists()}
+    if len(guides) == len(GUIDES):
+        for name in GUIDES:
+            errors += check_cross_refs(name, guides[name], guides)
     for name in GUIDES + ["STYLE.md"]:
         path = GUIDE / name
         if not path.exists():

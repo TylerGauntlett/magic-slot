@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0358: F-022 (M3 washers, 50 in the pack) is used 5 times, not 3; → see `lanes/mech/findings/T-0358.md`
 - from T-0365: F-022 is used 5 times; → see `lanes/cad/findings/T-0365.md`
 - from T-0371: the register may name P-032 in F-006's row and P-027 to P-033 elsewhere without failing the release checks. → see `lanes/sys/findings/T-0371.md`
 - from T-0375: no row for the three idler spacers; → see `lanes/docs/findings/T-0375.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0573: S-076's count from the guide is 10 in chapter 6, was 8 (53 used, 39 over); → see `lanes/docs/findings/T-0573.md`
 - from T-0551: `order-03-one-order.md` was made again, because it copies the guide's tool table (two tool lines, no row or price). → see `lanes/docs/findings/T-0551.md`
 - from T-0558: no row changes. → see `lanes/cad/findings/T-0558.md`
+- from T-0581: S-077's text and spare figures changed (edited here); → see `lanes/elec/findings/T-0581.md`

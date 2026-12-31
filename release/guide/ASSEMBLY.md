@@ -412,9 +412,9 @@ Cut the wires to these lengths. All of it is the same black wire, so keep each k
 
 | Wire | How many | Length | From | To | Used in |
 | --- | --- | --- | --- | --- | --- |
-| BL | 3 | 300 mm | a bin column's plug | the contact at the column's left | chapter 1 |
+| BL | 3 | 350 mm | a bin column's plug | the contact at the column's left | chapter 1 |
 | BR | 3 | 100 mm | a bin column's plug | the contact at the column's right | chapter 1 |
-| Return | 2 | 400 mm | the contact at the left of the Pi base, and of the base | the contact at its right | chapter 1 |
+| Return | 2 | 350 mm | the contact at the left of the Pi base, and of the base | the contact at its right | chapter 1 |
 | W15 left | 1 | 350 mm | the contact at the board base's left | the control board | chapter 1 |
 | W15 right | 1 | 250 mm | the contact at the board base's right | the control board | chapter 1 |
 | T | 2 | 700 mm | the lift tower's lid sensor | the contact at the tower's right | chapter 1 |
@@ -423,7 +423,7 @@ Cut the wires to these lengths. All of it is the same black wire, so keep each k
 | Link | 3 | 650 mm | a bin column's lid sensor | the same column's back sensor | chapter 22 |
 | R | 3 | 450 mm | a bin column's back sensor | the same column's plug | chapter 22 |
 
-That is 23 wires, 10.75 m in all `[derived: the table above]`. Eight short **bridges** of 25 mm, 0.2 m together, are cut from the same wire in
+That is 23 wires, 10.80 m in all `[derived: the table above]`. Eight short **bridges** of 25 mm, 0.2 m together, are cut from the same wire in
 step 1.10. The plugs are cut from ready-made leads:
 
 | Bought lead | How many | Where it is cut | The two pieces |
@@ -740,7 +740,7 @@ not the screw: with a toothpick, a very little inside the nut (steps 3.12, 11.7 
 | --- | --- | --- |
 | Pi base, board base, base | the plug's lead | in the groove in the floor and up the back wall |
 | Pi base, board base, base | BR | from the sleeves forward to the contact on the right, its spare in a small loop on the floor in front of the sleeves |
-| Pi base | BL and Return | along the front face of the low wall, close under its top edge, and round the front of its three posts; beside the middle post they pass over the low stop that stands there. Spare: a flat loop on the floor beside the left-hand wall |
+| Pi base | BL and Return | along the front face of the low wall, close under its top edge, and round the front of its three posts, slantwise from post to wall where there is room; beside the middle post they pass over the low stop that stands there. Spare: a flat loop on the floor beside the left-hand wall |
 | Board base | BL | as in the Pi base |
 | Board base | W15 left, W15 right | each from its contact down to the floor, forward beside the side wall, and along the foot of the front wall. Both ends hang out over the front wall, about 60 mm from its right-hand end |
 | Base | BL and Return | straight across the floor from contact to contact, spare in a flat loop, all of it in front of the groove's front end |
@@ -1349,10 +1349,10 @@ The pairs `W11` to `W14` reach the board through the cable chain of the cart. Th
 - **Parts:** 1 × cover magnet for the check (S-041)
 - **Tools:** wire stripper, steel ruler, multimeter
 - **Picture:** required (the board base's front from above: W15 left and W15 right along the foot of the front wall, their connectors at the lead `W15 TH0-COVER`) — `img/A-6.11.png`, not rendered yet
-- **Way round:** Label to label: `W10`, `W15`, `W21`, `W22` and `W23`. Within a pair, either wire goes into either connector. `W15` is the two wires W15 left and W15 right: peel them off the front wall, strip 22 mm of each and fold the bare part in half, as in step 6.2.
+- **Way round:** Label to label: `W10`, `W15`, `W21`, `W22` and `W23`. Within a pair, either wire goes into either connector. `W15` is the two wires W15 left and W15 right: peel them off the front wall, strip 33 mm of each and fold the bare part twice, in three, to 11 mm. This wire is the thinnest in the machine, so it goes in threefold, not double as in step 6.2 `[derived: 7 strands of 0.127 mm, threefold 0.27 mm²; the connector takes 0.2 mm² and more, ADR-0019 decision 3]`.
 - **Do:** Into the two open holes at each of the five leads, push the two ends of its pair and press the levers down.
 - **Check:** `W10`, adapter unplugged: lift the lead's plug out of its socket. Across its two contacts the meter beeps, and stops while you press the switch. Push the plug back in. `W15`: lift its plug out in the same way and lay the magnet on the lift tower's sensor as in chapter 1. One contact of the lead's plug beeps with one pin of the plug behind the Pi base. With the magnet on the end cap's sensor, the other contact beeps with one pin of the plug behind the last base. Push the plug back in. The trays: of the six ends outside the lift tower base, one wire of each pair beeps with one of each other pair; those three are ground `[derived: ICD-02 section 8, pins 9, 20 and 25]`. The two wires of one pair do not beep together.
-- **If not:** If `W10` never beeps, look at both lever connectors. If it does not stop, its wires are on the wrong lugs: do the check of step 0.5 again. If an end of `W15` slips out of its connector, strip 33 mm, fold it in three and push it in again: this wire is the thinnest in the machine. If a tray pair has no ground wire, look at its connectors and count its pins again as in step 6.9.
+- **If not:** If `W10` never beeps, look at both lever connectors. If it does not stop, its wires are on the wrong lugs: do the check of step 0.5 again. If an end of `W15` slips out of its connector, look whether it is folded in three and 11 mm long, squeeze it flat and push it in again until it stops. If it breaks at a fold, cut it off and strip it again. If a tray pair has no ground wire, look at its connectors and count its pins again as in step 6.9.
 
 ### Step 6.12 · Tie the wires on both sides of the ten connectors
 
@@ -2422,10 +2422,12 @@ and anything from 105 to 120 Hz is good. Too slack, and the belt jumps teeth; to
 - **Parts:** none
 - **Tools:** 2.5 mm hex key, steel ruler, calipers, scissors, two strips 2 mm wide (one of a Magic card you can spare, one of printer paper), a phone with a tuner app that shows hertz (or a luggage scale, one small clamp and a strip of scrap wood)
 - **Picture:** required (from above: the strand to pluck, at the right of the beam; at the rear, the ruler against the left column's outer face and the beam's edge; in front, the narrow strip upright between the beam's edge and the thin wall beside it; the way the beam slides) — `img/A-14.7.png`, not rendered yet
-- **Way round:** Tighten the screws until the beam slides only under a firm pull and stays where you leave it. Pull straight forward, a little at a time. After each pull, roll the plate to the front and back, and pluck the strand at the right, outside the beam, sideways in its middle. The plate is not clamped to that one. Hold the phone close to it. The holes do not set the beam square: before the last turn of the screws, a ruler sets it at the rear and a strip in front. **Rear:** stand the ruler on edge against the left column's outer face, behind the lift's home switch, and let it run out to the back over the lift plate. The beam's long edge must touch it too. It meets only the last 16 mm of the beam, too little on its own `[derived from CAD: finding T-0456]`. **Front:** lay the two narrow strips together and close the calipers on them: 0.35 to 0.45 mm is right `[derived from assumed: a card of 0.3 mm and paper of 0.1 mm for a gap of 0.4 mm; settled by the first build]`. If they read otherwise, make the strip of paper alone, in as many layers as it takes. In front of the home switch's front nut, a short bit of thin wall stands close beside the beam's left edge. Let the strip down there from above, between wall and beam. It goes in only as deep as the beam is thick. It is right when it only just slides: you feel a light drag, and it does not bend as you push. Turn the hex key by its short arm, because the nuts sit in plastic. **Without a tuner:** clamp the wood across the top of the beam's front end, hook the scale to it above the bearings, pull straight forward to 2.5 kg, and tighten.
+- **Way round:** Tighten the screws until the beam slides only under a firm pull and stays where you leave it. Pull straight forward, a little at a time. After each pull, roll the plate to the front and back, and pluck the strand at the right, outside the beam, sideways in its middle. The plate is not clamped to that one. Hold the phone close to it. The holes do not set the beam square: before the last turn of the screws, a ruler sets it at the rear and a strip in front. **Rear:** stand the ruler on edge against the left column's outer face, behind the lift's home switch, and let it run out to the back over the lift plate. The beam's long edge must touch it too. It meets only the last 16 mm of the beam, too little on its own `[derived from CAD: finding T-0456]`. **Front:** lay the two narrow strips together and close the calipers on them: 0.35 to 0.45 mm is right `[derived from assumed: a card of 0.3 mm and paper of 0.1 mm for a gap of 0.4 mm; settled by B-007, reading 1.9]`. If they read otherwise, make the strip of paper alone, in as many layers as it takes. In front of the home switch's front nut, a short bit of thin wall stands close beside the beam's left edge. Let the strip down there from above, between wall and beam. It goes in only as deep as the beam is thick. It is right when it only just slides: you feel a light drag, and it does not bend as you push. Turn the hex key by its short arm, because the nuts sit in plastic. **Without a tuner:** clamp the wood across the top of the beam's front end, hook the scale to it above the bearings, pull straight forward to 2.5 kg, and tighten.
 - **Do:** At its front end, pull the beam forward until the plucked strand sounds 110 Hz, and tighten the two screws.
 - **Check:** Pluck again with the screws tight: 105 to 120 Hz. At the rear the ruler still touches the column and the beam's edge together. In front the strip still only just slides. Take both away. The head's plate moves with the pulley, with no jump.
 - **If not:** If the note changed as you tightened, loosen the screws and set it again. If the strip drops in with no drag, the beam's front end stands too far to the right. If it does not go in, the front end stands too far to the left. Loosen the screws until the beam just turns, correct it, and listen to the note again. If it stays under 105 Hz with the beam as far forward as it goes, the belt is one tooth too long. Tape over the plate's nuts and take the plate off the carriage. Cut one tooth off one end, press it in, test it as in step 13.12, and go on from step 14.5 with the beam right back. If it is over 120 Hz with the beam right back, the belt is one tooth too short: lift the front bearings off before the compound sets, and cut a new belt of 236 teeth.
+
+**First build:** take reading 1.9 of B-007 here: write down what the calipers read on the strips you ended up using. When the two screws are tight, let the strip down in front once more, and write down whether it still only just slides.
 
 ### Step 14.8 · Screw the pick head under the mount plate
 
@@ -3357,7 +3359,7 @@ of film covers a strip of light. Hold the test strip of film flat over the ring,
 films in the channels. Nothing stands higher than the pocket's walls, and nothing loose lies on the ring. Put the test strip away with the rest
 of the film.
 
-> OPEN: the look with the lights on: a shiny card held over the photo station shows no bright stripe to the camera. The lights get their power with `W08`, and the first picture is taken in the setup guide, step 7.7, which has no such look yet → T-0414 (`W08`), `docs` (the look; proposed in finding T-0476)
+> OPEN: the look with the lights on: a shiny card held over the photo station shows no bright stripe to the camera. The lights get their power with `W08`, and the first picture is taken in chapter 7 of the setup guide, which has no such look yet → T-0414 (`W08`), `docs` (the look; proposed in finding T-0476)
 
 ## 21. Upper level: bins, clips and top segments
 <!-- source: T-0067: "upper bins, three clips each"; ADR-0016 Amendment 1, A2 ("Standing before it is fastened": the prop) and Amendment 2, B3 step 3; the input/output bin goes on the top level; the trays' wires: ICD-02 section 7 ("Tray switch wires"), findings T-0400, T-0428; the trays go in once the clips are in, and before their wires are joined, while the meter still reaches them -->

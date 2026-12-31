@@ -132,3 +132,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0373: two more M2 × 10 (F-008) and two more M2 nuts (F-009), from packs that have 43 over. → see `lanes/mech/findings/T-0373.md`
 - from T-0374: S-020 is trimmed to 175 mm, not 182 (its name and spares note); → see `lanes/mech/findings/T-0374.md`
 - from T-0362: new row: Molex 2181130204, 3 in the MVP and 1 an added column; → see `lanes/elec/findings/T-0362.md`
+- from T-0358: F-022 (M3 washers, 50 in the pack) is used 5 times, not 3; → see `lanes/mech/findings/T-0358.md`
