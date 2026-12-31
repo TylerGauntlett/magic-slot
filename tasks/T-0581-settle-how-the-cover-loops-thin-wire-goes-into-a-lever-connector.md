@@ -3,13 +3,13 @@ id: T-0581
 title: Settle how the cover loop's 28 AWG wire goes into a lever connector, and take its way round the deck wall into cable_runs.py
 lane: elec
 phase: F1
-status: todo
+status: claimed
 priority: 2
 model: opus
 depends_on: [T-0573]
 needs: none
 outputs: [docs/decisions/ADR-0019-wiring-and-protection.md, docs/interfaces/ICD-02-electrical.md, lanes/elec/scripts/cable_runs.py, release/guide/ASSEMBLY.md, human/bench/B-002-pick-rig.md, lanes/elec/findings/T-0581.md]
-claimed_by:
+claimed_by: R-20261231-0405-worker-T-0581
 ---
 
 ## Goal
