@@ -236,7 +236,36 @@ def manifest_problems(asm):
     return why
 
 
-def op3(asm):
+# OP-3's second clause (ADR-0023 Amendment 3, T-0537): a bought part inside the machine that only demo/components.json places has
+# no seat in cad's manifest, so something else must hold its place. Component -> what does. One that is not here is `not met`:
+# give it a cad reference, or a check and a line here. Parts marked `outside` (a power brick on the floor) need no seat.
+HELD = {**dict.fromkeys(("board", "pump", "valve", "tee", "pi", "vacuum-sensor", "regulator", "dc-jack", "x-home-switch"),
+                        "lanes/mech/base_layout.py"),
+        **dict.fromkeys(("valve-fitting-in", "valve-fitting-out"), "demo/tests/test_models.py"),
+        "sd-card": "the Pi it is plugged into (no check of its own)"}
+
+
+def read_page(components=None, blueprint=None):
+    """(components, same_part, problem): the bought parts demo/components.json places, and which of cad's instances is which of them."""
+    try:
+        comps = json.loads(Path(components or ROOT / "demo" / "components.json").read_text())["components"]
+        same = json.loads(Path(blueprint or ROOT / "demo" / "blueprint.json").read_text())["same_part"]
+        if not comps or not all(isinstance(e["id"], str) for e in comps):
+            raise ValueError("no components")
+        return comps, {cid: iid for iid, ids in same.items() for cid in ids}, None
+    except (OSError, ValueError, KeyError, TypeError, AttributeError) as e:
+        return [], {}, f"cannot judge demo/components.json and `same_part` in demo/blueprint.json: {type(e).__name__}: {e}"
+
+
+def names(ids, n=6):
+    return ", ".join(ids[:n]) + (" …" if len(ids) > n else "")
+
+
+def op3(asm, page=None):
+    """Every instance in cad's manifest is designed, and every bought part it does not have is held in its place (`HELD`)."""
+    comps, _, unread = page or read_page()
+    if unread:
+        return NOT, unread
     if asm is None:
         return HAND, ("needs cad's manifest: `python3 cad/build.py`, then --assembly cad/out/blueprint/assembly.json "
                       "(the workflow does this)")
@@ -246,13 +275,47 @@ def op3(asm):
     n = len(asm["instances"])
     placeholders = sorted({i["part"] for i in asm["instances"] if asm["parts"][i["part"]]["fidelity"] != "designed"})
     count = sum(1 for i in asm["instances"] if asm["parts"][i["part"]]["fidelity"] != "designed")
-    if not placeholders:
-        return MET, f"all {n} instances designed"
-    return NOT, (f"{count} of {n} instances not designed yet "
-                 f"({', '.join(placeholders[:8])}{' …' if len(placeholders) > 8 else ''})")
+    alone = [e["id"] for e in comps if not (e.get("cad") or {}).get("ref") and e.get("outside") is not True]
+    loose = [c for c in alone if c not in HELD]
+    why = []
+    if placeholders:
+        why.append(f"{count} of {n} instances not designed yet ({names(placeholders, 8)})")
+    if loose:
+        why.append(f"{len(loose)} bought parts stand only where demo/components.json puts them, and no check holds the place ({names(loose)})")
+    if why:
+        return NOT, "; ".join(why)
+    return MET, f"all {n} instances designed; the {len(alone)} bought parts that name no seat of cad's are held in place otherwise (`HELD`, ADR-0023 Amendment 3)"
 
 
-def op4(asm, register_ids):
+def page_models(asm, comps, same, register_ids):
+    """(parts placed by the page's list alone, faults, parts drawn plain over cad's model) for OP-4 (ADR-0023 Amendment 3).
+
+    A part of demo/components.json is cad's when its `cad.ref` or `same_part` names an instance of a bought part: the
+    manifest's half of OP-4 has judged that one. Any other must name a model the manifest carries, of its own register row."""
+    inst = {i.get("id"): asm["parts"][i["part"]] for i in asm["instances"]}
+    models = asm.get("models") if isinstance(asm.get("models"), dict) else {}
+    alone, no_model, no_row, over = [], [], [], []
+    for e in comps:
+        kind, _, ref = ((e.get("cad") or {}).get("ref") or "").partition(":")
+        part = inst.get(same.get(e["id"])) or (inst.get(ref) if kind == "instance" else None)
+        if part and part["kind"] == "bought":
+            if e["id"] not in same and not e.get("model"):
+                over.append(e["id"])                      # the page draws this list's plain shape as well (T-0475)
+            continue
+        alone.append(e["id"])
+        model = models.get(e.get("model"))
+        if not isinstance(model, dict):
+            no_model.append(e["id"])
+        elif model.get("bom_id") not in register_ids or model["bom_id"] != e.get("bom_id"):
+            no_row.append(e["id"])
+    return alone, no_model, no_row, over
+
+
+def op4(asm, register_ids, page=None):
+    """Every bought part has a model with a register row: cad's manifest's, and those only demo/components.json places."""
+    comps, same, unread = page or read_page()
+    if unread:
+        return NOT, unread
     if asm is None:
         return HAND, "needs cad's manifest (as OP-3)"
     bad = manifest_problems(asm)
@@ -263,15 +326,20 @@ def op4(asm, register_ids):
         return NOT, "the manifest places no bought part (a machine has motors and rails: the manifest is not read right)"
     no_model = [p for p in bought if not isinstance(asm["parts"][p].get("model"), dict)]
     no_row = [p for p in bought if p not in no_model and (asm["parts"][p]["model"].get("bom_id") or "") not in register_ids]
-    if not no_model and not no_row:
-        return MET, f"all {len(bought)} bought parts have a model and a register row"
+    alone, page_no_model, page_no_row, over = page_models(asm, comps, same, register_ids)
     why = []
     if no_model:
-        why.append(f"{len(no_model)} of {len(bought)} bought parts have no model ({', '.join(no_model[:6])}"
-                   f"{' …' if len(no_model) > 6 else ''})")
+        why.append(f"{len(no_model)} of {len(bought)} bought parts have no model ({names(no_model)})")
     if no_row:
-        why.append(f"{len(no_row)} models name no register row ({', '.join(no_row[:6])}{' …' if len(no_row) > 6 else ''})")
-    return NOT, "; ".join(why)
+        why.append(f"{len(no_row)} models name no register row ({names(no_row)})")
+    if page_no_model:
+        why.append(f"{len(page_no_model)} of {len(alone)} bought parts only demo/components.json draws have no model ({names(page_no_model)})")
+    if page_no_row:
+        why.append(f"{len(page_no_row)} parts of demo/components.json name a model that is not of their register row ({names(page_no_row)})")
+    if why:
+        return NOT, "; ".join(why)
+    return MET, (f"all {len(bought)} bought parts of cad's manifest and the {len(alone)} only demo/components.json draws have a model and a "
+                 f"register row" + (f"; drawn plain over cad's model as well: {names(over)}" if over else ""))
 
 
 def op5(components=None, blueprint=None):
@@ -648,10 +716,39 @@ def self_test():
                      "b": {"kind": "bought", "fidelity": "placeholder"},
                      "c": {"kind": "printed", "fidelity": "designed"}}}
     st, why = op3(asm)
-    assert st == NOT and "b" in why
-    st, why = op4(asm, {"S-001"})
+    assert st == NOT and "1 of 3 instances not designed yet (b)" in why, why
+    page = ([{"id": "a-1", "bom_id": "S-001", "cad": {"ref": "envelope:a"}}], {"a-1": "a"}, None)     # cad's a, by same_part
+    st, why = op4(asm, {"S-001"}, page)
     assert st == NOT and "1 of 2 bought parts have no model (b)" in why, why
-    assert op4(asm, set())[1].count("name no register row") == 1
+    assert op4(asm, set(), page)[1].count("name no register row") == 1
+    # T-0537: a part only demo/components.json places counts: in OP-4 by its model, in OP-3 by what holds its place
+    whole = {"totals": {"instances": 2}, "instances": [{"id": "a", "part": "a"}, {"id": "c", "part": "c"}], "parts": asm["parts"],
+             "models": {"kvp04": {"bom_id": "S-007"}}}
+    rows = {"S-001", "S-007"}
+    def with_part(**e):   # noqa: E306
+        got = ([*page[0], {"id": "pump", "bom_id": "S-007", **e}], page[1], None)
+        return op3(whole, got), op4(whole, rows, got)
+    assert op3(whole, page)[0] == MET and op4(whole, rows, page)[0] == MET          # without the planted part
+    assert [st for st, _ in with_part(model="kvp04")] == [MET, MET]
+    for planted in ({}, {"model": None}, {"model": "gone"}, {"cad": {"ref": "envelope:a"}}, {"cad": {"ref": "instance:c"}},
+                    {"cad": {"ref": "instance:gone"}}):                                # c is printed: cad's box, not cad's part
+        three, four = with_part(**planted)
+        assert three[0] == MET and four[0] == NOT and "1 of 1 bought parts only demo/components.json draws have no model (pump)" in four[1], (planted, four)
+    assert with_part(model="kvp04", bom_id="S-001")[1][0] == NOT                    # another part's model
+    assert op4({**whole, "models": {"kvp04": {"bom_id": "S-999"}}}, rows, ([{"id": "pump", "bom_id": "S-999", "model": "kvp04"}], {}, None))[0] == NOT
+    assert op4({k: v for k, v in whole.items() if k != "models"}, rows, ([{"id": "pump", "bom_id": "S-007", "model": "kvp04"}], {}, None))[0] == NOT
+    st, why = with_part(cad={"ref": "instance:a"})[1]                                # cad's part, drawn twice: said, not a fault
+    assert st == MET and "drawn plain over cad's model as well: pump" in why, why
+    three, four = with_part(id="fan", model="kvp04")
+    assert three[0] == NOT and "(fan)" in three[1] and four[0] == MET, three         # nothing holds its place
+    assert with_part(id="fan", model="kvp04", outside=True)[0][0] == MET
+    assert with_part(id="fan", model="kvp04", cad={"ref": "envelope:a"})[0][0] == MET
+    # ... and `HELD` names only parts of the page, held by a file that names them
+    held = {e["id"] for e in read_page()[0]}
+    for cid, by in HELD.items():
+        assert cid in held, f"HELD names {cid}, which demo/components.json does not place"
+        text = (ROOT / by).read_text() if by.endswith(".py") else None
+        assert text is None or f'"{cid}"' in text or cid.startswith("valve-fitting-") and "valve-fitting-{side}" in text, (cid, by)
     # T-0225: the fail-closed cases T-0215's finding describes, which its merge (#243) did not carry.
     import tempfile
     green = {wf: {"status": "completed", "conclusion": "success", "url": "u",
@@ -713,11 +810,20 @@ def self_test():
                 {"totals": {"instances": 2}, "instances": [{"part": "a"}], "parts": {"a": {"kind": "bought", "fidelity": "designed"}}},
                 {"totals": {"instances": 1}, "instances": [{"part": "z"}], "parts": {"a": {"kind": "bought", "fidelity": "designed"}}},
                 {"totals": {"instances": 1}, "instances": [{"part": "a"}], "parts": {"a": {"kind": "bought"}}}):
-        assert op3(bad)[0] == NOT and op4(bad, {"S-001"})[0] == NOT, bad
+        assert op3(bad)[0] == NOT and op4(bad, {"S-001"}, page)[0] == NOT, bad
+    with tempfile.TemporaryDirectory() as d:                                           # ... or a page's list that cannot
+        c, b = Path(d) / "components.json", Path(d) / "blueprint.json"
+        ok = {"components": page[0]}, {"same_part": {"a": ["a-1"]}}
+        for cdoc, bdoc in ((*ok,), ({"components": []}, ok[1]), ({}, ok[1]), ([], ok[1]), ({"components": [{}]}, ok[1]), (ok[0], {}), (ok[0], {"same_part": 3})):
+            c.write_text(json.dumps(cdoc))
+            b.write_text(json.dumps(bdoc))
+            want = MET if (cdoc, bdoc) == ok else NOT
+            assert op3(whole, read_page(c, b))[0] == want and op4(whole, rows, read_page(c, b))[0] == want, (cdoc, bdoc)
+        assert op4(whole, rows, read_page(Path(d) / "absent.json", b))[0] == NOT and op3(None, read_page(c, Path(d) / "absent.json"))[0] == NOT
     assert op3(None)[0] == HAND and op4(None, set())[0] == HAND
     printed_only = {"totals": {"instances": 1}, "instances": [{"part": "c"}],
                     "parts": {"c": {"kind": "printed", "fidelity": "designed"}}}
-    assert op3(printed_only)[0] == MET and op4(printed_only, set())[0] == NOT   # 0 of 0 bought is not met
+    assert op3(printed_only)[0] == MET and op4(printed_only, set(), page)[0] == NOT   # 0 of 0 bought is not met
     assert op3({**asm, "parts": {**asm["parts"], "b": {"kind": "bought", "fidelity": "Designed"}}})[0] == NOT
     # OP-5: a coordinate beside a cad reference, a named part without one, or a file that is absent or in another form
     with tempfile.TemporaryDirectory() as d:

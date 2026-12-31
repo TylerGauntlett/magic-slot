@@ -1,9 +1,8 @@
 """SMC KQ2T04-00A push-in union tee for 4 mm tube, as bought (ADR-0026, T-0536): register row S-014.
 
-Frame of the model: the straight way lies along x with its axis through the origin, the third mouth points up, +z. The real tee is
-30.6 long, 8.2 thick and 20.3 tall, so standing it is taller than the 37 x 25 x 10 mm room cad keeps for it lying down (STRAPS in
-cad/parts/bin_shell.py, lanes/mech/base_layout.py); ENVELOPE is that room, on whose middle the origin sits, and the third mouth stands
-10.3 out of its top. Why it is drawn standing: finding T-0536. Not drawn: the insides, lettering.
+Frame of the model: the straight way lies along x, the third mouth points up, +z, and the origin is the middle of ENVELOPE, the standing tee's
+own box: 30.6 long, 8.2 thick, 20.3 from its two buttons' lowest edge to its third mouth. The straight way's axis is AXIS_Z from the origin.
+It stands in the board deck's seat (tee_seat() in cad/parts/bin_shell.py, T-0558). Not drawn: the insides, lettering.
 """
 from build123d import Cylinder, Pos, Rot
 
@@ -14,12 +13,12 @@ L1 = 15.3            # mm middle to a button's face        [verified: CATALOGUE,
 L2 = 19.4            # mm that face to the far side        [verified: CATALOGUE, 2026-12-30] "L2 19.4"
 EAR_AT, EAR_D, EAR_HOLE, EAR_T = 5.7, 6.0, 3.2, 8.2     # mm [verified: CATALOGUE, 2026-12-30] "Q 5.7", "øO 6", "øN 3.2", "Thickness 8.2"
 PORT = 3.0           # mm                                  [verified: CATALOGUE, 2026-12-30] "Min. port size 3"
-ROOM = (37.0, 25.0, 10.0)      # mm the room cad's deck keeps [assumed], larger than the part lying down
 COLOUR = WHITE
 
-ENVELOPE = ROOM
+ENVELOPE = (round(2 * L1, 3), EAR_T, round(L1 + max(BUTTON) / 2, 3))      # mm 30.6 x 8.2 x 20.3, standing
+AXIS_Z = max(BUTTON) / 2 - ENVELOPE[2] / 2                                # -5.15
 EVIDENCE = (f"{2 * L1:g} mm long, ways {D:g}, third mouth {L1:g} from the middle, buttons {BUTTON[0]:g} x {BUTTON[1]:g}, two {EAR_HOLE:g} mm holes {2 * EAR_AT:g} apart "
-            f"[verified: {CATALOGUE}, 2026-12-30] p. 19; the button's thickness scaled off the drawing there. The box {ROOM[0]:g} x {ROOM[1]:g} x {ROOM[2]:g} is the room cad keeps, not the part")
+            f"[verified: {CATALOGUE}, 2026-12-30] p. 19; the button's thickness scaled off the drawing there")
 WAYS = [Rot(0, 90, 0) * Rot(0, 0, 90), Rot(0, -90, 0) * Rot(0, 0, 90), Rot(0, 0, 90)]    # the quarter turn lays each button's long way in the tee's own plane
 
 
@@ -45,4 +44,5 @@ def buttons():
 
 
 def bodies():
-    return {"body": (body(), COLOUR), "buttons": (buttons(), (0.84, 0.85, 0.85, 1.0))}
+    at = Pos(0, 0, AXIS_Z)
+    return {"body": (at * body(), COLOUR), "buttons": (at * buttons(), (0.84, 0.85, 0.85, 1.0))}

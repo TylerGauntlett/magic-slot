@@ -34,3 +34,5 @@ B-002 stage 1 holds the pick head by hand on P-007, which is not drawn. Since T-
 - The other undrawn rig parts (P-005: T-0528; P-006, P-008 to P-010). The head's own shape.
 
 Created by R-20261230-1337-reviewer (2026-12-30) from the review of T-0557 (#787).
+
+Note from R-20261231-0405-synthesizer (2026-12-31, C-2614): the slicer run before the order point (T-0572) does not wait for this task. If T-0572 has merged when this piece is drawn or changed, give it a volume-scaled figure marked `~` in `release/print/print-plan.md` and say in the finding that the next `print slice` run takes it over; it is a bench print for B-002, not a piece of the wall.

@@ -1,6 +1,6 @@
 # Assembly guide
 
-Status: Draft (T-0106, T-0115, T-0206, T-0257, T-0296, T-0327, T-0292, T-0345, T-0375, T-0378, T-0380, T-0385, T-0399, T-0301, T-0416, T-0409, T-0428, T-0424, T-0450, T-0461, T-0476, T-0419, T-0477, T-0503, T-0510, 2026-12-29). Chapters 1, 2, 18, 19 and 21 to 25 are written from the shell as drawn (`cad/parts/bin_shell.py`): three bin columns, two levels, the bases joined by pins and a snap latch (T-0187). Chapters 3, 7, 8 and 11 to 15 are written from the retriever as drawn (T-0168, T-0060, T-0305, T-0319, T-0338, T-0365, T-0392, T-0408), and so are 16 and 17, the cable chains (T-0406, T-0422, T-0423, T-0445). Chapters 0, 5 and 6 are written from the wiring as designed (ADR-0019, ICD-02 section 8), chapter 4 from the bases as drawn (T-0183, T-0311) and ICD-02 section 7, chapters 9 and 10 from the firmware's own route (T-0117) and what the closed machine hides (T-0300). Nothing has been printed, so every fit is `[assumed]`. Chapter 20 is written from the photo station as drawn (T-0217, T-0274, T-0472). The last chapter is open. The chapters were last numbered anew on 2026-12-27 (T-0476): the photo station, which was chapter 21, is chapter 20, before the upper level that covers it, now chapter 21; and steps 18.1 to 18.5 are 18.8 to 18.12. The same day (T-0419) steps 0.4 to 0.11 became 0.5 to 0.12, and 25.1 to 25.5 became 25.8, 25.7 and 25.10 to 25.12. Steps follow `STYLE.md` and pass `python3 lanes/docs/check_guides.py`. The wall is drawn as a starter of two columns and one column added to it (ADR-0027, T-0192); this guide builds all three at once. The top guide rail's steps follow the rail as cut per column (T-0252).
+Status: Draft (T-0106, T-0115, T-0206, T-0257, T-0296, T-0327, T-0292, T-0345, T-0375, T-0378, T-0380, T-0385, T-0399, T-0301, T-0416, T-0409, T-0428, T-0424, T-0450, T-0461, T-0476, T-0419, T-0477, T-0503, T-0510, T-0550, 2026-12-31). Chapters 1, 2, 18, 19 and 21 to 25 are written from the shell as drawn (`cad/parts/bin_shell.py`): three bin columns, two levels, the bases joined by pins and a snap latch (T-0187). Chapters 3, 7, 8 and 11 to 15 are written from the retriever as drawn (T-0168, T-0060, T-0305, T-0319, T-0338, T-0365, T-0392, T-0408), and so are 16 and 17, the cable chains (T-0406, T-0422, T-0423, T-0445). Chapters 0, 5 and 6 are written from the wiring as designed (ADR-0019, ICD-02 section 8), chapter 4 from the bases as drawn (T-0183, T-0311) and ICD-02 section 7, chapters 9 and 10 from the firmware's own route (T-0117) and what the closed machine hides (T-0300). Nothing has been printed, so every fit is `[assumed]`. Chapter 20 is written from the photo station as drawn (T-0217, T-0274, T-0472). The last chapter is open. The chapters were last numbered anew on 2026-12-27 (T-0476): the photo station, which was chapter 21, is chapter 20, before the upper level that covers it, now chapter 21; and steps 18.1 to 18.5 are 18.8 to 18.12. The same day (T-0419) steps 0.4 to 0.11 became 0.5 to 0.12, and 25.1 to 25.5 became 25.8, 25.7 and 25.10 to 25.12. Steps follow `STYLE.md` and pass `python3 lanes/docs/check_guides.py`. The wall is drawn as a starter of two columns and one column added to it (ADR-0027, T-0192); this guide builds all three at once. The top guide rail's steps follow the rail as cut per column (T-0252).
 
 ## Before you start
 <!-- source: STYLE.md (reader, directions, how to read a step); release/MANIFEST.md "How the pieces combine" steps 1-3 -->
@@ -18,15 +18,21 @@ frame, at the lift tower, 21 mm proud of their front
 `[derived from CAD: demo/cad_positions.json, "wall", "frame0", "tray0" and "screen_frame"; end cap 82 mm, T-0191]`.
 Build it on a flat table where it can stay.
 
+### The first build needs the whole repository
+<!-- source: human/bench/; lanes/qa/findings/T-0550.md; lanes/qa/RECORD.md decision 3 -->
+
+**If you are the first to build this machine, get the whole repository, not only the guides: `https://github.com/TylerGauntlett/magic-slot`, free and without an account.**
+Nobody has built it yet, so some things are tested or measured on the way, by the bench pages: B-001, B-002 and B-007 here and in the setup guide. They are
+files in the repository's folder `human/bench/`, each named by its number. Follow the guides in that same copy: the pages name their steps by number. Each page lists what it needs.
+Write what you find into the page itself, in its record tables and under **Results**: that is the one place where results are kept.
+
 ### Readings for the first build
 <!-- source: human/bench/B-007-first-build.md (chapter 1 and the table "When"); lanes/qa/findings/T-0481.md -->
 
-Nobody has built this machine yet. Some of its figures can only be read while the first one is built, each at one moment. Bench page
+Some of the machine's figures can only be read while the first one is built, each at one moment. Bench page
 B-007 has these readings, numbered 1.1, 1.2 and so on: they are the steps of that page, not of this guide. A step here that has one ends with
 a line that starts **First build:** and gives its number. Look for that line before you start a step: one reading is taken while a screw is still
 going in. A missed mark stops the build only where B-007 says "stop".
-
-> OPEN: B-007 lives in `human/bench/`, outside `release/`, so a builder holding only this folder cannot take the readings → `sys`, `qa` (with B-001 and B-002, below; proposed in finding T-0115)
 
 ### Bench first, then print the wall
 <!-- source: docs/decisions/ADR-0023-one-order-at-the-order-point.md, Decision point 5; lanes/sys/findings/T-0118.md -->
@@ -34,8 +40,6 @@ going in. A missed mark stops the build only where B-007 says "stop".
 Run the two bench tests before you print the wall. B-001 tests the camera and lights; B-002 tests the pick head, the
 pump and the lift on a few small printed parts. If a test fails, the fix costs a bought part, not a week of printing
 the wall's printed pieces (the table below counts them).
-
-> OPEN: the bench procedures B-001 and B-002 live in `human/bench/`, outside `release/`, so a builder holding only this folder cannot run them → `sys`, `qa` (proposed in finding T-0115)
 
 ### What you need on the table
 <!-- source: release/bom/bom.csv; release/print/print-plan.md, made by cad/print_set.py (T-0473, T-0506) -->
@@ -164,8 +168,9 @@ bars, and the lift screw is cut shorter: see "Cut the bought metal" below.
 | Baking paper, one sheet; and a stack of books about 200 mm high | The paper spreads the strips' light (chapter 20). The books hold the camera bin up while its wires are joined (step 18.5) | ICD-06 section 1 (P-002); finding T-0476 |
 | Tin snips | Cutting the shim strip from the roll (S-071) | finding T-0205 |
 | Two sewing needles | Reaching the contacts inside a sensor's plug or socket with the multimeter (chapters 1, 2 and 22) | finding T-0385 |
-| A steel ruler, 300 mm or longer, and a fine marker | Marking the cuts and the lift plate's holes; the straight edge the calipers measure from (steps 2.5 and 3.7); the switches' and power wires (chapters 0, 5 and 18); the camera's cable (chapter 18); the paper and the film (chapter 20); the sensors' wires (chapters 1, 22 and 24); the filament (chapters 17 and 19); the switch wires and the air tube (chapter 16); the room in front of the trays' wires (chapter 21); setting the rail keepers (chapter 23); the reach belt (chapter 13) and the beam (chapter 14); where the mast stands while the lift's home switch is set (chapter 25); the marker also numbers the switches (chapter 0) | findings T-0147, T-0205, T-0330 |
+| A steel ruler, 300 mm or longer, and a fine marker | Marking the cuts and the lift plate's holes; the straight edge the calipers measure from (steps 2.5 and 3.7); the switches' and power wires (chapters 0, 5 and 18); the camera's cable (chapter 18); the paper and the film (chapter 20); the sensors' wires (chapters 1, 22 and 24); the filament (chapters 17 and 19); the switch wires and the air tube (chapter 16); the room in front of the trays' wires (chapter 21); setting the rail keepers (chapter 23); the reach belt (chapter 13) and the beam (chapter 14); where the mast stands while the lift's home switch is set (chapter 25); the marker, a permanent one, also numbers the switches (chapter 0) and writes the wire labels (chapters 0, 5, 6, 7, 16, 18 and 19) | findings T-0147, T-0205, T-0330 |
 | A card strip: 10 mm wide and as long as the card, cut from a Magic card you can spare; and a paper strip: 10 mm wide and 180 mm long, cut from printer paper | Setting the home switch in the lift tower base (steps 18.9 and 18.10). A whole card does not fit there | ICD-01 section 6, X home row; findings T-0373, T-0380 |
+| A laser printer, only if you have one | Printing the wire labels instead of writing them (step 0.8). The marker does as well | finding T-0551 |
 | Two pieces of printer filament, 1.75 mm thick, 600 mm and 300 mm long, cut from any spool | 600 mm: pulling the cart's cables under the two decks (chapter 17). 300 mm: pulling the tray switches' wires through the input/output bin (chapter 19) | findings T-0424, T-0415 |
 | A strip of printer paper, about 15 mm wide and 60 mm long | Setting the screw behind the top guide rail (chapter 24) | finding T-0328 |
 | Two narrow strips, each 2 mm wide and about 60 mm long: one cut from a Magic card you can spare, one from printer paper | Laid together they are 0.4 mm thick and set the beam square (step 14.7) | ADR-0016 Amendment 3, "Square"; finding T-0456 |
@@ -336,12 +341,12 @@ The lengths and distances in the two tables above and in steps 0.2, 0.7, 1.1, 1.
 ### Step 0.8 · Stick the labels on the pairs
 
 - **Parts:** wire labels (S-069)
-- **Tools:** none
-- **Picture:** none needed
-- **Way round:** One label round both wires of a pair, about 50 mm from the switch, and one near the free ends. The three tray switches get only the one near the switch: their free ends are pulled through a narrow way in chapter 19 and get theirs after it. The three pairs of 600 mm get one near each end. Print or write the text from the table above.
-- **Do:** At both ends of each pair but the three tray switches', wrap the pair's label round its two wires.
-- **Check:** Eleven pairs with nineteen labels, not counting the light strips': the three tray switches have one each. The length of each pair fits its label.
-- **If not:** If you are not sure which pair is which, measure it. The three loose pairs of 600 mm may be swapped. `W11` and `W12` are equally long too, but they may not: `W12` is the pair on the switch marked `Z`.
+- **Tools:** fine marker
+- **Picture:** required (a label lying flat, white part at the bottom, one line of text at the top edge of the white, next to the clear part; beside it the same label round a pair, the text showing through the clear) — `img/A-0.8.png`, not rendered yet
+- **Way round:** Each label is a white part to write on and a longer clear part. They are made for thicker cables: on these wires the white goes round more than twice and covers its own text, all but the last turn. So write **one line only, in the white, within 4 mm of the edge where the clear part begins**, along that edge, with letters 2 to 3 mm high `[derived: finding T-0551]`. The text is the first column of the table above. Write with a permanent marker and let it dry. With a laser printer you can print the sheets instead, in 7 point type at the same place; the maker's page has a Word template. They are not made for an inkjet printer `[verified: https://mr-label.com/product/mr-label-self-laminating-wrap-around-cable-labels-us-letter-sheets-letter-sheet-laser-printer-only-for-wire-marking-identification, 2026-12-29, "Laser Printer Only", "A fine permanent marker is a necessity"]`. Lay the pair's two wires side by side on the sticky side, along the white edge farthest from the clear part. Roll the white on first and the clear part over it, tight, with the text facing out. `W11` to `W14` get one label about 50 mm from the switch and one near the free ends, and the three pairs of 600 mm one near each end. `W10` gets only the one near its free ends: beside its switch the wires lie in a place too narrow for a label. The three tray switches get only the one near the switch: their free ends are pulled through a narrow way in chapter 19 and get theirs after it.
+- **Do:** At each of these places, wrap the pair's label round its two wires.
+- **Check:** You can read the whole text on every label through the clear part. There are eleven pairs with eighteen labels, not counting the light strips': `W10` and the three tray switches have one each. The length of each pair fits its label.
+- **If not:** If white covers the text, peel the label off and make a new one, with the text closer to the clear part: the sheets have far more labels than you need. If you are not sure which pair is which, measure it. The three loose pairs of 600 mm may be swapped. `W11` and `W12` are equally long too, but they may not: `W12` is the pair on the switch marked `Z`.
 
 ### Step 0.9 · Cut two pieces of light strip
 
@@ -377,9 +382,9 @@ The lengths and distances in the two tables above and in steps 0.2, 0.7, 1.1, 1.
 ### Step 0.12 · Mark the plus wire of each light strip
 
 - **Parts:** polyimide tape (S- not allocated), wire labels (S-069)
-- **Tools:** scissors
+- **Tools:** scissors, fine marker
 - **Picture:** required (a strip with its two wires: a flag of tape near the free end of the wire from the pad marked +) — `img/A-0.12.png`, not rendered yet
-- **Way round:** Both wires are black. The one on the pad marked + gets a flag of tape about 30 mm from its free end. Round both wires goes a label, `W09 5V-LIGHT`, about 100 mm from the free ends.
+- **Way round:** Both wires are black. The one on the pad marked + gets a flag of tape about 30 mm from its free end. Round both wires goes a label made as in step 0.8, `W09 5V-LIGHT`, about 100 mm from the free ends.
 - **Do:** Around the plus wire of each strip, fold a small flag of tape.
 - **Check:** Follow each flagged wire back to the strip: it ends on the pad marked +.
 - **If not:** Peel the flag off and put it on the other wire. A strip joined the wrong way round stays dark.
@@ -1061,7 +1066,7 @@ empty, and so is the floor under both decks, but for the two loops of ties. Behi
 <!-- source: ADR-0019 decisions 1, 2, 3 and 8; ICD-02 sections 7 (jack, fuse holder, wire notches, floor wire lane) and 8 (W01; "Plus and minus at the board"); findings T-0183, T-0243, T-0378, T-0400; cad/parts/bin_shell.py JACK, JACK_BODY, FUSE, WIRE_NOTCH -->
 
 Parts for this chapter: 1 power jack, 1 fuse holder, 1 fuse, red and black 18 AWG wire, 1 lever connector, 1 wire label, 1
-24 V adapter with its mains cord. Tools: scissors, steel ruler, wire stripper, small flat screwdriver, multimeter.
+24 V adapter with its mains cord. Tools: scissors, steel ruler, wire stripper, small flat screwdriver, multimeter, fine marker.
 
 The 24 V come in at the jack in the lift tower base's outer wall. The red wire goes through the fuse, both wires run along the
 floor to the control board in the board base. Nothing here is soldered. All three bases are still open from above.
@@ -1144,9 +1149,9 @@ can see how far the wire goes. It takes 11 mm of bare wire
 ### Step 5.8 · Lay both wires along the front of the floor to the board base
 
 - **Parts:** 1 × wire label (S-069)
-- **Tools:** none
+- **Tools:** fine marker
 - **Picture:** required (from above: through the notch, along the front wall of the Pi base, through the next notch, along the front of the board base) — `img/A-5.8.png`, not rendered yet
-- **Way round:** Low in each side wall between two bases is a notch, a little behind the front wall. In the bases the wires lie against the front wall, in front of everything that stands there. The label reads `W01 24V`.
+- **Way round:** Low in each side wall between two bases is a notch, a little behind the front wall. In the bases the wires lie against the front wall, in front of everything that stands there. The label reads `W01 24V`; make it as in step 0.8 and put it round both wires near their free ends.
 - **Do:** From the lift tower base, lead both wires through the two notches and along the front walls, into the board base.
 - **Check:** Both free ends come up in the board base and reach the board's left end. No wire crosses the middle of a base, where the cables of the cart will run.
 - **If not:** If they are too short, look for a loop beside the fuse holder and pull it straight.
@@ -1200,7 +1205,7 @@ lever connector, both notches, the board's rear screw. Follow the black one: jac
 <!-- source: ADR-0019 decisions 2, 3 and 5 (its table of joins); ICD-02 sections 2, 3, 7 and 8 (W07 to W15, W21 to W23; "Plus and minus at the board"); findings T-0243, T-0378, T-0400, T-0416; cad/parts/bin_shell.py XHOME, WIRE_NOTCH, LEVER_RACKS -->
 
 Parts for this chapter: 6 two-pin leads, 1 five-pin lead, 6 jumper wires, 22 lever connectors, wire labels, polyimide tape,
-10 cable ties, 1 cover magnet for a check, and the three pairs of 600 mm from chapter 0. Tools: scissors, steel ruler, wire stripper, multimeter.
+10 cable ties, 1 cover magnet for a check, and the three pairs of 600 mm from chapter 0. Tools: scissors, steel ruler, wire stripper, multimeter, fine marker.
 
 **The adapter stays unplugged through this whole chapter.**
 
@@ -1310,9 +1315,9 @@ The pairs `W11` to `W14` reach the board through the cable chain of the cart. Th
 ### Step 6.8 · Stick a label on every lead, and a + on two wires
 
 - **Parts:** wire labels (S-069)
-- **Tools:** none
+- **Tools:** fine marker
 - **Picture:** required (the sockets `FAN0` and `FAN1` from above: the printed + at the left of each, and the label + on the wire at that side) — `img/A-6.8.png`, not rendered yet
-- **Way round:** The text is the first column of the table above; the lead's socket says which. On the five-pin lead, one label round the wires 1 and 2 (`W13`) and one round 3 and 5 (`W14`). Two jumper wires make one pair. At `FAN0` and `FAN1` the board prints a + at the left of the name and a − at the right: the wire on the side of the + is plus. Go by the print, not by the wires' colours.
+- **Way round:** Make the labels as in step 0.8, the ones with + too. The text is the first column of the table above; the lead's socket says which. On the five-pin lead, one label round the wires 1 and 2 (`W13`) and one round 3 and 5 (`W14`). Two jumper wires make one pair. At `FAN0` and `FAN1` the board prints a + at the left of the name and a − at the right: the wire on the side of the + is plus. Go by the print, not by the wires' colours.
 - **Warning:** Look at the + and − of that socket's own name. Between `FAN2` and `FAN0` the marks of both stand side by side. `FAN0` and `FAN1` carry 24 V later, so no switch may ever be joined to them.
 - **Do:** Wrap each pair's label round its two wires, and a label with + round the plus wire at `FAN0` and at `FAN1`.
 - **Check:** Eleven pair labels: W07, W08, W10 to W15 and W21 to W23. Two wires carry a +, each at the left contact of its socket.
@@ -1493,9 +1498,9 @@ The figures of steps 7.4 to 7.6 are design values that nobody has tried yet
 ### Step 7.12 · Plug a motor cable into the lift motor and the track motor
 
 - **Parts:** 2 × motor cable of 2 m (S-064), wire labels (S-069), polyimide tape (S-085)
-- **Tools:** scissors
+- **Tools:** scissors, fine marker
 - **Picture:** required (from the front: the lift motor's cable under the stem and the rear wheels to the front of the slot beside the loop arm, the track motor's cable; the coils on the arm) — `img/A-7.12.png`, not rendered yet
-- **Way round:** The six-pin end goes to the motor. Label both ends of the lift motor's cable `W04 ZAM` and of the track motor's `W03 XM`. The lift motor's cable runs to the right under the bridge's stem and behind the rear wheels' lower edges, in front of the loop arm's post, and up at the front of the slot between post and track motor. Do not lead it back through the slot. Tape it to the bridge's front at two places, so that it cannot hang forward where the rail will come.
+- **Way round:** The six-pin end goes to the motor. Label both ends of the lift motor's cable `W04 ZAM` and of the track motor's `W03 XM`, as in step 0.8. The lift motor's cable runs to the right under the bridge's stem and behind the rear wheels' lower edges, in front of the loop arm's post, and up at the front of the slot between post and track motor. Do not lead it back through the slot. Tape it to the bridge's front at two places, so that it cannot hang forward where the rail will come.
 - **Do:** Push one cable's six-pin plug into each motor's socket, and lay both cables to the loop arm.
 - **Check:** Both plugs hold when you pull lightly. All wheels spin without touching a cable. Coil both cables and the pair `W14`, and tape the coils on top of the loop arm: they wait there until chapter 16.
 - **If not:** If a plug does not fit, turn it over. If it fits neither way, stop there: `OPEN`: the maker does not name the motors' socket → `elec` (ADR-0019 decision 3)
@@ -2625,7 +2630,7 @@ back of the beam. Nothing touches, the belt stays in its channels, and the beari
 ## 16. The small cable chain; the cables on the lift and over the cart
 <!-- source: ICD-02 section 4 (both loops, the way over the cart, the way on the lift, "What holds it", the lengths); findings T-0406, T-0422, T-0423, T-0445, T-0424 (the order), T-0443 (what holds the cables), T-0450; cad/parts/_loops.py, loop_arm.py, track_motor_mount.py cable_tab(), mast_loop_foot.py, reach_motor_mount.py, beam_root.py cable_post() and corner_slot(); lanes/elec/scripts/cable_runs.py WAY, LIFT_WAY, TO_HOMES, TO_Y_HOME; finding T-0442 (the three wires at the ear) -->
 
-Parts for this chapter: 1 large cable chain, 1 small cable chain, 1 motor cable, 1 air tube, 11 cable ties, wire labels, polyimide tape. Tools: scissors, steel ruler, calipers.
+Parts for this chapter: 1 large cable chain, 1 small cable chain, 1 motor cable, 1 air tube, 11 cable ties, wire labels, polyimide tape. Tools: scissors, steel ruler, calipers, fine marker.
 
 **The adapter and the Pi's supply stay unplugged through this chapter and the next.**
 
@@ -2677,9 +2682,9 @@ the cables go this way:
 ### Step 16.2 · Plug a motor cable into the reach motor
 
 - **Parts:** 1 × motor cable of 2 m (S-064), wire labels (S-069)
-- **Tools:** none
+- **Tools:** fine marker
 - **Picture:** required (the reach motor from behind, the plug in the socket at its lower end) — `img/A-16.2.png`, not rendered yet
-- **Way round:** The six-pin end goes to the motor. Label both ends `W05 YM`. The socket is at the back, at the motor's lower end.
+- **Way round:** The six-pin end goes to the motor. Label both ends `W05 YM`, as in step 0.8. The socket is at the back, at the motor's lower end.
 - **Do:** At the back of the reach motor, push the cable's six-pin plug into the socket.
 - **Check:** The plug holds when you pull lightly.
 - **If not:** If it does not fit, do as in step 7.12.
@@ -2931,7 +2936,7 @@ regulator still have open connectors. Roll the cart into the lift tower base and
 
 Parts for this chapter: 1 camera bin, 2 bins, 1 lift tower segment, 1 end cap segment, red and black 18 AWG wire, 1 wire label, the
 camera's flat cable, the 2 light strips from chapter 0, 2 lever connectors for three wires. Tools: scissors, steel ruler, wire stripper, small flat
-screwdriver, 1.5 mm hex key, card strip, paper strip, a stack of books about 200 mm high.
+screwdriver, 1.5 mm hex key, fine marker, card strip, paper strip, a stack of books about 200 mm high.
 
 The camera and its lights stand in the camera bin, and their cable and wires go down through a slot in its floor into the Pi base. Join them
 before the bin is down: afterward no hand reaches the Pi's camera socket or the regulator. Both adapters stay unplugged.
@@ -2941,9 +2946,9 @@ Keep the input/output bin, the one with three tray openings, for chapters 19 and
 ### Step 18.1 · Cut one red and one black wire for the lights
 
 - **Parts:** the rest of the red 18 AWG wire (S-066) and of the black (S-067), 1 × wire label (S-069)
-- **Tools:** scissors, steel ruler, wire stripper
+- **Tools:** scissors, steel ruler, wire stripper, fine marker
 - **Picture:** none needed
-- **Way round:** Strip 6 mm at one end of each wire, for a screw terminal, and 11 mm at the other, for a lever connector. Write `W09 5V-LIGHT` on the label and put it round both wires near the 11 mm ends.
+- **Way round:** Strip 6 mm at one end of each wire, for a screw terminal, and 11 mm at the other, for a lever connector. Make a label `W09 5V-LIGHT` as in step 0.8 and put it round both wires near the 11 mm ends.
 - **Do:** Cut one red and one black wire, each 150 mm long, and strip both ends of each.
 - **Check:** Side by side the two are equally long, with the short bare ends together. No strand stands out sideways.
 - **If not:** If strands came off with the insulation, cut the end off and strip it again with the next larger notch.
@@ -3155,9 +3160,9 @@ Nobody has printed this bin or tried these steps yet.
 ### Step 19.6 · Strip the pair's free ends and label them
 
 - **Parts:** wire labels (S-069)
-- **Tools:** wire stripper
+- **Tools:** wire stripper, fine marker
 - **Picture:** none needed
-- **Way round:** Take the tape and the filament off first. Read the text from the label near the switch. The new label goes about 30 mm from the ends.
+- **Way round:** Take the tape and the filament off first. Read the text from the label near the switch. Make the new label as in step 0.8; it goes about 30 mm from the ends.
 - **Do:** Strip 11 mm off both free ends and wrap the pair's label round the two wires.
 - **Check:** With the meter on the two ends, it is silent, and beeps while you press the lever. The labels at both ends of the pair say the same.
 - **If not:** If the labels differ, follow the pair back to its switch and correct the new one. If the meter stays silent, a wire has come off its lug: pull the pair back out and do step 0.6 again.

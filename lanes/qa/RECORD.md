@@ -3,6 +3,8 @@
 Status: Proposed
 Reviewed by Tyler: no (ticked in `human/GATES.md`; nothing waits on it)
 
+> **Status note (R-20261231-0405-synthesizer, 2026-12-31, night UTC).** Merged: T-0525, T-0527, T-0529, T-0531. **No headline changed; no pass mark moved for the first build.** B-002 has step 58 (a card picked off its pile's middle, the rig's spacers in place of a stalled cart) and B-007 counts real stalls in step 4.3; together they settle `HOME_EVERY` and `_TRACK.look_every`. B-007 has readings 1.9 (the strip that squares the beam) and 3.7 (the tower's screen, TH-F18); TH-F12 is 20 minutes up to three columns and 26 at four. B-002 step 11b touches a slope in the rig's own test pocket (P-005, drawn by T-0528). B-001 steps 13 to 18 run the machine's own `screen.py` under `cage`; TH-E2 (b) asks one touch to wake the screen, 5 of 5; TH-R6 is stricter than meant (T-0544, vision). `release checks` check 7 holds the calibration figures quoted on `thresholds.md`, B-002, B-006, B-007 and ICD-03 to ICD-03 section 6 (b) and `JOINT_STOPS`. **Ready: T-0550 (P2: the cold read waits on it), T-0574 (B-006 and the drawn plug's pocket), T-0576 (the calibration's minutes held by the check), T-0578 (the machine's lip in B-002).** Waiting: T-0570 (the cold read; after T-0549, T-0550, T-0551, T-0581).
+
 > **Status note (R-20261230-1704-synthesizer, 2026-12-30, evening).** No qa task merged; T-0525 is in review (#799). **No headline changed.** Bench pages changed by other lanes: B-002 step 1 asks for the pump's five wires, step 3 has states A, B and C with a record row (T-0556), step 36 has a line (k) for the jack (T-0552); B-006 has a look at the teeth in step 3.5 and a new step 4.12 in Part C (TH-J2t, T-0515). B-002's hand rig has nothing that stops the plunger until P-007 is drawn (T-0568, cad), and B-002 is to refuse a head printed before T-0557. Ready: T-0527, T-0529, T-0531, T-0550.
 
 > **Status note (R-20261230-0641-synthesizer, 2026-12-30, morning).** No qa task merged. **No headline changed.** Other lanes' merges touched qa's pages: B-007 step 3.4 and TH-F14 say 11 minutes (T-0507); B-001 rows A3 and A4 have a sentence more (T-0508); B-006 step 4.11 and TH-J2s are new (T-0509); B-002 step 45 reads VXB's plate (T-0539). No pass mark moved. `release_checks.py`'s self-test looks for its planted tag in the assembly guide. In the inbox, no task: one unused row of `OLD_TAGS`, this report's bench table (B-002 lacks P-005 to P-010, T-0528), B-002 step 45 (b)'s wording. Ready: T-0525, T-0527, T-0529, T-0531, T-0550 (the bench pages where a reader of `release/` can open them; worth having before OP-11's cold read).
@@ -226,7 +228,8 @@ this report adds is in bold):
 3. A cold read of the guides: an agent session **given only the `release/` folder, with no access to the rest of the
    repository**, follows the three guides on paper and lists every step it could not carry out. **A blocking gap is
    a step that cannot be done from the words, part IDs and tools on the page.** Pass: none. (Before the order, at
-   G3, the same reader runs a narrower read, OP-11: only missing parts and tools count.)
+   G3, the same reader runs a narrower read, OP-11: only missing parts and tools count.) The bench pages in
+   `human/bench/` are not given, and a step that sends the first builder to one is not a gap: point 2 below (T-0550).
 4. Your build at G4 from the draft guide, with every stumble logged in `human/bench/`, and each stumble closed.
 5. The 3D demo matches the release and every lane report is ticked by you and matches what was built.
 
@@ -239,6 +242,11 @@ under `release/guide/` or `release/bom/` before the declaration.
 2. **What it is given.** A copy of the `release/` folder at the commit, and this procedure. Nothing else: no other
    path of the repository, no web. In practice: `git archive <sha> release | tar -x -C /tmp/cold` and the reader
    opens files only under `/tmp/cold/release`.
+   **What the reader does not get, and does not count (T-0550):** the bench pages B-001, B-002 and B-007. The assembly and setup
+   guides say at their start that the first build needs the whole repository, and where to get it. So a `First build:` line, or a sentence
+   that sends the reader to a bench page, is not a gap as long as that notice stands there; a part or tool that the *guide's own*
+   step needs still counts. The bench pages' parts are held by `release checks` (check 2: every `S-`, `P-` and `F-` ID under `human/bench/`
+   has a row); their tools stand on each page. Any other file outside `release/` that a step cannot do without is a gap.
 3. **What it reads.** `guide/ASSEMBLY.md`, then `guide/SETUP.md`, then `guide/USER_MANUAL.md`, every step in order.
    For each step it lists every part (by ID or by name), every tool and every consumable the step needs.
 4. **What it checks, and only this.** Each part named by ID has a row in `bom/bom.csv` or `print/print-plan.md`;

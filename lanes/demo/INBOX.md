@@ -2,10 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0427: three new pictures, `A-8.10` to `A-8.12`; → see `lanes/docs/findings/T-0427.md`
-- from T-0428: pictures `A-15.*` are new ones, and the old `A-15.*` are `A-16.*` → see `lanes/docs/findings/T-0428.md`
-- from T-0441: `demo/play/README.md` still says that Review's confirm, corrections and exports are missing; → see `lanes/app/findings/T-0441.md`
-- from T-0445: the two loops' end points in `components.json` moved with cad's chains; → see `lanes/cad/findings/T-0445.md`
 - from T-0196: the page reads the roles from the twin, so pocket 2 shows as scratch and 9 as storage, and a dig stays on its level; → see `lanes/sim/findings/T-0196.md`
 - from T-0197: `components.json` `display-cable` says "route 377 mm with the bends"; → see `lanes/cad/findings/T-0197.md`
 - from T-0437: `demo.yml`'s `build` may take 35 min (was 20): run 51708749655 was cancelled at 20, in the tests, with nothing failed, and run 51715701075 took 28 min, 25 of them tests; → see `lanes/demo/findings/T-0437.md`
@@ -62,3 +58,7 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0530: the playground's machine screen goes back to Home after 2 minutes too, since it is the same page → see `lanes/app/findings/T-0530.md`
 - from T-0565: one line under `excluded` in `demo/components.json`, "alternative part", as S-031 has → see `lanes/bom/findings/T-0565.md`
 - from T-0573: pictures to render: new `A-1.7`, `A-2.11`, `A-6.11`, `A-24.10` (was `A-24.11`), `A-24.11` (the pocket), `U-13.8`, `U-16.5`, `U-16.12`; → see `lanes/docs/findings/T-0573.md`
+- from T-0537: a new bought part in `demo/components.json` needs a model before the order point (OP-4). → see `lanes/sys/findings/T-0537.md`
+- from T-0538: nothing changes. → see `lanes/fw/findings/T-0538.md`
+- from T-0551: step 0.8 needs a picture now, `A-0.8.png`: the label flat with its line of text at the clear part's edge, and the same label round a pair → see `lanes/docs/findings/T-0551.md`
+- from T-0558: done here: tee, `w-loop-beam` and the end of `w-way-lift` in `components.json`, one test's stretch, two lines out of the report and one in. → see `lanes/cad/findings/T-0558.md`

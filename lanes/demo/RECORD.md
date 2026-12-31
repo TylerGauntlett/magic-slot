@@ -3,6 +3,8 @@
 Status: Proposed
 Reviewed by Tyler: no (ticked in `human/GATES.md`; nothing waits on it)
 
+> **Status note (R-20261231-0405-synthesizer, 2026-12-31, night UTC).** Merged: T-0526. **No headline changed.** `demo/preview.py` stops the page's draw loop, draws each pose once and takes the picture of that still frame; a picture that fails names itself. **Proved on `main`: nine `demo` runs in a row green from the merge on, `pictures` included (newest 52885894247 at caa7b664).** The bases' wire channels and the plug's pocket are drawn (T-0309), so the line under "What it does not show yet" now names only the pump's seat. From T-0573 (docs): eleven pictures of the guides' new steps are named and not rendered (inbox, proposed). Ready: T-0563 (P2: the round fitting and tee, which the order point waits on), T-0560, T-0564.
+
 > **Status note (R-20261230-1704-synthesizer, 2026-12-30, evening).** Merged: T-0536, T-0555. **No headline changed; headline decision 1 is now fully shown.** The six air parts are models in `cad/bought/`, so all 55 bought parts the page places are drawn as they are, and the list under "Part of a headline decision" is empty in the form `meta/order_point.py` reads. The valve's two fittings (S-090) stand in its ports and are out of `excluded`. T-0559 is dropped: T-0554 (sim) put the cup switch, the one spring and the tray switches where cad has them. In progress: T-0526 (#800). Ready: T-0560 (`W08` at the regulator's ends), T-0563 (the round type of fitting and tee), T-0564 (the fixed tubes against cad's solids in CI). The look's 5 mm out of the tower is in the twin's clock and not in `Twin.path`, so the page does not draw it.
 
 > **Status note (R-20261230-0641-synthesizer, 2026-12-30, morning).** Merged: T-0524, T-0535. **No headline changed.** The page stores each corner once in 16 bits on a 0.005 mm grid (`page_mesh()`, `meshGeo()`), keeps every triangle, and stands at 1.87 of ADR-0026's 3 MB; the build warns on a pull request below 300,000 bytes left. Seven boards and power parts are models in `cad/bought/` read from the makers' drawings (49 of 55 bought parts are models); `demo/build.py --check` holds 60 kB to the part. The microSD card sits in the Pi's slot and the 24 V adapter is turned so its lead reaches the jack. **The six air parts are T-0536 (in review #775); it must empty this report's list under "Part of a headline decision" or write "None.", keep both labels (T-0512), place S-090 and correct the eight wheels' tags.** The sweep in CI still takes each bought part as its box: T-0554 (sim, new). Run 52690469433 was red in `pictures` only (T-0526). Ready: T-0526.
@@ -249,8 +251,8 @@ Checked line by line against `main` on 2026-12-29 (T-0504).
 
 - The cup's fitting and the tee are drawn with SMC's oval release buttons; the numbers bought are its round type (finding T-0555, proposed).
 - The pump's ports and the lengths of its parts are `[assumed]` until B-002: its maker publishes the outside box only (T-0536).
-- The tee stands on the deck, 10.3 mm higher than the room cad and the collision sweep keep for it; nothing moves there. How it is
-  held, and how the tube turns into the fitting on the head, are not drawn by cad (finding T-0536).
+- The beam's tube loop does not roll: its big turn is drawn where it is with the head at the front, so with the head at home its right side is
+  drawn longer than the tube is (finding T-0558).
 - Heights on the control board, the DC jack's body and the Pi's microSD slot are `[assumed]` in their models: no page read gives them (T-0535).
 - The lights regulator's DIN-rail feet and the Pi's sockets stand outside the boxes the collision sweep keeps for them, by up to 3.9 mm
   (finding T-0535: no move comes near either).
@@ -262,7 +264,7 @@ Checked line by line against `main` on 2026-12-29 (T-0504).
   finding T-0475).
 - Screws, nuts, ties, small connectors and the spare length of the USB cable: left out by name, each with its reason, in
   `demo/components.json`. A pair of wires is one line.
-- The cover wire's channels in the bases (T-0309, waits on B-006 Part A) and the pump's seat (T-0413, waits on B-002).
+- The pump's seat (T-0413, waits on B-002). The cover wire's channels in the bases and the plug's pocket are drawn since T-0309.
 - The collision sweep moves the parts, not the wires and tubes on the retriever; `lanes/elec/scripts/cable_runs.py`
   checks the cables' ways (proposed, finding T-0222).
 
@@ -291,7 +293,7 @@ BOM coverage check or the conflicts list; moving the positions out of the repo's
   owners fails too (T-0504). Since T-0111 the
   `demo` workflow runs every test in `demo/tests`, including the page in headless Chromium: no console error, and a
   real click on a bought part and on a printed piece identifies it.
-- 49 of 89 envelopes rest on a looked-up page (`[verified`); 40 are `[assumed]` (T-0111: every `[verified]` tag now cites the page and the date, and a test holds this sentence to the file). No position is proven: nothing has been built.
+- 50 of 89 envelopes rest on a looked-up page (`[verified`); 39 are `[assumed]` (T-0111: every `[verified]` tag now cites the page and the date, and a test holds this sentence to the file). No position is proven: nothing has been built.
 
 ## Judgment calls
 

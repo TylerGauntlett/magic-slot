@@ -2,8 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0310: leave 30 mm of slack in the loop's wires where they go from the base into a joint frame's post, and do not glue them into the post: the frame moves 27 mm with its wires on → see `lanes/cad/findings/T-0310.md`
-- from T-0336: the lift's stall is computed from `lift_current.py` in mech's checks now; → see `lanes/mech/findings/T-0336.md`
 - from T-0327: ICD-02 section 6 says every reed's leads are cut to 60 mm; → see `lanes/docs/findings/T-0327.md`
 - from T-0332: the loop's wires stay in the strut's channel and pass under the joint. → see `lanes/cad/findings/T-0332.md`
 - from T-0162: T-0300 should also say how the Pi's card slot is reached (step 2.4) and whether a light on the Pi or the board can be seen → see `lanes/docs/findings/T-0162.md`
@@ -62,3 +60,5 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0309: `cable_runs.py` reads the base's channels and the pocket from cad; → see `lanes/cad/findings/T-0309.md`
 - from T-0565: ICD-02 section 8's state C names S-091 and its two connectors; → see `lanes/bom/findings/T-0565.md`
 - from T-0573: `cable_runs.py` and ICD-02 section 6 take BL and Return straight across the floor; → see `lanes/docs/findings/T-0573.md`
+- from T-0551: `W10` has a label at the board end only; → see `lanes/docs/findings/T-0551.md`
+- from T-0558: `cable_runs.py` ends the tube's and `W13`'s way at the root plus the loop; → see `lanes/cad/findings/T-0558.md`

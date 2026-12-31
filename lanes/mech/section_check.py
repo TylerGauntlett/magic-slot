@@ -40,7 +40,7 @@ GAP = 2.0                       # [assumed] smallest gap allowed between two thi
 E_STEEL, E_PLA = 200_000, 3_000 # MPa [assumed] textbook values
 HEAD_KG = 0.15                  # [assumed] ADR-0003: head carriage, cup, hose. Kept for parts 3 to 12, the record of the decisions taken on
                                 # it; the machine as drawn uses HEAD_DRAWN_KG (part 13, the T-0180 follower block, "11 as drawn")
-HEAD_DRAWN_KG = 0.027           # [derived: cad/parts/pick_head.py check() "head_g_with_bought", 27 g, finding T-0060] the drawn head with
+HEAD_DRAWN_KG = 0.028           # [derived: cad/parts/pick_head.py check() "head_g_with_bought", 28 g with the tube's guide, finding T-0558; 27 at T-0060] the drawn head with
                                 # every bought part on it, without the MGN7H carriage (RG_BLOCK_KG, 15 g); T-0203 puts it into parts 11
                                 # and 13. The one source of the drawn head's mass: pick_head.py verify() asserts against it (T-0246, T-0248)
 SPRING_RATE = 0.06              # N/mm [verified: RS 821-251 page, 2026-12-01, by T-0054]

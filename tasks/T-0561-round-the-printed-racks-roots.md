@@ -4,7 +4,7 @@ title: Round the roots of the printed rack's teeth, before the machine's bases a
 lane: cad
 phase: F1
 status: todo
-priority: 3
+priority: 2
 model: opus
 depends_on: [T-0515]
 needs: none

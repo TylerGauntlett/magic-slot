@@ -2,8 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0392: ADR-0016 line 571 names M3 for the beam's screws; → see `lanes/cad/findings/T-0392.md`
-- from T-0301: ADR-0016 Amendment 4 D4 sets the lift "1.9 mm under the lid" with feelers on the band's top; → see `lanes/docs/findings/T-0301.md`
 - from T-0406: `section_check.py` still has `LOOP_FIX_X` 425, `BEND_R["z"]` 20 and a 17 mm chain (17.2 to 17.4); → see `lanes/cad/findings/T-0406.md`
 - from T-0408: `section_check.py` block "T-0391" has the new screws in place of the F-006 rows, and `rail_y0` is 3.0 from the beam's front instead of the middle of the rail's spare → see `lanes/cad/findings/T-0408.md`
 - from T-0409: step 12.10 adds two things C9 does not say: roll the head to and fro between readings, so that both strands pull alike, and pull the scale by a strip of wood clamped across the beam's front end, in line with the belt → see `lanes/docs/findings/T-0409.md`
@@ -62,3 +60,5 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0562: `base_layout.py` has a part 3a for the two tubes; → see `lanes/cad/findings/T-0562.md`
 - from the synthesizer (R-20261230-1704-synthesizer): (proposed) a dated line under ADR-0018 Amendment 1's table with T-0505's drawn weights and forces, with the next task that opens that ADR; → see `lanes/bom/findings/T-0514.md`
 - from T-0309: `section_check.py`'s post row leaves out the wire channel and the pocket; → see `lanes/cad/findings/T-0309.md`
+- from T-0537: `base_layout.py` is what OP-3 relies on for nine parts' places; → see `lanes/sys/findings/T-0537.md`
+- from T-0558: done here: the tee's box in `base_layout.py`, `HEAD_DRAWN_KG` 0.028. → see `lanes/cad/findings/T-0558.md`
