@@ -37,9 +37,13 @@ DEFAULTS = {"px_per_mm": 30.1,         # [derived from assumed] ICD-06 section 1
             "exposure_us": 20000,      # [assumed] ICD-06 section 1, "Why polarisers"
             "gain": 1.0,               # [assumed] the same row
             "lens_position": 8.7}      # dioptres [derived] ICD-06 section 1, "Focus": 2.0 mm beyond a flat card, which the head bows (T-0508)
+# What `for_height` works the scale and the focus out from, mm and px/mm (ICD-06 section 1; lanes/vision/station_geometry.py): all [derived from assumed].
+FLAT_MM, FLAT_PX_PER_MM = 112.8, 30.73 # a flat card at the drawing's height: how far from the lens, and how large in the picture
+HELD_MM = 2.5                          # a card the head holds is drawn up to the posts' tips, this much further: the scale is for there
+FOCUS_MM = 2.0                         # the focus lies this far beyond a flat card
 COLOUR_K = 4000                        # the station's strips (ICD-06 section 1, "Lights")
 LIGHTS_S = 0.3                         # [assumed] Klipper answers `LIGHTS` when the pin's change is queued, not when it is made
-LENS_S = 0.5                           # [assumed] for the lens to arrive after the camera starts with a new position
+LENS_S = 0.5                           # [assumed] for the lens to arrive, after the camera starts with a new position or is sent to one
 FRAME_S = 5.0                          # [assumed] for one frame; the sensor gives about 14 a second at this size
 DEADLINE_S = 15.0                      # [assumed] for a whole capture, opening included; under the 30 s a motion command gets
 EXPOSURE_TOLERANCE = 0.05              # the sensor exposes whole lines, so it answers with a time near the one asked for
@@ -50,7 +54,7 @@ NAMES = {
         "create_still_configuration": ("main",),                        # manual 4.1
         "configure": ("camera_config",),                               # source
         "camera_configuration": (),                                    # source
-        "set_controls": ("controls",),                                 # manual 5.1
+        "set_controls": ("controls",),                                 # manual 5.1: before the start, and while it runs
         "start": (),                                                   # manual 3.4
         "close": (),                                                   # source
         "capture_request": ("wait", "flush"),                          # manual 6.4; source
@@ -112,6 +116,13 @@ class Picamera2Camera:
                 raise ValueError(f"{key} must be a number over 0, not {value!r}")
         self._settings = {**self._settings, **changes}
 
+    @staticmethod
+    def for_height(offset_mm: float) -> dict:
+        """The scale of a card the head holds, and where the lens is expected to be sharpest on it, with the station's level `offset_mm`
+        higher than drawn (ICD-05 3.11, `dz` of level 1). The lens stays where it is, so a higher card is smaller and further off (T-0547)."""
+        return {"px_per_mm": FLAT_PX_PER_MM * FLAT_MM / (FLAT_MM + HELD_MM + offset_mm),
+                "lens_position": 1000 / (FLAT_MM + FOCUS_MM + offset_mm)}
+
     # ---- a picture ---------------------------------------------------------------------------------------------------
 
     def capture(self) -> Frame:
@@ -151,7 +162,12 @@ class Picamera2Camera:
     # ---- on the camera's thread --------------------------------------------------------------------------------------
 
     def _take(self, want: dict) -> np.ndarray:
-        if self._suspect or self._running != want:
+        changed = None if self._running is None else {k for k in want if k != "px_per_mm" and self._running[k] != want[k]}
+        if not self._suspect and changed == {"lens_position"}:         # the lens alone, as at a calibration: no need to open it again
+            self._cam.set_controls({"LensPosition": float(want["lens_position"])})
+            self._running = dict(want)
+            time.sleep(LENS_S)
+        elif self._suspect or changed is None or changed:              # (the scale is a number about the picture: the camera has no such setting)
             self._suspect = False              # first: `capture` may mark it again while this thread is stuck below
             self.close()
             self._open(want)
@@ -170,7 +186,7 @@ class Picamera2Camera:
         return image
 
     def _open(self, want: dict) -> None:
-        """Open and start with these settings. New ones mean opening again: a second `start()` of the same camera would lose the
+        """Open and start with these settings. New ones, but for the lens's, mean opening again: a second `start()` of the same camera would lose the
         controls its configuration brought (source)."""
         picamera2, controls = self._lib
         cam = picamera2()                      # RuntimeError when no camera is connected (source)

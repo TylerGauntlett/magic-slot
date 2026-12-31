@@ -1665,6 +1665,7 @@ class Machine:
     @a_job
     def calibrate_camera(self, job_id=None) -> dict | None:
         """ICD-04 `POST /jobs` kind `calibrate`, `what` `camera`. From `IDLE`: a picture of the empty station, then
+        (the lens finds its focus on each card, and the empty station is pictured once more at the mean; T-0547)
         `station.cards` (five) cards from the feed tray, one after another, each held at the station for a picture and
         set down on the retrieved tray. Different cards, not one card five times: a card put down and picked up again
         hangs where it hung before, and the calibration is the mean of where cards hang (judgment call, T-0295).
@@ -1693,7 +1694,11 @@ class Machine:
             if self.state != "IDLE":
                 return None
         self.calibration_error = None
-        settings = self.station.settings()
+        with self.station.tuning():                               # the scale and the lens go back unless it is kept (T-0547)
+            return self._calibrate_camera(job_id)
+
+    def _empty_station(self):
+        """A picture of the station with nothing on the cup; None when it did not come to one (recovered, or in `FAULT`)."""
         self._go("WALL", "calibrate_camera")
         try:
             self._ready()
@@ -1707,13 +1712,20 @@ class Machine:
             self._recover(err=err)
             return None
         self._go("IDLE", "empty_pictured")
+        return empty
+
+    def _calibrate_camera(self, job_id) -> dict | None:
+        settings = self.station.settings()
+        empty = self._empty_station()
+        if empty is None:
+            return None
         pictures: list = []
         taken = 0                                                 # pictures of a card that was really there (T-0346)
         try:
             while len(pictures) < self.station.cards:             # a cycle that recovery finished gave no picture: another card
                 self.checkpoint(len(pictures), self.station.cards)
                 self._cycle("transfer", self.input, self.output, reason="calibrate_camera", job_id=job_id,
-                            snap=lambda: pictures.append(self.station.capture()))
+                            snap=lambda: pictures.append(self.station.look()))
                 taken = len(pictures)
         except Stop as stop:
             if stop.kind != "input_empty":
@@ -1721,8 +1733,19 @@ class Machine:
             self.calibration_error = (f"The feed tray ran out after {taken} of {self.station.cards} cards: put "
                                       f"{self.station.cards} or more on it and start again")
             return None
+        focused = None
         try:
-            self.station.keep(empty, pictures, settings, now(), job_id)
+            if self.station.tunable:                              # the station once more, as sharp as every card will be read (T-0547)
+                if self.station.settings() != settings:
+                    raise ValueError("the camera's settings changed while the pictures were taken: take them again")
+                self.station.settle_focus()
+                settings = self.station.settings()
+                focused = self._empty_station()
+                if focused is None and self.state == "IDLE":      # a refused move, and recovery homed: the five cards are not wasted
+                    focused = self._empty_station()
+                if focused is None:
+                    return None
+            self.station.keep(empty, pictures, settings, now(), job_id, focused)
         except (ValueError, OSError) as err:                      # recog refused the pictures, or the file could not be written
             self.calibration_error = str(err)
             return None
