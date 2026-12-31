@@ -3,13 +3,13 @@ id: T-0547
 title: Let the camera's scale and focus follow the machine at calibration, and keep both over a restart
 lane: app
 phase: F1
-status: todo
+status: claimed
 priority: 3
 model: opus
 depends_on: [T-0508]
 needs: none
 outputs: [software/service/, docs/interfaces/ICD-06-vision.md, lanes/app/findings/T-0547.md]
-claimed_by:
+claimed_by: R-20261231-1632-worker-T-0547
 ---
 
 ## Goal
