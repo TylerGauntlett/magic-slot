@@ -390,6 +390,10 @@ is in [`human/calls/CALLS.md`](calls/CALLS.md).
 | **C-2596** | Which quotes to hold (T-0531) | Also TH-C1, TH-F12, B-007 step 3.2 and ICD-03's own joint sentences: same sources, and T-0522 had to correct most of them too | Only TH-H5, TH-J2c and TH-J2d as the title says | Delete the rows |
 | **C-2597** | The stale figure in B-006, a file outside this task's outputs (T-0531) | Corrected here (one figure in a record row; no pass mark moved), since the check cannot be green with it | Leave the row out of the check and make a task | None |
 | **C-2598** | Where the "0.15, starts to stop" comes from (T-0531) | The smallest joint in `JOINT_STOPS` that stops more walls than no joint error | Add 0.12 to the twin's table, which costs CI time in `sim twin` | Two entries in the table |
+| **C-2599** | How wide the test pocket is outside (T-0528) | As narrow as prints, so two fit at the machine's pitch | Up to 80 mm, sturdier, with the shuttle at a wider pitch | One constant; two prints again |
+| **C-2600** | The machine's separator lip (T-0528) | Left out, as B-002 step 5 asks | Draw it in: the bench then tries the machine's wall first, but never a wall without a lip | One line; two prints again |
+| **C-2601** | A seat for the lip inserts (T-0528) | None: P-006's shape decides it, and that is its own task | Guess a slot now | None until the pockets are printed |
+| **C-2602** | Filament (T-0528) | Black, as the bins | Grey or whatever is on the printer | One list entry |
 
 <!-- calls:previous -->
 The run before: C-2531 to C-2572, in [`human/calls/CALLS.md`](calls/CALLS.md).

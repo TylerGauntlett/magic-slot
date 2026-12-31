@@ -54,7 +54,7 @@ Rules, all enforced by `build.py`:
 4. Its geometry matches `manifest.lock.json`. After an intended change run
    `python3 cad/build.py --update-lock` and commit the lock file with the part, so the review shows what moved.
    Then `python3 lanes/qa/overhang_scan.py --write --stl cad/out` and `python3 cad/print_set.py --write`; CI fails when either page is stale.
-5. A new part gets a place on a plate (`PLATES` in `print_set.py`) and a line in `lanes/bom/build_bom.py`. A part that must not be printed
+5. A new part gets a place on a plate (`PLATES` in `print_set.py`) and a line in `lanes/bom/build_bom.py`; a bench part the machine does not hold also goes into `NOT_IN_THE_WALL` (`assembly.py`) and `not_machine_parts` (`demo/blueprint.json`). A part that must not be printed
    before something is known gets a row in `WAITS`; whoever settles it takes the row out.
 
 A design of several pieces that must fit each other keeps its geometry and its fit checks in one file and adds a

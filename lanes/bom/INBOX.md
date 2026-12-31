@@ -2,8 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0289: S-077's text: 13.00 m at three columns (was 12.90 or 12.75), 3.40 m an add-on, 16.40 m at four; → see `lanes/elec/findings/T-0289.md`
-- from T-0292: the order page's tool list is regenerated: a Phillips screwdriver and 7, 8 and 10 mm spanners are new, `TOOLS_OWNED` and `TOOLS_DROPPED` are empty. → see `lanes/docs/findings/T-0292.md`
 - from T-0345: polyimide tape is used in steps 10.5, 10.8, 10.12, 11.10, 11.11 and 12.8, still `S- not allocated` (T-0284). → see `lanes/docs/findings/T-0345.md`
 - from T-0373: two more M2 × 10 (F-008) and two more M2 nuts (F-009), from packs that have 43 over. → see `lanes/mech/findings/T-0373.md`
 - from T-0374: S-020 is trimmed to 175 mm, not 182 (its name and spares note); → see `lanes/mech/findings/T-0374.md`
@@ -63,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0541: F-029 is new, S-076 counts 51 ties in the machine; → see `lanes/cad/findings/T-0541.md`
 - from T-0556: one 10 kΩ, 1/4 W resistor (or the smallest pack) is proposed as a row, for B-002 step 3 state C and then the machine; → see `lanes/elec/findings/T-0556.md`
 - from the synthesizer (R-20261230-1704-synthesizer): (proposed) West3D's 6 × 3 mm N52 disc as S-041's named fallback in the register's note, with the next task that opens the row; → see `lanes/bom/findings/T-0514.md`
+- from T-0528: the black spools reach while the first bin weighs at most 348 g, not 354 (two test pockets more). → see `lanes/cad/findings/T-0528.md`
