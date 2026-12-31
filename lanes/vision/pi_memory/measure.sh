@@ -2,8 +2,13 @@
 # Runs as root inside run.sh's container. PSS counts memory that several processes share once.
 set -euo pipefail
 H=/home/pi; R=$H/magic-slot; HERE=$R/lanes/vision/pi_memory; W=$H/bench
-avail() { awk '/^MemAvailable/ {print int($2/1024)}' /proc/meminfo; }
-pss() { local kb=0 p; for p in "$@"; do kb=$((kb + $(awk '/^Pss:/ {print $2}' "/proc/$p/smaps_rollup" 2> /dev/null || echo 0))); done; echo "$((kb / 1024)) MB in $# processes"; }
+# What is free with the disk cache emptied first: builds and installs leave gigabytes there, and a reading taken over them drifts.
+avail() { sync; echo 3 > /proc/sys/vm/drop_caches; sleep 2; awk '/^MemAvailable/ {print int($2/1024)}' /proc/meminfo; }
+# "own" can only go to swap; "from files" is program code and the like, which Linux counts as available because it can read it again.
+pss() {
+  for p in "$@"; do cat "/proc/$p/smaps_rollup" 2> /dev/null || true; done |
+    awk -v n=$# '/^Pss:/ {t+=$2} /^Pss_File:/ {f+=$2} END {printf "%d MB in %d processes (%d own, %d from files)\n", t/1024, n, (t-f)/1024, f/1024}'
+}
 unit() { local g; g="$(systemctl show -p ControlGroup --value "$1")"; pss $(cat "/sys/fs/cgroup$g/cgroup.procs"); }   # unquoted: one word each
 screen_pids() { pgrep -u pi -f 'cage|chromium|screen\.py'; }
 state() { curl -s -m 10 http://localhost/api/v1/status | python3 -c 'import json,sys; d=json.load(sys.stdin); print(d.get("state"), d.get("card_data"))' 2> /dev/null || echo none; }
@@ -54,3 +59,5 @@ for hw in twin pi; do
   pkill -f 'bench.py watch' || true; wait $w || true
   echo "RESULT while B-001's ident.py runs, $hw: at most $((before - $(cat /tmp/low.txt))) MB more; $((start - $(cat /tmp/low.txt))) MB in all"
 done
+systemctl stop card-catalog-screen card-catalog moonraker klipper; sleep 5
+end="$(avail)"; echo "RESULT everything stopped again: $end MB available, $((start - end)) MB less than at the start (the drift in the figures above)"
