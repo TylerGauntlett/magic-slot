@@ -3,13 +3,13 @@ id: T-0538
 title: Warn when the pinned card data falls behind the newest published index, and move the pin when there is a newer one
 lane: fw
 phase: F1
-status: todo
+status: done
 priority: 3
 model: opus
 depends_on: [T-0500]
 needs: none
 outputs: [lanes/fw/, .github/workflows/, release/firmware/versions.env, release/firmware/README.md, release/firmware/install.sh, lanes/fw/findings/T-0538.md]
-claimed_by:
+claimed_by: R-20261231-0242-worker-T-0538
 ---
 
 ## Goal
@@ -27,11 +27,11 @@ the pin in `versions.env` stays. After this task CI says so when the pin is behi
 
 ## Acceptance criteria
 
-- [ ] CI prints a warning naming both tags when a published `index-*` release is newer than `INDEX_TAG`, and nothing when it is not; a test plants each case, and an unreachable release list is said, not read as "up to date".
-- [ ] How to move the pin (the tag, the two checksums, the format, hash version and renumbered sets to compare) is written in `release/firmware/README.md`.
-- [ ] If a newer index is published when this runs, the pin is moved in this pull request; if not, the finding says so with the date it looked.
-- [ ] `README.md` and `install.sh` say what is true today: a newer index than the pin can only have been put there by hand; the app has no such button (ICD-06's contract for a later one is unchanged).
-- [ ] `fw-pi-install`, `service` and `board` pass. Finding with Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
+- [x] CI prints a warning naming both tags when a published `index-*` release is newer than `INDEX_TAG`, and nothing when it is not; a test plants each case, and an unreachable release list is said, not read as "up to date".
+- [x] How to move the pin (the tag, the two checksums, the format, hash version and renumbered sets to compare) is written in `release/firmware/README.md`.
+- [x] If a newer index is published when this runs, the pin is moved in this pull request; if not, the finding says so with the date it looked.
+- [x] `README.md` and `install.sh` say what is true today: a newer index than the pin can only have been put there by hand; the app has no such button (ICD-06's contract for a later one is unchanged).
+- [x] `fw-pi-install`, `service` and `board` pass. Finding with Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
 
 ## Out of scope
 

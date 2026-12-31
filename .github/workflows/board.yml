@@ -40,6 +40,15 @@ jobs:
           pip install --quiet pyyaml==6.0.3
           python3 lanes/sys/check_trigger_paths.py
           python3 lanes/sys/check_trigger_paths.py --self-test
+      - name: Is the pinned card data the newest index published? (a warning only, T-0538)
+        # Here because an index is published by a schedule, with no pull request of its own, and this runs on every one.
+        # An unreachable GitHub is a warning too, never red; a crash of the check or a failed test of it is red.
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          pip install --quiet pytest==8.4.2
+          python3 -m pytest lanes/fw/test_index_pin.py -q
+          python3 lanes/fw/index_pin.py --warn
       - name: Show that the check fails on a broken task
         # Guards against the validator going soft: break one task in a scratch copy
         # of the repo and require a non-zero exit.

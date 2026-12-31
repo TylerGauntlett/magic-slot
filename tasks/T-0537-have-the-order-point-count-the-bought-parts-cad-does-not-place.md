@@ -3,13 +3,13 @@ id: T-0537
 title: Have the order point count the bought parts that only the demo's list places
 lane: sys
 phase: F1
-status: todo
+status: done
 priority: 3
 model: opus
 depends_on: [T-0512]
 needs: none
 outputs: [meta/order_point.py, docs/decisions/, lanes/sys/findings/T-0537.md]
-claimed_by:
+claimed_by: R-20261231-0225-worker-T-0537
 ---
 
 ## Goal
@@ -25,10 +25,10 @@ although ADR-0023's OP-3 also asks that "`demo/components.json` places no part t
 
 ## Acceptance criteria
 
-- [ ] Decided and recorded in ADR-0023: whether a bought part only `demo/components.json` places must have a model before the order point (OP-4), and whether OP-3's second clause stands, or is amended the way Amendment 2 did for OP-5.
-- [ ] OP-3 and OP-4 read what the ADR then says. If parts without a model count, the line names them.
-- [ ] A self-test plants a part placed by `demo/components.json` alone and without a model, and sees the line the ADR names read `not met`; without it, met.
-- [ ] `board` passes. Finding with Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
+- [x] Decided and recorded in ADR-0023: whether a bought part only `demo/components.json` places must have a model before the order point (OP-4), and whether OP-3's second clause stands, or is amended the way Amendment 2 did for OP-5.
+- [x] OP-3 and OP-4 read what the ADR then says. If parts without a model count, the line names them.
+- [x] A self-test plants a part placed by `demo/components.json` alone and without a model, and sees the line the ADR names read `not met`; without it, met.
+- [x] `board` passes. Finding with Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
 
 ## Out of scope
 
