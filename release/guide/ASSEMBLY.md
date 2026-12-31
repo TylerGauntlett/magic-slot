@@ -1202,7 +1202,7 @@ can see how far the wire goes. It takes 11 mm of bare wire
 lever connector, both notches, the board's rear screw. Follow the black one: jack's −, both notches, the board's front screw.
 
 ## 6. Lever joins: the short leads at the board and the Pi
-<!-- source: ADR-0019 decisions 2, 3 and 5 (its table of joins); ICD-02 sections 2, 3, 7 and 8 (W07 to W15, W21 to W23; "Plus and minus at the board"); findings T-0243, T-0378, T-0400, T-0416; cad/parts/bin_shell.py XHOME, WIRE_NOTCH, LEVER_RACKS -->
+<!-- source: ADR-0019 decisions 2, 3 and 5 (its table of joins); ICD-02 sections 2, 3, 7 and 8 (W07 to W15, W21 to W23; "Plus and minus at the board"); findings T-0243, T-0378, T-0400, T-0416, T-0591; cad/parts/bin_shell.py XHOME, WIRE_NOTCH, LEVER_RACKS -->
 
 Parts for this chapter: 6 two-pin leads, 1 five-pin lead, 6 jumper wires, 22 lever connectors, wire labels, polyimide tape,
 10 cable ties, 1 cover magnet for a check, and the three pairs of 600 mm from chapter 0. Tools: scissors, steel ruler, wire stripper, multimeter, fine marker.
@@ -1251,15 +1251,15 @@ The pairs `W11` to `W14` reach the board through the cable chain of the cart. Th
 - **Check:** Each wire has a plug with a socket at one end and a cut end at the other.
 - **If not:** If you cut both plugs off, take another one: the pack has twenty.
 
-### Step 6.2 · Strip the thin leads twice as far and fold them back
+### Step 6.2 · Strip the thin wires and fold them: the leads in half, the jumpers in three
 
 - **Parts:** 6 × two-pin lead (S-055)
 - **Tools:** wire stripper, steel ruler
-- **Picture:** required (22 mm bare, folded in half to 11 mm) — `img/A-6.2.png`, not rendered yet
-- **Way round:** Eighteen ends: two on each two-pin lead, one on each jumper wire. These wires are thinner than a lever connector is made for, so they go in double.
-- **Do:** On each of the eighteen ends, strip off 22 mm of insulation and fold the bare part in half.
-- **Check:** Each end is a double strand, 11 mm long, squeezed flat, with no loose strands.
-- **If not:** If the end breaks at the fold, cut it off and strip it again.
+- **Picture:** required (two ends side by side: a lead's, 22 mm bare, folded once, in half; a jumper's, 33 mm bare, folded twice, in three; both 11 mm long) — `img/A-6.2.png`, not rendered yet
+- **Way round:** Eighteen ends of two kinds: twelve on the two-pin leads, two each, and six on the jumper wires, one each. Both wires are thinner than a lever connector is made for, so they go in folded. The jumper wire is the thinner of the two: it goes in threefold, a lead's wire double `[derived: threefold 0.27 mm², double 0.26 mm²; the connector takes 0.2 mm² and more, ADR-0019 decision 3]`.
+- **Do:** Strip and fold every end: on the leads 22 mm bare, folded once, in half; on the jumpers 33 mm bare, folded twice, in three.
+- **Check:** Every folded end is 11 mm long and squeezed flat, with no loose strands. The leads' twelve ends are double, the jumpers' six threefold.
+- **If not:** If an end breaks at a fold, cut it off and strip it again. If a jumper's end is only double, unfold it: with less than 33 mm bare, strip the rest and fold it in three.
 
 ### Step 6.3 · Plug the six two-pin leads into the board
 
@@ -1310,7 +1310,7 @@ The pairs `W11` to `W14` reach the board through the cable chain of the cart. Th
 - **Way round:** The eighteen folded ends of step 6.2, and the wires 1, 2, 3 and 5 of the five-pin lead, which are thick enough unfolded. Each wire gets a connector of its own, in one of its two holes. The other hole stays open.
 - **Do:** Push each end into a lever connector until it stops, and press that lever down.
 - **Check:** Through the clear case the bare wire reaches the end of the hole. A firm pull does not bring it out.
-- **If not:** If a folded end comes out, the fold is too loose or too short: twist it flat and push it in again. For the other four, look at the bare length against the gauge on the connector's side.
+- **If not:** If a folded end comes out, look whether it is folded as step 6.2 says and 11 mm long, squeeze it flat and push it in again. For the other four, look at the bare length against the gauge on the connector's side.
 
 ### Step 6.8 · Stick a label on every lead, and a + on two wires
 
@@ -1349,7 +1349,7 @@ The pairs `W11` to `W14` reach the board through the cable chain of the cart. Th
 - **Parts:** 1 × cover magnet for the check (S-041)
 - **Tools:** wire stripper, steel ruler, multimeter
 - **Picture:** required (the board base's front from above: W15 left and W15 right along the foot of the front wall, their connectors at the lead `W15 TH0-COVER`) — `img/A-6.11.png`, not rendered yet
-- **Way round:** Label to label: `W10`, `W15`, `W21`, `W22` and `W23`. Within a pair, either wire goes into either connector. `W15` is the two wires W15 left and W15 right: peel them off the front wall, strip 33 mm of each and fold the bare part twice, in three, to 11 mm. This wire is the thinnest in the machine, so it goes in threefold, not double as in step 6.2 `[derived: 7 strands of 0.127 mm, threefold 0.27 mm²; the connector takes 0.2 mm² and more, ADR-0019 decision 3]`.
+- **Way round:** Label to label: `W10`, `W15`, `W21`, `W22` and `W23`. Within a pair, either wire goes into either connector. `W15` is the two wires W15 left and W15 right: peel them off the front wall, strip 33 mm of each and fold the bare part twice, in three, to 11 mm. This wire is as thin as the jumper wires, so it goes in threefold, as theirs did in step 6.2 `[derived: 7 strands of 0.127 mm, threefold 0.27 mm²; the connector takes 0.2 mm² and more, ADR-0019 decision 3]`.
 - **Do:** Into the two open holes at each of the five leads, push the two ends of its pair and press the levers down.
 - **Check:** `W10`, adapter unplugged: lift the lead's plug out of its socket. Across its two contacts the meter beeps, and stops while you press the switch. Push the plug back in. `W15`: lift its plug out in the same way and lay the magnet on the lift tower's sensor as in chapter 1. One contact of the lead's plug beeps with one pin of the plug behind the Pi base. With the magnet on the end cap's sensor, the other contact beeps with one pin of the plug behind the last base. Push the plug back in. The trays: of the six ends outside the lift tower base, one wire of each pair beeps with one of each other pair; those three are ground `[derived: ICD-02 section 8, pins 9, 20 and 25]`. The two wires of one pair do not beep together.
 - **If not:** If `W10` never beeps, look at both lever connectors. If it does not stop, its wires are on the wrong lugs: do the check of step 0.5 again. If an end of `W15` slips out of its connector, look whether it is folded in three and 11 mm long, squeeze it flat and push it in again until it stops. If it breaks at a fold, cut it off and strip it again. If a tray pair has no ground wire, look at its connectors and count its pins again as in step 6.9.

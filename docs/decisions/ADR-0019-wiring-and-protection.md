@@ -113,20 +113,22 @@ power run.
 - **Joins** between a pigtail and the run to the part are **WAGO 221 lever connectors**: 221-412 (two wires),
   221-413 (three), "0.2–4 mm² [24–12 AWG] (Solid/Stranded)", UL 600 V, up to 20 A
   [verified: https://cdn.automationdirect.com/static/specs/221serieslevernuts.pdf, stored copy dated 2026-12-05, read 2026-12-06].
-  A lead thinner than 24 AWG is folded before it goes in, so that the bare end is 11 mm long and thick enough (T-0581):
+  A lead thinner than 24 AWG is folded before it goes in, so that the bare end is 11 mm long and thick enough (T-0581, T-0591):
 
   | Wire | One end's copper | Strip | Fold | In the clamp |
   | --- | --- | --- | --- | --- |
   | 26 AWG pigtails (S-055) | about 0.13 mm² | 22 mm | once, in half | about 0.26 mm² |
   | **28 AWG cover wire, `W15` (S-077)**, 7 strands of 0.127 mm | 7 × π/4 × 0.127² = 0.089 mm² | **33 mm** | **twice, in three** | **0.27 mm²**; in half it would be 0.18 |
+  | **28 AWG socket jumpers at the Pi, `W21` to `W23` (S-065)**, 7 strands of 36 AWG (0.127 mm) | the same 0.089 mm² | **33 mm** | **twice, in three** | **0.27 mm²** |
 
   The maker's own sheet takes "Solid conductor 0.2 … 4 mm²", "Stranded conductor 0.2 … 4 mm²" and "Fine-stranded conductor
   0.14 … 4 mm²", all "24 … 12 AWG", strip length 11 mm [verified: https://www.farnell.com/datasheets/4592254.pdf, 2026-12-31;
   the same in https://netxl.com/netxl.com/docs/221-412-data-sheet.pdf]. It does not say whether seven strands count as fine, and
-  it says nothing about folding, so W15 goes in at a size that is inside all three ranges. S-077's strands
-  [verified: register S-077, read 2026-12-11]. That a folded end holds is `[assumed adequate; B-002 step 36 (c) pulls it at 10 N
-  [assumed]]`. The jumper wires at the Pi (S-065, 7 × 36 AWG, the same 0.089 mm²) are still folded once, 0.18 mm²: inside the
-  fine-stranded range only; the same step tries that too, and its result decides them.
+  it says nothing about folding, so both 28 AWG wires, W15 and the jumpers, go in at a size that is inside all three ranges
+  (in half, 0.18 mm², they would be inside the fine-stranded one only). One rule for one wire: 28 AWG in three, 26 AWG in half.
+  Strands [verified: register S-077, read 2026-12-11; https://adafruit.com/product/1950, 2026-12-31, "28 AWG (7 strands @ 36 AWG)"]. That a folded end
+  holds is `[assumed adequate; B-002 step 36 (c) pulls S-077 folded in three at 10 N [assumed]]`; the jumpers have the same copper,
+  so that pull stands for them too. A jumper reaches 11 mm less than folded in half; the tray pairs' 600 mm still covers it.
 - **Where joins may sit** (restated by T-0194; T-0087 said "fixed ends only" and then put joins on the cart): **a join
   sits only where the wire is clamped on both sides and does not bend in use**: at a fixed end (base 2 beside the track
   loop's fixed end, the tower base, base 1), or **on a moving body (the cart, the lift carriage) past the end clamp of
@@ -357,6 +359,7 @@ input, and `check_pins.py` fails CI when the two part.
   colour. No decision changes.
 - 2026-12-31, T-0581: decision 3: the 28 AWG cover wire goes into a lever connector folded in three (0.27 mm²), not in half (0.18, under the 0.2 mm² for
   solid and stranded wire); the maker's ranges are quoted from his own sheet. The 26 AWG pigtails stay folded in half.
+- 2026-12-31, T-0591: decision 3: the Pi's jumper wires (S-065) have the same seven strands and go in folded in three as well (were in half).
 
 ## Alternatives not taken
 
