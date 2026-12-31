@@ -36,3 +36,5 @@ B-002 step 8 tries a 0.5 mm and a 1.0 mm lip at the pocket's mouth. The inserts 
 - P-007 (T-0568), P-008 to P-010. When the lip is tried: T-0578.
 
 Created by R-20261231-0053-reviewer (2026-12-30) from T-0528's finding (#812).
+
+Note from R-20261231-0405-synthesizer (2026-12-31, C-2614): the slicer run before the order point (T-0572) does not wait for this task. If T-0572 has merged when this piece is drawn or changed, give it a volume-scaled figure marked `~` in `release/print/print-plan.md` and say in the finding that the next `print slice` run takes it over; it is a bench print for B-002, not a piece of the wall.

@@ -3,6 +3,8 @@
 Status: Proposed
 Reviewed by Tyler: no (ticked in `human/GATES.md`; nothing waits on it)
 
+> **Status note (R-20261231-0405-synthesizer, 2026-12-31, night UTC).** Merged: T-0565 (the note below). **No headline changed.** `human/REVIEW.md` section 3 now carries its totals: $1,780.78 for 109 lines at 32 sellers, needed $1,620.43, the machine's lines $1,560.72 for 93. From T-0573 (docs): S-076's and S-080's notes say where the ties and sleeves are used; from T-0528 (cad): the black spools are still six with P-005 on plate B7. Nothing queued; **this report can be read as it stands.** Next free: S-092, F-030.
+
 > **Status note (T-0565, 2026-12-30).** One line added: **S-091**, 20 resistors of 10 kΩ ($1.50, SparkFun), for the pump's speed wire if B-002 step 3 ends in its state C.
 > S-060 is four pieces (was three). O-003 $1,780.78 for 109 lines (was $1,778.71 for 108), needed $1,620.43, still 32 sellers; machine $1,573.27 for 95 rows; bench subset 64 lines,
 > $1,340.67. No headline changed. Finding `lanes/bom/findings/T-0565.md`.

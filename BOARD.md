@@ -23,36 +23,33 @@ Gates ticked: G0, G1, G2
 
 ## Ready
 
-- `T-0309` [cad] P2 — Draw the cover loop's wire channels in the bases, from the joint contact to the frame's post
-- `T-0565` [bom] P2 — Put a 10 kΩ resistor for the pump's speed wire into the register, before the one order
-- `T-0523` [app] P3 — Say how long the calibration takes now, wherever a person or the app reads it
-- `T-0525` [qa] P3 — Put the held cart's three open questions into B-002 and B-007, and say what TH-F12 asks at four columns
-- `T-0526` [demo] P3 — Keep the README pictures' job from running out of time on a screenshot
-- `T-0527` [qa] P3 — Send B-002's touch on a slope to a pocket that has a slope, and say how far its wall may reach
-- `T-0528` [cad] P3 — Draw P-005, the pick rig's test pocket for 100 cards with the machine's lead-in
-- `T-0529` [qa] P3 — Put the tower's screen into the first build's bench page, and run B-001's browser the way the machine does
-- `T-0530` [app] P3 — Return the tower's screen to Home after two minutes without a touch, as the wireframes say
-- `T-0531` [qa] P3 — Hold the calibration figures that the bench pages and thresholds quote to their sources, by a check
-- `T-0532` [app] P3 — Give a card the camera could not read its own row back at the pocket's floor, when only one card can be it
+- `T-0542` [docs] P2 — Hold the chapter numbers the app names to the guides' headings, by a check
+- `T-0550` [qa] P2 — Put B-001, B-002 and B-007 where a reader of the release alone can open them, or say that the first builder has the repository
+- `T-0551` [docs] P2 — Say how the wire labels are printed and wrapped, so their text can still be read on thin wires
+- `T-0558` [cad] P2 — Hold the vacuum tee standing on the deck, and draw how the tube turns into the fitting at the head
+- `T-0561` [cad] P2 — Round the roots of the printed rack's teeth, before the machine's bases are printed
+- `T-0563` [demo] P2 — Draw the cup's fitting and the tee as SMC's round type, which is the type on the order
+- `T-0581` [elec] P2 — Settle how the cover loop's 28 AWG wire goes into a lever connector, and take its way round the deck wall into cable_runs.py
 - `T-0537` [sys] P3 — Have the order point count the bought parts that only the demo's list places
 - `T-0538` [fw] P3 — Warn when the pinned card data falls behind the newest published index, and move the pin when there is a newer one
-- `T-0542` [docs] P3 — Hold the chapter numbers the app names to the guides' headings, by a check
 - `T-0543` [elec] P3 — Take prices and stock counts out of ICD-02, or hold them to the register by a check
 - `T-0544` [vision] P3 — Say whether a 2 GB Pi still holds recognition beside the screen's browser, now that the browser's size is measured in CI
+- `T-0546` [sim] P3 — Run the pick rig's scripts and commands from B-002 against real Klipper and Moonraker on the simulated board
 - `T-0547` [app] P3 — Let the camera's scale and focus follow the machine at calibration, and keep both over a restart
 - `T-0548` [vision] P3 — Say why some real cards are found 4 to 7 mm off at the camera's calibration, and which five cards a person should use
-- `T-0550` [qa] P3 — Put B-001, B-002 and B-007 where a reader of the release alone can open them, or say that the first builder has the repository
-- `T-0551` [docs] P3 — Say how the wire labels are printed and wrapped, so their text can still be read on thin wires
 - `T-0553` [fw] P3 — Keep the Pi install test's refusal step from meeting a git lock, so the order point's reading is not red by accident
-- `T-0558` [cad] P3 — Hold the vacuum tee standing on the deck, and draw how the tube turns into the fitting at the head
 - `T-0560` [demo] P3 — Draw the lights regulator's input wires to its left end and its output wires from its right
-- `T-0561` [cad] P3 — Round the roots of the printed rack's teeth, before the machine's bases are printed
-- `T-0563` [demo] P3 — Draw the cup's fitting and the tee as SMC's round type, which is the type on the order
 - `T-0564` [demo] P3 — Set the page's fixed tubes against cad's solids in CI, so a tube through a printed wall turns a check red
 - `T-0566` [cad] P3 — Read the pump's own dimensional drawing in the maker's catalogue, and correct the ports drawn from its sister pump
 - `T-0567` [sys] P3 — Let OP-6's line say what the clearance pass rests on, now that the sweep takes the bought parts as bought
 - `T-0568` [cad] P3 — Draw P-007, the pick rig's hand handle, with the face that stops the plunger, and say so in B-002
 - `T-0569` [app] P3 — Let a long job HOME every 100 cards, not 50, and count the look at the track in a list's estimated time
+- `T-0574` [qa] P3 — Bring B-006 in line with the plug's pocket as drawn, and have the first joint frame's three bars looked at
+- `T-0575` [app] P3 — Find out what the tower's browser asks www.google.com for at its start, and switch it off
+- `T-0576` [qa] P3 — Hold the calibration's minutes in ICD-04, the state machine page and the user manual to ICD-03, by the same check
+- `T-0577` [sys] P3 — Give the job `cad / build` room under its 35 minute limit again
+- `T-0578` [qa] P3 — Have B-002 try the machine's 0.5 mm separator lip once even when the picks without a lip all passed
+- `T-0579` [cad] P3 — Draw P-006, the pick rig's lip inserts, with a seat for them in the test pocket's wall
 
 ## F0
 
@@ -352,7 +349,7 @@ Gates ticked: G0, G1, G2
 | [T-0306](tasks/T-0306-resume-a-stopped-re-verify-onto-its-own-hold.md) | app | done |  | Resume a stopped re-verify onto its own hold instead of doubting it, and close the soak's one wrong settle |
 | [T-0307](tasks/T-0307-give-cad-build-the-time-it-takes-and-say-why-it-slowed.md) | qa | done |  | Give `cad / build` the time it now takes, find what slowed it, and keep a cancelled run from reading as red |
 | [T-0308](tasks/T-0308-draw-the-back-reeds-printed-holder.md) | cad | done |  | Draw the printed holder that keeps each back cover's reed in the top rail's rear slot |
-| [T-0309](tasks/T-0309-draw-the-cover-loops-channels-in-the-bases.md) | cad | ready |  | Draw the cover loop's wire channels in the bases, from the joint contact to the frame's post |
+| [T-0309](tasks/T-0309-draw-the-cover-loops-channels-in-the-bases.md) | cad | done |  | Draw the cover loop's wire channels in the bases, from the joint contact to the frame's post |
 | [T-0310](tasks/T-0310-settle-the-order-a-column-goes-on-in-adr-0027.md) | cad | done |  | Settle the order a column goes on, where ADR-0027 section 3 and the drawing disagree |
 | [T-0311](tasks/T-0311-free-the-deck-bases-and-the-screen-frame-of-supports.md) | cad | done |  | Redraw the two deck bases, the joint wall's notch and the screen frame's top bar so they print without supports |
 | [T-0312](tasks/T-0312-fix-three-print-files-and-add-an-overhang-coupon.md) | cad | done |  | Fix the print files B-001 and B-002 print first, and add a coupon that settles the overhang limits |
@@ -561,16 +558,16 @@ Gates ticked: G0, G1, G2
 | [T-0520](tasks/T-0520-give-the-twin-the-look-at-the-track-on-a-level-change.md) | sim | done |  | Give the twin the firmware's look at the track on every fifth level change, and say whether HOME every 50 cards may grow |
 | [T-0521](tasks/T-0521-open-the-app-on-the-towers-screen-when-the-pi-starts.md) | app | done |  | Open the app full screen on the tower's screen when the Pi starts, and turn its backlight off while the page is dark |
 | [T-0522](tasks/T-0522-take-the-touch-at-a-piles-edge-out-of-b-002.md) | qa | done |  | Take the touch at a pile's edge out of B-002, and retire the script behind it |
-| [T-0523](tasks/T-0523-say-how-long-the-calibration-takes-now-wherever-a-person-reads-it.md) | app | ready |  | Say how long the calibration takes now, wherever a person or the app reads it |
+| [T-0523](tasks/T-0523-say-how-long-the-calibration-takes-now-wherever-a-person-reads-it.md) | app | done |  | Say how long the calibration takes now, wherever a person or the app reads it |
 | [T-0524](tasks/T-0524-make-room-in-the-walk-throughs-page.md) | demo | done |  | Make room in the walk-through's page before the next piece makes it too large |
-| [T-0525](tasks/T-0525-put-the-held-carts-three-open-questions-into-b-002-and-b-007.md) | qa | ready |  | Put the held cart's three open questions into B-002 and B-007, and say what TH-F12 asks at four columns |
-| [T-0526](tasks/T-0526-keep-the-readme-pictures-job-from-timing-out-on-a-screenshot.md) | demo | ready |  | Keep the README pictures' job from running out of time on a screenshot |
-| [T-0527](tasks/T-0527-send-b-002s-slope-touch-to-a-pocket-that-has-a-slope.md) | qa | ready |  | Send B-002's touch on a slope to a pocket that has a slope, and say how far its wall may reach |
-| [T-0528](tasks/T-0528-draw-the-pick-rigs-test-pocket.md) | cad | ready |  | Draw P-005, the pick rig's test pocket for 100 cards with the machine's lead-in |
-| [T-0529](tasks/T-0529-put-the-towers-screen-into-the-first-build-and-b-001.md) | qa | ready |  | Put the tower's screen into the first build's bench page, and run B-001's browser the way the machine does |
-| [T-0530](tasks/T-0530-return-the-towers-screen-to-home-when-nobody-touches-it.md) | app | ready |  | Return the tower's screen to Home after two minutes without a touch, as the wireframes say |
-| [T-0531](tasks/T-0531-hold-the-calibration-figures-on-the-bench-pages-to-their-sources.md) | qa | ready |  | Hold the calibration figures that the bench pages and thresholds quote to their sources, by a check |
-| [T-0532](tasks/T-0532-give-an-unread-card-its-own-row-back-at-the-floor.md) | app | ready |  | Give a card the camera could not read its own row back at the pocket's floor, when only one card can be it |
+| [T-0525](tasks/T-0525-put-the-held-carts-three-open-questions-into-b-002-and-b-007.md) | qa | done |  | Put the held cart's three open questions into B-002 and B-007, and say what TH-F12 asks at four columns |
+| [T-0526](tasks/T-0526-keep-the-readme-pictures-job-from-timing-out-on-a-screenshot.md) | demo | done |  | Keep the README pictures' job from running out of time on a screenshot |
+| [T-0527](tasks/T-0527-send-b-002s-slope-touch-to-a-pocket-that-has-a-slope.md) | qa | done |  | Send B-002's touch on a slope to a pocket that has a slope, and say how far its wall may reach |
+| [T-0528](tasks/T-0528-draw-the-pick-rigs-test-pocket.md) | cad | done |  | Draw P-005, the pick rig's test pocket for 100 cards with the machine's lead-in |
+| [T-0529](tasks/T-0529-put-the-towers-screen-into-the-first-build-and-b-001.md) | qa | done |  | Put the tower's screen into the first build's bench page, and run B-001's browser the way the machine does |
+| [T-0530](tasks/T-0530-return-the-towers-screen-to-home-when-nobody-touches-it.md) | app | done |  | Return the tower's screen to Home after two minutes without a touch, as the wireframes say |
+| [T-0531](tasks/T-0531-hold-the-calibration-figures-on-the-bench-pages-to-their-sources.md) | qa | done |  | Hold the calibration figures that the bench pages and thresholds quote to their sources, by a check |
+| [T-0532](tasks/T-0532-give-an-unread-card-its-own-row-back-at-the-floor.md) | app | done |  | Give a card the camera could not read its own row back at the pocket's floor, when only one card can be it |
 | [T-0534](tasks/T-0534-settle-what-the-pump-and-valve-run-on.md) | mech | done |  | Settle what the pump and the valve run on, or name a pair whose 24 V rating is published, before the one order |
 | [T-0535](tasks/T-0535-draw-the-boards-and-the-power-parts-as-they-are.md) | demo | done |  | Draw the boards and the power parts on the page as they are, not as boxes |
 | [T-0536](tasks/T-0536-draw-the-air-parts-as-they-are.md) | demo | done |  | Draw the air parts on the page as they are, with the pump and valve recognisable at their published sizes |
@@ -582,10 +579,10 @@ Gates ticked: G0, G1, G2
 | [T-0543](tasks/T-0543-take-prices-and-stock-out-of-icd-02-or-hold-them-to-the-register.md) | elec | ready |  | Take prices and stock counts out of ICD-02, or hold them to the register by a check |
 | [T-0544](tasks/T-0544-say-whether-a-2-gb-pi-still-holds-recognition-beside-the-screens-browser.md) | vision | ready |  | Say whether a 2 GB Pi still holds recognition beside the screen's browser, now that the browser's size is measured in CI |
 | [T-0545](tasks/T-0545-stop-the-service-when-the-stop-comes-while-it-starts.md) | app | done |  | Stop the service when the stop comes while it is starting, and have the install test wait for the screen's unit |
-| [T-0546](tasks/T-0546-run-the-pick-rigs-scripts-against-the-simulated-machine.md) | sim | todo | waits on T-0525, T-0527 | Run the pick rig's scripts and commands from B-002 against real Klipper and Moonraker on the simulated board |
+| [T-0546](tasks/T-0546-run-the-pick-rigs-scripts-against-the-simulated-machine.md) | sim | ready |  | Run the pick rig's scripts and commands from B-002 against real Klipper and Moonraker on the simulated board |
 | [T-0547](tasks/T-0547-let-the-cameras-scale-and-focus-follow-the-machine.md) | app | ready |  | Let the camera's scale and focus follow the machine at calibration, and keep both over a restart |
 | [T-0548](tasks/T-0548-say-why-some-cards-are-found-millimetres-off-at-the-cameras-calibration.md) | vision | ready |  | Say why some real cards are found 4 to 7 mm off at the camera's calibration, and which five cards a person should use |
-| [T-0549](tasks/T-0549-hold-the-first-build-lines-to-b-007-and-name-it-in-the-manual.md) | docs | todo | waits on T-0542, T-0529 | Hold the guides' first-build lines to B-007's readings by a check, and let the user manual's tags name B-007 |
+| [T-0549](tasks/T-0549-hold-the-first-build-lines-to-b-007-and-name-it-in-the-manual.md) | docs | todo | waits on T-0542 | Hold the guides' first-build lines to B-007's readings by a check, and let the user manual's tags name B-007 |
 | [T-0550](tasks/T-0550-put-the-bench-pages-where-a-reader-of-release-can-open-them.md) | qa | ready |  | Put B-001, B-002 and B-007 where a reader of the release alone can open them, or say that the first builder has the repository |
 | [T-0551](tasks/T-0551-say-how-the-wire-labels-are-printed-and-wrapped.md) | docs | ready |  | Say how the wire labels are printed and wrapped, so their text can still be read on thin wires |
 | [T-0552](tasks/T-0552-make-the-lights-regulators-seat-fit-its-real-case.md) | cad | done |  | Make the lights regulator's seat fit its real case, 58.4 mm deep with its rail feet, and give the jack and the Pi's plug their real room |
@@ -601,14 +598,23 @@ Gates ticked: G0, G1, G2
 | [T-0562](tasks/T-0562-open-the-board-decks-ribs-for-the-valves-tubes.md) | cad | done |  | Open the board deck's two ribs for the valve's tubes and give its fittings room, before the deck is printed |
 | [T-0563](tasks/T-0563-draw-the-cups-fitting-and-the-tee-as-the-round-type.md) | demo | ready |  | Draw the cup's fitting and the tee as SMC's round type, which is the type on the order |
 | [T-0564](tasks/T-0564-set-the-fixed-tubes-against-cads-solids.md) | demo | ready |  | Set the page's fixed tubes against cad's solids in CI, so a tube through a printed wall turns a check red |
-| [T-0565](tasks/T-0565-put-a-resistor-for-the-pumps-speed-wire-on-the-order.md) | bom | ready |  | Put a 10 kΩ resistor for the pump's speed wire into the register, before the one order |
+| [T-0565](tasks/T-0565-put-a-resistor-for-the-pumps-speed-wire-on-the-order.md) | bom | done |  | Put a 10 kΩ resistor for the pump's speed wire into the register, before the one order |
 | [T-0566](tasks/T-0566-read-the-pumps-own-dimensional-drawing.md) | cad | ready |  | Read the pump's own dimensional drawing in the maker's catalogue, and correct the ports drawn from its sister pump |
 | [T-0567](tasks/T-0567-let-op-6-say-what-the-clearance-pass-rests-on.md) | sys | ready |  | Let OP-6's line say what the clearance pass rests on, now that the sweep takes the bought parts as bought |
 | [T-0568](tasks/T-0568-draw-the-pick-rigs-handle-with-the-stop-face.md) | cad | ready |  | Draw P-007, the pick rig's hand handle, with the face that stops the plunger, and say so in B-002 |
 | [T-0569](tasks/T-0569-home-every-100-cards-and-count-the-look-in-the-estimate.md) | app | ready |  | Let a long job HOME every 100 cards, not 50, and count the look at the track in a list's estimated time |
-| [T-0570](tasks/T-0570-read-the-three-guides-cold-for-the-order-point.md) | qa | todo | waits on T-0309, T-0523, T-0549, T-0550, T-0551, T-0565 | Read the three guides cold, as the order point's OP-11 asks, and write down what a first builder would miss |
+| [T-0570](tasks/T-0570-read-the-three-guides-cold-for-the-order-point.md) | qa | todo | waits on T-0549, T-0550, T-0551, T-0581 | Read the three guides cold, as the order point's OP-11 asks, and write down what a first builder would miss |
 | [T-0571](tasks/T-0571-publish-and-pin-the-guide-pages-as-the-last-change.md) | fw | todo | waits on T-0570 | Publish the guide pages once more and pin them for the Pi, as the last change before the order point |
-| [T-0572](tasks/T-0572-take-the-slicers-figures-over-before-the-order-point.md) | cad | todo | waits on T-0309, T-0558, T-0561 | Take the slicer's grams and minutes over for every piece changed since 2026-12-29, once the last printed piece has changed |
+| [T-0572](tasks/T-0572-take-the-slicers-figures-over-before-the-order-point.md) | cad | todo | waits on T-0558, T-0561 | Take the slicer's grams and minutes over for every piece changed since 2026-12-29, once the last printed piece has changed |
+| [T-0573](tasks/T-0573-close-the-guides-opens-on-the-cover-sensors-wires-in-the-bases.md) | docs | done |  | Say in both guides how the cover sensors' wires lie in the bases and how the plug goes into the post's foot |
+| [T-0574](tasks/T-0574-bring-b-006-in-line-with-the-drawn-plugs-pocket.md) | qa | ready |  | Bring B-006 in line with the plug's pocket as drawn, and have the first joint frame's three bars looked at |
+| [T-0575](tasks/T-0575-find-what-the-towers-browser-asks-google-for.md) | app | ready |  | Find out what the tower's browser asks www.google.com for at its start, and switch it off |
+| [T-0576](tasks/T-0576-hold-the-calibrations-minutes-in-the-manual-and-icd-04.md) | qa | ready |  | Hold the calibration's minutes in ICD-04, the state machine page and the user manual to ICD-03, by the same check |
+| [T-0577](tasks/T-0577-give-the-cad-build-job-room-under-its-time-limit.md) | sys | ready |  | Give the job `cad / build` room under its 35 minute limit again |
+| [T-0578](tasks/T-0578-try-the-machines-lip-in-b-002-whatever-the-first-picks-gave.md) | qa | ready |  | Have B-002 try the machine's 0.5 mm separator lip once even when the picks without a lip all passed |
+| [T-0579](tasks/T-0579-draw-the-pick-rigs-lip-inserts-and-their-seat.md) | cad | ready |  | Draw P-006, the pick rig's lip inserts, with a seat for them in the test pocket's wall |
+| [T-0580](tasks/T-0580-draw-the-pick-rigs-column-and-bracket.md) | cad | todo | waits on T-0568 | Draw P-008 and P-010, the bracket and the column parts of B-002's lift rig, or split them |
+| [T-0581](tasks/T-0581-settle-how-the-cover-loops-thin-wire-goes-into-a-lever-connector.md) | elec | ready |  | Settle how the cover loop's 28 AWG wire goes into a lever connector, and take its way round the deck wall into cable_runs.py |
 
 ## F2
 
