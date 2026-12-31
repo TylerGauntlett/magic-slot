@@ -3,7 +3,7 @@ id: T-0531
 title: Hold the calibration figures that the bench pages and thresholds quote to their sources, by a check
 lane: qa
 phase: F1
-status: review
+status: done
 priority: 3
 model: opus
 depends_on: [T-0522]
