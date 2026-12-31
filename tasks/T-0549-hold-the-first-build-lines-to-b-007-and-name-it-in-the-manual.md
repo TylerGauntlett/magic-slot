@@ -3,7 +3,7 @@ id: T-0549
 title: Hold the guides' first-build lines to B-007's readings by a check, and let the user manual's tags name B-007
 lane: docs
 phase: F1
-status: review
+status: done
 priority: 2
 model: opus
 depends_on: [T-0542, T-0529]
