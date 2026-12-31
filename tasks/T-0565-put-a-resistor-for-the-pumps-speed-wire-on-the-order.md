@@ -3,13 +3,13 @@ id: T-0565
 title: Put a 10 kΩ resistor for the pump's speed wire into the register, before the one order
 lane: bom
 phase: F1
-status: todo
+status: done
 priority: 2
 model: opus
 depends_on: [T-0556]
 needs: none
 outputs: [lanes/bom/build_bom.py, release/bom/bom.csv, human/orders/order-03-one-order.md, lanes/bom/findings/T-0565.md]
-claimed_by:
+claimed_by: R-20261230-1337-worker-T-0565
 ---
 
 ## Goal
@@ -24,11 +24,11 @@ B-002 step 3 may have to join the pump's `PWM` wire to plus through a 10 kΩ res
 
 ## Acceptance criteria
 
-- [ ] One row: 10 kΩ, leaded, 1/4 W or more, the smallest pack, from a seller already in the order if one has it; price and stock `[verified: <url>, <date>]`. It is a proposal like every row; nothing is marked approved.
-- [ ] It counts as needed for the bench (B-002 lists it, step 3 names its ID) and the text of S-060 says what the third one is for. If both the resistor and a join need a second connector, the count says so.
-- [ ] ICD-02 section 8's "has no register row yet" is replaced by the ID (one change-log line).
-- [ ] `bom`, `release checks`, `board` pass.
-- [ ] Finding with evidence tags, Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
+- [x] One row: 10 kΩ, leaded, 1/4 W or more, the smallest pack, from a seller already in the order if one has it; price and stock `[verified: <url>, <date>]`. It is a proposal like every row; nothing is marked approved.
+- [x] It counts as needed for the bench (B-002 lists it, step 3 names its ID) and the text of S-060 says what the third one is for. If both the resistor and a join need a second connector, the count says so.
+- [x] ICD-02 section 8's "has no register row yet" is replaced by the ID (one change-log line).
+- [x] `bom`, `release checks`, `board` pass.
+- [x] Finding with evidence tags, Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
 
 ## Out of scope
 

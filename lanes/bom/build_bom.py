@@ -92,6 +92,8 @@ READ_ON.update({i: "2026-12-29" for i in ("S-011", "S-020", "S-024", "S-033", "S
 READ_ON["S-064"] = "2026-12-19"   # the date of the stored copy that was read
 # T-0534: the pump and the valve with published 24 V ratings, and the valve's fittings (lanes/mech/findings/T-0534.md).
 READ_ON.update({i: "2026-12-29" for i in ("S-007", "S-089", "S-090")})
+# T-0565: the resistor for the pump's speed wire (lanes/bom/findings/T-0565.md).
+READ_ON["S-091"] = "2026-12-30"
 # T-0540 on 2026-12-29 (lanes/bom/findings/T-0540.md): the rows due by 2027-01-25, each on its seller's page with no stored-copy note.
 # S-069 moved to the maker's shop. S-088's page came back only as a copy of 2026-10-04, older than its read, so it keeps 2026-12-26.
 READ_ON.update({i: "2026-12-29" for i in (
@@ -117,6 +119,7 @@ USE = {
     "S-079": "bench only",   # B-001 step 20's USB-C meter, a tool (T-0146, T-0231)
     "S-022": "bench only",   # fallback screw for B-002 stage 2
     "S-031": "bench only",   # alternative splitter; S-014 is the one drawn
+    "S-091": "bench only",   # goes into the machine only if B-002 step 3 ends in state C (T-0565)
     "S-034": "bench only",   # calipers, a tool
     "S-035": "bench only",   # T-0194 dropped 22 AWG from the machine; B-002 still wires its bench switch with it (T-0204)
     "S-075": "bench only",   # the M5 tap, a tool like the calipers (T-0205)
@@ -314,9 +317,13 @@ R = [
   "https://www.zoro.com/boltsandnutscom-thread-forming-screw-m3-05-x-8-mm-zinc-plated-pan-head-torx-drive-100-pk-m3c08sdphtfsz-100/i/G714476198", "stock not shown; 'Sold in multiples of 2 pks for $16.30'", "O-003", "yes",
   "machine: screen frame (4), board tray (6: the board on it 4, the tray to the floor 2, T-0183, T-0412), the lift's stop bin_tower_stop (2, T-0253), deck plates bin_deck_pi and bin_deck_board (6, T-0311)", "Newport Fasteners M3-1.57 x 8 Torx pan head 'Thread Forming Screws for Plastics', 1000 pack $244.99 https://www.zoro.com/newport-fasteners-m3-157-x-8-mm-zinc-plated-steel-pan-head-torx-drive-1000-pk-612786-1000/i/G615707759/"),
  # The machine's wiring (T-0204; ADR-0019 as revised by T-0194, ICD-02 section 8).
- ("S-060", "Lever connector, WAGO 221-413, 3-conductor, 24-12 AWG, 4 mm2 (W09: the regulator's output to the two strips' leads, ADR-0019)", 3, "0.573", "Del City", "907061 (WAGO 221-413)",
+ ("S-060", "Lever connector, WAGO 221-413, 3-conductor, 24-12 AWG, 4 mm2 (W09: the regulator's output to the two strips' leads, ADR-0019; and the pump's speed wire if B-002 step 3 joins it, ICD-02 section 8)", 4, "0.573", "Del City", "907061 (WAGO 221-413)",
   "https://www.delcity.net/store/wire-connectors-quick-splices/wago-connectors/221-lever-nut-3-conductor/", "'IN STOCK', '(1 MIN)' ; $0.573 at 1 (price and stock read through CI 2026-12-29)", "O-003", "yes",
-  "machine: lights' 5 V joins (2)", "WAGO 221-413 50-box at Home Depot $18.62 ('37¢ /unit', stored copy of 2026-12-10) https://www.homedepot.com/p/WAGO-3-Wire-Lever-Nut-50-Box-60267606/318072947"),
+  "B-002 step 3 (states B and C); machine: lights' 5 V joins (2), the pump's speed wire in state B or C (1)", "WAGO 221-413 50-box at Home Depot $18.62 ('37¢ /unit', stored copy of 2026-12-10) https://www.homedepot.com/p/WAGO-3-Wire-Lever-Nut-50-Box-60267606/318072947"),
+ ("S-091", "Resistor, 10 kOhm, 1/4 W, 5 %, leaded, thick leads, bag of 20 (the pump's speed wire to plus, state C of ICD-02 section 8)", 1, "1.50", "SparkFun", "PRT-14491",
+  "https://sparkfun.com/products/14491", "In stock; the lead's thickness is not given, only 'thick-lead versions'", "O-003", "yes",
+  "B-002 step 3 (state C; stage 2's switch count if it slips); machine: only if B-002 step 3 ends in state C",
+  "Adafruit 2784, 25 for $0.75, 'In stock' (read 2026-12-30), but '0.4mm thick wires', thinner than the 24 AWG (0.51 mm) a lever connector takes: fold the lead double https://www.adafruit.com/products/2784"),
  ("S-061", "Inline ATO/ATC fuse holder, Del City 78325: black with red 18 Ga leads, 10 A, 32 V (ADR-0019 decision 1; leads of 4 in, 102 mm, each by the maker's family page, 75 mm needed, ICD-02 section 8)", 1, "1.294", "Del City", "78325",
   "https://www.delcity.net/store/fuses-fuse-accessories/holders-circuit-taps/atc-ato-blade/inline-without-led/78325/", "'IN STOCK', '(1 MIN)'; $1.294 at 1 (read 2026-12-10; stock also through CI)", "O-003", "yes",
   "machine: 24 V positive lead at the jack (W01)", "Del City 78324, the same holder with 20 Ga leads, 5 A: too small for the 18 AWG runs, not a substitute; none read"),
@@ -870,6 +877,7 @@ ALTERNATE = {
     "S-006": "B-002 step 16 compares cups", "S-008": "B-002 step 16 compares pumps", "S-009": "B-002 step 16 compares valves",
     "S-031": "the splitter if the pump ports need soft tube (B-002 step 1)",
     "S-022": "the lift screw if B-002 steps 19-20 fail",
+    "S-091": "B-002 step 3 finds whether the pump's speed wire needs it (state C)",
 }
 
 # The bench test whose failure would make the line wrong (ADR-0023 decision 6). Lines not named are not put at risk by
@@ -942,9 +950,10 @@ SPARES = {
     "S-079": "1 used; none spare (a tool)",
     **filament_spares(),
     "S-057": "1 used; none spare ($20.50)",
-    "S-058": "29 always used, 39 at most (both motor leads fixed and the pump's leads short, ADR-0019 decision 3): 11 spare at 29, one at 39",
-    "S-060": "2 used; **1 spare added by T-0204**: $0.57 in the Del City cart already",
+    "S-058": "29 always used, 39 at most (both motor leads fixed and the pump's leads short, ADR-0019 decision 3): 11 spare at 29, one at 39. State C of the pump's speed wire takes one more (resistor to `PWM`) and, where the pump's leads are short, frees one: still 39 at most",
+    "S-060": "2 used at the lights; the third is for the pump's speed wire (B-002 step 3, states B and C); **1 spare, the fourth, added by T-0565**: $0.57 in the Del City cart already",
     "S-061": "1 used; none spare ($1.29)",
+    "S-091": "bag of 20: one used in state C, none in A or B; three side by side are the 3.3 kOhm that B-002's switch count may ask for",
     "S-062": "sold in tens: 1 used, 9 spare (ADR-0019 wants two)",
     "S-063": "1 used; 4 spare (bought in fives, minimum not read)",
     "S-064": "pack of 4, 3 used: 1 spare",
