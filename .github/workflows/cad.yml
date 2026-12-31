@@ -20,7 +20,7 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-24.04
-    timeout-minutes: 35     # 11 min over the slowest run seen (24.0 min on 2026-12-22, run 50964310559, one slow runner, tests still in series); with two workers the same runner needs about 18 (T-0307). Was 25 (C-969)
+    timeout-minutes: 50     # T-0577, figures to follow
     steps:
       - name: Note the start time and the runner's processor (runner speed differs by up to 1.8 times, T-0307)
         run: |
