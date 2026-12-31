@@ -4,7 +4,7 @@ title: Say how the wire labels are printed and wrapped, so their text can still 
 lane: docs
 phase: F1
 status: todo
-priority: 3
+priority: 2
 model: opus
 depends_on: [T-0540]
 needs: none

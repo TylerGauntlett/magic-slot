@@ -4,7 +4,7 @@ title: Hold the vacuum tee standing on the deck, and draw how the tube turns int
 lane: cad
 phase: F1
 status: todo
-priority: 3
+priority: 2
 model: opus
 depends_on: [T-0541, T-0557]
 needs: none

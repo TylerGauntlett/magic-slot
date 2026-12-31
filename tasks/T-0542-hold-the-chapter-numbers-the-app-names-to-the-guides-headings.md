@@ -4,7 +4,7 @@ title: Hold the chapter numbers the app names to the guides' headings, by a chec
 lane: docs
 phase: F1
 status: todo
-priority: 3
+priority: 2
 model: opus
 depends_on: [T-0510]
 needs: none
