@@ -3,7 +3,7 @@ id: T-0581
 title: Settle how the cover loop's 28 AWG wire goes into a lever connector, and take its way round the deck wall into cable_runs.py
 lane: elec
 phase: F1
-status: review
+status: done
 priority: 2
 model: opus
 depends_on: [T-0573]

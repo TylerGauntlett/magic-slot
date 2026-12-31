@@ -383,6 +383,9 @@ is in [`human/calls/CALLS.md`](calls/CALLS.md).
 | **C-2635** | Where the user manual explains B-007 (T-0549) | A short section in chapter 1, "What nobody has tried yet"; owners of a later machine are told that they do not need the page | A note at the first tag, which stands inside a table in chapter 8 | Move four lines |
 | **C-2636** | How the check knows that a number still leads to the right chapter (T-0549) | A table of 14 rows in the test, each with a word the heading must hold | Only that the number exists, which misses most renumberings | Delete the table |
 | **C-2637** | Working beside #819 and #825, which also edit `ASSEMBLY.md` and wait in review (T-0549) | Started: they touch steps 0.8 and 6.11, this one 14.7 and one line of chapter 20 | Stop until both are merged | None |
+| **C-2638** | How the thinnest wire goes into a lever connector (T-0581) | Folded in three | Folded in half, which the maker's fine-stranded range may allow; or a thicker tail soldered on | One sentence in the guide and one in the ADR |
+| **C-2639** | BL's length (T-0581) | One length, 350 mm, for all three middle bases | 350 in two bases and 300 in the third: 50 mm less spare there, one more kind of wire to mix up | Two rows in the guide |
+| **C-2640** | Return's length (T-0581) | 350 mm, by the rule of the other taped wires | Leave it at 400: it reaches too, with 50 mm more to stow | One row in each guide |
 
 <!-- calls:previous -->
 The run before: C-2573 to C-2615, in [`human/calls/CALLS.md`](calls/CALLS.md).
