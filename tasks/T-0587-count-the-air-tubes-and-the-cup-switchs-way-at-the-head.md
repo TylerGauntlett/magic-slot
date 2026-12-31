@@ -3,13 +3,13 @@ id: T-0587
 title: Count the air tube's and the cup switch pair's way at the pick head, and correct the tube's cut length
 lane: elec
 phase: F1
-status: todo
+status: claimed
 priority: 2
 model: opus
 depends_on: [T-0558, T-0581, T-0586]
 needs: none
 outputs: [lanes/elec/scripts/cable_runs.py, docs/interfaces/ICD-02-electrical.md, lanes/elec/findings/T-0587.md]
-claimed_by:
+claimed_by: R-20261231-2118-worker-T-0587
 ---
 
 ## Goal
