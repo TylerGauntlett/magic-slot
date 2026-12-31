@@ -3,7 +3,7 @@ id: T-0547
 title: Let the camera's scale and focus follow the machine at calibration, and keep both over a restart
 lane: app
 phase: F1
-status: claimed
+status: review
 priority: 3
 model: opus
 depends_on: [T-0508]
@@ -25,12 +25,12 @@ which is the size of error that T-0508 found to cost certain printings, and a le
 
 ## Acceptance criteria
 
-- [ ] The scale the station calibration is told follows level 1's offset: 30.73 × 112.8 / (115.3 + offset) `[derived from assumed]`; a test shows it at −2.0, 0 and +0.9 mm.
-- [ ] "Calibrate the camera" looks for the sharpest lens position over the whole face of its five held cards, averaged, and takes the empty picture at the same lens position; a test on drawn cards (`synth.StationBow`) shows it stops
+- [x] The scale the station calibration is told follows level 1's offset: 30.73 × 112.8 / (115.3 + offset) `[derived from assumed]`; a test shows it at −2.0, 0 and +0.9 mm.
+- [x] "Calibrate the camera" looks for the sharpest lens position over the whole face of its five held cards, averaged, and takes the empty picture at the same lens position; a test on drawn cards (`synth.StationBow`) shows it stops
       where `bowed_focus.py` says a sweep does. If the sweep is too much for one session, the scale and the restart are done and the sweep becomes a child task.
-- [ ] Both settings are kept over a restart; a machine never calibrated uses today's defaults.
-- [ ] The finding says how much longer the camera's calibration takes, and every page that quotes its time agrees.
-- [ ] ICD-06 says what is built. `service` and `sim e2e` are green. Finding with Impacts, Proposed next tasks and Judgment calls.
+- [x] Both settings are kept over a restart; a machine never calibrated uses today's defaults.
+- [x] The finding says how much longer the camera's calibration takes, and every page that quotes its time agrees.
+- [x] ICD-06 says what is built. `service` and `sim e2e` are green. Finding with Impacts, Proposed next tasks and Judgment calls.
 
 ## Out of scope
 

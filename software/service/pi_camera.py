@@ -54,7 +54,7 @@ NAMES = {
         "create_still_configuration": ("main",),                        # manual 4.1
         "configure": ("camera_config",),                               # source
         "camera_configuration": (),                                    # source
-        "set_controls": ("controls",),                                 # manual 5.1: before the start, and while it runs
+        "set_controls": ("controls",),                                 # manual 5.1; while it runs they go with the next request (source)
         "start": (),                                                   # manual 3.4
         "close": (),                                                   # source
         "capture_request": ("wait", "flush"),                          # manual 6.4; source

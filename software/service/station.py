@@ -271,10 +271,10 @@ class Station:
             os.fsync(folder)                                     # the name too, before the row relies on it
         finally:
             os.close(folder)
-        self._before = {}                                        # what the camera is set to stays
         with self.db:
             self.db.execute("INSERT OR REPLACE INTO service_station_cal (one, file, sha256, settings, stale, ts, job_id) "
                             "VALUES (1, ?, ?, ?, NULL, ?, ?)", (name, digest, json.dumps(settings), ts, job_id))
+            self._before = {}                                    # what the camera is set to stays
         self._loaded = (name, cal)
         for old in [*self.folder.glob("station-*.npz"), *self.folder.glob("part-station-*.npz")]:
             if old.name != name:
