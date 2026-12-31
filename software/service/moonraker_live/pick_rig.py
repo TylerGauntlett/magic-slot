@@ -434,10 +434,10 @@ def step_39(sh: Shell, page: str) -> None:
 def step_52(sh: Shell, page: str) -> None:
     healthy, stopped, info = commands(steps(page)["52"])
     text = script(page, "52", "restart.py")
-    assert text.count("range(10)") == 1
+    assert text.count("range(10)") == text.count("< 180") == 1         # ten times; and how long it waits for a board that never restarts
     folder = sh.rig.folder / "restart"
     folder.mkdir(exist_ok=True)
-    (folder / "restart.py").write_text(text.replace("range(10)", "range(2)"))
+    (folder / "restart.py").write_text(text.replace("range(10)", "range(2)").replace("< 180", "< 20"))
     sh.gc("HOME")
     for line, before in ((healthy, "ready"), (stopped, "shutdown")):
         boots, steps_made = sh.rig.board.boots, sh.rig.board.steps
