@@ -3,7 +3,7 @@ id: T-0537
 title: Have the order point count the bought parts that only the demo's list places
 lane: sys
 phase: F1
-status: review
+status: done
 priority: 3
 model: opus
 depends_on: [T-0512]
