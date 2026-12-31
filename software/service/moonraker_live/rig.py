@@ -34,7 +34,8 @@ FLOOR_MM = {0: -142.3, 1: -42.3}                 # ICD-03 section 5: where the e
 
 class State(ctypes.Structure):
     _fields_ = [("pos", ctypes.c_int32 * 3), ("steps", ctypes.c_int32), ("floor", ctypes.c_int32), ("striker", ctypes.c_int32),
-                ("cover_open", ctypes.c_int32), ("boots", ctypes.c_int32), ("out", ctypes.c_uint8 * 32)]
+                ("cover_open", ctypes.c_int32), ("boots", ctypes.c_int32), ("out", ctypes.c_uint8 * 32), ("stop", ctypes.c_int32),
+                ("slips", ctypes.c_int32), ("driver", ctypes.c_uint32 * 2 * 4)]
 
 
 def until(what, seconds: float, every: float = 0.05):
@@ -48,7 +49,8 @@ def until(what, seconds: float, every: float = 0.05):
 
 
 class Rig:
-    def __init__(self, folder: Path, port: int = 7126):       # 7125 is an installed Moonraker's own
+    def __init__(self, folder: Path, port: int = 7126, config: str | None = None):       # 7125 is an installed Moonraker's own
+        """`config`: Klipper's configuration beside the board's port and the saved variables; None: the machine's, without motor drivers."""
         self.folder = Path(folder)
         for part in ("comms", "config", "logs"):
             (self.folder / part).mkdir(parents=True, exist_ok=True)
@@ -59,7 +61,7 @@ class Rig:
         # `command` is what Klipper chooses for this board and for the real one (USB, no baud rate) once it has read who they are.
         # Before that it would pull the port's DTR line, which a real USB port has and this pseudo-terminal has not.
         (self.folder / "config" / "printer.cfg").write_text(
-            f"[include {CONFIG}/mcu-linux.cfg]\n[include {CONFIG}/machine.cfg]\n"
+            (config or f"[include {CONFIG}/mcu-linux.cfg]\n[include {CONFIG}/machine.cfg]\n") +
             f"[mcu]\nserial: {self.port}\nrestart_method: command\n[save_variables]\nfilename: {self.variables}\n")
         installed = os.environ.get("MOONRAKER_CONF")
         text = Path(installed).read_text() if installed else "[server]\nhost: 127.0.0.1\nport: 7125\nklippy_uds_address: x\n"
