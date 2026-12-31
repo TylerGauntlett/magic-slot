@@ -3,13 +3,13 @@ id: T-0542
 title: Hold the chapter numbers the app names to the guides' headings, by a check
 lane: docs
 phase: F1
-status: todo
+status: claimed
 priority: 2
 model: opus
 depends_on: [T-0510]
 needs: none
 outputs: [software/app/web/, lanes/docs/, release/guide/, lanes/docs/findings/T-0542.md]
-claimed_by:
+claimed_by: R-20261231-0413-worker-T-0542
 ---
 
 ## Goal
