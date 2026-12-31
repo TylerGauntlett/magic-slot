@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0472: OP-3 is met; → see `lanes/cad/findings/T-0472.md`
 - from T-0476: B-001 step 2 could try step 20.8's way of setting the ring, and step 21 the folded end through a 24 × 3 mm slot → see `lanes/docs/findings/T-0476.md`
 - from T-0356: B-002 setup J still sends the reader to a workflow artifact that expires; → see `lanes/fw/findings/T-0356.md`
 - from T-0363: for T-0394: the manual's wire table (chapter 16), chapter 17's distances and the 20 minutes in chapter 8 are figures that want an assumed tag. → see `lanes/docs/findings/T-0363.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0528: B-002 says in three places that the test pocket is not drawn (the Stages line, "Printed", the parts table's row); → see `lanes/cad/findings/T-0528.md`
 - from T-0565: B-002 "What you need" has two new rows (S-060, S-091), step 3 state C says which wire goes in which connector, and the switch count's 3.3 kΩ is three S-091 side by side → see `lanes/bom/findings/T-0565.md`
 - from T-0573: B-006 Part C can read whether a hand reaches round the post into the pocket, beside the bars themselves (T-0574) → see `lanes/docs/findings/T-0573.md`
+- from T-0550: T-0570 reads by the changed point 2; → see `lanes/qa/findings/T-0550.md`
