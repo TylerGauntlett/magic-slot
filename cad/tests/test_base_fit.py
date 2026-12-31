@@ -165,8 +165,9 @@ def test_the_pi_and_the_board_sit_on_their_standoffs(decks):
 
 
 def test_the_deck_parts_stand_on_the_deck_and_the_pump_on_its_feet(decks):
-    for cid in ("valve", "tee"):
-        assert abs(_box(COMPONENTS[cid])[4] - (B.DECK_TOP - B.BASE_H)) < 1e-6
+    from bought import kq2t04
+    for cid, pad in (("valve", 0.0), ("tee", B.TEE_AXIS - kq2t04.D / 2)):             # the round tee lies on its seat's pad, 0.9 high (T-0563)
+        assert abs(_box(COMPONENTS[cid])[4] - (B.DECK_TOP - B.BASE_H + pad)) < 1e-6, cid
     pump = _box(COMPONENTS["pump"])
     assert (pump[1] - pump[0], pump[3] - pump[2]) == pytest.approx(B.PUMP_BODY)
     for (x, y), (_, _, foot) in zip(B.PUMP_FEET, B.pump_feet()):
@@ -351,7 +352,7 @@ def _tee():
 
 
 def test_the_tee_stands_in_its_seat_and_cannot_lean(decks):
-    """T-0558: the bought tee between two walls, on a pad and on its buttons; free by a hand's fit, stopped by the walls when it leans."""
+    """T-0558: the bought tee between two walls, on a pad under its straight way; free by a hand's fit, stopped by the walls when it leans."""
     from bought import kq2t04
     from build123d import Axis
     tee, deck = _tee(), decks["board"]

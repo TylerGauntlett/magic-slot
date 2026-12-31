@@ -392,6 +392,8 @@ is in [`human/calls/CALLS.md`](calls/CALLS.md).
 | **C-2644** | Elec's report has no price column for its nine main parts (T-0543) | A register row in its place; a script prints the sum | A total in the text, right on one day only | One line |
 | **C-2645** | The report's own cost limit of about $240 is passed (T-0543) | Kept at $240 and said to be passed, for you to see when you read the report | Raise it to a quarter over today's total (about $340), which would hide that it was passed | One number |
 | **C-2646** | Dated status notes in the report keep their old prices (T-0543) | Left as history | Rewrite them | Delete the figures |
+| **C-2647** | The round button's diameter, which SMC does not print for this size (T-0563) | 7.7 mm, by the maker's other sizes, for all three fittings | 7.3 to 7.6, scaled off the drawings | One number in `cad/bought/kq2.py` |
+| **C-2648** | The pick head's slot, now 3.3 mm wider than the round button (T-0563) | Left as it is, as the task says; a test holds that the oval type fits too | Narrow it, for a stiffer cage | Reprint cage and mount plate |
 
 <!-- calls:previous -->
 The run before: C-2573 to C-2615, in [`human/calls/CALLS.md`](calls/CALLS.md).

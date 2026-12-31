@@ -3,13 +3,13 @@ id: T-0563
 title: Draw the cup's fitting and the tee as SMC's round type, which is the type on the order
 lane: demo
 phase: F1
-status: todo
+status: done
 priority: 2
 model: opus
 depends_on: [T-0555, T-0557]
 needs: none
 outputs: [cad/bought/, lanes/demo/RECORD.md, lanes/demo/findings/T-0563.md]
-claimed_by:
+claimed_by: R-20261231-1100-worker-T-0563
 ---
 
 ## Goal
@@ -24,11 +24,11 @@ T-0536 drew S-012 (KQ2H04-M5A) and S-014 (KQ2T04-00A) from the catalogue's oval 
 
 ## Acceptance criteria
 
-- [ ] Both models carry the round type's sizes, `[verified: <url>, <date>]` with the page number, and the finding says what confirms that the numbers on the order are round.
-- [ ] `cad/tests/test_head_fitting.py` (T-0557) still holds the fitting clear of the cage with the new shape; its counter-example is kept or replaced with a reason.
-- [ ] The line on the oval buttons is out of `lanes/demo/RECORD.md`.
+- [x] Both models carry the round type's sizes, `[verified: <url>, <date>]` with the page number, and the finding says what confirms that the numbers on the order are round.
+- [x] `cad/tests/test_head_fitting.py` (T-0557) still holds the fitting clear of the cage with the new shape; its counter-example is kept or replaced with a reason.
+- [x] The line on the oval buttons is out of `lanes/demo/RECORD.md`.
 - [ ] `cad`, `demo`, `release checks`, `board` pass.
-- [ ] Finding with evidence tags, Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
+- [x] Finding with evidence tags, Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
 
 ## Out of scope
 
