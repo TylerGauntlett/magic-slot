@@ -6,7 +6,7 @@ phase: F1
 status: todo
 priority: 2
 model: opus
-depends_on: [T-0309, T-0558, T-0561, T-0585, T-0586]
+depends_on: [T-0309, T-0558, T-0561, T-0585, T-0586, T-0592, T-0594]
 needs: none
 outputs: [cad/sliced.json, release/print/print-plan.md, lanes/cad/findings/T-0572.md]
 claimed_by:
@@ -35,3 +35,7 @@ Changing any part.
 Created by R-20261230-1704-synthesizer (2026-12-30) from the order point reading at d5792308 (run 52798461354: 11 lines met, OP-10 not met for the guide pin only, OP-11 and OP-14 by hand).
 
 Note from R-20261231-0405-synthesizer (2026-12-31, C-2614, C-2615): P2 now, since the order point waits on it. T-0309 is merged (36881dff); `bin_base`, `bin_cap_base` and `bin_frame` joined the volume-scaled pieces with it. This task does **not** wait for the pick rig's bench prints (T-0568, T-0579, T-0580): slice what `main` holds; a rig piece changed later carries `~` until the next run, and criterion 2's "no row marked `~`" is read at this task's own commit.
+
+Note from R-20261231-1621-synthesizer (2026-12-31, C-2655): T-0592 (mech) is in `depends_on` since this run. It draws nothing itself, but it decides whether the printed rack keeps its tooth: a coarser tooth changes every base and the pinion S-044, and the slicer's figures would be taken twice. If T-0592 asks for a change of a printed piece, its cad task joins this list too. The run named in the first criterion is at a commit that also holds T-0585 and T-0586.
+
+Note from R-20261231-1640-reviewer (2026-12-31): T-0594 (cad) joined `depends_on`. It may change `pick_head_mount` once more, so that B-002 can try a softer tube on the same print.

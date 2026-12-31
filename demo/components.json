@@ -4535,8 +4535,8 @@
       1
      ],
      "offset_mm": [
-      -10.5,
-      -18.0,
+      -17.8,
+      -20.5,
       -2.12
      ]
     },
@@ -4547,8 +4547,8 @@
       1
      ],
      "offset_mm": [
-      -10.14,
-      -15.28,
+      -17.55,
+      -18.24,
       -2.12
      ]
     },
@@ -4559,8 +4559,8 @@
       1
      ],
      "offset_mm": [
-      -8.81,
-      -12.28,
+      -16.49,
+      -15.41,
       -2.12
      ]
     },
@@ -4571,8 +4571,8 @@
       1
      ],
      "offset_mm": [
-      -6.61,
-      -9.84,
+      -14.66,
+      -13.01,
       -2.12
      ]
     },
@@ -4583,8 +4583,8 @@
       1
      ],
      "offset_mm": [
-      -3.76,
-      -8.2,
+      -12.22,
+      -11.22,
       -2.12
      ]
     },
@@ -4595,85 +4595,101 @@
       1
      ],
      "offset_mm": [
-      -0.55,
-      -7.51,
-      -2.25
+      -9.37,
+      -10.21,
+      -2.12
+     ]
+    },
+    {
+     "at": [
+      1,
+      1,
+      1
+     ],
+     "offset_mm": [
+      -6.35,
+      -10.04,
+      -2.12
+     ]
+    },
+    {
+     "at": [
+      1,
+      1,
+      1
+     ],
+     "offset_mm": [
+      -3.41,
+      -10.75,
+      -2.12
+     ]
+    },
+    {
+     "at": [
+      1,
+      1,
+      1
+     ],
+     "offset_mm": [
+      -0.79,
+      -12.26,
+      -2.12
      ]
     },
     [
-     -14.28,
-     186.14,
-     95.56
+     -15.71,
+     179.54,
+     95.98
     ],
     [
-     -11.28,
-     184.81,
-     95.22
+     -15.3,
+     178.91,
+     95.98
     ],
     [
-     -8.84,
-     182.61,
-     94.93
+     -12.97,
+     175.36,
+     95.57
     ],
     [
-     -7.2,
-     179.76,
-     94.8
+     -10.56,
+     172.06,
+     94.37
     ],
     [
-     -6.51,
-     176.55,
-     94.8
+     -8.35,
+     168.96,
+     92.43
     ],
     [
-     -6.5,
-     176.0,
-     94.8
+     -6.61,
+     166.05,
+     89.85
     ],
     [
-     -6.25,
-     172.21,
-     94.36
+     -5.62,
+     163.32,
+     86.73
     ],
     [
-     -5.68,
-     168.66,
-     93.07
+     -5.62,
+     160.82,
+     83.29
     ],
     [
-     -5.07,
-     165.47,
-     91.05
+     -6.83,
+     158.64,
+     79.84
     ],
     [
-     -4.7,
-     162.7,
-     88.44
+     -9.3,
+     156.93,
+     76.83
     ],
     [
-     -4.81,
-     160.38,
-     85.41
-    ],
-    [
-     -5.64,
-     158.51,
-     82.18
-    ],
-    [
-     -7.33,
-     157.09,
-     79.06
-    ],
-    [
-     -9.91,
-     156.15,
-     76.42
-    ],
-    [
-     -13.24,
-     155.64,
-     74.63
+     -12.84,
+     155.86,
+     74.75
     ],
     [
      -17.0,
@@ -4699,14 +4715,14 @@
    "fidelity": "designed",
    "source": "cad/parts/_head_tube.py",
    "replaced_by": null,
-   "note": "Not a chain: tube and cup switch pair lie on the beam's flat. From the cable post the tube crosses to the left side between the flat's two screws, runs to the front, turns and comes back on the right; there the guide on the head's mount plate turns it off the flat, and it bows down into the fitting (T-0558). The page rolls no loop: the big turn is drawn where it is with the head at the front, so at home the right side is drawn longer than the tube is. The free bow is a computed shape, not a drawn one. No register row of its own: the tube is S-011.",
+   "note": "Not a chain: tube and cup switch pair lie on the beam's flat. From the cable post the tube crosses to the left side between the flat's two screws, runs to the front, turns and comes back on the right; there it turns off the flat into the clip of the guide on the head's mount plate, and bows down into the fitting (T-0558, T-0586). The page rolls no loop: the big turn is drawn where it is with the head at the front, so at home the right side is drawn longer than the tube is. The free bow is a computed shape, not a drawn one. No register row of its own: the tube is S-011.",
    "cad": {
     "ref": "envelope:beam band",
     "points": [
      8,
-     26
+     29
     ],
-    "tag": "[assumed] the tube's middle line as cad works it out (cad/parts/_head_tube.py, T-0558): nobody has bent the tube yet"
+    "tag": "[assumed] the tube's middle line as cad works it out (cad/parts/_head_tube.py, T-0558, T-0586): nobody has bent the tube yet"
    }
   }
  ],

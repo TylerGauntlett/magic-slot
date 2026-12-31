@@ -1,6 +1,6 @@
 # Review — Tyler's one page
 
-Rewritten by the synthesizer every run (ADR-0014). Last update: 2026-12-31, night (UTC), R-20261231-0405-synthesizer (12 merges by the reviewer since the last page, folded in here).
+Rewritten by the synthesizer every run (ADR-0014). Last update: 2026-12-31, afternoon (UTC), R-20261231-1621-synthesizer (13 merges by the reviewer since the last page, folded in here).
 **Nothing in the project waits on you** except spending money (section 3) and work only hands can do (section 4).
 Everything else is for you to look at when you like and override if you disagree.
 
@@ -8,60 +8,70 @@ Everything else is for you to look at when you like and override if you disagree
 
 1. **Nothing needs a decision, and no gate of yours (G4, G5) is ready.** No lane report is newly ready for a
    final read (bom's, `lanes/bom/RECORD.md`, can be read as it stands). **Bench work with nothing to buy
-   (section 4): B-006 Part A, B-004, B-005 and B-003.** None of them holds the design.
+   (section 4): B-006 Part A, B-004, B-005 and B-003.** None of them holds the design. **If you print bases
+   now, print them for B-006 Part A only:** the rack's tooth is being counted again (item 4).
 2. **One thing to tell us if it applies: the air valve's seller (AHE) does not ship to California and
    takes no returns** (T-0534). If that is where you are, say so in any chat and another seller is found.
-3. **Put right since the last page (2026-12-30, evening UTC):**
-   - **The wire channels in all five bases and the pocket for each column's plug are drawn** (T-0309), on
-     assumed sizes that B-006 confirms, and **both guides now lay the cover sensors' wires and the plug as
-     drawn** (T-0573). That was the last piece of the machine still to draw before the order, apart from
-     the pump's seat, which follows the order by decision.
-   - **The 10 kΩ resistor for the pump's speed wire is on the list** (T-0565; section 3).
-   - **The app:** the calibration's time is right wherever you read it (up to 30 minutes for the whole
-     wall; T-0523); the tower's screen goes back to Home after two minutes without a touch (T-0530); a
-     card the camera could not read at a pocket check keeps its own row when only one card can be it,
-     instead of becoming a missing card and a stranger (T-0532).
-   - **The README's pictures no longer fail on a slow screenshot** (T-0526): nine runs in a row green.
-   - **Bench pages:** B-002's test pocket is drawn (T-0528) and its touch on a slope uses it (T-0527); how
-     often the machine must check its cart is asked in B-002 step 58 and B-007 step 4.3 (T-0525); the
-     tower's screen is in B-007 and B-001 (T-0529); a check holds the calibration figures the bench pages
-     quote to their source (T-0531).
+3. **Put right since the last page (2026-12-31, night UTC):**
+   - **The cup's fitting and the tee are drawn as the round type the order buys** (T-0563), so every bought
+     part is now drawn as the part it is. **The tee stands in a seat on the board deck, and the air tube has
+     a drawn way from the pick head to the beam** (T-0558).
+   - **The printed rack's teeth have rounded roots** on all four bases that carry teeth (T-0561).
+   - **The cover sensors' thin wire goes into its connector folded in three** (T-0581); two of its pieces
+     are cut 350 mm instead of 300, from the same spool.
+   - **Wire labels:** step 0.8 of the assembly guide says how to make one that can be read on thin wire
+     (T-0551); the home switch's wire and the three tray switches' pairs get none at the switch, because a
+     label does not pass there (T-0585).
+   - **The guides:** both build guides say at their start that the first build needs the whole repository,
+     where the bench pages are (T-0550); checks now hold the chapter numbers the app names and the
+     first-build readings the guides quote (T-0542, T-0549).
+   - **A 2 GB Pi holds everything on the sum** (T-0544). The order buys the 4 GB one, so B-001 step 16 is
+     now marked as one you may skip.
+   - **Bookkeeping:** the order point's script counts the bought parts only the demo page places (T-0537);
+     a warning appears when newer card data is published than the Pi is pinned to (T-0538); the electrical
+     interface and elec's report quote no prices any more, the parts list alone has them (T-0543).
 4. **Found in these merges and not yet put right:**
-   - **The cover sensors' thin wire (28 AWG), folded once as decided, is under what the lever connector
-     takes** (T-0581, being worked on); it edits one guide step.
-   - B-006's page still describes the plug's pocket as it was before it was drawn (T-0574).
-   - The tower's browser asks `www.google.com` twice when it starts (T-0575).
-   - The bench rig for B-002: the handle that stops the plunger (T-0568), the lip inserts (T-0579), the
-     bracket and column (T-0580) are not drawn; the shuttle has no task yet.
-   - From earlier pages: the pump's speed wire is left to B-002 step 3; the rack's teeth at a stiff jam are
-     accepted until B-006 step 4.12, and T-0561 rounds their roots before the bases are printed; the cup's
-     fitting and the tee are drawn as the oval type where the order buys the round one (T-0563); the
-     tubes beyond the tee (T-0414, after B-002); the pump's own drawing (T-0566); the wire labels on thin
-     cables (T-0551); cards refused at the camera's calibration (T-0548); the camera's settings over a
-     restart (T-0547); the bench pages outside the release folder (T-0550); the browser's 510 MB on a 2 GB
-     Pi (T-0544; the order buys 4 GB); the pinned card data, first index on 2027-01-05 (T-0538, in
-     review); the track chain's 1.1 mm to spare at four columns; pulling its plug is still the only way to
-     turn the Pi off.
-5. **The parts lists changed by one line and one quantity (section 3): 20 resistors of 10 kΩ were added
-   (S-091, $1.50) and the three-way lever connectors are four instead of three (S-060, +$0.57).** Nothing
-   dropped or swapped. Everything on the page is now **$1,780.78** for 109 lines at 32 sellers (was
-   $1,778.71 for 108).
-   **The design has not reached the point you named** ("fully integration tested and plans finalized"),
-   **and it is closer.** The last full reading (commit d5792308) had every automatic check green and 11 of
-   the fourteen order-point lines met. Closed since: the resistor's row and the bases' wire channels.
-   What still stands between here and the order: the rack's rounded roots (T-0561) and the tee (T-0558),
-   then the slicer's figures (T-0572); the round fitting and tee on the page (T-0563); the guides' last
-   edits (T-0581, T-0542, T-0549 to T-0551); one cold read of the three guides (T-0570); the guide pages
-   pinned for the Pi (T-0571); and the list of what stays unproven. This page will say at the top when
-   all fourteen are met.
-6. **Calls you may want to look at first (`human/calls/CALLS.md`; section 5 lists only the newest):**
-   **C-2603 (an unread card is taken to be the pocket's one missing card, by its place)**; C-2607 to
-   C-2609 (which resistors, a fourth connector, how they are counted); C-2610 to C-2613 (how the sensor
-   wires cross the bases with the electronics); **C-2614 (this run: the slicer's figures before the order
-   do not wait for the bench rig's prints)** and C-2615 (gate G3 and what holds it). **From the last
-   page:** C-2571 (the wire channels did not wait for your B-006 Part A); the rack's teeth accepted until
-   the bench (T-0515's calls); the pump's speed wire left to the bench (T-0556's); the plunger's stop on
-   the carriage (T-0557's).
+   - **The air tube's bow at the pick head is stiff:** with the plunger's own push it comes to 1.42 N where
+     B-002 expects 0.3 to 0.8 N `[derived from assumed]`. Being worked on (T-0586): an elbow or another
+     way; it may change the head's three printed pieces and one line of the order. Behind it: the tube's
+     cut length, 2.0 m, is short in the worst case (T-0587); assembly steps 4.2, 14.8, 16.3 and 16.7 still
+     describe the old pieces (T-0588); B-002 does not yet weigh the tube's push (T-0589).
+   - **The rack's printed tooth, counted with its corner, is over its limits by about a fifth** at a steady
+     push and at a single blow `[derived from assumed; a handbook's factor of about 1.6]`. The tooth was
+     kept for B-006 step 4.12 to try (C-2642), and mech is counting it again now (T-0592). A coarser
+     tooth would change the pinion on the order (S-044) and every base.
+   - **Elec's report passes its own cost mark:** its main parts add up to $273.20 on the list, over the
+     "about $240" the report names as the point where it wants your look again (since the pump and valve of
+     2026-12-29; C-2645). Nothing was withdrawn; say so if $273 for the electronics is not fine.
+   - The Pi's jumper wires are the same thin wire and still fold in half (T-0591, in review).
+   - Vision's report still quotes prices, the fallback camera's wrong ($45.05; the list has $38.50): T-0593.
+   - Both build guides now rest on this repository being public. If you make it private, tell a chat first.
+   - From earlier pages: B-006's page and the plug's pocket (T-0574); the tower's browser asks
+     `www.google.com` twice at its start (T-0575); B-002's rig: the handle (T-0568), the lip inserts
+     (T-0579), the bracket and column (T-0580), the shuttle without a task; the pump's speed wire is left
+     to B-002 step 3; the tubes beyond the tee (T-0414, after B-002); the pump's own drawing (T-0566);
+     cards refused at the camera's calibration (T-0548); the camera's settings over a restart (T-0547);
+     the first monthly card data on 2027-01-05; the track chain's 1.1 mm to spare at four columns;
+     pulling its plug is still the only way to turn the Pi off.
+5. **The parts lists did not change in any line, quantity or price (section 3).** One description changed:
+   the thin wire's row (S-077) says 10.80 m are needed instead of 10.75, of a 27 m spool. Everything on
+   the page is still **$1,780.78** for 109 lines at 32 sellers; needed lines $1,620.43.
+   **The design has not reached the point you named** ("fully integration tested and plans finalized").
+   Ten of the tasks that stood in the way on the last page are merged, and two new findings stand in it
+   now: the tube's bow (T-0586) and the rack's tooth (T-0592), both being worked on. After them: the
+   tube's length (T-0587) and its guide steps (T-0588), the jumper wires (T-0591), the slicer's figures
+   (T-0572), one line of the script (T-0567), one cold read of the three guides (T-0570), the guide pages
+   pinned for the Pi (T-0571), and the list of what stays unproven. This page will say at the top when all
+   fourteen lines are met.
+6. **Calls you may want to look at first (`human/calls/CALLS.md`):** **C-2632 (the tee and tube went in with
+   a stiff bow, to be softened next, instead of waiting for another fitting)**; **C-2642 (the rack's tooth
+   kept although it may be over its limits)**; **C-2645 (elec's $240 mark is passed)**; C-2626 (the bench
+   pages reach a builder through the repository, not the release folder); C-2638 (the thin wire folded in
+   three); C-2628 and C-2629, C-2653 and C-2654 (wire labels by pen; none at four switches); C-2616 (a
+   bought part only the page places must be drawn before you order); C-2649 to C-2652 (the 2 GB Pi);
+   **C-2655 (this run: the slicer's figures wait for the tooth's recount)** and C-2656 (gate G3).
+   **From the last page:** C-2603 (an unread card taken to be the pocket's one missing card); C-2614 (the
+   slicer's figures do not wait for the bench rig's prints).
    **Still standing:** ADR-0002 Amendment 1 (the pump and the valve); C-2471 (card data only with a
    release); C-2400 (the track motor's shaft over its sheet at a jam, accepted); C-2415 to C-2417 (how
    often the machine checks its cart); C-2421 (a written-off card cannot be brought back in the app);
@@ -150,15 +160,16 @@ Everything else is for you to look at when you like and override if you disagree
 
 **https://tylergauntlett.github.io/magic-slot/** — also at the top of the main `README.md`. **To use the machine instead of
 watching it: https://tylergauntlett.github.io/magic-slot/play/ (section 0, item 9).** Both are published from
-`main` by the `demo` workflow. Its newest green run built and published them at commit caa7b664 (run 52885894247,
-2026-12-31); the runs for the two newest commits were still going when this page was written. The README's
+`main` by the `demo` workflow. Its newest green run built and published them at commit 714cc975 (run 52991135414,
+2026-12-31, the twelfth green in a row today); the run for the newest commit was still going when this page was written. The README's
 pictures have rendered in every run since T-0526 merged.
 **The three guides are beside them: https://tylergauntlett.github.io/magic-slot/guide/** (T-0303). This run
 could not open the pages (the session's network refuses the address). A daily check opens the published
 playground from the outside, as a visitor does (T-0490).
 
-**What changed on the pages with these merges:** the five bases show their wire channels and the joint frame's foot its
-pocket for the plug; the app in the playground gives the calibration's new times and Review knows a card the camera could not read.
+**What changed on the pages with these merges:** the vacuum tee stands on the board deck under two ties; the air tube
+runs from the pick head over a guide to the beam; the cup's fitting and the tee are the round type; the rack's teeth
+have rounded roots. In the guides: step 0.8 on wire labels, and the note on the repository at the start.
 
 **Where the page is behind the design:**
 
@@ -166,14 +177,15 @@ pocket for the plug; the app in the playground gives the calibration's new times
   loop is placed by judgement and where the motors' connectors sit is assumed. The wires and tubes
   on the retriever are not in the collision check.
 - The belt is one closed ribbon; it is not shown cut at the clamp (C-1901).
-- The pump's seat is a guess until the bought pump is measured (T-0413). The cup's fitting and the tee are
-  the oval type where the order buys the round one (T-0563); the regulator's wires are drawn to the wrong
-  ends (T-0560); the tubes beyond the tee turn in corners, and no check sees a tube through a print (T-0564).
+- The pump's seat is a guess until the bought pump is measured (T-0413). The regulator's wires are drawn to
+  the wrong ends (T-0560); the tubes beyond the tee turn in corners, and no check sees a tube through a
+  print (T-0564). The air tube's bow at the head is drawn as built today and is stiffer than wanted (T-0586).
 - The growing wall is shown from two columns to three; a fourth column is not drawn (proposed, not a task).
 - The wall-end switch's lever is drawn at rest while the machine counts the wall, and the lift's home lever is
   held at one angle in every frame (proposed for the simulation).
 - Small screws are not drawn, on purpose (C-1587); the gantry plates' six edge slots are not drawn.
-- The guides' new chapters and the new wire steps ask for pictures nobody has drawn yet (demo, proposed).
+- The guides' new chapters and the new wire steps ask for pictures nobody has drawn yet (demo, proposed);
+  assembly steps 4.2, 14.8, 16.3 and 16.7 describe the tee and the tube as they were (T-0588).
 - The demo lane's own list of what the page does not show is current again (T-0504); the track's pinion and the
   reach belt are drawn twice, the page's plain shape over the real one (proposed).
 - **In the playground:** a column that still holds cards cannot be taken off, which a real machine allows (C-2429);
@@ -192,22 +204,23 @@ T-0554 it takes every bought part at its real shape, and no known misfit is left
 
 Each lane's headline design, in `lanes/<lane>/RECORD.md`. A tick from you in `human/GATES.md` completes a lane; no
 work waits on it. **All twelve are Proposed; you have ticked none, so nothing was unticked.** No headline
-moved in these merges. **bom's report can be read as it stands.**
+moved in these merges. **bom's report can be read as it stands.** **Elec's report says of itself that its
+parts cost more ($273.20) than the mark it set for your second look (about $240); see section 0, item 4.**
 
 | Lane | Tasks done | Report | Reviewed by you |
 | --- | --- | --- | --- |
-| [app](../lanes/app/RECORD.md) | 90 of 93 | Proposed. **Merged: the calibration's times, the screen back to Home, an unread card's own row.** Next: T-0547, T-0569, T-0575 | not yet |
-| [bom](../lanes/bom/RECORD.md) | 30 of 30 | Proposed. **Merged: the pump's resistor.** Nothing queued | not yet |
-| [cad](../lanes/cad/RECORD.md) | 75 of 83 | Proposed. **Merged: the bases' wire channels and plug pockets, the bench rig's test pocket.** Next: the rack's roots (T-0561), the tee (T-0558), then the slicer's figures (T-0572); the rig's pieces after | not yet |
-| [demo](../lanes/demo/RECORD.md) | 38 of 42 | Proposed. **Merged: the README pictures' timeout.** Next: the round fitting and tee (T-0563), T-0560, T-0564 | not yet |
-| [docs](../lanes/docs/RECORD.md) | 41 of 45 | Proposed. **Merged: the sensor wires and the plug in both guides.** Next: T-0542, T-0551, then T-0549 | not yet |
-| [elec](../lanes/elec/RECORD.md) | 25 of 27 | Proposed. Nothing merged. Being worked on: the thin wire in the lever connector (T-0581). Next: T-0543 | not yet |
-| [fw](../lanes/fw/RECORD.md) | 38 of 41 | Proposed. Nothing merged. In review: T-0538. Next: T-0553 | not yet |
-| [mech](../lanes/mech/RECORD.md) | 48 of 48 | Proposed. Nothing merged, nothing queued | not yet |
-| [qa](../lanes/qa/RECORD.md) | 41 of 46 | Proposed. **Merged: four bench-page tasks (the held cart, the slope touch, the tower's screen, the quoted figures held by a check).** Next: T-0550, T-0574, T-0576, T-0578 | not yet |
-| [sim](../lanes/sim/RECORD.md) | 49 of 51 | Proposed. Nothing merged. Next: B-002's scripts on the simulated machine (T-0546) | not yet |
-| [sys](../lanes/sys/RECORD.md) | 25 of 28 | Proposed. Nothing merged. In review: T-0537. Next: T-0567, T-0577 | not yet |
-| [vision](../lanes/vision/RECORD.md) | 26 of 28 | Proposed. Nothing merged. Next: T-0544, T-0548 | not yet |
+| [app](../lanes/app/RECORD.md) | 90 of 94 | Proposed. Nothing merged. Next: T-0547, T-0569, T-0575, T-0583 | not yet |
+| [bom](../lanes/bom/RECORD.md) | 30 of 30 | Proposed. Nothing merged, nothing queued | not yet |
+| [cad](../lanes/cad/RECORD.md) | 78 of 85 | Proposed. **Merged: the tee's seat and the tube's way, the rack's rounded roots, the tray wires' windows.** Being worked on: the tube's bow (T-0586). Then the slicer's figures (T-0572); the rig's pieces after | not yet |
+| [demo](../lanes/demo/RECORD.md) | 39 of 42 | Proposed. **Merged: the round fitting and tee.** Next: T-0560, T-0564, T-0590 | not yet |
+| [docs](../lanes/docs/RECORD.md) | 44 of 46 | Proposed. **Merged: the app's chapter numbers, the first-build readings, the wire labels.** Waiting: the tee and tube in the guide (T-0588) | not yet |
+| [elec](../lanes/elec/RECORD.md) | 27 of 29 | Proposed. **Merged: the thin wire folded in three, prices out of its pages.** In review: the Pi's jumper wires (T-0591). Waiting: the tube's length (T-0587) | not yet |
+| [fw](../lanes/fw/RECORD.md) | 39 of 41 | Proposed. **Merged: the warning for the card data's pin.** Next: T-0553. Waiting: T-0571 | not yet |
+| [mech](../lanes/mech/RECORD.md) | 48 of 49 | Proposed. Nothing merged. Being worked on: the rack's tooth with its corner (T-0592) | not yet |
+| [qa](../lanes/qa/RECORD.md) | 42 of 47 | Proposed. **Merged: the bench pages for a builder.** Next: T-0574, T-0576, T-0578. Waiting: T-0589, the cold read (T-0570) | not yet |
+| [sim](../lanes/sim/RECORD.md) | 49 of 50 | Proposed. Nothing merged. Being worked on: B-002's scripts on the simulated machine (T-0546) | not yet |
+| [sys](../lanes/sys/RECORD.md) | 26 of 30 | Proposed. **Merged: the order point counts the parts only the page places.** Next: T-0567, T-0577, T-0582, T-0584 | not yet |
+| [vision](../lanes/vision/RECORD.md) | 27 of 29 | Proposed. **Merged: the 2 GB Pi's memory sum.** Next: T-0548, T-0593 | not yet |
 
 **Gate G2 (the agents' own) was ticked on 2026-12-28 (C-2344):** the six interface documents are frozen, so a
 new name, pin or field needs a decision record naming every lane it touches; measured values and tuning stay
@@ -226,17 +239,18 @@ generated from the register (`release/bom/bom.csv`) and kept in step by an autom
 ([`order-01-bench.md`](orders/order-01-bench.md), [`order-02-lift-axis.md`](orders/order-02-lift-axis.md)) point
 to it.
 
-**Changes since the last update (2026-12-30, evening UTC)**, from `python3 lanes/bom/build_bom.py --changes 5e1085ab`:
+**Changes since the last update (2026-12-31, night UTC)**, from `python3 lanes/bom/build_bom.py --changes 40fc4f98`:
 
-- **Added: S-091**, a bag of 20 resistors, 10 kΩ, with thick leads, $1.50 at SparkFun (a seller already in
-  the order, whose cart ships free; T-0565). B-002 step 3 uses one only if the pump runs only with its speed
-  wire at plus.
-- **Quantity: S-060**, the three-way lever connector, four pieces instead of three (+$0.57): step 3 uses
-  the third, and one stays spare.
-- **Dropped: none. Swapped: none.**
+- **Added: none. Dropped: none. Swapped: none. No quantity and no price changed.**
+- **One description changed: S-077**, the 28 AWG wire for the cover sensors: 10.80 m are needed at three
+  columns instead of 10.75 (13.45 m at four), because two pieces are cut 350 mm instead of 300 (T-0581).
+  It is the same 27 m spool at the same price.
 
 **Queued, and each may add or change a line before the order:**
 
+- **The air tube's fitting at the pick head (T-0586, being worked on):** if the bow is cured with an elbow,
+  one fitting's line changes. **The pinion S-044 (T-0592, being worked on):** only if the rack needs a
+  coarser tooth.
 - A second pack of ten micro-switches (about $30 `[assumed]`), only if none of the first ten clicks high enough for
   the lift's home (C-2266); it is not on the list.
 - After the order, not before it: the pump's seat (T-0413), if it needs something bought (C-2205).
@@ -245,12 +259,12 @@ The magnets stay at Apex (T-0514): moving them would have saved about $1.49 and 
 
 | Total | Last update | Now |
 | --- | --- | --- |
-| All needed lines | $1,618.36 | **$1,620.43**, all in O-003 |
+| All needed lines | $1,620.43 | **$1,620.43**, all in O-003 |
 | Only if you do not own one | $23.25 | $23.25 |
 | Optional lines | $137.10 | $137.10 |
-| Everything on the page | $1,778.71 for 108 lines | **$1,780.78 for 109 lines**, before shipping (about $290 `[assumed: $10 a paid parcel]`, 32 sellers, 3 of them free) and tax |
-| **The machine itself** (every priced line used in the finished machine) | $1,560.15 for 93 lines | **$1,560.72 for 93 lines** `[derived: build_bom.py, on the order page]` |
-| The bench subset (what B-001 and B-002 use; most of it goes into the machine afterwards) | 62 lines, $1,336.88 | **64 lines, $1,340.67** |
+| Everything on the page | $1,780.78 for 109 lines | **$1,780.78 for 109 lines**, before shipping (about $290 `[assumed: $10 a paid parcel]`, 32 sellers, 3 of them free) and tax |
+
+The machine's own lines and the bench subset are summed on the order page; neither moved.
 
 **How sure the prices are.** Of the 24 rows that would have passed 30 days in January, 22 were read again at the same
 price and the labels moved (T-0540); the order page gives each line's page and date. One row keeps its older date
@@ -264,32 +278,34 @@ Components shows no stock count. The pump's ports, plug and starting current are
 multimeter, feeler gauges (0.15, 0.9 and 1.0 mm), a hacksaw, a mitre box, a file, snips, hex keys including
 1.5 mm, calipers; the order page's tool list is generated from the guide.
 
-**Has the design reached the point you named? No, and it is closer.** The point (ADR-0023, C-147) is fourteen
-lines that must all hold at one commit. The newest full reading is still the one at commit d5792308
+**Has the design reached the point you named? No.** The point (ADR-0023, C-147) is fourteen lines that
+must all hold at one commit. The newest full reading is still the one at commit d5792308
 ([run 52798461354](https://github.com/TylerGauntlett/magic-slot/actions/runs/52798461354)): **11 lines met, one
 not met, two by hand, and every automatic check green at that one commit.** It is read again when the last
-change before the order has merged (T-0571), not before. Gate G3 is not ticked (C-2615).
-**Closed since that reading:** the pump's resistor on the list (T-0565); the wire channels and plug pockets
-in the bases (T-0309) and the guide steps for them (T-0573); the calibration's times in the guides (T-0523).
-**The road now:** the rack's rounded roots (T-0561) and the tee (T-0558), then the slicer's figures for the
-changed prints (T-0572); the cup's fitting and the tee drawn as the type that is bought (T-0563); the
-guides' last edits (T-0581, T-0542, T-0549 to T-0551); one cold read of the three guides (T-0570); the guide
-pages pinned last (T-0571); and the list of what stays unproven (OP-14), written when the rest holds. Prices
+change before the order has merged (T-0571), not before. Gate G3 is not ticked (C-2656).
+**Closed since the last page:** the rack's rounded roots (T-0561), the tee's seat (T-0558), the round fitting
+and tee (T-0563), the script's second list (T-0537), and the guide edits then open (T-0542, T-0549, T-0550,
+T-0551, T-0581, T-0585).
+**The road now:** the tube's bow at the head (T-0586) and the rack's tooth counted with its corner (T-0592),
+both being worked on and both able to change a printed piece and an order line; then the tube's cut length
+(T-0587), its guide steps (T-0588) and the Pi's jumper wires (T-0591, in review); the slicer's figures
+(T-0572); the script's line on what the collision check rests on (T-0567); one cold read of the three
+guides (T-0570); the guide pages pinned last (T-0571); and the list of what stays unproven (OP-14). Prices
 hold until 2027-01-25.
 
 | | Line | Now (the reading at d5792308, with what changed since and what it does not see) |
 | --- | --- | --- |
 | OP-1 | Interfaces frozen and the whole process passing in simulation (gate G2) | **met** |
 | OP-2 | Every automatic check green at one commit, the end-to-end run included | **met:** all green at d5792308 |
-| OP-3 | No part is a box | **met by the script** (all 201 drawn things designed). **The channels and plug pockets in the bases are drawn since (T-0309).** The pump's seat follows the order (C-2205) |
-| OP-4 | Every bought part drawn as the part it is | **met by the script:** every bought part has a model. The cup's fitting and the tee are the oval type where the order buys the round one (T-0563); the script reads one of the two lists that place parts (T-0537, in review) |
+| OP-3 | No part is a box | **met by the script** (all 201 drawn things designed). Since then the script also asks that a bought part with no drawn seat is listed with what holds it (T-0537; twelve parts, met by the worker's reading). The pump's seat follows the order (C-2205) |
+| OP-4 | Every bought part drawn as the part it is | **met by the script:** every bought part has a model. **Closed by hand too: the cup's fitting and the tee are the round type that is bought (T-0563), and the script reads both lists that place parts (T-0537)** |
 | OP-5 | Every position stated once | **met** |
 | OP-6 | The full collision check, bought parts included | **met:** green, with the bought parts at their real shapes (T-0554), no listed exception. Tubes are not in it; 42 bought parts rest on a size nobody has read yet (T-0567 makes the line say so) |
 | OP-7 | The demo shows everything you asked for | **met:** all 34 tasks from your requests done, every bought part lifelike |
 | OP-8 | One priced parts list, read within 30 days | **met:** every machine line drawn or exempt, nothing unpriced; oldest price 2026-12-26, good until 2027-01-25. The resistor's row came in since (T-0565) |
-| OP-9 | Print files and a print plan | **met.** Grams and minutes of eleven changed pieces are scaled by volume until the slicer runs again (T-0572) |
+| OP-9 | Print files and a print plan | **met.** Grams and minutes of the changed pieces (the pick head's mount among them now) are scaled by volume until the slicer runs again (T-0572, after T-0586 and T-0592) |
 | OP-10 | Firmware and Pi software at draft in the release folder | **not met:** both installs are green; the guide pages pinned for the Pi (`guide-20261226`) differ from today's guides in all four pages. Closed by publishing and pinning them as the last change (T-0571) |
-| OP-11 | The three guides cover every part; a cold read finds no missing part or tool | by hand: no cold read yet (T-0570, after the guides' last edits; the wire channels' steps are written, T-0573). Behind an open mark by decision: the air tubes and the pump's wiring (T-0414, after the order) |
+| OP-11 | The three guides cover every part; a cold read finds no missing part or tool | by hand: no cold read yet (T-0570, after the guides' last edits: T-0588 and T-0591). Behind an open mark by decision: the air tubes and the pump's wiring (T-0414, after the order) |
 | OP-12 | The bench tests can start the day parts arrive | **met:** both pages name only parts on the list. Left for the day itself: B-002's six scripts have run only against stand-ins (T-0546); of its rig's printed pieces the test pocket is drawn (T-0528); the handle, the lip inserts, the bracket and column have tasks (T-0568, T-0579, T-0580), the shuttle none yet |
 | OP-13 | Every bench result you have sent is used | met: none sent yet (seven pages, all requested) |
 | OP-14 | What stays unproven is written down for you, with the order lines each item puts at risk | by hand; written in full when the other thirteen are met. It will carry the pump's seat and its speed wire |
@@ -309,7 +325,7 @@ hold until 2027-01-25.
   computed from assumed]`; about 2 hours. You need calipers with a depth rod, a 2 mm hex key, a sheet of paper,
   a book or block at least 15 mm thick and a strap or belt of at least 1.5 m. **Parts B and C are written now
   (T-0331) and need parts from the order:** the back sensor's clip in a rail offcut, the joined plug, the
-  two-piece joint frame under 1.5 kg, one plug apart stopping the machine. Print no joint frame before Part B's step 3.12. **Part C has two newer steps: 4.11 (T-0509: with column 2 open and no tape, does the top rail stay up) and 4.12 (T-0515: the cart driven against its hard stop on purpose, then a look at the rack's teeth).** **All five bases changed again on 2026-12-30 (T-0309, the wire channels): a pair printed before 22:00 UTC that day serves Part A but not the machine, and the page's step 3.12 and Part C are being brought in line with the drawn pocket (T-0574).**
+  two-piece joint frame under 1.5 kg, one plug apart stopping the machine. Print no joint frame before Part B's step 3.12. **Part C has two newer steps: 4.11 (T-0509: with column 2 open and no tape, does the top rail stay up) and 4.12 (T-0515: the cart driven against its hard stop on purpose, then a look at the rack's teeth).** **All five bases changed again on 2026-12-30 (T-0309, the wire channels) and the four with teeth on 2026-12-31 (T-0561, rounded roots): a pair printed from older files serves Part A but not the machine; the page's step 3.12 and Part C are being brought in line with the drawn pocket (T-0574). Step 4.12's "If not" now names a coarser tooth as the cure.**
 - **B-005 — the shelf joint:** `human/bench/B-005-shelf-joint.md`. Print one column of two real bins (one
   plate, about 8 to 13 hours `[assumed]`, at most about 350 g), clip them together, put 100 cards in each of the
   upper piece's two pockets, and read two gaps with calipers: empty, full, after a day and after a week. About 30
@@ -328,7 +344,7 @@ B-003, B-005 and B-006 need calipers; if you have none, they are an optional lin
 
 **Do not print yet:** the block that carries the reach and the lift nut (P-028): the nut it grips is measured
 with calipers first, and the nut comes with the order (B-002). The cart bridge (P-030) is printed after B-002
-step 45 reads the bought plate. The photo station's bin changed on 2026-12-27 (T-0478): print it only from files made after 2026-12-27 18:00 UTC, and it is drawn on values B-001 decides, so it is better left until B-001. **Print these for the machine only from files made after 2026-12-30 22:00 UTC: all five bases, the end cap's base and the joint frame (T-0309), both decks of columns 1 and 2, the tower's base, and the pick head's three pieces (T-0541, T-0552, T-0557, T-0562); the bases' rack changes once more with T-0561, so the bases are better left until it merges.** Anything else for the machine: only from files made on 2026-12-27 or later (five bases and tower pieces changed on 2026-12-26 with
+step 45 reads the bought plate. The photo station's bin changed on 2026-12-27 (T-0478): print it only from files made after 2026-12-27 18:00 UTC, and it is drawn on values B-001 decides, so it is better left until B-001. **Better left for now, for the machine: every base (the rack's tooth is being counted again, T-0592, and may change), the pick head's three pieces and the board deck (the tube's bow, T-0586; the deck got the tee's seat on 2026-12-31, T-0558). When those two tasks have merged this page gives the date to print from. The end cap's base, the joint frame, the Pi's deck and the tower's base: only from files made after 2026-12-30 22:00 UTC (T-0309, T-0541, T-0552, T-0562).** Anything else for the machine: only from files made on 2026-12-27 or later (five bases and tower pieces changed on 2026-12-26 with
 T-0333; bins, lids and the lift stop on 2026-12-26 with T-0465 and T-0460).
 
 **The print plan** (`release/print/print-plan.md`, T-0473) has every plate in order, with filament and time
@@ -338,8 +354,8 @@ bin black), so plates W5 and W6 are no longer held back; the camera bin itself i
 After you order: **B-001** (recognition; two small prints for the lens's film, a part row and a trial piece for
 soldering a strip, and since T-0474 a look at the pale cable and the black prints in the picture, step 7f),
 **B-002** (pick rig, both stages) and then **B-007, new: the first build** (`human/bench/B-007-first-build.md`,
-T-0481), which you read while you follow the guides. None has a verdict; a copy of B-001, B-002 or B-007 printed
-before 2026-12-31 04:00 UTC is stale. **B-002's first step reads the pump's and the valve's labels and the pump's five wires before power; step 3 tries the pump's speed wire three ways (T-0556); step 36 measures the power jack before the tower's base is printed (T-0552); step 45 measures the bought wheel plate's holes, which are drawn from a seller's picture (T-0539).** B-007's typed commands have been run on the real control software (T-0507). B-002's rig needs printed pieces of which only the test pocket is drawn yet (T-0528; T-0568, T-0579, T-0580). **New in B-002: step 3 names the resistor and the connector for each wire (T-0565); step 11b touches a slope in the rig's own test pocket after a look at the outer peel post (T-0527); step 58 picks a card off its pile's middle (T-0525). New in B-007: readings 1.9 (the strip that squares the beam) and 3.7 (the tower's screen), and step 4.3 counts real stalls over the first 3,000 moves (T-0525, T-0529). B-001 steps 13 to 18 run the machine's own screen program (T-0529).** **B-002:** step 10 sends you to step 38 (how far a held card hangs, and now how far
+T-0481), which you read while you follow the guides. None has a verdict; a copy of B-001, B-002 or B-006 printed
+before 2026-12-31 16:00 UTC is stale (B-001: step 16 may be skipped, T-0544; B-002: step 36 (c) pulls the thin wire folded in three, T-0581). **B-002's first step reads the pump's and the valve's labels and the pump's five wires before power; step 3 tries the pump's speed wire three ways (T-0556); step 36 measures the power jack before the tower's base is printed (T-0552); step 45 measures the bought wheel plate's holes, which are drawn from a seller's picture (T-0539).** B-007's typed commands have been run on the real control software (T-0507). B-002's rig needs printed pieces of which only the test pocket is drawn yet (T-0528; T-0568, T-0579, T-0580). **New in B-002: step 3 names the resistor and the connector for each wire (T-0565); step 11b touches a slope in the rig's own test pocket after a look at the outer peel post (T-0527); step 58 picks a card off its pile's middle (T-0525). New in B-007: readings 1.9 (the strip that squares the beam) and 3.7 (the tower's screen), and step 4.3 counts real stalls over the first 3,000 moves (T-0525, T-0529). B-001 steps 13 to 18 run the machine's own screen program (T-0529).** **B-002:** step 10 sends you to step 38 (how far a held card hangs, and now how far
 the cup closes) before the 500 cycles; it starts with the 2.5 mm posts and says which pair to try next after
 doubles or drops (T-0482); step 23 is judged by the spread between any two closings; steps 56 and 57 are new;
 it measures one motor wire, which decides whether the spare coil fits. It takes the board's firmware file from
@@ -354,51 +370,19 @@ Agents decided these instead of asking. To override one, write your choice besid
 "override C-n: …"; the synthesizer turns it into rework. Only the two newest batches are on this page; every call
 is in [`human/calls/CALLS.md`](calls/CALLS.md).
 
-**C-2573 to C-2615 are the newest (the reviewer's 12 merges and this run's two); start with C-2603 (an unread card taken to be the pocket's one missing card), C-2607 to C-2609 (the resistor and the fourth connector), C-2610 (how the sensor wires cross the bases with the electronics) and C-2614 (the slicer's figures do not wait for the bench rig's prints).**
+**C-2616 to C-2657 are the newest (the reviewer's 13 merges and this run's three); start with C-2632 (the tee and tube went in with a stiff bow), C-2642 (the rack's tooth kept although it may be over its limits), C-2645 (elec's $240 mark is passed), C-2626 (the bench pages reach a builder through the repository) and C-2655 (the slicer's figures wait for the tooth's recount).**
 
 <!-- calls:new -->
 ### New since the last synthesizer run
 
 | # | Call | Chose | Alternative | Cost to switch later |
 | --- | --- | --- | --- | --- |
-| **C-2616** | Whether a bought part only the page's list places must be drawn as it is before you order (T-0537) | Yes: you asked for lifelike parts, and a box means nobody has settled the shape | Let such a part stay a box, since cad's manifest is complete without it | One condition in `op4()` and a paragraph in ADR-0023 |
-| **C-2617** | Whether those parts must also move into cad's manifest, as ADR-0023 first said (T-0537) | No: a check that holds the place is enough, and each part's is listed by name | Give all twelve an instance in cad | A cad task for twelve parts; then `HELD` empties |
-| **C-2618** | A part the page draws twice, plain over real (the track pinion) (T-0537) | OP-4 says so and stays met: the part's shape is known | Not met until the page is tidied | One line in `op4()` |
-| **C-2619** | Wires, tubes and cords (T-0537) | Not judged by OP-3 or OP-4: they are lines at their own thickness, not boxes | Ask for a model of each | A rule for what a wire's model is, then a model per run |
-| **C-2620** | Where the warning stands (T-0538) | In `board`, which every pull request runs, because a new index arrives by a schedule with no pull request of its own | In `fw-pi-install`, which starts only when someone already edits the install | Move one step between two workflow files |
-| **C-2621** | What a pin that is behind does (T-0538) | Warns; nothing turns red and the order point does not read it | Red, or OP-10 `not met`, so every pull request or the order waits on a monthly event | One flag in `board.yml`; a few lines in `meta/order_point.py` |
-| **C-2622** | Who moves the pin (T-0538) | A person or a session, by three written steps with a script that checks and prints the lines | A workflow that opens the pull request by itself each month | One more workflow with a write token; the script is what it would call |
-| **C-2623** | Which heading of a chapter has to hold the word (T-0542) | Its title or any heading between its steps, because manual chapter 10 is called "Maintenance" and its card data part has its own heading | Only the title: then the chapter or the app's sentence has to be reworded | One line in `headings()` |
-| **C-2624** | How the test knows what a sentence is about (T-0542) | A small table in the test, one row for each number, and the word must stand in the app's sentence too | Guess it from the words the sentence and the heading share: no table to keep, but common words would let a wrong chapter pass | Replace the table; two rows today |
-| **C-2625** | How far the check reads (T-0542) | The app's two files only. The install's and the firmware's messages are fw's, as the task says | Every program that prints a guide's number | Add the files to `app_and_guides()` and their paths to `guide-pages.yml` |
-| **C-2626** | How the bench pages reach the first builder (T-0550) | The guides say that the first build needs the whole repository, and where it is | Publish the three pages with the guide release | Two paragraphs, plus a page builder that takes `human/bench/` and its links |
-| **C-2627** | What the cold reader is given (T-0550) | `release/` only; a pointer to a bench page is not a gap | Give it the three pages too, about 215 kB more to read, whose part IDs CI already checks | One paragraph in `lanes/qa/RECORD.md` |
-| **C-2628** | How the wire labels get their text (T-0551) | Written by hand with the fine permanent marker already in the tool list; printing is named as the other way | Printing first, with a sheet made for it | Reword step 0.8; draw the sheet |
-| **C-2629** | The label at the home switch (`W10`) (T-0551) | Left out: no room between the stem's legs or in the groove | A label cut narrower, or a wider groove in the lift tower base | One sentence and a count in step 0.8; a wider groove changes a printed base |
-| **C-2630** | How the tee is held (T-0558) | A channel beside its ears and a tie over each arm, all from what is on the order | Two M3 screws through its own holes into a wall: firmer, but screws and nuts to add | Reprint the board deck (31 g) |
-| **C-2631** | Where the tube is held at the head (T-0558) | A guide that is part of the mount plate, outside the 40 × 40 mm head | Leave it free from the beam to the fitting: the loop's push would then lean on the plunger | Reprint the mount plate (5 g) |
-| **C-2632** | A stiff bow now, or another fitting first (T-0558) | Draw the bow with the fitting that is on the order, and say what it costs | Stop and redraw the plunger for an elbow fitting | Reprint plunger, cage and plate, and one order row |
-| **C-2633** | Which way the cup switch's wires go (T-0558) | With the tube, at the right | Their old way at the left, over the tube's fixed side: no height for it | Reprint the mount plate |
-| **C-2634** | How a guide names a step of another guide (T-0549) | By chapter and title ("Run the install" in chapter 3 of the setup guide), because the pages would link the number to the wrong step | Keep the step number and teach the page builder first (demo's file) | Two sentences and a STYLE.md rule |
-| **C-2635** | Where the user manual explains B-007 (T-0549) | A short section in chapter 1, "What nobody has tried yet"; owners of a later machine are told that they do not need the page | A note at the first tag, which stands inside a table in chapter 8 | Move four lines |
-| **C-2636** | How the check knows that a number still leads to the right chapter (T-0549) | A table of 14 rows in the test, each with a word the heading must hold | Only that the number exists, which misses most renumberings | Delete the table |
-| **C-2637** | Working beside #819 and #825, which also edit `ASSEMBLY.md` and wait in review (T-0549) | Started: they touch steps 0.8 and 6.11, this one 14.7 and one line of chapter 20 | Stop until both are merged | None |
-| **C-2638** | How the thinnest wire goes into a lever connector (T-0581) | Folded in three | Folded in half, which the maker's fine-stranded range may allow; or a thicker tail soldered on | One sentence in the guide and one in the ADR |
-| **C-2639** | BL's length (T-0581) | One length, 350 mm, for all three middle bases | 350 in two bases and 300 in the third: 50 mm less spare there, one more kind of wire to mix up | Two rows in the guide |
-| **C-2640** | Return's length (T-0581) | 350 mm, by the rule of the other taped wires | Leave it at 400: it reaches too, with 50 mm more to stow | One row in each guide |
-| **C-2641** | How round the rack's roots are (T-0561) | 0.3 mm | 0.38 mm, the usual rack's: about 3 % less stress, but only 0.12 mm of flat between two roundings, less than a joint may close | One number in `_rack.py`; four base pieces printed again |
-| **C-2642** | The tooth may be over its limits once the corner is counted (T-0561) | Keep the tooth, say so, and let B-006 step 4.12 decide, as T-0515 did | A coarser tooth now | A new pinion (S-044), the motor's axis and the bases redrawn, ICD-01 section 6 |
-| **C-2643** | How prices are kept from going stale in elec's pages (T-0543) | Taken out; the register has them | Keep them and hold each equal to the register by a test, which makes every price change edit two lanes' files | Put a column back and one comparison in the script |
-| **C-2644** | Elec's report has no price column for its nine main parts (T-0543) | A register row in its place; a script prints the sum | A total in the text, right on one day only | One line |
-| **C-2645** | The report's own cost limit of about $240 is passed (T-0543) | Kept at $240 and said to be passed, for you to see when you read the report | Raise it to a quarter over today's total (about $340), which would hide that it was passed | One number |
-| **C-2646** | Dated status notes in the report keep their old prices (T-0543) | Left as history | Rewrite them | Delete the figures |
-| **C-2647** | The round button's diameter, which SMC does not print for this size (T-0563) | 7.7 mm, by the maker's other sizes, for all three fittings | 7.3 to 7.6, scaled off the drawings | One number in `cad/bought/kq2.py` |
-| **C-2648** | The pick head's slot, now 3.3 mm wider than the round button (T-0563) | Left as it is, as the task says; a test holds that the oval type fits too | Narrow it, for a stiffer cage | Reprint cage and mount plate |
-| **C-2649 to C-2652** | The 2 GB Pi's memory sum: TH-R6's marks stay, B-001 step 16 may be skipped, how the sum counts, the script started by hand (T-0544) | See [`CALLS.md`](calls/CALLS.md) | – | A few lines |
-| **C-2653 to C-2654** | The tray switches' wires get no label before the pull and none near the switch: their lengths tell them apart (T-0585) | See [`CALLS.md`](calls/CALLS.md) | – | A few lines |
+| **C-2658** | Which way the tube goes at the head (T-0586) | A clip further in, which buys nothing and halves the push, though by calculation it still misses B-002's mark | An elbow fitting: about 0.4 N at the trip as well, softer below it, with the cage redrawn | Reprint cage and mount plate, two elbows at about $3 |
+| **C-2659** | What holds the tube (T-0586) | A printed snap clip, 0.1 mm a side tight | A cable tie: surer, but only where the bow is short and stiff | Reprint the mount plate |
+| **C-2660** | The bow's setting (T-0586) | It lifts the plunger by 0.12 N at rest, so that it pushes less at the trip | Set it to nothing at rest: 0.1 N more at the trip | None, it is set by hand |
 
 <!-- calls:previous -->
-The run before: C-2573 to C-2615, in [`human/calls/CALLS.md`](calls/CALLS.md).
+The run before: C-2616 to C-2657, in [`human/calls/CALLS.md`](calls/CALLS.md).
 
 <!-- calls:end -->
 
@@ -414,21 +398,22 @@ front trays (ADR-0015). The demo is the blueprint: geometry-true and checked in 
 Decisions and interfaces that changed since then (the six interface documents are Frozen since 2026-12-28; each
 change below is a value or a sentence with a change-log line, no new name, shape or pin):
 
-- **ICD-02 (electrical), section 6 (T-0309):** where the cover sensors' wires and the plug lie in the bases,
-  places and shapes only; **section 8 (T-0565):** the resistor and connectors by name, and which wire goes
-  in which.
-- **ICD-04 (the app's interface):** the calibration's times in words (T-0523); what `ReviewItem.reason`
-  says of a card given back by its place (T-0532).
-- **ICD-05 (the catalog), sections 3.3 to 3.5 (T-0532):** the same rule in words; no table or column.
-- **ADR-0027 Amendment 6 (T-0525):** names the two bench steps that settle how often the cart is checked.
-- **From the last page, unchanged:** ICD-02 sections 7 and 8 (the valve's screws, the regulator, the pump's
-  five wires); ADR-0019's remark on the regulator; ADR-0006 Amendment 2; ADR-0002 Amendment 1.
+- **ADR-0023 Amendment 3 (the order point, T-0537):** how OP-3 and OP-4 are read: a bought part that only
+  the demo page places counts too. What you decide did not change.
+- **ADR-0019 (wiring), decision 3 (T-0581):** the 28 AWG wire goes into its lever connector folded in
+  three; **decision 5 (T-0585):** four leads carry no label at the switch.
+- **ICD-02 (electrical):** sections 4 and 7 (T-0558: one derived tube length, two names); section 6
+  (T-0581: BL and Return 350 mm); section 8 (T-0585: the leads without a label); and no price, stock count
+  or shop anywhere in it (T-0543).
+- **ADR-0025 decision 3 (the screen, T-0544):** a dated note with the 2 GB sum.
+- **From the last page, unchanged:** ICD-02 section 6 (the wires' places in the bases) and section 8 (the
+  resistor); ICD-04 and ICD-05 sections 3.3 to 3.5 in words; ADR-0027 Amendment 6; ADR-0002 Amendment 1.
 - Still behind: ADR-0025 decision 4 says the screen's backlight "dims" where it goes fully off (T-0521);
-  ADR-0006 and ADR-0013 say "matte black" where ICD-06 says plain black (ICD-06 wins); ICD-02 section 6
-  quotes an old price for the joint contacts (T-0543); ADR-0002 Amendment 1's 0.15 s to grip leaves the
-  valve out (0.17 s with it); "up to 36 of a list" in ICD-03 section 4 is too low (T-0569); ICD-03 section
-  6's row for a touch on a slope still names the B-003 coupon (B-002 step 11b uses the rig's pocket);
-  ADR-0019 decision 3 folds the thin wire once, which the connector does not take (T-0581).
+  ADR-0006 and ADR-0013 say "matte black" where ICD-06 says plain black (ICD-06 wins); ADR-0002 Amendment
+  1's 0.15 s to grip leaves the valve out (0.17 s with it); "up to 36 of a list" in ICD-03 section 4 is
+  too low (T-0569); ICD-03 section 6's row for a touch on a slope still names the B-003 coupon; ICD-02's
+  2.0 m air tube is short in the worst case (T-0587); ADR-0019 decision 3 still folds the Pi's jumper
+  wires in half (T-0591).
 
 ## How to respond
 
