@@ -2624,3 +2624,7 @@ Smaller calls, each cheap to reverse; the finding named has the alternative and 
 | **C-2600** | The machine's separator lip (T-0528) | Left out, as B-002 step 5 asks | Draw it in: the bench then tries the machine's wall first, but never a wall without a lip | One line; two prints again |
 | **C-2601** | A seat for the lip inserts (T-0528) | None: P-006's shape decides it, and that is its own task | Guess a slot now | None until the pockets are printed |
 | **C-2602** | Filament (T-0528) | Black, as the bins | Grey or whatever is on the printer | One list entry |
+| **C-2603** | Which card an unread one is (T-0532) | The pocket's one card that no reading took, when it lay at that very place; Review says that it is taken by its place | Always a new card for a person to name, and the old one missing: never wrong, but about three more cards a run to sort out by hand | One call in `reverify_one` |
+| **C-2604** | Two unread cards in one pocket, each where one is missing (T-0532) | Nothing is given back, as the task says (0.40 cards a run) | Give both back: the places say as much as for one | A few lines in `_give_back` |
+| **C-2605** | How Review knows such a card (T-0532) | By the two rows the check writes | A move reason of its own, which adds a word to a frozen list | One reason and an ADR |
+| **C-2606** | A settle that rests on an `exact` card's first claim (T-0532) | Not made; the card stays in Review | Keep it: one more settle in 40 runs, and it was wrong | One line in `_decided` |
