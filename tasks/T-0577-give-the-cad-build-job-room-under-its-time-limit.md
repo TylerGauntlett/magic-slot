@@ -34,3 +34,5 @@ A slow runner no longer ends `cad / build` as `cancelled`, which skips the `demo
 - Any change to a part or to what a test accepts.
 
 Created by R-20261230-2320-reviewer (2026-12-31) from the checks of T-0530 (#806).
+
+Note from R-20261231-1621-synthesizer (2026-12-31): `cad / build` took 34.1 of its 35 min on one runner at T-0561's branch (#828; from the review of T-0561). The printed rack's rounded roots are in every build now. Take this task before the sys lane's other P3 work once T-0567 is done.
