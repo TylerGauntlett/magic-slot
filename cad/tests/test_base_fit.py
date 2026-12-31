@@ -351,7 +351,7 @@ def _tee():
 
 
 def test_the_tee_stands_in_its_seat_and_cannot_lean(decks):
-    """T-0558: the bought tee between two walls, on a pad and on its buttons; free by a hand's fit, stopped by the walls when it leans."""
+    """T-0558: the bought tee between two walls, on a pad under its straight way; free by a hand's fit, stopped by the walls when it leans."""
     from bought import kq2t04
     from build123d import Axis
     tee, deck = _tee(), decks["board"]

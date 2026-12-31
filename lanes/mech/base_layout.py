@@ -213,7 +213,7 @@ PARTS = {
     "valve": ("base 2", *middle([(x, y) for x in B.STRAPS[0][0] for y in B.STRAPS[0][1]], (22.2, 22.2, 39.6), DECK_TOP), (14, 14, 3.5, 3.5, 0, 5),
               "22.2 x 22.2 x 39.6 [verified: https://www.clippard.com/downloads/PDF_Documents/Clippard%20Full%20Line%20Catalog/Clippard%20Catalog%20by%20Section/electronic-valves.pdf, 2026-12-29] pp. 10, 16: (S-089, EV-3-24; T-0534)",
               "upright on the deck in the middle of cad's STRAPS place: a fitting left and right, the vent hole on top; its two screws come up through the deck (cad valve_screws())"),
-    "tee": ("base 2", *on(B.STRAPS[1], 20.3, DECK_TOP), (4, 4, 2.5, 2.5, 0, 12), "30.6 x 8.2 x 20.3 [verified: https://docs.rs-online.com/35f3/A700000013284524.pdf, 2026-12-30] p. 19 (S-014, KQ2T04-00A; T-0558); 12 over it for a tube turning at 10 [assumed]",
+    "tee": ("base 2", *on(B.STRAPS[1], 19.4, DECK_TOP + B.TEE_AXIS - 4.1), (4, 4, 2.5, 2.5, 0, 12), "30.6 x 8.2 x 19.4 [verified: https://docs.rs-online.com/35f3/A700000013284524.pdf, 2026-12-31] p. 120 (S-014, KQ2T04-00A; T-0558, T-0563), on a pad of 0.9; 12 over it for a tube turning at 10 [assumed]",
             "standing in its seat on the deck, a tie over each arm, the third mouth up (cad tee_seat(), tee_ties())"),
     "Raspberry Pi 4": ("base 1", (*R.BOARD, 17.0), (*R.PI_AT, PI_UNDER + 8.5), (2.5, 0, 0, 0, 0, 0.5),
                        "85 x 56 [verified: RP-008343]; 17 tall [assumed], 17.5 with the USB stacks' 16.0 over a 1.5 board",
