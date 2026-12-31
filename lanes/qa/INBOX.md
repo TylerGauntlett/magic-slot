@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0405: B-004's rule B (deepen the pocket when 100 loose cards stand over 33 mm) also guards the calibration, by about 0.5 mm: at 33.2 mm no wall stops, at 33.6 mm 27 of 200 do. → see `lanes/fw/findings/T-0405.md`
 - from T-0404: B-002 step 11's touch noise also decides how long a pair can stay hidden after a cancel (above); → see `lanes/sim/findings/T-0404.md`
 - from T-0419: B-002 step 19 (does the lift stay where the hand leaves it) now also settles a tag in guide step 25.4 → see `lanes/docs/findings/T-0419.md`
 - from T-0420: B-002's row for the held cart should record how many pole pairs are lost and how far the bridge turned: both numbers decide the tables above → see `lanes/sim/findings/T-0420.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0544: TH-R6's row and B-001 step 16 say what to expect and why the marks are stricter than the machine needs; → see `lanes/vision/findings/T-0544.md`
 - from T-0585: the cold read (T-0570) reads steps 0.8, 19.5 and 19.6 as changed here → see `lanes/cad/findings/T-0585.md`
 - from T-0586: B-002 weighs TH-P10 with the tube in the clip and without a tube, and T-0589 still says "tied". → see `lanes/cad/findings/T-0586.md`
+- from T-0546: B-002's commands are read by `pick_rig.py`: a new or changed command there starts `bench pages`, and a step with a new one fails until the test has it. → see `lanes/sim/findings/T-0546.md`

@@ -3,7 +3,7 @@ id: T-0546
 title: Run the pick rig's scripts and commands from B-002 against real Klipper and Moonraker on the simulated board
 lane: sim
 phase: F1
-status: review
+status: done
 priority: 3
 model: opus
 depends_on: [T-0507, T-0525, T-0527]
