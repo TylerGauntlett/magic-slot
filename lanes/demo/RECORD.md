@@ -251,8 +251,8 @@ Checked line by line against `main` on 2026-12-29 (T-0504).
 
 - The cup's fitting and the tee are drawn with SMC's oval release buttons; the numbers bought are its round type (finding T-0555, proposed).
 - The pump's ports and the lengths of its parts are `[assumed]` until B-002: its maker publishes the outside box only (T-0536).
-- The tee stands on the deck, 10.3 mm higher than the room cad and the collision sweep keep for it; nothing moves there. How it is
-  held, and how the tube turns into the fitting on the head, are not drawn by cad (finding T-0536).
+- The beam's tube loop does not roll: its big turn is drawn where it is with the head at the front, so with the head at home its right side is
+  drawn longer than the tube is (finding T-0558).
 - Heights on the control board, the DC jack's body and the Pi's microSD slot are `[assumed]` in their models: no page read gives them (T-0535).
 - The lights regulator's DIN-rail feet and the Pi's sockets stand outside the boxes the collision sweep keeps for them, by up to 3.9 mm
   (finding T-0535: no move comes near either).

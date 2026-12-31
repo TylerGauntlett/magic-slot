@@ -75,5 +75,6 @@ def test_the_page_draws_this_tube():
     import json
     doc = json.loads((CAD.parent / "demo" / "components.json").read_text())
     path = next(p for p in doc["paths"] if p["id"] == "w-loop-beam")
-    drawn = [p for p in path["points_mm"] if isinstance(p, list)]
-    assert drawn == H.for_the_page(), "demo/components.json: run cad/parts/_head_tube.py --page and copy its points"
+    want = H.for_the_page()
+    assert path["points_mm"] == want["points_mm"] and path["tail"] == want["tail"] and path["cad"]["points"] == want["cad"]["points"], \
+        "demo/components.json does not draw this tube: python3 cad/parts/_head_tube.py --page"

@@ -316,12 +316,32 @@ def check_wall(err=None):
     return best
 
 
-def points_for_the_page(cup_y=155.5):
-    """The run as demo/components.json draws it: fewer points, from the post to the fitting."""
-    run = whole(cup_y)
-    return [[round(v, 2) for v in p] for p in reversed(run)]
+def for_the_page():
+    """What demo/components.json draws as `w-loop-beam`: {"points_mm", "tail": {"rides", "from"}, "cad": {"points"}}, from the root to the fitting at the
+    page's own pose (head home, in the tower, level 0). The page moves a run's far end with the head but rolls no loop, so the big turn is
+    drawn where it is with the head at the front, and only the straight side behind it grows longer than the tube is. Points in cad's beam band say
+    where in it they lie, as the page asks."""
+    cup_y, x_mast, b = R.HEAD_Y[1], R.X_WELL, R.b_travel(0)
+    fixed = [p for p in loop(R.HEAD_Y[0]) if p[0] < 12.4]                          # the head at the front: the side that moves with it left out
+    fixed = [p for k, p in enumerate(fixed) if p[1] >= U_FRONT + 0.01 or k % 2 == 0]
+    fixed = [p for p in fixed if not (p[0] > 8.0 and p[1] > U_FRONT)]                      # neither its first bend nor what lies beside the way onto the flat
+    root = [(10.5, 200.0, ON_FLAT - PH.HEAD_DROP)] + fixed[::-1][::3]
+    moving = [loop(cup_y)[0]] + to_beam(turn(), cup_y)[-6::-6] + to_beam(bow(0.0)[0], cup_y)[-1::-4] 
+    out, band = [], []
+    for k, (x, y, z) in enumerate(root + moving):
+        if -R.HEAD_HALF <= x <= R.HEAD_HALF and R.BEAM[2] <= y <= R.BEAM[3] and z >= 0.0:
+            out.append({"at": [1, 1, 1], "offset_mm": [round(x - R.HEAD_HALF, 2), round(y - R.BEAM[3], 2), round(z - R.BAND, 2)]})
+            band.append(k)
+        else:
+            out.append([round(x + x_mast, 2), round(y, 2), round(z + b, 2)])
+    assert band == list(range(band[0], band[-1] + 1)), "the run leaves the beam band and comes back"
+    return {"points_mm": out, "tail": {"rides": "reach", "from": len(root)}, "cad": {"points": [band[0], band[-1]]}}
 
 
 if __name__ == "__main__":
+    if "--page" in sys.argv:
+        import json
+        print(json.dumps(for_the_page()))
+        sys.exit()
     for f in (check_bow, check_guide, check_flat, check_wall):
         print(f.__name__, f())

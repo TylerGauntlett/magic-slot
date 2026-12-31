@@ -6,7 +6,7 @@ Four printed pieces, one file, because they must fit each other (cad/README.md "
   pick_head_plunger  the sprung plunger: the cup's M5 port, the tube's M5 port, the switch ramp, the spring's tube
                      and two legs that carry the peel posts on the x axis (posts ride on the plunger, B-002)
   pick_head_mount    the plate bolted to the reach carriage's face (b); the cage hangs from it on two M3 screws and one M2,
-                     and it clamps the reach belt's inner strand in the band above b
+                     it clamps the reach belt's inner strand in the band above b, and a guide on its right rear corner holds the air tube
   peel_post_2/2_5/3  the three P-004 variants: tip 2, 2.5 or 3 mm behind the relaxed cup lip, pushed into a leg by hand. The tip
                      stands 2 mm outside its leg, so it goes in one way round (T-0482)
 
@@ -17,7 +17,8 @@ carriage's face: the hard stop, T-0557). `in_place()` puts the pieces into the w
 
 What decides the layout (all checked in verify(), which build() runs):
   * Everything stays inside the head's envelope in retriever_envelope.py (40 x 40 mm, lip to b) at rest and at full
-    travel, except the belt clamp, which stands in the beam's band beside the carriage, under the flat.
+    travel, except the belt clamp, which stands in the beam's band beside the carriage, under the flat, and the air tube with its guide,
+    which must go outside the belt's outer strand to reach the flat (T-0558): _head_tube.py holds those to the pockets, the wall and the root.
   * The cup (FSGA 11, M5 male) and the push-in fitting (KQ2H04-M5A, M5 male) both screw into the plunger: the plunger
     is the female-female joint the bought parts lack. The fitting points along +x, where nothing is above b but the
     belt, and its top stays under b at full travel. That caps the travel at 4.0 mm (B-002 allows 4 to 6).
