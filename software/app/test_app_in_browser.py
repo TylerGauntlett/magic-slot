@@ -738,6 +738,7 @@ def test_a_card_a_check_could_not_read_says_so_under_its_own_name_and_can_be_nam
     ended(r, check(r, doubted(r, pocket)))
     app.go("review")
     row = app.page.locator(".card").filter(has_text="The machine could not read this card when it checked its pocket")
+    row.first.wait_for()                                           # the page asks for the list after it is drawn (T-0547: a slow runner)
     assert row.count() == 1
     app.shot("unread")
     row.get_by_role("button", name="Another card").click()

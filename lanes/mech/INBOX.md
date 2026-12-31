@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0409: step 12.10 adds two things C9 does not say: roll the head to and fro between readings, so that both strands pull alike, and pull the scale by a strip of wood clamped across the beam's front end, in line with the belt → see `lanes/docs/findings/T-0409.md`
 - from T-0411: TH-P17 and TH-P18 are the evidence C9 items 3 and 5 wait for. → see `lanes/qa/findings/T-0411.md`
 - from T-0418: nothing in `section_check.py` changes; → see `lanes/cad/findings/T-0418.md`
 - from T-0422: T-0417's seat for the reach's home switch is what `W11` is cut to (lugs' middle X −28.95, y 171.6, b + 8.4); → see `lanes/elec/findings/T-0422.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0558: done here: the tee's box in `base_layout.py`, `HEAD_DRAWN_KG` 0.028. → see `lanes/cad/findings/T-0558.md`
 - from T-0561: block "T-0515" counts no corner; → see `lanes/cad/findings/T-0561.md`
 - from T-0563: done here: the tee's box in `base_layout.py` is 19.4 high on a pad of 0.9, its top where it was → see `lanes/demo/findings/T-0563.md`
+- from T-0547: a change of `peel_posts.py`, `lift_tolerance.py` or of the posts in `pick_head.py` starts `service` as well as `vision real` → see `lanes/app/findings/T-0547.md`
