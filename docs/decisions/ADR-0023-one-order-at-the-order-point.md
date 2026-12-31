@@ -1,6 +1,6 @@
 # ADR-0023: One order, at the order point — what "integration tested and plans final" is checked by
 
-Status: Proposed (T-0118, 2026-12-05; Amendment 1, T-0220, 2026-12-25: how OP-6, OP-8 and OP-10 are read; Amendment 2, T-0475, 2026-12-28: how OP-5 is read). Carries out Tyler's decision of 2026-12-04; replaces the synthesizer's working reading C-122
+Status: Proposed (T-0118, 2026-12-05; Amendment 1, T-0220, 2026-12-25: how OP-6, OP-8 and OP-10 are read; Amendment 2, T-0475, 2026-12-28: how OP-5 is read; Amendment 3, T-0537, 2026-12-31: how OP-3 and OP-4 are read). Carries out Tyler's decision of 2026-12-04; replaces the synthesizer's working reading C-122
 Lanes affected: all. `sim`, `qa` and `bom` have report statements that no longer fit (listed in finding T-0118)
 Tier: **headline** for lane `sys` (its report's decision 3, the build stages, is rewritten). Tyler can override any
 part of it; what is his own decision and what is this lane's reading of it are kept apart below.
@@ -79,8 +79,8 @@ Every line names the gate, CI check or file that shows it. "Today" is `main` at 
 | --- | --- | --- | --- |
 | OP-1 | Interfaces frozen; the whole process passes in simulation | **G2** ticked in `human/GATES.md` with its evidence (ADR-0021 decisions 5 and 6); no conflict row still open in `docs/interfaces/README.md` | No: G1 is one criterion short; ten rows open `[verified: sync/DIGEST.md, 2026-12-05]` |
 | OP-2 | The hardware gate is green at one commit of `main` | Check runs **at the declared commit** for `board`, `cad`, `sim twin`, `sim-klipper`, `service`, `vision real`, `demo` (jobs `build` and `collide`) and the end-to-end suite | No: the suite is not built (T-0045). Three of these run only when their own files change `[verified: paths filters in .github/workflows/sim-twin.yml, service.yml, sim-klipper.yml, 2026-12-05]`, so one commit seldom carries them all: a workflow that runs every one on demand is proposed (finding) |
-| OP-3 | No part is a box: every instance in cad's manifest is `designed` | `python3 demo/build.py --check` reports 0 "not designed yet"; `demo/components.json` places no part the manifest does not | No: 15 of 68 placed instances are hatched boxes, the whole retriever among them `[measured: finding T-0080]` (T-0112) |
-| OP-4 | Every bought part is drawn as the part it is | Every bought instance in the manifest has a `model` (ADR-0026) whose `register row` exists in `release/bom/bom.csv` | No: ADR-0026 and its first family are in review (T-0127) |
+| OP-3 *(read with Amendment 3)* | No part is a box: every instance in cad's manifest is `designed` | `python3 demo/build.py --check` reports 0 "not designed yet"; `demo/components.json` places no part the manifest does not | No: 15 of 68 placed instances are hatched boxes, the whole retriever among them `[measured: finding T-0080]` (T-0112) |
+| OP-4 *(read with Amendment 3)* | Every bought part is drawn as the part it is | Every bought instance in the manifest has a `model` (ADR-0026) whose `register row` exists in `release/bom/bom.csv` | No: ADR-0026 and its first family are in review (T-0127) |
 | OP-5 *(read with Amendment 2)* | Every position is stated once | `stated_twice` in `demo/blueprint.json` is empty | No: 11 entries `[measured: this session]` (T-0110, in review) |
 | OP-6 *(read with Amendment 1)* | The full clearance sweep passes | `collide` green with the retriever's drawn parts in place of its envelopes and with bought parts as obstacles | No: envelopes; bought parts are not obstacles (proposed after T-0110 and T-0112) |
 | OP-7 | The blueprint shows every headline decision and everything Tyler has asked for | Every task made from an override in `human/REVIEW.md` section 0 is `done`; no lane report carries a "not yet shown in the blueprint" note; the digest's watch list has no "blueprint is behind" line | No: four overrides of 2026-12-05 are open |
@@ -273,3 +273,31 @@ Not judged by this line, and named here so that nobody reads more into it: the e
 vacuum sensor, light regulator, 24 V jack) and the track's home switch have no instance in cad's manifest. `demo/components.json` types their
 places, and cad's seats and `lanes/mech/section_check.py` give them too. `lanes/mech/base_layout.py` holds the pairs together in the `cad`
 workflow: the eight to 0.000001 mm, the switch to 0.05 mm. Two numbers that cannot disagree on `main` do not hold up the order.
+
+## Amendment 3 (T-0537, R-20261231-0225-worker-T-0537, 2026-12-31): how OP-3 and OP-4 are read
+
+Two files place bought parts: cad's manifest and `demo/components.json`. `meta/order_point.py` read only the first, so both lines read met
+while eleven bought parts that only the second one placed were still boxes (finding T-0504). They have models since T-0535, T-0536 and T-0555;
+this amendment makes the lines see the next one.
+
+**OP-4 reads: every bought part has a model with a register row, whichever file places it.** Tyler's O-4 and ADR-0026 say "every bought part", and
+a box is a shape nobody has settled, so it cannot be on "the plans are final". A part of `demo/components.json` that is one of cad's bought
+instances (by its `cad.ref` or by `same_part` in `demo/blueprint.json`) is judged in the manifest. Every other one must name a model that the
+manifest carries, of the same register row as the part. The line names those that do not.
+
+**OP-3 keeps its first clause; its second ("`demo/components.json` places no part the manifest does not") now reads: no bought part inside the
+machine stands where nothing holds it.** As written it could be met only by giving twelve parts a second home in the manifest, which Amendment 2
+already declined for OP-5. A part that names no seat of cad's must be listed, with what holds its place, in `HELD` in `meta/order_point.py`;
+one that is not listed is not met.
+
+| Parts with no cad reference, 2026-12-31 | What holds the place |
+| --- | --- |
+| Control board, pump, valve, tee, Pi, vacuum sensor, light regulator, 24 V jack, the track's home switch | `lanes/mech/base_layout.py`, against cad's seats, in the `cad` workflow |
+| The valve's two fittings | `demo/tests/test_models.py`, against the valve's ports |
+| The microSD card | The Pi's slot; no check of its own |
+| The two power bricks (`outside`) | Nothing: they lie on the floor or in the wall socket |
+
+Not judged by these two lines, and named here so that nobody reads more into them: the runs under `paths` (wires, tubes, cords, chains), which
+are drawn as lines at their own thickness; what `excluded` leaves off the page, each with its reason; whether a model has the right
+shape or an `[assumed]` size (T-0563; OP-6, T-0567); and a plain shape the page draws over a part that cad's model already shows
+(today the track pinion), which OP-4 names without failing.

@@ -2,9 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0422: `w-loop-track` points 4 to 10 in `components.json` pass under the track rail, where its saddles stand, and through the loop arm's post, the wall-end web and the mast loop's foot; → see `lanes/elec/findings/T-0422.md`
-- from T-0423: `w-loop-mast` names S-083; → see `lanes/bom/findings/T-0423.md`
-- from T-0427: three new pictures, `A-8.10` to `A-8.12`; → see `lanes/docs/findings/T-0427.md`
 - from T-0428: pictures `A-15.*` are new ones, and the old `A-15.*` are `A-16.*` → see `lanes/docs/findings/T-0428.md`
 - from T-0441: `demo/play/README.md` still says that Review's confirm, corrections and exports are missing; → see `lanes/app/findings/T-0441.md`
 - from T-0445: the two loops' end points in `components.json` moved with cad's chains; → see `lanes/cad/findings/T-0445.md`
@@ -62,3 +59,6 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0520: `time_by` can have a new kind, `look`; → see `lanes/sim/findings/T-0520.md`
 - from T-0562: a run at the valve that is moved in `demo/components.json` now fails `lanes/mech/base_layout.py` (in `cad`) when it bends under 10 mm or meets the deck; → see `lanes/cad/findings/T-0562.md`
 - from T-0530: the playground's machine screen goes back to Home after 2 minutes too, since it is the same page → see `lanes/app/findings/T-0530.md`
+- from T-0565: one line under `excluded` in `demo/components.json`, "alternative part", as S-031 has → see `lanes/bom/findings/T-0565.md`
+- from T-0573: pictures to render: new `A-1.7`, `A-2.11`, `A-6.11`, `A-24.10` (was `A-24.11`), `A-24.11` (the pocket), `U-13.8`, `U-16.5`, `U-16.12`; → see `lanes/docs/findings/T-0573.md`
+- from T-0537: a new bought part in `demo/components.json` needs a model before the order point (OP-4). → see `lanes/sys/findings/T-0537.md`

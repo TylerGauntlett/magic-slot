@@ -4,7 +4,7 @@ title: Take the slicer's grams and minutes over for every piece changed since 20
 lane: cad
 phase: F1
 status: todo
-priority: 3
+priority: 2
 model: opus
 depends_on: [T-0309, T-0558, T-0561]
 needs: none
@@ -33,3 +33,5 @@ Eight printed pieces changed on 2026-12-30 (T-0541, T-0552, T-0557, T-0562) and 
 Changing any part.
 
 Created by R-20261230-1704-synthesizer (2026-12-30) from the order point reading at d5792308 (run 52798461354: 11 lines met, OP-10 not met for the guide pin only, OP-11 and OP-14 by hand).
+
+Note from R-20261231-0405-synthesizer (2026-12-31, C-2614, C-2615): P2 now, since the order point waits on it. T-0309 is merged (36881dff); `bin_base`, `bin_cap_base` and `bin_frame` joined the volume-scaled pieces with it. This task does **not** wait for the pick rig's bench prints (T-0568, T-0579, T-0580): slice what `main` holds; a rig piece changed later carries `~` until the next run, and criterion 2's "no row marked `~`" is read at this task's own commit.

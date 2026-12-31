@@ -2,8 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0469: B-002 step 36 (j) uses F-020 with the kit's plate and two spacers; → see `lanes/bom/findings/T-0469.md`
-- from T-0333: B-006 has the new volumes, a note that an older base still serves Part A but not the machine, and in step 3.4 a record-only reading of the snaps; → see `lanes/cad/findings/T-0333.md`
 - from T-0472: OP-3 is met; → see `lanes/cad/findings/T-0472.md`
 - from T-0476: B-001 step 2 could try step 20.8's way of setting the ring, and step 21 the folded end through a 24 × 3 mm slot → see `lanes/docs/findings/T-0476.md`
 - from T-0356: B-002 setup J still sends the reader to a workflow artifact that expires; → see `lanes/fw/findings/T-0356.md`
@@ -62,3 +60,5 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0309: B-006 Part A's prints stay valid. → see `lanes/cad/findings/T-0309.md`
 - from T-0530: the tower's screen in B-007 (T-0529) can check that it is on Home after 2 minutes, and that a pulled tray keeps Add cards → see `lanes/app/findings/T-0530.md`
 - from T-0528: B-002 says in three places that the test pocket is not drawn (the Stages line, "Printed", the parts table's row); → see `lanes/cad/findings/T-0528.md`
+- from T-0565: B-002 "What you need" has two new rows (S-060, S-091), step 3 state C says which wire goes in which connector, and the switch count's 3.3 kΩ is three S-091 side by side → see `lanes/bom/findings/T-0565.md`
+- from T-0573: B-006 Part C can read whether a hand reaches round the post into the pocket, beside the bars themselves (T-0574) → see `lanes/docs/findings/T-0573.md`

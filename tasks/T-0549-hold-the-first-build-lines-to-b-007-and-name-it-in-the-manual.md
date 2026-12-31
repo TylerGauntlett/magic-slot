@@ -4,7 +4,7 @@ title: Hold the guides' first-build lines to B-007's readings by a check, and le
 lane: docs
 phase: F1
 status: todo
-priority: 3
+priority: 2
 model: opus
 depends_on: [T-0542, T-0529]
 needs: none

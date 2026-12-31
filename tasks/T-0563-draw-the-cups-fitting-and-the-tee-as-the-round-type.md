@@ -4,7 +4,7 @@ title: Draw the cup's fitting and the tee as SMC's round type, which is the type
 lane: demo
 phase: F1
 status: todo
-priority: 3
+priority: 2
 model: opus
 depends_on: [T-0555, T-0557]
 needs: none

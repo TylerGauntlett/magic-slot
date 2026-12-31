@@ -258,7 +258,7 @@ The wire comes as pieces of 3 m, and you need nine. Cut them so, and each leaves
 | 7 and 8 | 1450 + 1250 mm each |
 | 9 | 600 + 600 + 600 + 600 + 350 mm |
 
-The lengths and distances in the two tables above and in steps 0.2, 0.7, 1.1, 1.2, 1.4, 1.7, 1.10, 4.1, 4.2, 5.1, 5.2, 6.2, 6.12, 7.10, 16.1, 16.3, 16.4, 16.6, 16.10, 17.2 to 17.7, 17.10, 17.12, 18.1, 18.3, 18.5, 18.11, 19.4, 19.5, 19.6, 19.7, 19.11, 21.8, 22.4, 22.5, 22.6, 22.9, 22.10 and 22.11, and the lengths in chapter 1's two tables, are design values that nobody has tried yet
+The lengths and distances in the two tables above and in steps 0.2, 0.7, 1.1, 1.2, 1.4, 1.8, 1.10, 2.9, 2.11, 4.1, 4.2, 5.1, 5.2, 6.2, 6.12, 7.10, 16.1, 16.3, 16.4, 16.6, 16.10, 17.2 to 17.7, 17.10, 17.12, 18.1, 18.3, 18.5, 18.11, 19.4, 19.5, 19.6, 19.7, 19.11, 21.8, 22.4, 22.5, 22.6, 22.9, 22.10 and 22.11, and the lengths in chapter 1's two tables, are design values that nobody has tried yet
 `[derived from assumed: ICD-02 sections 4 and 6 to 8 and lanes/elec/scripts/cable_runs.py, whose routing factor is a guess; ADR-0019 decision 3; places from CAD; the tray switches: findings T-0415, T-0228]`.
 
 ### Step 0.1 · Cut the twenty-six wires
@@ -388,7 +388,7 @@ The lengths and distances in the two tables above and in steps 0.2, 0.7, 1.1, 1.
 tray switches W21 to W23 are silent until you press them. Pull lightly on each wire: no joint moves. Each light strip has two wires at one
 end, the plus wire with a flag. Lay both strips where nothing bends them until step 18.6.
 ## 1. Bench work: sensor wires and joint contacts
-<!-- source: ICD-02 section 6 ("Topology", "Joint contact", "Wire", "Reed leads and their joints", "At the post's foot", "The base's two wires on the plug's lead"), lanes/elec/scripts/cable_runs.py; findings T-0289, T-0362 (the plug at the post's foot), T-0202 (the contacts' seats), T-0385; pieces bin_tower_base, bin_base_pi, bin_base_board, bin_base, bin_cap_base -->
+<!-- source: ICD-02 section 6 ("Topology", "Joint contact", "Wire", "Reed leads and their joints", "At the post's foot", "The base's two wires on the plug's lead"), lanes/elec/scripts/cable_runs.py; findings T-0289, T-0362 (the plug at the post's foot), T-0202 (the contacts' seats), T-0385, T-0309 (the wires' grooves); pieces bin_tower_base, bin_base_pi, bin_base_board, bin_base, bin_cap_base -->
 
 Parts for this chapter: 8 reed sensors, 3 plug leads, sensor wire, 4 pairs of joint contacts, polyimide tape, heat-shrink,
 the 5 bases, 2 cover magnets for the chapter check. Tools: scissors, steel ruler, wire stripper, soldering iron and solder,
@@ -487,31 +487,34 @@ The lengths in both tables, and the distances in the steps below, are design val
 - **Check:** No bare metal shows, and the two joints of a sensor cannot touch metal to metal.
 - **If not:** Peel the tape off and wrap again. Do not add a third turn.
 
-### Step 1.7 · Slide a sleeve of heat-shrink onto each BL and each BR
+### Step 1.7 · Lead each long plug lead through its base from behind
 
-- **Parts:** 3/32 inch heat-shrink (S-080)
-- **Tools:** scissors
-- **Picture:** none needed
-- **Do:** Cut six sleeves 15 mm long, and slide one onto each wire, well away from the bare ends.
-- **Check:** Each of the three wires BL and the three wires BR carries one loose sleeve.
-- **If not:** After soldering, a sleeve no longer goes on. Count them now.
+- **Parts:** 1 × Pi base (`bin_base_pi`, P- not allocated), 1 × board base (`bin_base_board`, P- not allocated), 1 × base (`bin_base`, P- not allocated)
+- **Tools:** none
+- **Picture:** required (the base from above: the narrow groove near the right-hand wall, the lead in it under the toothed strip and under the block in front of it, the plug behind the strip, the bare ends out over the right-hand wall) — `img/A-1.7.png`, not rendered yet
+- **Way round:** Base open side up, its front toward you. Near the right-hand wall a groove 3 mm wide runs in the floor from the back wall forward. It passes under two things as short tunnels: first the toothed strip, 14 mm long, and then the block in front of it, 24 mm long `[derived from CAD: base_channels() in cad/parts/bin_shell.py]`. The bare ends go in from behind, the plug stays behind the toothed strip.
+- **Warning:** Do this before you solder. Neither the plug nor a soldered joint in its sleeve fits through the tunnels.
+- **Do:** From behind, push the lead's two bare ends along the groove through both tunnels, and draw them out over the right-hand wall.
+- **Check:** About 100 mm of the lead hangs outside the right-hand wall, near the front, and the plug lies inside the base behind the toothed strip.
+- **If not:** If the ends catch in a tunnel, push one wire through at a time. If a tunnel is blocked, pull the strings of plastic out with a needle.
 
 ### Step 1.8 · Solder a BL and a BR to each long plug lead
 
-- **Parts:** none
-- **Tools:** soldering iron and solder
+- **Parts:** 3/32 inch heat-shrink (S-080)
+- **Tools:** scissors, soldering iron and solder
 - **Picture:** required (plug, its two wires, one joint on BL and one on BR, the sleeves pushed back) — `img/A-1.8.png`, not rendered yet
-- **Way round:** Take the three pieces with a plug. Either wire of the lead takes either BL or BR.
+- **Way round:** First cut six sleeves of heat-shrink 15 mm long, and slide one onto each BL and each BR, well away from the bare ends: after soldering they no longer go on. Work outside the base, beside its right-hand wall. Either wire of the lead takes either BL or BR.
+- **Warning:** Keep the iron away from the printed base: it melts.
 - **Do:** Lay the lead's two bare ends along one bare end of a BL and of a BR, and solder them.
-- **Check:** Each plug now has one BL and one BR. Each joint is smooth and holds when you pull lightly.
-- **If not:** If a joint is a blob, melt it again and draw the iron off along the wire: the sleeve has to pass over it.
+- **Check:** Each plug now has one BL and one BR, each with a loose sleeve on it. Each joint is smooth and holds when you pull lightly.
+- **If not:** If a joint is a blob, melt it again and draw the iron off along the wire: the sleeve has to pass over it. If a sleeve is missing, melt the joint, slide one on and solder again.
 
 ### Step 1.9 · Shrink the six sleeves over the joints
 
 - **Parts:** none
 - **Tools:** heat gun
 - **Picture:** none needed
-- **Warning:** Keep the hot air off the plug: it goes soft.
+- **Warning:** Keep the hot air off the printed base: it goes soft. Hold the joints well outside its wall.
 - **Do:** Slide each sleeve over its joint and warm it until it grips the wire all round.
 - **Check:** No bare metal shows at either end of a sleeve, and it does not slide.
 - **If not:** If metal shows, wrap the gap in two turns of tape.
@@ -529,10 +532,10 @@ The lengths in both tables, and the distances in the steps below, are design val
 
 ### Step 1.11 · Solder the wires to the contact halves, outside each base's wall
 
-- **Parts:** 1 × each of the five bases of chapter 2 (`bin_tower_base`, `bin_base_pi`, `bin_base_board`, `bin_base`, `bin_cap_base`, P- not allocated)
+- **Parts:** 1 × lift tower base (`bin_tower_base`, P- not allocated), 1 × end cap base (`bin_cap_base`, P- not allocated)
 - **Tools:** soldering iron and solder
 - **Picture:** required (a base's side wall from outside: two wires out through the long opening, soldered to the back of a half; outer pins and middle pins) — `img/A-1.11.png`, not rendered yet
-- **Way round:** The table below says which wires go to which wall. The wall with two pins and a hooked arm is a base's right-hand wall. A right-hand wall takes the half whose pins stand firm; a left-hand wall takes the half whose pins spring in when you press them. Of the six solder pins, the one named first goes to an outer pin, the other across the two middle pins together. The two pins between stay empty.
+- **Way round:** First lift BL and BR, with their joints, back into the three middle bases. The table below says which wires go to which wall. The wall with two pins and a hooked arm is a base's right-hand wall. A right-hand wall takes the half whose pins stand firm; a left-hand wall takes the half whose pins spring in when you press them. Of the six solder pins, the one named first goes to an outer pin, the other across the two middle pins together. The two pins between stay empty.
 - **Warning:** Keep the hot iron away from the printed wall. A half soldered on inside the wall cannot be pushed into its opening.
 - **Do:** From inside each base, lead the two wires out through the wall's long low opening, and solder them to the half.
 - **Check:** Eight halves hang outside eight walls, each on two wires. The outer and the middle pins of a half do not beep together.
@@ -565,7 +568,7 @@ are silent; lay one cover magnet (S-041) flat against the sensor, over one half 
 beep. Do the same at the end cap base. A joint that fails is mended now, while the base is still in your hands.
 
 ## 2. Bases and their joints
-<!-- source: lanes/cad/findings/T-0187.md (the base joint: pins, snap latch, release hole; male at a base's right face); lanes/cad/findings/T-0183.md (the starter's bases bin_base_pi and bin_base_board); the home switch on its stem: findings T-0373, T-0379 (cad/parts/_xhome.py), ICD-01 section 6, ICD-02 section 7; pieces bin_tower_base, bin_base_pi, bin_base_board, bin_base, bin_cap_base -->
+<!-- source: lanes/cad/findings/T-0187.md (the base joint: pins, snap latch, release hole; male at a base's right face); lanes/cad/findings/T-0183.md (the starter's bases bin_base_pi and bin_base_board); the home switch on its stem: findings T-0373, T-0379 (cad/parts/_xhome.py), ICD-01 section 6, ICD-02 section 7; the cover sensors' wires: findings T-0309, T-0573, ICD-02 section 6; pieces bin_tower_base, bin_base_pi, bin_base_board, bin_base, bin_cap_base -->
 
 Parts for this chapter: 1 lift tower base, 1 Pi base, 1 board base, 1 base, 1 end cap base, all with their
 wires and contacts from chapter 1; 1 switch, 2 screws M2 × 10, 2 nuts M2, polyimide tape, 2 cover magnets for the chapter check; thread locker and the five
@@ -578,6 +581,8 @@ small round hole in its front wall, about halfway up, beside the joint: that hol
 
 The bases carry their joint contacts and wires from chapter 1. When two bases meet, the contacts' faces meet too. Mind the loose
 wires as you push: none may lie between two walls, and no wire may be pulled.
+
+The wires get their places in the bases once the row stands, in steps 2.9 and 2.11.
 
 **Do step 2.10 the evening before you start chapter 3.** It coats five screws for later chapters, and the coat has to dry.
 
@@ -674,15 +679,11 @@ The switch goes on with its two wires already on it, from chapter 0. From the li
 
 - **Parts:** polyimide tape (S-085)
 - **Tools:** scissors
-- **Picture:** required (seen from behind: a plug hanging over the back wall near each column's right edge; a sensor over each outer wall near the front) — `img/A-2.9.png`, not rendered yet
-- **Way round:** Each plug hangs out over the back wall of its base, near the base's right-hand end. The sensor of the lift tower base and that of the end cap base hang out over the outer wall, near the front corner.
+- **Picture:** required (seen from behind: a plug hanging over the back wall, 30 mm to the left of the groove in it; a sensor over each outer wall near the front) — `img/A-2.9.png`, not rendered yet
+- **Way round:** Each plug's lead goes up the groove in the back wall, near the base's right-hand end, along the wall's top 30 mm toward the lift tower, and out over it. There the plug is clear of the place where a post will stand later. Draw the lead back until its two sleeves lie on the floor close in front of the groove, not in it: about 60 mm of lead then stand over the wall. The sensor of the lift tower base and that of the end cap base hang out over the outer wall, at the front corner.
 - **Do:** With one strip of tape each, stick the three plugs and the two sensors to the outside of their walls.
-- **Check:** Each plug hangs outside with some of its lead, and no plug or sensor can fall back into a base.
-- **If not:** If a plug does not reach over the wall, its wires are caught inside: free them. Do not pull on the plug.
-
-> OPEN: how the sensor wires lie in the bases, and where their spare length goes: from the contacts along the floor and up the back wall to the plugs, and up the front corners of the two end bases. No groove is drawn for them yet; the cart runs through the bases later and must not meet them → T-0309
-
-> OPEN: the wires W15 left and W15 right stay free until they are joined to the control board's lead; from step 4.3 on they hang over the board base's front wall. The base has no way for them to it yet → T-0309
+- **Check:** Each plug hangs outside, and no plug or sensor can fall back into a base. In each middle base both sleeves lie in front of the groove's front end.
+- **If not:** If a plug does not reach over the wall, a sleeve is caught at a tunnel or the lead is caught inside: free it from the front. Do not pull on the plug.
 
 ### Step 2.10 · Put thread locker on five screws and let it dry
 
@@ -718,6 +719,32 @@ maker says to keep it off plastics such as these
 step and put it on when you come to each screw. All five screws pass through a printed piece on their way, so wet the metal thread they end in,
 not the screw: with a toothpick, a very little inside the nut (steps 3.12, 11.7 and 15.3) or inside the plate's two holes
 (step 11.6). Wipe any that touches a print off at once with a damp cloth. The screw then turns easily, not stiffly.
+
+### Step 2.11 · Tape the sensor wires down in all five bases
+
+- **Parts:** polyimide tape (S-085)
+- **Tools:** scissors, steel ruler
+- **Picture:** required (the five bases from above, each kind of wire drawn in a colour of its own: in the grooves, along the low walls, W15 left and W15 right to the front wall, the loops of spare wire) — `img/A-2.11.png`, not rendered yet
+- **Way round:** The table below says where each wire lies. The low wall in it crosses the Pi base and the board base from side to side, about a third of the way back, with three posts in front of it. In a groove, two wires lie side by side, not twisted. Tape goes across a groove wherever it is open, and stays flat.
+- **Warning:** Behind the grooves' front ends everything moves later: a cable chain, the cart, and the track motor's shaft, which turns 1 mm above the floor between the toothed strip and the back wall `[derived from CAD: TM_TIP_Z in lanes/mech/section_check.py]`. No wire may lie there outside a groove.
+- **Do:** Base by base, lay each wire where the table says and stick short strips of tape across it.
+- **Check:** Lay the ruler's edge across each taped groove, above all between the toothed strip and the back wall: it touches the floor on both sides. Behind the grooves' front ends, no wire lies anywhere but in a groove.
+- **If not:** If the ruler rocks, peel the tape off there, press both wires to the bottom of the groove and tape again. If a wire is too short for its way, use up its spare loop first.
+
+| Base | Wires | Where they lie |
+| --- | --- | --- |
+| Pi base, board base, base | the plug's lead | in the groove in the floor and up the back wall |
+| Pi base, board base, base | BR | from the sleeves forward to the contact on the right, its spare in a small loop on the floor in front of the sleeves |
+| Pi base | BL and Return | along the front face of the low wall, close under its top edge, and round the front of its three posts; beside the middle post they pass over the low stop that stands there. Spare: a flat loop on the floor beside the left-hand wall |
+| Board base | BL | as in the Pi base |
+| Board base | W15 left, W15 right | each from its contact down to the floor, forward beside the side wall, and along the foot of the front wall. Both ends hang out over the front wall, about 60 mm from its right-hand end |
+| Base | BL and Return | straight across the floor from contact to contact, spare in a flat loop, all of it in front of the groove's front end |
+| Lift tower base | T, both | from the sensor down the groove in the front outer corner, along the foot of the front wall, and back beside the right-hand wall to the contact |
+| End cap base | C, both | the same, mirrored: down the front outer corner, along the front wall, and back beside the left-hand wall |
+
+In the two end bases leave 300 mm of wire and lead between the floor of the corner and the sensor, which goes up to the lid's
+height later. What is over lies in a flat loop on the floor: in the lift tower base behind the small cradle, and in both not
+further back than the contact. `[derived from CAD and the lengths of chapter 1: finding T-0573; no wire has been laid yet, settled by the first build]`
 
 **Chapter check.** Push the left end of the row along the table: all five pieces move as one. At each of the four
 joints the front is one straight line with no gap, and a small round hole shows halfway up the front of the right-hand
@@ -926,7 +953,7 @@ Nothing is plugged into the wall in this chapter. The Pi's power cord comes in l
 - **Parts:** 3 × thread-forming screw M3 × 8 (F-006)
 - **Tools:** Torx screwdriver that fits the screws
 - **Picture:** required (the deck on the low wall, its three screws in front of the wall) — `img/A-4.3.png`, not rendered yet
-- **Way round:** First hang the free ends of the wires W15 left and W15 right out over the front wall and tape them there: they stay outside until they are joined. The deck goes in as in step 4.2, its screw holes toward the front, over the three posts in front of the low wall.
+- **Way round:** The free ends of the wires W15 left and W15 right hang out over the front wall since step 2.11: tape them there, they stay outside until step 6.11. The deck goes in as in step 4.2, its screw holes toward the front, over the three posts in front of the low wall.
 - **Do:** In the board base, drive the three screws down through the deck into the posts.
 - **Check:** The deck lies flat on the low wall and does not rock. From behind you see an empty space under its whole length, but for the two loops at the right, whose lower ends lie on the floor.
 - **If not:** If it rocks, look for a wire or a string of plastic on the wall and the posts. A screw that turns without getting tight has stripped its post: stop there and leave it out. `OPEN`: the repair of a stripped post → `cad`
@@ -940,7 +967,7 @@ Nothing is plugged into the wall in this chapter. The Pi's power cord comes in l
 - **Warning:** Stop as soon as a head touches its ring. The thread is cut in the thin floor and strips if you turn on.
 - **Do:** In front of the low wall, drive one screw down through each of the tray's two raised rings into the floor.
 - **Check:** The tray does not move when you push it, and both heads touch their rings. A narrow lane stays free along the front wall, for the 24 V wires.
-- **If not:** If the tray does not lie flat, something is under it, or it touches the deck's post at its right: move it a little to the left. If a screw finds no hole, move the tray until you see the hole through the ring. A screw that turns without getting tight has stripped its hole: as in step 4.3.
+- **If not:** If the tray's rear edge meets the wire on the low wall, set the rear edge down first and push the wire up to the wall's top edge. If the tray does not lie flat, something is under it, or it touches the deck's post at its right: move it a little to the left. If a screw finds no hole, move the tray until you see the hole through the ring. A screw that turns without getting tight has stripped its hole: as in step 4.3.
 
 ### Step 4.5 · Press the pump onto its four feet
 
@@ -1173,13 +1200,13 @@ lever connector, both notches, the board's rear screw. Follow the black one: jac
 <!-- source: ADR-0019 decisions 2, 3 and 5 (its table of joins); ICD-02 sections 2, 3, 7 and 8 (W07 to W15, W21 to W23; "Plus and minus at the board"); findings T-0243, T-0378, T-0400, T-0416; cad/parts/bin_shell.py XHOME, WIRE_NOTCH, LEVER_RACKS -->
 
 Parts for this chapter: 6 two-pin leads, 1 five-pin lead, 6 jumper wires, 22 lever connectors, wire labels, polyimide tape,
-8 cable ties, and the three pairs of 600 mm from chapter 0. Tools: scissors, steel ruler, wire stripper, multimeter.
+10 cable ties, 1 cover magnet for a check, and the three pairs of 600 mm from chapter 0. Tools: scissors, steel ruler, wire stripper, multimeter.
 
 **The adapter stays unplugged through this whole chapter.**
 
 No wire of a part goes into the board itself. Each socket takes a short bought lead with the right plug on it, and a lever
-connector joins that lead to the part's wire. Here you make the board's and the Pi's ends ready, and join two kinds of wire: the home
-switch's, already in the base, and the lower halves of the trays' wires, the three pairs of 600 mm from chapter 0. Do it now: once the
+connector joins that lead to the part's wire. Here you make the board's and the Pi's ends ready, and join three kinds of wire: the home
+switch's and the cover sensors' `W15`, both already in the bases, and the lower halves of the trays' wires, the three pairs of 600 mm from chapter 0. Do it now: once the
 bins stand on the bases, your hand does not get in.
 
 | Label | Socket | Lead | Other side of the join | Lever connectors | Joined |
@@ -1191,7 +1218,7 @@ bins stand on the bases, your hand does not get in.
 | `W12 ZSTOP` | Z-STOP | two-pin | the lift's home switch | 2 | step 17.6 |
 | `W13 PROBE-CUP` | Z-probe, wires 1 and 2 | five-pin | the pick head's switch | 2 | step 17.6 |
 | `W14 PROBE-END` | Z-probe, wires 3 and 5 | the same | the wall-end switch | 2 | step 17.6 |
-| `W15 TH0-COVER` | TH0 | two-pin | the cover sensors | 2 | with the cover sensors |
+| `W15 TH0-COVER` | TH0 | two-pin | the cover sensors | 2 | step 6.11 |
 | `W21 TRAY-A` | Pi, pins 11 and 9 | 2 jumpers | the feed tray's lower half | 2 | step 6.11 |
 | `W22 TRAY-B` | Pi, pins 13 and 20 | 2 jumpers | the retrieved tray's lower half | 2 | step 6.11 |
 | `W23 TRAY-C` | Pi, pins 15 and 25 | 2 jumpers | the reject tray's lower half | 2 | step 6.11 |
@@ -1206,7 +1233,7 @@ either side: a switch has no plus and minus.
 
 The pairs `W11` to `W14` reach the board through the cable chain of the cart. They are joined in chapter 17.
 
-> OPEN: the wires `W15` have no way through the base yet → T-0309; their lengths are in chapter 1. The screen's flat cable is drawn 10 mm short → T-0197
+> OPEN: the screen's flat cable is drawn 10 mm short → T-0197
 
 > OPEN: the bases have six cells for lever connectors, and 23 to 33 are used there. The rest lie loose, tied on both sides; where each one lies is not decided → `cad` (proposed in finding T-0243). Two of the three cells in the Pi base are for `W09`, in step 18.7: leave them free. A connector stands on end in its cell, wires up
 
@@ -1312,24 +1339,24 @@ The pairs `W11` to `W14` reach the board through the cable chain of the cart. Th
 - **Check:** All four pairs lie on the floor beside the 24 V wires. The ends of `W10` reach the lead `W10 XSTOP`. Three tray pairs hang outside the lift tower base, and none can fall back into it.
 - **If not:** If `W10` is short, look for a loop in the lift tower base. The groove itself holds the wires side by side, not twisted.
 
-### Step 6.11 · Join the home switch and the trays' wires to their leads
+### Step 6.11 · Join the home switch, the cover sensors and the trays' wires to their leads
 
-- **Parts:** none
-- **Tools:** multimeter
-- **Picture:** none needed
-- **Way round:** Label to label: `W10`, `W21`, `W22` and `W23`. Within a pair, either wire goes into either connector.
-- **Do:** Into the two open holes at each of the four leads, push the two ends of its pair and press the levers down.
-- **Check:** `W10`, adapter unplugged: lift the lead's plug out of its socket. Across its two contacts the meter beeps, and stops while you press the switch. Push the plug back in. The trays: of the six ends outside the lift tower base, one wire of each pair beeps with one of each other pair; those three are ground `[derived: ICD-02 section 8, pins 9, 20 and 25]`. The two wires of one pair do not beep together.
-- **If not:** If `W10` never beeps, look at both lever connectors. If it does not stop, its wires are on the wrong lugs: do the check of step 0.5 again. If a tray pair has no ground wire, look at its connectors and count its pins again as in step 6.9.
+- **Parts:** 1 × cover magnet for the check (S-041)
+- **Tools:** wire stripper, steel ruler, multimeter
+- **Picture:** required (the board base's front from above: W15 left and W15 right along the foot of the front wall, their connectors at the lead `W15 TH0-COVER`) — `img/A-6.11.png`, not rendered yet
+- **Way round:** Label to label: `W10`, `W15`, `W21`, `W22` and `W23`. Within a pair, either wire goes into either connector. `W15` is the two wires W15 left and W15 right: peel them off the front wall, strip 22 mm of each and fold the bare part in half, as in step 6.2.
+- **Do:** Into the two open holes at each of the five leads, push the two ends of its pair and press the levers down.
+- **Check:** `W10`, adapter unplugged: lift the lead's plug out of its socket. Across its two contacts the meter beeps, and stops while you press the switch. Push the plug back in. `W15`: lift its plug out in the same way and lay the magnet on the lift tower's sensor as in chapter 1. One contact of the lead's plug beeps with one pin of the plug behind the Pi base. With the magnet on the end cap's sensor, the other contact beeps with one pin of the plug behind the last base. Push the plug back in. The trays: of the six ends outside the lift tower base, one wire of each pair beeps with one of each other pair; those three are ground `[derived: ICD-02 section 8, pins 9, 20 and 25]`. The two wires of one pair do not beep together.
+- **If not:** If `W10` never beeps, look at both lever connectors. If it does not stop, its wires are on the wrong lugs: do the check of step 0.5 again. If an end of `W15` slips out of its connector, strip 33 mm, fold it in three and push it in again: this wire is the thinnest in the machine. If a tray pair has no ground wire, look at its connectors and count its pins again as in step 6.9.
 
-### Step 6.12 · Tie the wires on both sides of the eight connectors
+### Step 6.12 · Tie the wires on both sides of the ten connectors
 
-- **Parts:** 8 × cable tie (S-076)
+- **Parts:** 10 × cable tie (S-076)
 - **Tools:** scissors
 - **Picture:** required (two connectors side by side, a tie round the wires within 30 mm on each side) — `img/A-6.12.png`, not rendered yet
-- **Way round:** Two connectors and two ties for each of the four pairs. Snug, not tight: the wire must not be pinched. Cut the ties' tails off.
+- **Way round:** Two connectors and two ties for each of the five pairs. Snug, not tight: the wire must not be pinched. Cut the ties' tails off. What is over of `W15` lies along the foot of the front wall.
 - **Do:** On each side of each pair's two connectors, tie the two wires together within 30 mm of the levers.
-- **Check:** Pull at the switch's or the trays' wires: the tie moves, and the wires in the connectors do not.
+- **Check:** Pull at the switch's, the sensors' or the trays' wires: the tie moves, and the wires in the connectors do not.
 - **If not:** If a wire slides through its tie, pull the tie one notch tighter.
 
 **Chapter check.** At the board, six two-pin plugs and one five-pin plug sit in their sockets, and each label matches the name
@@ -2896,8 +2923,8 @@ The adapter stays unplugged. **Never plug a motor in or out while the board has 
 
 **Chapter check.** Look at all four ends of the two chains: each has two ties, and none slides. In the large chain no crossbar stands open.
 From above you see the large chain as one flat loop: along the front of the rail, round in the lift tower base, and under both decks. No cable lies
-under the rail, on a wheel or on the toothed strip. Every switch pair and every motor cable is at the socket its label names, and only the leads of the valve, the
-regulator and the cover sensors still have open connectors. Roll the cart into the lift tower base and leave it there. The adapter is still unplugged.
+under the rail, on a wheel or on the toothed strip. Every switch pair and every motor cable is at the socket its label names, and only the leads of the valve and the
+regulator still have open connectors. Roll the cart into the lift tower base and leave it there. The adapter is still unplugged.
 
 ## 18. Bottom level: bins, lift tower and end cap
 <!-- source: T-0067: "bottom bins and tower and cap segments"; ADR-0016 Amendment 2, B3 step 3; finding T-0183 (bin_shell_cam on column 0, level 0); the home switch: findings T-0373 ("Setting it"), T-0379, T-0380, ICD-01 section 6; the cable and the strips' wires: ICD-02 sections 5, 7 and 8 (W09, W17), findings T-0274, T-0478, cad/parts/_camera_cable.py -->
@@ -3462,7 +3489,8 @@ for the chapter check. Tools: scissors, steel ruler, wire stripper, soldering ir
 
 Each joint frame is two prints: the **rear piece** (a post, with a short plate and a rib on top) and the **strut** in
 front of it. From step 22.3 on they are one L, and "joint frame" means both. Each frame carries the lid sensor and the
-back sensor of the bin column on its left, and at its post's foot the socket that later takes that column's plug. Do all of this on
+back sensor of the bin column on its left, and at its post's foot the socket that later takes that column's plug. The foot has a narrow pocket with three thin bars across its
+front: it takes plug and socket in step 24.11, so put no tape in it. Do all of this on
 the bench. Nothing is soldered in the machine. The wires' lengths are in chapter 1's table; the line under it says what they rest on.
 
 ### Step 22.1 · Solder an L and a Link to each of the three lid sensors
@@ -3611,8 +3639,6 @@ down the frame's post.
 
 From step 23.4 on, sensors hang from the frames on thin wires. Never lift a frame by a wire, and let no sensor drop.
 
-> OPEN: the pocket at the foot of each joint frame's post, where the socket and its plug will sit. It is not drawn yet, and neither is the way of the plug's lead over the base's back wall, so as drawn the post would stand on that lead in step 24.2 → T-0309
-
 > OPEN: what holds a window pane. A ledge is drawn for it to be glued to, and no glue is named → `cad`, `bom` (proposed in finding T-0106)
 
 > OPEN: the 32 magnets in the lids, back covers, keepers and top segments: which of each pair goes in first, and the tape trick that sets the second one the right way round (ADR-0018) for each piece → `docs`, after T-0188 settles the lids (proposed in finding T-0115)
@@ -3732,7 +3758,7 @@ keepers and three clips, and the other two slots are empty. The frames' posts ha
 socket hanging from its foot. Each strut carries its lid sensor on top.
 
 ## 24. Rail onto the wall, lids and back covers
-<!-- source: findings T-0296 (the rail lowered as one set), T-0328 (the pad screw and how it is set) and T-0332 (the struts are screwed on); ADR-0016 Amendment 2, B3 step 5; ADR-0018 and finding T-0124 (covers on magnets) -->
+<!-- source: findings T-0296 (the rail lowered as one set), T-0328 (the pad screw and how it is set) and T-0332 (the struts are screwed on), T-0309 (the plug's pocket in the post's foot: plug_pocket() in cad/parts/bin_shell.py); ADR-0016 Amendment 2, B3 step 5; ADR-0018 and finding T-0124 (covers on magnets) -->
 
 Parts for this chapter: the top guide rail with its three joint frames from chapter 23, 2 screw M2 × 5, glue,
 tape, 1 first lid, 2 lids, 1 lift tower lid, 1 end cap lid, 1 first
@@ -3760,10 +3786,10 @@ left end stays loose, and the pick head stands at a slightly different height ea
 - **Parts:** none
 - **Tools:** none
 - **Picture:** required (left end over the socket, three posts behind the bins, the struts' tabs over their slots) — `img/A-24.2.png`, not rendered yet
-- **Way round:** One hand on each rail piece, the empty slot underneath, the posts at the back, the struts to the front, the left end over the lift tower's socket.
+- **Way round:** One hand on each rail piece, the empty slot underneath, the posts at the back, the struts to the front, the left end over the lift tower's socket. At each post's place the plug's lead comes out of the groove in the base's back wall: first bend it forward and to the left there, so that it lies in front of the post's foot and not under it.
 - **Do:** Above the wall, lower the rail and frames straight down until the struts' tabs drop into their slots and the socket clicks.
-- **Check:** Each strut lies flat on the bins' fronts, the leads of its sensor lie in the groove at its left, its post stands on the bases' back walls, and the rail does not lift out of the socket.
-- **If not:** A strut that stands high has a tab beside its slot, or a lead under it. For a tab, slide the frame a little along the rail. For a lead, undo that strut's two screws, lift its front end, lay the leads in the groove and screw it down again as in step 22.3. If the left end stands on the socket's stop, slide the rail right. If the rail stays about 3 mm high at the mast, rock the mast's top until its roller enters the slot underneath `[derived from CAD: demo/cad_positions.json, "mast_cap" and "top_guide_rail"]`.
+- **Check:** Each strut lies flat on the bins' fronts, the leads of its sensor lie in the groove at its left, its post stands on the bases' back walls, and the rail does not lift out of the socket. At the front of each post's foot is a small notch: with a fingernail, the plug's lead goes into it.
+- **If not:** A post that stands high has the plug's lead under its foot: lift that frame a little and draw the lead forward. A strut that stands high has a tab beside its slot, or a lead under it. For a tab, slide the frame a little along the rail. For a lead, undo that strut's two screws, lift its front end, lay the leads in the groove and screw it down again as in step 22.3. If the left end stands on the socket's stop, slide the rail right. If the rail stays about 3 mm high at the mast, rock the mast's top until its roller enters the slot underneath `[derived from CAD: demo/cad_positions.json, "mast_cap" and "top_guide_rail"]`.
 
 **First build:** take reading 1.4 of B-007 here: how many struts lay flat at once, before you put any of them right.
 
@@ -3826,37 +3852,36 @@ left end stays loose, and the pick head stands at a slightly different height ea
 - **Check:** Down both levels no wire and no wrapped joint stands out of the groove. Pull lightly: the wires stay in.
 - **If not:** Where your hand does not reach, hold the tape on the end of the steel ruler and press it on with that.
 
-### Step 24.9 · Lower a lid onto each of the three bin columns
+### Step 24.9 · Lower the five lids onto the bin columns, the lift tower and the end cap
 
-- **Parts:** 1 × first lid (`bin_lid_first`, P- not allocated), 2 × lid (`bin_lid`, P- not allocated)
+- **Parts:** 1 × first lid (`bin_lid_first`, P- not allocated), 2 × lid (`bin_lid`, P- not allocated), 1 × lift tower lid (`bin_tower_lid`, P- not allocated), 1 × end cap lid (`bin_cap_lid`, P- not allocated)
 - **Tools:** none
 - **Picture:** required (the rib under the lid goes into the rail's top slot) — `img/A-24.9.png`, not rendered yet
-- **Way round:** Rib underneath, at the back. The first lid, the longer one, goes over the column next to the lift tower.
-- **Do:** Over each bin column, lower a lid straight down between the struts so its rib drops into the rail's top slot.
-- **Check:** Each lid lies flat on the bin's front and on the rail, and the magnets pull it down over the last few millimetres.
-- **If not:** A lid that rocks has its rib outside the slot. Lift it straight up and lower it again.
+- **Way round:** On a bin column: rib underneath, at the back, so that it drops into the rail's top slot. The first lid, the longer one, goes over the column next to the lift tower. Of the two end lids, the wider is the lift tower's; each lies on the three walls of its top segment.
+- **Do:** Over each bin column and over both ends, lower the lid straight down between its neighbours until it lies flat.
+- **Check:** Each lid lies flat on the front and at the back, and the magnets pull it down over the last few millimetres.
+- **If not:** A bin's lid that rocks has its rib outside the slot: lift it straight up and lower it again. Turn an end lid end for end: the magnets only meet one way.
 
-### Step 24.10 · Lower the two end lids onto the lift tower and the end cap
-
-- **Parts:** 1 × lift tower lid (`bin_tower_lid`, P- not allocated), 1 × end cap lid (`bin_cap_lid`, P- not allocated)
-- **Tools:** none
-- **Picture:** none needed
-- **Way round:** The wider of the two is the lift tower's.
-- **Do:** Over each end's top segment, lower its lid straight down onto the three walls.
-- **Check:** Each lid lies flat and the magnets pull it down.
-- **If not:** Turn it end for end: the magnets only meet one way.
-
-### Step 24.11 · Push each base's plug into the socket at the post's foot
+### Step 24.10 · Push each base's plug into the socket at the post's foot
 
 - **Parts:** none
 - **Tools:** none
-- **Picture:** required (seen from behind, no back cover: plug and socket held in the fingers at the foot of a post) — `img/A-24.11.png`, not rendered yet
+- **Picture:** required (seen from behind, no back cover: plug and socket held in the fingers at the foot of a post) — `img/A-24.10.png`, not rendered yet
 - **Way round:** From behind, peel the plug's tape off the back wall. Hold both by their housings, never by the wires.
-- **Do:** Behind the foot of each of the three posts, push the plug into the socket until it stops.
+- **Do:** Beside the foot of each of the three posts, push the plug into the socket until it stops.
 - **Check:** The two housings meet with no pins showing between them, and a light pull on the housings does not part them.
 - **If not:** If the plug does not go in, turn it over. A plug left apart does no harm but stops the machine: it reads "open", as if that column's lid or back cover were off.
 
-> OPEN: the last move of step 24.11, pushing the joined plug and its spare lead up into the pocket in the post's foot. Until that pocket is drawn nothing holds the plug clear of the mast, which passes about 2 mm in front of the post `[derived from CAD: finding T-0362]` → T-0309
+### Step 24.11 · Lay each joined plug and its wires into the pocket in the post's foot
+
+- **Parts:** none
+- **Tools:** steel ruler
+- **Picture:** required (the post's foot seen from the front left: the plug upright between the two lower bars, the spare lead folded beside it, the wires behind the three bars) — `img/A-24.11.png`, not rendered yet
+- **Way round:** The pocket opens toward the front of the machine, away from you: reach round the post on the side of the lift tower. The plug stands upright between the two lower bars. The spare lead lies folded beside it. The bars are free at their ends toward the lift tower: slip the wires in there, one at a time. The mast stays where step 24.4 left it, away from all three posts.
+- **Warning:** The mast passes 2 mm in front of the post `[derived from CAD: findings T-0362, T-0309]`. A wire that stands out is caught and torn. The bars are thin: do not bend them.
+- **Do:** Into each pocket, lay the plug between the two lower bars and slip every wire behind the three bars.
+- **Check:** The ruler's edge, held upright along the front of the post's foot, touches the post all the way: no wire and no housing stands out in front of it, and none hangs out at the side.
+- **If not:** If the plug or the folded lead stands out, take it out and fold the lead flatter, beside the plug and not over it. `OPEN`: whether the plug fits its pocket, and whether the three bars print whole → B-006
 
 ### Step 24.12 · Stand a back cover behind each bin column
 
