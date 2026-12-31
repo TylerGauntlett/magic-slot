@@ -1753,9 +1753,10 @@ PUMP_FEET = [(253.5, 16.0), (271.5, 16.0), (253.5, 67.0), (271.5, 67.0)]   # bin
                               # them. Which end is round, and where the ports are, is [assumed] until B-002 step 1 (T-0413)
 FOOT_SEAT = (8.8, 12.4, 1.5)  # mm collar inside and outside diameter, depth: the 8 mm foot (S-072) with 0.4 a side [assumed fit]
 FOOT_PAD = 1.0                # mm of plastic under the foot in its collar: 4 mm of foot and this are the 5 mm the pump stands over the floor (RK-11)
-STRAPS = [((295.0, 335.0), (100.0, 122.0)), ((354.0, 391.0), (98.5, 123.5))]   # places of the valve and the tee on base 2's deck [derived: T-0089];
+STRAPS = [((295.0, 335.0), (100.0, 122.0)), ((357.2, 387.8), (106.9, 115.1))]   # places of the valve and the tee on base 2's deck [derived: T-0089];
                               # 6 mm further back since T-0456, so that the coil below has the deck's front edge.
-                              # Only the tee is tied: the valve stands in the middle of its place on two screws (T-0541)
+                              # Only the tee is tied: the valve stands in the middle of its place on two screws (T-0541). The tee's place is its own
+                              # 30.6 x 8.2 mm, standing, its third mouth up (cad/bought/kq2t04.py); 37 x 25 lying down until T-0558
 VALVE_HOLES = 12.7            # mm between the two #6-32 holes in the valve's underside, on a line across that of its ports [verified: https://www.clippard.com/downloads/PDF_Documents/Product%20Data%20Sheets/EV%20Series%20Mouse%20Valves.pdf, 2026-12-30] p. 2
 VALVE_DEEP = 5.5              # mm of thread in them, 0.218 in [verified: the same page]
 VALVE_SCREW = (3.8, 6.9, 82.0, 6.35)  # mm the hole's straight part, the countersink's mouth in the deck's underside, its angle; the length of
@@ -1763,9 +1764,13 @@ VALVE_SCREW = (3.8, 6.9, 82.0, 6.35)  # mm the hole's straight part, the counter
                               # The head must not stand out: the chain runs 0.6 mm below. No washer
 NUT_POCKET = (10.0, 20.0, 8.0, 0.8)  # mm from the valve's middle, both ways along x; width (y); depth in the deck's top, under the nuts of its two
                               # fittings (S-090): a corner of the nut hangs 4.62 below an axis 4.4 over the deck, so it turns free by 0.58 (T-0562)
-STRAP_SLOT = (3.0, 12.0, 4.0)  # mm a cable-tie slot through the deck (x, y), its gap to the body [assumed]
-STRAP_GROOVE = (4.0, 1.2)     # mm width (y), depth: from slot to slot in the deck's underside, at the slots' rear end, so the tie (2.4 mm
-                              # wide, S-076; about 1.1 thick [assumed]) lies inside the plate and the chain keeps its 1 mm (T-0412)
+TEE_AXIS = 5.0                # mm the tee's straight way over the deck: its buttons, 10 mm high, just stand on it
+TEE_SEAT = (8.5, 8.7, 2.0, 9.0)   # mm the tee's seat, a channel along x: half its length, width inside (the tee is 8.2 thick), a wall's thickness
+                              # and height. The walls stand beside the tee's two ears, which are 8.7 high, so it cannot lean (T-0558) [assumed design value]
+TEE_TIE = (10.9, 3.2, 4.4, 1.8)   # mm one cable tie (S-076) across each arm of the tee, between seat and button: from the tee's middle; its slot's
+                              # width (x), near edge from the tee's middle (y), length (y), one slot each side [assumed design value]
+STRAP_GROOVE = (4.0, 1.2)     # mm width (x), depth: from slot to slot in the deck's underside, so the tie (2.4 mm wide, S-076; about 1.1 thick
+                              # [assumed]) lies inside the plate and the chain keeps its room (T-0412)
 # The motor cables' spare length, one flat coil along the deck's front edge, behind the control board (T-0456). It lies on three saddles;
 # each has a curved way for a cable tie, both ends open upward, so the tie goes in from above with the deck screwed down.
 COIL_SPARE = {"W03": 900.0, "W04": 700.0, "W05": 350.0}   # mm over at the board [derived: ICD-02 section 4, the table of motor cables]
@@ -1849,7 +1854,7 @@ def _deck_seat(which):
 
 def build_deck(which):
     """The deck over the loop's fixed lane in base 1 ("pi": the Pi's shelf and standoffs, the vacuum sensor's bosses) or base 2
-    ("board": lever connectors, the valve's and tee's strap slots), in its base's frame: a plate that prints flat (T-0311)."""
+    ("board": lever connectors, the valve's holes, the tee's seat and its ties' slots), in its base's frame: a plate that prints flat (T-0311)."""
     x0, x1 = DECK_X
     ox = 0.0 if which == "pi" else W
     under = DECK_TOP - DECK_T
@@ -1874,12 +1879,10 @@ def build_deck(which):
             add.append(b)
             cut.append(p)
     else:
-        sw, sl, gap = STRAP_SLOT
-        for (bx0, bx1), (by0, by1) in STRAPS[1:]:                             # the tee; the valve has screws
-            yc = (by0 + by1) / 2
-            for x in (bx0 - gap - sw, bx1 + gap):
-                cut.append(box(x - W, x - W + sw, yc - sl / 2, yc + sl / 2, under - 0.01, DECK_TOP + 0.01))
-            cut.append(box(bx0 - gap - sw - W, bx1 + gap + sw - W, yc + sl / 2 - STRAP_GROOVE[0], yc + sl / 2, under - 0.01, under + STRAP_GROOVE[1]))
+        add += [box(xa - W, xb - W, ya, yb, DECK_TOP - 0.01, z1) for xa, xb, ya, yb, z1 in tee_seat()]     # the tee; the valve has screws
+        slots, grooves = tee_ties()
+        cut += [box(xa - W, xb - W, ya, yb, under - 0.01, DECK_TOP + 0.01) for xa, xb, ya, yb in slots]
+        cut += [box(xa - W, xb - W, ya, yb, under - 0.01, under + STRAP_GROOVE[1]) for xa, xb, ya, yb in grooves]
         cut += [box(xa - W, xb - W, ya, yb, under - 0.01, DECK_TOP + 0.01) for xa, xb in LOOP_TIES for ya, yb in LOOP_TIE_Y]   # T-0406
         d_hole, d_mouth, angle, _ = VALVE_SCREW
         for x, y in valve_screws():
@@ -1904,6 +1907,25 @@ def valve_screws():
     the valve's place, front to back, across the line of its two ports."""
     (x0, x1), (y0, y1) = STRAPS[0]
     return [((x0 + x1) / 2, (y0 + y1) / 2 + s * VALVE_HOLES / 2) for s in (-1, 1)]
+
+
+def tee_seat():
+    """Bin x0, x1, y0, y1 and top (base frame) of the tee's seat on the board deck (T-0558): a wall in front, a wall behind, and between them a
+    pad its straight way lies on."""
+    from bought import kq2t04
+    (x0, x1), (y0, y1) = STRAPS[1]
+    xm, ym, (half, wide, wall, high) = (x0 + x1) / 2, (y0 + y1) / 2, TEE_SEAT
+    walls = [(xm - half, xm + half, *sorted((ym + s * wide / 2, ym + s * (wide / 2 + wall))), DECK_TOP + high) for s in (-1, 1)]
+    return walls + [(xm - half, xm + half, ym - wide / 2 - 0.01, ym + wide / 2 + 0.01, DECK_TOP + TEE_AXIS - kq2t04.D / 2)]
+
+
+def tee_ties():
+    """(slots, grooves), each bin x0, x1, y0, y1: the way of the two ties over the tee's arms, down through the board deck and across under it."""
+    (x0, x1), (y0, y1) = STRAPS[1]
+    xm, ym, (at, w, near, long) = (x0 + x1) / 2, (y0 + y1) / 2, TEE_TIE
+    slots = [(xm + sx * at - w / 2, xm + sx * at + w / 2, *sorted((ym + sy * near, ym + sy * (near + long)))) for sx in (-1, 1) for sy in (-1, 1)]
+    g = STRAP_GROOVE[0] / 2
+    return slots, [(xm + sx * at - g, xm + sx * at + g, ym - near - long, ym + near + long) for sx in (-1, 1)]
 
 
 def nut_pockets():

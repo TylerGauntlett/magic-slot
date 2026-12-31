@@ -2003,15 +2003,15 @@
    "category": "pneumatics",
    "shape": "box",
    "size_mm": [
-    37,
-    25,
-    10
+    30.6,
+    8.2,
+    20.3
    ],
-   "size_tag": "[assumed] 37 x 25 x 10 mm is the room cad keeps on the deck for a tee lying down; the tee itself is 30.6 long, 8.2 thick and 20.3 from the deck to its third mouth [verified: https://docs.rs-online.com/35f3/A700000013284524.pdf, 2026-12-30] p. 19",
+   "size_tag": "[verified: https://docs.rs-online.com/35f3/A700000013284524.pdf, 2026-12-30] p. 19, KQ2T04-00A: 30.6 long, 8.2 thick, 20.3 from its lower button's edge to its third mouth, standing",
    "position_mm": [
     372.5,
     111,
-    -42
+    -36.85
    ],
    "rotation_deg": [
     0,
@@ -2025,10 +2025,10 @@
     "t-tee-loop"
    ],
    "fidelity": "concept",
-   "source": "cad/parts/bin_shell.py (T-0183 draws its seat; place from lanes/mech/base_layout.py, T-0089)",
+   "source": "cad/parts/bin_shell.py (tee_seat(), T-0558)",
    "model": "kq2t04",
    "replaced_by": null,
-   "note": "On base 2's deck; cad's two slots are for one cable tie along it (T-0183). Drawn standing, its third mouth up, 10.3 mm out of the room cad keeps: lying down, a tube bent at 10 mm has no way out of that mouth between the cables' coil in front and the track trough behind (T-0536). 34 mm from the track loop's fixed end at x 425.",
+   "note": "Stands on base 2's deck, third mouth up, in a seat of two walls beside its ears and a pad under its straight way; a cable tie over each arm, down through two slots and across under the deck in a groove (T-0558). 34 mm from the track loop's fixed end at x 425.",
    "outside": false
   },
   {
