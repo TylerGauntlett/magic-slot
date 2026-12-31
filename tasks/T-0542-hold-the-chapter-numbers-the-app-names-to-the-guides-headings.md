@@ -3,7 +3,7 @@ id: T-0542
 title: Hold the chapter numbers the app names to the guides' headings, by a check
 lane: docs
 phase: F1
-status: review
+status: done
 priority: 2
 model: opus
 depends_on: [T-0510]
