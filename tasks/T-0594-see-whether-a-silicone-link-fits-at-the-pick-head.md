@@ -3,7 +3,7 @@ id: T-0594
 title: See in CAD whether a short piece of silicone tube fits between the pick head's fitting and the clip, before the mount plate is sliced
 lane: cad
 phase: F1
-status: claimed
+status: review
 priority: 2
 model: opus
 depends_on: [T-0586]
