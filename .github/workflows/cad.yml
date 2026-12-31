@@ -20,7 +20,7 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-24.04
-    timeout-minutes: 50     # T-0577, figures to follow
+    timeout-minutes: 50     # 15.9 min over the slowest green run seen (34.1 min, 2026-12-31, run 52947068520, on 2 workers); runners differ by up to 1.8 times (T-0307), and three runs were stopped at 35 while still moving (T-0577). Was 35 (T-0307), 25 (C-969)
     steps:
       - name: Note the start time and the runner's processor (runner speed differs by up to 1.8 times, T-0307)
         run: |
@@ -74,8 +74,8 @@ jobs:
         run: python3 lanes/elec/scripts/cover_sensor.py --test
       - name: The camera's and the screen's flat cables reach the drawn Pi, along cad's drawn route (ICD-02 section 5, T-0283)
         run: python3 lanes/elec/scripts/pi_reach.py --test
-      # Two workers, each test file whole on one of them (T-0307; times over the build step's: T-0316's finding). Splitting files rebuilds
-      # their shared assembly in every worker, and 3 or 4 workers gained nothing measurable (T-0307). Every test still runs.
+      # Four workers, each test file whole on one of them: the step takes 1.7 to 1.9 times the build step's time, where two took about 2.1
+      # (T-0577; 3 gained little). Splitting files rebuilds their shared assembly in every worker (T-0307). Every test still runs.
       - name: Pipeline tests (oversize part rejected; static parts do not interfere; pockets match the twin)
         env:
           CAD_BUILD_OUT: cad/out     # test_build.py reads the build step's output instead of repeating it, and compares its one rebuild with it (T-0316)
