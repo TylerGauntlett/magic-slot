@@ -41,7 +41,7 @@ import math
 import sys
 from pathlib import Path
 
-from build123d import Align, Axis, Box, Circle, Cylinder, GeomType, Plane, Polygon, Pos, Rot, Sphere, extrude, loft
+from build123d import Align, Axis, Box, Circle, Cone, Cylinder, GeomType, Plane, Polygon, Pos, Rot, Sphere, extrude, loft
 
 _HERE = Path(__file__).resolve().parent
 for _p in (_HERE, _HERE.parent):                     # cad/parts, and cad/ for the bought-part models
@@ -170,15 +170,28 @@ CLAMP_FLOOR = 0.5                      # mm of lug under the belt's lower edge, 
 _r = IDLER_R + 0.6                     # the tip idler's flange and 0.6 to a side
 IDLER_RECESS = (TIP_IDLER[0] - _r, TIP_IDLER[1] + S.BEAM_BACK - CUP_Y_FRONT + _r)   # (6.15, -6.55): the plate's front right corner is IDLER_GAP lower from
                                        # this x to its side and from this y to its front: all the idler ever stands over, the flat right back too
-WIRE_HOLE = (-12.0, 17.2, 4.6, 3.0)    # wire exit through the plate beside the switch's lugs, behind the carriage: x, y, long across x, wide. The cup
-                                       # switch's two wires are 3.02 mm side by side (T-0400). The cage's rim, which stood under half of it, is open there
+WIRE_HOLE = (-12.0, 17.2, 4.6, 3.0)    # wire exit through the cage's rim beside the switch's lugs, behind the carriage: x, y, long across x, wide. The cup
+                                       # switch's two wires are 3.02 mm side by side (T-0400). They leave to the rear and go round to the tube's guide
+                                       # (PAIR_WAY); until T-0558 they went up through the plate here
 WIRE_D = 1.51                          # mm over the insulation [verified: release/bom/bom.csv S-068]
 # The striker of the reach's home switch (T-0417; section_check.py block "T-0417", YH_*): a low wall on the plate's rear corner, tower side
 STRIKER_Z = (HEAD_DROP + S.YH_ST_Z[0], HEAD_DROP + S.YH_ST_Z[1])      # 40 to 41.6
 STRIKER = [(S.YH_ST_FLAT_X, S.YH_ST_FRONT), (S.YH_ST_FLAT_X, S.YH_ST_FLAT_Y), (S.YH_ST_LOW_X, S.YH_ST_BACK), (S.YH_ST_LOW_X, S.YH_ST_BACK - 0.45),
            (S.YH_ST_INNER, S.YH_ST_BACK - 0.45 + S.YH_ST_INNER - S.YH_ST_LOW_X), (S.YH_ST_INNER, S.YH_ST_FRONT)]   # its flat, its 45 degree ramp, its inner side
-WIRE_WAY = (-HALF, -15.9, 9.4, 13.0)   # x, y (head frame): the cup switch's two wires go over the striker's front end and up past the beam's edge
-                                       # here, in front of the home switch's lever even with the head on its stop [assumed design value, T-0417]
+# The air tube's guide (T-0558; the tube itself, its bends and what it passes: _head_tube.py). A block on the plate's right rear corner, outside the
+# belt's outer strand. The tube comes up out of the fitting in a free bow, is tied to the block's round corner, and turns there onto the flat
+TG_C, TG_R = (20.0, 20.5), 10.5        # x, y the turn's centre; radius of the tube's middle: the tube's maker allows 10 [verified: finding T-0533]
+TG_Z = HEAD_DROP + 11.7                # 51.7: the tube's middle where it is tied, so that tube and tie end under the band's top (b + 15)
+TG_CORE_R = TG_R - 2.0 - 0.1           # 8.4: the round corner the tube is pulled against
+TG_TOP = TG_Z + 1.7                    # 53.4: its top, under the tie
+TG_FOOT = (19.6, 24.2, 8.5, 20.6, HEAD_DROP + 8.0)   # x0, x1, y0, y1, top of the block's foot: 0.7 beside the belt's outer strand, behind the fitting's slot
+TG_LEDGE = (12.8, TG_Z - 2.0, 50.0)    # outer radius, top, degrees it goes round: what the tube lies on
+TG_TIE = (13.0, 3.4, (4.9, 6.6), (43.0, 45.2))   # the tie (S-076): degrees round the corner, its way's width, the shaft through the corner (radii), the window under
+                                       # the tube (z)
+TG_HOLE = (20.8, 22.8, 12.0, 15.6)     # x0, x1, y0, y1: the cup switch's two wires, one behind the other, up through the foot
+PAIR_WAY = [(-14.3, -9.7, 17.3, 21.1, 35.0, 36.8), (-14.3, 22.8, 19.55, 21.1, 33.6, 36.8), (20.8, 22.8, 12.1, 21.1, 33.6, 36.9),
+            (20.8, 22.8, 12.1, 15.5, 36.8, 50.0)]   # x0, x1, y0, y1, z0, z1: those wires' room, out through the rim, along the head's rear face, under the
+                                       # guide and up through it [assumed design value]
 PLA_G_CM3 = 1.24                       # g/cm3 solid PLA [assumed]; a print with infill weighs less
 MU_RAMP = 0.3                          # PLA on the stainless lever [assumed]
 HARDWARE_G = 1.0 + 0.3 + 3 * 0.35 + 2 * 1.1 + 4 * 0.3   # switch, spring, 3 M2 + nuts, 2 M3 x 10 + nuts, 4 M2 x 5 into the carriage [assumed] g
@@ -368,12 +381,32 @@ def mount():
         m -= box(SW_C[0] + dx - M2_HEAD_D / 2 - c, SW_C[0] + dx + M2_HEAD_D / 2 + c,
                  SW_C[1] - SW_SLOT - M2_HEAD_D / 2 - c, SW_C[1] + SW_SLOT + M2_HEAD_D / 2 + c, CAGE_TOP - 0.1, SW_SCREW_TOP + GAP)
     m -= cyl_z(sx, sy, SPRING_BORE / 2, CAGE_TOP - 0.1, SPRING_SEAT_TOP)               # the spring's upper bore and seat
-    wx, wy, wl, ww = WIRE_HOLE
-    for dx in (-(wl - ww) / 2, (wl - ww) / 2):
-        m -= cyl_z(wx + dx, wy, ww / 2, CAGE_TOP - 0.1, HEAD_DROP + 0.1)
-    m -= box(wx - (wl - ww) / 2, wx + (wl - ww) / 2, wy - ww / 2, wy + ww / 2, CAGE_TOP - 0.1, HEAD_DROP + 0.1)
     m -= box(IDLER_RECESS[0], h + 0.1, -h - 0.1, IDLER_RECESS[1], HEAD_DROP - IDLER_GAP, HEAD_DROP + 0.1)    # the tip idler's way (T-0408)
-    return m + belt_clamp() + striker()
+    return m + belt_clamp() + striker() + tube_guide()
+
+
+def guide_room():
+    """x0, x1, y0, y1, z0, z1 (head frame) of the box round the tube's guide."""
+    return TG_FOOT[0] - 0.7, TG_C[0] + TG_LEDGE[0], TG_FOOT[2], TG_C[1] + TG_LEDGE[0], CAGE_TOP, TG_TOP
+
+
+def tube_guide():
+    """What the air tube is tied to on its way from the fitting onto the beam's flat (T-0558): a foot beside the belt, a round corner behind it, a
+    ledge under the tube on a 45 degree cone, and the way of one cable tie. Prints standing on the plate's cage face, without supports."""
+    (cx, cy), (x0, x1, y0, y1, z1), (r_out, z_top, deg) = TG_C, TG_FOOT, TG_LEDGE
+    here = lambda r, za, zb: cyl_z(cx, cy, r, za, zb)   # noqa: E731
+    g = box(CAGE_HALF - 0.5, x1, y0, y1, CAGE_TOP, HEAD_DROP) + box(x0, x1, y0, y1, HEAD_DROP - 0.01, z1)
+    g += here(TG_CORE_R, CAGE_TOP, TG_TOP) & box(x0, cx + 20, cy, cy + 20, CAGE_TOP, TG_TOP)
+    rise = r_out - TG_CORE_R + 0.1
+    cone = Pos(cx, cy, z_top - 0.2 - rise) * Cone(TG_CORE_R - 0.1, r_out, rise, align=(Align.CENTER, Align.CENTER, Align.MIN)) + here(r_out, z_top - 0.21, z_top)
+    wedge = extrude(Plane.XY.offset(z_top - 20.0) * Polygon((0, 0), (30, 0), (30 * math.cos(math.radians(deg)), 30 * math.sin(math.radians(deg))), align=None), 20.0, dir=(0, 0, 1))
+    g += cone & (Pos(cx, cy, 0) * wedge)
+    at, w, shaft, window = TG_TIE
+    turn = Pos(cx, cy, 0) * Rot(0, 0, at)
+    g -= turn * box(*shaft, -w / 2, w / 2, window[0], TG_TOP + 1.0)
+    g -= turn * box(shaft[0], TG_CORE_R + 0.2, -w / 2, w / 2, *window)
+    g -= turn * box(TG_CORE_R, r_out + 3.0, -w / 2, w / 2, window[0] - 3.0, z_top + 0.1)
+    return g - box(*TG_HOLE, CAGE_TOP - 0.1, z1 + 0.1)
 
 
 def striker():
@@ -702,21 +735,23 @@ def verify():
                 f"{name} at u = {u} leaves the head's 40 x 40 mm envelope: {bb}"
             assert bb.min.Z >= -1e-6 and bb.max.Z <= HEAD_DROP + 1e-6, f"{name} at u = {u} is outside lip..b: z {bb.min.Z:.2f} to {bb.max.Z:.2f}"
     mb = mt.bounding_box()
-    assert abs(mb.min.X) <= HALF + 1e-6 and mb.max.X <= HALF + 1e-6 and abs(mb.min.Y) <= HALF + 1e-6 and mb.max.Y <= HALF + 1e-6
-    assert mb.max.Z <= HEAD_DROP + FLAT_Z - 0.5 + 1e-6, "the plate reaches the flat"
+    gb = guide_room()                                     # the tube's guide alone stands outside the 40 x 40, in a box _head_tube.py holds to the machine
+    assert mb.min.X >= -HALF - 1e-6 and mb.min.Y >= -HALF - 1e-6 and mb.max.X <= gb[1] + 1e-6 and mb.max.Y <= gb[3] + 1e-6 and mb.max.Z <= gb[5] + 1e-6
+    out_there = mt - box(-HALF, HALF, -HALF, HALF, CAGE_TOP - 1.0, HEAD_DROP + FLAT_Z - 0.5)
+    assert _vol(out_there, box(*gb)) > out_there.volume - 1e-3, "the plate reaches the flat, or leaves the head's 40 x 40 mm beside the tube's guide"
     above_b = mt & box(-HALF, HALF, -HALF, HALF, HEAD_DROP + 1e-3, HEAD_DROP + BAND)
     under_carriage = above_b & box(CAR_X[0] - 0.5, CAR_X[1] + 0.5, -CAR_L / 2, CAR_L / 2, HEAD_DROP, HEAD_DROP + BAND)
     assert under_carriage.volume < 1e-6 if under_carriage.solids() else True, "something on the plate stands in the carriage's place"
     out["clamp_rib_tip_root_height_post_and_thin_jaw_mm"] = clamp_check(mt)
     assert JAW_X <= STRAND_X - BELT_T / 2 and RIB_X < STRAND_X + BELT_T / 2 <= GROOVE_X, "the clamp misses the strand"
     assert mt.is_valid and len(mt.solids()) == 1, "the plate with its clamp is not one solid"
-    # the cup switch's two wires, side by side, go up through cage rim and plate with 0.3 mm round each (T-0408)
-    wx, wy = WIRE_HOLE[:2]
-    for sx in (-1, 1):
-        wire = cyl_z(wx + sx * (WIRE_D / 2 + 0.05), wy, WIRE_D / 2 + 0.3, CAGE_TOP - 1.0, HEAD_DROP + 1.0)
-        assert _vol(wire, mt) < 1e-3 and _vol(wire, cg) < 1e-3, "the cup switch's two wires do not pass side by side"
-        assert _vol(cyl_z(wx + sx * (WIRE_D / 2 + 0.05), wy, WIRE_D / 2, SW_C[2] + 0.5, HEAD_DROP), bought_parts()["switch"]) < 1e-3, "the wires rise from the lugs through the switch"
-    assert wy - WIRE_D / 2 >= CAR_L / 2 + 0.3, "the wires come up under the carriage"
+    # the cup switch's two wires leave to the rear, side by side, and go round to the tube's guide and up through it (T-0408, T-0558)
+    pair = bought_parts()["switch"], cg, mt
+    for k, bx in enumerate(PAIR_WAY):
+        assert all(_vol(box(*bx), other) < 1e-3 for other in pair), f"the cup switch's wires have no room on leg {k + 1} of their way"
+        assert min(b - a for a, b in zip(bx[::2], bx[1::2])) >= WIRE_D, f"leg {k + 1} is narrower than a wire"
+    assert PAIR_WAY[0][1] - PAIR_WAY[0][0] >= 2 * WIRE_D + 0.6 and PAIR_WAY[0][2] >= CAR_L / 2 + 0.3, "the wires come out under the carriage, or not side by side"
+    assert TG_FOOT[0] - (S.x_out + BELT_T / 2) >= 0.5, "the tube's guide stands in the belt's way"
     lug_front = CUP_Y_FRONT + LUG_Y[0] - S.BEAM_BACK                      # the flat right back
     assert lug_front >= TIP_IDLER[1] + IDLER_R + S.GAP, "the clamp meets the tip idler at the front of travel"
     out["clamp_behind_tip_idler_mm"] = round(lug_front - TIP_IDLER[1] - IDLER_R, 2)
