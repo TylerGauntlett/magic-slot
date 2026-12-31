@@ -2617,3 +2617,6 @@ Smaller calls, each cheap to reverse; the finding named has the alternative and 
 | **C-2593** | What keeps its page (T-0530) | A question at the machine, a column being changed, a tray that is out | Always Home, with the bar at the top naming the question | One function, `stays()` |
 | **C-2594** | A half-typed search or correction (T-0530) | Dropped | Kept, or longer than 2 minutes | A line in `stays()` or `forgetSearch()` |
 | **C-2595** | What the next person still finds (T-0530) | The pull list with its deck name, and the ticks in Review | Cleared as well | One line each in `forgetSearch()` |
+| **C-2596** | Which quotes to hold (T-0531) | Also TH-C1, TH-F12, B-007 step 3.2 and ICD-03's own joint sentences: same sources, and T-0522 had to correct most of them too | Only TH-H5, TH-J2c and TH-J2d as the title says | Delete the rows |
+| **C-2597** | The stale figure in B-006, a file outside this task's outputs (T-0531) | Corrected here (one figure in a record row; no pass mark moved), since the check cannot be green with it | Leave the row out of the check and make a task | None |
+| **C-2598** | Where the "0.15, starts to stop" comes from (T-0531) | The smallest joint in `JOINT_STOPS` that stops more walls than no joint error | Add 0.12 to the twin's table, which costs CI time in `sim twin` | Two entries in the table |
