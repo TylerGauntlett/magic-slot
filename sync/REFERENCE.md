@@ -315,3 +315,15 @@ Figures live in the files named here; read the file, do not copy from this page.
   firmware's look at the track, and `TIMES.md` reads 31 min for 100 cards (T-0520). **Rack teeth:** one tooth at a jam is a block of
   `section_check.py`; the row on a failed `HOME` passes while the tooth does not hold (T-0515). **Magnets:** S-041 stays at Apex, N48
   (T-0514). **Parts list:** 108 lines, 32 sellers (F-029).
+- **Settled by the 12 merges of 2026-12-30 evening and night (detail in each lane's newest RECORD status note):** **Bases:** the cover
+  sensors' wires have a drawn way through all five bases (`base_channels()`), `bin_frame`'s foot has the plug's pocket
+  (`plug_pocket()`), and `cable_runs.py` reads both from cad (T-0309); the guides lay them (assembly 1.7, 2.11, 6.11, 24.2, 24.11;
+  manual 13.2, 13.8, 16.5 to 16.12; T-0573). **Pick rig:** P-005 is drawn (`cad/parts/rig_pocket.py`, plate B7; T-0528); B-002 step
+  11b uses it (T-0527) and step 58 with B-007 step 4.3 settles `HOME_EVERY` and `_TRACK.look_every` (T-0525). **Calibration time:**
+  up to 30 minutes for the whole wall, about 10, 16 and 22 at two, three and four columns (T-0523); TH-F12 is 20 minutes up to three
+  columns and 26 at four. **`release checks` check 7** holds the calibration figures quoted on the bench pages and `thresholds.md`
+  to ICD-03 section 6 (b) and `JOINT_STOPS` (T-0531); the counts quoted at ±0.45 in this file are not held. **Tower's screen:** back
+  to Home after 2 minutes `[assumed]` (T-0530); B-007 reading 3.7 and TH-F18, B-001 steps 13 to 18 under `cage` (T-0529).
+  **Service:** one unread card at the place of the one card no reading took keeps its own row (`Machine._give_back`, T-0532).
+  **Demo:** `preview.py` shoots a still frame; `pictures` green on `main` since b647a650 (T-0526). **Parts list:** 109 lines, 32
+  sellers (S-091, a fourth S-060; T-0565).
