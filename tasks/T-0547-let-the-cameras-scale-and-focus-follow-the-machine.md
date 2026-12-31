@@ -3,7 +3,7 @@ id: T-0547
 title: Let the camera's scale and focus follow the machine at calibration, and keep both over a restart
 lane: app
 phase: F1
-status: review
+status: done
 priority: 3
 model: opus
 depends_on: [T-0508]
