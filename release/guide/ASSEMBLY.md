@@ -412,9 +412,9 @@ Cut the wires to these lengths. All of it is the same black wire, so keep each k
 
 | Wire | How many | Length | From | To | Used in |
 | --- | --- | --- | --- | --- | --- |
-| BL | 3 | 300 mm | a bin column's plug | the contact at the column's left | chapter 1 |
+| BL | 3 | 350 mm | a bin column's plug | the contact at the column's left | chapter 1 |
 | BR | 3 | 100 mm | a bin column's plug | the contact at the column's right | chapter 1 |
-| Return | 2 | 400 mm | the contact at the left of the Pi base, and of the base | the contact at its right | chapter 1 |
+| Return | 2 | 350 mm | the contact at the left of the Pi base, and of the base | the contact at its right | chapter 1 |
 | W15 left | 1 | 350 mm | the contact at the board base's left | the control board | chapter 1 |
 | W15 right | 1 | 250 mm | the contact at the board base's right | the control board | chapter 1 |
 | T | 2 | 700 mm | the lift tower's lid sensor | the contact at the tower's right | chapter 1 |
@@ -423,7 +423,7 @@ Cut the wires to these lengths. All of it is the same black wire, so keep each k
 | Link | 3 | 650 mm | a bin column's lid sensor | the same column's back sensor | chapter 22 |
 | R | 3 | 450 mm | a bin column's back sensor | the same column's plug | chapter 22 |
 
-That is 23 wires, 10.75 m in all `[derived: the table above]`. Eight short **bridges** of 25 mm, 0.2 m together, are cut from the same wire in
+That is 23 wires, 10.80 m in all `[derived: the table above]`. Eight short **bridges** of 25 mm, 0.2 m together, are cut from the same wire in
 step 1.10. The plugs are cut from ready-made leads:
 
 | Bought lead | How many | Where it is cut | The two pieces |
@@ -740,7 +740,7 @@ not the screw: with a toothpick, a very little inside the nut (steps 3.12, 11.7 
 | --- | --- | --- |
 | Pi base, board base, base | the plug's lead | in the groove in the floor and up the back wall |
 | Pi base, board base, base | BR | from the sleeves forward to the contact on the right, its spare in a small loop on the floor in front of the sleeves |
-| Pi base | BL and Return | along the front face of the low wall, close under its top edge, and round the front of its three posts; beside the middle post they pass over the low stop that stands there. Spare: a flat loop on the floor beside the left-hand wall |
+| Pi base | BL and Return | along the front face of the low wall, close under its top edge, and round the front of its three posts, slantwise from post to wall where there is room; beside the middle post they pass over the low stop that stands there. Spare: a flat loop on the floor beside the left-hand wall |
 | Board base | BL | as in the Pi base |
 | Board base | W15 left, W15 right | each from its contact down to the floor, forward beside the side wall, and along the foot of the front wall. Both ends hang out over the front wall, about 60 mm from its right-hand end |
 | Base | BL and Return | straight across the floor from contact to contact, spare in a flat loop, all of it in front of the groove's front end |
@@ -1349,10 +1349,10 @@ The pairs `W11` to `W14` reach the board through the cable chain of the cart. Th
 - **Parts:** 1 × cover magnet for the check (S-041)
 - **Tools:** wire stripper, steel ruler, multimeter
 - **Picture:** required (the board base's front from above: W15 left and W15 right along the foot of the front wall, their connectors at the lead `W15 TH0-COVER`) — `img/A-6.11.png`, not rendered yet
-- **Way round:** Label to label: `W10`, `W15`, `W21`, `W22` and `W23`. Within a pair, either wire goes into either connector. `W15` is the two wires W15 left and W15 right: peel them off the front wall, strip 22 mm of each and fold the bare part in half, as in step 6.2.
+- **Way round:** Label to label: `W10`, `W15`, `W21`, `W22` and `W23`. Within a pair, either wire goes into either connector. `W15` is the two wires W15 left and W15 right: peel them off the front wall, strip 33 mm of each and fold the bare part twice, in three, to 11 mm. This wire is the thinnest in the machine, so it goes in threefold, not double as in step 6.2 `[derived: 7 strands of 0.127 mm, threefold 0.27 mm²; the connector takes 0.2 mm² and more, ADR-0019 decision 3]`.
 - **Do:** Into the two open holes at each of the five leads, push the two ends of its pair and press the levers down.
 - **Check:** `W10`, adapter unplugged: lift the lead's plug out of its socket. Across its two contacts the meter beeps, and stops while you press the switch. Push the plug back in. `W15`: lift its plug out in the same way and lay the magnet on the lift tower's sensor as in chapter 1. One contact of the lead's plug beeps with one pin of the plug behind the Pi base. With the magnet on the end cap's sensor, the other contact beeps with one pin of the plug behind the last base. Push the plug back in. The trays: of the six ends outside the lift tower base, one wire of each pair beeps with one of each other pair; those three are ground `[derived: ICD-02 section 8, pins 9, 20 and 25]`. The two wires of one pair do not beep together.
-- **If not:** If `W10` never beeps, look at both lever connectors. If it does not stop, its wires are on the wrong lugs: do the check of step 0.5 again. If an end of `W15` slips out of its connector, strip 33 mm, fold it in three and push it in again: this wire is the thinnest in the machine. If a tray pair has no ground wire, look at its connectors and count its pins again as in step 6.9.
+- **If not:** If `W10` never beeps, look at both lever connectors. If it does not stop, its wires are on the wrong lugs: do the check of step 0.5 again. If an end of `W15` slips out of its connector, look whether it is folded in three and 11 mm long, squeeze it flat and push it in again until it stops. If it breaks at a fold, cut it off and strip it again. If a tray pair has no ground wire, look at its connectors and count its pins again as in step 6.9.
 
 ### Step 6.12 · Tie the wires on both sides of the ten connectors
 

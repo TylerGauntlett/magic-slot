@@ -265,3 +265,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0472: OP-3 is met; → see `lanes/cad/findings/T-0472.md`
 - from T-0476: B-001 step 2 could try step 20.8's way of setting the ring, and step 21 the folded end through a 24 × 3 mm slot → see `lanes/docs/findings/T-0476.md`
 - from T-0356: B-002 setup J still sends the reader to a workflow artifact that expires; → see `lanes/fw/findings/T-0356.md`
+- from T-0363: for T-0394: the manual's wire table (chapter 16), chapter 17's distances and the 20 minutes in chapter 8 are figures that want an assumed tag. → see `lanes/docs/findings/T-0363.md`

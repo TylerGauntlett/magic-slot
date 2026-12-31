@@ -3,13 +3,13 @@ id: T-0581
 title: Settle how the cover loop's 28 AWG wire goes into a lever connector, and take its way round the deck wall into cable_runs.py
 lane: elec
 phase: F1
-status: todo
+status: done
 priority: 2
 model: opus
 depends_on: [T-0573]
 needs: none
 outputs: [docs/decisions/ADR-0019-wiring-and-protection.md, docs/interfaces/ICD-02-electrical.md, lanes/elec/scripts/cable_runs.py, release/guide/ASSEMBLY.md, human/bench/B-002-pick-rig.md, lanes/elec/findings/T-0581.md]
-claimed_by:
+claimed_by: R-20261231-0405-worker-T-0581
 ---
 
 ## Goal
@@ -26,11 +26,11 @@ Two wires of the cover loop, `W15` left and right, go into lever connectors in a
 
 ## Acceptance criteria
 
-- [ ] ADR-0019 decision 3 says how a 28 AWG wire goes into a 221-412, with the area worked out from S-077's strands; step 6.11 says that from the start and not only under "If not".
-- [ ] B-002 step 36 (c) tries S-077's own wire that way.
-- [ ] `cable_runs.py` takes BL and Return round the deck wall's posts in the Pi base and the board base, from `cad`'s constants; ICD-02 section 6 says so. The cut lengths hold, or the guides' tables, ICD-02 and S-077's row change with them.
-- [ ] `elec cables`, `guide pages`, `bom`, `release checks` and `board` pass.
-- [ ] Evidence tags; finding with Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
+- [x] ADR-0019 decision 3 says how a 28 AWG wire goes into a 221-412, with the area worked out from S-077's strands; step 6.11 says that from the start and not only under "If not".
+- [x] B-002 step 36 (c) tries S-077's own wire that way.
+- [x] `cable_runs.py` takes BL and Return round the deck wall's posts in the Pi base and the board base, from `cad`'s constants; ICD-02 section 6 says so. The cut lengths hold, or the guides' tables, ICD-02 and S-077's row change with them.
+- [x] `elec cables`, `guide pages`, `bom`, `release checks` and `board` pass.
+- [x] Evidence tags; finding with Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
 
 ## Out of scope
 
