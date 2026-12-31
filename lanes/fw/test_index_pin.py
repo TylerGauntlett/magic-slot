@@ -1,5 +1,6 @@
 """Tests for index_pin.py (T-0538): silent only when the pin is the newest published index. No network."""
 import hashlib
+import http.client
 import json
 import re
 import sys
@@ -88,12 +89,13 @@ def test_an_empty_pin_is_not_checked():
     assert ip.check("INDEX_TAG=\n", down)["state"] == ip.UNCHECKED
 
 
-def test_no_network_is_said_by_the_real_download(monkeypatch):
+@pytest.mark.parametrize("error", [OSError("refused"), http.client.IncompleteRead(b"refused")])
+def test_no_network_is_said_by_the_real_download(monkeypatch, error):
     def refuse(req, timeout):
-        raise OSError("refused")
+        raise error
     monkeypatch.setattr(ip.urllib.request, "urlopen", refuse)
     r = ip.check(ENV)
-    assert r["state"] == ip.UNCHECKED and "refused" in r["why"]
+    assert r["state"] == ip.UNCHECKED and "could not be read" in r["why"]
 
 
 def test_the_token_goes_to_the_api_only(monkeypatch):

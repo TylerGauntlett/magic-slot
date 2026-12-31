@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import http.client
 import json
 import os
 import re
@@ -53,7 +54,7 @@ def download(url: str) -> bytes:
     try:
         with urllib.request.urlopen(req, timeout=60) as r:
             return r.read()
-    except OSError as e:
+    except (OSError, http.client.HTTPException) as e:
         raise Unchecked(f"{url} could not be read: {e}") from e
 
 
