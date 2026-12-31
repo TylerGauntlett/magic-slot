@@ -3,7 +3,7 @@ id: T-0561
 title: Round the roots of the printed rack's teeth, before the machine's bases are printed
 lane: cad
 phase: F1
-status: review
+status: done
 priority: 2
 model: opus
 depends_on: [T-0515]
