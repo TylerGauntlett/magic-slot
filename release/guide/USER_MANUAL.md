@@ -38,6 +38,13 @@ Do not stand anything heavier than about 450 g on top: a deck box or a phone, no
 The lids are covers held by magnets, not a shelf. Nothing breaks at once under more, but a lid sags into the
 retriever's path, and the machine stalls or misreads a pocket.
 
+### What nobody has tried yet
+<!-- source: human/bench/B-007-first-build.md; lanes/qa/findings/T-0550.md; STYLE.md rule 10 -->
+
+Nobody has built this machine yet. Where this manual rests on a guess, a note in square brackets says so, and says what will settle it. "Reading 3.2 of B-007"
+is one measurement on a page for the person who builds the first machine. That page is `human/bench/B-007-first-build.md` in the project's repository,
+`https://github.com/TylerGauntlett/magic-slot`, free and without an account. If yours is not the first machine, you do not need the page.
+
 ## 2. Home: what the machine is doing
 <!-- source: software/app/web/app.js, home(), STATE, trayWords(), TITLE; software/app/web/index.html (the five tabs); lanes/app/findings/T-0384.md (tidy) -->
 
@@ -559,7 +566,7 @@ record of the card it was moving: it finishes that card's move, or stops again a
 | The cup's touch switch did not work: it touched down and never felt anything, or felt something before it moved | Lift the lift tower's lid. Check that the cup moves up and down freely on its spring and that its wire is plugged in. Put the lid back and answer | Finds home and finishes the card's move. If the switch still does not work, the same prompt comes back |
 | The retriever did not reach home | Lift the lift tower's lid and look for anything in the retriever's way; take it out. If the retriever stands half out of the tower, do as "The retriever stands half out of the lift tower" says, below. Put the lid back and answer | Finds home again and finishes the card's move. If the same prompt comes back, a home switch or its wire may be broken: a broken wire reads as a pressed switch. `OPEN`: how to find which switch → `docs` (after the first build) |
 | It tried to finish a move several times and was refused each time | Lift the lift tower's lid and look for anything out of place: a card, a loose part, a cable in the way. Put the lid back and answer | Tries to finish the card's move again. If the prompt comes back, press and hold **Stop now** (under **More**), and answer the prompt that brings. This restarts the controller. A card on the cup drops, and the machine looks for it: the prompt **A card was dropped** may follow. If the first prompt still comes back, turn the machine off and on (chapter 11) |
-| The controller is not answering, and whether its last move finished is not known | Check that the 24 V plug is in at the left end of the lift tower, and answer. If the prompt comes back, pull that plug, wait ten seconds, put it back and answer again. A card on the cup drops when you pull it `[assumed: the pump and the valve stop; settled by the first build]`. If it still comes back, the USB cable between the Pi and the control board may be loose. Its end at the board is under column 2, which has to be opened with a hex key: chapters 19 to 21 | Finds home and finishes the card's move from its record. A held card stays held until then, unless you pulled the plug: then it looks for the card |
+| The controller is not answering, and whether its last move finished is not known | Check that the 24 V plug is in at the left end of the lift tower, and answer. If the prompt comes back, pull that plug, wait ten seconds, put it back and answer again. A card on the cup drops when you pull it `[assumed: the pump and the valve stop; settled by reading 3.5 of B-007]`. If it still comes back, the USB cable between the Pi and the control board may be loose. Its end at the board is under column 2, which has to be opened with a hex key: chapters 19 to 21 | Finds home and finishes the card's move from its record. A held card stays held until then, unless you pulled the plug: then it looks for the card |
 | A sensor could not be read: it names the vacuum sensor, the camera or a tray switch | Answer: the machine tries again. If the prompt comes back, a plug may be loose: do as "A sensor's plug at the Pi" says, below | Finds home and finishes the card's move from its record |
 | You, or someone, pressed **Stop now** | Make sure nothing and nobody is in the machine and every cover is on, and answer | Restarts the controller and finds home. A card that was being carried has dropped: the prompt **A card was dropped** follows (above) |
 | The controller stopped by itself: it lost contact with its board, or a motor driver failed | As for a controller that is not answering: the 24 V plug first, the USB cable last | Restarts the controller, which can take a minute and a half, waits for it, finds home and looks for the card it was carrying. A card that dropped brings the prompt **A card was dropped**. If the controller stops again during this, the same prompt comes back and nothing restarts until you answer again |
@@ -618,13 +625,13 @@ If the same prompt comes back with the arm at the very top and the post just out
 back **first**. Then take off the first back cover, slide the post from behind a finger's width away from the tower, put
 the cover back and answer.
 
-> OPEN: whether a hand turns the rod and slides the post as easily as this says; nobody has done it on a built machine → `docs` (after the first build)
+> OPEN: whether a hand turns the rod and slides the post as easily as this says; nobody has done it on a built machine → `docs` (reading 3.1 of B-007)
 
 ### A sensor's plug at the Pi
 <!-- source: lanes/elec/findings/T-0300.md, "Wording for the docs lane"; ICD-02 section 7 (what a person reaches); the tower's lid on while the post moves: ICD-01 section 5 (T-0467), as SETUP.md "If the Pi's card has to be written again" has it -->
 
 The Pi lies in the base under column 1. With the machine closed, a hand reaches the plugs on its pins from the lift tower: those of the three tray
-switches, the vacuum sensor and the machine's screen. Nobody has tried this reach on a built machine `[derived from assumed: ICD-02 section 7, how far a finger reaches; settled by the first build]`.
+switches, the vacuum sensor and the machine's screen. Nobody has tried this reach on a built machine `[derived from assumed: ICD-02 section 7, how far a finger reaches; settled by reading 2.2 of B-007]`.
 
 1. Pull both plugs of the machine out of the wall. A card on the cup drops.
 2. Take off the first two back covers. **Leave the lift tower's lid on for now.**
@@ -725,8 +732,8 @@ never logs in anywhere. Exporting moves nothing.
 - **Screen:** none
 - **Picture:** none needed
 - **Do:** On moxfield.com, logged in to your own account, import the file into your collection.
-- **Check:** Moxfield shows the cards with their sets and numbers. `[assumed: Moxfield reads this file's columns, the set and the collector number included; settled by the first build]`
-- **If not:** `OPEN`: where Moxfield's import is, and what it says of a row it cannot read → `docs` (after the first build)
+- **Check:** Moxfield shows the cards with their sets and numbers. `[assumed: Moxfield reads this file's columns, the set and the collector number included; settled by reading 3.6 of B-007]`
+- **If not:** `OPEN`: where Moxfield's import is, and what it says of a row it cannot read → `docs` (reading 3.6 of B-007)
 
 **Chapter check.** Moxfield counts as many cards as Home's **Cards stored** and **Out in decks** together, less any the camera could not read.
 
@@ -806,7 +813,7 @@ must be empty.
 Use the same cup as the one that came off (S-005 in the parts list). Then **run a full calibration, steps 10.2 to
 10.4, before the machine moves another card.**
 
-> OPEN: how the cup is reached, unscrewed and replaced in the built machine, and how to tell that it is worn → `docs` (after the first build)
+> OPEN: how the cup is reached, unscrewed and replaced in the built machine → `docs` (reading 2.2 of B-007), and how to tell that it is worn → `docs` (after the first build)
 
 ### Putting the catalog back from a backup
 <!-- source: ICD-03 section 6 b, "Restore"; ICD-05 sections 3.11 and 3.12 (a copy of the database without its folder has no camera calibration); lanes/docs/findings/T-0370.md -->
@@ -832,7 +839,7 @@ when you add it.
 
 | What you see | What it means | What to do |
 | --- | --- | --- |
-| "No card data on this machine" | The file the machine compares cards with is missing. Cards can be brought out, but no new card can be read | Connect the Pi to the internet, run the install again (step 3.5 of the setup guide), and restart the machine |
+| "No card data on this machine" | The file the machine compares cards with is missing. Cards can be brought out, but no new card can be read | Connect the Pi to the internet, run the install again ("Run the install" in chapter 3 of the setup guide), and restart the machine |
 | "The guide pages are not installed on this machine" | The pages behind the help link are missing. Everything else works | The same: run the install again with the internet connected |
 | "Open the app at the machine's own address" | The name you typed is not one of the machine's own. It answers only to those, so that no strange web page can give it orders | Type `http://card-catalog.local`, or `http://card-catalog`, or the machine's number, such as `http://192.168.1.20`. If you gave the Pi another name in the setup guide, use that one in place of `card-catalog` |
 | The controller stopped, and clearing the message does not help, after the power went off during a calibration | A file with the machine's settings was cut short. The machine puts it aside at its next start and uses its own record | Turn the machine off and on, and clear the message if it still shows. You do not need to calibrate again |
@@ -1906,9 +1913,9 @@ cannot be emptied first: a machine whose control board does not answer moves no 
 - **Picture:** required (from behind: the post, the threaded rod beside it, the arm over a bin; which way it slides) — `img/U-19.3.png`, not rendered yet
 - **Way round:** The post is the upright bar, the arm reaches forward from it, and the rod is the threaded rod beside it on the lift tower's side. First turn the rod between two fingers, whichever way lifts the arm, until the arm touches what is above it. Turn it back about a quarter turn.
 - **Warning:** Never slide the post before the arm is up: the cup may be down in a pocket. Do not push it into the lift tower.
-- **Do:** From behind, slide the post gently toward the lift tower until it stands about 12 cm past the edge of column 2.
+- **Do:** From behind, slide the post gently toward the lift tower until it stands at least 12 cm past the edge of column 2.
 - **Check:** Behind column 2 you see no post, no rod and no arm. The cable chain along the bottom stays: it always lies there.
-- **If not:** If no part of the retriever stands behind column 2, skip this step and leave it where it is. If it does not move, do not force it: look for a card or a cable at the post's foot. `OPEN`: whether a hand turns the rod from behind as easily as this says → `docs` (after the first build)
+- **If not:** If no part of the retriever stands behind column 2, skip this step and leave it where it is. If it does not move, do not force it: look for a card or a cable at the post's foot. `OPEN`: whether a hand turns the rod from behind as easily as this says → `docs` (reading 2.1 of B-007)
 
 ### Step 19.4 · Lift off the lid over column 2
 

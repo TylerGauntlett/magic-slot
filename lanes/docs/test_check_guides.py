@@ -434,14 +434,6 @@ def named_numbers(source):
     return found
 
 
-def headings(guide, number):
-    """The headings `number` leads to in the guide's text; none when it has no such chapter or step."""
-    if "." in number:
-        return re.findall(rf"^### Step {re.escape(number)} · (.+)$", guide, re.M)
-    chapter = re.search(rf"^## {number}\. .*?(?=^## |\Z)", guide, re.M | re.S)
-    return re.findall(r"^###? (?!Step )(.+)$", chapter.group(), re.M) if chapter else []
-
-
 def number_gaps(source, guides, named=NAMED):
     gaps, seen = [], set()
     for guide, number, text in named_numbers(source):
@@ -453,9 +445,9 @@ def number_gaps(source, guides, named=NAMED):
             gaps.append(f"no row in NAMED: {at}")
         elif named[guide, number] not in text.lower():
             gaps.append(f"the app's sentence is not about {named[guide, number]}: {text}")
-        elif not headings(guides[guide], number):
+        elif not cg.headings(guides[guide], number):
             gaps.append(f"no such chapter or step: {at}")
-        elif not any(named[guide, number] in h.lower() for h in headings(guides[guide], number)):
+        elif not any(named[guide, number] in h.lower() for h in cg.headings(guides[guide], number)):
             gaps.append(f"not about {named[guide, number]}: {at}")
     return gaps + [f"the app does not name it: {guide} {number}" for guide, number in named if (guide, number) not in seen]
 
@@ -506,3 +498,158 @@ def test_a_number_the_app_names_anew_or_wrongly_is_found():
         "no such chapter or step: SETUP.md 6.2"]
     said = [n[:2] for n in named_numbers('"The user manual, chapters 19 to 21, or step 4.8 of the setup guide."')]
     assert said == [("USER_MANUAL.md", "19"), ("USER_MANUAL.md", "21"), ("SETUP.md", "4.8")]
+
+
+# One guide's numbers in another (T-0549): "chapter 7 of the setup guide". check_cross_refs() looks each up in the guide it names.
+# After a renumbering the number may still lead somewhere, so each has a row here with the word that must stand in a heading it
+# leads to. Numbers in the source comments are looked up too, but have no row: no reader follows them.
+POINTED = {
+    ("ASSEMBLY.md", "1"): "sensor wires", ("ASSEMBLY.md", "3"): "bridge", ("ASSEMBLY.md", "9"): "firmware", ("ASSEMBLY.md", "10"): "pi's first start",
+    ("SETUP.md", "3"): "install", ("SETUP.md", "4"): "firmware", ("SETUP.md", "6"): "card data", ("SETUP.md", "7"): "calibrate",
+    ("USER_MANUAL.md", "10"): "card data", ("USER_MANUAL.md", "12"): "adding a column", ("USER_MANUAL.md", "13"): "adding a column",
+    ("USER_MANUAL.md", "19"): "opening column 2", ("USER_MANUAL.md", "20"): "opening column 2", ("USER_MANUAL.md", "21"): "closing column 2",
+}
+
+
+def cross_gaps(guides, pointed=POINTED):
+    gaps, seen = [], set()
+    for name in guides:
+        gaps += cg.check_cross_refs(name, guides[name], guides)
+        read = re.sub(r"<!--.*?-->", lambda m: re.sub(r"[^\n]", " ", m.group()), guides[name], flags=re.S)
+        for guide, nums, start, _ in cg.cross_refs(name, read):
+            for n in nums:
+                seen.add((guide, n))
+                titles = cg.headings(guides[guide], n)
+                if (guide, n) not in pointed:
+                    gaps.append(f"{name}: no row in POINTED: {guide} {n}")
+                elif titles and not any(pointed[guide, n] in t.lower() for t in titles):
+                    gaps.append(f"{name}: not about {pointed[guide, n]}: {guide} {n}")
+    return gaps + [f"no guide names it: {guide} {n}" for guide, n in pointed if (guide, n) not in seen]
+
+
+def planted(guides, name, old, new):
+    assert guides[name].count(old) == 1, (name, old)
+    return {**guides, name: guides[name].replace(old, new)}
+
+
+def test_the_numbers_one_guide_names_in_another_are_the_ones_it_means():
+    assert cross_gaps(app_and_guides()[1]) == []
+
+
+def test_a_wrong_number_of_another_guide_is_found():
+    guides = app_and_guides()[1]
+    see = "see chapter 6 of the setup guide"
+    # chapters 12 and 15 are the manual's own and not the setup guide's; step 3.6 is both guides'
+    assert any("names chapter 12 of SETUP.md, which does not exist" in g for g in cross_gaps(planted(guides, "USER_MANUAL.md", see, "see chapter 12 of the setup guide")))
+    assert cross_gaps(planted(guides, "USER_MANUAL.md", see, "see chapter 8 of the setup guide"))[0] == "USER_MANUAL.md: no row in POINTED: SETUP.md 8"
+    step = "see step 7.9 of the setup guide"                       # the manual has no step 7.9: right all the same
+    right = planted(guides, "USER_MANUAL.md", see, step)
+    assert not cg.headings(guides["USER_MANUAL.md"], "7.9") and cg.headings(guides["SETUP.md"], "7.9")
+    assert cg.check_cross_refs("USER_MANUAL.md", right["USER_MANUAL.md"], right) == []
+    assert cg.check_text("USER_MANUAL.md", right["USER_MANUAL.md"], cg.bom_ids())[0] == []
+    wrong = planted(guides, "USER_MANUAL.md", see, "see step 13.5 of the setup guide")      # a step of the manual, not of the setup guide
+    assert cg.headings(guides["USER_MANUAL.md"], "13.5")
+    assert [e.split(": ", 1)[1] for e in cg.check_cross_refs("USER_MANUAL.md", wrong["USER_MANUAL.md"], wrong)] == ["names step 13.5 of SETUP.md, which does not exist"]
+    moved = {**guides, "SETUP.md": renumbered(guides["SETUP.md"], 6, 1)}
+    assert "USER_MANUAL.md: not about card data: SETUP.md 6" in cross_gaps(moved)
+
+
+def test_the_ways_a_guide_names_another_ones_number():
+    def said(text):
+        return [(g, n) for g, n, _, _ in cg.cross_refs("SETUP.md", text)]
+    assert said("chapters 19 to 21 of the user manual") == [("USER_MANUAL.md", ["19", "20", "21"])]
+    assert said("the assembly guide's chapter 10; in the user\nmanual, steps 3.1 and 3.2") == [("ASSEMBLY.md", ["10"]), ("USER_MANUAL.md", ["3.1", "3.2"])]
+    assert said("ASSEMBLY.md chapters 4, 9 and 10; chapter 3") == [("ASSEMBLY.md", ["4", "9", "10"])]
+    assert said("as the assembly guide says at the end of its chapter 3") == [("ASSEMBLY.md", ["3"])]
+    assert said("do steps 4.5 and 4.6, and then chapter 19 of the user manual") == [("USER_MANUAL.md", ["19"])]
+    assert said("chapter 4 of the setup guide") == []               # its own
+
+
+# The guides against bench page B-007 (T-0549): each of its readings is named in a guide's `**First build:**` line (STYLE.md
+# rule 10), no guide names one it does not have, and each guide step its "When" (or the table of them) names carries the reading: the line stands in
+# that step, or stands in the same chapter and names the step ("in this step and in steps 4.10 and 4.11").
+B007 = cg.ROOT / "human" / "bench" / "B-007-first-build.md"
+MENTIONED = {                                                     # a step in a "When" at which nothing is read
+    ("1.6", "A-24.7"): "which sensor has no glue",
+    ("2.3", "S-4.8"): "the switches; the three motors start at S-4.9",
+    ("4.4", "S-4.5"): "how the Pi is switched off",
+}
+GUIDE_STEP = re.compile(r"\b([AS])-(\d+\.\d+)")
+READING = re.compile(r"\breadings?\s+(\d+\.\d+(?:(?:,?\s+(?:and|or|to)\s+|,\s+)\d+\.\d+)*)")
+
+
+def due(page):
+    """({reading: the guide steps its "When" names}, [(the steps, the readings) of each row of the page's first table])."""
+    parts = re.split(r"^### Step (\d+\.\d+) · ", page, flags=re.M)
+    when = {n: set(GUIDE_STEP.findall("\n".join(re.findall(r"^- \*\*When:\*\*.*$", body, re.M)))) for n, body in zip(parts[1::2], parts[2::2])}
+    rows = page.split("| When | Step here |")[1].split("\n\n")[0]
+    return when, [(set(GUIDE_STEP.findall(at)), set(cg.spread(cell))) for at, cell in re.findall(r"^\| (.+?) \| (\d\.\d[^|]*) \|", rows, re.M)]
+
+
+def first_build_lines(guide):
+    """[(the readings, the steps that carry them)] for each `**First build:**` paragraph that names B-007."""
+    found = []
+    for m in re.finditer(r"^\*\*First build:\*\*.*?(?=\n\n|\Z)", guide, re.M | re.S):
+        text = " ".join(m.group().split())
+        if "B-007" not in text:
+            continue
+        above = re.findall(r"^## (\d+)\.|^### Step (\d+\.\d+)", guide[:m.start()], re.M)
+        chapter = next(c for c in reversed([c or s.split(".")[0] for c, s in above]))
+        named = [n for r in cg.STEP_REF.finditer(text) for n in cg.spread(r.group(1))]
+        steps = {n for n in [above[-1][1], *named] if n.split(".")[0] == chapter}
+        rest = re.sub(r"\d+\.\d+ (?:mm|cm|m|g|kg|N|V|Hz)\b", "", cg.STEP_REF.sub("", text))
+        found.append((set(cg.spread(" ".join(re.findall(r"\d+\.\d+(?: to \d+\.\d+)?", rest)))), steps))
+    return found
+
+
+def reading_gaps(page, guides, mentioned=MENTIONED):
+    when, rows = due(page)
+    listed = {n for _, nums in rows for n in nums}
+    lines = {name: first_build_lines(text) for name, text in guides.items()}
+    named = {n for found in lines.values() for nums, _ in found for n in nums}
+    anywhere = {n for text in guides.values() for m in READING.finditer(text) for n in cg.spread(m.group(1))}
+    readings = set(re.findall(r"^### Step (\d+\.\d+) ·", page, re.M))
+    gaps = [f"no guide names reading {n}" for n in sorted(readings - named)]
+    gaps += [f"B-007 has no reading {n}" for n in sorted((named | anywhere | listed) - readings)]
+    gaps += [f"B-007's table lacks reading {n}" for n in sorted(readings - listed)]
+    names = {cg.LETTER[name]: name for name in guides}
+
+    def carried(at, nums):
+        return any(nums & held and at[1] in steps for held, steps in lines[names[at[0]]])
+    asked = [(at, {n}) for n in when for at in when[n]] + [(at, nums) for ats, nums in rows for at in ats]     # a row with two readings: one of them
+    for at, nums in sorted(asked, key=lambda a: (sorted(a[1]), a[0])):
+        if not carried(at, nums) and not any((n, "-".join(at)) in mentioned for n in nums):
+            gaps.append(f"{'-'.join(at)} does not carry reading {' or '.join(sorted(nums))}")
+    said = {(n, "-".join(at)) for at, nums in asked for n in nums}
+    return list(dict.fromkeys(gaps)) + [f"B-007 does not name it: {n} {at}" for n, at in mentioned if (n, at) not in said]
+
+
+def test_the_guides_name_each_reading_of_b_007_where_it_is_due():
+    page, guides = B007.read_text(), app_and_guides()[1]
+    assert len(due(page)[0]) >= 24 and sum(len(first_build_lines(g)) for g in guides.values()) >= 20       # the reading above misses none
+    assert sum(g.count("\n**First build:**") for g in guides.values()) == sum(len(first_build_lines(g)) for g in guides.values())
+    assert reading_gaps(page, guides) == []
+    for name, text in guides.items():                             # where the page is, at the guide's first mention of it
+        first = next(s for s in re.split(r"^(?=##)", re.sub(r"<!--.*?-->", "", text, flags=re.S), flags=re.M) if "B-007" in s)
+        assert "human/bench/" in first and "github.com/TylerGauntlett/magic-slot" in first, name
+
+
+def test_a_reading_that_is_moved_added_or_taken_out_is_found():
+    page, guides = B007.read_text(), app_and_guides()[1]
+    # named in no guide: a reading the page gains, or a line the guide loses
+    assert reading_gaps(page + "\n### Step 4.5 · Weigh it\n", guides) == ["no guide names reading 4.5", "B-007's table lacks reading 4.5"]
+    line = next(l for l in guides["ASSEMBLY.md"].splitlines() if l.startswith("**First build:** take reading 1.9 "))
+    lost = planted(guides, "ASSEMBLY.md", line + "\n\n", "")
+    assert reading_gaps(page, lost) == ["no guide names reading 1.9", "A-14.7 does not carry reading 1.9"]
+    # named, and not on the page: in a line, and in a tag
+    assert "B-007 has no reading 1.4" in reading_gaps(page.replace("### Step 1.4 ·", "### Step 1.10 ·"), guides)
+    assert reading_gaps(page, planted(guides, "USER_MANUAL.md", "settled by reading 3.5 of B-007", "settled by reading 5.3 of B-007")) == ["B-007 has no reading 5.3"]
+    # the When and the guide part: on the page, in the guide, and at one of a line's several steps
+    assert "- **When:** at A-24.2\n" in page
+    assert reading_gaps(page.replace("- **When:** at A-24.2\n", "- **When:** at A-24.3\n"), guides) == ["A-24.3 does not carry reading 1.4"]
+    assert reading_gaps(page.replace("| After A-24.12, every cover on |", "| After A-24.11 |"), guides) == ["A-24.11 does not carry reading 1.5 or 1.6"]
+    late = planted(lost, "ASSEMBLY.md", "\n### Step 14.9 ·", f"\n{line}\n\n### Step 14.9 ·")
+    assert reading_gaps(page, late) == ["A-14.7 does not carry reading 1.9"]
+    assert reading_gaps(page, planted(guides, "SETUP.md", "in this step and in steps 4.10 and 4.11", "in this step and in step 4.10")) == ["S-4.11 does not carry reading 2.3"]
+    again = next(l for l in guides["ASSEMBLY.md"].splitlines() if l.startswith("**First build:** take reading 1.3 of B-007 once more"))
+    assert reading_gaps(page, planted(guides, "ASSEMBLY.md", again, "")) == ["A-14.9 does not carry reading 1.3"]     # step 12.12's line names 14.9: too far off
