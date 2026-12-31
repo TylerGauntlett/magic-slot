@@ -130,3 +130,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0292: the order page's tool list is regenerated: a Phillips screwdriver and 7, 8 and 10 mm spanners are new, `TOOLS_OWNED` and `TOOLS_DROPPED` are empty. → see `lanes/docs/findings/T-0292.md`
 - from T-0345: polyimide tape is used in steps 10.5, 10.8, 10.12, 11.10, 11.11 and 12.8, still `S- not allocated` (T-0284). → see `lanes/docs/findings/T-0345.md`
 - from T-0373: two more M2 × 10 (F-008) and two more M2 nuts (F-009), from packs that have 43 over. → see `lanes/mech/findings/T-0373.md`
+- from T-0374: S-020 is trimmed to 175 mm, not 182 (its name and spares note); → see `lanes/mech/findings/T-0374.md`
