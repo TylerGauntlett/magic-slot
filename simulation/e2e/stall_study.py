@@ -10,7 +10,7 @@ fails. Counted from there until a `HOME` or a look (`Twin._look`) finds it: card
 camera could not see. A jam brings a person, who takes a cover off to reach it. No other fault runs. A last table has the person draw the tray
 out instead when the jam is at a front tray, where no cover opens, and counts the prompts.
 
-Since T-0489 the service itself sends `HOME` at a job's start, after every `pickplace.HOME_EVERY` (50) cards and after every answered jam; this
+Since T-0489 the service itself sends `HOME` at a job's start, after every `pickplace.HOME_EVERY` (100; 50 until T-0569) cards and after every answered jam; this
 sets that constant. "Never" is the service without the first two, as it was. The prompts without the third are in finding T-0420.
 
 The firmware looks since T-0494 and the twin since T-0520; the tables of before are in findings T-0420 and T-0493, and `LOOKS` 0 makes them.

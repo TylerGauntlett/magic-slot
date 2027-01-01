@@ -14,9 +14,11 @@ import api
 import catalog
 import catalog_file
 import jobs
+import movetime
 import params as P
 import pickplace
 import retrieval
+import wall
 from test_attention import agrees, answer, at, closes, one
 from test_jobs import Held, ask, ended, job, refused, start, waiting
 from test_serve import running, storage  # noqa: F401  (`running` is a fixture)
@@ -96,7 +98,7 @@ def take(r, n=None):
 
 # ---- the estimate and the job ----------------------------------------------------------------------------------------------------
 
-@pytest.mark.parametrize("every", (50, 3))
+@pytest.mark.parametrize("every", (100, 3))
 def test_a_pasted_list_is_estimated_then_brought_out_as_estimated(running, monkeypatch, every):
     """`every`: cards between two `HOME`s (T-0489). At 3 the job of 8 moves sends three, and the estimate has them all."""
     monkeypatch.setattr(pickplace, "HOME_EVERY", every)
@@ -117,7 +119,7 @@ def test_a_pasted_list_is_estimated_then_brought_out_as_estimated(running, monke
     going = start(r, kind="retrieve", decklist=text)
     got = ended(r, going)
     assert (got["state"], got["stopped_because"], got["done"], got["total"]) == ("finished", "delivered", 4, 4) and "message" not in got
-    assert homes[1:] == ([] if every == 50 else [3, 3]) and len(left) == 8
+    assert homes[1:] == ([] if every == 100 else [3, 3]) and len(left) == 8
     late = [seconds - (twin.clock_s - at) for seconds, at in left]     # what is left was said as the card was fetched, a few seconds before `at`
     assert all(0 < x < 30 for x in late), late
     assert {x["card_id"] for x in got["results"]} == {vault, bolt, bolt2, fire} == set(tray(r)) and outcomes(got) == {"delivered": 4}
@@ -128,6 +130,29 @@ def test_a_pasted_list_is_estimated_then_brought_out_as_estimated(running, monke
     agrees(r)
     take(r)                                                       # and the cards go out to the deck the list names
     assert [(d["name"], d["cards"]) for d in ask(r, "GET", "/decks", schema="DeckList")["decks"]] == [("Burn", 4)]
+
+
+@pytest.mark.parametrize("level, every, looks", [("both", 100, 3), ("both", 7, 2), ("both", 4, 0), ("top", 100, 0)])
+def test_the_estimate_has_the_looks_the_firmware_makes_on_the_way(running, monkeypatch, level, every, looks):
+    """T-0569: on every fifth level change with an empty cup the firmware homes the track (T-0494). "both": 16 wanted cards on the bottom
+    level, each a way down with an empty cup; a `HOME` in between starts the five again. "top": none of the ways changes level."""
+    monkeypatch.setattr(pickplace, "HOME_EVERY", every)
+    r = idle(running)
+    at_level = [p for p in pockets(r) if wall.level_of(p) == (0 if level == "both" else wall.LEVELS - 1)]
+    for p in at_level[:4]:
+        shelve(r, p, *["Shock"] * 4)
+    twin, asked = r.hw.motion, want("Shock", count=16)
+    told = estimate(r, wanted=asked)
+    with monkeypatch.context() as without:
+        without.setattr(movetime, "look_s", lambda: 0.0)
+        assert told["seconds"] - estimate(r, wanted=asked)["seconds"] == pytest.approx(looks * 1.24, abs=1)      # both are whole seconds
+    before, left = (twin.clock_s, twin.track_looks), []
+    r.do(lambda m: setattr(m, "hook", lambda at: at == "carrying" and left.append((r.status()["job"]["seconds_left"], twin.clock_s))))
+    got = ended(r, start(r, kind="retrieve", wanted=asked), 100)
+    assert (got["done"], told["moves"], len(left)) == (16, 16, 16) and twin.track_looks - before[1] == looks
+    assert twin.clock_s - before[0] == pytest.approx(told["seconds"], abs=1)
+    last, at = left[-1]                                           # said before the way to the last card; that way is 6 to 9 s
+    assert 5 < last - (twin.clock_s - at) < 10                    # the job took each look off what is left, as it made it
 
 
 def test_the_job_says_how_far_it_is(running):

@@ -1171,7 +1171,7 @@ Added by T-0525 (the "held cart"):
     - *Read.* The average place of each ten marks against the ten without a spacer: how far it moved, and which way.
     - **The card hangs where it was picked**: the marks moved the way the pocket did, by the spacer's size within 0.3 mm `[assumed]`, and the pile kept to its wall. Then the simulated machine is right and a stall stays quiet: only a search for it finds it.
     - **The cup dragged the pile**: the marks moved clearly less and a gap opened. Then every card after a stall is set down off its pocket's middle, and a stall of two pole pairs jams nearly every filing (finding T-0420).
-    - *What it settles.* How often the machine looks for a stall on its own: `HOME_EVERY`, 50 cards, in `software/service/pickplace.py`, and `_TRACK.look_every`, every 5th level change, in `simulation/klipper/config/machine.cfg` (`variable_look_every`), both `[assumed]`.
+    - *What it settles.* How often the machine looks for a stall on its own: `HOME_EVERY`, 100 cards, in `software/service/pickplace.py`, and `_TRACK.look_every`, every 5th level change, in `simulation/klipper/config/machine.cfg` (`variable_look_every`), both `[assumed]`.
       Hangs: both stay until step 4.3 of B-007 shows how often a cart really stalls. Dragged: `sim` takes the hang out of the twin (`Twin.hang_mm`) and runs `simulation/e2e/stall_study.py` again, and `app` and `fw` set the two from its tables.
 
 ## Stage 2: record
