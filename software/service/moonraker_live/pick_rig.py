@@ -1,6 +1,6 @@
-"""What `human/bench/B-002-pick-rig.md` has a person type, taken out of the page and run (T-0546), and the five commands of B-006 step 4.12.
+"""What `human/bench/B-002-pick-rig.md` has a person type, taken out of the page and run (T-0546), and the commands of `B-006-base-joint.md` (T-0595).
 
-    run.sh pick_rig.py            (the workflow `bench pages`; about 23 min)
+    run.sh pick_rig.py            (the workflow `bench pages`; about 27 min)
 
 The same real Moonraker and Klipper on the same simulated board as `first_build.py`, on port 7125, but with the machine's three motor drivers
 (`board_tmcuart.c`), so that a current is set and HOME has the track motor's step count to compare.
@@ -13,7 +13,7 @@ What is not as on the bench:
 
 A command Klipper does not know is answered `ok`, and so is one with a misspelt parameter, which is ignored. So every step is held to what the
 board did, or to the figures Klipper worked out from it. Each step is a function of the page, so that `test_a_typo_on_the_page_is_found` can run it on a page
-with one wrong letter. SKIPPED names the steps with commands that are not run, and why; a step with a new command fails until it is in one of the two.
+with one wrong letter. SKIPPED and JOINT_SKIPPED name the steps with commands that are not run, and why; a step with a new command fails until it is in one of the two.
 """
 from __future__ import annotations
 
@@ -486,11 +486,79 @@ STEPS = {f.__name__.removeprefix("step_"): f for f in (step_L, step_M, step_N, s
                                                        step_34, step_37, step_39, step_52, step_53, step_55)}
 
 
-# ---- B-006 step 4.12 -----------------------------------------------------------------------------------------------------
+# ---- B-006, chapter 4 ------------------------------------------------------------------------------------------------------
+
+JOINT_SKIPPED = {"4.4": "the 1,000-pass script is not written (fw)"}
+TRAVEL = r"MEASURE_WALL travel ([\d.]+) mm: (\d) columns"
+
+
+def joint_steps(page: str) -> dict[str, str]:
+    """{step number: its text}."""
+    return {n: part(page, f"### Step {n}") for n in re.findall(r"(?m)^### Step (\d+\.\d+) ", page)}
+
+
+def to_send(text: str) -> list[str]:
+    """The commands of a step's "Do:", in its order: words in capitals, misspelt ones too."""
+    return [c for c in codes(bullet(text, "Do:")) if re.fullmatch(r"[A-Z_]{4,}( \S+=\S+)*", c) and c != "OPEN"]
+
+
+def look_back(sh: Shell, text: str) -> list[str]:
+    """What the `said` of a step's "Do:" shows."""
+    (said,) = [c for c in codes(bullet(text, "Do:")) if re.fullmatch(r"said( \d+)?", c)]
+    return sh.run(said).splitlines()
+
+
+def shown(text: str, word: str) -> str:
+    """The one line of Klipper's that the "Check:" has a person look for, by a word in it."""
+    (line,) = {c for c in codes(bullet(text, "Check:")) if c.startswith("// ") and word in c}
+    return line
+
+
+def five_counts(sh: Shell, page: str) -> None:
+    text = part(page, "### Step 4.3")
+    home, wall = to_send(text)
+    assert f"`{wall}` five times" in bullet(text, "Do:")
+    sh.gc(home)
+    for _ in range(5):
+        sh.gc(wall)
+    lines = [line for line in look_back(sh, text) if line.startswith("// MEASURE_WALL travel")]
+    note(f"B-006 step 4.3: {lines}")
+    assert len(lines) == 5, lines
+    read = [re.fullmatch("// " + TRAVEL, line).groups() for line in lines]
+    assert re.fullmatch("// " + TRAVEL, shown(text, "MEASURE_WALL")), "the page shows another line than Klipper's"
+    drawn = dict(zip("234", map(float, re.search(r"(\d+) mm for two columns, (\d+) for three, (\d+) for four", text).groups())))
+    setting = lambda name: number(rf"(?m)^variable_{name}: ([\d.]+)", (CONFIG / "machine.cfg").read_text())
+    for n, mm in drawn.items():
+        assert mm == setting("x0") + setting("pitch_x") * (int(n) * setting("col_pockets") - 1) + setting("striker_gap"), (n, mm)
+    rest = [float(t) - drawn[n] for t, n in read]                   # the board's striker stands where three columns have it
+    assert {n for _, n in read} == {"3"} and max(map(abs, rest)) <= 0.5 and max(rest) - min(rest) <= 0.5, rest
+
+
+def plug_apart(sh: Shell, page: str) -> None:
+    text = part(page, "### Step 4.10")
+    (query,) = to_send(text)
+    closed, apart = shown(text, "RELEASED"), shown(text, "PRESSED")
+    board = sh.rig.board
+    sh.gc("HOME")
+    try:
+        for is_open, line in ((0, closed), (1, apart), (0, closed)):
+            board.cover_open = is_open
+            time.sleep(0.5)
+            sh.gc(query)
+            assert look_back(sh, text)[-1] == line
+            if is_open:                                             # "no motor command starts"
+                made = board.steps
+                refused = sh.run('gc "HOME"')
+                assert refused.startswith('{"error":') and "E_COVER_OPEN" in refused, refused
+                assert sh.rig.moving(0.5) == 0 and board.steps == made
+    finally:
+        board.cover_open = 0
+        time.sleep(0.5)
+
 
 def slip_on_purpose(sh: Shell, page: str) -> None:
     text = part(page, "### Step 4.12")
-    home, wall, shove, home2, wall2 = codes(bullet(text, "Do:"))
+    home, wall, shove, home2, wall2 = to_send(text)
     word = next(c for c in codes(bullet(text, "Check:")) if c.startswith("track motor"))
     sh.gc(home)
     assert not [line for line in sh.gc(home) if word in line]
@@ -505,8 +573,13 @@ def slip_on_purpose(sh: Shell, page: str) -> None:
     (expected,) = re.findall(r"then about ([\d,]+) slips", page)
     assert slips == pytest.approx(int(expected.replace(",", "")), rel=0.05)
     assert [line for line in said if line.startswith(word)], said
-    (t1, n1), (t2, n2) = (re.fullmatch(r"MEASURE_WALL travel ([\d.]+) mm: (\d) columns", line).groups() for line in (before, after))
+    (t1, n1), (t2, n2) = (re.fullmatch(TRAVEL, line).groups() for line in (before, after))
     assert n1 == n2 == "3" and abs(float(t1) - float(t2)) <= 0.5
+    copied = [line.removeprefix("// ") for line in look_back(sh, text)]
+    assert before in copied and after in copied and [line for line in copied if line.startswith(word)], copied
+
+
+JOINT_STEPS = {"4.3": five_counts, "4.10": plug_apart, "4.12": slip_on_purpose}
 
 
 # ---- setup O and P, steps 43 (d) and 44: the switches, as the page has a person write them down ------------------------------
@@ -675,6 +748,19 @@ def test_every_step_with_a_command_is_run_or_named():
     assert have - {"B", "12"} == run | set(SKIPPED) - {"12"}, (have, run)
 
 
+def test_every_step_of_b006_with_a_command_is_run_or_named():
+    have = {n for n, text in joint_steps(JOINT).items() if "- **Do:**" in text and to_send(text)}
+    assert have == set(JOINT_STEPS) | set(JOINT_SKIPPED) and not set(JOINT_STEPS) & set(JOINT_SKIPPED), have
+
+
+def test_b006_sends_a_command_as_b002_does():
+    """The same two lines, before the first step that needs them; and no console, which the machine has not."""
+    helpers = lambda page: [b for b in blocks(page) if b.startswith("gc() ")]
+    assert helpers(JOINT) == helpers(PAGE) and len(helpers(JOINT)) == 1
+    assert JOINT.index("\ngc() ") < min(JOINT.index(f"### Step {n} ") for n in (*JOINT_STEPS, *JOINT_SKIPPED))
+    assert "console" not in JOINT.lower()
+
+
 # One wrong letter each, and the step that must notice. Klipper answers the first, third and fourth `ok`.
 TYPOS = {
     "a command nobody knows": ("N", "FORCE_MOVE STEPPER", "FORCE_MVOE STEPPER"),
@@ -687,6 +773,12 @@ TYPOS = {
     "vac.py's question": ("B", "bytes([0xAA, 0, 0])", "bytes([0xAB, 0, 0])"),
     "inputs.py's name for the sensor": ("50, inputs", "i._sensor.kpa()", "i._sensr.kpa()"),
     "the counter's variable": ("O, P, 43, 44", "VARIABLE=down VALUE", "VARIABLE=donw VALUE"),
+}
+
+JOINT_TYPOS = {
+    "a command nobody knows": ("4.3", "then `MEASURE_WALL` five times", "then `MEASURE_WAL` five times"),
+    "the cover loop's name": ("4.10", "BUTTON=cover_loop", "BUTTON=cover_lop"),
+    "the helper": ("4.10", "printer/gcode/script --data", "printer/gcode/scrpt --data"),
 }
 
 
@@ -714,19 +806,30 @@ def test_step(rig, step):
     STEPS[step](Shell(rig), PAGE)
 
 
-def test_b006_step_4_12(rig):
-    slip_on_purpose(Shell(rig), JOINT)
+@pytest.mark.parametrize("step", JOINT_STEPS)
+def test_b006_step(rig, step):
+    JOINT_STEPS[step](Shell(rig, JOINT), JOINT)
+
+
+def notices(rig: Rig, run, page: str, was: str, typo: str) -> None:
+    assert page.count(was) == 1, was
+    wrong = page.replace(was, typo)
+    sh = Shell(rig, wrong)
+    with pytest.raises(AssertionError) as e:
+        run(sh, wrong)
+    note(f"{typo!r}: {(str(e.value).splitlines() or ['?'])[0][:150]}")
+    if rig.klipper_says().get("state") == "ready":
+        Shell(rig).run('gc "M400"')
+    Shell(rig).restart()
 
 
 @pytest.mark.parametrize("wrong", [k for k in TYPOS if TYPOS[k][0] in STEPS], ids=ids)
 def test_a_typo_on_the_page_is_found(rig, wrong):
     step, was, typo = TYPOS[wrong]
-    assert PAGE.count(was) == 1, was
-    page = PAGE.replace(was, typo)
-    sh = Shell(rig, page)
-    with pytest.raises(AssertionError) as e:
-        STEPS[step](sh, page)
-    note(f"{typo!r}: {(str(e.value).splitlines() or ['?'])[0][:150]}")
-    if rig.klipper_says().get("state") == "ready":
-        Shell(rig).run('gc "M400"')
-    Shell(rig).restart()
+    notices(rig, STEPS[step], PAGE, was, typo)
+
+
+@pytest.mark.parametrize("wrong", JOINT_TYPOS, ids=ids)
+def test_a_typo_on_b006_is_found(rig, wrong):
+    step, was, typo = JOINT_TYPOS[wrong]
+    notices(rig, JOINT_STEPS[step], JOINT, was, typo)
