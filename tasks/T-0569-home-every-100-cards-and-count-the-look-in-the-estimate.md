@@ -3,13 +3,13 @@ id: T-0569
 title: Let a long job HOME every 100 cards, not 50, and count the look at the track in a list's estimated time
 lane: app
 phase: F1
-status: todo
+status: claimed
 priority: 3
 model: opus
 depends_on: [T-0520]
 needs: none
 outputs: [software/service/pickplace.py, software/service/retrieval.py, software/service/STATE_MACHINE.md, docs/interfaces/ICD-03-motion.md, lanes/app/findings/T-0569.md]
-claimed_by:
+claimed_by: R-20270101-0816-worker-T-0569
 ---
 
 ## Goal
