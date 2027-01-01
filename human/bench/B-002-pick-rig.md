@@ -925,7 +925,7 @@ Added by T-0090:
     Klipper report ready by itself, and does `HOME` run? (b) Everything off; 24 V first, then the Pi: the same two
     questions. (c) Pi on, 24 V off, USB cable connected, 5 minutes: do the pump, valve or motor do anything, and is
     any part of the board warm to the touch? (d) 24 V on, Pi off: do the outputs stay off?
-31. **Tray play and switch.** First fit the switch the way the assembly guide does (steps 19.4 to 19.8 and 19.10 of its chapter "Input/output bin: tray switches and trays"; ADR-0016 Amendment 4, D3), because the machine's trays rest on it:
+31. **Tray play and switch.** First fit the switch the way the assembly guide does (steps 20.4 to 20.8 and 20.10 of its chapter "Input/output bin: tray switches and trays"; ADR-0016 Amendment 4, D3), because the machine's trays rest on it:
     push the filament in at the window until it shows at the bin's end, tape the switch's two wires to its tail and pull them through. **Did the filament find its way, and did
     it pull the pair through** without the tape letting go? The switch then sits in its window by its fit alone: **no glue here**. Set it by the **tray's grub screw**, not by moving
     the switch, which has no slots: slide a **0.15 mm** feeler down between the lip and the bin
@@ -1236,7 +1236,7 @@ Added by T-0525 (the "held cart"):
 | TH-Y5 | Step 25: front-edge droop fully out with 100 cards (mm); shuts without lifting | under 1.5 mm; yes | |
 | TH-Y2 | Step 31: sideways play when seated (mm) | within ±0.25 mm | |
 | TH-Y4 | Step 31: how far out the tray is when the switch changes (mm), before and after the 50 pulls; the feeler it was set with | changes before 0.5 mm both times, set with the 0.15 mm feeler | |
-| — | Step 31: did the filament find the bin's end, and pull the pair through; is the switch's case still at the back of its window after 50 pulls, without glue | record only: a case that creeps makes the guide's drop of glue (step 19.7) the rule, and a filament that sticks goes to `cad` | |
+| — | Step 31: did the filament find the bin's end, and pull the pair through; is the switch's case still at the back of its window after 50 pulls, without glue | record only: a case that creeps makes the guide's drop of glue (step 20.7) the rule, and a filament that sticks goes to `cad` | |
 | TH-Y6 | Step 32: tally of 100 cycles from the tray; unflagged doubles or drops | 0 unflagged; ≤ 2 doubles; ≤ 5 first-try misses; 0 failing after three attempts; 0 dropped; 0 stuck | |
 | — | Step 33: lodged card pressed once: seated / still lodged / worse, out of 20; the same with a held card set down on it | record only: it decides whether the service tries one press before calling you (ADR-0018) | |
 | — | Step 34: fastest clean lift speed and acceleration (mm/s, mm/s²), 0.8 kg | record only: sets `max_z_velocity` and `max_z_accel`, and with them TH-T1 on the twin | |

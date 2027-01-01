@@ -1584,7 +1584,7 @@ pin of the plug beeps with the outer pins in the left-hand wall, the other with 
 pins of the two walls beep with each other. A joint that fails is mended now.
 
 ## 17. Making a column up on the table: the post and its sensors
-<!-- source: ICD-02 section 6 ("Order at a joint frame", "Reed leads and their joints", "At the post's foot"); the same work as chapter 22 of ASSEMBLY.md, except that the strut is not screwed on: it goes on last (ADR-0027 Amendment 4; demo/grow.json, step frame_on) -->
+<!-- source: ICD-02 section 6 ("Order at a joint frame", "Reed leads and their joints", "At the post's foot"); the same work as chapter 23 of ASSEMBLY.md, except that the strut is not screwed on: it goes on last (ADR-0027 Amendment 4; demo/grow.json, step frame_on) -->
 
 The post and the strut carry both sensors of the column, with the wires L, Link and R from chapter 16. **Do not screw the
 strut to the post here**, as was done in the first build: on the machine the post goes on first and the strut after it, in steps
@@ -1725,7 +1725,7 @@ middle: it beeps. Take either magnet away: it stops. If it stays silent, a joint
 touch.
 
 ## 18. Making a column up on the table: the rails, the magnets and the covers
-<!-- source: ADR-0027 sections 2 and 3; ASSEMBLY.md chapters 8 and 23 (the same work, for the first build); demo/cad_positions.json unit "addon-1" (all places); ADR-0018 "Magnet pairs, not magnet on steel"; cad/parts/bin_shell.py build_keeper(), LID_MAG_X, LID_SENSE_DEEP, BACK_SENSE_X -->
+<!-- source: ADR-0027 sections 2 and 3; ASSEMBLY.md chapters 8 and 24 (the same work, for the first build); demo/cad_positions.json unit "addon-1" (all places); ADR-0018 "Magnet pairs, not magnet on steel"; cad/parts/bin_shell.py build_keeper(), LID_MAG_X, LID_SENSE_DEEP, BACK_SENSE_X -->
 
 Four pairs of magnets hold the column's lid and back cover: one of each pair sits in a small printed **keeper** in the top guide
 rail, the other in the cover. A pair only pulls if the two face the right way, so you mark every magnet with a dot first. The

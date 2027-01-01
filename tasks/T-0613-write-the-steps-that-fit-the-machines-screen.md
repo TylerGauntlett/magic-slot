@@ -3,7 +3,7 @@ id: T-0613
 title: Write the assembly steps that fit the machine's screen
 lane: docs
 phase: F1
-status: claimed
+status: review
 priority: 2
 model: opus
 depends_on: [T-0570]

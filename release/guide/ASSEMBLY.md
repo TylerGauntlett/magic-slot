@@ -2685,7 +2685,7 @@ neither, stop and do what B-002 says. The printed pieces are the same for both
    its seal meets the plastic, and a sixth of a turn more, no further: the thread is plastic. If you took the head from the pick rig with
    the barb in it, leave it.
 2. Cut 45.5 mm of the silicone tube (S-013), both ends square, no more than half a millimetre longer or shorter
-   `[derived from assumed: finding T-0606]`. Push one end over the barb, up to the fitting's six-sided part.
+   `[derived from assumed: finding T-0606; settled by B-002]`. Push one end over the barb, up to the fitting's six-sided part.
 3. Cut both ends of the air tube (S-011, 2.1 m) square. Mark it 6 mm from one end, and push that end 5 mm into the free end of the silicone:
    1 mm stays bare before the mark.
 4. Lead the silicone in one free bow to the right, up and to the rear. Press the air tube from above into the clip, on top of the guide at
@@ -3018,8 +3018,8 @@ start of chapter 3.
 power lead go through a slot at the left, down inside the segment and across to the Pi. The box holds two short flat cables too: they do
 not reach the Pi. Use the long one from the parts list (S-056).
 
-The cable's way is 386 mm long, and the cable 457 mm `[derived from assumed: cable_length() in cad/parts/screen_frame.py; where the socket sits on the screen's back is not published]`.
-The fits in the steps below are the drawing's `[assumed]`; nobody has put this screen into a printed frame yet.
+The cable's way is 386 mm long, and the cable 457 mm `[derived from assumed: cable_length() in cad/parts/screen_frame.py; where the socket sits on the screen's back is not published; settled by B-001]`.
+How the screen fits its frame, and the frame the segment, is the drawing's `[assumed: 0.3 mm round the screen, holes of 2.6 mm for the frame's screws; settled by the first build]`.
 
 > OPEN: whether the power lead in the screen's box is long enough. It has to go the same way as the flat cable, about 390 mm, and no page that was read gives its length. Before you print the frame, lay it along the flat cable: it must be at least as long as the cable's way → `elec` (an extension, or a longer lead; proposed in finding T-0613)
 
