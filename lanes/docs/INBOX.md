@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0463: the prompts for a silent controller, a sensor and a card dropped on its way to a tray have new words (`LOOK` in `software/app/web/app.js`); → see `lanes/app/findings/T-0463.md`
 - from T-0483: a calibration that stops this way now says where the pocket is and what to look for; → see `lanes/app/findings/T-0483.md`
 - from T-0489: T-0420's proposed manual line ("a stuck card at a front tray that comes back: take a cover off and put it back") is not needed any more. → see `lanes/app/findings/T-0489.md`
 - from T-0425: the manual's step on emptying the retrieved tray may say that a card nobody asked for, if one came along, is listed under "No deck" → see `lanes/app/findings/T-0425.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0566: assembly step 4.5: the pump has no flat underside, so its `OPEN` mark can become a plain sentence (it lies between the feet, the thinner metal end to the front over the two taller collars); → see `lanes/cad/findings/T-0566.md`
 - from T-0600: step 16.3's mark on the tube is at 53 mm, not 56 (13.3 in the fitting and 40.0 of bow). → see `lanes/cad/findings/T-0600.md`
 - from T-0574: assembly step 24.11's "fold the lead flatter" can say how: never more than two wires on top of each other behind a bar, both folds upward → see `lanes/qa/findings/T-0574.md`
+- from T-0576: the same for "Expect about 10 minutes with two columns, 16 with three and 22 with four" in `SETUP.md` and `USER_MANUAL.md` → see `lanes/qa/findings/T-0576.md`

@@ -3,7 +3,7 @@ id: T-0576
 title: Hold the calibration's minutes in ICD-04, the state machine page and the user manual to ICD-03, by the same check
 lane: qa
 phase: F1
-status: review
+status: done
 priority: 3
 model: opus
 depends_on: [T-0531]
@@ -25,10 +25,10 @@ A new search then turns `release checks` red until they follow, as T-0531 did fo
 
 ## Acceptance criteria
 
-- [ ] The check fails, naming the page and the figure, when one of the three times differs between ICD-03 and any of the three pages; the self-test shows each failing.
-- [ ] ICD-04's dated change log is history and is not held. The finding says which other copies of these times were looked for and found.
-- [ ] No guide's words change (T-0570 reads them), unless a figure is wrong.
-- [ ] `release checks` and `board` pass. Finding with evidence tags, Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
+- [x] The check fails, naming the page and the figure, when one of the three times differs between ICD-03 and any of the three pages; the self-test shows each failing.
+- [x] ICD-04's dated change log is history and is not held. The finding says which other copies of these times were looked for and found.
+- [x] No guide's words change (T-0570 reads them), unless a figure is wrong.
+- [x] `release checks` and `board` pass. Finding with evidence tags, Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
 
 ## Out of scope
 

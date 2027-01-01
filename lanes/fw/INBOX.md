@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0172: ADR-0027 says the motors hold while a column goes on; → see `lanes/docs/findings/T-0172.md`
 - from T-0173: `fw-board` and `fw-pi-install` are must-be-green for every pull request that starts them; → see `lanes/sys/findings/T-0173.md`
 - from T-0186: X homes at 40 mm/s onto a switch with 0.55 mm of overtravel at least, against 3.0 mm assumed for homing; → see `lanes/mech/findings/T-0186.md`
 - from T-0373: `homing_speed` 40 for X stands. → see `lanes/mech/findings/T-0373.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0546: `rig.cfg` needs `[force_move]`, an empty `press_gcode:` in its `cover` button, and the lift's `[tmc2209 stepper_z]`; → see `lanes/sim/findings/T-0546.md`
 - from T-0548: the guide pages changed by a sentence, so `GUIDE_TAG` is behind by it too (T-0571 pins them last) → see `lanes/vision/findings/T-0548.md`
 - from T-0569: ICD-03 section 4 says 100 cards, and 43 and 64 of a list; → see `lanes/app/findings/T-0569.md`
+- from T-0576: `lanes/fw/RECORD.md` line 146 says a first calibration takes about 25 minutes; → see `lanes/qa/findings/T-0576.md`

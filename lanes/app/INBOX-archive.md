@@ -155,3 +155,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0348: a variables file that Klipper refuses is gone after a new Klipper process, and `save_variables` then reads `{}`; → see `lanes/fw/findings/T-0348.md`
 - from T-0369: read `track_slips` from `save_variables` (ICD-03 sections 2 and 4) beside the saved offsets, keep the number with each full calibration, and when it has gone up treat every pocket's calibration as lost. → see `lanes/fw/findings/T-0369.md`
 - from T-0370: the manual promises nothing about backups; → see `lanes/docs/findings/T-0370.md`
+- from T-0371: `PiInputs` reads three tray pins, one answer per tray (ADR-0008 section 3 is marked); → see `lanes/sys/findings/T-0371.md`
