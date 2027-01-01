@@ -1867,11 +1867,11 @@
     61,
     27
    ],
-   "size_tag": "[verified: https://shop12456.sfstatic.io/upload_dir/shop/slangepumper/catalogues/Kamoer-OEM-Catalogue-2025.pdf, 2026-12-29] p. 30: 61 x 27 x 27; its form and its ports [assumed] until B-002 (cad/bought/kvp04.py)",
+   "size_tag": "[verified: https://shop12456.sfstatic.io/upload_dir/shop/slangepumper/catalogues/Kamoer-OEM-Catalogue-2025.pdf, 2026-12-29] p. 30: 61 x 27 x 27; motor and ports as the maker's own drawing has them, the rest scaled off it (cad/bought/kvp04.py, T-0566)",
    "position_mm": [
     262.5,
     41.5,
-    -48.5
+    -47.5
    ],
    "rotation_deg": [
     0,
@@ -1887,7 +1887,7 @@
    "source": "cad/parts/bin_shell.py (T-0183 draws its seat; place from lanes/mech/base_layout.py, T-0089)",
    "model": "kvp04",
    "replaced_by": null,
-   "note": "Base 2's front compartment, long side front to back, on four rubber feet standing in collars printed in the floor (T-0183). The collars follow the published 27 x 61 mm (T-0541); how its round motor sits on the feet: T-0413. Drawn with its ports to the back, the suction port on top; it is round, so it can be laid any way round (T-0536).",
+   "note": "Base 2's front compartment, long side front to back, between four rubber feet standing in collars printed in the floor: it is round from end to end, so two feet carry the motor and two the thicker head, each on a pad of its own height (T-0566). B-002 measures the pump, T-0413 corrects the seat. Drawn with its ports to the back, the suction port on top; it can be laid any way round.",
    "outside": false
   },
   {
@@ -3554,7 +3554,7 @@
    "fidelity": "concept",
    "source": "demo/components.json (placed by T-0103 on judgement)",
    "replaced_by": "B-002 (port sizes), T-0089",
-   "note": "B-002 paragraph F: a sleeve joins the 4 mm tube to a port that it does not fit. The port is [assumed] until B-002 has measured it; its length here too."
+   "note": "B-002 paragraph F: a sleeve joins the 4 mm tube to the suction port, which is a plain 4 mm spigot by the maker's drawing (T-0566, cad/bought/kvp04.py): tube and port end to end, the 3 mm silicone stretched over both. Its length is [assumed]."
   },
   {
    "id": "t-pump-valve",

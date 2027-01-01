@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0437: `demo.yml`'s `build` may take 35 min (was 20): run 51708749655 was cancelled at 20, in the tests, with nothing failed, and run 51715701075 took 28 min, 25 of them tests; → see `lanes/demo/findings/T-0437.md`
 - from T-0424: pictures `A-14.*` to `A-22.*` are `A-16.*` to `A-24.*`; → see `lanes/docs/findings/T-0424.md`
 - from T-0214: `demo/components.json`'s `reach-idler` note says register row S-053 is VXB's F623ZZ; → see `lanes/bom/findings/T-0214.md`
 - from T-0443: T-0444 follows `WAY`, `LIFT_WAY`, `TO_HOMES` and `TO_REACH_MOTOR`; → see `lanes/cad/findings/T-0443.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0558: done here: tee, `w-loop-beam` and the end of `w-way-lift` in `components.json`, one test's stretch, two lines out of the report and one in. → see `lanes/cad/findings/T-0558.md`
 - from T-0586: done here: `w-loop-beam` in `demo/components.json` → see `lanes/cad/findings/T-0586.md`
 - from T-0588: step 16.3 needs a picture now (`A-16.3.png`); → see `lanes/docs/findings/T-0588.md`
+- from T-0566: `demo-datasheets.yml` fetches one catalogue more; → see `lanes/cad/findings/T-0566.md`

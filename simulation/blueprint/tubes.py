@@ -30,7 +30,7 @@ RADIUS = {"S-011": ("lanes/mech/base_layout.py", "TUBE_BEND")}
 
 # (tube, what it shares volume with) -> (most mm3, owner, why)
 KNOWN = {
-    ("t-pump-sleeve", "pump: body"): (80.0, "B-002", "the soft sleeve goes over the pump's port and is drawn as a full round, not as a pipe; 79.9. The port's size is [assumed] until B-002 step 1"),
+    ("t-pump-sleeve", "pump: body"): (52.0, "B-002", "the soft sleeve goes over the pump's port and is drawn as a full round, not as a pipe; 51.3. The port is 4 mm by the maker's drawing (T-0566); B-002 step 1 measures it"),
 }
 
 # every tube that moves, or lies in a chain -> who looks at it

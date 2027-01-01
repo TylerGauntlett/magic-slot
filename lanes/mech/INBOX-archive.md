@@ -172,3 +172,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0409: step 12.10 adds two things C9 does not say: roll the head to and fro between readings, so that both strands pull alike, and pull the scale by a strip of wood clamped across the beam's front end, in line with the belt → see `lanes/docs/findings/T-0409.md`
 - from T-0411: TH-P17 and TH-P18 are the evidence C9 items 3 and 5 wait for. → see `lanes/qa/findings/T-0411.md`
 - from T-0418: nothing in `section_check.py` changes; → see `lanes/cad/findings/T-0418.md`
+- from T-0422: T-0417's seat for the reach's home switch is what `W11` is cut to (lugs' middle X −28.95, y 171.6, b + 8.4); → see `lanes/elec/findings/T-0422.md`

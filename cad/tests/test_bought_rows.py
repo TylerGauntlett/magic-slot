@@ -86,7 +86,7 @@ def test_the_pumps_feet_stand_on_the_floor_inside_their_collars(built):
     manifest, solids = built
     for k, (x, y) in enumerate(B.PUMP_FEET):
         bb = _box(manifest, f"pump_foot{k}")
-        assert bb[2] == pytest.approx(B.SHELL + B.FOOT_PAD - B.BASE_H, abs=0.011) and ((bb[0] + bb[3]) / 2, (bb[1] + bb[4]) / 2) == pytest.approx((x, y))
+        assert bb[2] == pytest.approx(B.SHELL + B.foot_pad(x, y) - B.BASE_H, abs=0.011) and ((bb[0] + bb[3]) / 2, (bb[1] + bb[4]) / 2) == pytest.approx((x, y))
         assert _common(solids, f"pump_foot{k}", "base1") < 1e-6
         assert B.FOOT_SEAT[0] - (bb[3] - bb[0]) == pytest.approx(0.8)          # 8.8 mm collar round an 8 mm foot
 

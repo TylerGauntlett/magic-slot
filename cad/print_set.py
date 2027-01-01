@@ -125,7 +125,7 @@ PLATES = [
 WAITS = [
     (["bin_base", "bin_base_board", "bin_base_pi", "bin_tower_base", "bin_cap_base"], "B-006 Part A is read",
      "It can change every base once more. T1 and T2 are printed before that, as test pieces only"),
-    (["bin_base_board"], "also B-002 step 1 is read and the pump's seat is drawn (T-0413)", "The seat is drawn for a guessed pump"),
+    (["bin_base_board"], "also B-002 step 1 is read and the pump's seat is drawn (T-0413)", "The seat follows the maker's drawing of the pump (T-0566); nobody has measured one"),
     (["bin_frame", "bin_strut"], "B-006 step 3.12 has measured the joined plug and the slot",
      "The plug's pocket in the frame's foot is drawn for guessed sizes; one wrong size costs all three frames"),
     (["bin_shell_cam"], "B-001 is read", "The strips' and the camera's seats in it are drawn on guessed sizes"),
