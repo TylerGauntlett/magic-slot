@@ -3,7 +3,7 @@ id: T-0583
 title: Name the user manual by its title and chapter in the app's stop messages
 lane: app
 phase: F1
-status: review
+status: done
 priority: 3
 model: opus
 depends_on: [T-0542]
@@ -26,9 +26,9 @@ the user manual and the chapter that helps, and the check of T-0542 holds the nu
 
 ## Acceptance criteria
 
-- [ ] No text of the app says "user guide" or "the guide"; each pointer names the user manual and its chapter, or the finding says which message has no chapter to name.
-- [ ] Each chapter named has a row in `NAMED`, and the wireframes and `test_app_in_browser.py` carry the same words.
-- [ ] `guide pages`, `service`, `demo` and `board` pass. Finding with Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
+- [x] No text of the app says "user guide" or "the guide"; each pointer names the user manual and its chapter, or the finding says which message has no chapter to name.
+- [x] Each chapter named has a row in `NAMED`, and the wireframes and `test_app_in_browser.py` carry the same words.
+- [x] `guide pages`, `service`, `demo` and `board` pass. Finding with Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
 
 ## Out of scope
 

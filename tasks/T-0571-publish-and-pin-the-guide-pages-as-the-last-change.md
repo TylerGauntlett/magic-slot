@@ -6,7 +6,7 @@ phase: F1
 status: todo
 priority: 2
 model: opus
-depends_on: [T-0570, T-0612, T-0613, T-0614, T-0615, T-0616]
+depends_on: [T-0570, T-0612, T-0613, T-0614, T-0615, T-0616, T-0617]
 needs: none
 outputs: [release/firmware/versions.env, lanes/fw/findings/T-0571.md]
 claimed_by:

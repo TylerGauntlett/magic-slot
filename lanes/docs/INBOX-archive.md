@@ -241,3 +241,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0463: the prompts for a silent controller, a sensor and a card dropped on its way to a tray have new words (`LOOK` in `software/app/web/app.js`); → see `lanes/app/findings/T-0463.md`
 - from T-0483: a calibration that stops this way now says where the pocket is and what to look for; → see `lanes/app/findings/T-0483.md`
 - from T-0489: T-0420's proposed manual line ("a stuck card at a front tray that comes back: take a cover off and put it back") is not needed any more. → see `lanes/app/findings/T-0489.md`
+- from T-0425: the manual's step on emptying the retrieved tray may say that a card nobody asked for, if one came along, is listed under "No deck" → see `lanes/app/findings/T-0425.md`
