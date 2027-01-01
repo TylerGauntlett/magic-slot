@@ -2837,7 +2837,7 @@
    "fidelity": "designed",
    "kind": "printed",
    "moves_with": null,
-   "note": "clear pane: print in clear PETG or cut from 1.5 mm sheet",
+   "note": "clear pane: print in clear PETG (S-093); glued to the ledge behind it with S-073",
    "part": "bin_window"
   },
   "pane10": {
@@ -2852,7 +2852,7 @@
    "fidelity": "designed",
    "kind": "printed",
    "moves_with": null,
-   "note": "clear pane: print in clear PETG or cut from 1.5 mm sheet",
+   "note": "clear pane: print in clear PETG (S-093); glued to the ledge behind it with S-073",
    "part": "bin_window"
   },
   "pane11": {
@@ -2867,7 +2867,7 @@
    "fidelity": "designed",
    "kind": "printed",
    "moves_with": null,
-   "note": "clear pane: print in clear PETG or cut from 1.5 mm sheet",
+   "note": "clear pane: print in clear PETG (S-093); glued to the ledge behind it with S-073",
    "part": "bin_window"
   },
   "pane20": {
@@ -2882,7 +2882,7 @@
    "fidelity": "designed",
    "kind": "printed",
    "moves_with": null,
-   "note": "clear pane: print in clear PETG or cut from 1.5 mm sheet",
+   "note": "clear pane: print in clear PETG (S-093); glued to the ledge behind it with S-073",
    "part": "bin_window"
   },
   "pane21": {
@@ -2897,7 +2897,7 @@
    "fidelity": "designed",
    "kind": "printed",
    "moves_with": null,
-   "note": "clear pane: print in clear PETG or cut from 1.5 mm sheet",
+   "note": "clear pane: print in clear PETG (S-093); glued to the ledge behind it with S-073",
    "part": "bin_window"
   },
   "peel_post_left": {

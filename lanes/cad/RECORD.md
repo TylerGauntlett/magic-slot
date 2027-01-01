@@ -297,7 +297,7 @@ station (T-0061) add more.
 | Lid | 3 | 268 cm³ |
 | Base | 3 | 346 cm³ |
 | Base key (gone since T-0187: the bases join by pins and a latch; this table is not yet recounted) | 0 | — |
-| Window pane (clear) | 5 | 7 cm³ |
+| Window pane (clear PETG) | 5 | 7 cm³ |
 | Wedge clip | 9 | 0.1 cm³ |
 | Tower segment (lower) | 1 | 144 cm³ |
 | Tower segment, top: with the rail's end seat and the lid's magnet boss | 1 | 147 cm³ |
