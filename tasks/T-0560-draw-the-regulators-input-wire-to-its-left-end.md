@@ -3,13 +3,13 @@ id: T-0560
 title: Draw the lights regulator's input wires to its left end and its output wires from its right
 lane: demo
 phase: F1
-status: todo
+status: claimed
 priority: 3
 model: opus
 depends_on: [T-0552]
 needs: none
 outputs: [demo/components.json, lanes/demo/findings/T-0560.md]
-claimed_by:
+claimed_by: R-20270101-0204-worker-T-0560
 ---
 
 ## Goal
