@@ -20,6 +20,7 @@ Eight printed pieces changed on 2026-12-30 (T-0541, T-0552, T-0557, T-0562) and 
 
 - `.github/workflows/print-slice.yml`: by hand only, about 13 min; its head says how a run's figures are taken over (`cad/sliced.json`, then `python3 cad/print_set.py --write`). Dispatch it on `main` after this task's `depends_on` have merged (ladder rung 2).
 - C-2569: the synthesizer did not run it on 2026-12-30 because pieces were still to change.
+- From T-0574's review (#865): plate W26's note in `cad/print_set.py` says B-006 tries the first joint frame in "steps 4.5 to 4.7"; it is step 4.13 first, then 4.5 to 4.7. One line, while the plan is written again here.
 
 ## Acceptance criteria
 
