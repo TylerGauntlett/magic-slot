@@ -1584,7 +1584,7 @@ pin of the plug beeps with the outer pins in the left-hand wall, the other with 
 pins of the two walls beep with each other. A joint that fails is mended now.
 
 ## 17. Making a column up on the table: the post and its sensors
-<!-- source: ICD-02 section 6 ("Order at a joint frame", "Reed leads and their joints", "At the post's foot"); the same work as chapter 23 of ASSEMBLY.md, except that the strut is not screwed on: it goes on last (ADR-0027 Amendment 4; demo/grow.json, step frame_on) -->
+<!-- source: ICD-02 section 6 ("Order at a joint frame", "Reed leads and their joints", "At the post's foot"); the same work as chapter 24 of ASSEMBLY.md, except that the strut is not screwed on: it goes on last (ADR-0027 Amendment 4; demo/grow.json, step frame_on) -->
 
 The post and the strut carry both sensors of the column, with the wires L, Link and R from chapter 16. **Do not screw the
 strut to the post here**, as was done in the first build: on the machine the post goes on first and the strut after it, in steps
@@ -1725,15 +1725,28 @@ middle: it beeps. Take either magnet away: it stops. If it stays silent, a joint
 touch.
 
 ## 18. Making a column up on the table: the rails, the magnets and the covers
-<!-- source: ADR-0027 sections 2 and 3; ASSEMBLY.md chapters 8 and 24 (the same work, for the first build); demo/cad_positions.json unit "addon-1" (all places); ADR-0018 "Magnet pairs, not magnet on steel"; cad/parts/bin_shell.py build_keeper(), LID_MAG_X, LID_SENSE_DEEP, BACK_SENSE_X -->
+<!-- source: ADR-0027 sections 2 and 3; ASSEMBLY.md chapters 8, 19 and 25 (the same work, for the first build); demo/cad_positions.json unit "addon-1" (all places); ADR-0018 "Magnet pairs, not magnet on steel"; cad/parts/bin_shell.py build_keeper(), LID_MAG_X, LID_SENSE_DEEP, BACK_SENSE_X -->
 
 Four pairs of magnets hold the column's lid and back cover: one of each pair sits in a small printed **keeper** in the top guide
 rail, the other in the cover. A pair only pulls if the two face the right way, so you mark every magnet with a dot first. The
 two magnets left over work the sensors, one in each cover.
 
-> OPEN: what holds a window pane in its bin. A ledge is drawn for it to be glued to, and no glue is named → T-0612
+The glue holds after 30 seconds and bears a pull after ten minutes; it is at full strength the next day
+`[verified: https://datasheets.tdx.henkel.com/LOCTITE-Super-Glue-Gel-en_US.pdf, 2027-01-01]`.
 
-### Step 18.1 · Cut two rail pieces 216 mm long
+### Step 18.1 · Glue a window pane into each of the two bins
+
+- **Parts:** 2 × bin (`bin_shell`, P- not allocated), 2 × window pane (`bin_window`, P- not allocated), instant adhesive gel (S-073)
+- **Tools:** none
+- **Screen:** none
+- **Picture:** required (the bin on its back; the narrow ledge round the window with eight small dots, none beside a view slot; the pane above it) — `img/U-18.1.png`, not rendered yet
+- **Way round:** Lay the bin on its back, window up. The pane goes in from outside, either face up, onto the narrow ledge that runs round the window. Spread the dots evenly, none beside one of the slots behind the window.
+- **Warning:** Use dots and not a bead: too much glue leaves a white haze on the pane. Leave the bin lying open until the glue is hard. Never wipe the pane with acetone.
+- **Do:** Onto eight small dots of glue on the window's ledge, lay the pane and press it down for 30 seconds.
+- **Check:** The pane lies level with the bin's front or a hair below it, all the way round. After ten minutes, a light push from behind, through a slot, does not move it.
+- **If not:** If the pane stands out, look for strings of plastic on the ledge or the pane's edge. If it comes loose, scrape the old glue off and glue it again. `[assumed: the glue's maker names neither of the two plastics; the first pane shows whether it holds]`
+
+### Step 18.2 · Cut two rail pieces 216 mm long
 
 - **Parts:** 432 mm of aluminium rail (S-023)
 - **Tools:** hacksaw, mitre box, flat file, steel ruler
@@ -1743,30 +1756,30 @@ two magnets left over work the sensors, one in each cover.
 - **Check:** Both pieces are as long as the base is wide, from side wall to side wall, and stand upright on either end.
 - **If not:** A piece more than 1.5 mm too long is cut again; one that much too short is replaced `[derived: ADR-0027 section 2]`.
 
-### Step 18.2 · Press the track rail piece into the base
+### Step 18.3 · Press the track rail piece into the base
 
 - **Tools:** none
 - **Screen:** none
-- **Picture:** required (the rail over the base's saddles, its right end on the saddle that stands out past the wall) — `img/U-18.2.png`, not rendered yet
+- **Picture:** required (the rail over the base's saddles, its right end on the saddle that stands out past the wall) — `img/U-18.3.png`, not rendered yet
 - **Way round:** Base open side up, its two pins at the right. The rail lies along the open channel at the back. At the right a saddle stands 12 mm out past the wall: the rail does not cover that part.
 - **Warning:** The base's wires must not lie under the rail.
 - **Do:** Press the rail straight down onto the base's saddles until it snaps in, its ends level with the two side walls.
 - **Check:** The rail lies on every saddle and does not lift out. At the right the saddle still stands out past the rail's end.
 - **If not:** If a snap will not go in, lift the rail out and clear strings of plastic from round its two legs. If the rail sits to one side, push it along until both ends are level.
 
-### Step 18.3 · Mark the same face of eight magnets with a dot
+### Step 18.4 · Mark the same face of eight magnets with a dot
 
 - **Parts:** 8 × magnet of 6 × 3 mm (S-041)
 - **Tools:** felt pen
 - **Screen:** none
-- **Picture:** required (the magnets in one stack, the top one marked and slid off sideways) — `img/U-18.3.png`, not rendered yet
+- **Picture:** required (the magnets in one stack, the top one marked and slid off sideways) — `img/U-18.4.png`, not rendered yet
 - **Way round:** Leave the magnets in one stack and never turn the stack over.
 - **Warning:** Keep loose magnets away from children and from each other: they jump together and pinch, and are dangerous if swallowed.
 - **Do:** Put a dot on the top face of the stack and slide that magnet off sideways, eight times.
 - **Check:** Eight magnets lie apart, dots up. Any two pull together when a dotted face meets a face without a dot.
 - **If not:** If two such faces push apart, one dot is on the wrong face: wipe it off and mark the other side.
 
-### Step 18.4 · Glue a magnet into each of the four keepers, dot showing
+### Step 18.5 · Glue a magnet into each of the four keepers, dot showing
 
 - **Parts:** 4 × rail keeper (`bin_keeper`, P- not allocated), instant adhesive gel (S-073)
 - **Tools:** none
@@ -1774,20 +1787,20 @@ two magnets left over work the sensors, one in each cover.
 - **Picture:** none needed
 - **Do:** Into each keeper's round hole, press a marked magnet onto one drop of glue, its dot facing out.
 - **Check:** Every keeper shows a dot, and no magnet stands out of its hole.
-- **If not:** If a dot is hidden, push the magnet out before the glue sets, and turn it over.
+- **If not:** If a dot is hidden, draw the magnet out with another one before the glue sets, and turn it over.
 
-### Step 18.5 · Slide two keepers into each of two slots of the top guide rail
+### Step 18.6 · Slide two keepers into each of two slots of the top guide rail
 
 - **Parts:** 1 × top guide rail piece of 216 mm (S-023)
 - **Tools:** steel ruler
 - **Screen:** none
-- **Picture:** required (two neighbouring slots, one facing up and one facing back, two keepers in each, dots facing out) — `img/U-18.5.png`, not rendered yet
+- **Picture:** required (two neighbouring slots, one facing up and one facing back, two keepers in each, dots facing out) — `img/U-18.6.png`, not rendered yet
 - **Way round:** Dots facing out of the slots. Choose which end of the rail is left. One slot faces up; the other is the one that faces the back when that end is at your left.
 - **Do:** From the left end, slide two keepers into the slot that faces up and two into the slot that faces back.
 - **Check:** From the left end to the middle of each keeper: 22 and 194 mm in the upper slot, 36 and 180 mm in the back one `[derived from CAD: demo/cad_positions.json, "keeper_top20" to "keeper_back21"]`.
 - **If not:** A keeper that will not slide is turned the wrong way in the slot. Slide it out and turn it over.
 
-### Step 18.6 · Glue the four keepers where they stand
+### Step 18.7 · Glue the four keepers where they stand
 
 - **Parts:** instant adhesive gel (S-073)
 - **Tools:** none
@@ -1797,38 +1810,28 @@ two magnets left over work the sensors, one in each cover.
 - **Check:** Once the glue has set, no keeper moves when you push it along the slot with a finger.
 - **If not:** Slide a loose one back to its distance and glue it again.
 
-### Step 18.7 · Press the post onto the rail's right end
+### Step 18.8 · Press the post onto the rail's right end
 
 - **Tools:** steel ruler
 - **Screen:** none
-- **Picture:** required (rail along the table edge, the post hanging down behind it, half its rib past the rail's right end) — `img/U-18.7.png`, not rendered yet
+- **Picture:** required (rail along the table edge, the post hanging down behind it, half its rib past the rail's right end) — `img/U-18.8.png`, not rendered yet
 - **Way round:** Rail along the table's back edge, upper keepers up, back keepers facing off the table, left end at your left. The post hangs down behind the edge, with the back cover's sensor to its left.
 - **Warning:** The strut hangs from the post by two thin wires. Lay it on the table in front of the rail first.
 - **Do:** At 206 mm from the rail's left end, press the post's rib down into the upper slot until it clicks.
 - **Check:** The distance is to the post's left edge `[derived from CAD: demo/cad_positions.json, "frame2" and "top_guide_rail_2"]`. Half of the rib stands past the rail's end. Lift the post: the rail comes with it.
 - **If not:** If it does not click, look for strings of plastic in the slot or on the rib. If a wire is pinched, pull the post off and lead the wire out to the left first.
 
-### Step 18.8 · Slide the back cover's sensor into the reed clip
+### Step 18.9 · Glue the back cover's sensor into the reed clip
 
-- **Parts:** 1 × reed clip (`bin_reed_holder`, P- not allocated)
+- **Parts:** 1 × reed clip (`bin_reed_holder`, P- not allocated), instant adhesive gel (S-073)
 - **Tools:** none
 - **Screen:** none
-- **Picture:** required (the tunnel's open end between the two arms; the wires trailing out) — `img/U-18.8.png`, not rendered yet
-- **Way round:** The tunnel is open at one end only. The sensor goes in with its bare end first, its wires last.
-- **Do:** At the clip's open end, slide the sensor between the two arms into the tunnel until it stops.
-- **Check:** The whole sensor is inside the tunnel. Only its two leads come out, between the arms.
-- **If not:** If it stops short, look for strings of plastic in the tunnel. Do not force it: the sensor has glass inside.
-
-### Step 18.9 · Glue the sensor into the clip
-
-- **Parts:** instant adhesive gel (S-073)
-- **Tools:** none
-- **Screen:** none
-- **Picture:** none needed
+- **Picture:** required (the tunnel's open end between the two arms; the wires trailing out) — `img/U-18.9.png`, not rendered yet
+- **Way round:** The tunnel is open at one end only. The sensor goes in with its bare end first, its wires last, until it stops. The drop goes where the sensor's wire end meets the plastic.
 - **Warning:** Glue on an arm stops it from bending, and the clip will not go into the rail. Wipe off any that runs.
-- **Do:** At the tunnel's open end, put one small drop of glue where the sensor meets the plastic.
-- **Check:** Once the glue has set, a light pull on the wires does not move the sensor, and both arms still bend.
-- **If not:** If the sensor moves, push it back in and glue it again. If an arm is stuck, cut the glue away.
+- **Do:** At the clip's open end, slide the sensor between the two arms into the tunnel and fix it with one small drop of glue.
+- **Check:** Only the two leads come out of the tunnel. Once the glue has set, a light pull on the wires does not move the sensor, and both arms still bend.
+- **If not:** If it stops short, look for strings of plastic in the tunnel. Do not force it: the sensor has glass inside. If it moves, push it back in and glue it again. If an arm is stuck, cut the glue away.
 
 ### Step 18.10 · Press the clip into the rail's back slot
 
@@ -1859,8 +1862,8 @@ two magnets left over work the sensors, one in each cover.
 - **Picture:** required (the lid's underside: two holes at the back, one near the front right corner; the back cover's inside: three bosses at the top) — `img/U-18.12.png`, not rendered yet
 - **Way round:** The four marked magnets go in with their **dot first**, so it cannot be seen afterwards: two at the lid's back edge, two in the outer bosses of the back cover. The two without a dot go either way round into the third hole of each: near the lid's front edge, and in the boss between the other two.
 - **Do:** Press each magnet onto one drop of glue, down to the bottom of its hole.
-- **Check:** No dot shows, and nothing stands out of a hole. Held over the rail's keepers, the lid and the back cover are each pulled, not pushed.
-- **If not:** A cover that is pushed away has a magnet the wrong way round: push that one out before the glue sets, and turn it over.
+- **Check:** No dot shows, and nothing stands out of a hole. After ten minutes, held a finger's width from the rail's keepers, the lid and the back cover are each pulled, not pushed.
+- **If not:** A cover that is pushed away has a magnet the wrong way round: break that one out with a knife's tip and glue in another. A dot that shows before the glue sets: draw the magnet out with another one and turn it over.
 
 **Chapter check.** On the table lie the base with its rail and its plug, two bins, three clips, the rail with its post and the strut tied to it, the lid and
 the back cover, and two screws M2 × 5 (F-007). Lay the lid and the back cover against the rail in their places, with the multimeter on

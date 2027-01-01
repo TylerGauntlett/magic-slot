@@ -478,9 +478,9 @@ The steps are not done in the order of their numbers, because some places are sh
 | When | Steps | Why then |
 | --- | --- | --- |
 | Guide chapter 8, after "Press the short track rail piece in beside the long one" (8.5), adapter unplugged | 4.9 | The end cap base is open from above, the switch's wires are still free, and the cart can still be lifted out to set the switch again |
-| Before guide chapter 23, with the first joint frame printed and no wire on it yet, **and before the other two frames are printed** | 4.13 first, then 4.5 to 4.7 | A piece that breaks costs one reprint and no soldering, and what is wrong with the first frame is not printed twice more |
-| Guide chapter 25, after "Push the rail toward the lift tower until it stops" (25.3), before the lids | 4.8 | The rail hangs in the wall and is still in reach |
-| Guide chapter 25, after "Stand a back cover behind each bin column" (25.12) | 4.11 | Every lid is on, which is what the step tries, and nothing has power yet |
+| Before guide chapter 24, with the first joint frame printed and no wire on it yet, **and before the other two frames are printed** | 4.13 first, then 4.5 to 4.7 | A piece that breaks costs one reprint and no soldering, and what is wrong with the first frame is not printed twice more |
+| Guide chapter 26, after "Push the rail toward the lift tower until it stops" (26.3), before the lids | 4.8 | The rail hangs in the wall and is still in reach |
+| Guide chapter 26, after "Stand a back cover behind each bin column" (26.12) | 4.11 | Every lid is on, which is what the step tries, and nothing has power yet |
 | When `SETUP.md` has the machine running | 4.1 to 4.4, 4.10 | They need the firmware |
 | Straight after 4.4, before the app calibrates the wall | 4.12 | It ends in a slipped motor on purpose, and the app calibrates again after one |
 
@@ -526,7 +526,7 @@ The steps are not done in the order of their numbers, because some places are sh
 - **Parts:** 1 × joint frame P-031 (`bin_frame`); the top rail's 543 mm and 216 mm pieces S-023
 - **Tools:** calipers S-034
 - **Picture:** none needed
-- **Way round:** as guide steps "Press two joint frames onto the long rail piece" (24.4) and "Press the short rail piece up into the second frame" (24.6) have it, but with the frame bare: no strut, no wire, no keeper. The long piece lies along the table's back edge, the frame's post hangs down behind it, and the frame's middle stands over the joint of the two pieces
+- **Way round:** as guide steps "Press two joint frames onto the long rail piece" (25.4) and "Press the short rail piece up into the second frame" (25.6) have it, but with the frame bare: no strut, no wire, no keeper. The long piece lies along the table's back edge, the frame's post hangs down behind it, and the frame's middle stands over the joint of the two pieces
 - **Do:** Press the frame's rib into the top slot of both rail pieces, their ends touching under its middle, until it clicks in each.
 - **Check:** It seats with no tool, and both ends are held: lift the frame and both pieces come with it. The step between the two pieces' **undersides**, where the mast cap's roller runs, read with the depth rod as in step 3.4, is **≤ 0.20 mm** `[assumed: ADR-0027, T-0252]`. Then **carry the joint once as the guide has you carry it**: lift the two pieces, one hand on each, walk a step and set them down, three times. Did the joint open, or the two ends slide apart? The guide's steps 24.6 and "Lower the rail and its three frames onto the wall" (25.2) rest on it holding `[assumed]`. Pass mark: **TH-J2i** for the step and the fit; the carrying: record only.
 - **If not:** If it does not click, or a leg cracks or turns white going in, see step 4.7's list. If the joint opens when carried, `docs` has the rail joined on the wall instead.
@@ -586,10 +586,10 @@ The steps are not done in the order of their numbers, because some places are sh
 - **Parts:** none
 - **Tools:** none
 - **Picture:** none needed
-- **Way round:** from behind, at any bin column: its back cover off, the plug in the pocket at the post's foot, where guide step "Lay each joined plug and its wires into the pocket in the post's foot" (25.11) put it. Reach round the post on the side of the lift tower, slip the wires out from behind the bars at their free ends and lift the plug out. Hold both housings, never the wires
+- **Way round:** from behind, at any bin column: its back cover off, the plug in the pocket at the post's foot, where guide step "Lay each joined plug and its wires into the pocket in the post's foot" (26.11) put it. Reach round the post on the side of the lift tower, slip the wires out from behind the bars at their free ends and lift the plug out. Hold both housings, never the wires
 - **Warning:** When the last cover goes on with every plug joined, the machine may move at once. Hands out before you close it.
 - **Do:** Pull the plug apart, put the back cover on again so that every cover is on, and in the console run `QUERY_BUTTON BUTTON=cover_loop`.
-- **Check:** Before you begin, with every plug joined and every cover on, it answers `RELEASED`. With the plug apart and every cover on it answers **`PRESSED`**: the loop is open, and no motor command starts (`docs/interfaces/ICD-03-motion.md` section 4). Join the plug, lay it back into its pocket as guide step 25.11 says, and close the cover: `RELEASED` again. Do it at each of the three posts. Pass mark: **TH-J2r**, 3 of 3. Record only: could your fingers reach round the post and work the wires in and out at all three posts, and did a bar break?
+- **Check:** Before you begin, with every plug joined and every cover on, it answers `RELEASED`. With the plug apart and every cover on it answers **`PRESSED`**: the loop is open, and no motor command starts (`docs/interfaces/ICD-03-motion.md` section 4). Join the plug, lay it back into its pocket as guide step 26.11 says, and close the cover: `RELEASED` again. Do it at each of the three posts. Pass mark: **TH-J2r**, 3 of 3. Record only: could your fingers reach round the post and work the wires in and out at all three posts, and did a bar break?
 - **If not:** *`RELEASED` with a plug apart:* that column's two wires touch each other somewhere between the plug and the joint contacts, and the machine cannot see that column's lid or back cover. **Do not run it.** Look at the two joints beside the contact and at the taped ones, then `elec`. *`PRESSED` before you begin:* a cover, a sensor or another plug is open: put that right first.
 
 ### Step 4.11 · Take both struts beside column 2 off and see whether the rail stays
