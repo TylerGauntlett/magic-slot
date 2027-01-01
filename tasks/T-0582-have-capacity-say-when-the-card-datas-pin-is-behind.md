@@ -3,13 +3,13 @@ id: T-0582
 title: Have `lock.py capacity` say when the card data's pin is behind the newest index
 lane: sys
 phase: F1
-status: todo
+status: claimed
 priority: 3
 model: opus
 depends_on: [T-0538]
 needs: none
 outputs: [meta/lock.py, meta/test_lock.py, meta/PROTOCOL.md, lanes/sys/findings/T-0582.md]
-claimed_by:
+claimed_by: R-20270101-1520-worker-T-0582
 ---
 
 ## Goal
