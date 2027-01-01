@@ -3,7 +3,7 @@
 Requested by: T-0010, extended by T-0054, brought into line with O-001 and the thresholds by T-0090; stage 2's parts brought to the register by R-20261205-0802-synth; steps 11b, 33, 34, the leak-down and the travel check added by T-0113; M3 fasteners added by T-0136; the pump hold, the board checks, the trip setting, steps 29b and 35 to 39 and the bench's sensor (S-049) added by T-0161; step 40 (rail readings) added by T-0146; the switch sort (41), the ride test (42), the cover loop (43, 44), the meter check at the jack, the low-current press count and the homing speed ceiling added by T-0234; register rows named, the reuse of the cover parts and the place of the press count settled by T-0277; the cover loop's marks for a 15 mm lift at each cover's own place, the 12 mm/s ceiling, step 41's 6.0 floor, step 45 (the cart plate) and the head's supports by T-0288; step 45 brought to the bridge's settled grip (nothing is drilled) and step 39 (c), the lift's push at a stall, by T-0344; steps 46 to 48 (the reach belt's weight, note and clamp), the head's own screws and the look at the clamp's ribs in the slicer by T-0411; the lift's limit at 5.8 kg, the bought lift parts read before the root block is printed (49), the machine's own sensor file and the tray switches (50), the bare tray floor (51), the restart's time (52), the floor over the track motor (53), the mast loop (54) and a stop with a card held (55) by T-0239; the touch at a pile's edge (11c), added by T-0488, taken out by T-0522; the pile off its middle (58) by T-0525; the head weighed with and without its air tube (18) and the tube's clip by T-0589; the handle and the check of the plunger's stop (setup H) by T-0568 · Status: requested
 
 Stages: stage 1 (hand rig) waits on bought parts (O-003, the one order) and on printed parts: the pick head and its
-posts are drawn (T-0060), the test pocket (T-0528) and the handle (T-0568) too, the lip inserts are not. Stage 2 (lift rig) waits on bought parts
+posts are drawn (T-0060), the test pocket (T-0528), its lip inserts (T-0579) and the handle (T-0568) too. Stage 2 (lift rig) waits on bought parts
 (O-003), on its printed parts and on a cycle script. Tyler places one order for everything, at the order point
 (ADR-0023); the lines this page needs are its bench subset, marked ⚑ in `human/orders/order-03-one-order.md`.
 
@@ -75,15 +75,17 @@ Already yours:
 | 120 unsleeved bulk cards you do not care about: at least 20 visibly curled, 20 new from a pack, 20 well played | Non-foil; note it if any are foil |
 
 Printed (PLA, on the A1). The head and posts are drawn (T-0060: `cad/parts/pick_head.py`, `pick_head_plunger.py`,
-`pick_head_mount.py`, `peel_post_2.py`, `peel_post_2_5.py`, `peel_post_3.py`), the pocket (T-0528: `rig_pocket.py`, two on plate B7) and the handle (T-0568: `rig_handle.py`, on the same plate); the lip inserts are not. The names are
+`pick_head_mount.py`, `peel_post_2.py`, `peel_post_2_5.py`, `peel_post_3.py`), the pocket (T-0528: `rig_pocket.py`, two on plate B7), the pocket's lip inserts
+(T-0579: `rig_lip_0.py`, `rig_lip_0_5.py`, `rig_lip_1.py`, two of each) and the handle (T-0568: `rig_handle.py`), all on the same plate. The names are
 this page's and may change when `cad` issues its print plan. **Supports** (`lanes/qa/supports.md`, whose limits are
 `[assumed]`): turn them on in the slicer for `pick_head` (a thin flange between its walls, 9 mm up) and
 `pick_head_plunger` (the feet of its two post legs, 3.3 mm up, and two edges under its hub), and clear every scrap from the
 plunger's sliding faces before step 1. `pick_head_mount` prints without supports, on its wide face, clamp up, as its file
-lies. The three posts need none, and neither do the pockets and the handle: the handle stands on its stop face, as its file lies.
+lies. The three posts need none, and neither do the pockets, the inserts and the handle: the handle stands on its stop face and an insert on its foot, as their files lie.
+**Pockets from before T-0579 have no slot in the rear wall** and take no insert: print both again.
 
 **Do not print the head yet: wait until T-0606 has merged** (its file in `tasks/` then says `status: done`), or you print it twice. T-0600 has changed the plate's clip, and T-0606
-brings this page into line with it. The pockets and the handle (plate B7) need not wait.
+brings this page into line with it. The pockets, the inserts and the handle (plate B7) need not wait.
 **Print `pick_head`, `pick_head_plunger` and `pick_head_mount` from one build, made after T-0586** (merged 2026-12-31). Since then the plate has
 the clip that holds the air tube; older ones also lack the belt clamp's ribs (T-0408), and the three pieces' stop for the plunger moved.
 **A cage, plate or plunger from before T-0557 (merged 2026-12-30) is no use here, not even one of the three with two newer ones**: an old plunger runs on to 5 mm, and an old cage leaves the fitting no room. Setup H's check finds an old plunger; for the cage go by the run you took the files from.
@@ -106,7 +108,7 @@ preview with the results: `cad` then draws wider ribs.
 | Pick head: M5 cup mount on a sprung plunger, switch seat, tube and wire exit | P-003 | "Head geometry" below gives `cad` its numbers. `pick_head_mount` twice, see above |
 | Peel-post inserts, 3 variants: post tips 2, 2.5 and 3 mm behind the relaxed cup lip, 34 mm apart (T-0482) | P-004 | Swap without tools. Longest post = shortest set-back: 13, 12.5 and 12 mm long with the peg; mark each pair as it comes off the bed |
 | Test pocket for a stack of 100 cards (63.5 × 88.9 mm design card), open top, with the machine's 30° lead-in round the mouth | P-005 | `rig_pocket`, plate B7: print 2. **Stage 1:** steps 5 to 8. **Stage 2:** 10 to 17, 21, 22, 27 to 29, 32, 33 and 58, nearly all on the shuttle (P-009). **One of the two must come free of the shuttle**: step 11b tapes it down by itself. Its long sides may stand at most 40 mm from its middle (step 11b) |
-| Pocket-mouth lip inserts, 3 variants: none, 0.5 mm and 1.0 mm overhang | P-006 | |
+| Pocket-mouth lip inserts, 3 variants: none, 0.5 mm and 1.0 mm overhang | P-006 | `rig_lip_0`, `rig_lip_0_5`, `rig_lip_1`, plate B7: print 2 of each, one per pocket. Round dents in the back tell them apart: **no dent, no lip; one dent, 0.5 mm (the machine's own lip); two dents, 1.0 mm**. **In:** from outside into the slot in the pocket's short wall, dents outward, foot down, until both ears lie against the wall; then a strip of tape across the back, short of the corners. Run a fingertip up and down the inside: it must feel flush. **Out:** cards out, tape off, push from inside. **Never use a pocket with its slot empty.** Both pockets get the same insert, and their slots point the same way |
 | Hand handle that holds P-003 | P-007 | `rig_handle`, plate B7: print 1. Stage 1 only. Its lower end stands in for the machine's reach carriage: **the plunger stops against it**, after 4.0 mm |
 | Ride strip for step 42: two printed bars, each about 100 × 10 × 3 mm, with a 1.0 mm × 45° lead-in along both edges of one end face (finding T-0228) | — | **Not drawn, no P- number yet** (proposed to `cad` by T-0234). Until it is, file the lead-in on two offcuts of any flat print and measure it with the calipers |
 
@@ -255,7 +257,7 @@ check again.
    a vacuum rating `[verified: lanes/bom/findings/T-0077.md]`, so this is the only check that the tube holds.
 5. Fit the **2.5 mm** posts, the pair the machine is drawn with. The tip does not stand under its peg but 2 mm to one side: turn both so that
    the tips point **away from the cup**, and check with the ruler that they are 34 mm apart, middle to middle (26 means that both are the
-   wrong way round). Stack 100 cards face down in a pocket, no lip insert.
+   wrong way round). Put the insert **without** a lip (no dent) into both pockets. Stack 100 cards face down in one of them.
 6. One pick: valve in "grip"; press the cup on the top card until the switch trips; lift 50 mm; hold 2 s; move over
    the second pocket; lower; valve to "vent"; lift. Count the cards that moved. Do it 100 times, refilling from the
    second pocket when the first runs low.
@@ -263,7 +265,7 @@ check again.
    After the first 100, before you touch the head: **does the clip still hold the tube?** Is the tube down in the channel over the clip's whole length, and how far is the mark from the clip's front end (mm)?
    If it came out or moved more than 0.5 mm, write that down and set it again as in H before you go on: half a millimetre changes the push at the trip by about 20 g `[derived from assumed: finding T-0586]`.
 8. If there was any double or drop, repeat steps 6 and 7 with the other posts: after **doubles** the 2 mm posts first (they can bend the card
-   harder, but let it hang lower), after **drops only** the 3 mm posts first (they pull at it less). Then the best post with each lip insert. Stop when one combination gives 100 picks with no double and no drop.
+   harder, but let it hang lower), after **drops only** the 3 mm posts first (they pull at it less). Then the best post with each lip insert, the same one in both pockets. Stop when one combination gives 100 picks with no double and no drop.
 9. Photograph the face and back of the 10 most-handled cards under the lamp at a low angle, beside 10 untouched cards.
 18. **Head contact force, with the air tube and without.** One weighing: the kitchen scale under the cup, pump off. Press the head down slowly until the switch trips
     and read the scale at that moment. Then press until the plunger stops hard against the handle's face (4 mm) and read it again **just as it stops**: past that the scale shows your hand, not the spring. Three times each.
