@@ -393,6 +393,11 @@ is in [`human/calls/CALLS.md`](calls/CALLS.md).
 | **C-2671** | What turns the new job red (T-0548) | Over 3 sound sets refused, over 10 displaced ones taken, or over 3 places past 1.45 mm, of 100; loosened from 3 taken after the first run | Keep 3 taken: red today for two sets whose places are good | Three constants in `real_eval.py` |
 | **C-2672** | How the Pi's jumper wires go into a lever connector (T-0591) | Folded in three, like the same wire elsewhere | In half, which the maker's fine-stranded range may allow: two folds fewer on six ends | One step in the guide and one row in the ADR |
 | **C-2673** | What the bench pulls (T-0591) | Only the cover loop's wire, in three; it stands for the jumpers, which have the same copper | Pull a jumper as well, or a 26 AWG lead in half, which no bench step tries (the guide's own pull in step 6.7 does) | One sentence on B-002 |
+| **C-2674** | The time limit of `cad / build` (T-0577) | 50 min, 15.9 over the slowest green run | 45, the least the task allows; at the present growth it would be reached sooner | One number in `cad.yml`. A hung run holds a runner 15 min longer than before |
+| **C-2675** | Workers for the cad tests (T-0577) | Four, on two jobs' evidence | Stay at two, and only raise the limit | One digit in `cad.yml` |
+| **C-2676** | The tube's cut length (T-0587) | 2.1 m, a round figure 50 mm over the computed 2,050; it is shortened at the tee when it lies (guide step 17.9) | 2,050 mm exactly | One number in five places; the roll has 28 m to spare |
+| **C-2677** | Which wire pieces the pairs come from (T-0587) | A new cutting table that keeps nine pieces and 100 mm over in each | A tenth piece at $1.45 and the old order | One table and one register row |
+| **C-2678** | B-002's coil on the bench (T-0587) | Lengthened to 2.1 m with the machine's | Leave it at 2.0 m, since the timing hardly changes | Two lines of the page |
 
 <!-- calls:previous -->
 The run before: C-2616 to C-2657, in [`human/calls/CALLS.md`](calls/CALLS.md).

@@ -35,7 +35,7 @@ Delivered by O-003 (its bench subset, ⚑):
 | Push-in fitting, #10-32 thread to 4 mm (5/32 in) tube, SMC KQ2H03-32A | S-090 | 2 | Into the valve's two ports, snug by hand and a little more: its maker allows 9 in-lb (1 N·m) at most |
 | Vacuum sensor with plugs, SparkFun Qwiic MicroPressure SEN-16476 (MPRLS), I2C address 0x18 | S-049 | 1 | **The machine's own sensor** (ADR-0019), so the bench tests the part that is built in. Its port takes tube of 2.5 mm inside diameter, as S-011 is `[verified in ADR-0019]`. No soldering |
 | Qwiic to female-socket cable, 4-pin, 150 mm | S-050 | 1 | The sensor to the Pi's pins, no breadboard. S-049 and S-050 are machine lines of O-003, both in the bench subset (⚑) since T-0231. The Adafruit board S-010, if it was ordered, does the same job wired by the same pad names, after soldering its header |
-| Polyurethane tube, 4 mm outside, 2.5 mm inside | S-011 | 1 reel | 2.0 m is used |
+| Polyurethane tube, 4 mm outside, 2.5 mm inside | S-011 | 1 reel | 2.1 m is used |
 | Push-in fitting, M5 thread to 4 mm tube (SMC KQ2H04-M5A) | S-012 | 2 | Screws into the cup. Holding vacuum is `[assumed]`; step 4 shows it |
 | Soft silicone tube, 3 mm inside, 1 m | S-013 | 2 | Sleeves, to join a tube to a port it does not fit |
 | Push-in tee for 4 mm tube (SMC KQ2T04-00A) | S-014 | 1 | The splitter, if the pump and valve ports take the 4 mm tube |
@@ -181,8 +181,8 @@ or a wire whose colour the label does not name: connect nothing, photograph the 
 
 **E. Valve**: one wire, either of the two, to −. Leave the other free: touching it to + switches the valve. That is your "release" key.
 
-**F. Air.** Pump inlet (the port that sucks) → valve `IN`, valve `OUT` → splitter → 2.0 m of S-011 → S-012 → cup. The sensor goes on the splitter's third
-leg: a short length of S-011 pushes straight onto S-049's port. Leave the 2 m tube coiled; do not shorten it (the
+**F. Air.** Pump inlet (the port that sucks) → valve `IN`, valve `OUT` → splitter → 2.1 m of S-011 → S-012 → cup. The sensor goes on the splitter's third
+leg: a short length of S-011 pushes straight onto S-049's port. Leave the 2.1 m tube coiled; do not shorten it (the
 machine's tube is that long). Use the push-in tee S-014 where the 4 mm tube fits a port, a barbed tee from S-031 and
 a sleeve of S-013 where it does not.
 
@@ -1112,7 +1112,7 @@ Added by T-0239. Steps 52 and 53 need the flashed board (setup J to L) and no li
     - *The chain in your hand* (S-083), before anything goes in, by the calipers: a link's outside, height × width (10 × 13 mm expected), and ten links' length ÷ 10, the pitch (16.7 expected). Take it down to 13 links; from the pin of
       one end link to the pin of the other, laid straight: **180.5 to 188 mm** `[derived from CAD: finding T-0445, 183.7 drawn and the room its foot has either way]`. Shorter, and it is pulled tight with the lift up; longer, and its bend meets the end cap.
     - *Fill it.* One wire of the motor cable S-064 (the reach motor's) by the calipers: **1.45 mm or less** leaves the ten per cent of play its maker asks for, 1.51 only five `[derived: ICD-02 section 4]`. Press the tube S-011 first, then the cable's four wires and three pairs
-      of S-068 side by side, not twisted, through the slits into all 13 links (guide step 16.4). Use the machine's own: motor cable as bought, and the pairs `W11`, `W12` (1,900 mm) and `W13` (2,050 mm) cut as the guide's step 0.1 says, so that they go into the machine afterwards. Did all go in? Do they slide when you bend the chain? Did a slit tear a wire's skin?
+      of S-068 side by side, not twisted, through the slits into all 13 links (guide step 16.4). Use the machine's own: motor cable as bought, and the pairs `W11`, `W12` (1,900 mm) and `W13` (2,150 mm) cut as the guide's step 0.1 says, so that they go into the machine afterwards. Did all go in? Do they slide when you bend the chain? Did a slit tear a wire's skin?
     - *Tie it.* The reach motor mount (P-029) on the carriage, its tongue down; the foot (P-035) on the base, its plate **30 mm** from the tongue, on the side away from the column, front to back in line with it. With the lift at its lowest the tongue's lower end is
       about 9 mm **below** the level of the foot's mouth, and with the lift at the top about 132 mm above `[derived: ICD-02 section 4]`. Two cable ties (S-076) at each end, as guide steps 16.5 and 16.9. Lead the cables up **in front of** the chain to the carriage, not behind the mount (steps 16.6 and 16.8).
     - *Run it.* The lift by hand first, end to end. Then the full stroke at 10 mm/s five times, then **500 times** at 50 mm/s and 300 mm/s² (about 50 minutes with the stops).

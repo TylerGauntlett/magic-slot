@@ -40,6 +40,18 @@ def section(text, name):
     return m.start(), m.group(0)
 
 
+def head_rules():
+    """The rules that read the way from the cable post to the cup (T-0587), by themselves, so that `self_test_head()` can ask them again."""
+    H, pair = CR.head(), CR.head_pair(1.3)
+    edge = min((abs(p[0] - H.S.FLAT_W / 2), p[1]) for p in H.loop(H.R.HEAD_Y[1]) if p[1] > H.CROSS_Y)[1]
+    return [
+        ("beam loop, section 4", "4", rf"^\| Beam loop, R {NUM} .*over the flat's right edge at y {NUM}, across at y {NUM} between its two screws to X −{NUM}, .*"
+         rf"\| {NUM} mm of tube from the post to the fitting's mouth, {NUM} mm more to its stop; the pair {NUM} mm from the post to the switch's lugs",
+         (H.LEG_X, edge, H.CROSS_Y, H.LEG_X, CR.head_way(), H.kq2.TUBE_IN, sum(mm for _, mm in pair)), 1),
+        ("air tube, section 4", "4", rf"^\| Vacuum tube, tee to cup .*\| {NUM} mm at ×1\.3, {NUM} mm to cut", CR.tube_cut(), 0),
+        ("cup switch, section 4", "4", rf"^\| Cup switch [^|]*\|[^|]*\| {NUM} mm \| \**{NUM} mm", CR.cut_lengths()["cup switch"], 0)]
+
+
 def rules():
     """[(name, section, pattern, (expected, ...), decimals)]"""
     cut = CR.cut_lengths()
@@ -51,15 +63,14 @@ def rules():
     # Section 4, "Wire lengths, board to part": the figure at x1.3 and the length to buy or cut
     for row, wire in (("Track motor X ", "track motor X"), ("Lift motor Z ", "lift motor Z"),
                       ("Wall-end switch", "wall-end switch"), ("Reach motor Y ", "reach motor Y"),
-                      ("Y home switch ", "Y home switch"), ("Z home switch ", "Z home switch"), ("Cup switch ", "cup switch")):
+                      ("Y home switch ", "Y home switch"), ("Z home switch ", "Z home switch")):
         add(f"{wire}, section 4", "4", rf"^\| {row}[^|]*\|[^|]*\| {NUM} mm \| \**{NUM} mm", *cut[wire])
     # Section 4, the two chains' rows: ends, lanes, radius and length as cad draws them (T-0422)
     add("track loop, section 4", "4", rf"^\| Track loop, .*fixed end at x {NUM}, y {NUM}\b.*moving end at X \+{NUM} from the mast, y {NUM}\b"
         rf".*\| {NUM} mm of 10 × 10 mm chain, R {NUM} as drawn", *CR.TRACK_FIXED[:2], *CR.TRACK_MOVING[:2], CR.TRACK_CHAIN, CR.TRACK_R, dp=1)
     add("mast loop, section 4", "4", rf"^\| Mast loop, .*fixed end at X \+{NUM}, y {NUM}, z {NUM}\b.*moving end at X \+{NUM}, b − {NUM}\b"
         rf".*\| {NUM} mm of 7 × 7 mm chain, R {NUM};", *CR.MAST_FIXED, CR.MAST_MOVING[0], -CR.MAST_MOVING[2], CR.MAST_CHAIN, CR.MAST_R, dp=1)
-    add("beam loop, section 4", "4", rf"^\| Beam loop, R {NUM} .*\| {NUM} mm of cable", CR.BEAM_R, dict(CR.runs(1.3)[-1][1])["beam loop"], dp=1)
-    add("air tube, section 4", "4", rf"^\| Vacuum tube, tee to cup .*\| {NUM} mm at ×1\.3, {NUM} mm to cut", *CR.tube_cut())
+    out += head_rules()
     add("X home switch's lugs, section 2", "2", rf"^\| X home switch .*its lugs at \(X −{NUM}, Y {NUM}, Z {NUM}\)",
         -CR.X_HOME[0], CR.X_HOME[1], CR.X_HOME[2], dp=2)
     for label, wire in (("W03 XM", "track motor X"), ("W04 ZAM", "lift motor Z"), ("W05 YM", "reach motor Y")):
@@ -225,6 +236,24 @@ def self_test_way():
     return tried
 
 
+def self_test_head(text):
+    """Leave out each stretch from the cable post to the cup, one at a time and then all of them (as until T-0587), and require the air tube's row, or the
+    cup switch's, to be named. Returns how many were tried."""
+    tried = 0
+    for name, rule in (("head_tube", "air tube, section 4"), ("head_pair", "cup switch, section 4")):
+        whole = getattr(CR, name)
+        for k in (*range(len(whole(*(1.3,) * (name == "head_pair")))), None):
+            setattr(CR, name, lambda *f, k=k, whole=whole: [(n, 0.0 if k in (i, None) else mm) for i, (n, mm) in enumerate(whole(*f))])
+            try:
+                named = compare(text, head_rules())[0]
+            finally:
+                setattr(CR, name, whole)
+            if not any(p.startswith(rule) for p in named):
+                raise SystemExit(f"check_icd02 --self-test: {name}() without stretch {'any' if k is None else k + 1} went unnoticed")
+            tried += 1
+    return tried
+
+
 def main(argv):
     text = ICD.read_text()
     todo = rules()
@@ -234,6 +263,7 @@ def main(argv):
     problems += CR.channel_problems(text)      # section 6's channel table against the routes and cad's widths (T-0289)
     problems += CR.way_problems()              # the cables' way on the cart is clear of what cad draws (T-0422)
     problems += CR.home_wire_problems() + CR.lift_way_problems()   # and on the lift, at every height (T-0443)
+    problems += CR.head_problems()             # and it ends on the tube as cad lays it on the beam's flat (T-0587)
     problems += CR.plug_problems()             # a plug left apart, or half in, must read as an open loop (T-0362)
     problems += [f"section 7, the closed machine: no longer true that {name}" for name, ok in BA.verdicts() if not ok]   # T-0300
     if problems:
@@ -245,6 +275,7 @@ def main(argv):
         print(f"check_icd02 --self-test: {self_test(text, todo)} figures changed one at a time, every one caught")
         print(f"check_icd02 --self-test: {self_test_channels(text)} changes to the cover loop's channels, every one caught")
         print(f"check_icd02 --self-test: {self_test_way()} parts put in the cables' way on the cart, every one caught")
+        print(f"check_icd02 --self-test: {self_test_head(text)} times a stretch between the cable post and the cup left out, every one caught")
     return 0
 
 
