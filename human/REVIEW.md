@@ -379,6 +379,11 @@ is in [`human/calls/CALLS.md`](calls/CALLS.md).
 | **C-2742** | Where the lip insert sits (T-0579) | A slot through the whole height of the rear wall, filled by a piece of wall | A window under the lead-in with a plug (T-0528's proposal): the slope stays one piece, but a bridge and a level seam lie in the card's way | Two pockets and six inserts again, about 100 g |
 | **C-2743** | What holds an insert (T-0579) | A strip of tape across the back | A snap or a sliding groove: no tape, but a fit nobody has measured and a notch in the slope | Six small prints, and the pockets if the slot changes |
 | **C-2744** | How many inserts (T-0579) | Two of each, so the card is also laid down past the lip, as in the machine | One of each, in the pocket that is picked from | None: print fewer |
+| **C-2745** | Who acts on newer card data (T-0582) | The synthesizer makes one `fw` task; workers and reviewers only copy the line | Whoever sees the line first moves the pin, a few days sooner, at the risk of two sessions doing it | One paragraph in `meta/PROTOCOL.md` |
+| **C-2746** | The open-loop line, which has no chapter to name (T-0583) | It ends at "a wire or a contact may be broken." | Point to chapter 8, which only repeats the same three checks | One sentence in `app.js` and ICD-04, one row in `NAMED` |
+| **C-2747** | How closely a message points (T-0583) | The chapter's number and what it is about in plain words | Quote the section's title too: quicker to find in the long chapter 8, but two more lines on the machine's small screen | The same sentences in three files |
+| **C-2748** | `sensor_failed` says "which plugs at the Pi can be reached" (T-0583) | The Pi's plugs only, which is all chapter 8 covers | "Which plugs can be reached", as before | One sentence in three files |
+| **C-2749** | Whether the new text on a broken cover loop holds the order point (T-0617) (reviewer) | Yes: it is written before the second cold read and the pin | After the pin: one task fewer before the order point, but the guides would have to be pinned again | Two `depends_on` lines |
 
 <!-- calls:previous -->
 The run before: C-2703 to C-2737, in [`human/calls/CALLS.md`](calls/CALLS.md).
