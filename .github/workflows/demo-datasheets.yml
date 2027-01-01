@@ -68,6 +68,7 @@ jobs:
           find sf -iname '*.brd' -exec cp {} out/sen16476/board.brd.xml \; 2>/dev/null || true
           for f in out/*.pdf; do
             [ -s "$f" ] || continue
+            head -c 1024 "$f" | grep -aq '%PDF' || { echo "::warning::$f is not a PDF: its site sent something else"; rm -f "$f"; continue; }
             file "$f"; pdfinfo "$f" || true
             b=$(basename "$f" .pdf)
             pdftoppm -r 200 -png "$f" "out/$b"
