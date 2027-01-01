@@ -3,7 +3,7 @@ id: T-0578
 title: Have B-002 try the machine's 0.5 mm separator lip once even when the picks without a lip all passed
 lane: qa
 phase: F1
-status: claimed
+status: review
 priority: 3
 model: opus
 depends_on: [T-0528]
