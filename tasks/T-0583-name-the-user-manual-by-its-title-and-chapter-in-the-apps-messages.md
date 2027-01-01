@@ -3,13 +3,13 @@ id: T-0583
 title: Name the user manual by its title and chapter in the app's stop messages
 lane: app
 phase: F1
-status: todo
+status: claimed
 priority: 3
 model: opus
 depends_on: [T-0542]
 needs: none
 outputs: [software/app/web/app.js, software/app/wireframes.html, software/app/test_app_in_browser.py, lanes/docs/test_check_guides.py, lanes/app/findings/T-0583.md]
-claimed_by:
+claimed_by: R-20270101-1525-worker-T-0583
 ---
 
 ## Goal
