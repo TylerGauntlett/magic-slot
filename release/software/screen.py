@@ -22,6 +22,7 @@ import signal
 import subprocess
 import sys
 import time
+import urllib.parse
 import urllib.request
 from pathlib import Path
 
@@ -33,6 +34,10 @@ CHECKED = Path.home() / "card-catalog" / "motors-checked"      # card-catalog.se
 SCALE = 2                       # 720 × 1280 pixels shown as 360 × 640, a phone's layout (wireframes, "Panel")
 PANEL_WAIT_S = 10               # the panel's driver may come up after this unit [assumed: how late the driver is; settled by the first build]
 ASK_S = 1                       # between two questions whether the service answers
+# The machine needs no internet and its browser asks nobody for anything (T-0575). By itself Debian's Chromium asks Google for up to six things at
+# a start, --disable-background-networking or not, and what it asks differs between builds. So no list of things to switch off, but one rule: every
+# name other than the service's own is unknown to the browser, which then asks nobody where it is.
+NAMES = f"MAP * ~NOTFOUND, EXCLUDE {urllib.parse.urlsplit(URL).hostname}"
 BINDING = "machineBacklight"    # the name app.js calls
 
 
@@ -94,7 +99,8 @@ class Browser:
             [*shlex.split(os.environ.get("CARD_CATALOG_BROWSER", "/usr/bin/chromium")), "--remote-debugging-pipe",
              f"--user-data-dir={profile}", "--kiosk", "--ozone-platform=wayland",
              "--no-first-run", "--noerrdialogs", "--disable-infobars", "--disable-pinch", "--overscroll-history-navigation=0",
-             "--disable-features=Translate", "--disable-sync", "--disable-component-update", "--disable-background-networking",
+             "--disable-features=Translate", f"--host-resolver-rules={NAMES}", "--disable-sync",
+             "--disable-component-update", "--disable-background-networking",
              "--password-store=basic", f"--disk-cache-size={20 << 20}", page], pass_fds=(3, 4))
         for fd in (3, 4, its_in, its_out):
             os.close(fd)
