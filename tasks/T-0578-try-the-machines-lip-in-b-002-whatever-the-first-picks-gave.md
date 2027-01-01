@@ -3,13 +3,13 @@ id: T-0578
 title: Have B-002 try the machine's 0.5 mm separator lip once even when the picks without a lip all passed
 lane: qa
 phase: F1
-status: todo
+status: done
 priority: 3
 model: opus
 depends_on: [T-0528]
 needs: none
 outputs: [human/bench/B-002-pick-rig.md, lanes/qa/findings/T-0578.md]
-claimed_by:
+claimed_by: R-20270101-1838-worker-T-0578
 ---
 
 ## Goal
@@ -24,10 +24,10 @@ Every bin of the machine has a 0.5 mm lip on each pocket's rear wall. B-002 step
 
 ## Acceptance criteria
 
-- [ ] Stage 1 asks for 100 picks with the best post and the 0.5 mm lip on the wall the machine has it on, also when everything passed without; the page says which reading then decides TH-P9.
-- [ ] The results table has a place for that reading, and TH-P9 in `thresholds.md` says the same as the page. The pass mark itself does not move, or the finding says why.
-- [ ] The page says what to do when the picks pass without the lip and fail with it (which part changes, and who draws it).
-- [ ] `release checks` and `board` pass. Finding with evidence tags, Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
+- [x] Stage 1 asks for 100 picks with the best post and the 0.5 mm lip on the wall the machine has it on, also when everything passed without; the page says which reading then decides TH-P9.
+- [x] The results table has a place for that reading, and TH-P9 in `thresholds.md` says the same as the page. The pass mark itself does not move, or the finding says why.
+- [x] The page says what to do when the picks pass without the lip and fail with it (which part changes, and who draws it).
+- [x] `release checks` and `board` pass. Finding with evidence tags, Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
 
 ## Out of scope
 

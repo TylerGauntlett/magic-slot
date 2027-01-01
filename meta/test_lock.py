@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Tests for lock.py: stale locks (T-0078, T-0107, T-0211), orphans and resuming (ADR-0028), the review cap, run ids, model tiers, and
-bookkeep.py's pointer rows (T-0401), the previous synthesizer's merge (T-0250) and red scheduled runs (T-0457). No network: GitHub is faked.
+bookkeep.py's pointer rows (T-0401), the previous synthesizer's merge (T-0250), red scheduled runs (T-0457) and the
+card data's pin (T-0582). No network: GitHub is faked.
 
 Run: python3 meta/test_lock.py
 """
@@ -17,7 +18,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import bookkeep  # noqa: E402
 import lock  # noqa: E402
 
-REAL_SCHEDULED = lock.scheduled_workflows  # setUpModule replaces it
+sys.path.insert(0, str(lock.board.ROOT / "lanes" / "fw"))
+import index_pin  # noqa: E402
+
+REAL_SCHEDULED = lock.scheduled_workflows  # setUpModule replaces both
+REAL_CARD_DATA = lock.card_data_pin
 
 
 def setUpModule():
@@ -25,6 +30,7 @@ def setUpModule():
     for p in (mock.patch.object(lock, "pending_reviews", lambda: 0),
               mock.patch.object(lock, "try_api", lambda path: None),       # no test may reach GitHub
               mock.patch.object(lock, "scheduled_workflows", lambda root=None: []),
+              mock.patch.object(lock, "card_data_pin", lambda tasks: []),
               mock.patch.dict(lock.LIMITS, {"synth_first_at_reviews": 12})):
         p.start()
         unittest.addModuleCleanup(p.stop)
@@ -471,6 +477,75 @@ class RedSchedules(unittest.TestCase):
             with mock.patch.object(lock.board, "ROOT", Path(tmp)):
                 self.assertEqual(lock.tasks_naming(777), ["T-0999 (todo)"])
                 self.assertEqual(lock.tasks_naming(77), [])
+
+
+class CardDataPin(unittest.TestCase):
+    """T-0582: `capacity` says when newer card data is published than the Pi installs, and which task moves the pin."""
+    PIN, NEW = "index-20990101", "index-20990205"
+
+    def capacity(self, published, pin=PIN, tasks=(), **broken):
+        """published: the release tags GitHub lists, or None for no answer. tasks: (id, status, outputs, text)."""
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "versions.env").write_text(f"GUIDE_TAG=guide-20991231\nINDEX_TAG={pin}\n")
+            board_tasks = {}
+            for tid, status, outputs, text in tasks:
+                (root / f"{tid}.md").write_text(text)
+                board_tasks[tid] = {"id": tid, "status": status, "outputs": outputs, "_path": f"{tid}.md", "lane": "fw"}
+            self.asked = []
+
+            def github(path):
+                self.asked.append(path)
+                return None if published is None else [{"tag_name": t, "draft": False} for t in published]
+
+            patches = [mock.patch.object(lock, "card_data_pin", REAL_CARD_DATA), mock.patch.object(lock, "try_api", github),
+                       mock.patch.object(index_pin, "VERSIONS", root / broken.get("versions", "versions.env")),
+                       mock.patch.object(index_pin, "download", lambda url: self.fail("a second way to GitHub")),
+                       mock.patch.object(lock.board, "ROOT", root), mock.patch.object(lock.board, "load", lambda: (board_tasks, [])),
+                       mock.patch.object(lock, "candidates", lambda *a, **k: [])]
+            if "check" in broken:
+                patches.append(mock.patch.object(index_pin, "check", broken["check"]))
+            with contextlib.ExitStack() as stack:
+                for p in patches:
+                    stack.enter_context(p)
+                code, out = run(["capacity"], [], {})
+        self.assertEqual(code, 0)
+        self.assertIn("NEXT:", out)  # whatever the look at the pin says, the run still learns what to fire
+        return [line for line in out.splitlines() if "CARD DATA" in line]
+
+    def test_the_newest_pin_prints_nothing(self):
+        self.assertEqual(self.capacity([self.PIN, "index-20981201", "guide-20991231"]), [])
+        self.assertEqual(self.asked, ["releases?per_page=100&page=1"])
+
+    def test_a_pin_behind_names_both_tags(self):
+        line, = self.capacity([self.NEW, self.PIN])
+        for part in (self.PIN, self.NEW, "no open task moves the pin yet"):
+            self.assertIn(part, line)
+
+    def test_a_pin_behind_names_the_open_task_that_moves_it(self):
+        env = ["release/firmware/versions.env"]
+        line, = self.capacity([self.NEW, self.PIN], tasks=[
+            ("T-0901", "todo", env, "Look at INDEX_TAG."),
+            ("T-0902", "blocked", env, f"Move the pin to {self.NEW}."),
+            ("T-0903", "done", env, "Moved INDEX_TAG."),
+            ("T-0904", "dropped", env, "Move INDEX_TAG."),
+            ("T-0905", "todo", env, "Pin a newer Moonraker."),
+            ("T-0906", "todo", ["meta/lock.py"], "Say when INDEX_TAG is behind.")])
+        self.assertTrue(line.endswith("the pin is for T-0901 (todo), T-0902 (blocked)"), line)
+
+    def test_what_could_not_be_checked_is_said_and_stops_nothing(self):
+        def crash(*a):
+            raise KeyError("index_pin.py changed\nunder us")
+
+        for why, line in (("no answer", self.capacity(None)),
+                          ("not among the published", self.capacity([self.NEW])),
+                          ("pins no index", self.capacity([self.NEW], pin="")),
+                          ("FileNotFoundError", self.capacity([self.PIN], versions="gone.env")),
+                          ("KeyError", self.capacity([self.PIN], check=crash))):
+            with self.subTest(why):
+                self.assertEqual(len(line), 1)
+                self.assertIn("not checked", line[0])
+                self.assertIn(why, line[0])
 
 
 class ScheduledWorkflows(unittest.TestCase):
