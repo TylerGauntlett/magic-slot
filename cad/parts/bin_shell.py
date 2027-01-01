@@ -1842,7 +1842,7 @@ PUMP_ROUND = (24.0, 27.0)     # mm it is round from end to end, no flat under it
 PUMP_FEET = [(253.5, 20.0), (271.5, 20.0), (253.5, 55.0), (271.5, 55.0)]   # bin x, y: rubber feet, two under the motor (y 12.5 to 31.5), two under the head
                               # (y 31.5 to 63), each whole under its round and touching it on the plastic between the two seals. It lies between them as in a V (T-0566)
 FOOT_SEAT = (8.8, 12.4, 1.5)  # mm collar inside and outside diameter, depth: the 8 mm foot (S-072) with 0.4 a side [assumed fit]
-PUMP_UP = 5.0                 # mm the pump's lowest line over the floor (RK-11, T-0089)
+PUMP_UP = 6.0                 # mm the pump's lowest line over the floor: RK-11 asks 5 (T-0089); 6 keeps the suction port, 9 over the axis, in line with its tube, which clears the deck's rib by 0.5 (T-0566)
 FOOT = (8.0, 4.0, 1.0)        # mm the rubber foot across and tall [verified: https://www.adafruit.com/products/550, 2026-12-11], its round-off [assumed] (cad/bought/bumper_foot.py)
 STRAPS = [((295.0, 335.0), (100.0, 122.0)), ((357.2, 387.8), (106.9, 115.1))]   # places of the valve and the tee on base 2's deck [derived: T-0089];
                               # 6 mm further back since T-0456, so that the coil below has the deck's front edge.
@@ -2521,8 +2521,8 @@ def joint_contacts():
 
 
 def foot_pad(x, y):
-    """mm of plastic under the foot at bin x, y, so that the round-off of its top just touches the round pump (T-0566): 3.97 under the motor,
-    2.30 under the thicker head. So the pump lies level, its lowest line PUMP_UP over the floor. With a sharp-edged foot it lies 0.4 higher."""
+    """mm of plastic under the foot at bin x, y, so that the round-off of its top just touches the round pump (T-0566): 4.97 under the motor,
+    3.30 under the thicker head. So the pump lies level, its lowest line PUMP_UP over the floor. With a sharp-edged foot it lies 0.4 higher."""
     r = PUMP_ROUND[0 if y < PUMP_AT[1] else 1] / 2
     d, tall, rnd = FOOT
     drop = math.sqrt((r + rnd) ** 2 - (abs(x - PUMP_AT[0]) - d / 2 + rnd) ** 2) - rnd        # the pump's axis over the foot's top

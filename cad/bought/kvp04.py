@@ -26,7 +26,7 @@ BARB = (4.65, 2.9, 1.4)          # mm OUT's ring near its end: diameter, from wh
 BORE = 2.8                       # mm both ports' bore        [assumed] scaled off DRAWING
 REAR = (6.0, LENGTH - BODY_L)    # mm the boss behind the motor: diameter [assumed] scaled off DRAWING; length [derived] (1.7 on DRAWING)
 SEALS = ((4.0, 1.1), (10.4, 1.1))        # mm each black seal: from the face, thickness        [assumed] scaled off DRAWING
-SCREWS = ((40.0, 160.0, 280.0), 11.1, 3.3, 1.3)          # the face's screws: angles from IN, radius, head's diameter and height      [assumed] scaled off DRAWING
+SCREWS = ((80.0, 200.0, 320.0), 11.1, 3.3, 1.3)          # the face's screws: angles from IN against the clock as one looks at the ports, radius, head's diameter and height      [assumed] scaled off DRAWING
 
 COLOUR = (0.90, 0.87, 0.76, 1.0)       # cream plastic, as the photographs show
 DARK = (0.08, 0.08, 0.09, 1.0)

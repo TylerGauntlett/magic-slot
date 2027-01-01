@@ -1871,7 +1871,7 @@
    "position_mm": [
     262.5,
     41.5,
-    -48.5
+    -47.5
    ],
    "rotation_deg": [
     0,
@@ -3535,12 +3535,12 @@
     [
      262.5,
      64,
-     -39.5
+     -38.5
     ],
     [
      262.5,
      77,
-     -39.5
+     -38.5
     ]
    ],
    "closed": false,
@@ -3569,102 +3569,102 @@
     [
      262.5,
      73.0,
-     -39.5
+     -38.5
     ],
     [
      262.5,
      77.0,
-     -39.5
+     -38.5
     ],
     [
      262.79,
      79.46,
-     -39.5
+     -38.5
     ],
     [
      263.64,
      81.78,
-     -39.5
+     -38.5
     ],
     [
      265.01,
      83.85,
-     -39.5
+     -38.5
     ],
     [
      266.82,
      85.54,
-     -39.5
+     -38.5
     ],
     [
      268.97,
      86.76,
-     -39.5
+     -38.5
     ],
     [
      271.35,
      87.45,
-     -39.5
+     -38.5
     ],
     [
      273.71,
      88.14,
-     -39.54
+     -38.55
     ],
     [
      275.87,
      89.35,
-     -39.66
+     -38.71
     ],
     [
      277.68,
      91.02,
-     -39.86
+     -38.97
     ],
     [
      279.05,
      93.06,
-     -40.1
+     -39.3
     ],
     [
      279.91,
      95.36,
-     -40.41
+     -39.7
     ],
     [
      280.2,
      97.78,
-     -40.74
+     -40.14
     ],
     [
      280.2,
      100.58,
-     -41.13
+     -40.66
     ],
     [
      280.56,
      103.28,
-     -41.51
+     -41.16
     ],
     [
      281.62,
      105.79,
-     -41.87
+     -41.63
     ],
     [
      283.3,
      107.95,
-     -42.17
+     -42.03
     ],
     [
      285.5,
      109.6,
-     -42.4
+     -42.34
     ],
     [
      288.06,
      110.64,
-     -42.55
+     -42.53
     ],
     [
      291.0,
@@ -3683,7 +3683,7 @@
    "fidelity": "concept",
    "source": "demo/components.json (placed by T-0103 on judgement)",
    "replaced_by": "B-002 (port sizes), T-0089",
-   "note": "Until T-0555 one 5 mm silicone tube was drawn from the pump to the valve; the fitting takes a 4 mm tube only. Every bend is drawn at 10.6 mm; the tube's maker allows 10. It passes between the comb of lever connectors (to x 276 since T-0562) and the motor cables' coil (from x 286), sinks 3 mm on the way to the valve's port and goes through the opening in the deck's rib at x 285 to 287. Its room and its bends are held by lanes/mech/base_layout.py (T-0562)."
+   "note": "Until T-0555 one 5 mm silicone tube was drawn from the pump to the valve; the fitting takes a 4 mm tube only. Every bend is drawn at 10.6 mm; the tube's maker allows 10. It passes between the comb of lever connectors (to x 276 since T-0562) and the motor cables' coil (from x 286), sinks 4 mm on the way to the valve's port and goes through the opening in the deck's rib at x 285 to 287. Its room and its bends are held by lanes/mech/base_layout.py (T-0562)."
   },
   {
    "id": "t-valve-tee",
