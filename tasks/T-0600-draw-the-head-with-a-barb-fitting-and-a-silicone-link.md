@@ -3,13 +3,13 @@ id: T-0600
 title: Draw the pick head with a short barb fitting and a silicone link, or show what stops it, before the mount plate is sliced
 lane: cad
 phase: F1
-status: todo
+status: claimed
 priority: 2
 model: opus
 depends_on: [T-0594]
 needs: none
 outputs: [cad/parts/_head_tube.py, cad/parts/pick_head.py, lanes/cad/findings/T-0600.md]
-claimed_by:
+claimed_by: R-20270101-0302-worker-T-0600
 ---
 
 ## Goal
