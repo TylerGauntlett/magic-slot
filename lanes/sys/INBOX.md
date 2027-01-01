@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0367: G2's first criterion has no Klipper-only `E_` name left; → see `lanes/sim/findings/T-0367.md`
 - from T-0354: `service install` is a new workflow on its own paths, not yet named in `meta/PROTOCOL.md`'s list of checks, nor run by `order-point.yml`. → see `lanes/app/findings/T-0354.md`
 - from T-0360: ICD-04 and ICD-05 changed before the freeze; → see `lanes/app/findings/T-0360.md`
 - from T-0376: ICD-04, on the G2 list, has section 2g; → see `lanes/app/findings/T-0376.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0564: `collide.json` has a field `tubes` (checked, crossings, bends, not_checked); → see `lanes/demo/findings/T-0564.md`
 - from T-0575: `service install` can turn red when a Debian update of Chromium changes this flag or its log; → see `lanes/app/findings/T-0575.md`
 - from T-0570: `release/MANIFEST.md` says of the assembly guide "no cold read passed yet" (was "no cold read yet") → see `lanes/qa/findings/T-0570.md`
+- from T-0584: `board` is red on a left-over conflict marker in any tracked text file, and `board.py validate` shows it before a push; → see `lanes/sys/findings/T-0584.md`
