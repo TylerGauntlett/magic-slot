@@ -3,7 +3,7 @@ id: T-0574
 title: Bring B-006 in line with the plug's pocket as drawn, and have the first joint frame's three bars looked at
 lane: qa
 phase: F1
-status: review
+status: done
 priority: 3
 model: opus
 depends_on: [T-0309]
