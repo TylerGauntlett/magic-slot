@@ -354,6 +354,28 @@
    "stl_sha256": "d855fe6c6ead49bdc7f339026ed2faad2de2c98c2c1f41f4de339a6105f7538c",
    "volume_mm3": 5242.61
   },
+  "rig_bracket": {
+   "g": 8.07,
+   "min": 27.5,
+   "plates": 1,
+   "stl_sha256": "ab0e8655f65668fe0252d348619b79a581931f8666d7cf3aba8ff5f1e7e51674",
+   "volume_mm3": 15583.82
+  },
+  "rig_deck": {
+   "g": 98.43,
+   "min": 201.0,
+   "plates": 1,
+   "stl_sha256": "505782b0a4a0b8617a0c93a862dfedc17e932a008b31a07e41f7f92352dfb4de",
+   "volume_mm3": 121769.52
+  },
+  "rig_foot": {
+   "g": 81.62,
+   "g_auto_support": 87.92,
+   "min": 179.9,
+   "plates": 1,
+   "stl_sha256": "221a72d133dc8be4d73fe93433bb3ba0b6ce24953042404c489b605b52ea5867",
+   "volume_mm3": 160109.07
+  },
   "rig_handle": {
    "g": 20.17,
    "min": 91.8,
@@ -388,6 +410,13 @@
    "plates": 1,
    "stl_sha256": "f922697941a68e57b2b2f34d4db4bc713cce1579e8ca1815308699586a26d114",
    "volume_mm3": 56958.26
+  },
+  "rig_stop": {
+   "g": 26.24,
+   "min": 59.0,
+   "plates": 1,
+   "stl_sha256": "241ecd4ebcb36e88bd0c8e4f49330b81129b6fbf6ce5aed5ba63ef3fc38c8260",
+   "volume_mm3": 61592.27
   },
   "screen_frame": {
    "g": 65.67,
@@ -457,6 +486,16 @@
     "rig_lip_0_5": 2,
     "rig_lip_1": 2,
     "rig_pocket": 2
+   },
+   "plates": 1
+  },
+  "B9": {
+   "g": 115.57,
+   "min": 243.3,
+   "pieces": {
+    "rig_bracket": 1,
+    "rig_foot": 1,
+    "rig_stop": 1
    },
    "plates": 1
   },
