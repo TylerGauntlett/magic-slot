@@ -177,7 +177,8 @@ def stop():
 
 
 def motor_screws():
-    return [CB.lm_screw(sx, sy) for sx, sy in CB.LM_SCREWS]
+    """All four; the machine leaves one out because its bridge's rib stands over it."""
+    return [CB.lm_screw(sx, sy) for sx in (-1, 1) for sy in (-1, 1)]
 
 
 @lru_cache(maxsize=None)

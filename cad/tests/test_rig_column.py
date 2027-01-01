@@ -33,11 +33,11 @@ def test_every_piece_fits_the_printer(got):
     ("rig_bracket", (0, 0, 0.2), "does not stand on the column"),
     ("rig_bracket", (0, -0.3, 0), "against its front"),
     ("rig_foot", (0.4, 0, 0), "the foot and the column share volume"),
-    ("rig_foot", (0, 0, -0.3), "the column does not stand on the foot"),
+    ("rig_foot", (0, 0, -0.3), "the foot and the motor share volume"),
     ("rig_deck", (0, -0.3, 0), "the deck does not stand against the foot"),
     ("rig_deck", (0, 0, 1.0), "stand on different tables"),
     ("rig_stop", (0, 0, -1.0), "comes within|does not find|does not meet"),         # home would trip 1 mm early
-    ("rig_stop", (0, 0, 0.5), "does not meet the stop"),
+    ("rig_stop", (0, 0, 0.5), "does not find the stop"),
     ("rig_stop", (10.0, 0, 0), "does not find the stop|comes within")])
 def test_a_piece_out_of_place_fails_by_name(piece, move, says):
     with pytest.raises(AssertionError, match=says):
