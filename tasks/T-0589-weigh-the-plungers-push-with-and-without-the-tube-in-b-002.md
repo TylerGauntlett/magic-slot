@@ -3,13 +3,13 @@ id: T-0589
 title: Have B-002 weigh the plunger's push with and without the air tube in the clip at the head
 lane: qa
 phase: F1
-status: todo
+status: claimed
 priority: 2
 model: opus
 depends_on: [T-0558, T-0586, T-0594]
 needs: none
 outputs: [human/bench/B-002-pick-rig.md, lanes/qa/findings/T-0589.md]
-claimed_by:
+claimed_by: R-20270101-0431-worker-T-0589
 ---
 
 ## Goal
