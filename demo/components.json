@@ -5161,6 +5161,10 @@
    "reason": "small wiring part: socket jumpers at the Pi, not drawn (T-0204 added the row)"
   },
   {
+   "bom_id": "S-094",
+   "reason": "small wiring part: two jumper wires that lengthen the screen's power lead to the Pi; the lead runs beside the screen's flat cable and is not drawn either (T-0618 added the row)"
+  },
+  {
    "bom_id": "S-067",
    "reason": "wire: 18 AWG black, the minus of every 18 AWG run; drawn with its red wire (S-066) as one run"
   },
