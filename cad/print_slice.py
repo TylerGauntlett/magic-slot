@@ -5,7 +5,7 @@
 
 Runs on a GitHub runner (.github/workflows/print-slice.yml), because an agent session cannot fetch the slicer. The result,
 cad/sliced.json, is committed: cad/print_set.py reads grams and minutes from it, and only while the piece's `stl_sha256` in
-cad/manifest.lock.json is the one that was sliced. Each piece is sliced alone, as its file lies; then each plate of
+cad/manifest.lock.json is the one that was sliced and its `plastic` is still the one the plan names. Each piece is sliced alone, as its file lies; then each plate of
 print_set.PLATES that holds more than one print, arranged by the slicer without turning anything: a plate that does not come
 out as exactly one plate is an error.
 
@@ -95,6 +95,7 @@ def main():
             print("FAIL", bad[-1], flush=True)
             continue
         got["volume_mm3"] = ps.manifest()[name]["volume_mm3"]
+        got["plastic"] = ps.plastic(name)
         got["stl_sha256"] = hashlib.sha256(stl.read_bytes()).hexdigest()
         out["pieces"][name] = got
         print("ok  ", name, got, flush=True)

@@ -1,4 +1,4 @@
-"""Clear window pane for a storage bin (print in clear PETG, or cut from 1.5 mm sheet). Geometry and checks live in `bin_shell.py` (T-0065)."""
+"""Clear window pane for a storage bin (print in clear PETG, S-093; glued to the ledge of the bin's rebate with the gel S-073: T-0612). Geometry and checks live in `bin_shell.py` (T-0065)."""
 import sys
 from pathlib import Path
 

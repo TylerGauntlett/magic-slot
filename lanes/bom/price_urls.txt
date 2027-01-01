@@ -158,3 +158,6 @@ locker-rivetsonline https://www.rivetsonline.com/vibra-tite-vc-3-5ml-tube-non-an
 pump-electronicscomp-delivery https://www.electronicscomp.com/delivery (?i)(international|outside india|overseas|countries|within india|abroad|all over india|across india)
 # T-0565 (2026-12-30): the 10 kOhm resistor (S-091, SparkFun, is read as a register row) at the other seller in the order. The URL came from a search this run.
 resistor-adafruit https://www.adafruit.com/products/2784 (?i)(0\.4mm|in stock|out of stock)
+# T-0612 (2027-01-01): the clear PETG of the five window panes, Printed Solid's two. Both URLs came from a search this run.
+petg-ps-clear https://www.printedsolid.com/products/jessie-premium-petg-1-75mm-x-clear (?i)(\$\s?\d|in stock|sold out|5% off|clear)
+petg-ps-clear-remi https://www.printedsolid.com/products/jessie-remi-grade-petg-1-75mm-x-clear-1kg (?i)(\$\s?\d|in stock|sold out|5% off|clarity)

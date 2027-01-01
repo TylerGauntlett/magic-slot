@@ -3,13 +3,13 @@ id: T-0612
 title: Settle the window pane: clear or black, printed or cut, and what glues it into the bin
 lane: cad
 phase: F1
-status: todo
+status: done
 priority: 2
 model: opus
 depends_on: [T-0570]
 needs: none
 outputs: [release/print/print-plan.md, release/bom/bom.csv, lanes/cad/findings/T-0612.md]
-claimed_by:
+claimed_by: R-20270101-1838-worker-T-0612
 ---
 
 ## Goal
@@ -24,11 +24,11 @@ The five window panes are drawn as clear, and the print plan prints them in blac
 
 ## Acceptance criteria
 
-- [ ] One material is chosen, with its reason, and the drawing's text, `cad/print_set.py`, the print plan and the parts list agree. If a new material is needed it is a proposed row with a price and a stock reading `[verified: <url>, <date>]`; nothing is ordered.
-- [ ] The glue is named by its `S-` number, with what its maker says of the material, or `[assumed]`.
-- [ ] If a plate changes, `print slice` is run again for it and its figures carry no `~`.
-- [ ] `cad`, `bom`, `demo`, `release checks` and `board` pass.
-- [ ] Finding with evidence tags, Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
+- [x] One material is chosen, with its reason, and the drawing's text, `cad/print_set.py`, the print plan and the parts list agree. If a new material is needed it is a proposed row with a price and a stock reading `[verified: <url>, <date>]`; nothing is ordered.
+- [x] The glue is named by its `S-` number, with what its maker says of the material, or `[assumed]`.
+- [x] If a plate changes, `print slice` is run again for it and its figures carry no `~`.
+- [x] `cad`, `bom`, `demo`, `release checks` and `board` pass.
+- [x] Finding with evidence tags, Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
 
 ## Out of scope
 
