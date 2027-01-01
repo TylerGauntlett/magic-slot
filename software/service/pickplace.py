@@ -119,7 +119,7 @@ def assign(cost: list[list]) -> list[int]:
 RECOVER_TRIES = 3              # [assumed] motion errors in a row, counting the one that started recovery, before FAULT (T-0141, T-0149)
 SAVED_MM = 0.0005              # T-0323: a saved offset or level nearer than this to the record is the same: both are sent to 0.001 mm
 CAL_TRIES = 2                  # [assumed] T-0390: whole calibrations the service begins by itself, per job, before it waits for a person
-HOME_EVERY = 50                # [assumed] T-0489: cards a job moves between two `HOME`s; finding T-0420 "What it costs, and why 50" (computed on the twin)
+HOME_EVERY = 100               # [assumed] cards moved between two `HOME`s (T-0489); 100 since T-0569: finding T-0520, "Read together". B-002 step 58 and B-007 step 4.3 settle it
 CHECK_TRIES = 2                # [assumed] T-0265: column checks in a row whose calibration stopped before the service stops starting one by itself
 RESTART_POLL_S = 1.0           # [assumed] T-0184: how often the firmware state is read after `firmware_restart`
 RESTART_POLLS = 120            # T-0349: reads before giving up on one start. Klipper looks for its board for 90 s before it says there is none [measured: CI job 158660945731, 91.4 s at most]

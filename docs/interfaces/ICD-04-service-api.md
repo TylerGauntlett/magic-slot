@@ -228,7 +228,8 @@ PocketCal       = {pocket_id, dx?, dy?, top_z?, floor_z?}
   (`software/service/retrieval.py`), so `cards`, `moves` and the copies are those the job starts with. It can be asked for at any time, also
   during a job. `seconds` prices each move from where the head then is and how high both stacks are, with the twin's clock
   (`simulation/twin/movetime.py`): the speeds in `machine.cfg` and the waits in `params.py`, all `[assumed]` until B-002 measures them, no
-  retries, no counting; the `HOME` before the first move and after every 50 is in it (T-0489). So it is `[derived from assumed]`, and the screen should say "about". `unavailable` lists each card that cannot be brought out, with why: `checked_out`, `missing`,
+  retries, no counting; the `HOME` before the first move and after every 100 is in it (T-0489), and so is the firmware's look at the track on every fifth
+  level change with an empty cup (ICD-03 section 4; T-0569). So it is `[derived from assumed]`, and the screen should say "about". `unavailable` lists each card that cannot be brought out, with why: `checked_out`, `missing`,
   `not_retrievable` (in a suspect pocket; `check_seconds` is what a check would add, 31 s for each card in the pocket
   `[derived from assumed]`; without it, the card lies on the reject tray and is taken from there by hand) or `not_connected` (in an
   `absent` or `uncalibrated` column, ICD-05 3.10: put the column back, or let its check finish). `already_on_tray`:
@@ -871,3 +872,5 @@ Nothing (T-0491; the row-by-row table is in `lanes/app/findings/T-0491.md`). Eve
   no path, field, value or code added or changed.
 - 2026-12-31, T-0547: "Calibrate the camera" also finds the lens's focus, takes about two minutes, and may stop on a card it could not focus on (2, `message`).
   Words only: no path, field, value or code added or changed.
+- 2027-01-01, T-0569: `Estimate.seconds` and `Job.seconds_left` count the firmware's looks at the track, and the service's own `HOME` comes after every 100 cards, not 50
+  (2.1). Words only: no path, field, value or code added or changed.

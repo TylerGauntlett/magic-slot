@@ -284,3 +284,5 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0462: at the first build, open and close column 2 once before the setup guide, while nothing depends on it → see `lanes/docs/findings/T-0462.md`
 - from T-0473: OP-9 is read by script now, tools included: a guide step with a tool in no list turns it "not met" by name. → see `lanes/cad/findings/T-0473.md`
 - from T-0474: B-001 has step 7f and row A14, record only, no `TH-` number. → see `lanes/vision/findings/T-0474.md`
+- from T-0477: for T-0481's first-build page: does the dry coat leave clamping force at 0.06 N m on the two M3 screws, and does the nut of step 3.12 stay up while the stiff screw catches → see `lanes/docs/findings/T-0477.md`
+- from T-0475: OP-5 reads met from the files; → see `lanes/demo/findings/T-0475.md`

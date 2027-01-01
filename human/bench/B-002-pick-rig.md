@@ -1,9 +1,9 @@
 # B-002: Pick rig — does one suction cup lift exactly one card?
 
-Requested by: T-0010, extended by T-0054, brought into line with O-001 and the thresholds by T-0090; stage 2's parts brought to the register by R-20261205-0802-synth; steps 11b, 33, 34, the leak-down and the travel check added by T-0113; M3 fasteners added by T-0136; the pump hold, the board checks, the trip setting, steps 29b and 35 to 39 and the bench's sensor (S-049) added by T-0161; step 40 (rail readings) added by T-0146; the switch sort (41), the ride test (42), the cover loop (43, 44), the meter check at the jack, the low-current press count and the homing speed ceiling added by T-0234; register rows named, the reuse of the cover parts and the place of the press count settled by T-0277; the cover loop's marks for a 15 mm lift at each cover's own place, the 12 mm/s ceiling, step 41's 6.0 floor, step 45 (the cart plate) and the head's supports by T-0288; step 45 brought to the bridge's settled grip (nothing is drilled) and step 39 (c), the lift's push at a stall, by T-0344; steps 46 to 48 (the reach belt's weight, note and clamp), the head's own screws and the look at the clamp's ribs in the slicer by T-0411; the lift's limit at 5.8 kg, the bought lift parts read before the root block is printed (49), the machine's own sensor file and the tray switches (50), the bare tray floor (51), the restart's time (52), the floor over the track motor (53), the mast loop (54) and a stop with a card held (55) by T-0239; the touch at a pile's edge (11c), added by T-0488, taken out by T-0522; the pile off its middle (58) by T-0525; the head weighed with and without its air tube (18) and the tube's clip by T-0589 · Status: requested
+Requested by: T-0010, extended by T-0054, brought into line with O-001 and the thresholds by T-0090; stage 2's parts brought to the register by R-20261205-0802-synth; steps 11b, 33, 34, the leak-down and the travel check added by T-0113; M3 fasteners added by T-0136; the pump hold, the board checks, the trip setting, steps 29b and 35 to 39 and the bench's sensor (S-049) added by T-0161; step 40 (rail readings) added by T-0146; the switch sort (41), the ride test (42), the cover loop (43, 44), the meter check at the jack, the low-current press count and the homing speed ceiling added by T-0234; register rows named, the reuse of the cover parts and the place of the press count settled by T-0277; the cover loop's marks for a 15 mm lift at each cover's own place, the 12 mm/s ceiling, step 41's 6.0 floor, step 45 (the cart plate) and the head's supports by T-0288; step 45 brought to the bridge's settled grip (nothing is drilled) and step 39 (c), the lift's push at a stall, by T-0344; steps 46 to 48 (the reach belt's weight, note and clamp), the head's own screws and the look at the clamp's ribs in the slicer by T-0411; the lift's limit at 5.8 kg, the bought lift parts read before the root block is printed (49), the machine's own sensor file and the tray switches (50), the bare tray floor (51), the restart's time (52), the floor over the track motor (53), the mast loop (54) and a stop with a card held (55) by T-0239; the touch at a pile's edge (11c), added by T-0488, taken out by T-0522; the pile off its middle (58) by T-0525; the head weighed with and without its air tube (18) and the tube's clip by T-0589; the handle and the check of the plunger's stop (setup H) by T-0568 · Status: requested
 
 Stages: stage 1 (hand rig) waits on bought parts (O-003, the one order) and on printed parts: the pick head and its
-posts are drawn (T-0060), the test pocket too (T-0528), the lip inserts and the handle are not. Stage 2 (lift rig) waits on bought parts
+posts are drawn (T-0060), the test pocket (T-0528) and the handle (T-0568) too, the lip inserts are not. Stage 2 (lift rig) waits on bought parts
 (O-003), on its printed parts and on a cycle script. Tyler places one order for everything, at the order point
 (ADR-0023); the lines this page needs are its bench subset, marked ⚑ in `human/orders/order-03-one-order.md`.
 
@@ -49,7 +49,7 @@ Delivered by O-003 (its bench subset, ⚑):
 | Reach belt, GT2, 6 mm wide, 5 m | S-070 | 1 | Steps 46 to 48. **Weigh it before cutting it.** The machine uses 0.47 m of it, the bench 0.64 m |
 | Cable ties, 4 in | S-076 | 4 | Steps 47 and 48: two at the foot of each test piece |
 | M3 × 10 socket screws; M3 thin nuts | F-003; F-005 | 2; 2 | The head's own: cage to mount plate, from below into the plate's two larger six-sided pockets |
-| M2 × 10 socket screws; M2 nuts | F-008; F-009 | 3; 3 | The head's own: two hold the switch, one is the third screw of cage to plate, into the small pocket at the left |
+| M2 × 10 socket screws; M2 nuts | F-008; F-009 | 7; 7 | The head's own, 3 of each: two hold the switch, one is the third screw of cage to plate, into the small pocket at the left. The other 4 of each hold the plate to the handle (setup H) and go back into the bag afterwards |
 | The cover loop's 28 AWG wire | S-077 | 0.3 m of the spool | Step 36's pull test; stage 2 uses 2 m more |
 | Lever connectors, WAGO 221-412 | S-058 | 1 pack | Step 36's pull test, and step 3's state C if it comes to that; the machine's joins use the same part |
 | Lever connector, three wires, WAGO 221-413 | S-060 | 1 | Step 3, states B and C: it joins `PWM` to one of the pump's own two wires. The machine then keeps it |
@@ -75,15 +75,18 @@ Already yours:
 | 120 unsleeved bulk cards you do not care about: at least 20 visibly curled, 20 new from a pack, 20 well played | Non-foil; note it if any are foil |
 
 Printed (PLA, on the A1). The head and posts are drawn (T-0060: `cad/parts/pick_head.py`, `pick_head_plunger.py`,
-`pick_head_mount.py`, `peel_post_2.py`, `peel_post_2_5.py`, `peel_post_3.py`), and the pocket (T-0528: `rig_pocket.py`, two on plate B7); lip inserts and handle are not. The names are
+`pick_head_mount.py`, `peel_post_2.py`, `peel_post_2_5.py`, `peel_post_3.py`), the pocket (T-0528: `rig_pocket.py`, two on plate B7) and the handle (T-0568: `rig_handle.py`, on the same plate); the lip inserts are not. The names are
 this page's and may change when `cad` issues its print plan. **Supports** (`lanes/qa/supports.md`, whose limits are
 `[assumed]`): turn them on in the slicer for `pick_head` (a thin flange between its walls, 9 mm up) and
 `pick_head_plunger` (the feet of its two post legs, 3.3 mm up, and two edges under its hub), and clear every scrap from the
 plunger's sliding faces before step 1. `pick_head_mount` prints without supports, on its wide face, clamp up, as its file
-lies. The three posts need none.
+lies. The three posts need none, and neither do the pockets and the handle: the handle stands on its stop face, as its file lies.
 
+**Do not print the head yet: wait until T-0606 has merged** (its file in `tasks/` then says `status: done`), or you print it twice. T-0600 has changed the plate's clip, and T-0606
+brings this page into line with it. The pockets and the handle (plate B7) need not wait.
 **Print `pick_head`, `pick_head_plunger` and `pick_head_mount` from one build, made after T-0586** (merged 2026-12-31). Since then the plate has
-the clip that holds the air tube; older ones also lack the belt clamp's ribs (T-0408), and the three pieces' stop for the plunger moved (T-0557).
+the clip that holds the air tube; older ones also lack the belt clamp's ribs (T-0408), and the three pieces' stop for the plunger moved.
+**A cage, plate or plunger from before T-0557 (merged 2026-12-30) is no use here, not even one of the three with two newer ones**: an old plunger runs on to 5 mm, and an old cage leaves the fitting no room. Setup H's check finds an old plunger; for the cage go by the run you took the files from.
 **Look at the plate's guide, the small tower at its rear right corner: an open channel on its top, with two lips that close over a 4 mm tube, is the
 clip. No guide at all, or a guide with a slot for a cable tie: do not use that plate**, step 18 and the picks would tell nothing about the machine. Files: the repository on GitHub → **Actions** →
 **cad** → the newest green run on `main` → **Artifacts** → `print-files`. Write down which run they came from, and take all three from it.
@@ -104,7 +107,7 @@ preview with the results: `cad` then draws wider ribs.
 | Peel-post inserts, 3 variants: post tips 2, 2.5 and 3 mm behind the relaxed cup lip, 34 mm apart (T-0482) | P-004 | Swap without tools. Longest post = shortest set-back: 13, 12.5 and 12 mm long with the peg; mark each pair as it comes off the bed |
 | Test pocket for a stack of 100 cards (63.5 × 88.9 mm design card), open top, with the machine's 30° lead-in round the mouth | P-005 | `rig_pocket`, plate B7: print 2. **Stage 1:** steps 5 to 8. **Stage 2:** 10 to 17, 21, 22, 27 to 29, 32, 33 and 58, nearly all on the shuttle (P-009). **One of the two must come free of the shuttle**: step 11b tapes it down by itself. Its long sides may stand at most 40 mm from its middle (step 11b) |
 | Pocket-mouth lip inserts, 3 variants: none, 0.5 mm and 1.0 mm overhang | P-006 | |
-| Hand handle that holds P-003 | P-007 | Stage 1 only |
+| Hand handle that holds P-003 | P-007 | `rig_handle`, plate B7: print 1. Stage 1 only. Its lower end stands in for the machine's reach carriage: **the plunger stops against it**, after 4.0 mm |
 | Ride strip for step 42: two printed bars, each about 100 × 10 × 3 mm, with a 1.0 mm × 45° lead-in along both edges of one end face (finding T-0228) | — | **Not drawn, no P- number yet** (proposed to `cad` by T-0234). Until it is, file the lead-in on two offcuts of any flat print and measure it with the calipers |
 
 Optional lines of O-003 (the comparison cup S-006, pump S-008 and valve S-009; wire S-035) are not needed for stage 1.
@@ -198,8 +201,15 @@ the beep stops; it should be 0.5 to 1.5 mm, aim 1.0. Write the reading down. If 
 check again.
 
 **H. Head**: cut the plunger's two M5 ports with the M5 tap (they are printed at 4.2 mm), blow the chips out of the
-2.5 mm passage, fit the spring (S-016) and the cup with its fitting (S-012) in the head, and the head on the handle
-(it can hang from the same three screws the plate uses: two F-003 with F-005 nuts, one F-008 with an F-009 nut).
+2.5 mm passage, fit the spring (S-016) and the cup with its fitting (S-012) in the plunger, and put the head on the handle (P-007). **The handle goes onto the plate first**, because the cage covers its screws:
+
+- Push one F-009 nut into each of the handle's four slots, two on each long side, until it stops under the hole; a strip of tape over the slots keeps them in.
+- Hold `pick_head_mount` with its clamp and its guide up and stand the handle on it, between the clamp and the round boss. It fits either way round. Drive four F-008 from below through the plate into
+  the nuts, by hand, until no gap shows. Use no longer screw.
+- Now the cage with plunger, spring and switch, from below: two F-003 into F-005 nuts, one F-008 into an F-009 nut, in the plate's three six-sided pockets. Tape over the pockets keeps those nuts in.
+- **Check the stop**, before the air tube is on: push the plunger up as far as it goes, and measure with the calipers' depth rod against the cup's metal how far it went. **4.0 mm, and then it is hard**: its top has met the
+  handle's flat face, as it meets the carriage in the machine. Under 3.7: a gap between plate and handle, a scrap of print on the face, or the plunger rubs. Over 4.3: a piece is from before T-0557, or the
+  handle stands off the plate. Put it right first: step 18's second reading means nothing otherwise. Write the figure down. `[derived from CAD: finding T-0568; the 0.3 is assumed]`
 
 **Then the air tube, into its clip.** The tube's bow between fitting and clip pushes on the plunger, so its length matters to half a millimetre. It is set by feel, cup down, as in the machine:
 
@@ -209,7 +219,7 @@ check again.
   again, the bow holds it. Draw the tube back a little at a time until the plunger just begins to spring up, then give 0.5 mm back. Now press the tube straight down into the
   clip until both lips are over it. Put a fresh mark at the clip's front end if the first is not there, and write down how far the first one is off.
 - **Behind the clip there is no beam here.** In the machine the tube turns left onto the beam and lies on it. On the rig, let it go on to the left in the same round turn,
-  bent no tighter than round a 20 mm coin (its maker allows 10 mm of radius), and tape it to the handle 30 to 60 mm after the clip, slack between clip and tape. The rest of the 2.1 m lies coiled on the table, so that no weight pulls at the clip.
+  behind the handle and round its left rear edge, bent no tighter than round a 20 mm coin (its maker allows 10 mm of radius), and tape it to the handle's left side about 50 mm after the clip, slack between clip and tape. The rest of the 2.1 m lies coiled on the table, so that no weight pulls at the clip.
 
 ## Stage 1: steps
 
@@ -256,7 +266,7 @@ check again.
    harder, but let it hang lower), after **drops only** the 3 mm posts first (they pull at it less). Then the best post with each lip insert. Stop when one combination gives 100 picks with no double and no drop.
 9. Photograph the face and back of the 10 most-handled cards under the lamp at a low angle, beside 10 untouched cards.
 18. **Head contact force, with the air tube and without.** One weighing: the kitchen scale under the cup, pump off. Press the head down slowly until the switch trips
-    and read the scale at that moment. Then press to the end of the plunger travel (4 mm) and read it again. Three times each.
+    and read the scale at that moment. Then press until the plunger stops hard against the handle's face (4 mm) and read it again **just as it stops**: past that the scale shows your hand, not the spring. Three times each.
     - **(a) With the tube in the clip**, set as in H. This is the machine's head. **Expect a miss:** the calculation says about 106 g at the trip and 229 g at full travel, over both
       marks, with a stiffness of the tube that nobody has measured `[derived from assumed: E 45 MPa, finding T-0586]`.
     - **(b) Without a tube.** Press the fitting's ring, draw the tube out, and lift it out of the clip. Weigh again. Expected: about 76 g and 98 g, inside both marks `[derived: finding T-0586]`.
@@ -485,6 +495,7 @@ Added by T-0239: two things to read before anything big is printed or cut.
 | — | Pump current, running and at the start; valve current at 24 V (mA) | record only; about 170 (in the chosen state of `PWM`, cup blocked) and 28 expected, the board allows 500 and 210 | |
 | — | Step 3: the pump with `PWM` open (A), on its `GND` (B), and, only if neither runs, on its `Vm` through 10 kΩ (C): runs or not, current (mA), pull; which one you chose | record only: `elec` writes the chosen one into ICD-02 section 8, `docs` into the guide | |
 | — | Which valve state grips | record only | |
+| — | Setup H: how far the plunger goes up before it stops hard on the handle, without the air tube (mm) | 3.7 to 4.3 `[assumed]`; outside it, put right before step 18. If it will not come right: `cad` (T-0568) | |
 | — | `vac.py` in open air (kPa) | record only; 95 to 103 expected | |
 | TH-P19 | Sensor reading, pump off; then how far under it: cup open / cup blocked / card on cup (kPa, three each) | cup open **at most 5 kPa** under the pump-off reading; blocked and card-on **at least 20 kPa** under it, every reading. A miss: `app` moves the machine's 10 kPa line to midway between the two; under 10 kPa apart, `mech` looks at the head | |
 | — | Leak-down (step 4): reading at pump-off, after 10 s, after 60 s (kPa); which tube, how long; any tube flattened | record only | |
@@ -1171,7 +1182,7 @@ Added by T-0525 (the "held cart"):
     - *Read.* The average place of each ten marks against the ten without a spacer: how far it moved, and which way.
     - **The card hangs where it was picked**: the marks moved the way the pocket did, by the spacer's size within 0.3 mm `[assumed]`, and the pile kept to its wall. Then the simulated machine is right and a stall stays quiet: only a search for it finds it.
     - **The cup dragged the pile**: the marks moved clearly less and a gap opened. Then every card after a stall is set down off its pocket's middle, and a stall of two pole pairs jams nearly every filing (finding T-0420).
-    - *What it settles.* How often the machine looks for a stall on its own: `HOME_EVERY`, 50 cards, in `software/service/pickplace.py`, and `_TRACK.look_every`, every 5th level change, in `simulation/klipper/config/machine.cfg` (`variable_look_every`), both `[assumed]`.
+    - *What it settles.* How often the machine looks for a stall on its own: `HOME_EVERY`, 100 cards, in `software/service/pickplace.py`, and `_TRACK.look_every`, every 5th level change, in `simulation/klipper/config/machine.cfg` (`variable_look_every`), both `[assumed]`.
       Hangs: both stay until step 4.3 of B-007 shows how often a cart really stalls. Dragged: `sim` takes the hang out of the twin (`Twin.hang_mm`) and runs `simulation/e2e/stall_study.py` again, and `app` and `fw` set the two from its tables.
 
 ## Stage 2: record

@@ -67,6 +67,7 @@ class Picture:
         self.kept = set(storage[-KEEP_FOR_RETURNS:])
         self.storage = [p for p in storage if self.state[p] == "ok"]
         self.head = None                                         # over which pocket, once a move was applied
+        self.level_changes = 0                                   # with an empty cup, since the track was last homed (machine.cfg `_TRACK.changes`)
 
     def reachable(self, card: int) -> bool:
         pocket = self.where.get(card)
@@ -77,11 +78,22 @@ class Picture:
 
     def apply(self, move: Move) -> float:
         """The move made, and what it takes, in seconds."""
-        took = seconds(self, move)
+        took = seconds(self, move) + self._look(move)
         card = self.stacks[move.src].pop()
         self.stacks[move.dst].append(card)
         self.where[card] = self.head = move.dst
         return took
+
+    def _look(self, move: Move) -> float:
+        """The firmware's look at the track on the way to the card, when one is due there (machine.cfg `_TRACK_LOOK`, `Twin._look`; T-0569).
+        With the card on the cup it never looks, so only the way to `move.src` counts."""
+        if position(move.src)[2] == _stands(self)[2]:
+            return 0.0
+        self.level_changes += 1
+        if not P.TRACK_LOOK_EVERY or self.level_changes < P.TRACK_LOOK_EVERY:
+            return 0.0
+        self.level_changes = 0
+        return movetime.look_s()
 
 
 # ---- how long (ICD-04 `Estimate.seconds`) ------------------------------------------------------------------------------------
@@ -93,20 +105,26 @@ def position(pocket: int) -> movetime.Position:
             wall.level_of(pocket))
 
 
+def _stands(pic: Picture) -> movetime.Position:
+    """Where the head is: over a pocket, or parked in the tower."""
+    return position(pic.head) if pic.head else (0.0, P.REACH_HOME_TO_REAR_ROW_MM, wall.LEVELS - 1)
+
+
 def seconds(pic: Picture, move: Move) -> float:
     """One card move on the twin's clock, `movetime.card_move_s`: the speeds are `machine.cfg`'s, the waits `params.py`'s, both
-    `[assumed]` until B-002, and no retry is counted. So every time an estimate gives is `[derived from assumed]`."""
+    `[assumed]` until B-002, and no retry is counted. So every time an estimate gives is `[derived from assumed]`. The look at the
+    track that may fall on the way is not in it: `Picture.apply` adds that, because it goes by the moves before."""
     rise = lambda p: P.TRAY_FLOOR_RISE_MM if pic.role[p] in TRAYS else 0.0
     height = lambda p: len(pic.stacks[p]) * P.CARD_THICKNESS_MM
-    start = position(pic.head) if pic.head else (0.0, P.REACH_HOME_TO_REAR_ROW_MM, wall.LEVELS - 1)       # parked in the tower
-    return movetime.card_move_s(position(move.src), position(move.dst), height(move.src), height(move.dst), start=start,
+    return movetime.card_move_s(position(move.src), position(move.dst), height(move.src), height(move.dst), start=_stands(pic),
                                 src_floor_rise_mm=rise(move.src), dst_floor_rise_mm=rise(move.dst))
 
 
 def home(pic: Picture) -> float:
-    """A `HOME` between two cards (`Machine._owe_home`, T-0489): the seconds, and the head is back in the tower."""
-    x, y, level = position(pic.head) if pic.head else (0.0, P.REACH_HOME_TO_REAR_ROW_MM, wall.LEVELS - 1)
-    pic.head = None
+    """A `HOME` between two cards (`Machine._owe_home`, T-0489): the seconds. The head is back in the tower, and the count to the next look
+    starts again."""
+    x, y, level = _stands(pic)
+    pic.head, pic.level_changes = None, 0
     return movetime.home_s(x, y, levels_below_top=wall.LEVELS - 1 - level)
 
 
@@ -268,7 +286,8 @@ def next_move(pic: Picture, chosen: set[int], extra: set[int] = frozenset()) -> 
 
 def play(pic: Picture, chosen: set[int], extra: set[int] = frozenset(), since_home: int | None = None) -> tuple[int, float]:
     """Every move from here to the end, made in `pic`: how many, and the seconds, with each `HOME` the machine sends between them
-    (`since_home`: cards moved since the last; None: one is due, as at a job's start). `chosen` keeps what could not be brought."""
+    (`since_home`: cards moved since the last; None: one is due, as at a job's start) and each look the firmware makes on the way.
+    `chosen` keeps what could not be brought."""
     moves, took, limit = 0, 0.0, 4 * (len(pic.where) + 1)
     while moves < limit and (move := next_move(pic, chosen, extra)) is not None:
         if since_home is None or since_home >= pickplace.HOME_EVERY:

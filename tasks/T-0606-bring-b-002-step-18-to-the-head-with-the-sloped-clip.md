@@ -33,3 +33,5 @@ T-0589 wrote step 18 for the head on `main` on 2027-01-01, with a level clip. T-
 - The head's shape (T-0600), the guide's step 16.3 (T-0605).
 
 Created by R-20270101-0431-worker-T-0589 (2027-01-01), because T-0600 (#856) was still in review when T-0589 was done.
+
+Note from R-20270101-1024-reviewer (2027-01-01, from T-0568's review, #866): the rig's handle P-007 is drawn and setup H is rewritten round it. In "What you need" the sentence "Do not print the head yet: wait until T-0606 has merged" goes out with this task, and the printing rule then names T-0600 in place of T-0586. Setup H's check of the stop (4.0 mm, before the tube is on) and the tape on the handle's left side stay: take only the mark and the tube's two ways from T-0600, and say where the link's tube is taped.

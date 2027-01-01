@@ -308,7 +308,7 @@ These are the marks of `lanes/qa/thresholds.md` section 8, which Tyler's gate G4
 - **Check:** **No card** in a wrong place in a pocket that the app does not doubt (**TH-S3**). In all these moves at most **3 stops** that needed a person (**TH-S4**).
 - **Then, record only: how often did the cart stall?** Read `track_slips` with step 3.4's `ask save_variables` line, and take off what it was after the last run of step 3.4. Each time it goes up in these weeks, find out by how much, the same day if you can, because old logs are deleted after some days:
   `grep -h "track motor slipped" ~/printer_data/logs/klippy.log*`. 64 steps are one pole pair, 1.25 mm `[derived]`. Write down what held the cart, if you saw it, and push the cart by hand as step 3.4's line "After any stall" says. No rig can show this. With B-002 step 58 it settles how often the machine looks for a stall:
-  `HOME_EVERY` (`software/service/pickplace.py`) and `_TRACK.look_every` (`simulation/klipper/config/machine.cfg`).
+  `HOME_EVERY` (100 cards, `software/service/pickplace.py`) and `_TRACK.look_every` (every 5th level change, `simulation/klipper/config/machine.cfg`).
 - **If not:** Do not correct it first: write down the pocket, what is in it and what the app says, and keep the record. `app`.
 
 ### Step 4.4 · Look for what has worked loose
