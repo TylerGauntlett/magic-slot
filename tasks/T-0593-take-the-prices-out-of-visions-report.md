@@ -3,7 +3,7 @@ id: T-0593
 title: Take the prices out of vision's lane report, and hold it to the register by the check that holds ICD-02
 lane: vision
 phase: F1
-status: claimed
+status: review
 priority: 3
 model: opus
 depends_on: [T-0543]
@@ -26,10 +26,10 @@ register id, the register alone has the money, and the same check holds it.
 
 ## Acceptance criteria
 
-- [ ] The undated text of `lanes/vision/RECORD.md` quotes no price, stock count or shop; each part carries its register id. Dated status notes and the decision log's history stay as they are, as in elec's report.
-- [ ] `no_prices.py` reads vision's report too, with its self-test planting a fault there; `elec cables` starts on a change of that file (or the finding says which workflow runs the check instead, and `meta/PROTOCOL.md` "Checks that must be green" agrees).
-- [ ] The finding says whether decision 1's limit is passed, with the sum derived from the register.
-- [ ] `elec cables`, `release checks` and `board` pass. Finding with Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
+- [x] The undated text of `lanes/vision/RECORD.md` quotes no price, stock count or shop; each part carries its register id. Dated status notes and the decision log's history stay as they are, as in elec's report.
+- [x] `no_prices.py` reads vision's report too, with its self-test planting a fault there; `elec cables` starts on a change of that file (or the finding says which workflow runs the check instead, and `meta/PROTOCOL.md` "Checks that must be green" agrees).
+- [x] The finding says whether decision 1's limit is passed, with the sum derived from the register.
+- [x] `elec cables`, `release checks` and `board` pass. Finding with Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
 
 ## Out of scope
 
