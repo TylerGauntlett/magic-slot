@@ -10,8 +10,8 @@ random: the motor loses whole pole pairs, the cart bridge turns, no command fail
 * **by the firmware's own look at the track** on every fifth level change with an empty cup (T-0494, T-0520), when nothing jams: every later
   card is picked as far off as it is set down, so it hangs off its cup by as much and goes in, however large the stall (T-0493), and a stall
   inside the lead-in shows as little. The service reads the count after that travel (T-0519) and calibrates before the next card, inside the job;
-* **by a `HOME` nothing asked for**, when the job ends before the next look: the service sends one at the start of every job and after every 50
-  cards (T-0489), and the idle timeout homes too. The next job then calibrates before its first card.
+* **by a `HOME` nothing asked for**, when the job ends before the next look: the service sends one at the start of every job and after every 100
+  cards (T-0489, T-0569), and the idle timeout homes too. The next job then calibrates before its first card.
 
 The person here draws a front tray out to reach a card stuck in it, and takes a cover off for a jam anywhere else. With the tray no cover
 opens, so only the answer makes the service send `HOME`; each stall is asked about once.

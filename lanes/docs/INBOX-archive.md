@@ -236,3 +236,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0398: nothing to change: the loose-card and open-tray prompts are the ones the manual describes; → see `lanes/app/findings/T-0398.md`
 - from T-0419: T-0442: chapter 14 has 12 steps, so the reach's switch needs a joined step or another place; → see `lanes/docs/findings/T-0419.md`
 - from T-0454: nothing to write yet; → see `lanes/app/findings/T-0454.md`
+- from T-0420: the manual can say that a stuck card at a front tray that comes back after the answer means: take a cover off and put it back, until `app` has changed it → see `lanes/sim/findings/T-0420.md`

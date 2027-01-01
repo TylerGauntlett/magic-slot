@@ -361,14 +361,25 @@ def op5(components=None, blueprint=None):
 
 
 # OP-6 reads these fields of the sweep's own output, `collide.json` (the `collide` artifact of demo's run at the
-# commit), never the sweep's source (T-0215). They are the four of ADR-0023 Amendment 1; the sweep writes them all since
-# T-0222. One that is missing is `not met`.
+# commit), never the sweep's source (T-0215). They are the four of ADR-0023 Amendment 1, which the sweep writes since T-0222,
+# and `as_bought`, which it writes since T-0554 (T-0567). One that is missing is `not met`.
 COLLIDE_FIELDS = {
     "drawn_retriever": "true when every moving body is a drawn part or bought model, none an envelope box",
     "bought_obstacles": "how many bought parts stand as obstacles (must be more than 0)",
     "interferences": "the interferences found (must be an empty list)",
     "accepted": "interferences let through as known exceptions (must be an empty list: an exception is not a pass)",
+    "as_bought": "the bought parts at their real shapes, with the fields of AS_BOUGHT_FIELDS",
 }
+AS_BOUGHT_FIELDS = {      # field of `as_bought` -> its type; simulation/blueprint/as_bought.py `check()` writes them
+    "parts": int,             # how many bought parts were set at their real shape (must be more than 0)
+    "interferences": list,    # what no table there allows (must be empty)
+    "stale": list,            # entries of its tables that nothing meets any more (must be empty)
+    "missing": list,          # models that stand nowhere in the machine (must be empty)
+    "allowed": list,          # pairs let through: drawn threads, which are no misfit, and misfits a task owns, which are not a pass
+    "boxes": list,            # bought parts still drawn as a box (named, never a reason)
+    "assumed": dict,          # bought parts with something of their size nobody has read (named, never a reason)
+}
+THREAD = "a thread in its hole"      # how as_bought.py's `why` opens for a screw thread drawn as a plain cylinder
 
 
 def collide_rows(key, rows):
@@ -389,6 +400,52 @@ def collide_rows(key, rows):
     more = f" …" if len(pairs) > 5 else ""
     return (f"{len(pairs)} {word}{'' if len(pairs) == 1 else 's'} in collide.json over {len(rows)} sampled "
             f"rows ({shown}{more})")
+
+
+def is_thread(row):
+    """A drawn thread in its hole, owned by a lane. Anything else that was let through is a misfit, a row in another form too."""
+    if not isinstance(row, dict):
+        return False
+    owner = row.get("owner")
+    return isinstance(owner, str) and bool(owner) and not owner.startswith("T-") and str(row.get("why", "")).startswith(THREAD)
+
+
+def as_bought_problems(a):
+    """Why the check of the bought parts at their real shapes does not carry OP-6; empty when it does (T-0567)."""
+    if not isinstance(a, dict):
+        return ["as_bought is not a JSON object"]
+    why = []
+    missing = [k for k in AS_BOUGHT_FIELDS if k not in a]
+    if missing:
+        why.append(f"as_bought has no {', '.join(missing)}")
+    wrong = [k for k, t in AS_BOUGHT_FIELDS.items() if k in a and (not isinstance(a[k], t) or isinstance(a[k], bool))]
+    if wrong:
+        why.append(f"as_bought is in another form ({', '.join(wrong)})")
+    ok = {k: v for k, v in a.items() if k not in wrong}
+    if ok.get("parts", 1) < 1:
+        why.append("no bought part was set at its real shape (as_bought.parts is 0)")
+
+    def pair(h):
+        if not isinstance(h, dict):
+            return "a row in another form"
+        return f"{h.get('part', '?')} × {h.get('meets', '?')}" + (f" (owner {h['owner']})" if h.get("owner") else "")
+    for rows, show, one, many in (
+            (ok.get("interferences", []), pair, "bought part at its real shape meets another part",
+             "bought parts at their real shapes meet another part"),
+            ([h for h in ok.get("allowed", []) if not is_thread(h)], pair, "known misfit let through (an exception is not a pass)",
+             "known misfits let through (an exception is not a pass)"),
+            (ok.get("stale", []), str, "allowed entry that nothing meets any more", "allowed entries that nothing meets any more"),
+            (ok.get("missing", []), str, "model that stands nowhere", "models that stand nowhere")):
+        if rows:
+            why.append(f"{len(rows)} {one if len(rows) == 1 else many}: {names([show(x) for x in rows])}")
+    return why
+
+
+def rests_on(a):
+    """The clause of OP-6's line that says what the sweep took on trust; empty when the sweep does not say."""
+    if not (isinstance(a, dict) and isinstance(a.get("boxes"), list) and isinstance(a.get("assumed"), dict)):
+        return ""
+    return f"; rests on {len(a['boxes'])} bought parts still drawn as a box and {len(a['assumed'])} with an [assumed] size"
 
 
 def op6(runs, collide=None):
@@ -417,17 +474,20 @@ def op6(runs, collide=None):
                 why.append(f"{k} is not a list")
             elif v:
                 why.append(collide_rows(k, v))
+    if "as_bought" in collide:
+        why += as_bought_problems(collide["as_bought"])
+    rests = rests_on(collide.get("as_bought"))
     if runs is not None:
         ok, text = gate_result(runs, "collide", "demo.yml", ["collide"])
         if not ok:
             why.append(text)
     if why:
-        return NOT, "; ".join(why)
+        return NOT, "; ".join(why) + rests
     if runs is None:
         return HAND, ("collide.json shows drawn parts swept with bought parts standing and nothing hit; read `collide` "
-                      "at the commit (OP-2's run) to know it is that commit's sweep")
+                      "at the commit (OP-2's run) to know it is that commit's sweep" + rests)
     return MET, (f"collide green on drawn parts with {collide['bought_obstacles']} bought parts as obstacles, "
-                 f"no interference, no accepted exception")
+                 f"no interference, no accepted exception{rests}")
 
 
 # OP-7: a lane report's "not yet in the blueprint" note, in every wording the reports have used (T-0512; the list and where
@@ -845,17 +905,43 @@ def self_test():
             b.write_text(text)
             assert op5(c, b)[0] == NOT, text
         assert op5(Path(d) / "absent.json", b)[0] == NOT
-    # OP-6: judged only from collide.json's four fields; an accepted exception is not a pass
-    good = {"drawn_retriever": True, "bought_obstacles": 12, "interferences": [], "accepted": []}
+    # OP-6: judged only from collide.json's fields; an accepted exception is not a pass
+    thread = {"part": "cup: nipple", "meets": "pick_head_plunger", "mm3": 28.9, "owner": "cad", "why": THREAD + ", both drawn as plain cylinders"}
+    shapes = {"parts": 24, "interferences": [], "allowed": [thread], "stale": [], "missing": [], "boxes": [], "assumed": {}}
+    good = {"drawn_retriever": True, "bought_obstacles": 12, "interferences": [], "accepted": [], "as_bought": shapes}
     assert op6(green, good)[0] == MET and op6(None, good)[0] == HAND
     assert op6(green, None)[0] == NOT and op6(green, [good])[0] == NOT
     for k in good:
         assert op6(green, {f: v for f, v in good.items() if f != k})[0] == NOT, k
     for k, v in (("drawn_retriever", "true"), ("drawn_retriever", 1), ("bought_obstacles", 0),
-                 ("bought_obstacles", True), ("bought_obstacles", "12"), ("interferences", {}), ("accepted", None)):
+                 ("bought_obstacles", True), ("bought_obstacles", "12"), ("interferences", {}), ("accepted", None), ("as_bought", None), ("as_bought", []), ("as_bought", {})):
         assert op6(green, {**good, k: v})[0] == NOT, (k, v)
     red = {**green, "demo.yml": {**green["demo.yml"], "jobs": {**green["demo.yml"]["jobs"], "collide": "failure"}}}
     assert op6(red, good)[0] == NOT
+    # ... the bought parts at their real shapes (T-0567): a field short or in another form, a hit, a stale entry, a model nowhere
+    def six(**change):
+        return op6(green, {**good, "as_bought": {**shapes, **change}})
+    for k in AS_BOUGHT_FIELDS:
+        st, why = op6(green, {**good, "as_bought": {f: v for f, v in shapes.items() if f != k}})
+        assert st == NOT and f"as_bought has no {k}" in why, (k, why)
+        assert six(**{k: None})[0] == NOT and six(**{k: "x"})[0] == NOT and six(**{k: True})[0] == NOT, k
+    hit = {"part": "regulator: body", "meets": "bin_deck_board", "mm3": 9.1, "when": "standing"}
+    for change, text in (({"parts": 0}, "as_bought.parts is 0"), ({"interferences": [hit]}, "regulator: body × bin_deck_board"),
+                         ({"stale": ["cup / nipple / x"]}, "1 allowed entry that nothing meets any more: cup / nipple / x"),
+                         ({"missing": ["model y: no component names it"]}, "1 model that stands nowhere: model y")):
+        st, why = six(**change)
+        assert st == NOT and text in why, (change, why)
+    # ... a misfit an open task owns is an exception, a drawn thread is not; what is not plainly a thread is a misfit
+    assert six(allowed=[])[0] == MET and six(allowed=[thread] * 6)[0] == MET
+    st, why = six(allowed=[thread, {**hit, "owner": "T-0557", "why": "the button is too wide"}])
+    assert st == NOT and "1 known misfit let through" in why and "(owner T-0557)" in why and "cup: nipple" not in why, why
+    for row in ({**thread, "owner": "T-0557"}, {**thread, "why": "close enough"}, {**thread, "owner": ""}, {k: v for k, v in thread.items() if k != "owner"}, "junk"):
+        assert six(allowed=[row])[0] == NOT, row
+    assert f'_THREAD = "{THREAD}' in (ROOT / "simulation" / "blueprint" / "as_bought.py").read_text(), "as_bought.py words a thread otherwise: THREAD follows"
+    # ... and what the pass rests on is named, and is no reason by itself
+    st, why = six(boxes=["pump", "pi"], assumed={"board": ["every height [assumed]"]})
+    assert st == MET and why.endswith("; rests on 2 bought parts still drawn as a box and 1 with an [assumed] size"), why
+    assert op6(None, good)[1].endswith("; rests on 0 bought parts still drawn as a box and 0 with an [assumed] size")
     # ... and a long `accepted` list from one exception is counted as one pair (run 48686220295 said "2960")
     rows = [{"envelope": "lift-nut", "part": "tower1", "owner": "T-0190", "move": str(i)} for i in range(2960)]
     st, why = op6(green, {**good, "accepted": rows})

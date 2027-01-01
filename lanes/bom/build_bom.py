@@ -94,6 +94,8 @@ READ_ON["S-064"] = "2026-12-19"   # the date of the stored copy that was read
 READ_ON.update({i: "2026-12-29" for i in ("S-007", "S-089", "S-090")})
 # T-0565: the resistor for the pump's speed wire (lanes/bom/findings/T-0565.md).
 READ_ON["S-091"] = "2026-12-30"
+# T-0600: the barb for the second way of the air tube at the pick head (read by T-0594).
+READ_ON["S-092"] = "2026-12-31"
 # T-0540 on 2026-12-29 (lanes/bom/findings/T-0540.md): the rows due by 2027-01-25, each on its seller's page with no stored-copy note.
 # S-069 moved to the maker's shop. S-088's page came back only as a copy of 2026-10-04, older than its read, so it keeps 2026-12-26.
 READ_ON.update({i: "2026-12-29" for i in (
@@ -119,6 +121,7 @@ USE = {
     "S-079": "bench only",   # B-001 step 20's USB-C meter, a tool (T-0146, T-0231)
     "S-022": "bench only",   # fallback screw for B-002 stage 2
     "S-031": "bench only",   # alternative splitter; S-014 is the one drawn
+    "S-092": "bench only",   # goes into the machine only if B-002's TH-P10 fails with the 4 mm tube at the head (T-0600)
     "S-091": "bench only",   # goes into the machine only if B-002 step 3 ends in state C (T-0565)
     "S-034": "bench only",   # calipers, a tool
     "S-035": "bench only",   # T-0194 dropped 22 AWG from the machine; B-002 still wires its bench switch with it (T-0204)
@@ -324,6 +327,9 @@ R = [
   "https://sparkfun.com/products/14491", "In stock; the lead's thickness is not given, only 'thick-lead versions'", "O-003", "yes",
   "B-002 step 3 (state C; stage 2's switch count if it slips); machine: only if B-002 step 3 ends in state C",
   "Adafruit 2784, 25 for $0.75, 'In stock' (read 2026-12-30), but '0.4mm thick wires', thinner than the 24 AWG (0.51 mm) a lever connector takes: fold the lead double https://www.adafruit.com/products/2784"),
+ ("S-092", "Barb fitting, M5 male, for soft tube, SMC M-5AU-4, pack of 10 (the air tube's second way at the pick head: a link of S-013 goes over it)", 10, "0.67", "SMC Pneumatics", "M-5AU-4",
+  "https://www.smcpneumatics.com/M-5AU-4.html", "101 to ship that day; sold in packs of 10", "O-003", "yes",
+  "B-002 step 18 (TH-P10, the head with a silicone link); machine: only if TH-P10 fails with the 4 mm tube", "none"),
  ("S-061", "Inline ATO/ATC fuse holder, Del City 78325: black with red 18 Ga leads, 10 A, 32 V (ADR-0019 decision 1; leads of 4 in, 102 mm, each by the maker's family page, 75 mm needed, ICD-02 section 8)", 1, "1.294", "Del City", "78325",
   "https://www.delcity.net/store/fuses-fuse-accessories/holders-circuit-taps/atc-ato-blade/inline-without-led/78325/", "'IN STOCK', '(1 MIN)'; $1.294 at 1 (read 2026-12-10; stock also through CI)", "O-003", "yes",
   "machine: 24 V positive lead at the jack (W01)", "Del City 78324, the same holder with 20 Ga leads, 5 A: too small for the 18 AWG runs, not a substitute; none read"),
@@ -606,13 +612,14 @@ PRINTED_LEFT_OUT = {
     "photo_station_frame_wide": "B-001's stand, in the grey spool S-081",
     "peel_post_2": "B-002's other post heights, printed for the bench only", "peel_post_3": "B-002's other post heights, printed for the bench only",
     "rig_pocket": "P-005, B-002's test pocket, printed for the bench only",
+    "rig_handle": "P-007, the handle of B-002's hand rig, printed for the bench only",
     "pocket_study": "a bench study of the pocket's lead-in (T-0057), not a piece of the machine",
     "sample_tray": "the toolchain's first sample (T-0012), not a piece of the machine",
     "retriever_envelope": "the space the retriever sweeps, a drawing aid that is never printed",
 }
 # What the bench tests print from the bought spools and the machine does not keep: {piece: how many}. cad/print_set.py --check
 # holds it to the plan's plates. The post heights the machine does not take are B-002's, a pair of each.
-BENCH_PRINTED = {"photo_station": 1, "photo_station_frame": 1, "photo_station_frame_wide": 1, "pick_head_mount": 1, "rig_pocket": 2,
+BENCH_PRINTED = {"photo_station": 1, "photo_station_frame": 1, "photo_station_frame_wide": 1, "pick_head_mount": 1, "rig_pocket": 2, "rig_handle": 1,
                  **{p: 2 for p in PRINTED_LEFT_OUT if p.startswith("peel_post_")}}
 ADDON_NOT_PRICED = [
     "two M2 x 5 screws (F-007) for the strut: the one order's pack has them over",
@@ -877,6 +884,7 @@ ALTERNATE = {
     "S-006": "B-002 step 16 compares cups", "S-008": "B-002 step 16 compares pumps", "S-009": "B-002 step 16 compares valves",
     "S-031": "the splitter if the pump ports need soft tube (B-002 step 1)",
     "S-022": "the lift screw if B-002 steps 19-20 fail",
+    "S-092": "B-002 step 18 finds whether the head needs it",
     "S-091": "B-002 step 3 finds whether the pump's speed wire needs it (state C)",
 }
 
@@ -953,6 +961,7 @@ SPARES = {
     "S-058": "29 always used, 39 at most (both motor leads fixed and the pump's leads short, ADR-0019 decision 3): 11 spare at 29, one at 39. State C of the pump's speed wire takes one more (resistor to `PWM`) and, where the pump's leads are short, frees one: still 39 at most",
     "S-060": "2 used at the lights; the third is for the pump's speed wire (B-002 step 3, states B and C); **1 spare, the fourth, added by T-0565**: $0.57 in the Del City cart already",
     "S-061": "1 used; none spare ($1.29)",
+    "S-092": "pack of 10, the least sold: one used if the head needs it",
     "S-091": "bag of 20: one used in state C, none in A or B; three side by side are the 3.3 kOhm that B-002's switch count may ask for",
     "S-062": "sold in tens: 1 used, 9 spare (ADR-0019 wants two)",
     "S-063": "1 used; 4 spare (bought in fives, minimum not read)",
@@ -964,8 +973,8 @@ SPARES = {
     "S-069": "800 labels, 46 used: the sheets are their own spare",
     "S-059": "1 used; none spare",
     "F-007": "pack of 50, 21 used (rail 10, carriage 4, the top rail's pad 1, the joint frames' struts 6): 29 spare; each added column takes 2",
-    "F-008": "pack of 50, 17 used (the mast loop's foot 2, T-0406; the camera 4, T-0478; the reach's home switch 2, T-0417): 33 spare",
-    "F-009": "pack of 50, 13 used (the mast loop's foot 2, T-0406; the reach's home switch 2, T-0417): 37 spare",
+    "F-008": "pack of 50, 17 used (the mast loop's foot 2, T-0406; the camera 4, T-0478; the reach's home switch 2, T-0417): 33 spare; B-002's hand rig borrows 4 (T-0568)",
+    "F-009": "pack of 50, 13 used (the mast loop's foot 2, T-0406; the reach's home switch 2, T-0417): 37 spare; B-002's hand rig borrows 4 (T-0568)",
     "F-010": "pack of 10, 3 used: 7 spare",
     "F-011": "pack of 100, 2 used",
     "F-012": "pack of 25, 6 used",

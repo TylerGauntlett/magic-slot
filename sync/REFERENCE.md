@@ -235,7 +235,7 @@ Figures live in the files named here; read the file, do not copy from this page.
   path of ICD-04 has a route, held to `openapi.yaml` both ways (`photos.py`, `corrections.py` write-off, `preferences.py`; ICD-05 3.14,
   3.15; T-0454); recovery reads the source tray's switch before a touch (`_recover_steps`, T-0398); a calibration stops at a pocket whose
   third reading is over `STILL_OFF_MM` (0.8 mm) from its bin's fit (`calibrate.py`, ICD-03 6 (b) step 5, ICD-04 2d; T-0483); `HOME` after
-  an answered jam, before a job's first card and every `pickplace.HOME_EVERY` (50) cards (ICD-03 section 4, `STATE_MACHINE.md` section 15;
+  an answered jam, before a job's first card and every `pickplace.HOME_EVERY` (100, T-0569) cards (ICD-03 section 4, `STATE_MACHINE.md` section 15;
   T-0489). **App:** `LOOK` in `app.js` has every fault cause of ICD-04 2c, held to the wireframes by `test_icd04_openapi.py` (T-0463).
   **ICD-03:** the wall is calibrated with cards stored, up to a full pocket (6 (b), `test_icd.py`; T-0405). **End-to-end:**
   `test_cancelled_lists.py` (T-0404), `test_stalled_track.py`, `stall_study.py` by hand (T-0420). **Guide:** both home switches are fitted

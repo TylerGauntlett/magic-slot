@@ -87,7 +87,7 @@ def test_retrieve_one_card(columns, faults):
     card_id, pocket, position = rng.choice([c for c in storage_cards(world) if c[2] < 4])   # a few cards deep
     want = world.m.db.execute("SELECT scryfall_id FROM card_identity WHERE card_id = ?", (card_id,)).fetchone()[0]
     uid = uid_of(world, pocket, position)
-    world.m._home()                                                         # as at a job's start; else the one after 50 cards may fall in here (T-0489)
+    world.m._home()                                                         # as at a job's start; else the one after 100 cards may fall in here (T-0489)
     snap = Snapshot(world)
     world.retrieve(card_id)
     out = world.twin.pockets[world.m.output].stack

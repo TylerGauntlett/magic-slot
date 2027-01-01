@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0420: the manual can say that a stuck card at a front tray that comes back after the answer means: take a cover off and put it back, until `app` has changed it → see `lanes/sim/findings/T-0420.md`
 - from T-0442: steps of chapters 13 and 14 have new numbers (table above) → see `lanes/docs/findings/T-0442.md`
 - from T-0463: the prompts for a silent controller, a sensor and a card dropped on its way to a tray have new words (`LOOK` in `software/app/web/app.js`); → see `lanes/app/findings/T-0463.md`
 - from T-0483: a calibration that stops this way now says where the pocket is and what to look for; → see `lanes/app/findings/T-0483.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0560: for T-0414: the page shows `W08` to the regulator's left end by way of the floor wire lane, and `W09` from its right end → see `lanes/demo/findings/T-0560.md`
 - from T-0564: T-0414 can lay the tube from the tee over the deck's edge rib and down between the deck and base 2; → see `lanes/demo/findings/T-0564.md`
 - from T-0566: assembly step 4.5: the pump has no flat underside, so its `OPEN` mark can become a plain sentence (it lies between the feet, the thinner metal end to the front over the two taller collars); → see `lanes/cad/findings/T-0566.md`
+- from T-0600: step 16.3's mark on the tube is at 53 mm, not 56 (13.3 in the fitting and 40.0 of bow). → see `lanes/cad/findings/T-0600.md`

@@ -626,12 +626,12 @@ def _retrieve(m: Machine, job_id: str, request: dict, tidy: bool = False):
     A pocket that comes into doubt, a card that is lost or a column that is gone changes the plan, not the job: another copy is
     taken, and what has none is `unavailable` at the end. `tidy`: after a cancel, only what scratch and the tray still owe."""
     detail = json.loads(m.db.execute("SELECT detail FROM service_job WHERE job_id = ?", (job_id,)).fetchone()[0])
-    chosen, left, head, stalled, stuck = set(), None, None, _tries(), False
+    chosen, left, head, level_changes, stalled, stuck = set(), None, None, 0, _tries(), False
     next(stalled)
     while True:
         at = retrieval.Standing(m.db, request["wanted"], detail, chosen)
         pic, bring = at.pic, at.bring
-        pic.head = head
+        pic.head, pic.level_changes = head, level_changes
         if tidy:                                                 # no new dig: a wanted card that stepped aside goes back to the tray
             bring = {c for c in bring if pic.role[pic.where[c]] == "scratch"}
         elif left is None or not bring <= chosen:                # at the start, and when the plan changed
@@ -645,15 +645,15 @@ def _retrieve(m: Machine, job_id: str, request: dict, tidy: bool = False):
             m.checkpoint(at.done, at.done + len(bring))          # raises `Stop("cancelled")` if a person asked for it
         if move is None:
             return None if tidy else _brought(m, job_id, detail, at, stuck)
-        took = (retrieval.home(pic) if m.home_owed else 0.0) + retrieval.seconds(pic, move)
+        took = (retrieval.home(pic) if m.home_owed else 0.0) + pic.apply(move)       # `pic` is done with: the next round reads the catalog
         try:
             m.transfer(move.src, move.dst, move.reason, job_id)
             stalled.send(True)
-            head, left = move.dst, (left or 0) - took
+            head, level_changes, left = pic.head, pic.level_changes, (left or 0) - took
         except Stop as stop:
             if stop.kind == "cancelled":
                 raise
-            head = None                                          # it homed, or a hand moved it
+            head, level_changes = None, 0                        # it homed, or a hand moved it
             if stop.kind != "tray_unsettled" and m.state == "IDLE":        # that one waits for a person (`Jobs._waits`)
                 stuck = stalled.send(False)
         yield

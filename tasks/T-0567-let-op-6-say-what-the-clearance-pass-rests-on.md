@@ -3,13 +3,13 @@ id: T-0567
 title: Let OP-6's line say what the clearance pass rests on, now that the sweep takes the bought parts as bought
 lane: sys
 phase: F1
-status: todo
+status: done
 priority: 3
 model: opus
 depends_on: [T-0554, T-0557]
 needs: none
 outputs: [meta/order_point.py, lanes/sys/findings/T-0567.md]
-claimed_by:
+claimed_by: R-20270101-0445-worker-T-0567
 ---
 
 ## Goal
@@ -23,11 +23,11 @@ claimed_by:
 
 ## Acceptance criteria
 
-- [ ] OP-6 is not met when `as_bought` is missing, or has an interference, a stale entry or a model that stands nowhere.
-- [ ] An owned misfit (`allowed` with a task as its owner) is judged as Amendment 1 judges an accepted exception, or the finding says why not; the drawn threads are not misfits.
-- [ ] The line names how many bought parts are still a box and how many rest on an `[assumed]` size, in one short clause; that alone does not turn it to not met.
-- [ ] `python3 meta/order_point.py --test` covers each case; `board` passes.
-- [ ] Finding with evidence tags, Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
+- [x] OP-6 is not met when `as_bought` is missing, or has an interference, a stale entry or a model that stands nowhere.
+- [x] An owned misfit (`allowed` with a task as its owner) is judged as Amendment 1 judges an accepted exception, or the finding says why not; the drawn threads are not misfits.
+- [x] The line names how many bought parts are still a box and how many rest on an `[assumed]` size, in one short clause; that alone does not turn it to not met.
+- [x] `python3 meta/order_point.py --test` covers each case; `board` passes.
+- [x] Finding with evidence tags, Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
 
 ## Out of scope
 
