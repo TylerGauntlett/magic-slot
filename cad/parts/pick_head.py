@@ -183,10 +183,12 @@ STRIKER = [(S.YH_ST_FLAT_X, S.YH_ST_FRONT), (S.YH_ST_FLAT_X, S.YH_ST_FLAT_Y), (S
 # The air tube's guide (T-0558, T-0586; the tube itself, its bends and what it passes: _head_tube.py). A block on the plate's right rear corner, outside
 # the belt's outer strand. The tube comes up out of the fitting in a free bow and is pressed from above into the block's clip, already at the
 # height it has on the beam's flat, and turns there onto the flat. No tie: over the flat a tie would stand above the beam's band, and the tie of
-# T-0558 lay so far out that the free bow was short and stiff
-TG_C, TG_R = (12.7, 18.0), 10.5        # x, y the turn's centre; radius of the tube's middle: the tube's maker allows 10 [verified: finding T-0533]
+# T-0558 lay so far out that the free bow was short and stiff. Before the turn the clip slopes down toward the bow (T-0600), so that it takes a second way
+# as well: a link of silicone tube on a barb in the fitting's place, whose thick joint would stand over the band at a level clip
+TG_C, TG_R = (12.4, 19.6), 10.5        # x, y the turn's centre; radius of the tube's middle: the tube's maker allows 10 [verified: finding T-0533]
 TG_Z = HEAD_DROP + FLAT_Z + S.FLAT_T + S.TUBE_OD / 2     # 52.88: the tube's middle in the clip, as on the flat
-TG_CLIP = (31.0, 55.0)                 # degrees round the turn: where the free bow ends, where the clip ends (4.4 mm of tube held)
+TG_CLIP = (33.0, 55.0)                 # degrees round the turn: where the clip's slope goes over into it, where the clip ends (4.0 mm of tube, and 2.8 on the slope)
+TG_SLOPE = (16.0, 10.2)                # degrees the clip's near end points down toward the bow, radius the tube bends at from there to the level turn [assumed design values]
 TG_WAY = (S.TUBE_OD - 0.2, 3.0, 54.0)  # the clip's channel: its width, 0.1 a side less than the tube; the mouth's width; z the lips start [assumed design values]
 TG_WALL = 1.6                          # the clip's two walls
 TG_TOP = HEAD_DROP + BAND - 0.1        # 54.9: the walls' top
@@ -395,9 +397,36 @@ def guide_room():
     return 16.4, TG_C[0] + r, TG_FOOT[2], TG_C[1] + r, CAGE_TOP, TG_TOP
 
 
+def guide_end():
+    """(point, heading) where the clip takes the free tube, head frame: the near end of its slope, heading to the rear, already inward, and up."""
+    a, f = math.radians(TG_CLIP[0]), math.radians(TG_SLOPE[0])
+    hx, hy, back = -math.sin(a), math.cos(a), TG_SLOPE[1] * math.sin(f)
+    return (TG_C[0] + TG_R * math.cos(a) - hx * back, TG_C[1] + TG_R * math.sin(a) - hy * back, TG_Z - TG_SLOPE[1] * (1 - math.cos(f))), \
+        (hx * math.cos(f), hy * math.cos(f), math.sin(f))
+
+
+def _clip_slope():
+    """(walls, channel) of the clip's sloped end: side profiles in the upright plane along the turn's tangent, round the middle the tube bends about."""
+    a, (wide, mouth, z_lip), q = math.radians(TG_CLIP[0]), TG_WAY, TG_SLOPE[1]
+    f = math.radians(TG_SLOPE[0])
+    back, z_end, lean = q * math.sin(f), TG_Z - q * (1 - math.cos(f)), math.tan(f)
+    side = Plane(origin=(TG_C[0] + TG_R * math.cos(a), TG_C[1] + TG_R * math.sin(a), 0), x_dir=(-math.sin(a), math.cos(a), 0), z_dir=(math.cos(a), math.sin(a), 0))
+    at = [0.05 - k * (back + 1.0) / 8 for k in range(9)]                                # from just inside the turn to before the end
+
+    def over(off, x):                                                                   # the line `off` over the tube's middle
+        return TG_Z - q + math.sqrt((q + off) ** 2 - min(x, 0.0) ** 2)
+
+    def slab(pts, w):
+        return extrude(side * Polygon(*pts, align=None), w / 2, both=True)
+    floor = [(x, over(-S.TUBE_OD / 2, x)) for x in at]
+    walls = slab([(0.02, CAGE_TOP), (0.02, TG_TOP), (-back - lean * (TG_TOP - z_end), TG_TOP), (-back + lean * 3.5, z_end - 3.5), (-back + lean * 3.5, CAGE_TOP)],
+                 wide + 2 * TG_WALL)                                                    # its end is square to the tube: a link's joint begins 1 mm before it
+    return walls, slab(floor + [(x, over(z_lip - TG_Z, x)) for x in at[::-1]], wide) + slab(floor + [(at[-1], TG_TOP + 1.0), (at[0], TG_TOP + 1.0)], mouth)
+
+
 def tube_guide():
     """What holds the air tube on its way from the fitting onto the beam's flat (T-0558, T-0586): a foot beside the belt, a column behind it, and on top a clip,
-    two walls round the tube's turn with lips over its middle. Prints standing on the plate's cage face, without supports."""
+    two walls round the tube's turn and the slope before it (T-0600), with lips over its middle. Prints standing on the plate's cage face, without supports."""
     (cx, cy), (x0, x1, y0, y1, z1), (wide, mouth, z_lip) = TG_C, TG_FOOT, TG_WAY
     here = lambda r, za, zb: cyl_z(cx, cy, r, za, zb)   # noqa: E731
     r_in, r_out = TG_R - wide / 2 - TG_WALL, TG_R + wide / 2 + TG_WALL
@@ -407,10 +436,12 @@ def tube_guide():
     clip = ring & (Pos(cx, cy, 0) * wedge)
     # beside the belt up to TG_OVER_BELT, then out over it at 45 degrees
     room = extrude(Plane.XZ * Polygon((x0, CAGE_TOP), (x0 + 20, CAGE_TOP), (x0 + 20, TG_TOP), (x0 - 5, TG_TOP), (x0 - 5, TG_OVER_BELT + 5), (x0, TG_OVER_BELT), align=None), 60.0, both=True)
-    clip &= room
+    slope, way = _clip_slope()
+    clip = (clip + slope) & room
     floor = TG_Z - S.TUBE_OD / 2
     clip -= here(TG_R + wide / 2, floor, z_lip) - here(TG_R - wide / 2, floor - 1.0, z_lip + 1.0)
     clip -= here(TG_R + mouth / 2, floor, TG_TOP + 1.0) - here(TG_R - mouth / 2, floor - 1.0, TG_TOP + 2.0)
+    clip -= way
     g = box(CAGE_HALF - 0.5, x1, y0, y1, CAGE_TOP, HEAD_DROP) + box(x0, x1, y0, y1, HEAD_DROP - 0.01, z1)
     g += box(x0, x1, y1 - 0.1, cy + r_in * math.sin(a0) + 3.0, CAGE_TOP, z1)          # the foot goes on to the column
     return g + clip - box(*TG_HOLE, CAGE_TOP - 0.1, z1 + 0.1)

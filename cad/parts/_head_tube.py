@@ -28,13 +28,11 @@ from bought import kq2   # noqa: E402
 R, S, B = PH.R, PH.S, PH.R.B
 OD, ID = S.TUBE_OD, 2.5       # mm S-011 [verified: https://pneumaticdepot.com/u-5-32-2-5-100f-w.html, 2026-12-29]
 BEND = 10.0                   # mm least radius its maker allows [verified: the same page, finding T-0533]
-FREE_L = 42.7                 # mm of tube between the fitting's mouth and the clip [assumed design value]: here the bow lifts the plunger a little at rest
+FREE_L = 40.0                 # mm of tube between the fitting's mouth and the clip [assumed design value]: here the bow lifts the plunger a little at rest
 E_TUBE = 45.0                 # MPa [assumed]: polyurethane of Shore A 95 at small strain; pages give 30 to 60, none for this tube
 N = 40                        # pieces of the rod
 MOUTH = (PH.HUB_X[1] + PH.FIT_ABOVE, 0.0, PH.PORT_Z)      # 20, 0, 30.9: the fitting's mouth, plunger at rest
-_A0 = math.radians(PH.TG_CLIP[0])
-TIED = (PH.TG_C[0] + PH.TG_R * math.cos(_A0), PH.TG_C[1] + PH.TG_R * math.sin(_A0), PH.TG_Z)        # where the guide's clip takes the tube
-HEADING = (-math.sin(_A0), math.cos(_A0), 0.0)            # and which way it goes there: to the rear and already inward
+TIED, HEADING = PH.guide_end()                            # where the guide's clip takes the tube, and which way it goes there: to the rear, already inward, and up
 ON_FLAT = PH.HEAD_DROP + PH.FLAT_Z + S.FLAT_T + OD / 2    # 52.88: the tube's middle lying on the flat
 AIR = 0.3                     # mm least air beside the free bow; it touches nothing hard
 
@@ -104,9 +102,16 @@ def _arc(cx, cy, r, a0, a1, z, n=24):
 
 
 def turn():
-    """From the clip's near end round onto the flat, head frame, all at the flat's height."""
-    a0 = PH.TG_CLIP[0]
-    return _arc(*PH.TG_C, PH.TG_R, a0, 180.0, PH.TG_Z, 36)
+    """From the clip's near end up its slope and round onto the flat, head frame; from the slope's end on at the flat's height."""
+    a0, (pitch, q) = PH.TG_CLIP[0], PH.TG_SLOPE
+    (x, y, z), n = TIED, 6
+    hx, hy = -math.sin(math.radians(a0)), math.cos(math.radians(a0))
+    up = []
+    for k in range(n):
+        f = math.radians(pitch * (1 - k / n))
+        d = q * (math.sin(math.radians(pitch)) - math.sin(f))
+        up.append((x + hx * d, y + hy * d, PH.TG_Z - q * (1 - math.cos(f))))
+    return up + _arc(*PH.TG_C, PH.TG_R, a0, 180.0, PH.TG_Z, 36)
 
 
 EASE = 22.0                           # mm the moving side takes to ease out from the turn's end to LEG_X, in two equal bends
