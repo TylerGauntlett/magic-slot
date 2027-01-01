@@ -3,7 +3,7 @@ id: T-0568
 title: Draw P-007, the pick rig's hand handle, with the face that stops the plunger, and say so in B-002
 lane: cad
 phase: F1
-status: review
+status: done
 priority: 3
 model: opus
 depends_on: [T-0557]
@@ -24,10 +24,10 @@ B-002 stage 1 holds the pick head by hand on P-007, which is not drawn. Since T-
 
 ## Acceptance criteria
 
-- [ ] P-007 is a part in `cad/`, exported and in the print set, marked as a bench part the machine does not contain. A flat face stands on the mount plate's upper side over the hub's top; a check holds that the plunger meets it at `TRAVEL`, not before, and that spring boss, belt clamp, nuts, fitting and wires have room.
-- [ ] B-002 says what stops the plunger on the hand rig, and refuses a cage, plate or plunger printed before T-0557, in the place where it already refuses one from before T-0408.
-- [ ] `print-plan.md` and every list a check compares with it agree.
-- [ ] `cad`, `demo`, `bom`, `release checks`, `board` pass. Finding with evidence tags, Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
+- [x] P-007 is a part in `cad/`, exported and in the print set, marked as a bench part the machine does not contain. A flat face stands on the mount plate's upper side over the hub's top; a check holds that the plunger meets it at `TRAVEL`, not before, and that spring boss, belt clamp, nuts, fitting and wires have room.
+- [x] B-002 says what stops the plunger on the hand rig, and refuses a cage, plate or plunger printed before T-0557, in the place where it already refuses one from before T-0408.
+- [x] `print-plan.md` and every list a check compares with it agree.
+- [x] `cad`, `demo`, `bom`, `release checks`, `board` pass. Finding with evidence tags, Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
 
 ## Out of scope
 

@@ -82,7 +82,7 @@ this page's and may change when `cad` issues its print plan. **Supports** (`lane
 plunger's sliding faces before step 1. `pick_head_mount` prints without supports, on its wide face, clamp up, as its file
 lies. The three posts need none, and neither do the pockets and the handle: the handle stands on its stop face, as its file lies.
 
-**Do not print the head yet: wait until T-0600 and T-0606 have merged** (their files in `tasks/` then say `status: done` or `dropped`), or you print it twice. T-0600 may change the plate's clip, and T-0606 then
+**Do not print the head yet: wait until T-0606 has merged** (its file in `tasks/` then says `status: done`), or you print it twice. T-0600 has changed the plate's clip, and T-0606
 brings this page into line with it. The pockets and the handle (plate B7) need not wait.
 **Print `pick_head`, `pick_head_plunger` and `pick_head_mount` from one build, made after T-0586** (merged 2026-12-31). Since then the plate has
 the clip that holds the air tube; older ones also lack the belt clamp's ribs (T-0408), and the three pieces' stop for the plunger moved.

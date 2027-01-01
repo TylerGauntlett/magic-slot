@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0477: for T-0481's first-build page: does the dry coat leave clamping force at 0.06 N m on the two M3 screws, and does the nut of step 3.12 stay up while the stiff screw catches → see `lanes/docs/findings/T-0477.md`
 - from T-0475: OP-5 reads met from the files; → see `lanes/demo/findings/T-0475.md`
 - from T-0480: the guide's commands of steps 4.1 to 4.4 are run by CI as printed, which `T-0355` named as run by no job → see `lanes/fw/findings/T-0480.md`
 - from T-0482: TH-P16 is unchanged; by the estimate a flat card reads 0.6 mm at most with the fitted posts, and B-002 step 38 has a new reading, how far the bellows closes; → see `lanes/mech/findings/T-0482.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0566: B-002 step 1 can name what to expect: both ports 4 mm across, 9 apart, `IN` at the edge, round underneath. → see `lanes/cad/findings/T-0566.md`
 - from T-0567: for OP-14's list, OP-6's line gives the count of bought parts on an `[assumed]` size; → see `lanes/sys/findings/T-0567.md`
 - from T-0600: B-002 step 18 can weigh both ways on one head. → see `lanes/cad/findings/T-0600.md`
+- from T-0568: B-002's setup H is rewritten (handle first, a check of the stop with a row in the record, the tube taped to the handle's left side), its printing rule waits for T-0600 and T-0606, and step 18's second reading is taken as the plunger stops. → see `lanes/cad/findings/T-0568.md`
