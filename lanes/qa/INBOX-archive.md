@@ -288,3 +288,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0475: OP-5 reads met from the files; → see `lanes/demo/findings/T-0475.md`
 - from T-0480: the guide's commands of steps 4.1 to 4.4 are run by CI as printed, which `T-0355` named as run by no job → see `lanes/fw/findings/T-0480.md`
 - from T-0482: TH-P16 is unchanged; by the estimate a flat card reads 0.6 mm at most with the fitted posts, and B-002 step 38 has a new reading, how far the bellows closes; → see `lanes/mech/findings/T-0482.md`
+- from T-0486: B-007 step 3.4 (TH-F14) gets one line, no new mark: whenever `track_slips` has gone up or a `HOME` failed on X, pull the 24 V plug and push the cart by hand one column each way; → see `lanes/mech/findings/T-0486.md`
