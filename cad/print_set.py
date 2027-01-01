@@ -37,9 +37,9 @@ P_NUMBERS = {
     "P-005": ("Test pocket", ["rig_pocket"], "For B-002 only: the machine has none. Each needs an insert (P-006) in its rear wall"),
     "P-006": ("Pocket-mouth lip inserts", ["rig_lip_0", "rig_lip_0_5", "rig_lip_1"], "For B-002 only: none, 0.5 and 1.0 mm; the machine's bins have the 0.5 mm lip printed on"),
     "P-007": ("Hand handle for the pick head", ["rig_handle"], "For B-002 stage 1 only: the machine has none"),
-    "P-008": ("Bracket, pick head to lift carriage", [], "Not drawn yet; for B-002 only"),
+    "P-008": ("Bracket, pick head to lift carriage", ["rig_bracket"], "For B-002 stage 2 only: it stands for the machine's beam, rail and carriage on the root block (P-028)"),
     "P-009": ("Pocket shuttle with spacers", [], "Not drawn yet; for B-002 only"),
-    "P-010": ("Rig column parts", [], "Not drawn yet; for B-002 only"),
+    "P-010": ("Rig column parts", ["rig_foot", "rig_deck", "rig_stop"], "For B-002 stage 2 only: the column's foot with the motor's shelf, the deck for the shuttle, the home switch's stop. The nut sits in the root block (P-028)"),
     "P-011": ("Assembly prop, a tool", ["bin_prop"], ""),
     "P-027": ("Mast cap", ["mast_cap"], ""),
     "P-028": ("Beam root block", ["beam_root"], ""),
@@ -73,7 +73,7 @@ STAGES = {
     "B": ("Bench prints, when the order has arrived",
           "B-001 and B-002 run before the wall is printed. What passes here goes into the machine and is not printed again."),
     "W": ("The wall", "After B-001 and B-002 have passed. W1 first: it is the piece the machine has most of, so it shows early whether the grams below are right."),
-    "R": ("What moves, and its mounts", "After B-002. R2 and R3 wait for one reading each, named in \"What waits\"."),
+    "R": ("What moves, and its mounts", "After B-002, but for R2, which its stage 2 already uses. R2 and R3 wait for one reading each, named in \"What waits\"."),
 }
 PLATES = [
     Plate("T1", "T", {"bin_base_board": 1}, "B-006 Part A", {}),
@@ -88,6 +88,8 @@ PLATES = [
     Plate("B5", "B", {"reach_motor_mount": 1, "mast_loop_foot": 1}, "B-002 step 54: both go into the machine if the cable loop passes there; if not, they are drawn again"),
     Plate("B6", "B", {"bin_cap_base": 1, "bin_reed_holder": 1}, "B-006 Part B: the end cap base and one reed clip"),
     Plate("B7", "B", {"rig_pocket": 2, "rig_handle": 1, "rig_lip_0": 2, "rig_lip_0_5": 2, "rig_lip_1": 2}, "B-002 stage 1: the two test pockets (P-005), their lip inserts (P-006) and the head's handle (P-007). The machine has none of them", {}),
+    Plate("B8", "B", {"rig_deck": 1}, "B-002 stage 2: the lift rig's deck (P-010), on its top", {}),
+    Plate("B9", "B", {"rig_foot": 1, "rig_stop": 1, "rig_bracket": 1}, "B-002 stage 2: the rest of the lift rig (P-008, P-010). It also takes plate R2, once its row in \"What waits\" is settled, and plate B5", {}),
     Plate("W1", "W", {"bin_shell": 1}, "**Weigh it** and read \"How much filament\" below"),
     Plate("W2", "W", {"bin_shell": 1}),
     Plate("W3", "W", {"bin_shell": 1}),
@@ -116,7 +118,7 @@ PLATES = [
     Plate("W26", "W", {"bin_frame": 1, "bin_strut": 1}, "The first joint frame, alone: B-006 Part C tries it (steps 4.5 to 4.7)"),
     Plate("W27", "W", {"bin_frame": 2, "bin_strut": 2}, "After B-006 Part C"),
     Plate("R1", "R", {"track_motor_mount": 1, "mast_cap": 1, "bin_tower_stop": 1}),
-    Plate("R2", "R", {"beam_root": 1}, "With a brim, the only piece that gets one"),
+    Plate("R2", "R", {"beam_root": 1}, "With a brim, the only piece that gets one. B-002 stage 2 already carries the head on it: print it once stage 1 has read step 49"),
     Plate("R3", "R", {"cart_bridge": 1}),
     Plate("R4", "R", {"bin_board_tray": 1, "loop_arm": 1}),
 ]

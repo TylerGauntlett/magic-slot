@@ -615,6 +615,8 @@ PRINTED_LEFT_OUT = {
     "rig_lip_0": "P-006, B-002's lip inserts, printed for the bench only", "rig_lip_0_5": "P-006, B-002's lip inserts, printed for the bench only",
     "rig_lip_1": "P-006, B-002's lip inserts, printed for the bench only",
     "rig_handle": "P-007, the handle of B-002's hand rig, printed for the bench only",
+    "rig_bracket": "P-008, B-002's lift rig, printed for the bench only", "rig_foot": "P-010, B-002's lift rig, printed for the bench only",
+    "rig_deck": "P-010, B-002's lift rig, printed for the bench only", "rig_stop": "P-010, B-002's lift rig, printed for the bench only",
     "pocket_study": "a bench study of the pocket's lead-in (T-0057), not a piece of the machine",
     "sample_tray": "the toolchain's first sample (T-0012), not a piece of the machine",
     "retriever_envelope": "the space the retriever sweeps, a drawing aid that is never printed",
@@ -622,7 +624,7 @@ PRINTED_LEFT_OUT = {
 # What the bench tests print from the bought spools and the machine does not keep: {piece: how many}. cad/print_set.py --check
 # holds it to the plan's plates. The post heights the machine does not take are B-002's, a pair of each.
 BENCH_PRINTED = {"photo_station": 1, "photo_station_frame": 1, "photo_station_frame_wide": 1, "pick_head_mount": 1, "rig_pocket": 2, "rig_handle": 1,
-                 "rig_lip_0": 2, "rig_lip_0_5": 2, "rig_lip_1": 2,
+                 "rig_lip_0": 2, "rig_lip_0_5": 2, "rig_lip_1": 2, "rig_bracket": 1, "rig_foot": 1, "rig_deck": 1, "rig_stop": 1,
                  **{p: 2 for p in PRINTED_LEFT_OUT if p.startswith("peel_post_")}}
 ADDON_NOT_PRICED = [
     "two M2 x 5 screws (F-007) for the strut: the one order's pack has them over",
