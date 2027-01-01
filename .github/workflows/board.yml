@@ -4,6 +4,7 @@ name: board
 # the check also reads lanes/ and human/GATES.md, and it finishes in seconds. Since T-0199 it also checks every
 # other workflow's `paths` filter against the files that workflow's steps read, and since T-0250 that meta/PROTOCOL.md's
 # "Checks that must be green" names every workflow a pull request can start (lanes/sys/check_trigger_paths.py).
+# Since T-0584 `validate` also fails on a merge conflict's marker lines left in any tracked text file.
 on:
   pull_request:
   push:
@@ -23,6 +24,8 @@ jobs:
           python-version: "3.13"
       - name: Validate every task file
         run: python3 meta/board.py validate
+      - name: A planted conflict marker is found, in any tracked text file (meta/board.py, T-0584)
+        run: python3 meta/test_board.py
       - name: Test the run lock's rules (meta/lock.py; GitHub is faked)
         # T-0107. Needs no network and no token: the tests replace every GitHub call.
         run: python3 meta/test_lock.py
