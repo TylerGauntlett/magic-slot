@@ -53,7 +53,8 @@ What else this request answers, and who asked:
 | Does the cap's striker leaf, a 57 mm fin 1.8 mm thick (T-0254), print straight, and survive being pushed to the stop? | T-0191 | Steps 3.6, 3.9, TH-J2k |
 | Backlash, track force, 1,000 passes, the stall at 0.8 A, where the striker and cap wall really are, the step under the top rail's joint | T-0155, T-0166, T-0177, T-0223 | Part C, TH-J2h, i, l |
 | Is the bar's slot the one the clip, the keepers and the frame's snap are drawn for? Does the back sensor's clip snap in, hold and pinch out again? | T-0308 | Steps 3.10, 3.11, TH-J2m, n |
-| Does the sensor wires' plug fit the pocket it is to get in the post's foot? | T-0362 | Step 3.12, TH-J2o |
+| Does the sensor wires' plug, its spare lead folded beside it, fit the pocket drawn in the post's foot? | T-0362, T-0309 | Steps 3.12, 4.13, TH-J2o, u |
+| Do the three thin bars across that pocket print whole without a brim, and does a wire go behind them? | T-0309 | Step 4.13, TH-J2u |
 | Do the joint frame's two pieces screw together and keep their length, and does a snap only 0.25 to 0.4 mm deep hold a rail end that is pulled? | T-0252, T-0332 | Steps 4.5 to 4.8, TH-J2i, p |
 | How far does the cart go on from the wall-end switch's click to its hard stop? | T-0330 | Step 4.9, TH-J2q |
 | Does a sensor plug left apart stop the machine? | T-0362 | Step 4.10, TH-J2r |
@@ -88,8 +89,8 @@ first build).
 | End cap base with its striker leaf | P- not allocated (`bin_cap_base`) | printed | B | As T-0191 drew it, with its leaf re-drawn by T-0254 and its top corner cut by T-0305 (both merged; Part A's two prints did not change): 82 × 247 × 71.6 mm, 178.2 cm³ of solid model `[derived: cad/manifest.lock.json]`. Its **striker leaf** is a fin 1.8 mm thick standing 57 mm up from the floor of the trough, 8 mm wide up to 52 mm and 6.1 mm wide over that, where its front corner (the side away from the back wall) is cut away `[derived: cad/parts/bin_shell.py, LEAF_RELIEF, T-0305]`: that notch is meant. Print it from the current file. Its face 69.5 mm in from the cap's joint face and its back 7.7 mm in front of the inside of its end wall; on the end wall's inside, 21.4 mm in front of the leaf (y 199.6 to 207.6 against the leaf's 229 to 237) and 20 to 28 mm up, the 8 × 8 mm **stop face** stands 0.5 mm proud `[derived: probe of cad/parts/bin_shell.py PIECES, T-0276]` `[derived: cad/parts/bin_shell.py, STRIKER, STOP_FACE; read again off the built print file by T-0278]`. Used in steps 3.6, 3.8 and 3.9 |
 | Back sensor's clip, one | P- not allocated (`bin_reed_holder`) | printed | B | The machine's own part, one of three: 35 × 7.2 × 6.9 mm, 0.57 cm³ `[derived: cad/manifest.lock.json]`. If it passes it goes into the machine |
 | Cover reed sensor, one | S-042 | bought (O-003) | B | One of the ten, leads uncut. It has glass inside: slide it, never press or bend it. It goes back to the others |
-| Plug lead, one | S-084 | bought (O-003) | B | One of the four, **not cut yet**: its own plug goes into its own socket in step 3.12, and it is as good as new afterwards |
-| Joint frame and its strut, one of each | P-031 (`bin_frame`), P-033 (`bin_strut`) | printed | C | The machine's own, from the first build's set of three: 205 × 47 × 22 mm, 26.4 cm³, and 11 × 218.4 × 20 mm, 20.2 cm³; no supports `[derived: cad/manifest.lock.json; lanes/qa/supports.md]`. **Do not print a frame before step 3.12 is read and T-0309 has drawn the plug's pocket in its foot** |
+| Plug lead, one | S-084 | bought (O-003) | B, C | One of the four, **not cut yet**: its own plug goes into its own socket in steps 3.12 and 4.13, and it is as good as new afterwards. Guide step 1.2 cuts three: keep this one whole, it is the spare |
+| Joint frame and its strut, one of each | P-031 (`bin_frame`), P-033 (`bin_strut`) | printed | C | The machine's own, from the first build's set of three: 205 × 47 × 22 mm, 24.8 cm³, and 11 × 218.4 × 20 mm, 20.2 cm³; no supports `[derived: cad/manifest.lock.json; lanes/qa/supports.md]`. **Do not print a frame before step 3.12 is read.** Nothing else holds it: the plug's pocket in its foot is drawn. Then print this one alone; the other two wait for steps 4.13 and 4.5 to 4.7 |
 | Socket head screw M2 × 5, two | F-007 | bought (O-003) | C | The strut's own two |
 | Metric hex keys, 1.5, 2, 2.5 and 3 mm | — | owned | C | 1.5 mm turns F-007. All four are spacers in step 4.9. In the assembly guide's tool list |
 | Feeler gauges, or strips of printer paper | — | owned | C | Laid beside a hex key in step 4.9 to make a thickness in between |
@@ -316,8 +317,8 @@ and every reading of chapter 2 is written down. Leave them latched; Part B start
 Parts for this chapter: S-051, S-023, S-044, S-047, S-015; P- not allocated (`bin_cap_base`) for steps 3.6 to 3.9; P- not allocated (`bin_reed_holder`), S-042 and S-084 for steps 3.10 to 3.12. Tools: calipers S-034, steel ruler, multimeter, kitchen scale, 2 mm, 4 mm and 5 mm hex keys, a pencil, hacksaw and mitre box.
 
 > Part B needs only parts already on O-003, the one order, the end cap base and one small clip. It runs when they arrive.
-> Steps 3.10 to 3.12 need neither the bases nor the cap: do them first if you like. Step 3.12 decides a pocket in the joint
-> frame, so it comes before any frame is printed for the machine.
+> Steps 3.10 to 3.12 need neither the bases nor the cap: do them first if you like. Step 3.12 says whether the
+> pocket drawn in the joint frame's foot is big enough, so it comes before any frame is printed for the machine.
 
 **First, part the two bases.** Chapter 2 left them latched, but step 3.1 seats the contacts in the joint faces, which
 are hidden while the bases are together. Part them with the 2 mm hex key as in step 2.9, and stand them a hand's width
@@ -447,20 +448,28 @@ T-0255; ICD-01 section 6]`; press there, and read every bend there too, not at t
 ### Step 3.12 · Measure one plug, joined, with its wires folded beside it
 
 - **Parts:** 1 × plug lead S-084, uncut
-- **Tools:** calipers S-034, steel ruler
+- **Tools:** calipers S-034, steel ruler, paper, pencil, sticky tape
 - **Picture:** none needed
 - **Way round:** push the lead's own plug into its own socket until it stops, so the lead makes a ring. Hold the housings, never the wires
-- **Do:** Measure the joined plug, first bare and then with 60 mm of lead from each end folded back beside it.
-- **Check:** *Bare:* the length of the two housings together (about 12 mm expected), their two widths across (about 4.25 and 3.3 mm) `[assumed: ICD-02 section 6, "The plug's room"]`, and the length over the wires where they turn straight back at both ends, bent by finger without a kink. *Folded:* lay the plug flat on the table, thin way up. At each end fold 60 mm of lead once (30 mm out, 30 mm back) and lay the fold beside the housings, one fold at the upper end and one at the lower. Hold the bundle down with a strip of tape and measure it: **at most 3.7 mm thick, 7.6 mm wide and 54 mm long**. That is the pocket, 4.0 × 8.0 × 55.0 mm `[derived from assumed: ICD-02 section 6]`, less what a print may close it by `[assumed]`. Pass mark: **TH-J2o**.
-- **If not:** Record all seven figures and photograph the bundle beside the ruler. Then no frame is printed yet: `elec` changes the pocket (`PLUG_ROOM` in `lanes/elec/scripts/cable_runs.py` and ICD-02 section 6) and `cad` draws the new one (T-0309). *Too thick* is the costly one: the post is only 6 mm deep and nothing may stand in front of it, where the mast passes, so a thicker plug means a thicker post or another plug. *Too wide or too long* means a wider or taller pocket, or less spare lead than 60 mm.
+- **Do:** Measure the joined plug bare, then lay it on a drawing of the pocket with 60 mm of lead from each end folded beside it and measure that.
+- **Check:**
+  - *Bare:* the length of the two housings together (about 12 mm expected), their two widths across (about 4.25 and 3.3 mm) `[assumed: ICD-02 section 6, "The plug's room"]`, and the length over the wires where they turn straight back at both ends, bent by finger without a kink.
+  - *The drawing:* on paper, a box **54 mm tall and 7.6 mm wide**. Across it, three bands, measured from its bottom line: **4.5 to 9.5 mm, 25 to 30 mm and 45 to 50 mm**. They are where the three bars cross the pocket `[derived from CAD: cad/parts/bin_shell.py, PLUG_BARS less PLUG_SOLE]`.
+  - *Folded:* lay the housings upright between the two lower bands, thin way up. Fold 60 mm of the upper end's lead once (30 mm out, 30 mm back) up the box, and 60 mm of the lower end's once the same way, also upward, beside the housings: there is no room for it below them. The rest of the lead leaves the box at the top and at the bottom. At the bands lay the wires side by side, never more than two one on the other. Hold it down with strips of tape **between** the bands.
+  - *Measure:* (a) at the housings **at most 3.7 mm thick**, and the whole **inside the box: 7.6 mm wide, 54 mm long**; (b) the folded lead at each of the three bands **at most 2.6 mm thick**. The pocket is 4.0 × 8.0 × 55.0 mm, and behind a bar only 2.8 mm deep `[derived from CAD: PLUG_POCKET, PLUG_BAR_T]`; the marks are that less what a print may close it by `[assumed]`. No housing may lie on a band: it does not go behind a bar. Pass mark: **TH-J2o** (a, b).
+- **If not:** Record all eight figures, say **which of the two is too big, the housings or the folded lead**, and photograph the bundle beside the ruler. Until it is settled no frame is printed.
+  - *The lead is too thick at a band, the housings are fine:* three wires lie on each other there. Fold it again, flatter, and measure once more. If it stays over 2.6 mm, the pocket's depth is right and the bars or the spare lead are not: `cad` makes the bars thinner (`PLUG_BAR_T`), or `elec` leaves less lead to fold (`PLUG_FREE` in `lanes/elec/scripts/cable_runs.py`).
+  - *The housings are over 3.7 mm thick:* the costly one. The post is only 6 mm deep and nothing may stand in front of it, where the mast passes, so it means a thicker post or another plug: `cad` (`PLUG_POCKET`, `POST_T`) with `elec` (ICD-02 section 6).
+  - *The housings are over 15.5 mm long:* they do not go between the two lower bars: `cad` moves a bar (`PLUG_BARS`).
+  - *Too wide or too long, all else fine:* a wider or taller pocket (`cad`, `PLUG_POCKET`), or less spare lead than 60 mm (`elec`, `PLUG_FREE`).
 
 **Chapter check.** The two bases latched with their contacts reading under 25 Ω, the rails lying flush across the
 seam, and the pinion rolling over the joint; the striker leaf printed straight and whole after twenty stops; the slot's
-three figures, the clip's ten and the plug's seven written down.
+three figures, the clip's ten and the plug's eight written down.
 
 ## 4. On the first build (Part C)
 
-Parts for this chapter: the first build, with its own first joint frame (`bin_frame` P-031, `bin_strut` P-033), 2 × F-007 and the two top rail pieces of S-023. Tools: calipers S-034, steel ruler, kitchen scale, multimeter, hex keys 1.5, 2, 2.5 and 3 mm, feeler gauges or paper, a bag with 1.5 kg of water.
+Parts for this chapter: the first build, with its own first joint frame (`bin_frame` P-031, `bin_strut` P-033), 2 × F-007, the two top rail pieces of S-023 and the plug lead S-084 that step 3.12 left whole. Tools: calipers S-034, steel ruler, kitchen scale, multimeter, hex keys 1.5, 2, 2.5 and 3 mm, feeler gauges or paper, a bag with 1.5 kg of water.
 
 > OPEN: a script that runs 1,000 passes of the cart across the joints and reads `MEASURE_WALL` before and after → fw (proposed by T-0230)
 
@@ -469,7 +478,7 @@ The steps are not done in the order of their numbers, because some places are sh
 | When | Steps | Why then |
 | --- | --- | --- |
 | Guide chapter 8, after "Press the short track rail piece in beside the long one" (8.5), adapter unplugged | 4.9 | The end cap base is open from above, the switch's wires are still free, and the cart can still be lifted out to set the switch again |
-| Before guide chapter 22, with the first joint frame printed and no wire on it yet | 4.5 to 4.7 | A piece that breaks costs one reprint and no soldering |
+| Before guide chapter 22, with the first joint frame printed and no wire on it yet, **and before the other two frames are printed** | 4.13 first, then 4.5 to 4.7 | A piece that breaks costs one reprint and no soldering, and what is wrong with the first frame is not printed twice more |
 | Guide chapter 24, after "Push the rail toward the lift tower until it stops" (24.3), before the lids | 4.8 | The rail hangs in the wall and is still in reach |
 | Guide chapter 24, after "Stand a back cover behind each bin column" (24.12) | 4.11 | Every lid is on, which is what the step tries, and nothing has power yet |
 | When `SETUP.md` has the machine running | 4.1 to 4.4, 4.10 | They need the firmware |
@@ -577,10 +586,10 @@ The steps are not done in the order of their numbers, because some places are sh
 - **Parts:** none
 - **Tools:** none
 - **Picture:** none needed
-- **Way round:** from behind, at any bin column: its back cover off, the plug at the post's foot in reach. Hold both housings, never the wires
+- **Way round:** from behind, at any bin column: its back cover off, the plug in the pocket at the post's foot, where guide step "Lay each joined plug and its wires into the pocket in the post's foot" (24.11) put it. Reach round the post on the side of the lift tower, slip the wires out from behind the bars at their free ends and lift the plug out. Hold both housings, never the wires
 - **Warning:** When the last cover goes on with every plug joined, the machine may move at once. Hands out before you close it.
 - **Do:** Pull the plug apart, put the back cover on again so that every cover is on, and in the console run `QUERY_BUTTON BUTTON=cover_loop`.
-- **Check:** Before you begin, with every plug joined and every cover on, it answers `RELEASED`. With the plug apart and every cover on it answers **`PRESSED`**: the loop is open, and no motor command starts (`docs/interfaces/ICD-03-motion.md` section 4). Join the plug and close the cover: `RELEASED` again. Do it at each of the three posts. Pass mark: **TH-J2r**, 3 of 3.
+- **Check:** Before you begin, with every plug joined and every cover on, it answers `RELEASED`. With the plug apart and every cover on it answers **`PRESSED`**: the loop is open, and no motor command starts (`docs/interfaces/ICD-03-motion.md` section 4). Join the plug, lay it back into its pocket as guide step 24.11 says, and close the cover: `RELEASED` again. Do it at each of the three posts. Pass mark: **TH-J2r**, 3 of 3. Record only: could your fingers reach round the post and work the wires in and out at all three posts, and did a bar break?
 - **If not:** *`RELEASED` with a plug apart:* that column's two wires touch each other somewhere between the plug and the joint contacts, and the machine cannot see that column's lid or back cover. **Do not run it.** Look at the two joints beside the contact and at the taped ones, then `elec`. *`PRESSED` before you begin:* a cover, a sensor or another plug is open: put that right first.
 
 ### Step 4.11 · Take both struts beside column 2 off and see whether the rail stays
@@ -611,9 +620,23 @@ The steps are not done in the order of their numbers, because some places are sh
 with its backlash inside 0.20 to 0.70 mm at every place read; a top rail whose joint
 held 1.5 kg an end, which stays up with both struts beside column 2 off; a rack whose teeth are whole after half a minute of slipping; and a wall-end switch that clicks 0.94 to 2.8 mm before the cart stops.
 
+### Step 4.13 · Look at the first frame's three bars and lay the plug behind them
+
+- **Parts:** 1 × joint frame P-031 (`bin_frame`), the first one printed, bare; 1 × plug lead S-084, the one step 3.12 left whole
+- **Tools:** steel ruler, 1.5 mm hex key, a sharp knife
+- **Picture:** none needed
+- **Way round:** done **before step 4.5**, and before the other two frames are printed. Lay the frame on its back, so that the pocket at the post's foot opens upward with the foot toward you. The three bars cross the pocket; each is fixed at its right end and free at its left, where the frame stood on the print plate
+- **Warning:** A bar is 1.2 mm thick. Lay the wires in with your fingers, and do not lever a bar up.
+- **Do:** Look at the three bars, slip one of the lead's wires behind each from its free end, then take it out and lay the whole joined plug in, folded as in step 3.12.
+- **Check:** (a) **The bars:** all three are there, whole, with no split between layers, and straight. The short arm of the 1.5 mm key passes between each free end and the lip behind it (1.8 mm drawn `[derived from CAD: cad/parts/bin_shell.py, PLUG_LIP, PLUG_BAR_T]`), and the ruler's edge, laid along the post's front over the bars, touches the post above and below them. (b) **A wire:** goes behind each bar from its free end by finger, and the bar springs back. (c) **The plug:** it goes in between the two lower bars, 60 mm of lead from each end goes behind the bars beside it, and the ruler laid along the front again touches the post all the way: no housing and no wire stands out. Pass mark: **TH-J2u** (a, b, c).
+- **If not:** Record which bar and photograph it. The other two frames wait.
+  - *The gap at a free end is too narrow:* look for a rim where the first layers spread on the plate. Trim it with the knife, try again and write down that you did: if all three need it, `cad` opens the gap (`PLUG_LIP`).
+  - *A bar is missing, leans or has split:* it came loose from the plate or broke. Print this frame once more with a brim (*Outer brim only*), which the frame has room for on the plate, and cut the brim off. If the bars then stand, `cad` gives the frame its brim in the print plan (`BRIM` in `cad/print_set.py`); if not, thicker bars (`PLUG_BAR_T`), which leaves less than 2.8 mm behind them, so step 3.12's figure (b) goes with the report. The frame with the bad bar still serves steps 4.5 to 4.7.
+  - *The plug or the lead stands out, though step 3.12 passed:* fold the lead flatter once. Then measure the printed pocket, its depth beside a bar (4.0 mm drawn) and behind one (2.8): `cad` gets both figures.
+
 ## Record
 
-Every threshold is proposed by T-0230 (TH-J2m to TH-J2r by T-0331, TH-J2s by T-0509) and `[assumed]`; `lanes/qa/thresholds.md` rows TH-J2a to TH-J2s are where
+Every threshold is proposed by T-0230 (TH-J2m to TH-J2r by T-0331, TH-J2s by T-0509, TH-J2t by T-0515, TH-J2u by T-0574) and `[assumed]`; `lanes/qa/thresholds.md` rows TH-J2a to TH-J2u are where
 qa adopts or changes them. Use the mean of the three readings in each row. A row marked "record only" never fails
 this request (`thresholds.md` section 9).
 
@@ -644,11 +667,16 @@ this request (`thresholds.md` section 9).
 | Sensor's clip: sensor slides in; clicks, holds a light pull, pinches out, no cracked arm (3.11) | **TH-J2n**: 10 of 10 | |
 | Push at the clip's click, on the scale (3.11) | record only (0.8 kg expected) | |
 | Plug joined: length, two widths, length over the turned wires (3.12) | record only (12, 4.25, 3.3 mm expected) | |
-| Plug with 60 mm of lead an end folded beside it: thick, wide, long (3.12) | **TH-J2o: ≤ 3.7 × 7.6 × 54 mm** | |
+| Plug with 60 mm of lead an end folded beside it: thick at the housings, wide, long (3.12) | **TH-J2o (a): ≤ 3.7 × 7.6 × 54 mm** | |
+| The folded lead alone at the three bands: the thickest of the three, and which band (3.12) | **TH-J2o (b): ≤ 2.6 mm** | |
 | Backlash over columns 1 and 2 and their joint (4.1) | **TH-J2h: 0.20 to 0.70 mm** | |
 | Drag force (4.2) | record only (3 N assumed) | |
 | `MEASURE_WALL` ×5: counts, remainders, stop past the trip (4.3) | **TH-J2l (a)**: counts right, spread ≤ 0.5 mm | |
 | After 1,000 passes (4.4) | **TH-J2l (b)**: no error, within 0.5 mm, no wear | |
+| First frame's three bars: whole, upright, 1.5 mm key passes at each free end, none stands out in front (4.13) | **TH-J2u (a)**: 3 of 3 | |
+| A 28 AWG wire goes behind each bar from its free end (4.13) | **TH-J2u (b)**: 3 of 3 | |
+| Joined plug between the two lower bars, lead folded behind all three: the ruler touches the post all the way (4.13) | **TH-J2u (c)**: yes | |
+| Free ends trimmed with a knife? Frame printed again with a brim? (4.13) | record only | |
 | Top rail: goes on with no tool; the step under its joint, on the table and in the wall (4.5, 4.8) | **TH-J2i: ≤ 0.20 mm** | |
 | Two rail pieces on one snap, lifted by both and set down, three times: did the joint open, and how far (4.5) | record only: if it opens, `docs` has the rail joined on the wall instead | |
 | Strut drops in, its two screws come up snug three times; tab to rail, drawn 204.6 mm (4.6) | **TH-J2p (a)**: snug 3 of 3; within 0.5 mm | |
@@ -656,6 +684,7 @@ this request (`thresholds.md` section 9).
 | How far each end stood off the plate under the 1.5 kg (4.7) | record only (0.2 mm drawn) | |
 | P_trip, P_stop and **P_trip − P_stop** (4.9) | **TH-J2q: 0.94 to 2.8 mm** | |
 | Cover loop with one plug apart and every cover on, at each of the three posts (4.10) | **TH-J2r**: `PRESSED`, 3 of 3 | |
+| Fingers reach round the post into the pocket, at each of the three posts; a bar broken (4.10) | record only | |
 | Both struts beside column 2 off, no tape: does the rail stay one minute; does the 3 mm key pass behind the ruler at both posts; the ruler's thickness (4.11) | **TH-J2s**: stays; ≥ 4.0 mm from bin to plate | |
 | Track motor slipped on the hard stop for half a minute: the two `MEASURE_WALL` lines; the end cap's teeth, photo (4.12) | **TH-J2t (b)**: same count, within 0.5 mm; no tooth broken, cracked, white or leaning | |
 
@@ -683,7 +712,9 @@ Why these lines:
   makers' own upper limit, where it still reaches 0.25 mm behind a lip `[derived: cad/parts/bin_shell.py, snap_leg_strain()]`. Depth: the
   clip stands 5.4 mm deep; in a 5.9 mm slot the sensor may sit 0.5 mm low and its magnet still has 1.08 times what the weakest
   sensor needs, at 6.1 mm 1.00 times `[derived from assumed: cover_sensor.py]`. Lip: every barb is drawn for 2.0 mm or less.
-- **TH-J2o, 3.7 × 7.6 × 54 mm.** ICD-02's pocket less 0.3, 0.4 and 1.0 mm for the print and the fingers `[assumed]`.
+- **TH-J2o, 3.7 × 7.6 × 54 mm, and 2.6 mm at a bar.** The pocket as drawn, 4.0 × 8.0 × 55.0 mm, less 0.3, 0.4 and 1.0 mm for the print and the fingers `[assumed]`. A bar is 1.2 mm thick and
+  stands inside the pocket's front, so 2.8 mm is open behind it `[derived from CAD: cad/parts/bin_shell.py, PLUG_POCKET, PLUG_BAR_T]`, less 0.2 `[assumed]`: two wires of 1.2 mm one on the other, never three, and no housing.
+- **TH-J2u, three bars of three.** One bar missing lets a wire out to where the mast passes, 2 mm in front of the post. The 1.5 mm key stands for a wire of 1.2 mm with a little room; 1.8 mm is drawn `[derived from CAD: PLUG_LIP, PLUG_BAR_T]`.
 - **TH-J2p, 1.5 kg and three times.** Twice what one frame's snap carries in the wall, on one end; and one screwing more than the
   two a wall growing from two columns to four can ask of a strut `[assumed]`.
 - **TH-J2q, 0.94 to 2.8 mm.** 2.5 less 0.20 late and 1.36 of leaf is 0.94; 2.5 and 0.28 early is 2.78 `[derived from assumed: finding
