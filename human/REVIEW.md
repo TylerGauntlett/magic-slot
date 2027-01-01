@@ -380,10 +380,7 @@ is in [`human/calls/CALLS.md`](calls/CALLS.md).
 | **C-2658** | Which way the tube goes at the head (T-0586) | A clip further in, which buys nothing and halves the push, though by calculation it still misses B-002's mark | An elbow fitting: about 0.4 N at the trip as well, softer below it, with the cage redrawn | Reprint cage and mount plate, two elbows at about $3 |
 | **C-2659** | What holds the tube (T-0586) | A printed snap clip, 0.1 mm a side tight | A cable tie: surer, but only where the bow is short and stiff | Reprint the mount plate |
 | **C-2660** | The bow's setting (T-0586) | It lifts the plunger by 0.12 N at rest, so that it pushes less at the trip | Set it to nothing at rest: 0.1 N more at the trip | None, it is set by hand |
-| **C-2661** | How commands are sent on the bench (T-0546) | Two pasted lines at the Pi's login, as on B-007 | Install a web console (Mainsail) on the Pi for the bench | One install step; the lines still work |
-| **C-2662** | Where the check runs (T-0546) | A workflow of its own | Longer `service moonraker` (33 of 45 min used) | Move one line |
-| **C-2663** | The rig's missing configuration (T-0546) | Run on the machine's | Wait for `rig.cfg` | Swap one line of the test |
-| **C-2664** | Motor drivers on the simulated board (T-0546) | Registers in memory, answering whole messages | The wire bit by bit, or leave `SET_TMC_CURRENT` out | One C file |
+| **C-2661 to C-2664** | how CI runs the bench's pasted commands: a workflow of its own, on the machine's configuration (T-0546) | See [`CALLS.md`](calls/CALLS.md) | – | A few lines |
 | **C-2665** | Which empty picture places the cards (T-0547) | Two empty pictures: one at the expected focus with the cards' own, one at the focus found, which is kept | One, after the cards, compared with pictures taken at another focus: about 5 s less, and a card's place found against a slightly different picture | A few lines in `calibrate_camera` |
 | **C-2666** | A card with no sharpest focus (T-0547) | The calibration stops and names the card | Leave it out and average the rest; the mean of fewer cards is less sure | One line in `settle_focus` |
 | **C-2667** | Where the two settings are kept (T-0547) | The calibration's own row, so they always belong to the calibration in use | A settings table of their own, which would need an ADR for ICD-05 | A migration of two numbers |
@@ -393,8 +390,7 @@ is in [`human/calls/CALLS.md`](calls/CALLS.md).
 | **C-2671** | What turns the new job red (T-0548) | Over 3 sound sets refused, over 10 displaced ones taken, or over 3 places past 1.45 mm, of 100; loosened from 3 taken after the first run | Keep 3 taken: red today for two sets whose places are good | Three constants in `real_eval.py` |
 | **C-2672** | How the Pi's jumper wires go into a lever connector (T-0591) | Folded in three, like the same wire elsewhere | In half, which the maker's fine-stranded range may allow: two folds fewer on six ends | One step in the guide and one row in the ADR |
 | **C-2673** | What the bench pulls (T-0591) | Only the cover loop's wire, in three; it stands for the jumpers, which have the same copper | Pull a jumper as well, or a 26 AWG lead in half, which no bench step tries (the guide's own pull in step 6.7 does) | One sentence on B-002 |
-| **C-2674** | The time limit of `cad / build` (T-0577) | 50 min, 15.9 over the slowest green run | 45, the least the task allows; at the present growth it would be reached sooner | One number in `cad.yml`. A hung run holds a runner 15 min longer than before |
-| **C-2675** | Workers for the cad tests (T-0577) | Four, on two jobs' evidence | Stay at two, and only raise the limit | One digit in `cad.yml` |
+| **C-2674 to C-2675** | the cad job's time limit (50 min) and its four test workers (T-0577) | See [`CALLS.md`](calls/CALLS.md) | – | One line in `cad.yml` |
 | **C-2676** | The tube's cut length (T-0587) | 2.1 m, a round figure 50 mm over the computed 2,050; it is shortened at the tee when it lies (guide step 17.9) | 2,050 mm exactly | One number in five places; the roll has 28 m to spare |
 | **C-2677** | Which wire pieces the pairs come from (T-0587) | A new cutting table that keeps nine pieces and 100 mm over in each | A tenth piece at $1.45 and the old order | One table and one register row |
 | **C-2678** | B-002's coil on the bench (T-0587) | Lengthened to 2.1 m with the machine's | Leave it at 2.0 m, since the timing hardly changes | Two lines of the page |
@@ -406,6 +402,7 @@ is in [`human/calls/CALLS.md`](calls/CALLS.md).
 | **C-2684 to C-2686** | the Pi install test and a leftover git lock: the test fails and names it, a real Pi gets a task of its own (T-0601) (T-0553) | See [`CALLS.md`](calls/CALLS.md) | – | A few lines |
 | **C-2687 to C-2689** | how the page draws the lights' two wires: as two runs, by the floor wire lane, from the board's FAN1 (T-0560) | See [`CALLS.md`](calls/CALLS.md) | – | A few points in one file |
 | **C-2690 to C-2694** | how the guide sets the air tube at the pick head (by feel, from a mark) and holds and labels the cup switch's wires (T-0588) | See [`CALLS.md`](calls/CALLS.md) | – | A few sentences |
+| **C-2695 to C-2698** | how B-002 weighs the pick head: with its tube, without, and with a soft link only after a miss (T-0589) | See [`CALLS.md`](calls/CALLS.md) | – | A few sentences and an hour at the bench |
 
 <!-- calls:previous -->
 The run before: C-2616 to C-2657, in [`human/calls/CALLS.md`](calls/CALLS.md).

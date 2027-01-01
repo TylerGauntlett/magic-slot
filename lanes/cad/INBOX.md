@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0239: B-002 step 54 needs P-008 to hold the reach motor mount (P-029) and P-010 a place for the mast loop's foot (P-035), 30 mm beside the tongue; → see `lanes/qa/findings/T-0239.md`
 - from T-0450: T-0456 (new): a drawn place for the motor cables' spare coil. → see `lanes/docs/findings/T-0450.md`
 - from T-0247: the first column's lid (`bin_lid_first`, its edge at x 0) and the tower lid (its edge at the seam) lead in 2.5 mm over the Z home line, not `ZH_LEAD` 1.0; → see `lanes/mech/findings/T-0247.md`
 - from T-0250: `cad` now also runs when `lanes/elec/scripts/cable_runs.py` changes, because `test_cover_sensors.py` loads it → see `lanes/sys/findings/T-0250.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0577: `cad/tests` runs on four workers in CI, still each file whole; → see `lanes/sys/findings/T-0577.md`
 - from T-0592: nothing to redraw; → see `lanes/mech/findings/T-0592.md`
 - from T-0588: nobody has checked in CAD that the belt's right strand passes the guide's clip as the plate comes up (step 14.5). → see `lanes/docs/findings/T-0588.md`
+- from T-0589: a miss of step 18 (a) alone comes to you, and so does a tube that slipped in the clip. → see `lanes/qa/findings/T-0589.md`

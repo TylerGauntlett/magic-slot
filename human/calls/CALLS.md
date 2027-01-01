@@ -2716,3 +2716,7 @@ Smaller calls, each cheap to reverse; the finding named has the alternative and 
 | **C-2692** | `W13`'s label (T-0588) | None at the switch, one near the free ends, in step 14.8 | A label at the switch after threading: no room on the beam or round the cage | One label |
 | **C-2693** | How `W13` is held in the loop (T-0588) | One turn of tape at about five places, not tight | More places, or a sleeve over both: stiffer, and higher than the tube | One sentence |
 | **C-2694** | What to do with a clip that does not hold (T-0588) | Print a new mount plate, marked as an assumed remedy | An `OPEN`, which would hold the guide at the order point for something only the bench can tell | One sentence; T-0589 reads the clip after 100 picks |
+| **C-2695** | Which head the page describes while T-0600 is in review (T-0589) | The one on `main`, with a task (T-0606) for the other | Write for T-0600's head now: wrong if it is sent back, and S-092 is not in the register yet | One short task |
+| **C-2696** | When the soft link is weighed (T-0589) | Only after a miss with the tube alone | Always: about 15 minutes more, for a cure nobody then needs | One sentence |
+| **C-2697** | Which head has to meet TH-P10 (T-0589) | The head with its tube, as the machine has it; the one without a tube only finds the cause | Judge the spring alone and live with the tube's push | One sentence; the marks are the same |
+| **C-2698** | The picks after the air's way changes (T-0589) | The winning combination's 100 picks again | Trust the first 100 | An hour at the bench |
