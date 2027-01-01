@@ -372,6 +372,10 @@ is in [`human/calls/CALLS.md`](calls/CALLS.md).
 
 | # | Call | Chose | Alternative | Cost to switch later |
 | --- | --- | --- | --- | --- |
+| **C-2738** | Whether missing steps fail OP-11, when every part is on the order (T-0570) (T-0570) | They fail it: ADR-0023 says the guides "cover every part" | Pass it, because nothing is missing from the order, and write the steps after ordering | None: the order point could be declared sooner, with the same gaps open |
+| **C-2739** | Who writes the screen's, the magnets' and the panes' steps (T-0570) (T-0570) | Proposed as tasks for docs and cad | Write them here; then this session could not be their cold reader, and they are far more than a sentence each | None |
+| **C-2740** | How household things are listed (T-0570) (T-0570) | One row in "Tools you must own": knife, pliers, oil, tweezers, cardboard, cloths, a clock | A row for each, or rows on the parts list | One table row |
+| **C-2741** | Whether the check of parts lists against steps (T-0615) waits behind the order point, as T-0570 proposed (reviewer) | It comes before the second cold read: two tasks rewrite those lists first, and a fault found after the read would undo it | Let it hold nothing, as proposed | None: take T-0615 out of two depends_on lists |
 
 <!-- calls:previous -->
 The run before: C-2703 to C-2737, in [`human/calls/CALLS.md`](calls/CALLS.md).

@@ -146,3 +146,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0292: ADR-0012 section 7 needs rows P-027 to P-033; → see `lanes/docs/findings/T-0292.md`
 - from T-0359: ICD-04, on the G2 list: `POST /attention/{id}` has four more error codes; → see `lanes/app/findings/T-0359.md`
 - from T-0366: ICD-04, on the G2 list: `POST /attention/{id}` has two more of the existing error codes, `reverify_seconds` is optional. → see `lanes/app/findings/T-0366.md`
+- from T-0353: `service moonraker` is a new workflow on its own paths; → see `lanes/app/findings/T-0353.md`
