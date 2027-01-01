@@ -398,6 +398,11 @@ is in [`human/calls/CALLS.md`](calls/CALLS.md).
 | **C-2676** | The tube's cut length (T-0587) | 2.1 m, a round figure 50 mm over the computed 2,050; it is shortened at the tee when it lies (guide step 17.9) | 2,050 mm exactly | One number in five places; the roll has 28 m to spare |
 | **C-2677** | Which wire pieces the pairs come from (T-0587) | A new cutting table that keeps nine pieces and 100 mm over in each | A tenth piece at $1.45 and the old order | One table and one register row |
 | **C-2678** | B-002's coil on the bench (T-0587) | Lengthened to 2.1 m with the machine's | Leave it at 2.0 m, since the timing hardly changes | Two lines of the page |
+| **C-2679** | The rack's tooth is over its limits at a hard jam (T-0592) | Keep it until B-006 step 4.12 tries it on the first build | A coarser tooth and its pinion before the order: it cures the two close rows, not the thousand blows | A new pinion (S-044, $19.85 today), four base pieces printed again, the motor's axis, ICD-01 section 6 |
+| **C-2680** | Which figure the rows carry (T-0592) | The gear makers' formula, with the elastic model's quarter more named beside it | The elastic model's figure, which is harsher and needs software CI does not have | One factor in `rk_mpa()` |
+| **C-2681** | What to do with a link that fits only with another fitting (T-0594) | Draw nothing now, and propose the barb as its own task | Change fitting and clip in this task | One task; the mount plate is printed again if it was already printed |
+| **C-2682** | How long a sleeve has to sit on the 4 mm tube (T-0594) | 5 mm at each end | 3 mm, which leaves more room and still does not fit | None, one number in `tube_ways.py` |
+| **C-2683** | What the bench tries (T-0594) | The link on the scale only, on the head as drawn | No try, since it cannot be built into the machine | None, it is parts already on the order |
 
 <!-- calls:previous -->
 The run before: C-2616 to C-2657, in [`human/calls/CALLS.md`](calls/CALLS.md).

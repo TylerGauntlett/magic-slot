@@ -3,13 +3,13 @@ id: T-0592
 title: Count the corner at the printed rack's root in section_check.py, and say what B-006 step 4.12 has to settle
 lane: mech
 phase: F1
-status: todo
+status: done
 priority: 2
 model: opus
 depends_on: [T-0561]
 needs: none
 outputs: [lanes/mech/section_check.py, human/bench/B-006-base-joint.md, lanes/mech/findings/T-0592.md]
-claimed_by:
+claimed_by: R-20261231-1622-worker-T-0592
 ---
 
 ## Goal
@@ -27,11 +27,11 @@ After this task the block counts the corner, its rows say plainly which hold, an
 
 ## Acceptance criteria
 
-- [ ] The three rows of block "T-0515" carry the corner's factor, computed from `ROOT_R` read from `_rack.py`, with its source tagged; the push of the tooth's slope, left out until now, is counted too, or the finding says why not.
-- [ ] A row that does not hold says so in its text and turns red when that stops being true, as the third row does today. No row reads as a pass while the tooth is over its limit.
-- [ ] A judgment call: keep the tooth until B-006 step 4.12, or change it (a coarser tooth and its pinion, a wider face in mesh, a softer jam) before the order. If it changes, the work is child tasks for `cad`, `bom` and `mech`, and T-0572 waits for the `cad` one.
-- [ ] TH-J2t's note in B-006 gives the new figures, and its pass marks still fit them.
-- [ ] `sim twin`, `elec cables`, `release checks`, `board` pass where they start. Finding with evidence tags, Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
+- [x] The three rows of block "T-0515" carry the corner's factor, computed from `ROOT_R` read from `_rack.py`, with its source tagged; the push of the tooth's slope, left out until now, is counted too, or the finding says why not.
+- [x] A row that does not hold says so in its text and turns red when that stops being true, as the third row does today. No row reads as a pass while the tooth is over its limit.
+- [x] A judgment call: keep the tooth until B-006 step 4.12, or change it (a coarser tooth and its pinion, a wider face in mesh, a softer jam) before the order. If it changes, the work is child tasks for `cad`, `bom` and `mech`, and T-0572 waits for the `cad` one.
+- [x] TH-J2t's note in B-006 gives the new figures, and its pass marks still fit them.
+- [x] `sim twin`, `elec cables`, `release checks`, `board` pass where they start. Finding with evidence tags, Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
 
 ## Out of scope
 
