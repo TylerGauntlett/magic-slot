@@ -3,7 +3,7 @@ id: T-0614
 title: Write the assembly steps that glue in the forty cover magnets and the five window panes
 lane: docs
 phase: F1
-status: claimed
+status: review
 priority: 2
 model: opus
 depends_on: [T-0612, T-0613]
@@ -25,11 +25,11 @@ Forty of the machine's 46 magnets and its five window panes have no step. After 
 
 ## Acceptance criteria
 
-- [ ] Every one of the 40 magnets is glued in by a step that says which way round, by a test a builder can do with a magnet already in place. The counts of the steps add up to 40 and the finding shows the sum.
-- [ ] The pane's step stands in chapter 23 or earlier, and the user manual's chapter on a new column has the same one. Both `OPEN`s on the pane and the one on the magnets are gone.
-- [ ] Each changed chapter's parts list equals the sum of its steps.
-- [ ] `guide pages`, `release checks`, `bom` and `board` pass.
-- [ ] Finding with evidence tags, Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
+- [x] Every one of the 40 magnets is glued in by a step that says which way round, by a test a builder can do with a magnet already in place. The counts of the steps add up to 40 and the finding shows the sum.
+- [x] The pane's step stands in chapter 23 or earlier, and the user manual's chapter on a new column has the same one. Both `OPEN`s on the pane and the one on the magnets are gone.
+- [x] Each changed chapter's parts list equals the sum of its steps.
+- [x] `guide pages`, `release checks`, `bom` and `board` pass.
+- [x] Finding with evidence tags, Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
 
 ## Out of scope
 

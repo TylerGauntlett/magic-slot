@@ -3154,7 +3154,7 @@ in each cover works that cover's sensor and needs no dot.
 | The 3 back covers | 6, dot hidden | 3 | 19.6 |
 | **In all, 40** | **32** | **8** | |
 
-The glue holds after 30 seconds and bears a pull after ten minutes; it is at full strength the next day
+Press each joint for 30 seconds and leave it alone for ten minutes; the glue is at full strength the next day
 `[verified: https://datasheets.tdx.henkel.com/LOCTITE-Super-Glue-Gel-en_US.pdf, 2027-01-01]`. It sticks to skin at once:
 keep it off your fingers and away from your eyes.
 
@@ -3167,7 +3167,7 @@ keep it off your fingers and away from your eyes.
 - **Warning:** Use dots and not a bead: too much glue leaves a white haze on the pane. Never wipe the pane with acetone.
 - **Do:** Onto eight small dots of glue on the window's ledge, lay the pane and press it down for 30 seconds.
 - **Check:** The pane lies level with the bin's front or a hair below it, all the way round. After ten minutes, a light push from behind, through a slot, does not move it.
-- **If not:** If the pane stands out, look for strings of plastic on the ledge or the pane's edge. If it comes loose, scrape the old glue off and glue it again. `[assumed: the glue's maker names neither of the two plastics; the first pane shows whether it holds]`
+- **If not:** If the pane stands out, look for strings of plastic on the ledge or the pane's edge. If it comes loose, scrape the old glue off and glue it again. `[assumed: the glue's maker names neither of the two plastics; settled by the first build]`
 
 Leave the bins lying open until the glue is hard: shut in, its vapour settles on the pane as haze.
 

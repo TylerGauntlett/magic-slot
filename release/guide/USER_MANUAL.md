@@ -1731,7 +1731,7 @@ Four pairs of magnets hold the column's lid and back cover: one of each pair sit
 rail, the other in the cover. A pair only pulls if the two face the right way, so you mark every magnet with a dot first. The
 two magnets left over work the sensors, one in each cover.
 
-The glue holds after 30 seconds and bears a pull after ten minutes; it is at full strength the next day
+Press each joint for 30 seconds and leave it alone for ten minutes; the glue is at full strength the next day
 `[verified: https://datasheets.tdx.henkel.com/LOCTITE-Super-Glue-Gel-en_US.pdf, 2027-01-01]`.
 
 ### Step 18.1 · Glue a window pane into each of the two bins
@@ -1744,7 +1744,7 @@ The glue holds after 30 seconds and bears a pull after ten minutes; it is at ful
 - **Warning:** Use dots and not a bead: too much glue leaves a white haze on the pane. Leave the bin lying open until the glue is hard. Never wipe the pane with acetone.
 - **Do:** Onto eight small dots of glue on the window's ledge, lay the pane and press it down for 30 seconds.
 - **Check:** The pane lies level with the bin's front or a hair below it, all the way round. After ten minutes, a light push from behind, through a slot, does not move it.
-- **If not:** If the pane stands out, look for strings of plastic on the ledge or the pane's edge. If it comes loose, scrape the old glue off and glue it again. `[assumed: the glue's maker names neither of the two plastics; the first pane shows whether it holds]`
+- **If not:** If the pane stands out, look for strings of plastic on the ledge or the pane's edge. If it comes loose, scrape the old glue off and glue it again. `[assumed: the glue's maker names neither of the two plastics; settled by the first build]`
 
 ### Step 18.2 · Cut two rail pieces 216 mm long
 
