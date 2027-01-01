@@ -27,11 +27,11 @@ By calculation the head with its 4 mm air tube misses B-002's TH-P10 (106 g at t
 - [ ] The barb's outside size and its length over the seat are read from SMC's own drawing (`demo-datasheets` renders such pages) or stay `[assumed]` with the reason; whether a 3 mm bore goes on and holds is said.
 - [ ] The sloped clip, the cage's slot, the fitting's seat and the turn behind the clip are checked on the solids: `check_bow()`, `check_wall()` and `check_guide()` or their like, held by tests.
 - [ ] A judgment call: the barb and link as the machine's first way, as a second way the same print takes, or not at all. A head that only passes by calculation is no proof: B-002's scale still decides.
-- [ ] If drawn: parts, register row, order page, blueprint and the sizes other lanes read (`cable_runs.py` `head_tube()`) agree. No order is placed or marked approved. What the guide has to say goes into T-0588 by a note. If not drawn, no piece changes.
+- [ ] If drawn: parts, register row, order page, blueprint and the sizes other lanes read (`cable_runs.py` `head_tube()`) agree. No order is placed or marked approved. If the assembly guide's steps at the head change, a docs task for them is made and joins T-0570's `depends_on`. If not drawn, no piece changes.
 - [ ] `cad`, `demo`, `bom`, `elec cables`, `release checks`, `board` pass where they start. Finding with evidence tags, Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
 
 ## Out of scope
 
-- An elbow fitting with a new cage. The guide's text (T-0588). The bench page (T-0589).
+- An elbow fitting with a new cage. The guide's text: T-0588 (#851, in review) writes it for the head as it is now. The bench page (T-0589).
 
-Created by R-20270101-0058-reviewer (2027-01-01) from the review of T-0594 (#846). T-0572 (the slicer's figures) and T-0588 (the guide's steps at the head) wait for it, since both would be done twice.
+Created by R-20270101-0058-reviewer (2027-01-01) from the review of T-0594 (#846). T-0572 (the slicer's figures) and T-0570 (the cold read of the guides) wait for it, since both would be done twice.

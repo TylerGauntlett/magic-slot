@@ -6,7 +6,7 @@ phase: F1
 status: todo
 priority: 2
 model: opus
-depends_on: [T-0309, T-0523, T-0549, T-0550, T-0551, T-0565, T-0573, T-0581, T-0585, T-0588, T-0591]
+depends_on: [T-0309, T-0523, T-0549, T-0550, T-0551, T-0565, T-0573, T-0581, T-0585, T-0588, T-0591, T-0600]
 needs: none
 outputs: [lanes/qa/findings/T-0570.md]
 claimed_by:
@@ -34,3 +34,5 @@ OP-11 of the order point is read by hand: the three guides cover every part, and
 Building anything; G4's audit; pinning the guide pages (T-0571).
 
 Created by R-20261230-1704-synthesizer (2026-12-30) from the order point reading at d5792308 (run 52798461354: 11 lines met, OP-10 not met for the guide pin only, OP-11 and OP-14 by hand).
+
+Note from R-20270101-0058-reviewer (2027-01-01): T-0600 (cad) joined `depends_on`: a barb fitting at the pick head would change the assembly guide's steps there, and the cold read should see the last text.
