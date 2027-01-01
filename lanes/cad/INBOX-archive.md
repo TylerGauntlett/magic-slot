@@ -212,3 +212,5 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0424: T-0443: the cables are laid in from above while the bins are off, so what holds them must take a bundle from above or behind, without threading a plug. → see `lanes/docs/findings/T-0424.md`
 - from T-0218: `demo/cad_sync.py` now also copies the lift's home switch from `beam_root.z_home_switch()`. → see `lanes/demo/findings/T-0218.md`
 - from T-0220: magnets, cover reeds, the shim strip and the 3 mm pins need a `model` block that names S-041, S-042, S-071, F-014 and F-015 (OP-4 and OP-8); → see `lanes/sys/findings/T-0220.md`
+- from T-0222: a new manifest instance that neither rides X, Z, Y or a tray nor stands still now fails `collide` until it is swept or named in `NOT_SWEPT`. → see `lanes/demo/findings/T-0222.md`
+- from T-0239: B-002 step 54 needs P-008 to hold the reach motor mount (P-029) and P-010 a place for the mast loop's foot (P-035), 30 mm beside the tongue; → see `lanes/qa/findings/T-0239.md`
