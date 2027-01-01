@@ -7,7 +7,7 @@
 ## Where it stands
 
 - **The order point is not reached** (ADR-0023: gate G3; `human/REVIEW.md` section 3 names the unmet lines). Until then agents change, add and drop lines as the design moves, and each change is shown to Tyler as a change to this list, never as a request.
-- **Prices were read between 2026-12-26 and 2026-12-30**, each on the seller's page; each line's link and read date are below and in `bom.csv` (`[verified: <url>, <date_verified>]`). **The oldest read passes 30 days on 2027-01-25**: from that day every line read more than 30 days before the order is re-read before ordering (ADR-0023, OP-8); "Re-read before ordering" below lists the lines already more than 30 days older than the newest read.
+- **Prices were read between 2026-12-26 and 2026-12-31**, each on the seller's page; each line's link and read date are below and in `bom.csv` (`[verified: <url>, <date_verified>]`). **The oldest read passes 30 days on 2027-01-25**: from that day every line read more than 30 days before the order is re-read before ordering (ADR-0023, OP-8); "Re-read before ordering" below lists the lines already more than 30 days older than the newest read.
 - **Every decided line has a read price** ("Not priced yet", below, is empty). The spools of filament are counted from a slicer's grams; nothing has been printed yet (S-086, S-081, S-087).
 - Prices are single-unit list prices in USD before shipping and sales tax. Ships to the US, 120 V (C-02).
 
@@ -17,10 +17,10 @@
 | --- | --- | --- |
 | Machine: in the finished machine (most also serve a bench test first) | 93 | $1,560.72 |
 | Bench only: used by a bench test or as a tool, not in the machine | 2 | $12.56 |
-| Alternates the bench chooses between (ADR-0023 decision 7.4) | 3 | $47.15 |
+| Alternates the bench chooses between (ADR-0023 decision 7.4) | 4 | $53.85 |
 | Only if you do not own one | 3 | $23.25 |
 | Optional | 8 | $137.10 |
-| **Everything in this order** | **109** | **$1,780.78** `[derived: build_bom.py, the sum of the lines below]` |
+| **Everything in this order** | **110** | **$1,787.48** `[derived: build_bom.py, the sum of the lines below]` |
 | Shipping | 32 sellers, 3 of them free at these carts (Printed Solid, SparkFun, Zoro) | about $290.00 `[assumed: $10.00 a paid parcel]` |
 | Sales tax | | not included |
 | Already yours, not bought | 3 | $103.45 if bought |
@@ -32,7 +32,7 @@ The machine total the register prints (`use` machine, including the cord and wir
 
 ADR-0023 decision 5: if Tyler chooses to order the bench parts sooner, these lines are that order and nothing else changes. They are marked **⚑** in the tables below. Most of them also go into the machine afterwards.
 
-**64 lines, $1,340.67, from 28 sellers** `[derived: lines whose used_in names B-001 or B-002]`: F-001, F-003, F-004, F-005, F-008, F-009, F-010, F-020, S-002, S-003, S-004, S-005, S-006, S-007, S-008, S-009, S-011, S-012, S-013, S-014, S-015, S-016, S-017, S-018, S-020, S-021, S-022, S-023, S-024, S-025, S-026, S-030, S-031, S-032, S-033, S-034, S-035, S-041, S-042, S-043, S-047, S-049, S-050, S-051, S-055, S-056, S-058, S-059, S-060, S-064, S-068, S-070, S-075, S-076, S-077, S-078, S-079, S-081, S-083, S-086, S-087, S-089, S-090, S-091.
+**65 lines, $1,347.37, from 28 sellers** `[derived: lines whose used_in names B-001 or B-002]`: F-001, F-003, F-004, F-005, F-008, F-009, F-010, F-020, S-002, S-003, S-004, S-005, S-006, S-007, S-008, S-009, S-011, S-012, S-013, S-014, S-015, S-016, S-017, S-018, S-020, S-021, S-022, S-023, S-024, S-025, S-026, S-030, S-031, S-032, S-033, S-034, S-035, S-041, S-042, S-043, S-047, S-049, S-050, S-051, S-055, S-056, S-058, S-059, S-060, S-064, S-068, S-070, S-075, S-076, S-077, S-078, S-079, S-081, S-083, S-086, S-087, S-089, S-090, S-091, S-092.
 
 Every bought ID the two bench pages cite is in it, is already yours, or is named here as not bought for the bench (`build_bom.py --check` fails otherwise, T-0266):
 
@@ -250,6 +250,13 @@ Every bought ID the two bench pages cite is in it, is already yours, or is named
 | S-067 | [Silicone wire 18 AWG, black, 3 m, Lynxmotion AWG18-BLACK-3M](https://www.robotshop.com/products/black-silicon-wire-awg18-3m) | RB-Gog-51 | 2 | $2.34 | $4.68 | 2026-12-29 | machine | — | 6 m for about 3 m of black runs: the second roll is the spare | — |
 | S-068 | [Silicone wire 24 AWG, black, 3 m, Lynxmotion AWG24-BLACK-3M, …](https://www.robotshop.com/products/black-silicon-wire-awg24-3m) | RB-Gog-52 | 9 | $1.45 | $13.05 | 2026-12-29 | machine | ⚑ B-002 | nine pieces of 3 m for eleven pairs, 23.9 m [derived from assumed: ICD-02 section 4, cable_runs.py], and four strip leads, 1.4 m (T-0478): 1.7 m over in short ends; eight do not do, because the longest pairs leave ends too short for the last tray pair | — |
 
+### SMC Pneumatics — $21.06, 2 lines
+
+| ID | Part (link) | Seller's no. | Qty | Unit | Line | Read on | Mark | Bench | Spares | At risk if |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| S-006 | [Comparison cup, 16 mm bellows, silicone, M5](https://www.smcpneumatics.com/ZPT16BS-B5.html) | ZPT16BS-B5 | 1 | $14.36 | $14.36 | 2026-12-29 | alternate, optional | ⚑ B-002 | comparison only; none spare | B-002 stage 1 |
+| S-092 | [Barb fitting, M5 male, for soft tube, SMC M-5AU-4, pack of 10](https://www.smcpneumatics.com/M-5AU-4.html) | M-5AU-4 | 10 | $0.67 | $6.70 | 2026-12-31 | alternate | ⚑ B-002 | pack of 10, the least sold: one used if the head needs it | — |
+
 ### Jameco — $20.50, 1 line
 
 | ID | Part (link) | Seller's no. | Qty | Unit | Line | Read on | Mark | Bench | Spares | At risk if |
@@ -278,12 +285,6 @@ Every bought ID the two bench pages cite is in it, is already yours, or is named
 | F-008 | [Socket head cap screw M2 x 0.4 x 10 mm, DIN 912, 18-8 …](https://monsterbolts.com/products/m2-socket-head-cap-screws-stainless-steel-a2-18-8) | SHCS - SA2 M02 x 010.0050 | 1 | $4.31 | $4.31 | 2026-12-29 | machine | ⚑ B-001, B-002 | pack of 50, 17 used (the mast loop's foot 2, T-0406; the camera 4, T-0478; the reach's home switch 2, T-0417): 33 spare | — |
 | F-009 | [Hex nut M2 x 0.4, A2 stainless, DIN 934](https://monsterbolts.com/products/nuts-din934-a2) | Nuts - D934 SA2 M02.0050 | 1 | $1.86 | $1.86 | 2026-12-29 | machine | ⚑ B-002 | pack of 50, 13 used (the mast loop's foot 2, T-0406; the reach's home switch 2, T-0417): 37 spare | — |
 | F-010 | [Socket set screw M2 x 0.4 x 8 mm, cup point](https://monsterbolts.com/products/socket-set-cup-a2-m2) | Set - SA2 M02 x 008.0010 | 1 | $3.76 | $3.76 | 2026-12-29 | machine | ⚑ B-002 | pack of 10, 3 used: 7 spare | — |
-
-### SMC Pneumatics — $14.36, 1 line
-
-| ID | Part (link) | Seller's no. | Qty | Unit | Line | Read on | Mark | Bench | Spares | At risk if |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| S-006 | [Comparison cup, 16 mm bellows, silicone, M5](https://www.smcpneumatics.com/ZPT16BS-B5.html) | ZPT16BS-B5 | 1 | $14.36 | $14.36 | 2026-12-29 | alternate, optional | ⚑ B-002 | comparison only; none spare | B-002 stage 1 |
 
 ### Pneumatic Depot — $11.55, 1 line
 
@@ -324,9 +325,9 @@ Every bought ID the two bench pages cite is in it, is already yours, or is named
 
 ## Re-read before ordering
 
-Every price is re-read at the order point if it is more than 30 days old (ADR-0023). No line is more than 30 days older than the newest read (2026-12-30).
+Every price is re-read at the order point if it is more than 30 days old (ADR-0023). No line is more than 30 days older than the newest read (2026-12-31).
 
-**Read by a session only** (56 lines, $772.13): these sellers' pages refuse the CI reader, so each price rests on one agent session's read, with no CI log behind it `[derived: build_bom.py SESSION_ONLY]`:
+**Read by a session only** (57 lines, $778.83): these sellers' pages refuse the CI reader, so each price rests on one agent session's read, with no CI log behind it `[derived: build_bom.py SESSION_ONLY]`:
 
 - AHE (answers the CI runner with a script challenge (403)): S-089
 - DigiKey (refuses the CI runner; S-042's page opened for the session on 2026-12-29, S-084's own page did not): S-042, S-084
@@ -334,7 +335,7 @@ Every price is re-read at the order point if it is more than 30 days old (ADR-00
 - Mouser (answers the CI runner with 'Access to this page has been denied'): S-009, S-015, S-018, S-032, S-072
 - Newegg (PISKEKAT) (refuses the CI runner): S-064
 - RobotShop (answers the CI runner with a script challenge): S-066, S-067, S-068
-- SMC Pneumatics (answers the CI runner with 'Access Denied'): S-006
+- SMC Pneumatics (answers the CI runner with 'Access Denied'): S-006, S-092
 - StepperOnline (answers the CI runner with a script challenge): S-026, S-047, S-048
 - ZYLtech (answers the CI runner with a script challenge): S-017, S-052
 - Zoro (answers the CI runner with 403, but for S-076 once on 2026-12-29; its pages show no stock wording): F-003, F-005, F-006, F-011, F-012, F-014, F-015, F-016, F-017, F-018, F-019, F-020, F-021, F-022, F-023, F-024, F-025, F-026, F-027, F-029, S-005, S-012, S-014, S-031, S-044, S-071, S-073, S-074, S-075, S-076, S-078, S-081, S-082, S-088, S-090
