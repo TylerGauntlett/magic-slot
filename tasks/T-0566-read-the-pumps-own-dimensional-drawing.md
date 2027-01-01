@@ -3,7 +3,7 @@ id: T-0566
 title: Read the pump's own dimensional drawing in the maker's catalogue, and correct the ports drawn from its sister pump
 lane: cad
 phase: F1
-status: review
+status: done
 priority: 3
 model: opus
 depends_on: [T-0536, T-0556]

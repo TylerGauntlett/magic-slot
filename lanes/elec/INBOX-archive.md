@@ -113,3 +113,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0344: a push over 6.1 kg in step 39 (c) comes to it: current × 5.0 ÷ (reading − 1.1), then the next Klipper step below; → see `lanes/qa/findings/T-0344.md`
 - from T-0172: the base goes on before the bins and the post after them, so a loop soldered from contact to reed ties the base to a post not yet there. → see `lanes/docs/findings/T-0172.md`
 - from T-0173: ICD-02's tube row still says 2.0 m from ADR-0002; → see `lanes/sys/findings/T-0173.md`
+- from T-0186: ICD-02 section 2's X home switch position (−77.5, 186, −20) will change; → see `lanes/mech/findings/T-0186.md`
