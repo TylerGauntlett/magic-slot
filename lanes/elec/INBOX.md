@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0292: which way the three motors' cables point is open (chapter 2), and the wall-end switch goes on with its wires already soldered → see `lanes/docs/findings/T-0292.md`
 - from T-0345: T-0362 now has a guide `OPEN` waiting on it, for the free ends of all ten outer wires and the four straight ones. → see `lanes/docs/findings/T-0345.md`
 - from T-0373: ICD-02 section 2's X home row reads (X −77.5, Y 186, Z −20); → see `lanes/mech/findings/T-0373.md`
 - from T-0358: current comes down only if (c) reads over 5.8 kg → see `lanes/mech/findings/T-0358.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0588: `W13` has one label only, near its free ends, put on in step 14.8. → see `lanes/docs/findings/T-0588.md`
 - from T-0564: `elec-cables.yml` also starts on `tubes.py` and `lanes/mech/base_layout.py`, because `bins_out.py` imports the sweep and `board` asks for it (two lines in each list, added here) → see `lanes/demo/findings/T-0564.md`
 - from T-0566: both ports are 4 mm, the tube's own outside diameter, so S-013's 3 mm sleeve over port and tube is the joint to plan for (T-0414); → see `lanes/cad/findings/T-0566.md`
+- from T-0600: ICD-02 section 4 moved by 2 to 3 mm (beam loop 339.7, pair 390, tube 1,894, `W13` 1,991). → see `lanes/cad/findings/T-0600.md`

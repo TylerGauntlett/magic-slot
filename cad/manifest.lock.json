@@ -415,12 +415,12 @@
   },
   "pick_head_mount": {
     "size_mm": [
-      44.2003,
-      48.9681,
+      45.5496,
+      50.5681,
       17.9
     ],
-    "stl_sha256": "a2caaee4ae2d7f89e305f63dcbf8446da4cecf698970855054e2ee575750e9b0",
-    "volume_mm3": 4872.93
+    "stl_sha256": "086b91910fb5181506acf97615ba0b0b4fe6f76b1718a1d8851a6fe8b1ab45b1",
+    "volume_mm3": 5016.27
   },
   "pick_head_plunger": {
     "size_mm": [
@@ -457,6 +457,15 @@
     ],
     "stl_sha256": "28dbc4303348fa843b28ff8cb0b21fd2900dee7f2475e349cc62b9c55d7188c2",
     "volume_mm3": 367621.7
+  },
+  "rig_handle": {
+    "size_mm": [
+      17.0,
+      30.8,
+      110.0
+    ],
+    "stl_sha256": "7fd7cbb343687349ebe4828db6182bf8458ad1bd182ab293d9687973abad849d",
+    "volume_mm3": 56414.26
   },
   "rig_pocket": {
     "size_mm": [

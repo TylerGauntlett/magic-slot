@@ -1158,6 +1158,7 @@ NOT_IN_THE_WALL = {
     "pocket_study": "a study of the pocket's lead-in for bench prints (T-0057), not a piece of the machine",
     "sample_tray": "the toolchain's first sample part (T-0012), not a piece of the machine",
     "rig_pocket": "P-005, the test pocket of B-002's pick rig (T-0528): one pocket of the machine standing alone, not a piece of it",
+    "rig_handle": "P-007, the hand handle of B-002's pick rig (T-0568): it stands in the reach carriage's place, not a piece of the machine",
     "photo_station": "the B-001 card stand (T-0061), drawn to the machine's station (ADR-0013 Amendment 1): in the "
                      "machine its seats and bosses are built into bay 1 (bin00) and position 7 of the input/output bin has "
                      "no floor (T-0217), from this file's functions; the stand itself is not placed",
