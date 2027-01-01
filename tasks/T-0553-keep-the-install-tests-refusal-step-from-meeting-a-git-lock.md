@@ -3,13 +3,13 @@ id: T-0553
 title: Keep the Pi install test's refusal step from meeting a git lock, so the order point's reading is not red by accident
 lane: fw
 phase: F1
-status: todo
+status: done
 priority: 3
 model: opus
 depends_on: []
 needs: none
 outputs: [release/firmware/test-install.sh, .github/workflows/fw-pi-install.yml, lanes/fw/findings/T-0553.md]
-claimed_by:
+claimed_by: R-20270101-0126-worker-T-0553
 ---
 
 ## Goal
@@ -25,10 +25,10 @@ The `order point` job's reading at `main` eb9c9292 (run 52618612050) printed OP-
 
 ## Acceptance criteria
 
-- [ ] The finding says which two git processes could meet in step 8a, with the log lines, or says that the log does not show it and what was tried.
-- [ ] The test waits for, or does not start beside, the other process (never by deleting `index.lock` under a live process and never by a blind sleep alone); if `install.sh` itself can leave a git process behind when it refuses, that is corrected in `install.sh` and its row in `SETUP.md` still holds (`guide pages`).
-- [ ] The step is shown not to fail in 20 repeats in one CI job run by hand on the branch (a loop in a dispatch, removed or kept behind an input), on the Debian 13 image where it failed.
-- [ ] `fw-pi-install`, `guide pages` if `SETUP.md` or `install.sh` changed, and `board` pass. Finding with Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
+- [x] The finding says which two git processes could meet in step 8a, with the log lines, or says that the log does not show it and what was tried.
+- [x] The test waits for, or does not start beside, the other process (never by deleting `index.lock` under a live process and never by a blind sleep alone); if `install.sh` itself can leave a git process behind when it refuses, that is corrected in `install.sh` and its row in `SETUP.md` still holds (`guide pages`).
+- [x] The step is shown not to fail in 20 repeats in one CI job run by hand on the branch (a loop in a dispatch, removed or kept behind an input), on the Debian 13 image where it failed.
+- [x] `fw-pi-install`, `guide pages` if `SETUP.md` or `install.sh` changed, and `board` pass. Finding with Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
 
 ## Out of scope
 

@@ -128,8 +128,8 @@ these decisions on best judgement and keep building; detail lives in ADRs and fi
 
 This lane delivers the blueprint: the 3D page at the top of the README that shows what the whole machine is, what it
 does step by step, how every piece meets every other, and how settled each piece is. It shows the full build of the
-3 × 2 wall: the printed enclosure and the working replay, plus 57 bought and electrical parts and 33 wire, belt, tube,
-cord and chain runs, each in place, moving with its axis, and identifiable by a click. 43 of the 57 parts take their
+3 × 2 wall: the printed enclosure and the working replay, plus 56 bought and electrical parts and 34 wire, belt, tube,
+cord and chain runs, each in place, moving with its axis, and identifiable by a click. 42 of the 56 parts take their
 place from cad, all designed (the track motor and its pinion among them); the other 14 are placed by this lane, concept.
 The screen's glass shows the app's Home, redrawn from each frame of the replay.
 **The page's "Conflicts reported" list is empty (T-0218):** no overlap, no part that does not fit cad's box, no part
@@ -159,8 +159,8 @@ to switch), and the level of detail (outline and mating features; no threads, le
 
 Chosen: where cad places a part (its assembly manifest, or the retriever's envelopes from T-0068), the blueprint
 takes the position, the axis and the fidelity from cad through the generated `demo/cad_positions.json`; the
-inventory only says which box of cad's a part sits in and how. 43 of the 57 bought parts are placed that way, and four
-of the 33 runs (the reach belt and the three cable loops, whose chain stretch must lie in cad's room for it, T-0134); the
+inventory only says which box of cad's a part sits in and how. 42 of the 56 bought parts are placed that way, and four
+of the 34 runs (the reach belt and the three cable loops, whose chain stretch must lie in cad's room for it, T-0134); the
 other 14 parts (the electronics and air parts in the bases, the supplies, the X home switch) stay in `demo/components.json`.
 A part's level follows cad's word for its place: in a room the manifest calls placeholder it is concept, never designed
 (T-0134). One
@@ -235,11 +235,11 @@ second, real card pictures on the published page (C-1971), the filled machines' 
 | 9 | Power outside | 2 (24 V adapter, Pi's supply) | **models** (`gst90a24`, `pi_supply_15w`) | — | T-0535, done |
 | 10 | Beam flat | 1 | **model**: cad's drawn flat | with the lift | T-0168, done |
 | 11 | Cable chains and what runs in them | 3 runs | **models** of both chains (`drag_chain`), a line inside each; the third loop lies on the beam and has no chain | the links roll with their axis | T-0406, T-0445, done |
-| 12 | Wires, cords, tubes, belt | 30 runs (19 wires, 3 cords, 7 tubes, the reach belt) | lines at the run's diameter; the belt is cad's model too, with the line over it | those on the retriever follow it | T-0444, done |
+| 12 | Wires, cords, tubes, belt | 31 runs (20 wires, 3 cords, 7 tubes, the reach belt) | lines at the run's diameter; the belt is cad's model too, with the line over it | those on the retriever follow it | T-0444, done |
 
-All 57 bought parts are models; none is a box any more (T-0536, T-0555). The page
+All 56 bought parts are models; none is a box any more (T-0536, T-0555). The page
 draws 199 instances of cad's 101 parts, all designed, and places 57 bought parts and 33 runs, 43 of the parts where cad has
-them ([`demo` run 52504518018](https://github.com/TylerGauntlett/magic-slot/actions/runs/52504518018), `main` at 9678afac, 2026-12-29, before T-0535, which changes no count here but the models', and before T-0555, which added two parts and one run; which parts are models is counted from `demo/build.py`'s own data, not printed there).
+them ([`demo` run 52504518018](https://github.com/TylerGauntlett/magic-slot/actions/runs/52504518018), `main` at 9678afac, 2026-12-29, before T-0535, which changes no count here but the models', and before T-0555, which added two parts and one run; the file holds 56 parts, 42 of them placed from cad, and 34 runs since T-0560; which parts are models is counted from `demo/build.py`'s own data, not printed there).
 
 ## What it does not show yet
 
@@ -294,7 +294,7 @@ BOM coverage check or the conflicts list; moving the positions out of the repo's
   owners fails too (T-0504). Since T-0111 the
   `demo` workflow runs every test in `demo/tests`, including the page in headless Chromium: no console error, and a
   real click on a bought part and on a printed piece identifies it.
-- 50 of 89 envelopes rest on a looked-up page (`[verified`); 39 are `[assumed]` (T-0111: every `[verified]` tag now cites the page and the date, and a test holds this sentence to the file). No position is proven: nothing has been built.
+- 50 of 90 envelopes rest on a looked-up page (`[verified`); 40 are `[assumed]` (T-0111: every `[verified]` tag now cites the page and the date, and a test holds this sentence to the file). No position is proven: nothing has been built.
 
 ## Judgment calls
 
