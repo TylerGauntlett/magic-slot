@@ -15,70 +15,70 @@
   },
   "bin_back": {
    "g": 91.02,
-   "min": 137.6,
+   "min": 137.8,
    "plates": 1,
    "stl_sha256": "8f6cc40f78b2016733e9a6d4acb44cfa5dafdb75727fb9c4b80ab150ec3966f4",
    "volume_mm3": 116663.69
   },
   "bin_back_first": {
    "g": 95.68,
-   "min": 144.0,
+   "min": 144.2,
    "plates": 1,
    "stl_sha256": "edc1a4452b4c69abf7415ac7f624f380175470bd8751d0f8cc0d2a4cf94f2928",
    "volume_mm3": 122633.69
   },
   "bin_base": {
-   "g": 273.54,
-   "min": 476.2,
+   "g": 274.57,
+   "min": 479.7,
    "plates": 1,
-   "stl_sha256": "3acd8da1b4fe753eb758176441e79e70facb9ddbe76aa555a536be963b08b2cd",
-   "volume_mm3": 390253.44
+   "stl_sha256": "45f613b6f6bd4714beec5d9c8d1e6ee81c8fd82e439db9113e235e515d3b3ced",
+   "volume_mm3": 389245.71
   },
   "bin_base_board": {
-   "g": 277.0,
-   "min": 487.8,
+   "g": 279.03,
+   "min": 492.9,
    "plates": 1,
-   "stl_sha256": "96583175da3183bb399405c762902dc748abe6ad5c0b5e5b2759e8dbebfd00f8",
-   "volume_mm3": 393903.73
+   "stl_sha256": "fe81dc0608c6c5833d5213d06fd06eef2cdc113108bef9c80a09fe7dbd8be4a4",
+   "volume_mm3": 394835.03
   },
   "bin_base_pi": {
-   "g": 282.59,
-   "min": 500.9,
+   "g": 283.25,
+   "min": 503.1,
    "plates": 1,
-   "stl_sha256": "abaac5152a3e75d2ff461d869ef75922bd63cc8c47fb07c14b912b62b029c4e9",
-   "volume_mm3": 401245.54
+   "stl_sha256": "d7ccd2e0d81f9ab4ebe628ad7b8c7189390c1eeefefc73f7e357fc461c93a36a",
+   "volume_mm3": 399776.17
   },
   "bin_board_tray": {
    "g": 18.32,
-   "min": 47.4,
+   "min": 47.3,
    "plates": 1,
    "stl_sha256": "0c2ae506ca23846195d35384ce6b45527451ec94e9540bd7052a32678c848d63",
    "volume_mm3": 17090.59
   },
   "bin_cap": {
    "g": 98.12,
-   "min": 188.0,
+   "min": 188.1,
    "plates": 1,
    "stl_sha256": "dc83aa12c9d71ac566ee2219205a7e38dfdcfe5efdce6a9334527c2e7fc7fd82",
    "volume_mm3": 117678.32
   },
   "bin_cap_base": {
-   "g": 140.75,
-   "min": 250.3,
+   "g": 140.55,
+   "min": 252.6,
    "plates": 1,
-   "stl_sha256": "f03b2a1835f79abc2a80b1f4ea6e9285fed4fcd2c0353973657ad365cd62345d",
-   "volume_mm3": 178212.65
+   "stl_sha256": "3d890fb5c5a86ac37acb1e64175f510ab5bbbcf82aeacab17454e90a5d9b52d5",
+   "volume_mm3": 177916.61
   },
   "bin_cap_lid": {
-   "g": 50.18,
-   "min": 82.1,
+   "g": 50.17,
+   "min": 82.0,
    "plates": 1,
    "stl_sha256": "9e1bcafe6b8a2cdab459b572bfaae962aec8466067e7dd89e911c42977c281be",
    "volume_mm3": 87610.15
   },
   "bin_cap_top": {
    "g": 99.85,
-   "min": 194.7,
+   "min": 194.8,
    "plates": 1,
    "stl_sha256": "caba73bbb0ba0288664631d0f5fedb6f36a7fb31e59b62d5098592d388b98b28",
    "volume_mm3": 121417.02
@@ -98,25 +98,25 @@
    "volume_mm3": 665.85
   },
   "bin_deck_board": {
-   "g": 30.39,
-   "min": 65.5,
+   "g": 30.96,
+   "min": 67.5,
    "plates": 1,
-   "stl_sha256": "6ac635fbdf2b421217576872afac6359a17e93854372001589418761a5f66ac2",
-   "volume_mm3": 27588.34
+   "stl_sha256": "a10b078f75ea08174b2a0479077ec24600294f1a015be0a4c151ccbcfbc5640e",
+   "volume_mm3": 28403.05
   },
   "bin_deck_pi": {
-   "g": 28.24,
-   "min": 54.7,
+   "g": 27.69,
+   "min": 54.0,
    "plates": 1,
-   "stl_sha256": "cc4655f1adb703aa163366809d9cce11a88e828734f14642b32f853900fe6f12",
-   "volume_mm3": 25815.59
+   "stl_sha256": "022452e7c4e2c4719b01ba0abb29dd2d130add110f9ca344f5661a236adcadb7",
+   "volume_mm3": 25299.59
   },
   "bin_frame": {
-   "g": 16.61,
-   "min": 43.1,
+   "g": 16.56,
+   "min": 44.3,
    "plates": 1,
-   "stl_sha256": "8bf24c148b4eba2d21d6335ceed93e799ae69e649bad314f0966ccaf714e5984",
-   "volume_mm3": 26419.89
+   "stl_sha256": "d8ba1ba29d0672883f4f8bf94042aa7040cdeb0a8ac46c6eb7eff5683a000617",
+   "volume_mm3": 24832.48
   },
   "bin_keeper": {
    "g": 0.38,
@@ -127,7 +127,7 @@
   },
   "bin_lid": {
    "g": 132.72,
-   "min": 192.2,
+   "min": 192.3,
    "plates": 1,
    "stl_sha256": "7f016cc8120849a118ecc68f396559d1406e14deaafdb443b7956223cda729d7",
    "volume_mm3": 242155.23
@@ -148,7 +148,7 @@
   },
   "bin_prop": {
    "g": 26.57,
-   "min": 64.9,
+   "min": 64.8,
    "plates": 1,
    "stl_sha256": "ebda8d056cfbf85975f58c88e9a02bb4423697eea9696eeafb933d1ad4940120",
    "volume_mm3": 51393.92
@@ -161,30 +161,30 @@
    "volume_mm3": 572.65
   },
   "bin_shell": {
-   "g": 304.05,
-   "min": 517.1,
+   "g": 304.04,
+   "min": 516.5,
    "plates": 1,
    "stl_sha256": "e6809341c0358b6c4a8fab341351b7a435fa91c96a04bb1cdb0a924f1088b3fc",
    "volume_mm3": 454867.17
   },
   "bin_shell_cam": {
    "g": 311.53,
-   "min": 536.5,
+   "min": 536.8,
    "plates": 1,
    "stl_sha256": "fd59e7e5a5be273f4aa40365cf406a7823960a51d6d3970e7d45a403cf6cf9b9",
    "volume_mm3": 485166.3
   },
   "bin_shell_io": {
-   "g": 276.35,
+   "g": 276.36,
    "g_auto_support": 290.31,
-   "min": 488.0,
+   "min": 488.7,
    "plates": 1,
    "stl_sha256": "6a9e1bcfb270a3ff7938b33378e58c969865f520c5c6ca22567647a13aa151e8",
    "volume_mm3": 414706.09
   },
   "bin_strut": {
    "g": 14.07,
-   "min": 37.0,
+   "min": 37.1,
    "plates": 1,
    "stl_sha256": "28d8b9609b79c3cfd50362f8f1324a814cf240ec0727830459a6a1a4f2e5ca6f",
    "volume_mm3": 20170.45
@@ -197,15 +197,15 @@
    "volume_mm3": 142592.85
   },
   "bin_tower_base": {
-   "g": 195.72,
-   "min": 350.1,
+   "g": 195.41,
+   "min": 353.1,
    "plates": 1,
-   "stl_sha256": "1d925fc8833ebc791b7cb381cecacb21d0c2aefe92836cae8b9a0ced08bd7bed",
-   "volume_mm3": 274532.57
+   "stl_sha256": "4fe7b86f94831cc13394520e188d3439d9b0a3f0a9e41f286c1b63cdc52b3ad1",
+   "volume_mm3": 274166.79
   },
   "bin_tower_lid": {
    "g": 82.96,
-   "min": 128.6,
+   "min": 128.7,
    "plates": 1,
    "stl_sha256": "41719940918d0e5c48a5166a0c0799d685d50fb213b76dd67d6e157c78bf0206",
    "volume_mm3": 144835.81
@@ -304,8 +304,8 @@
    "volume_mm3": 237.86
   },
   "photo_station": {
-   "g": 255.29,
-   "min": 437.3,
+   "g": 255.28,
+   "min": 437.0,
    "plates": 1,
    "stl_sha256": "74282e13fc56efe0c5ef9b3be3bc171cce9e825b92196cb39d420a18db47c716",
    "volume_mm3": 290592.56
@@ -333,11 +333,11 @@
    "volume_mm3": 3595.81
   },
   "pick_head_mount": {
-   "g": 3.76,
-   "min": 22.0,
+   "g": 4.9,
+   "min": 27.5,
    "plates": 1,
-   "stl_sha256": "3c3b4d07d7815d281bb2c985a032eed1e436633d44e3f6aeb97384656b1d3e0e",
-   "volume_mm3": 3778.37
+   "stl_sha256": "086b91910fb5181506acf97615ba0b0b4fe6f76b1718a1d8851a6fe8b1ab45b1",
+   "volume_mm3": 5016.27
   },
   "pick_head_plunger": {
    "g": 3.58,
@@ -349,7 +349,7 @@
   },
   "reach_motor_mount": {
    "g": 4.7,
-   "min": 34.6,
+   "min": 34.5,
    "plates": 1,
    "stl_sha256": "d855fe6c6ead49bdc7f339026ed2faad2de2c98c2c1f41f4de339a6105f7538c",
    "volume_mm3": 5242.61
@@ -370,7 +370,7 @@
   },
   "screen_frame": {
    "g": 65.67,
-   "min": 162.2,
+   "min": 162.1,
    "plates": 1,
    "stl_sha256": "39f6c63c68419c943ea0595e49a25ea1c3d4ad2c64132fcd6aa221a21e27775a",
    "volume_mm3": 97028.36
@@ -386,8 +386,8 @@
  "plate": "Textured PEI Plate",
  "plates": {
   "B1": {
-   "g": 257.05,
-   "min": 443.0,
+   "g": 257.06,
+   "min": 443.2,
    "pieces": {
     "lens_film_cap": 1,
     "lens_film_ring": 1,
@@ -396,8 +396,8 @@
    "plates": 1
   },
   "B4": {
-   "g": 54.18,
-   "min": 140.5,
+   "g": 56.46,
+   "min": 148.5,
    "pieces": {
     "bin_tray": 1,
     "peel_post_2": 2,
@@ -419,8 +419,8 @@
    "plates": 1
   },
   "B6": {
-   "g": 141.43,
-   "min": 252.9,
+   "g": 141.23,
+   "min": 254.8,
    "pieces": {
     "bin_cap_base": 1,
     "bin_reed_holder": 1
@@ -429,7 +429,7 @@
   },
   "B7": {
    "g": 113.47,
-   "min": 234.8,
+   "min": 235.0,
    "pieces": {
     "rig_handle": 1,
     "rig_pocket": 2
@@ -457,7 +457,7 @@
   },
   "W15": {
    "g": 75.31,
-   "min": 144.4,
+   "min": 144.6,
    "pieces": {
     "bin_cord_bung": 1,
     "bin_tray": 2
@@ -465,8 +465,8 @@
    "plates": 1
   },
   "W16": {
-   "g": 85.06,
-   "min": 169.4,
+   "g": 85.09,
+   "min": 170.2,
    "pieces": {
     "bin_deck_board": 1,
     "bin_deck_pi": 1,
@@ -476,7 +476,7 @@
   },
   "W17": {
    "g": 47.99,
-   "min": 95.8,
+   "min": 95.7,
    "pieces": {
     "bin_clip": 9,
     "bin_keeper": 12,
@@ -488,7 +488,7 @@
   },
   "W24": {
    "g": 133.07,
-   "min": 203.3,
+   "min": 203.2,
    "pieces": {
     "bin_cap_lid": 1,
     "bin_tower_lid": 1
@@ -496,8 +496,8 @@
    "plates": 1
   },
   "W26": {
-   "g": 30.62,
-   "min": 70.1,
+   "g": 30.56,
+   "min": 71.2,
    "pieces": {
     "bin_frame": 1,
     "bin_strut": 1
@@ -505,8 +505,8 @@
    "plates": 1
   },
   "W27": {
-   "g": 61.18,
-   "min": 131.7,
+   "g": 61.07,
+   "min": 132.9,
    "pieces": {
     "bin_frame": 2,
     "bin_strut": 2

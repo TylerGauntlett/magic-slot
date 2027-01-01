@@ -3,7 +3,7 @@ id: T-0572
 title: Take the slicer's grams and minutes over for every piece changed since 2026-12-29, once the last printed piece has changed
 lane: cad
 phase: F1
-status: claimed
+status: review
 priority: 2
 model: opus
 depends_on: [T-0309, T-0558, T-0561, T-0585, T-0586, T-0592, T-0594, T-0600, T-0566]
@@ -23,10 +23,10 @@ Eight printed pieces changed on 2026-12-30 (T-0541, T-0552, T-0557, T-0562) and 
 
 ## Acceptance criteria
 
-- [ ] `print slice` has run at a commit of `main` that holds T-0309, T-0558 and T-0561, and its run is named in the finding.
-- [ ] `cad/sliced.json` and `release/print/print-plan.md` carry its figures; no row of the plan is marked `~`.
+- [x] `print slice` has run at a commit of `main` that holds T-0309, T-0558 and T-0561, and its run is named in the finding.
+- [x] `cad/sliced.json` and `release/print/print-plan.md` carry its figures; no row of the plan is marked `~`.
 - [ ] `cad` and `release checks` pass; the filament rows of the register still cover the plan's total, or the finding names the row that does not (bom).
-- [ ] Finding with evidence tags, Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
+- [x] Finding with evidence tags, Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
 
 ## Out of scope
 
