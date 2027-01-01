@@ -102,6 +102,10 @@ jobs:
           docker exec pi apt-get update -q > /dev/null
           docker cp "$GITHUB_WORKSPACE" pi:/home/pi/magic-slot
           docker exec pi chown -R pi:pi /home/pi/magic-slot
+      - name: TEMPORARY (T-0553) note every git process and every index.lock
+        run: |
+          docker exec pi sh -c 'DEBIAN_FRONTEND=noninteractive apt-get install -y -q --no-install-recommends git inotify-tools > /dev/null; git --version; mkdir -m 1777 /tmp/t2; git config --system trace2.normalTarget /tmp/t2; git config --system trace2.normalBrief false'
+          docker exec -d pi sh -c 'until [ -d /home/pi/klipper/.git ]; do sleep 0.2; done; exec inotifywait -m -q --timefmt %H:%M:%S --format "%T %w%f %e" -e create -e delete -e moved_from /home/pi/klipper/.git > /tmp/locks 2>&1'
       - name: install.sh, first run, as pi
         run: docker exec -u pi -w /home/pi -e HOME=/home/pi pi bash -c 'time magic-slot/release/firmware/install.sh'
       - name: Second run, then HOME through Moonraker to a simulated board, the index and the guide pages
@@ -125,6 +129,13 @@ jobs:
           echo "$out" | grep -q 'run magic-slot/release/firmware/install.sh again' || { echo "FAIL: does not say what to run"; exit 1; }
           if echo "$out" | tail -1 | grep -Eq 'klipper|moonraker|printer_data|card-catalog'; then echo "FAIL: something was made in /home/pi"; exit 1; fi
           echo "ok: a fresh machine with no network: exit 2, nothing made, the rerun command printed"
+      - name: TEMPORARY (T-0553) what they were
+        if: always()
+        run: |
+          docker exec pi sh -c 'grep -n "git" /home/pi/klipper/klippy/util.py /home/pi/klipper/klippy/klippy.py; sed -n "/^def _try_read_file/,/^def setup_/p" /home/pi/klipper/klippy/util.py | head -5; sed -n "/def get_git_version/,\$p" /home/pi/klipper/klippy/util.py; sed -n "/^def main/,\$p" /home/pi/klipper/klippy/klippy.py'
+          docker exec pi sh -c 'grep -rn "git" /home/pi/moonraker/moonraker --include=*.py | grep -iv "github\|digit\|update_manager" | head -40'
+          docker exec pi sh -c 'cat /tmp/locks'
+          docker exec pi sh -c 'cd /tmp/t2; ls | wc -l; for f in $(ls | sort); do echo "## $f"; cut -c1-200 $f | grep -v " version "; done'
       - name: Logs
         if: always()
         run: |
