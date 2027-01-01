@@ -144,3 +144,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0399: S-076 is used 5 times for the valve and tee, not 4, and once more for the USB cable (pack of 100); → see `lanes/docs/findings/T-0399.md`
 - from T-0400: S-068 eight pieces, was seven ($1.45 each, register price of 2026-12-10); → see `lanes/elec/findings/T-0400.md`
 - from T-0301: `human/orders/order-03-one-order.md` was regenerated because it copies the guide's tool table. → see `lanes/docs/findings/T-0301.md`
+- from T-0406: S-039's chain is closed and dear; → see `lanes/cad/findings/T-0406.md`
