@@ -21,9 +21,9 @@ for a few minutes and write a number down. Nothing here has to be bought.
 | A-10.9: the board's name on the Pi | 1.2 | — |
 | A-12.12: the lift's home switch in its seat | 1.3 | — |
 | A-14.7: the beam is pulled forward and set square | 1.9 | — |
-| A-24.2: the rail comes down on the wall | 1.4 | — |
-| After A-24.12, every cover on | 1.5, 1.6 | 20 min |
-| After A-25.12, the chapter check | 1.7, 1.8 | 15 min |
+| A-25.2: the rail comes down on the wall | 1.4 | — |
+| After A-25.12, every cover on | 1.5, 1.6 | 20 min |
+| After A-26.12, the chapter check | 1.7, 1.8 | 15 min |
 | Before S-2.1 | 2.1, 2.2 | 1 h |
 | S-4.8 to S-4.11: switches and motors | 2.3 | — |
 | After S-4.11, **before S-4.12** | 2.4, 2.5 | 20 min |
@@ -39,9 +39,9 @@ for a few minutes and write a number down. Nothing here has to be bought.
 | What | Where | When |
 | --- | --- | --- |
 | How far the cart goes on after the wall-end switch clicks | B-006 step 4.9 | A-8.5 |
-| The joint frame's screws and snap; the top rail's joint | B-006 steps 4.5 to 4.8 | before A-22, at A-24.3 |
+| The joint frame's screws and snap; the top rail's joint | B-006 steps 4.5 to 4.8 | before A-23, at A-25.3 |
 | Backlash, drag, the count of the columns, 1,000 passes over the joints, a plug left apart | B-006 steps 4.1 to 4.4, 4.10 | after S-7.3; 4.10 with step 2.4 here |
-| Whether the lift stays where a hand leaves it (A-25.4) | B-002 step 19, earlier and cheaper | on the rig |
+| Whether the lift stays where a hand leaves it (A-26.4) | B-002 step 19, earlier and cheaper | on the rig |
 | Which way the lift's motor turns | B-002 set-up N, earlier | on the rig; step 2.3 here adds the two others |
 | The two supplies in either order | B-002 step 30, earlier | on the rig |
 | The heat of the bin floor over the track motor; the pump left on for hours | B-002 steps 53 and 35, earlier | on the rig |
@@ -87,7 +87,7 @@ reason in it (`E_COVER_OPEN`, say). **A mistyped command also answers `ok`, and 
 - **When:** at A-12.12, and once more at A-14.9 when the second switch stands in front of it
 - **Do:** Lead the front wire round the ear's front end as the guide says.
 - **Check:** The switch slides its 3 mm up and down with the wire in place, and the wire is not flattened. Pass mark: **TH-F3**.
-- **If not:** Write down what pinches it. `cad` widens the 1.8 mm there. Go on if the switch still slides and clicks; if it does not, **stop**: A-25.5 cannot set it.
+- **If not:** Write down what pinches it. `cad` widens the 1.8 mm there. Go on if the switch still slides and clicks; if it does not, **stop**: A-26.5 cannot set it.
 
 ### Step 1.9 · Measure the strip that sets the beam square
 
@@ -101,14 +101,14 @@ It comes here, before 1.4. It has the number 1.9 because the guides name the oth
 
 ### Step 1.4 · Count the struts whose wires found their groove
 
-- **When:** at A-24.2
+- **When:** at A-25.2
 - **Do:** Lower the rail as the guide says.
 - **Check:** Of the three struts, how many lay flat at once, and how many had to be unscrewed for a lead under them? Did any taped joint or wire stand out of its groove? Record only.
 - **If not:** `cad` gives the groove under the strut a lead-in (finding T-0345).
 
 ### Step 1.5 · Weigh what it takes to lift each lid
 
-- **When:** after A-24.12, the adapter unplugged
+- **When:** after A-25.12, the adapter unplugged
 - **Tools:** a loop of tape or string; a luggage scale; or a straight stick, a chair's back, the bag of water and the kitchen scale
 - **Do:** Stick the loop to the middle of the lid's front edge and pull it straight up with the luggage scale. Without one, lay the stick over the chair's back, the loop on one end and the bag at the same distance on the other, add water until the lid comes up, and weigh the bag.
 - **Check:** Each of the five lids comes up at **15 N or less, 1.5 kg on the scale**. Drawn: 8.6 N a bin's lid, 12.1 N the lift tower's, 11.4 N the end cap's `[derived from assumed: lanes/cad/magnet_pull.py]`, pulled at the middle; at an edge it is less. Pass mark: **TH-V1 (b)**.
@@ -116,14 +116,14 @@ It comes here, before 1.4. It has the number 1.9 because the guides name the oth
 
 ### Step 1.6 · Lift the third column's lid ten times and look at its sensor
 
-- **When:** straight after step 1.5. This sensor has no glue (A-24.7)
+- **When:** straight after step 1.5. This sensor has no glue (A-25.7)
 - **Do:** Lift the lid over the third bin column off and set it back, ten times, at your normal speed.
 - **Check:** After each time the sensor lies flat in its pocket, **10 of 10**, and nothing stands out. Pass mark: **TH-F4**.
-- **If not:** A drop of glue as at the others, and `docs` changes A-24.7 and chapter 17 of the manual: the sensor is then broken free when the column comes off.
+- **If not:** A drop of glue as at the others, and `docs` changes A-25.7 and chapter 17 of the manual: the sensor is then broken free when the column comes off.
 
 ### Step 1.7 · Read how high the lift tower stands beside the first bin
 
-- **When:** after A-25.12, all lids on
+- **When:** after A-26.12, all lids on
 - **Tools:** calipers S-034
 - **Do:** With the depth rod, read the step between the lift tower's lid and the first bin's lid, near the front, in the middle and near the back. Write down which one is lower.
 - **Check:** At most **1.1 mm** either way `[derived from assumed: lanes/mech/lift_tolerance.py]`. Up to 0.54 mm lower is what step 3.3 hopes for. Pass mark: **TH-F5**. Then roll the cart out of the lift tower and back **five times**, the tower's lid on: only the cart's own switch clicks.
@@ -164,7 +164,7 @@ It comes here, before 1.4. It has the number 1.9 because the guides name the oth
 | • | A card standing out of a front-row pocket, both levels | behind, back cover off | M chapter 8 |
 | • | The lift's coupler or its rod, the mast in the lift tower | above, the tower's lid off; or behind | S-4.8; M chapter 8, "half out of the lift tower" |
 | | The suction cup: unscrew it and screw it in again | wherever it goes best: write down where | M chapter 10, `OPEN` |
-| | The home switch under your fingertip: do you feel the click? | the lift tower | A-25.5, A-25.10 |
+| | The home switch under your fingertip: do you feel the click? | the lift tower | A-26.5, A-26.10 |
 | | The two ties behind the track motor | A-16.10, while you do it | finding T-0450 |
 | • | The Pi's red and green lights, by a phone held a hand's length down in the tower | the lift tower | S-2.2 |
 | | A glow of the control board's red light in a dark room | behind | ICD-02 section 7 |
@@ -247,7 +247,7 @@ for a in ("dx", "dy"):
 ```
 
 - **Check:** (a) **Every level's `dz` is under 0.9 mm.** This closes **TH-P16**: a machine that passes here accepts a card that hangs up to 1.5 mm in B-002 step 38, one that does not only up to 1.2 mm. (b) The largest `dx` is within **±2.3 mm** and the largest `dy` within **±1.9 mm** `[derived from assumed: lanes/mech/bin_placement.py]`; about 1.05 and 0.68 is expected. Pass mark for (b): **TH-F13**.
-- **If not:** (a) A `dz` of 0.9 was cut off there: the lift tower stands too low. Do step 1.7 again; if a card hung more than 1.2 mm in B-002, **file no cards** until the tower or the peel posts are changed (`cad`, `mech`). (b) The machine works up to 3.0 mm, but little is left. If one bin alone is off, lift it, look for a crumb under it and calibrate again. If the averages carry it, the home switch of that axis is set off (`dx`: A-18.9; `dy`: A-14.10).
+- **If not:** (a) A `dz` of 0.9 was cut off there: the lift tower stands too low. Do step 1.7 again; if a card hung more than 1.2 mm in B-002, **file no cards** until the tower or the peel posts are changed (`cad`, `mech`). (b) The machine works up to 3.0 mm, but little is left. If one bin alone is off, lift it, look for a crumb under it and calibrate again. If the averages carry it, the home switch of that axis is set off (`dx`: A-18.1; `dy`: A-14.10).
 
 ### Step 3.4 · Run the cart for 11 minutes with the pump on
 

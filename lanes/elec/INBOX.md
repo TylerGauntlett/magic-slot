@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0373: ICD-02 section 2's X home row reads (X −77.5, Y 186, Z −20); → see `lanes/mech/findings/T-0373.md`
 - from T-0358: current comes down only if (c) reads over 5.8 kg → see `lanes/mech/findings/T-0358.md`
 - from T-0379: the X home pair leaves the groove between the legs, goes out under the head at z −26 to −19 and up behind it at x −83.5 to the lugs at (−79, 181.1, 0.25) (`_xhome.py` `WIRE_PATH`): about 10 mm more than straight up. → see `lanes/cad/findings/T-0379.md`
 - from T-0378: five things the guide cannot say: whether the switches' bare lugs get a sleeve or tape (two that touch read "never pressed", the unsafe way); → see `lanes/docs/findings/T-0378.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0566: both ports are 4 mm, the tube's own outside diameter, so S-013's 3 mm sleeve over port and tube is the joint to plan for (T-0414); → see `lanes/cad/findings/T-0566.md`
 - from T-0600: ICD-02 section 4 moved by 2 to 3 mm (beam loop 339.7, pair 390, tube 1,894, `W13` 1,991). → see `lanes/cad/findings/T-0600.md`
 - from T-0574: a folded lead over 2.6 mm at a bar can ask for a shorter `PLUG_FREE` (60 mm) in `cable_runs.py` → see `lanes/qa/findings/T-0574.md`
+- from T-0613: ICD-02 `W19` is "as supplied", but the lead goes the flat cable's way, about 390 mm, and its length is published nowhere read; → see `lanes/docs/findings/T-0613.md`

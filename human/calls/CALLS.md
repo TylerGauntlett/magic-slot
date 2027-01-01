@@ -2782,3 +2782,7 @@ Smaller calls, each cheap to reverse; the finding named has the alternative and 
 | **C-2758** | Which clear spool (T-0612) | Printed Solid's plain clear, the cheapest in stock at a seller the order has | The same seller's R.E.M.I. clear, sold for its clarity, $5 more; a part spool you own | One row |
 | **C-2759** | What glues it (T-0612) | The gel already on the list, S-073, in small dots | A tube of plastic glue bought for five panes | One row; the pane comes off with a push from behind |
 | **C-2760** | The panes' plate (T-0612) | W28, at the end of the wall's plates | W18, with every later plate renumbered | None |
+| **C-2761** | Where the screen's steps stand (T-0613) | A chapter of its own before the bins, with the home switch and the lift tower segment; later chapters move up by one | Leave the numbers and hang the finished segment beside the machine on its cable until old step 18.11 | Renumber by script again, before the first build |
+| **C-2762** | The power lead's unknown length (T-0613) | An `OPEN` with what it must reach, and an elec task | Write the step as if the lead reached | One paragraph |
+| **C-2763** | A cable that comes out the wrong way round at the Pi (T-0613) | One loose half turn in the lift tower base | Order a second cable of the other kind | One sentence, a $3 part |
+| **C-2764** | How the spare cable is held (T-0613) | Two strips of the polyimide tape already on the list | A printed clip on the lift tower base | One step; a small print |

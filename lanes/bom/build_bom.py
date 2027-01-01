@@ -961,7 +961,7 @@ SPARES = {
     "S-077": "27.4 m for 11.0 m at three columns, bridges included: 16.4 m over; each added column takes 2.70 m, so a fifth column (16.4 m in all) is covered [derived: ICD-02 section 6]",
     "S-084": "3 used; 1 spare: an added column's, or one for a cut that goes wrong",
     "S-085": "33 m, a few metres used [assumed]: the roll is its own spare",
-    "S-080": "24 in (610 mm) of 3/32 in for 12 sleeves of 15 mm (180 mm; guide steps 1.8 and 22.6): the other sizes are spare",
+    "S-080": "24 in (610 mm) of 3/32 in for 12 sleeves of 15 mm (180 mm; guide steps 1.8 and 23.6): the other sizes are spare",
     "S-044": "1 used; none spare ($19.85)",
     "S-045": "1 used; none spare ($20.99)",
     "S-046": "one 18 in (457 mm) bar; the offcut is the spare",
