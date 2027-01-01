@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0464: T-0465 draws the bridge and the 1.0 mm lead-ins. → see `lanes/mech/findings/T-0464.md`
 - from T-0466: when T-0465 draws the bridge and rewrites ICD-01 section 5's row "Where the first raise has no ceiling", keep its words on the two places that stay ("X_bin −32.5 to 23.0 on the bottom level, where the cart is half out of the tower", "20.7… → see `lanes/fw/findings/T-0466.md`
 - from T-0468: the bridge T-0465 drew is right for recognition in the bin's own grey; → see `lanes/vision/findings/T-0468.md`
 - from T-0469: the print plan (OP-9) replaces `PRINT_FILL` (0.53) and the spool count when a slicer runs; → see `lanes/bom/findings/T-0469.md`
@@ -62,3 +61,5 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0606: a pass of step 18 (c) comes to you as T-0600's proposed task (the link as the machine's first way); → see `lanes/qa/findings/T-0606.md`
 - from T-0570: `bin_window` is drawn as a clear pane and the print plan gives it black PLA (S-086); → see `lanes/qa/findings/T-0570.md`
 - from T-0578: B-002 step 8b settles `LIP_OVERHANG` (0.5 mm, `[assumed]`). → see `lanes/qa/findings/T-0578.md`
+- from T-0613: `screen_frame.cable_boxes()` draws the cable's last leg at the Pi with its width along the wall; → see `lanes/docs/findings/T-0613.md`
+- from T-0613: (proposed) turn the last leg of the drawn screen cable at the Pi (`screen_frame.cable_boxes()`): the socket stands the other way, contacts toward the USB end. → see `lanes/docs/findings/T-0613.md`

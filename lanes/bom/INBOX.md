@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0408: beam: F-003 gains 2, F-005 gains 2, F-022 gains 2; → see `lanes/cad/findings/T-0408.md`
 - from T-0412: one more printed piece, `bin_cord_bung` (listed); → see `lanes/cad/findings/T-0412.md`
 - from T-0409: still to count from T-0408: F-003, F-005 and F-022 gain two each for the beam, F-006 is not used on it, and the tools need a 4.5 mm metal bit. → see `lanes/docs/findings/T-0409.md`
 - from T-0411: `used_in` of S-070, S-076, F-008 and F-009 names B-002 (edited here, because `--check` fails otherwise). → see `lanes/qa/findings/T-0411.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0570: if the panes are to be clear, no clear filament or sheet is on the list; → see `lanes/qa/findings/T-0570.md`
 - from T-0579: the black spools reach while the first bin weighs at most 344 g, not 345. → see `lanes/cad/findings/T-0579.md`
 - from T-0612: new row S-093 ($24.99, needed, machine); → see `lanes/cad/findings/T-0612.md`
+- from T-0613: the order page was written anew (guide chapters in the tool list; → see `lanes/docs/findings/T-0613.md`

@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0443: T-0444 follows `WAY`, `LIFT_WAY`, `TO_HOMES` and `TO_REACH_MOTOR`; → see `lanes/cad/findings/T-0443.md`
 - from T-0220: T-0222 writes `drawn_retriever` and `bought_obstacles` into `collide.json`, by exactly those names; → see `lanes/sys/findings/T-0220.md`
 - from T-0450: pictures `A-14.6` to `A-14.12` and `A-15.*` show other steps than before; → see `lanes/docs/findings/T-0450.md`
 - from T-0452: the first word of an `excluded` reason in `demo/components.json` now decides OP-8, exactly as written; → see `lanes/qa/findings/T-0452.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0566: `demo-datasheets.yml` fetches one catalogue more; → see `lanes/cad/findings/T-0566.md`
 - from T-0600: done here: `w-loop-beam` and the reason for S-092 in `demo/components.json`. → see `lanes/cad/findings/T-0600.md`
 - from T-0612: S-093 is in `components.json`'s list of what is not drawn; → see `lanes/cad/findings/T-0612.md`
+- from T-0613: pictures from `A-18.1` on have new numbers (table above); → see `lanes/docs/findings/T-0613.md`
