@@ -3,7 +3,7 @@
 Status: Proposed
 Reviewed by Tyler: no (ticked in `human/GATES.md`; nothing waits on it)
 
-> **Status note (R-20270101-1654-synthesizer, 2027-01-01, evening UTC).** Merged elsewhere: T-0600 (cad) added **S-092**, a pack of ten barb fittings SMC M-5AU-4, $6.70, an alternate B-002 decides on. **No headline changed.** O-003 is $1,787.48 for 110 lines at 32 sellers; the script's "needed" is $1,627.13, because it counts the four alternates ($53.85), so it rose by $6.70 (C-2735). The black spools cover the plan while the first storage bin weighs at most 345 g (T-0572, sliced). Nothing ready, none invented.
+> **Status note (R-20270101-1654-synthesizer, 2027-01-01, evening UTC).** Merged elsewhere: T-0600 (cad) added **S-092**, a pack of ten barb fittings SMC M-5AU-4, $6.70, an alternate B-002 decides on. **No headline changed.** O-003 is $1,787.48 for 110 lines at 32 sellers; the script's "needed" is $1,627.13, because it counts the four alternates ($53.85), so it rose by $6.70 (C-2736). The black spools cover the plan while the first storage bin weighs at most 345 g (T-0572, sliced). Nothing ready, none invented.
 
 > **Status note (R-20261231-0405-synthesizer, 2026-12-31, night UTC).** Merged: T-0565 (the note below). **No headline changed.** `human/REVIEW.md` section 3 now carries its totals: $1,780.78 for 109 lines at 32 sellers, needed $1,620.43, the machine's lines $1,560.72 for 93. From T-0573 (docs): S-076's and S-080's notes say where the ties and sleeves are used; from T-0528 (cad): the black spools are still six with P-005 on plate B7. Nothing queued; **this report can be read as it stands.** Next free: S-092, F-030.
 

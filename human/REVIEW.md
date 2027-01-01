@@ -1,6 +1,6 @@
 # Review — Tyler's one page
 
-Rewritten by the synthesizer every run (ADR-0014). Last update: 2027-01-01, morning (UTC), R-20270101-0640-synthesizer (13 merges by the reviewer since the last page, folded in here).
+Rewritten by the synthesizer every run (ADR-0014). Last update: 2027-01-01, evening (UTC), R-20270101-1654-synthesizer (12 merges by the reviewer since the last page, folded in here).
 **Nothing in the project waits on you** except spending money (section 3) and work only hands can do (section 4).
 Everything else is for you to look at when you like and override if you disagree.
 
@@ -8,74 +8,68 @@ Everything else is for you to look at when you like and override if you disagree
 
 1. **Nothing needs a decision, and no gate of yours (G4, G5) is ready.** No lane report is newly ready for a
    final read (bom's, `lanes/bom/RECORD.md`, can be read as it stands). **Bench work with nothing to buy
-   (section 4): B-006 Part A, B-004, B-005 and B-003.** None of them holds the design. **The bases are no
-   longer held back:** the rack's tooth stays as drawn (item 4), so a base from files made after
-   2026-12-31 13:00 UTC is the machine's. **Leave the pick head's pieces** until its fitting is settled.
+   (section 4): B-006 Part A, B-004, B-005 and B-003.** None of them holds the design. **The pick head's
+   three pieces may be printed now**, from files made after 2027-01-01 10:20 UTC (item 3). **Base 2
+   (`bin_base_board`) changed today:** for the machine, print it from files made after 2027-01-01 08:13 UTC.
 2. **One thing to tell us if it applies: the air valve's seller (AHE) does not ship to California and
    takes no returns** (T-0534). If that is where you are, say so in any chat and another seller is found.
-3. **Put right since the last page (2026-12-31, afternoon UTC):**
-   - **The air tube at the pick head ends in a printed clip** instead of a cable tie, which halves its push
-     on the plunger (T-0586). **The tube is cut 2.1 m**, not 2.0, and the cup switch's pair 2,150 mm; the
-     same nine pieces of wire cover it, by a new cutting table (T-0587). Nothing more to buy.
-   - **The assembly guide describes the board deck and the pick head as they are drawn now** (T-0588):
-     the tee in its seat, the tube pressed into the clip, the loop on the beam. No step was renumbered.
-   - **One rule for thin wire:** every 28 AWG end goes into its connector folded in three, every 26 AWG
-     end in half; the Pi's six jumper ends follow (T-0591).
-   - **"Calibrate the camera" now finds the camera's scale and sharpest focus itself** and keeps both over
-     a restart (T-0547); it takes about 40 s longer. **Cards with a black text box no longer spoil it:**
-     they are left out, three whole cards of five are enough, and the setup guide says which cards to
-     avoid (T-0548).
-   - **B-002's typed commands and scripts run against the real control software** on a simulated board
-     in an automatic check; seven faults in the page's commands were corrected (T-0546). **B-002 now
-     weighs the pick head's push** with the tube, without it and with a soft link (T-0589).
-   - **The page draws the lights' wires to the regulator's right ends** (T-0560).
-   - **Bookkeeping:** the red install check inside the last order-point reading is explained, a leftover
-     lock file in the test (T-0553); the CAD check has 50 minutes instead of 35 (T-0577).
+3. **Put right since the last page (2027-01-01, morning UTC):**
+   - **The pick head has a way that passes on paper.** The clip on its mount plate now slopes down to the
+     air tube's bow, and the same print takes either the 4 mm tube or a short piece of soft silicone tube
+     on a small barb fitting (T-0600). By calculation the silicone link pushes 72 g at the trip and 117 g
+     at full travel, where B-002 allows 80 and 150; the 4 mm tube still misses (115 g and 259 g)
+     `[derived from assumed stiffness]`. The guide builds the 4 mm tube until your scale has weighed both
+     in B-002 step 18 (C-2712); the guide and B-002 describe this head (T-0605, T-0606). One small line
+     joined the order for it (item 5).
+   - **Every printed piece has the slicer's own weight and time** in the print plan: 53 pieces on 40
+     plates, none estimated (T-0572). Six black, one grey and one PETG spool still cover it.
+   - **The pump is drawn from its maker's own drawing** (T-0566): it is round from end to end, so its feet
+     in base 2 moved and stand on two pads. **The five air tubes that stand still are checked against
+     every drawn part** and against their tightest bend; two faults that found were redrawn (T-0564).
+   - **B-002's hand rig has its handle** (T-0568), which stops the plunger where the machine does.
+     **B-006 measures the plug's pocket as it is drawn** and looks at the first joint frame before the
+     other two are printed (T-0574).
+   - **A long job checks its cart every 100 cards, not 50,** and a list's time left counts those checks
+     (T-0569). **The tower's screen asks nobody on the internet for anything** (T-0575); without the fix
+     its browser called Google up to six ways at every start.
+   - **Bookkeeping:** the order point's line on the collision check now says what it rests on: 41 bought
+     parts are drawn from a size nobody has measured yet (T-0567); the calibration's minutes are held
+     alike in four pages (T-0576).
 4. **Found in these merges and not yet put right:**
-   - **By calculation the pick head still pushes too hard with its air tube on:** 106 g at the trip where
-     B-002 allows 80, and 229 g at full travel against 150 `[derived from assumed stiffness]`; without the
-     tube it passes (76 and 98). A piece of soft silicone tube does not fit beside the bought fitting
-     (T-0594). A short barb fitting with a soft link would pass on paper; it is being drawn or ruled out
-     now (T-0600, in review). If it is drawn, one small line joins the order (section 3) and the head's
-     mount plate changes once more. B-002 step 18 measures the real push either way.
-   - **The rack's printed tooth is over its limits on paper at a hard jam, and stays** (C-2679, T-0592):
-     just over for a steady push and for one blow, far over for a thousand blows, with the root's corner
-     counted `[derived from assumed]`. No tooth looked at, a coarser one included, cures the third figure,
-     so B-006 step 4.12 tries the real one. **What that puts at risk: if the tooth fails at the bench, the
-     pinion on the order (S-044) and four base pieces are made again.** A jam is a fault, not normal work.
-     A small coupon that could try a tooth before you order is a task (T-0599).
-   - **Elec's report passes its own cost mark:** its main parts add up to $273.20 on the list, over the
-     "about $240" the report names for a second look by you (C-2645). Say so if that is not fine.
-   - The pick rig cannot yet be started as B-002 says: its configuration file and cycle script are not
-     written (T-0596). **Do not print the rig's head yet** (section 4).
-   - That a real lens has settled half a second after it is sent is assumed; the first build reads it
-     (T-0597). The simulated machine's camera has no lens yet (T-0608, new).
-   - The same leftover lock file could stop an install on a real Pi after a power cut (T-0601).
-   - Vision's report still quotes prices (T-0593). Both build guides rest on this repository being public;
-     if you make it private, tell a chat first.
-   - From earlier pages: B-006's page and the plug's pocket (T-0574); the tower's browser asks
-     `www.google.com` twice at its start (T-0575); B-002's rig: the handle (T-0568), the lip inserts
-     (T-0579), the bracket and column (T-0580), the shuttle without a task; the pump's speed wire is left
-     to B-002 step 3; the tubes beyond the tee (T-0414, after B-002); the pump's own drawing (T-0566, in
-     review); the first monthly card data on 2027-01-05; the track chain's 1.1 mm to spare at four
-     columns; pulling its plug is still the only way to turn the Pi off.
-5. **The parts lists did not change in any line, quantity or price (section 3).** One description changed:
-   the 24 AWG wire's row (S-068) says 23.9 m in eleven pairs instead of 23.7. Everything on the page is
-   still **$1,780.78** for 109 lines at 32 sellers; needed lines $1,620.43.
-   **The design has not reached the point you named** ("fully integration tested and plans finalized").
-   Seven of the tasks that stood in the way on the last page are merged. What is left: the pick head's
-   fitting (T-0600, in review) with its guide step and bench step (T-0605, T-0606), the slicer's figures
-   (T-0572), one line of the script (T-0567, in review), one cold read of the three guides (T-0570), the
-   guide pages pinned for the Pi (T-0571), and the list of what stays unproven. This page will say at the
-   top when all fourteen lines are met.
-6. **Calls you may want to look at first (`human/calls/CALLS.md`):** **C-2679 (the rack's tooth kept
-   although it is over its limits on paper)**; **C-2658 (the tube's clip goes in although the head still
-   misses B-002's mark by calculation)**; C-2668 and C-2700 (the simulated camera's lens); C-2671 (a new
-   check's mark loosened after its first result); C-2672 (the Pi's jumper wires in three); C-2676 (2.1 m
-   of tube); C-2697 (which head has to meet the mark: the one with its tube); C-2699 (gate G3).
-   **From the last page:** C-2645 (elec's $240 mark is passed); C-2632 (the tee and tube went in with a
-   stiff bow); C-2626 (the bench pages reach a builder through the repository); C-2616 (a bought part
-   only the page places must be drawn before you order).
+   - **The silicone link is untested:** that the barb holds and seals in it, and that it does not flatten
+     under vacuum, are `[assumed]` until B-002 step 18. If it passes there, it becomes the machine's way.
+   - **12 of the page's 17 fixed wires are drawn through something, six through a printed piece**
+     (T-0610). It is about the drawing unless a printed piece turns out to have no opening for a wire.
+   - The air tubes are not yet checked against the parts that move (T-0609).
+   - **From earlier pages, unchanged:** the rack's printed tooth is over its limits on paper at a hard jam
+     and stays (C-2679); if it fails at B-006 step 4.12, the pinion on the order (S-044) and four base
+     pieces are made again; a coupon that could try it before you order is a task (T-0599). Elec's main
+     parts are $273.20 against its own mark of about $240 (C-2645): say so if that is not fine. The pick
+     rig's configuration file and cycle script are not written (T-0596); its lip inserts are in review
+     (T-0579), its bracket and column have a task (T-0580), its shuttle none. A leftover lock file could
+     stop an install on a real Pi after a power cut (T-0601). Vision's report still quotes prices
+     (T-0593). Both build guides rest on this repository being public; if you make it private, tell a
+     chat first. The pump's speed wire is left to B-002 step 3; the tubes beyond the tee and the pump's
+     seat follow B-002 (T-0414, T-0413); the first monthly card data is due on 2027-01-05; the track
+     chain has 1.1 mm to spare at four columns; pulling its plug is still the only way to turn the Pi off.
+5. **The parts lists: one line added, none dropped or swapped, no other quantity or price changed
+   (section 3).** Added: **S-092, a pack of ten barb fittings (SMC M-5AU-4), $6.70**, an alternate that
+   B-002 chooses or leaves. Everything on the page is now **$1,787.48** for 110 lines at 32 sellers (was
+   $1,780.78 for 109); needed lines $1,627.13 (was $1,620.43).
+   **The design has not reached the point you named** ("fully integration tested and plans finalized"),
+   and it is close: the pick head's fitting, the slicer's figures and the script's line, which the last
+   page listed, are merged today. What is left: one
+   cold read of the three guides (T-0570, written and in review), the guide pages pinned for the Pi
+   (T-0571), then one full reading of all fourteen lines and the list of what stays unproven. This page
+   will say at the top when all fourteen lines are met.
+6. **Calls you may want to look at first (`human/calls/CALLS.md`):** **C-2712 (the head is built with the
+   4 mm tube first although only the silicone link passes on paper)**; C-2714 (the barb fitting on the
+   order before the bench needs it); C-2706 to C-2708 (the pump's feet moved before the pump is
+   measured); C-2709 and C-2710 (what makes the collision line "not met"); C-2728 to C-2730 (the tower's
+   browser shut off from the internet); C-2735 (gate G3).
+   **From the last pages:** C-2679 (the rack's tooth kept although it is over its limits on paper);
+   C-2645 (elec's $240 mark is passed); C-2626 (the bench pages reach a builder through the repository);
+   C-2616 (a bought part only the page places must be drawn before you order).
    **Still standing:** ADR-0002 Amendment 1 (the pump and the valve); C-2471 (card data only with a
    release); C-2400 (the track motor's shaft over its sheet at a jam, accepted); C-2415 to C-2417 (how
    often the machine checks its cart); C-2421 (a written-off card cannot be brought back in the app);
@@ -164,17 +158,17 @@ Everything else is for you to look at when you like and override if you disagree
 
 **https://tylergauntlett.github.io/magic-slot/** — also at the top of the main `README.md`. **To use the machine instead of
 watching it: https://tylergauntlett.github.io/magic-slot/play/ (section 0, item 9).** Both are published from
-`main` by the `demo` workflow. Its newest green run built and published them at commit 663ed3ec (run 53096541012,
+`main` by the `demo` workflow. Its newest green run built and published them at commit bb13b776 (run 53157763371,
 2027-01-01); the runs for the two newest commits were still going when this page was written. The README's
 pictures have rendered in every run since T-0526 merged.
 **The three guides are beside them: https://tylergauntlett.github.io/magic-slot/guide/** (T-0303). This run
 could not open the pages (the session's network refuses the address). A daily check opens the published
 playground from the outside, as a visitor does (T-0490).
 
-**What changed on the pages with these merges:** the air tube ends in a clip on the pick head's mount plate; the
-lights' 24 V wires run from the board to the regulator's left end and the 5 V wires from its right end. In the
-guides: assembly steps 4.2, 14.8 and 16.3 to 16.7 (the tee, the tube, the cup switch's pair), step 6.2 (thin wire
-folded in three), and setup step 7.5 (which cards to calibrate the camera with).
+**What changed on the pages with these merges:** the pick head's mount plate has its sloped clip; the pump is
+round and sits on two pads in base 2; the tube from the tee to the track's loop goes round the board deck's
+corner and the sensor's tube bends in curves. In the guides: assembly step 4.5 (how the round pump lies) and
+step 16.3 with chapter 16's introduction (the tube's mark at 53 mm, the silicone link's four steps).
 
 **Where the page is behind the design:**
 
@@ -183,9 +177,9 @@ folded in three), and setup step 7.5 (which cards to calibrate the camera with).
   on the retriever are not in the collision check.
 - The belt is one closed ribbon; it is not shown cut at the clamp (C-1901).
 - The pump's seat is a guess until the bought pump is measured (T-0413). The pump's and the valve's
-  wires start where the board has no socket (T-0604); the tubes beyond the tee turn in corners, and no check
-  sees a tube through a print yet (T-0564, in review). The head is drawn with the tube in its clip; a barb
-  fitting and soft link may follow (T-0600).
+  wires start where the board has no socket (T-0604); 12 of 17 fixed wires are drawn through something
+  (T-0610). The fixed air tubes are checked where they stand; the head is drawn with the 4 mm tube, and the
+  silicone link and its barb are not drawn as parts.
 - The growing wall is shown from two columns to three; a fourth column is not drawn (proposed, not a task).
 - The wall-end switch's lever is drawn at rest while the machine counts the wall, and the lift's home lever is
   held at one angle in every frame (proposed for the simulation).
@@ -214,18 +208,18 @@ parts cost more ($273.20) than the mark it set for your second look (about $240)
 
 | Lane | Tasks done | Report | Reviewed by you |
 | --- | --- | --- | --- |
-| [app](../lanes/app/RECORD.md) | 91 of 94 | Proposed. **Merged: the camera's scale and focus found at calibration.** Next: T-0569, T-0575, T-0583 | not yet |
-| [bom](../lanes/bom/RECORD.md) | 30 of 30 | Proposed. Nothing merged, nothing queued | not yet |
-| [cad](../lanes/cad/RECORD.md) | 80 of 89 | Proposed. **Merged: the tube's clip at the head; no silicone link fits.** In review: the barb fitting (T-0600), the pump's drawing (T-0566). Then the slicer's figures (T-0572) | not yet |
-| [demo](../lanes/demo/RECORD.md) | 40 of 43 | Proposed. **Merged: the lights' wires at the regulator.** In review: T-0564. Next: T-0590, T-0604 | not yet |
-| [docs](../lanes/docs/RECORD.md) | 45 of 46 | Proposed. **Merged: the deck and the head in the assembly guide.** Coming with T-0600: the tube's mark (T-0605) | not yet |
-| [elec](../lanes/elec/RECORD.md) | 29 of 30 | Proposed. **Merged: the tube's 2.1 m, the Pi's jumper wires in three.** Next: T-0602 | not yet |
-| [fw](../lanes/fw/RECORD.md) | 40 of 44 | Proposed. **Merged: the install test's lock file.** Next: T-0596, T-0601, T-0603. Waiting: T-0571 | not yet |
-| [mech](../lanes/mech/RECORD.md) | 49 of 49 | Proposed. **Merged: the rack's tooth with its corner counted; it stays.** Next: T-0607 (new) | not yet |
-| [qa](../lanes/qa/RECORD.md) | 43 of 50 | Proposed. **Merged: B-002 weighs the head's push.** Next: T-0574, T-0576, T-0578, T-0595, T-0597. Waiting: T-0606, the cold read (T-0570) | not yet |
-| [sim](../lanes/sim/RECORD.md) | 50 of 50 | Proposed. **Merged: B-002's commands on the simulated board.** Next: T-0608 (new) | not yet |
-| [sys](../lanes/sys/RECORD.md) | 27 of 30 | Proposed. **Merged: room for the CAD check.** In review: T-0567. Next: T-0582, T-0584 | not yet |
-| [vision](../lanes/vision/RECORD.md) | 28 of 29 | Proposed. **Merged: dark cards at the camera's calibration.** Next: T-0593 | not yet |
+| [app](../lanes/app/RECORD.md) | 93 of 94 | Proposed. **Merged: the cart checked every 100 cards; the tower's browser shut off from the internet.** In review: T-0583 | not yet |
+| [bom](../lanes/bom/RECORD.md) | 30 of 30 | Proposed. One line joined its list (S-092). Nothing queued | not yet |
+| [cad](../lanes/cad/RECORD.md) | 84 of 89 | Proposed. **Merged: the head's sloped clip and silicone link, the pump's drawing, the rig's handle, the slicer's figures.** In review: T-0579. Next: T-0580, T-0598, T-0599 | not yet |
+| [demo](../lanes/demo/RECORD.md) | 41 of 45 | Proposed. **Merged: the fixed tubes checked.** Next: T-0590, T-0604, T-0609; then T-0610 | not yet |
+| [docs](../lanes/docs/RECORD.md) | 46 of 47 | Proposed. **Merged: the head's step in the assembly guide.** Next: what the cold read finds | not yet |
+| [elec](../lanes/elec/RECORD.md) | 29 of 30 | Proposed. Nothing merged. Next: T-0602 | not yet |
+| [fw](../lanes/fw/RECORD.md) | 40 of 44 | Proposed. Nothing merged. Next: T-0596, T-0601, T-0603. Waiting: T-0571 | not yet |
+| [mech](../lanes/mech/RECORD.md) | 49 of 50 | Proposed. Nothing merged. Next: T-0607 | not yet |
+| [qa](../lanes/qa/RECORD.md) | 46 of 50 | Proposed. **Merged: B-002 for the new head, B-006 for the drawn pocket, the calibration's minutes.** In review: the cold read (T-0570). Next: T-0578, T-0595, T-0597 | not yet |
+| [sim](../lanes/sim/RECORD.md) | 50 of 52 | Proposed. Nothing merged. Next: T-0608, T-0611 | not yet |
+| [sys](../lanes/sys/RECORD.md) | 28 of 30 | Proposed. **Merged: the collision line of the order point.** In review: T-0582. Next: T-0584 | not yet |
+| [vision](../lanes/vision/RECORD.md) | 28 of 29 | Proposed. Nothing merged. Next: T-0593 | not yet |
 
 **Gate G2 (the agents' own) was ticked on 2026-12-28 (C-2344):** the six interface documents are frozen, so a
 new name, pin or field needs a decision record naming every lane it touches; measured values and tuning stay
@@ -244,17 +238,16 @@ generated from the register (`release/bom/bom.csv`) and kept in step by an autom
 ([`order-01-bench.md`](orders/order-01-bench.md), [`order-02-lift-axis.md`](orders/order-02-lift-axis.md)) point
 to it.
 
-**Changes since the last update (2026-12-31, afternoon UTC)**, from `python3 lanes/bom/build_bom.py --changes f0f9778c`:
+**Changes since the last update (2027-01-01, morning UTC)**, from `python3 lanes/bom/build_bom.py --changes c9e132cf`:
 
-- **Added: none. Dropped: none. Swapped: none. No quantity and no price changed.**
-- **One description changed: S-068**, the 24 AWG wire: 23.9 m are needed in eleven pairs instead of 23.7,
-  because the cup switch's pair is cut 2,150 mm (T-0587). The same nine 3 m pieces cover it, by a new
-  cutting table in the guide.
+- **Added: S-092**, barb fitting M5 for soft tube, SMC M-5AU-4, a pack of ten (the least sold; one is
+  used), 10 × $0.67 = **$6.70** at SMC Pneumatics, a seller already on the list `[verified]` in
+  `lanes/cad/findings/T-0594.md`, 2026-12-31. It is an alternate: B-002 step 18 decides whether the pick
+  head uses it (T-0600, C-2714).
+- **Dropped: none. Swapped: none. No other quantity and no price changed.**
 
 **Queued, and each may add or change a line before the order:**
 
-- **A barb fitting for the air tube at the pick head (T-0600, in review):** if it is drawn, one pack of ten
-  SMC M-5AU-4 joins the list, about $7 (`[verified]` in `lanes/cad/findings/T-0594.md`, 2026-12-31).
 - **The pinion S-044 is unchanged:** the rack's tooth stays (C-2679). It is bought for a tooth that is over
   its limits on paper at a hard jam; B-006 step 4.12 tries it.
 - A second pack of ten micro-switches (about $30 `[assumed]`), only if none of the first ten clicks high enough for
@@ -265,12 +258,12 @@ The magnets stay at Apex (T-0514): moving them would have saved about $1.49 and 
 
 | Total | Last update | Now |
 | --- | --- | --- |
-| All needed lines | $1,620.43 | **$1,620.43**, all in O-003 |
+| All needed lines (the four alternates among them) | $1,620.43 | **$1,627.13**, all in O-003 |
 | Only if you do not own one | $23.25 | $23.25 |
 | Optional lines | $137.10 | $137.10 |
-| Everything on the page | $1,780.78 for 109 lines | **$1,780.78 for 109 lines**, before shipping (about $290 `[assumed: $10 a paid parcel]`, 32 sellers, 3 of them free) and tax |
+| Everything on the page | $1,780.78 for 109 lines | **$1,787.48 for 110 lines**, before shipping (about $290 `[assumed: $10 a paid parcel]`, 32 sellers, 3 of them free) and tax |
 
-The machine's own lines and the bench subset are summed on the order page; neither moved.
+The machine's own lines ($1,560.72 for 93) and the bench subset are summed on the order page; neither moved.
 
 **How sure the prices are.** Of the 24 rows that would have passed 30 days in January, 22 were read again at the same
 price and the labels moved (T-0540); the order page gives each line's page and date. One row keeps its older date
@@ -288,15 +281,13 @@ multimeter, feeler gauges (0.15, 0.9 and 1.0 mm), a hacksaw, a mitre box, a file
 must all hold at one commit. The newest full reading is still the one at commit d5792308
 ([run 52798461354](https://github.com/TylerGauntlett/magic-slot/actions/runs/52798461354)): **11 lines met, one
 not met, two by hand, and every automatic check green at that one commit.** It is read again when the last
-change before the order has merged (T-0571), not before. Gate G3 is not ticked (C-2699).
-**Closed since the last page:** the tube's clip at the head (T-0586), the tube's length (T-0587), its guide
-steps (T-0588), the Pi's jumper wires (T-0591), the rack's tooth counted again and kept (T-0592), the
-silicone link ruled out (T-0594), and the red install check inside the last reading explained (T-0553).
-**The road now:** the pick head's fitting (T-0600, in review; it may change one printed piece and add one
-order line), with its guide step (T-0605) and bench step (T-0606); then the slicer's figures (T-0572); the
-script's line on what the collision check rests on (T-0567, in review); one cold read of the three guides
-(T-0570); the guide pages pinned last (T-0571); and the list of what stays unproven (OP-14). Prices hold
-until 2027-01-25.
+change before the order has merged (T-0571), not before. Gate G3 is not ticked (C-2735).
+**Closed since the last page:** the pick head's fitting (T-0600) with its guide step (T-0605) and bench
+step (T-0606), the slicer's figures (T-0572), the script's line on what the collision check rests on
+(T-0567), the fixed tubes (T-0564) and the pump's drawing (T-0566).
+**The road now:** one cold read of the three guides (T-0570, in review) and whatever it finds; the guide
+pages pinned last (T-0571); one reading of all fourteen lines; and the list of what stays unproven
+(OP-14). Prices hold until 2027-01-25.
 
 | | Line | Now (the reading at d5792308, with what changed since and what it does not see) |
 | --- | --- | --- |
@@ -305,23 +296,22 @@ until 2027-01-25.
 | OP-3 | No part is a box | **met by the script** (all 201 drawn things designed). Since then the script also asks that a bought part with no drawn seat is listed with what holds it (T-0537; twelve parts, met by the worker's reading). The pump's seat follows the order (C-2205) |
 | OP-4 | Every bought part drawn as the part it is | **met by the script:** every bought part has a model. **Closed by hand too: the cup's fitting and the tee are the round type that is bought (T-0563), and the script reads both lists that place parts (T-0537)** |
 | OP-5 | Every position stated once | **met** |
-| OP-6 | The full collision check, bought parts included | **met:** green, with the bought parts at their real shapes (T-0554), no listed exception. Tubes are not in it yet (T-0564, in review); 42 bought parts rest on a size nobody has read yet (T-0567, in review, makes the line say so) |
+| OP-6 | The full collision check, bought parts included | **met:** green, with the bought parts at their real shapes (T-0554), no listed exception. The fixed tubes are checked where they stand (T-0564), not yet against the moves (T-0609); 41 bought parts rest on a size nobody has measured yet, and the line says so from the next reading on (T-0567) |
 | OP-7 | The demo shows everything you asked for | **met:** all 34 tasks from your requests done, every bought part lifelike |
 | OP-8 | One priced parts list, read within 30 days | **met:** every machine line drawn or exempt, nothing unpriced; oldest price 2026-12-26, good until 2027-01-25. The resistor's row came in since (T-0565) |
-| OP-9 | Print files and a print plan | **met.** Grams and minutes of the changed pieces (the pick head's mount among them now) are scaled by volume until the slicer runs again (T-0572, after T-0600) |
+| OP-9 | Print files and a print plan | **met.** Every piece's grams and minutes are the slicer's own since T-0572 (53 pieces, 40 plates) |
 | OP-10 | Firmware and Pi software at draft in the release folder | **not met:** both installs are green; the guide pages pinned for the Pi (`guide-20261226`) differ from today's guides in all four pages. Closed by publishing and pinning them as the last change (T-0571) |
-| OP-11 | The three guides cover every part; a cold read finds no missing part or tool | by hand: no cold read yet (T-0570, after the guide's last edit: T-0605, which comes with T-0600). Behind an open mark by decision: the air tubes and the pump's wiring (T-0414, after the order) |
-| OP-12 | The bench tests can start the day parts arrive | **met:** both pages name only parts on the list. B-002's scripts and typed commands run in an automatic check on a simulated board (T-0546); its rig's configuration file and cycle script are not written yet (T-0596); of its rig's printed pieces the test pocket is drawn (T-0528); the handle, the lip inserts, the bracket and column have tasks (T-0568, T-0579, T-0580), the shuttle none yet |
+| OP-11 | The three guides cover every part; a cold read finds no missing part or tool | by hand: the cold read is written and in review (T-0570). Behind an open mark by decision: the air tubes and the pump's wiring (T-0414, after the order) |
+| OP-12 | The bench tests can start the day parts arrive | **met:** both pages name only parts on the list. B-002's scripts and typed commands run in an automatic check on a simulated board (T-0546); its rig's configuration file and cycle script are not written yet (T-0596); of its rig's printed pieces the test pocket and the handle are drawn (T-0528, T-0568); the lip inserts are in review (T-0579), the bracket and column have a task (T-0580), the shuttle none yet |
 | OP-13 | Every bench result you have sent is used | met: none sent yet (seven pages, all requested) |
-| OP-14 | What stays unproven is written down for you, with the order lines each item puts at risk | by hand; written in full when the other thirteen are met. It will carry the pump's seat and its speed wire, the rack's tooth with the pinion, and the pick head's push |
+| OP-14 | What stays unproven is written down for you, with the order lines each item puts at risk | by hand; written in full when the other thirteen are met. It will carry the pump's seat and its speed wire, the rack's tooth with the pinion, the pick head's push with its barb fitting, and the 41 unmeasured bought parts |
 
 ## 4. Bench work you can do any time (nothing to buy)
 
 - **B-006 — the joint between two bases, and the rack across it. Do this one first if you do one: the
   base joint is drawn on values only it can confirm.** `human/bench/B-006-base-joint.md`. Part A (chapters 1 and 2),
   nothing bought: one `bin_base_board` and one `bin_base` (the machine's columns 1 and 2; stock 0.20 mm PLA, no
-  brim, no supports; the page gives filament and time, corrected on 2026-12-26 for the new snaps; `[assumed]`,
-  not sliced). **Both bases changed on 2026-12-26 (T-0333, the rail snaps): a pair printed before still serves
+  brim, no supports; the page gives filament and time, sliced on 2027-01-01: 8 h 13 and 279 g, 8 h 00 and 275 g). **Both bases changed on 2026-12-26 (T-0333, the rail snaps): a pair printed before still serves
   Part A but does not go into the machine.** If you print now, take both files from the same run of the `cad`
   workflow's `print-files` artifact, dated 2026-12-27 or later (the print plan, `release/print/print-plan.md`,
   lists them under its bench plates). Then join them and read, with calipers over two
@@ -330,7 +320,7 @@ until 2027-01-25.
   computed from assumed]`; about 2 hours. You need calipers with a depth rod, a 2 mm hex key, a sheet of paper,
   a book or block at least 15 mm thick and a strap or belt of at least 1.5 m. **Parts B and C are written now
   (T-0331) and need parts from the order:** the back sensor's clip in a rail offcut, the joined plug, the
-  two-piece joint frame under 1.5 kg, one plug apart stopping the machine. Print no joint frame before Part B's step 3.12. **Part C has two newer steps: 4.11 (T-0509: with column 2 open and no tape, does the top rail stay up) and 4.12 (T-0515: the cart driven against its hard stop on purpose, then a look at the rack's teeth).** **All five bases changed again on 2026-12-30 (T-0309, the wire channels) and the four with teeth on 2026-12-31 (T-0561, rounded roots): a pair printed from older files serves Part A but not the machine; the page's step 3.12 and Part C are being brought in line with the drawn pocket (T-0574). Step 4.12 is the step that tries the rack's tooth, which is over its limits on paper (T-0592); its typed commands are checked (T-0546), though four steps still say "console" where the machine has none (T-0595).**
+  two-piece joint frame under 1.5 kg, one plug apart stopping the machine. Print no joint frame before Part B's step 3.12. **Part C has two newer steps: 4.11 (T-0509: with column 2 open and no tape, does the top rail stay up) and 4.12 (T-0515: the cart driven against its hard stop on purpose, then a look at the rack's teeth).** **All five bases changed again on 2026-12-30 (T-0309, the wire channels) and the four with teeth on 2026-12-31 (T-0561, rounded roots): a pair printed from older files serves Part A but not the machine. `bin_base_board` changed once more on 2027-01-01 08:13 UTC (T-0566, the pump's feet). Step 3.12 now measures the plug and its folded lead on a paper drawing of the pocket, and a new step 4.13 looks at the first joint frame before the other two are printed (T-0574). Step 4.12 is the step that tries the rack's tooth, which is over its limits on paper (T-0592); its typed commands are checked (T-0546), though four steps still say "console" where the machine has none (T-0595).**
 - **B-005 — the shelf joint:** `human/bench/B-005-shelf-joint.md`. Print one column of two real bins (one
   plate, about 8 to 13 hours `[assumed]`, at most about 350 g), clip them together, put 100 cards in each of the
   upper piece's two pockets, and read two gaps with calipers: empty, full, after a day and after a week. About 30
@@ -349,18 +339,18 @@ B-003, B-005 and B-006 need calipers; if you have none, they are an optional lin
 
 **Do not print yet:** the block that carries the reach and the lift nut (P-028): the nut it grips is measured
 with calipers first, and the nut comes with the order (B-002). The cart bridge (P-030) is printed after B-002
-step 45 reads the bought plate. The photo station's bin changed on 2026-12-27 (T-0478): print it only from files made after 2026-12-27 18:00 UTC, and it is drawn on values B-001 decides, so it is better left until B-001. **Better left for now: the pick head's three pieces, for the machine and for B-002's rig alike (its mount plate changed on 2026-12-31 with T-0586 and may change once more with T-0600; this page gives the date to print from when T-0600 and T-0606 have merged). The four bases with teeth: from files made after 2026-12-31 13:00 UTC (T-0561); the tooth stays as drawn (T-0592). The board deck: after 2026-12-31 (T-0558). The end cap's base, the joint frame, the Pi's deck and the tower's base: only from files made after 2026-12-30 22:00 UTC (T-0309, T-0541, T-0552, T-0562).** Anything else for the machine: only from files made on 2026-12-27 or later (five bases and tower pieces changed on 2026-12-26 with
+step 45 reads the bought plate. The photo station's bin changed on 2026-12-27 (T-0478): print it only from files made after 2026-12-27 18:00 UTC, and it is drawn on values B-001 decides, so it is better left until B-001. **The pick head's three pieces may be printed: from files made after 2027-01-01 10:20 UTC (T-0600), for the machine and for B-002's rig alike; B-002 refuses an older head by its clip's upright front edge (T-0606). Base 2 (`bin_base_board`): from files made after 2027-01-01 08:13 UTC (T-0566). The four bases with teeth: from files made after 2026-12-31 13:00 UTC (T-0561); the tooth stays as drawn (T-0592). The board deck: after 2026-12-31 (T-0558). The end cap's base, the joint frame, the Pi's deck and the tower's base: only from files made after 2026-12-30 22:00 UTC (T-0309, T-0541, T-0552, T-0562).** Anything else for the machine: only from files made on 2026-12-27 or later (five bases and tower pieces changed on 2026-12-26 with
 T-0333; bins, lids and the lift stop on 2026-12-26 with T-0465 and T-0460).
 
 **The print plan** (`release/print/print-plan.md`, T-0473) has every plate in order, with filament and time
-from the slicer. Its two bins are in their right colours since T-0506 (the input/output bin grey, the camera
+from the slicer, for every piece since T-0572. Its two bins are in their right colours since T-0506 (the input/output bin grey, the camera
 bin black), so plates W5 and W6 are no longer held back; the camera bin itself is still better left until B-001.
 
 After you order: **B-001** (recognition; two small prints for the lens's film, a part row and a trial piece for
 soldering a strip, and since T-0474 a look at the pale cable and the black prints in the picture, step 7f),
 **B-002** (pick rig, both stages) and then **B-007, new: the first build** (`human/bench/B-007-first-build.md`,
 T-0481), which you read while you follow the guides. None has a verdict; a copy of B-001, B-002 or B-006 printed
-before 2027-01-01 06:00 UTC is stale (B-002: step 18 weighs the head's push three ways, T-0589; the coil of tube is 2.1 m, T-0587; step 36 (c) pulls three ends, T-0591; seven typed commands corrected, T-0546. B-006: step 4.12, T-0592). **B-002's first step reads the pump's and the valve's labels and the pump's five wires before power; step 3 tries the pump's speed wire three ways (T-0556); step 36 measures the power jack before the tower's base is printed (T-0552); step 45 measures the bought wheel plate's holes, which are drawn from a seller's picture (T-0539).** B-007's typed commands have been run on the real control software (T-0507). B-002's rig needs printed pieces of which only the test pocket is drawn yet (T-0528; T-0568, T-0579, T-0580). **New in B-002: step 3 names the resistor and the connector for each wire (T-0565); step 11b touches a slope in the rig's own test pocket after a look at the outer peel post (T-0527); step 58 picks a card off its pile's middle (T-0525). New in B-007: readings 1.9 (the strip that squares the beam) and 3.7 (the tower's screen), and step 4.3 counts real stalls over the first 3,000 moves (T-0525, T-0529). B-001 steps 13 to 18 run the machine's own screen program (T-0529).** **B-002:** step 10 sends you to step 38 (how far a held card hangs, and now how far
+before 2027-01-01 17:00 UTC is stale (B-002: the printing rule, setup H with the handle and the tube's mark at 53 mm, step 18 before the picks with the silicone link on its barb, T-0568, T-0606; the coil of tube is 2.1 m, T-0587. B-006: steps 3.12 and 4.13, T-0574). **B-002's first step reads the pump's and the valve's labels and the pump's five wires before power; step 3 tries the pump's speed wire three ways (T-0556); step 36 measures the power jack before the tower's base is printed (T-0552); step 45 measures the bought wheel plate's holes, which are drawn from a seller's picture (T-0539).** B-007's typed commands have been run on the real control software (T-0507). B-002's rig needs printed pieces of which the test pocket and the handle are drawn (T-0528, T-0568; T-0579, T-0580 follow). **New in B-002: step 3 names the resistor and the connector for each wire (T-0565); step 11b touches a slope in the rig's own test pocket after a look at the outer peel post (T-0527); step 58 picks a card off its pile's middle (T-0525). New in B-007: readings 1.9 (the strip that squares the beam) and 3.7 (the tower's screen), and step 4.3 counts real stalls over the first 3,000 moves (T-0525, T-0529). B-001 steps 13 to 18 run the machine's own screen program (T-0529).** **B-002:** step 10 sends you to step 38 (how far a held card hangs, and now how far
 the cup closes) before the 500 cycles; it starts with the 2.5 mm posts and says which pair to try next after
 doubles or drops (T-0482); step 23 is judged by the spread between any two closings; steps 56 and 57 are new;
 it measures one motor wire, which decides whether the spare coil fits. It takes the board's firmware file from
@@ -375,42 +365,16 @@ Agents decided these instead of asking. To override one, write your choice besid
 "override C-n: …"; the synthesizer turns it into rework. Only the two newest batches are on this page; every call
 is in [`human/calls/CALLS.md`](calls/CALLS.md).
 
-**C-2658 to C-2702 are the newest (the reviewer's 13 merges and this run's four); start with C-2679 (the rack's tooth kept although it is over its limits on paper), C-2658 (the tube's clip, which still misses B-002's mark by calculation), C-2671 (a new check's mark loosened after its first result) and C-2700 (a lens for the simulated camera after all).**
+**C-2703 to C-2737 are the newest (the reviewer's 12 merges and this run's three); start with C-2712 (the head built with the 4 mm tube first although only the silicone link passes on paper), C-2714 (the barb fitting on the order now), C-2706 to C-2708 (the pump's feet moved before the pump is measured) and C-2709 (a bought part known not to fit holds the order point).**
 
 <!-- calls:new -->
 ### New since the last synthesizer run
 
 | # | Call | Chose | Alternative | Cost to switch later |
 | --- | --- | --- | --- | --- |
-| **C-2703** | The tube drawn through the board deck's corner (T-0564) | Redrawn round it here, with no exception listed | List it as known, owned by T-0414, which waits for the bench | One run in `demo/components.json` |
-| **C-2704** | Where the check lives (T-0564) | Beside the collision sweep, in the `collide` job, which has cad's solids | In `demo/build.py --check` as the task's outputs say; its job would have to install build123d and build cad again | One file moves |
-| **C-2705** | A corner drawn as one point (T-0564) | Fails however long its sides are, because the tube would lie more than 0.5 mm from where it is drawn | Pass it when a 10 mm bend fits between its sides | One number, `OFF_LINE` |
-| **C-2706 to C-2708** | Moving the pump's feet before the pump is measured, how a round pump sits between them, and which catalogue gives its length (T-0566) | See [`CALLS.md`](calls/CALLS.md) | – | One redraw of the base |
-| **C-2709** | A bought part that does not fit, with an open task to fix it (T-0567) | OP-6 is not met until it is fixed, as for every other known exception | Met, with the misfit named, which would let the order go out on a part known not to fit | One line in `as_bought_problems()` |
-| **C-2710** | Bought parts with a size nobody has read (T-0567) | Named by number in OP-6's line, never a reason for not met | Not met until all are read, which cannot happen before the order | One line in `op6()` |
-| **C-2711** | A sweep that set no bought part at its real shape (T-0567) | Not met, like a sweep with no bought obstacle | Leave it to the other fields | One line |
-| **C-2712** | Which way the air takes at the head (T-0600) | The barb and link as a second way the same print takes; the guide builds the 4 mm tube until B-002 has weighed both | The link first, since only it passes by calculation: but its hold and its flattening under vacuum are untested | No reprint; one guide step, one row's use, two drawn parts |
-| **C-2713** | Whether the 4 mm tube may get stiffer for that (T-0600) | Yes, by 9 g at the trip: it missed the mark before as well | A second mount plate for the link, each clip at its own best: one more piece to slice, print and keep apart | One variant of the plate, about 30 min of printing |
-| **C-2714** | The barb on the one order before the bench needs it (T-0600) | Yes, $6.70 | Order it after a fail, in a parcel of its own | None, take the row out before the order |
-| **C-2715** | What holds the handle to the head (T-0568) | The plate's four carriage holes, M2 × 10 and nuts that slide in from the sides | Longer screws through the cage's three holes: the handle comes off without opening the head, but needs screws nobody has ordered and a wider foot | One part file, one print |
-| **C-2716** | The handle's shape (T-0568) | A plain bar as wide as the carriage, 110 mm tall, upright edges rounded 3 mm | A pistol grip or a knob: nicer over 100 picks, but supports and a way round it must go on | One part file, one print |
-| **C-2717** | Its plate (T-0568) | With the two test pockets (B7), so the rig's own pieces can be printed while the head still waits | With the head on B4 | One list entry |
-| **C-2718** | When the head may be printed (T-0568) | B-002 says to wait for T-0600 and T-0606 | Allow today's head for a first try: it would be printed twice | One sentence |
-| **C-2719** | How a list's estimated time allows for the machine's own looks at the track (T-0569) | Each look counted where it will fall, as the firmware counts: right to the second on the twin | A flat share a card: simpler, and wrong for lists from one level | A few lines |
-| **C-2720** | When something interrupts a job and the service no longer knows the firmware's count (T-0569) | It starts again from none: the time left can then be one look (about 1 s) out | Read the count from the firmware: exact, one more value to read for 1 s | A few lines |
-| **C-2721** | What to do if a thin bar on the first frame does not print (T-0574) | Print that frame once more with a brim (about 40 min) before changing the drawing | Redraw the bars thicker at once, which leaves less room for the wires behind them | None; one line in step 4.13 |
-| **C-2722** | When the plug is tried in the real pocket (T-0574) | On the first frame, with the spare lead, before the other two frames are printed | Print all three together and find out while building | None; the step can be skipped |
-| **C-2723** | `SETUP.md`, a copy the task did not name (T-0576) | Held as well: the same sentence as the manual's, so a new search would have left the two guides apart | Only the three pages named | Delete one entry |
-| **C-2724** | Whether to correct the three figures in bom's report and the "not sliced" line of B-006 here (T-0572) | Left to their lanes, named above: they are outside this task's files and nothing that is bought or printed depends on them (the reviewer then corrected both pages before the merge) | Edit both pages in this pull request | A few words in two files |
-| **C-2725 to C-2727** | Where the guide gives the silicone link's four steps, which tube it builds without a B-002 result (the 4 mm tube), and how the link is checked (T-0605) | See [`CALLS.md`](calls/CALLS.md) | – | A few sentences of the guide |
-| **C-2728 to C-2730** | How the tower's browser is kept from asking Google for anything, what turns CI red, and a later wish to show something from the internet there (shut out for now) (T-0575) | See [`CALLS.md`](calls/CALLS.md) | – | One line of `screen.py` |
-| **C-2731 to C-2734** | When B-002 weighs the head (before the picks), what decides for the silicone link, what happens if it misses too, and how a level clip is refused (by eye) (T-0606) | See [`CALLS.md`](calls/CALLS.md) | – | One or two sentences of B-002 |
-| **C-2735** | Gate G3 at this run (12 merges; T-0572, T-0567, T-0600, T-0605 and T-0606 closed) (synthesizer) | Not ticked, and no order-point reading started: the cold read T-0570 is in review (#878) and T-0571 pins the guide pages after it; the next reading is at T-0571's merge commit | Start a reading now: OP-10 and OP-11 would be not met again, 35 minutes of CI for a known answer | None; one workflow run |
-| **C-2736** | Two stale figures in lane reports: fw's 25 minutes for a first calibration, bom's needed total after S-092 (synthesizer) | Corrected in this run (16 minutes from ICD-03 section 6 (b); $1,627.13 from build_bom.py, whose needed counts the alternates), with a status note each | A task each in fw and bom for one figure | One figure each |
-| **C-2737** | Two guide sentences waiting in docs' inbox (step 24.11's fold, the link's half millimetre) while the cold read T-0570 is in review (synthesizer) | No docs task now: they go in with whatever the cold read finds, so the guides are edited and pinned once more, not twice | A docs task at once, which would put the guide behind the cold read that has just been made | One small task later |
 
 <!-- calls:previous -->
-The run before: C-2658 to C-2702, in [`human/calls/CALLS.md`](calls/CALLS.md).
+The run before: C-2703 to C-2737, in [`human/calls/CALLS.md`](calls/CALLS.md).
 
 <!-- calls:end -->
 
@@ -426,19 +390,18 @@ front trays (ADR-0015). The demo is the blueprint: geometry-true and checked in 
 Decisions and interfaces that changed since then (the six interface documents are Frozen since 2026-12-28; each
 change below is a value or a sentence with a change-log line, no new name, shape or pin):
 
-- **ICD-02 (electrical) sections 4 and 8, ICD-01 (T-0587):** the air tube is cut 2.1 m and the cup
-  switch's pair 2,150 mm; dated notes in ADR-0002, ADR-0016 and ADR-0027 say the same. Section 8 and
-  **ADR-0019 decision 5** also name that pair among the leads with no label at the switch (T-0588).
-- **ADR-0019 (wiring), decision 3 (T-0591):** the Pi's six jumper ends fold in three like the rest of
-  the 28 AWG wire.
-- **ICD-04, ICD-05 section 3.12, ICD-06 sections 1 and 1a (T-0547, T-0548):** a sentence each on the
-  camera's scale and focus found at calibration, and on cards left out of it.
-- **From the last page, unchanged:** ADR-0023 Amendment 3; ADR-0019 decisions 3 and 5 (the thin wire in
-  three, four leads without a label); ICD-02 sections 4, 6, 7 and 8; ADR-0025 decision 3 (the 2 GB sum).
+- **ADR-0023 (the order point), Amendment 1 (T-0567):** a dated note: OP-6's line also reads whether the
+  bought parts were swept at their real shapes, and what that rests on.
+- **ICD-02 (electrical) section 4 (T-0600):** the air tube's computed lengths at the head moved by 2 to
+  3 mm; both cut lengths stay.
+- **ICD-03 section 4 and ICD-04 (T-0569):** a change-log line each: the service's own `HOME` comes every
+  100 cards, and how long a stall can go unseen in a list. A tuning value and words.
+- **From the last page, unchanged:** ICD-02 sections 4 and 8, ICD-01 (2.1 m of tube, 2,150 mm);
+  ADR-0019 decisions 3 and 5; ICD-04, ICD-05 section 3.12, ICD-06 sections 1 and 1a.
 - Still behind: ADR-0025 decision 4 says the screen's backlight "dims" where it goes fully off (T-0521);
   ADR-0006 and ADR-0013 say "matte black" where ICD-06 says plain black (ICD-06 wins); ADR-0002 Amendment
-  1's 0.15 s to grip leaves the valve out (0.17 s with it); "up to 36 of a list" in ICD-03 section 4 is
-  too low (T-0569); ICD-03 section 6's row for a touch on a slope still names the B-003 coupon.
+  1's 0.15 s to grip leaves the valve out (0.17 s with it); ICD-03 section 6's row for a touch on a
+  slope still names the B-003 coupon.
 
 ## How to respond
 

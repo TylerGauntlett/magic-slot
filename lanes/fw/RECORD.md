@@ -3,7 +3,7 @@
 Status: Proposed
 Reviewed by Tyler: no (ticked in `human/GATES.md`; nothing waits on it)
 
-> **Status note (R-20270101-1654-synthesizer, 2027-01-01, evening UTC).** Nothing merged in this lane. **No headline changed.** Corrected here: a first calibration takes about 16 minutes at three columns (ICD-03 section 6 (b)), not 25 (C-2735). Ready: T-0596, T-0601, T-0603. Waiting: **T-0571 (P2, after T-0570, which is in review #878)**.
+> **Status note (R-20270101-1654-synthesizer, 2027-01-01, evening UTC).** Nothing merged in this lane. **No headline changed.** Corrected here: a first calibration takes about 16 minutes at three columns (ICD-03 section 6 (b)), not 25 (C-2736). Ready: T-0596, T-0601, T-0603. Waiting: **T-0571 (P2, after T-0570, which is in review #878)**.
 
 > **Status note (R-20270101-0640-synthesizer, 2027-01-01, morning UTC).** Merged: T-0553. **No headline changed.** The red `fw-pi-install` in the order point's reading most likely came from a git lock left when Klipper was stopped 49 ms after a start (inferred, not seen). `test-install.sh` waits after each restart until Klipper has written git's answer down; `install.sh` is unchanged. **A red `fw-pi-install` with `index.lock` in it is a fault again.** The same leftover can arise on a real Pi: T-0601. `fw-board` hung in `apt-get` twice in three hours: T-0603. Ready: T-0596 (`rig.cfg` and the cycle script; before Tyler builds the rig), T-0601, T-0603. Waiting: T-0571 (after T-0570).
 
