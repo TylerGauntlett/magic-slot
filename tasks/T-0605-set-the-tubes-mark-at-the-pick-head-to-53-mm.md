@@ -3,7 +3,7 @@ id: T-0605
 title: Bring the assembly guide's step at the pick head in line with the sloped clip, and name what to do if B-002 chose the silicone link
 lane: docs
 phase: F1
-status: claimed
+status: review
 priority: 2
 model: opus
 depends_on: [T-0588, T-0600]
