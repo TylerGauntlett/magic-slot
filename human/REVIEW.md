@@ -376,6 +376,9 @@ is in [`human/calls/CALLS.md`](calls/CALLS.md).
 | **C-2739** | Who writes the screen's, the magnets' and the panes' steps (T-0570) (T-0570) | Proposed as tasks for docs and cad | Write them here; then this session could not be their cold reader, and they are far more than a sentence each | None |
 | **C-2740** | How household things are listed (T-0570) (T-0570) | One row in "Tools you must own": knife, pliers, oil, tweezers, cardboard, cloths, a clock | A row for each, or rows on the parts list | One table row |
 | **C-2741** | Whether the check of parts lists against steps (T-0615) waits behind the order point, as T-0570 proposed (reviewer) | It comes before the second cold read: two tasks rewrite those lists first, and a fault found after the read would undo it | Let it hold nothing, as proposed | None: take T-0615 out of two depends_on lists |
+| **C-2742** | Where the lip insert sits (T-0579) | A slot through the whole height of the rear wall, filled by a piece of wall | A window under the lead-in with a plug (T-0528's proposal): the slope stays one piece, but a bridge and a level seam lie in the card's way | Two pockets and six inserts again, about 100 g |
+| **C-2743** | What holds an insert (T-0579) | A strip of tape across the back | A snap or a sliding groove: no tape, but a fit nobody has measured and a notch in the slope | Six small prints, and the pockets if the slot changes |
+| **C-2744** | How many inserts (T-0579) | Two of each, so the card is also laid down past the lip, as in the machine | One of each, in the pocket that is picked from | None: print fewer |
 
 <!-- calls:previous -->
 The run before: C-2703 to C-2737, in [`human/calls/CALLS.md`](calls/CALLS.md).
