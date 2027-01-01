@@ -528,9 +528,9 @@ visual design. Task T-0076; finding <code>lanes/app/findings/T-0076.md</code>.</
     <div class="bar">Needs attention <span class="st w">1</span></div>
     <div class="scr">
       <div class="box b"><b>The machine stopped itself</b><br>Finding home failed.</div>
-      <div class="box">Lift the lift tower's lid and take out anything in the way. Only if the retriever stands half out of the tower with its arm about 10 cm below the rim, slide it in by hand: turn the threaded rod beside its post until the arm stops against the bin above, turn it back a quarter turn, and slide the post gently into the tower until it stops. Never slide it before that: the cup may be down in a pocket. If it does not move, leave it and see the user guide. Anywhere else, or with the arm at the very top, do not slide it. Put the lid back. Nothing moves until you press the button.</div>
+      <div class="box">Lift the lift tower's lid and take out anything in the way. Only if the retriever stands half out of the tower with its arm about 10 cm below the rim, slide it in by hand: turn the threaded rod beside its post until the arm stops against the bin above, turn it back a quarter turn, and slide the post gently into the tower until it stops. Never slide it before that: the cup may be down in a pocket. If it does not move, leave it: the user manual, chapter 8, says what to do when the retriever stands half out of the lift tower. Anywhere else, or with the arm at the very top, do not slide it. Put the lid back. Nothing moves until you press the button.</div>
       <span class="btn">I've looked: try again</span>
-      <div class="small">If it fails twice, see "The machine stopped itself" in the user guide.</div>
+      <div class="small">If it fails twice, see "The machine stopped itself" in chapter 8 of the user manual.</div>
     </div>
     <div class="tabs"><span>Home</span><span>Add</span><span>Search</span><span>Retrieve</span><span class="on">More</span></div>
   </div></div>
@@ -683,7 +683,7 @@ visual design. Task T-0076; finding <code>lanes/app/findings/T-0076.md</code>.</
       <div class="box"><b>1</b> Lift the <b>lid over column 2</b> (the middle one) straight up. It is held by magnets. The machine has stopped and will not move while it is off.</div>
       <div class="box"><b>2</b> Either push the card flat onto the pile, or take it out.</div>
       <div class="box"><b>3</b> Put the lid back.</div>
-      <div class="ph" style="height:90px">picture: which lid, from the guide</div>
+      <div class="ph" style="height:90px">picture: which lid, from the user manual</div>
     </div></div></div>
   <div class="dev panel"><div class="cap">2 · Cover still off</div><div class="frame">
     <div class="bar">Card stuck <span class="st w">Cover off</span></div>
@@ -851,13 +851,13 @@ visual design. Task T-0076; finding <code>lanes/app/findings/T-0076.md</code>.</
       <div class="box"><b>A card is held on the suction cup.</b> Leave it there: it is set down when the switch works again.</div>
       <div class="box">Lift the tower's lid. Check that the cup moves up and down freely on its spring and that its wire is plugged in.</div>
       <span class="btn">I've checked: try again</span>
-      <div class="small">If it fails again the same screen comes back. User guide: "The machine stopped itself".</div>
+      <div class="small">If it fails again the same screen comes back. User manual, chapter 8: "The machine stopped itself".</div>
     </div><div class="tabs"><span class="on">Home</span><span>Add</span><span>Search</span><span>Retrieve</span><span>More</span></div></div></div>
   <div class="dev panel"><div class="cap">Machine · fault: no answer from the controller</div><div class="frame">
     <div class="bar">Needs attention <span class="st w">1</span></div>
     <div class="scr">
       <div class="box b"><b>The machine's controller is not answering.</b><br>Nothing will move. Whether the last move finished is not known.</div>
-      <div class="box">Check that the 24 V plug is in, at the left end of the lift tower, and press the button. If this comes back, pull that plug, wait ten seconds, put it back and press the button again. A card on the cup drops when you pull it. If it still comes back, the USB cable between the Pi and the controller board may be loose. Its end at the board is under column 2, which has to be opened with a hex key: see the user guide.</div>
+      <div class="box">Check that the 24 V plug is in, at the left end of the lift tower, and press the button. If this comes back, pull that plug, wait ten seconds, put it back and press the button again. A card on the cup drops when you pull it. If it still comes back, the USB cable between the Pi and the controller board may be loose. Its end at the board is under column 2, which has to be opened with a hex key: the user manual, chapters 19 to 21, says how.</div>
       <span class="btn">It's answering again: carry on</span>
       <div class="small">The machine finds home and finishes the move it was making from its record. A held card stays held until then, unless you pull the 24 V plug.</div>
     </div><div class="tabs"><span class="on">Home</span><span>Add</span><span>Search</span><span>Retrieve</span><span>More</span></div></div></div>
@@ -868,7 +868,7 @@ visual design. Task T-0076; finding <code>lanes/app/findings/T-0076.md</code>.</
       <div class="box">Lift the tower's lid and look for a card, a loose part or a cable in the way. Put the lid back.</div>
       <span class="btn">I've looked: try again</span>
       <div class="box w"><b>If this comes back:</b> press and hold <b>Stop now</b>, then carry on from there. That restarts the controller. A card on the cup drops, and the machine looks for it.</div>
-      <div class="small">Still the same? Turn the machine off and on. User guide: "The machine stopped itself".</div>
+      <div class="small">Still the same? Turn the machine off and on. User manual, chapter 8: "The machine stopped itself".</div>
     </div><div class="tabs"><span class="on">Home</span><span>Add</span><span>Search</span><span>Retrieve</span><span>More</span></div></div></div>
 </div>
 <div class="notes"><ul>
@@ -880,9 +880,9 @@ visual design. Task T-0076; finding <code>lanes/app/findings/T-0076.md</code>.</
 <table class="k"><tr><th><code>detail.cause</code></th><th>What the screen says to do</th></tr>
 <tr><td><code>switch_failed</code></td><td>Lift the lift tower's lid. Check that the cup moves up and down freely on its spring and that its wire is plugged in. Put the lid back.</td></tr>
 <tr><td><code>recovery_failed</code></td><td>Lift the tower's lid, look for a card or a cable in the way, and put the lid back. If this comes back, press and hold Stop now (under More), then try again from there: that restarts the controller. A card on the cup drops, and the machine looks for it. If it still comes back, turn the machine off and on.</td></tr>
-<tr><td><code>sensor_failed</code></td><td>Press the button: the machine tries again. If this comes back, a cable may be loose: see the user guide for which plugs can be reached, and pull both plugs of the machine before you reach in.</td></tr>
+<tr><td><code>sensor_failed</code></td><td>Press the button: the machine tries again. If this comes back, a cable may be loose: the user manual, chapter 8, says which plugs at the Pi can be reached. Pull both plugs of the machine before you reach in.</td></tr>
 <tr><td><code>stopped</code></td><td>Make sure that nobody's hands are in the machine and every cover is on, then press the button: the machine finds home. If a card was being carried it has dropped, and the machine asks you to look for it after that. The stopped job does not start again by itself.</td></tr>
-<tr><td><code>shutdown</code></td><td>Check that the 24 V plug is in, at the left end of the lift tower, and press the button. That restarts the controller, which can take a minute and a half. If this comes back, pull that plug, wait ten seconds, put it back and press the button again. A card that was being carried drops, and the machine looks for it. If it still comes back, the USB cable between the Pi and the controller board may be loose. Its end at the board is under column 2, which has to be opened with a hex key: see the user guide. Only if the words above name a variable file, no plug or cable helps: that file has to be moved on the Pi first.</td></tr>
+<tr><td><code>shutdown</code></td><td>Check that the 24 V plug is in, at the left end of the lift tower, and press the button. That restarts the controller, which can take a minute and a half. If this comes back, pull that plug, wait ten seconds, put it back and press the button again. A card that was being carried drops, and the machine looks for it. If it still comes back, the USB cable between the Pi and the controller board may be loose. Its end at the board is under column 2, which has to be opened with a hex key: the user manual, chapters 19 to 21, says how. Only if the words above name a variable file, no plug or cable helps: that file has to be moved on the Pi first.</td></tr>
 <tr><td><code>wall_count</code></td><td>Check that the end cap is on and every column is pushed up against the one before. If you took a column off while the power was off, put it back.</td></tr>
 <tr><td><code>cancelled</code></td><td>Nothing is wrong with the machine: press the button and it goes on.</td></tr>
 <tr><td><code>sensor_failed</code>, the camera, with <code>camera.why</code> <code>picture_size</code></td><td>Its cable is fine: its pictures have changed size. Press the button: a card on the cup goes to the reject tray unread. Then calibrate the camera again.</td></tr>

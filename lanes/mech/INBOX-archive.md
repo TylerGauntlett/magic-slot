@@ -173,3 +173,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0411: TH-P17 and TH-P18 are the evidence C9 items 3 and 5 wait for. → see `lanes/qa/findings/T-0411.md`
 - from T-0418: nothing in `section_check.py` changes; → see `lanes/cad/findings/T-0418.md`
 - from T-0422: T-0417's seat for the reach's home switch is what `W11` is cut to (lugs' middle X −28.95, y 171.6, b + 8.4); → see `lanes/elec/findings/T-0422.md`
+- from T-0423: with the 10 × 10 chain redrawn, `base_layout.py`'s loop room needs 0.8 mm more at the bend at home and `CHAIN_H` 17.4 (0.6 mm under the deck, where the row asks 1.0); → see `lanes/bom/findings/T-0423.md`
