@@ -3,13 +3,13 @@ id: T-0564
 title: Set the page's fixed tubes against cad's solids in CI, so a tube through a printed wall turns a check red
 lane: demo
 phase: F1
-status: todo
+status: claimed
 priority: 3
 model: opus
 depends_on: [T-0562]
 needs: none
 outputs: [demo/build.py, demo/tests/, lanes/demo/findings/T-0564.md]
-claimed_by:
+claimed_by: R-20270101-0437-worker-T-0564
 ---
 
 ## Goal
