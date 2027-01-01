@@ -3,13 +3,13 @@ id: T-0579
 title: Draw P-006, the pick rig's lip inserts, with a seat for them in the test pocket's wall
 lane: cad
 phase: F1
-status: todo
+status: claimed
 priority: 3
 model: opus
 depends_on: [T-0528]
 needs: none
 outputs: [cad/parts/, release/print/print-plan.md, lanes/cad/findings/T-0579.md]
-claimed_by:
+claimed_by: R-20270101-1520-worker-T-0579
 ---
 
 ## Goal
