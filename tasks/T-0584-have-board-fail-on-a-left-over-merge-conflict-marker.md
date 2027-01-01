@@ -3,13 +3,13 @@ id: T-0584
 title: Have `board` fail when a file still holds a merge conflict's marker lines
 lane: sys
 phase: F1
-status: todo
+status: claimed
 priority: 3
 model: opus
 depends_on: []
 needs: none
 outputs: [meta/board.py, .github/workflows/, lanes/sys/, lanes/sys/findings/T-0584.md]
-claimed_by:
+claimed_by: R-20270101-1842-worker-T-0584
 ---
 
 ## Goal
