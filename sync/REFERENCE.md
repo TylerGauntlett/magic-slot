@@ -89,7 +89,7 @@ Figures live in the files named here; read the file, do not copy from this page.
   --lock cad/coupons/manifest.lock.json` too (#327 was red on it).** A new cover piece kind needs a `COVER_OFF` entry. Page tests in `demo/tests`
   (`DEMO_BROWSER_REQUIRED=1`; `npm ci --prefix demo` first). Never commit PNGs. The page is 2.44 MB of a 3.0 MB budget since T-0270 (16-bit triangle indices, `page_mesh()`) (ADR-0026 decision 6; `PAGE_MAX_BYTES` in `demo/build.py`). **The replay opens with the wall growing (T-0171): poses in `demo/grow.json`, swept by `simulation/blueprint/join_check.py` in `collide`; a new piece of the add-on or the cap must be named there.** `demo.yml`'s `build` limit is 20 min.
 - **Collision sweep:** `simulation/blueprint/collide.py`; `ACCEPTED` has one line (owner T-0290). The job fails on
-  any other conflict AND on a listed one that stops happening. Wires and tubes are not swept; a riding component
+  any other conflict AND on a listed one that stops happening. Wires are not swept; the five fixed air tubes are set against every drawn part where they stand and held to the least bend (`simulation/blueprint/tubes.py` in `collide`, T-0564), not yet against the moves (T-0609); a riding component
   left out of `moving()` fails no test (T-0222). `demo/cad_positions.json` lists four false station conflicts (T-0271). The page's conflict list is a copy of `ACCEPTED` (`demo/cad_sync.py`, T-0271): whoever edits `ACCEPTED` re-runs `cad_sync.py`.
 - **End-to-end suite:** workflow `sim e2e` builds Klipper; `replay.py` patches `GCodeDispatch._respond_error` and
   `gcode_button` at run time and compares each refusal's text from a `; text:` comment (T-0264). Every stream
