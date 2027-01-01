@@ -3,7 +3,7 @@ id: T-0587
 title: Count the air tube's and the cup switch pair's way at the pick head, and correct the tube's cut length
 lane: elec
 phase: F1
-status: review
+status: done
 priority: 2
 model: opus
 depends_on: [T-0558, T-0581, T-0586]
@@ -28,7 +28,7 @@ claimed_by: R-20261231-2118-worker-T-0587
 - [x] ICD-02 section 4 carries the new lengths and cuts and names where the loop crosses the flat, with a change-log line; every other place that states the tube's or `W13`'s cut agrees (`grep` for it: guide, register, order page).
 - [x] The 100 ft roll (S-011) and the wire rows still cover the cuts, or the finding names the row that does not.
 - [x] ADR-0019 decision 5 and ICD-02 section 8 say that `W10` has a label at the board end only (`lanes/docs/findings/T-0551.md`).
-- [ ] `elec cables`, `demo`, `release checks`, `board` pass. Finding with evidence tags, Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
+- [x] `elec cables`, `demo`, `release checks`, `board` pass. Finding with evidence tags, Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
 
 ## Out of scope
 
