@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0440: the page names TH-P2, TH-P3 and section 1's jam target with their limits (`rate_sets()` in `demo/play/vm.py`); → see `lanes/demo/findings/T-0440.md`
 - from T-0447: `DECKS.md` has new times; → see `lanes/app/findings/T-0447.md`
 - from T-0492: B-002's touch-noise result decides whether the floor's single touch is enough: at 0.050 mm it is behind 9 of the 10 walls that end wrong, at 0.030 mm behind none of 3,000 → see `lanes/sim/findings/T-0492.md`
 - from T-0455: TH-R1a and TH-R1b are now enforced in CI on the `real-images` photos too, in all five scenarios, on the sample index (not the full-size one). → see `lanes/vision/findings/T-0455.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0591: B-002 step 36 (c) has three pulls instead of six; → see `lanes/elec/findings/T-0591.md`
 - from T-0577: `T-0307.md`'s limit (35 min) and worker count (two) are out of date: 50 min and four → see `lanes/sys/findings/T-0577.md`
 - from T-0587: B-002's coil is 2.1 m now, 5 % more air than before; → see `lanes/elec/findings/T-0587.md`
+- from T-0592: TH-J2t quotes 43 MPa a blow instead of 30; → see `lanes/mech/findings/T-0592.md`
