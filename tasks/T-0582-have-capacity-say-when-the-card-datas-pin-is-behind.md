@@ -3,13 +3,13 @@ id: T-0582
 title: Have `lock.py capacity` say when the card data's pin is behind the newest index
 lane: sys
 phase: F1
-status: todo
+status: done
 priority: 3
 model: opus
 depends_on: [T-0538]
 needs: none
 outputs: [meta/lock.py, meta/test_lock.py, meta/PROTOCOL.md, lanes/sys/findings/T-0582.md]
-claimed_by:
+claimed_by: R-20270101-1520-worker-T-0582
 ---
 
 ## Goal
@@ -24,10 +24,10 @@ A session learns that newer card data is published from the one page it always r
 
 ## Acceptance criteria
 
-- [ ] `capacity` prints one line naming both tags when the pin is behind, one line when it could not be checked, and nothing when it is the newest. It uses `index_pin.py`'s own comparison, not a second one, and a failed look never stops `capacity`.
-- [ ] The line names the open task that moves the pin when there is one, so that two sessions do not make two.
-- [ ] `meta/PROTOCOL.md` says who acts on the line, in the paragraph on red schedules.
-- [ ] A test plants each case without the network. `board` passes. Finding with Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
+- [x] `capacity` prints one line naming both tags when the pin is behind, one line when it could not be checked, and nothing when it is the newest. It uses `index_pin.py`'s own comparison, not a second one, and a failed look never stops `capacity`.
+- [x] The line names the open task that moves the pin when there is one, so that two sessions do not make two.
+- [x] `meta/PROTOCOL.md` says who acts on the line, in the paragraph on red schedules.
+- [x] A test plants each case without the network. `board` passes. Finding with Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
 
 ## Out of scope
 

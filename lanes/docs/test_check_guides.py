@@ -409,12 +409,16 @@ def test_a_renamed_screen_or_button_is_found():
 
 
 # The guides' numbers in the app's text (T-0542): "The setup guide, chapter 6, says how to put it on." Each number the app names
-# has a row here with the word its sentence is about. That word has to stand in the sentence, and in the heading the number
-# leads to: a step's own title, or a chapter's title or one of its headings between steps. When a renumbering turns this red,
-# correct the app's text (and software/app/test_app_in_browser.py, which expects the same words) or the guide, and the row.
+# has a row here: what a sentence naming it is about, and the heading it leads to for that. The first has to stand in the sentence,
+# the second in a heading of the number: a step's own title, or a chapter's title or one of its headings between steps. A chapter
+# the app names for two things has both in its row (T-0583). When a renumbering turns this red, correct the app's text (and
+# software/app/test_app_in_browser.py, the wireframes and ICD-04, which have the same words) or the guide, and the row.
 NAMED = {
-    ("USER_MANUAL.md", "10"): "card data",
-    ("SETUP.md", "6"): "card data",
+    ("USER_MANUAL.md", "8"): {"half out of the tower": "half out of the lift tower", "plugs at the pi": "a sensor's plug at the pi"},
+    ("USER_MANUAL.md", "10"): {"card data": "card data"},
+    ("USER_MANUAL.md", "19"): {"under column 2": "opening column 2"},
+    ("USER_MANUAL.md", "21"): {"under column 2": "closing column 2"},
+    ("SETUP.md", "6"): {"card data": "card data"},
 }
 BOOK = {"USER_MANUAL.md": r"user_manual\.md|(?:user )?manual|user guide", "SETUP.md": r"setup\.md|setup guide",
         "ASSEMBLY.md": r"assembly\.md|assembly guide"}
@@ -438,18 +442,21 @@ def number_gaps(source, guides, named=NAMED):
     gaps, seen = [], set()
     for guide, number, text in named_numbers(source):
         at = f"{guide} {number}"
-        seen.add((guide, number))
+        about = {word: heading for word, heading in named.get((guide, number), {}).items() if word in text.lower()}
+        seen |= {(guide, number, word) for word in about}
         if guide is None or number is None:
             gaps.append(f"which guide, which number: {text}")
         elif (guide, number) not in named:
             gaps.append(f"no row in NAMED: {at}")
-        elif named[guide, number] not in text.lower():
-            gaps.append(f"the app's sentence is not about {named[guide, number]}: {text}")
+        elif not about:
+            gaps.append(f"the app's sentence is not about {' or '.join(named[guide, number])}: {text}")
         elif not cg.headings(guides[guide], number):
             gaps.append(f"no such chapter or step: {at}")
-        elif not any(named[guide, number] in h.lower() for h in cg.headings(guides[guide], number)):
-            gaps.append(f"not about {named[guide, number]}: {at}")
-    return gaps + [f"the app does not name it: {guide} {number}" for guide, number in named if (guide, number) not in seen]
+        else:
+            gaps += [f"not about {heading}: {at}" for heading in about.values()
+                     if not any(heading in h.lower() for h in cg.headings(guides[guide], number))]
+    return gaps + [f"the app does not name it: {guide} {number}, {word}" for (guide, number), row in named.items() for word in row
+                   if (guide, number, word) not in seen]
 
 
 def app_and_guides():
@@ -479,8 +486,14 @@ def test_a_renumbered_guide_is_found():
     for name, chapter in (("USER_MANUAL.md", 10), ("SETUP.md", 6)):
         for first, by in ((chapter, 1), (chapter - 1, 1), (chapter - 1, -1)):
             moved = {**guides, name: renumbered(guides[name], first, by)}
-            assert number_gaps(source, moved) == [f"not about card data: {name} {chapter}"], (first, by)
-        assert number_gaps(source, {**guides, name: renumbered(guides[name], chapter + 1, 1)}) == []     # behind it: nothing moves
+            assert f"not about card data: {name} {chapter}" in number_gaps(source, moved), (first, by)
+    assert number_gaps(source, {**guides, "SETUP.md": renumbered(guides["SETUP.md"], 7, 1)}) == []       # behind it: nothing moves
+    manual = lambda first, by: number_gaps(source, {**guides, "USER_MANUAL.md": renumbered(guides["USER_MANUAL.md"], first, by)})
+    assert manual(22, 1) == []
+    opened, closed = ["not about opening column 2: USER_MANUAL.md 19"] * 2, ["not about closing column 2: USER_MANUAL.md 21"] * 2
+    assert sorted(manual(19, 1)) == closed + opened                # the two messages on the USB cable
+    assert manual(20, 1) == closed                                 # a chapter put in between: 19 is right still, 21 is not
+    assert {"not about half out of the lift tower: USER_MANUAL.md 8", "not about a sensor's plug at the pi: USER_MANUAL.md 8"} <= set(manual(8, 1))
     cut = guides["SETUP.md"].split("## 6. ")[0]
     assert number_gaps(source, {**guides, "SETUP.md": cut}) == ["no such chapter or step: SETUP.md 6"]
 
@@ -488,16 +501,23 @@ def test_a_renumbered_guide_is_found():
 def test_a_number_the_app_names_anew_or_wrongly_is_found():
     source, guides = app_and_guides()
     assert number_gaps(source.replace("manual, chapter 10", "manual, chapter 11"), guides) == [
-        "no row in NAMED: USER_MANUAL.md 11", "the app does not name it: USER_MANUAL.md 10"]
+        "no row in NAMED: USER_MANUAL.md 11", "the app does not name it: USER_MANUAL.md 10, card data"]
+    gone = source.replace("says which plugs at the Pi can be reached", "says more")
+    assert gone != source and [g[:40] for g in number_gaps(gone, guides)] == ["the app's sentence is not about half out", "the app does not name it: USER_MANUAL.md"]
     assert number_gaps(source + '\n"See step 6.2 of the setup guide."', guides) == ["no row in NAMED: SETUP.md 6.2"]
     assert number_gaps(source + '\n"See chapter 6."', guides) == ["which guide, which number: See chapter 6."]
     assert number_gaps(source + "\n`The setup guide, chapter ${n}.`", guides) == ["which guide, which number: The setup guide, chapter ${n}."]
-    step = {("SETUP.md", "6.2"): "card data"}
+    step = {("SETUP.md", "6.2"): {"card data": "card data"}}
     assert number_gaps('"Card data: `SETUP.md`"\n"Fetch the card data: SETUP.md step 6.2"', guides, step) == []
     assert number_gaps('"Fetch the card data: SETUP.md step 6.2"', {**guides, "SETUP.md": renumbered(guides["SETUP.md"], 6, 1)}, step) == [
         "no such chapter or step: SETUP.md 6.2"]
     said = [n[:2] for n in named_numbers('"The user manual, chapters 19 to 21, or step 4.8 of the setup guide."')]
     assert said == [("USER_MANUAL.md", "19"), ("USER_MANUAL.md", "21"), ("SETUP.md", "4.8")]
+
+
+def test_the_app_calls_each_book_by_its_title():
+    """T-0583: no book is called "user guide", and "the guide" could be any of three."""
+    assert re.findall(r".*\b(?:user guide|(?:the|a) guide)\b.*", app_and_guides()[0], re.I) == []
 
 
 # One guide's numbers in another (T-0549): "chapter 7 of the setup guide". check_cross_refs() looks each up in the guide it names.
