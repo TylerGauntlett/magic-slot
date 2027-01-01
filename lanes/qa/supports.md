@@ -77,12 +77,15 @@ readings are in, set `BRIDGE_MM` to the bridge reading + 0.5, `REACH_MM` to the 
 | `pocket_study` (bench study) | 144.0 × 194.0 × 40.8 | yes | 40 | — | 1 | — | — | no supports |
 | `reach_motor_mount` | 46.0 × 29.7 × 24.2 | yes | 58 | 4 | 1 | — | — | no supports |
 | `rig_handle` (B-002 rig) | 17.0 × 30.8 × 110.0 | yes | 86 | 4 | 2 | — | — | no supports |
+| `rig_lip_0` (B-002 rig) | 28.0 × 3.3 × 37.8 | yes | 0 | — | — | — | — | no supports |
+| `rig_lip_0_5` (B-002 rig) | 28.0 × 3.8 × 37.8 | yes | 10 | — | 1 | — | — | no supports |
+| `rig_lip_1` (B-002 rig) | 28.0 × 4.3 × 37.8 | yes | 20 | — | 1 | — | — | no supports |
 | `rig_pocket` (B-002 rig) | 71.6 × 97.0 × 40.8 | yes | 0 | — | — | — | — | no supports |
 | `sample_tray` (toolchain sample) | 70.0 × 95.0 × 30.0 | yes | 0 | — | — | — | — | no supports |
 | `screen_frame` | 117.1 × 21.0 × 149.1 | yes | 790 | 26 | 6 | — | — | no supports |
 | `track_motor_mount` | 74.5 × 51.6 × 62.0 | yes | 250 | 8 | 3 | — | — | no supports |
 
-55 pieces: 48 need no supports, 7 need them where the next table says, 0 should be redrawn or turned over first. Left out: `retriever_envelope` (the boxes the moving parts must stay inside, never printed).
+58 pieces: 51 need no supports, 7 need them where the next table says, 0 should be redrawn or turned over first. Left out: `retriever_envelope` (the boxes the moving parts must stay inside, never printed).
 
 ## Where the supports go
 
@@ -111,4 +114,4 @@ Left bare on purpose, although past the one-sided limit:
 With a 10 mm bridge and a 2 mm one-sided reach in place of 60 and 6:
 
 - would then need supports: `bin_base`, `bin_base_board`, `bin_base_pi`, `bin_cap_base`, `bin_shell`, `bin_shell_cam`, `bin_tower`, `bin_tower_base`, `bin_tray`, `photo_station`, `screen_frame`.
-- still none: `bin_back`, `bin_back_first`, `bin_board_tray`, `bin_cap`, `bin_cap_lid`, `bin_cap_top`, `bin_clip`, `bin_cord_bung`, `bin_deck_board`, `bin_deck_pi`, `bin_frame`, `bin_keeper`, `bin_lid`, `bin_lid_first`, `bin_plug`, `bin_prop`, `bin_reed_holder`, `bin_strut`, `bin_tower_lid`, `bin_tower_stop`, `bin_window`, `lens_film_cap`, `lens_film_ring`, `loop_arm`, `mast_loop_foot`, `peel_post_2`, `peel_post_2_5`, `peel_post_3`, `photo_station_frame`, `photo_station_frame_wide`, `pick_head_mount`, `pocket_study`, `reach_motor_mount`, `rig_handle`, `rig_pocket`, `sample_tray`, `track_motor_mount`.
+- still none: `bin_back`, `bin_back_first`, `bin_board_tray`, `bin_cap`, `bin_cap_lid`, `bin_cap_top`, `bin_clip`, `bin_cord_bung`, `bin_deck_board`, `bin_deck_pi`, `bin_frame`, `bin_keeper`, `bin_lid`, `bin_lid_first`, `bin_plug`, `bin_prop`, `bin_reed_holder`, `bin_strut`, `bin_tower_lid`, `bin_tower_stop`, `bin_window`, `lens_film_cap`, `lens_film_ring`, `loop_arm`, `mast_loop_foot`, `peel_post_2`, `peel_post_2_5`, `peel_post_3`, `photo_station_frame`, `photo_station_frame_wide`, `pick_head_mount`, `pocket_study`, `reach_motor_mount`, `rig_handle`, `rig_lip_0`, `rig_lip_0_5`, `rig_lip_1`, `rig_pocket`, `sample_tray`, `track_motor_mount`.
