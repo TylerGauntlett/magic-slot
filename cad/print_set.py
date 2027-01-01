@@ -22,9 +22,10 @@ SUPPORTS = ROOT / "lanes" / "qa" / "supports.md"
 sys.path.insert(0, str(ROOT / "lanes" / "bom"))
 import build_bom as bom  # noqa: E402
 
-BLACK, GREY, PETG = "S-086", "S-081", "S-087"
-FOLDER = {BLACK: "black-pla", GREY: "grey-pla", PETG: "black-petg"}
-SPOOL = {BLACK: "black PLA", GREY: "matte grey PLA", PETG: "black PETG"}
+BLACK, GREY, PETG, CLEAR = "S-086", "S-081", "S-087", "S-093"
+ROWS = (BLACK, GREY, PETG, CLEAR)
+FOLDER = {BLACK: "black-pla", GREY: "grey-pla", PETG: "black-petg", CLEAR: "clear-petg"}
+SPOOL = {BLACK: "black PLA", GREY: "matte grey PLA", PETG: "black PETG", CLEAR: "clear PETG"}
 NEVER = {"retriever_envelope", "sample_tray", "pocket_study"}      # in cad's manifest, on no plate (PRINTED_LEFT_OUT says why)
 BRIM = {"beam_root"}                                                # its PRINT_NOTE; no other piece gets one
 
@@ -104,7 +105,7 @@ PLATES = [
     Plate("W14", "W", {"bin_cap_top": 1}),
     Plate("W15", "W", {"bin_tray": 2, "bin_cord_bung": 1}, "The other two trays"),
     Plate("W16", "W", {"bin_deck_pi": 1, "bin_deck_board": 1, "bin_prop": 1}),
-    Plate("W17", "W", {"bin_window": 5, "bin_clip": 9, "bin_keeper": 12, "bin_plug": 3, "bin_reed_holder": 2}, "The small pieces: count them off the plate"),
+    Plate("W17", "W", {"bin_clip": 9, "bin_keeper": 12, "bin_plug": 3, "bin_reed_holder": 2}, "The small pieces: count them off the plate"),
     Plate("W18", "W", {"bin_back_first": 1}),
     Plate("W19", "W", {"bin_back": 1}),
     Plate("W20", "W", {"bin_back": 1}),
@@ -115,6 +116,7 @@ PLATES = [
     Plate("W25", "W", {"screen_frame": 1}),
     Plate("W26", "W", {"bin_frame": 1, "bin_strut": 1}, "The first joint frame, alone: B-006 Part C tries it (steps 4.5 to 4.7)"),
     Plate("W27", "W", {"bin_frame": 2, "bin_strut": 2}, "After B-006 Part C"),
+    Plate("W28", "W", {"bin_window": 5}, "**The only clear pieces**: the panes you look through into the bins. Clean the plate first: every mark on it shows in the pane"),
     Plate("R1", "R", {"track_motor_mount": 1, "mast_cap": 1, "bin_tower_stop": 1}),
     Plate("R2", "R", {"beam_root": 1}, "With a brim, the only piece that gets one"),
     Plate("R3", "R", {"cart_bridge": 1}),
@@ -150,7 +152,7 @@ def row(piece):
 
 
 def plastic(piece):
-    return "PETG" if row(piece) == PETG else "PLA"
+    return bom.plastic(piece)
 
 
 def needed():
@@ -275,7 +277,7 @@ def grams(g, how=""):
 def totals(man=None, sl=None):
     """{row: {'machine', 'bench', 'test'}} grams, and the same in minutes for every plate: ({..}, {stage: (minutes, plates)})."""
     man, sl = man or manifest(), sl or sliced()
-    mass = {r: {"machine": 0.0, "bench": 0.0, "test": 0.0} for r in (BLACK, GREY, PETG)}
+    mass = {r: {"machine": 0.0, "bench": 0.0, "test": 0.0} for r in ROWS}
     time = {s: [0.0, 0] for s in STAGES}
     for p in PLATES:
         for n, c in p.pieces.items():
@@ -311,7 +313,7 @@ def render():
          "Every printed piece of the machine and of its bench tests: which file, which filament, how it lies, and in what order.", "",
          "## Where the files are", "",
          "On GitHub: **Actions** → **cad** → the newest green run on `main` → **Artifacts** → `print-set` (you must be signed in; GitHub keeps it 90 days). "
-         "It holds this page and one `.3mf` for each piece, in a folder for each filament: `black-pla`, `grey-pla`, `black-petg`, and B-003's and B-005's "
+         "It holds this page and one `.3mf` for each piece, in a folder for each filament: `black-pla`, `grey-pla`, `black-petg`, `clear-petg`, and B-003's and B-005's "
          "test pieces in `bench-coupons`. Or build them: `python3 cad/build.py`, then `python3 cad/print_set.py --pack cad/out my-print-set`.", "",
          "**Take every piece of the machine from one print set.** The pieces are drawn to fit each other as they are in that set. The column *Shape* is a "
          "fingerprint of the piece's form. A piece you printed from an older set still serves only if its *Shape* in that set's own copy of this page is the "
@@ -369,7 +371,7 @@ def render():
           "## How much filament", "",
           "| Spool | Machine, g | Bench only, g | Together, g | With a tenth for failed prints and purging | Spools on the parts list |",
           "| --- | --- | --- | --- | --- | --- |"]
-    for r in (BLACK, GREY, PETG):
+    for r in ROWS:
         a, b = mass[r]["machine"], mass[r]["bench"]
         o.append(f"| {r}, {SPOOL[r]} | {a:,.0f} | {b:,.0f} | {a + b:,.0f} | {(a + b) * float(bom.PRINT_WASTE):,.0f} g: {bom.spools((a + b) / 1000)} of 1 kg | {by_id[r]['qty']} |")
     up = {n: v["g_auto_support"] - v["g"] for n, v in sl["pieces"].items() if v.get("g_auto_support")}

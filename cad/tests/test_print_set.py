@@ -52,6 +52,19 @@ def test_a_changed_piece_keeps_a_marked_figure_until_it_is_sliced_again():
     assert ps.figures("bin_clip", man, sl) == (1.0, 10.0, "")
 
 
+def test_a_piece_moved_to_another_plastic_is_marked_until_it_is_sliced_again():
+    """T-0612: the window pane went from PLA to PETG without a change of shape."""
+    man = {"bin_window": {"stl_sha256": "same", "volume_mm3": 100.0}}
+    sl = {"pieces": {"bin_window": {"stl_sha256": "same", "volume_mm3": 100.0, "g": 1.0, "min": 10.0, "plastic": "PLA"}}, "plates": {}}
+    assert ps.figures("bin_window", man, sl)[2] == "~"
+    sl["pieces"]["bin_window"]["plastic"] = "PETG"
+    assert ps.figures("bin_window", man, sl)[2] == ""
+
+
+def test_the_window_panes_are_clear_and_alone_on_their_plate():
+    assert ps.row("bin_window") == ps.CLEAR and [p.pieces for p in ps.PLATES if "bin_window" in p.pieces] == [{"bin_window": 5}]
+
+
 def test_a_spool_too_few_on_the_parts_list_fails_by_name(monkeypatch):
     rows = [dict(r, qty=5) if r["id"] == ps.BLACK else r for r in ps.bom.rows()]
     monkeypatch.setattr(ps.bom, "rows", lambda: rows)

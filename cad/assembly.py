@@ -804,7 +804,7 @@ def build():
             solids[name] = local
             parts[name] = {"kind": "printed", "fidelity": "designed", "mesh": f"meshes/{name}.glb",
                            "print_file": f"{stem}.stl", "source": "cad/parts/bin_shell.py", "bbox_mm": _bbox(local),
-                           "note": "clear pane: print in clear PETG or cut from 1.5 mm sheet" if piece == "pane" else
+                           "note": "clear pane: print in clear PETG (S-093); glued to the ledge behind it with S-073" if piece == "pane" else
                            "print in PETG (RK-11): the control board's tray and standoffs, 7 mm over the PLA floor" if piece == "board_tray" else ""}
         solids["@" + tag] = placed
         instances.append({"id": tag, "part": name, "module": _module(tag, piece), "unit": _unit(tag, piece, P.COLUMNS_MIN),

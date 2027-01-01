@@ -6,7 +6,7 @@ Every printed piece of the machine and of its bench tests: which file, which fil
 
 ## Where the files are
 
-On GitHub: **Actions** → **cad** → the newest green run on `main` → **Artifacts** → `print-set` (you must be signed in; GitHub keeps it 90 days). It holds this page and one `.3mf` for each piece, in a folder for each filament: `black-pla`, `grey-pla`, `black-petg`, and B-003's and B-005's test pieces in `bench-coupons`. Or build them: `python3 cad/build.py`, then `python3 cad/print_set.py --pack cad/out my-print-set`.
+On GitHub: **Actions** → **cad** → the newest green run on `main` → **Artifacts** → `print-set` (you must be signed in; GitHub keeps it 90 days). It holds this page and one `.3mf` for each piece, in a folder for each filament: `black-pla`, `grey-pla`, `black-petg`, `clear-petg`, and B-003's and B-005's test pieces in `bench-coupons`. Or build them: `python3 cad/build.py`, then `python3 cad/print_set.py --pack cad/out my-print-set`.
 
 **Take every piece of the machine from one print set.** The pieces are drawn to fit each other as they are in that set. The column *Shape* is a fingerprint of the piece's form. A piece you printed from an older set still serves only if its *Shape* in that set's own copy of this page is the same as here. That is the whole rule: no dates to compare.
 
@@ -56,7 +56,7 @@ B-001 and B-002 run before the wall is printed. What passes here goes into the m
 
 After B-001 and B-002 have passed. W1 first: it is the piece the machine has most of, so it shows early whether the grams below are right.
 
-27 plates, 129 h 14 in all.
+28 plates, 133 h 07 in all.
 
 | Plate | Pieces | Filament | g | Time | Note |
 | --- | --- | --- | --- | --- | --- |
@@ -76,7 +76,7 @@ After B-001 and B-002 have passed. W1 first: it is the piece the machine has mos
 | W14 | 1 × `bin_cap_top` | black PLA, S-086 | 100 | 3 h 15 |  |
 | W15 | 2 × `bin_tray`, 1 × `bin_cord_bung` | black PLA, S-086 | 75 | 2 h 25 | The other two trays |
 | W16 | 1 × `bin_deck_pi`, 1 × `bin_deck_board`, 1 × `bin_prop` | black PLA, S-086 | 85 | 2 h 50 |  |
-| W17 | 5 × `bin_window`, 9 × `bin_clip`, 12 × `bin_keeper`, 3 × `bin_plug`, 2 × `bin_reed_holder` | black PLA, S-086 | 48 | 1 h 36 | The small pieces: count them off the plate |
+| W17 | 9 × `bin_clip`, 12 × `bin_keeper`, 3 × `bin_plug`, 2 × `bin_reed_holder` | black PLA, S-086 | ~8.1 | ~3 h 52 | The small pieces: count them off the plate |
 | W18 | 1 × `bin_back_first` | black PLA, S-086 | 96 | 2 h 24 |  |
 | W19 | 1 × `bin_back` | black PLA, S-086 | 91 | 2 h 18 |  |
 | W20 | 1 × `bin_back` | black PLA, S-086 | 91 | 2 h 18 |  |
@@ -87,6 +87,7 @@ After B-001 and B-002 have passed. W1 first: it is the piece the machine has mos
 | W25 | 1 × `screen_frame` | black PLA, S-086 | 66 | 2 h 42 |  |
 | W26 | 1 × `bin_frame` ⏳, 1 × `bin_strut` ⏳ | black PLA, S-086 | 31 | 1 h 11 | The first joint frame, alone: B-006 Part C tries it (steps 4.5 to 4.7) |
 | W27 | 2 × `bin_frame` ⏳, 2 × `bin_strut` ⏳ | black PLA, S-086 | 61 | 2 h 13 | After B-006 Part C |
+| W28 | 5 × `bin_window` | clear PETG, S-093 | ~42 | ~1 h 38 | **The only clear pieces**: the panes you look through into the bins. Clean the plate first: every mark on it shows in the pane |
 
 ### What moves, and its mounts
 
@@ -168,7 +169,7 @@ Every other piece prints bare. Never support the thin springy leaf at a base's r
 | `bin_tower_stop` | P-032 | 1 | 1 | S-086 | 2.9 | 21 min | 50.1 × 34.2 × 16.0 | R1 | `7b4e918f` |
 | `bin_tower_top` | — | 1 | 1 | S-086 | 126 | 4 h 01 | 120.0 × 247.0 × 101.6 | W12 | `bcaf4ae5` |
 | `bin_tray` | — | 3 | 3 | S-086 | 37 | 1 h 26 | 69.7 × 162.7 × 63.8 | B4, W15 | `16806be4` |
-| `bin_window` | — | 5 | 5 | S-086 | 8.4 | 20 min | 171.6 × 29.6 × 1.5 | W17 | `bfd73627` |
+| `bin_window` | — | 5 | 5 | S-093 | 8.4 | 20 min | 171.6 × 29.6 × 1.5 | W28 | `bfd73627` |
 | `cart_bridge` ⏳ | P-030 | 1 | 1 | S-087 | 46 | 2 h 12 | 123.3 × 62.0 × 72.0 | R3 | `aa725066` |
 | `lens_film_cap` | P-036 | 1 | 1 | S-086 | 1.3 | 13 min | 22.6 × 22.6 × 8.3 | B1 | `6ff09e47` |
 | `lens_film_ring` | P-036 | 1 | 1 | S-086 | 0.6 | 9 min | 19.6 × 19.6 × 2.8 | B1 | `c1dc7770` |
@@ -192,7 +193,7 @@ Every other piece prints bare. Never support the thin springy leaf at a base's r
 | `rig_pocket` | P-005 | — | 2 | S-086 | 45 | 1 h 29 | 71.6 × 97.0 × 40.8 | B7 | `f9226979` |
 | `screen_frame` | — | 1 | 1 | S-086 | 66 | 2 h 42 | 117.1 × 21.0 × 149.1 | W25 | `39f6c63c` |
 | `track_motor_mount` | — | 1 | 1 | S-086 | 12 | 1 h 03 | 74.5 × 51.6 × 62.0 | R1 | `f229aac0` |
-| **In all** | | **85** | **104** | | | | | 40 | |
+| **In all** | | **85** | **104** | | | | | 41 | |
 
 A piece with no P- number goes by its file name, here and in the assembly guide.
 
@@ -200,13 +201,14 @@ A piece with no P- number goes by its file name, here and in the assembly guide.
 
 | Spool | Machine, g | Bench only, g | Together, g | With a tenth for failed prints and purging | Spools on the parts list |
 | --- | --- | --- | --- | --- | --- |
-| S-086, black PLA | 4,422 | 387 | 4,809 | 5,290 g: 6 of 1 kg | 6 |
+| S-086, black PLA | 4,380 | 387 | 4,767 | 5,244 g: 6 of 1 kg | 6 |
 | S-081, matte grey PLA | 276 | 116 | 393 | 432 g: 1 of 1 kg | 1 |
 | S-087, black PETG | 81 | 0 | 81 | 89 g: 1 of 1 kg | 1 |
+| S-093, clear PETG | 42 | 0 | 42 | 46 g: 1 of 1 kg | 1 |
 
 The tests before the order (T1 and T2) take about 554 g more, from filament you own. Supports add at most 29 g over 6 of the 7 pieces that need them (`bin_tower_top` was not sliced with supports): that is what the slicer lays when it places them by itself, which is more than the painted faces ask for.
 
-**Weigh plate W1.** The slicer says 304 g. The black spools on the list reach while yours is at most 344 g; if it is heavier, order one more before you go on.
+**Weigh plate W1.** The slicer says 304 g. The black spools on the list reach while yours is at most 347 g; if it is heavier, order one more before you go on.
 
 ## Every P- number
 

@@ -96,6 +96,8 @@ READ_ON.update({i: "2026-12-29" for i in ("S-007", "S-089", "S-090")})
 READ_ON["S-091"] = "2026-12-30"
 # T-0600: the barb for the second way of the air tube at the pick head (read by T-0594).
 READ_ON["S-092"] = "2026-12-31"
+# T-0612: the window panes' clear PETG: the date of the stored copy that was read.
+READ_ON["S-093"] = "2026-12-30"
 # T-0540 on 2026-12-29 (lanes/bom/findings/T-0540.md): the rows due by 2027-01-25, each on its seller's page with no stored-copy note.
 # S-069 moved to the maker's shop. S-088's page came back only as a copy of 2026-10-04, older than its read, so it keeps 2026-12-26.
 READ_ON.update({i: "2026-12-29" for i in (
@@ -435,9 +437,9 @@ R = [
  ("S-072", "Rubber bumper feet, pack of 4, about 8 mm across and 4 mm tall, Adafruit 550: the pump's four feet in their printed collars (T-0089; T-0183 drew 10 x 5 mm feet, a size nobody looked up)", 2, "0.95", "Mouser", "485-550",
   "https://www.mouser.com/ProductDetail/Adafruit/550?qs=GURawfaeGuDZ2HUJ4kae7A%3D%3D", "70, 'Can Ship Immediately' (read 2026-12-29); moved from Adafruit, 'Out of stock' the same day (T-0502)", "O-003", "yes",
   "machine: pump feet (4)", "the same pack at its maker, Adafruit 550, $0.95, 'Out of stock' 2026-12-29 https://www.adafruit.com/products/550"),
- ("S-073", "Instant adhesive (cyanoacrylate) gel, Loctite Super Glue Gel 1255800, two packs of 2 tubes of 0.07 oz (sold in pairs of packs): the twelve printed magnet keepers in the top rail (T-0124) and the cover magnets", 2, "4.59", "Zoro", "G4436890 (Loctite 1255800)",
+ ("S-073", "Instant adhesive (cyanoacrylate) gel, Loctite Super Glue Gel 1255800, two packs of 2 tubes of 0.07 oz (sold in pairs of packs): the twelve printed magnet keepers in the top rail (T-0124), the cover magnets and the five window panes (T-0612)", 2, "4.59", "Zoro", "G4436890 (Loctite 1255800)",
   "https://www.zoro.com/loctite-glue-gel-007-oz-tube-2-pk-1255800/i/G4436890/", "no stock wording on the page; sold in multiples of 2 packs (read 2026-12-29)", "O-003", "yes",
-  "machine: magnet keepers and seats", "Gorilla 7820002, 2 tubes of 0.1 fl oz, $4.49 on Zoro (read 2026-12-11, its page not readable since) https://www.zoro.com/gorilla-glue-instant-adhesive-super-glue-gel-series-01-fl-oz-tube-2-pk-7820002/i/G911934866/, or $6.59 at Good's Store, available (read through CI 2026-12-29) https://goodsstores.com/products/high-strength-gorilla-super-glue-gel-2-pk-7820002; Loctite 235495 super glue gel 2 g, $2.29 each but sold in fours ($9.16) https://zoro.com/loctite-2-gm-super-glue-cyanoacrylate-super-glue-gel-235495/i/G7781535"),
+  "machine: magnet keepers and seats, window panes", "Gorilla 7820002, 2 tubes of 0.1 fl oz, $4.49 on Zoro (read 2026-12-11, its page not readable since) https://www.zoro.com/gorilla-glue-instant-adhesive-super-glue-gel-series-01-fl-oz-tube-2-pk-7820002/i/G911934866/, or $6.59 at Good's Store, available (read through CI 2026-12-29) https://goodsstores.com/products/high-strength-gorilla-super-glue-gel-2-pk-7820002; Loctite 235495 super glue gel 2 g, $2.29 each but sold in fours ($9.16) https://zoro.com/loctite-2-gm-super-glue-cyanoacrylate-super-glue-gel-235495/i/G7781535"),
  ("S-074", "Retaining compound, Loctite 641 (bearing fit, medium strength), 10 ml bottle: a drop on each idler pin under its bearings (ADR-0016 Amendment 3 C6, T-0203)", 1, "38.69", "Zoro", "G6219927 (Loctite 233546)",
   "https://www.zoro.com/loctite-retaining-compound-641-1700-psi-10ml-233546/i/G6219927", "no stock wording on the page", "O-003", "yes",
   "machine: reach idler pins (3)", "the same 10 ml bottle from Farnell 1370135 (price not read in USD) https://il.farnell.com/loctite/641-10ml/loctite-641-bearing-10ml-bottle/dp/1370135"),
@@ -480,7 +482,7 @@ R = [
   "machine: switch lugs, cover loop joints, wires held in their grooves", "Adafruit 3057, 1 cm x 33 m, adhesive on one side, $4.95 but 'Out of stock' (through CI 2026-12-25) https://www.adafruit.com/product/3057; Bertech KPT-1/2 at Zoro, 0.5 in x 36 yd, 2.5 mil in all with silicone adhesive, $21.19 (read 2026-12-25) https://www.zoro.com/bertech-high-temperature-kapton-tape-1-mil-thick-12-in-wide-x-36-yards-long-amber-ul-recognized-kpt-12/i/G509844546/"),
  # The photo station's matte mid-grey (ICD-06 section 1a; T-0208, T-0236).
  # Every other print's filament (T-0469). The number of spools is the slicer's grams (T-0506): filament_kg().
- ("S-086", "PLA filament, black, 1.75 mm, 1 kg spool, Jessie Premium PLA: every printed piece but the grey ones (S-081) and the five PETG ones (S-087). The number of spools is counted from a slicer's grams: the order page's spares line says how", 6, "24.99", "Printed Solid", "PS-JPLA-Bl-175",
+ ("S-086", "PLA filament, black, 1.75 mm, 1 kg spool, Jessie Premium PLA: every printed piece but the grey ones (S-081), the five black PETG ones (S-087) and the clear window panes (S-093). The number of spools is counted from a slicer's grams: the order page's spares line says how", 6, "24.99", "Printed Solid", "PS-JPLA-Bl-175",
   "https://www.printedsolid.com/products/jessie-pla-1-75mm-x-1kg-black", "'In stock' and $24.99, through CI on 2026-12-26; a 'Holiday Sale: 15% off every Jessie spool' was on that day and is not counted", "O-003", "yes",
   "machine: every PLA print but the grey ones; B-001 (the stand's box) and B-002 (the pick head's pieces, the posts, a tray)",
   "Bambu Lab PLA Basic, $22.99 a 1 kg spool, $16.99 each at 6 or more (read through CI 2026-12-09, a seller the order does not have) https://us.store.bambulab.com/pages/bambu-filament; any other 1.75 mm PLA of one colour does as well"),
@@ -488,6 +490,11 @@ R = [
   "https://www.printedsolid.com/products/jessie-premium-petg-1-75mm-x-black", "'In stock' and $24.99, through CI on 2026-12-26; the same sale, not counted", "O-003", "yes",
   "machine: cart bridge, board tray, reach motor mount, loop arm, mast loop foot; B-002 step 54 prints the reach motor mount and the mast loop foot first",
   "the same PETG in White or Gun Metal Grey, $24.99, 'In stock' (same page and read); Zoro's Creality PETG-1-175-BK is discontinued (read 2026-12-26) https://www.zoro.com/creality-petg-filament-175-mm-black-3d-printer-filament-1kg-spool-22-lbs-petg-1-175-bk/i/G903553952/"),
+ # The window panes' clear PETG (T-0612). Its one piece is clear because it is looked through; black PLA would close the window.
+ ("S-093", "PETG filament, clear, 1.75 mm, 1 kg spool, Jessie R.E.M.I. Grade PETG Clear: the five window panes (bin_window), and the panes of every column added later; nothing else is printed in it", 1, "29.99", "Printed Solid", "016627550224",
+  "https://www.printedsolid.com/products/jessie-remi-grade-petg-1-75mm-x-clear-1kg", "'In stock' and $29.99 on a copy of the page of 2026-12-30; a 'Holiday Sale: 15% off every Jessie spool' was on and is not counted", "O-003", "yes",
+  "machine: window panes",
+  "any clear or 'transparent' 1.75 mm PETG, also a part-used spool or a sample of 60 g: Printed Solid's plain Jessie Premium PETG Clear, $19.99 on an undated copy of its page without a stock word https://www.printedsolid.com/products/jessie-premium-petg-1-75mm-x-clear; Creality CR-PETG Transparent, 1 kg, $27.65 at Zoro, no stock wording (read 2027-01-01) https://www.zoro.com/creality-plastic-filament-3d-printer-cr-petg-transparent/i/G304203401/"),
  ("S-081", "PLA filament, matte mid-grey, 1.75 mm, one 1 kg spool, Creality CR-PLA Matte Grey: the one grey of ICD-06 section 1a, for the input/output bin, whose pocket walls stand round the card in the picture, and B-001's two card rests", 1, "31.69", "Zoro", "G306598512 (Creality CR-PLA Matte Grey)",
   "https://www.zoro.com/creality-3d-printer-filament-gray-cr-pla-matte-grey/i/G306598512", "no stock wording; read 2026-12-11 by T-0236; its grey level is not published, as the last spool's was not: B-001 A9 checks it", "O-003", "yes",
   "B-001 Part A (P-001's grey rests, photo_station_frame and photo_station_frame_wide); machine: the input/output bin (bin_shell_io), which holds position 7's walls",
@@ -557,9 +564,10 @@ PRINT_WASTE = D("1.10")      # failed prints, purge lines and supports [assumed]
 # Grams a piece takes are the slicer's (cad/sliced.json: Bambu Studio's own presets, run by cad/print_slice.py, T-0473). A piece
 # changed since keeps its figure scaled by its volume; only a piece never sliced is guessed, from these two.
 SLICED = ROOT / "cad" / "sliced.json"
-DENSITY = {"S-086": 1.24, "S-081": 1.24, "S-087": 1.27}      # g/cm3 [assumed]
+DENSITY = {"S-086": 1.24, "S-081": 1.24, "S-087": 1.27, "S-093": 1.27}      # g/cm3 [assumed]
 PRINT_FILL = 0.55            # printed mass / solid mass [derived: cad/sliced.json, the machine's black pieces together, 2026-12-28]
 GREY_IN_MACHINE = ("bin_shell_io",)      # printed in the grey spool S-081: the bin that holds position 7, round the card (ICD-06 section 1a)
+CLEAR_IN_MACHINE = ("bin_window",)      # printed in the clear PETG spool S-093: the panes one looks through (T-0612)
 GREY_ON_BENCH = ("photo_station_frame", "photo_station_frame_wide")      # B-001: the rests are grey, the stand's box black
 # The magnets (S-041, 6 x 3 mm, 50 a pack), counted per place [derived from the cited decision; T-0266]:
 MAG_COVER_PAIRS = 2                  # two magnet pairs hold each cover (ADR-0018 "How a cover is held")
@@ -625,6 +633,7 @@ BENCH_PRINTED = {"photo_station": 1, "photo_station_frame": 1, "photo_station_fr
                  "rig_lip_0": 2, "rig_lip_0_5": 2, "rig_lip_1": 2,
                  **{p: 2 for p in PRINTED_LEFT_OUT if p.startswith("peel_post_")}}
 ADDON_NOT_PRICED = [
+    "the two window panes in clear PETG (S-093), under 25 g: the one order's spool has them over",
     "two M2 x 5 screws (F-007) for the strut: the one order's pack has them over",
     "four heat-shrink sleeves (S-080): the one order's pack has them over",
     "polyimide tape (S-085) for its four taped joints and its wires: the one order's roll has it over",
@@ -648,7 +657,14 @@ def filament(piece):
     """The register row of the spool a printed piece takes."""
     if PRINTED_LEFT_OUT.get(piece, "").startswith("PETG"):
         return "S-087"
+    if piece in CLEAR_IN_MACHINE:
+        return "S-093"
     return "S-081" if piece in GREY_IN_MACHINE + GREY_ON_BENCH else "S-086"
+
+
+def plastic(piece):
+    """What the slicer must be told: PLA or PETG."""
+    return "PETG" if filament(piece) in ("S-087", "S-093") else "PLA"
 
 
 def in_machine():
@@ -666,9 +682,9 @@ def _print_data():
 
 
 def piece_grams(piece, man, pieces):
-    """(grams, how) of one print: how is '' as sliced, '~' scaled by volume since the piece changed, or never sliced."""
+    """(grams, how) of one print: how is '' as sliced, '~' scaled by volume since the piece or its plastic changed, or never sliced."""
     got = pieces.get(piece)
-    if got and got["stl_sha256"] == man[piece]["stl_sha256"]:
+    if got and got["stl_sha256"] == man[piece]["stl_sha256"] and got.get("plastic", plastic(piece)) == plastic(piece):
         return got["g"], ""
     if got and got.get("volume_mm3"):
         return got["g"] * man[piece]["volume_mm3"] / got["volume_mm3"], "~"
@@ -700,7 +716,7 @@ def spool_gaps(kg=None):
 
 
 def filament_spares():
-    """The three filament rows' spares lines, from the slicer's grams."""
+    """The filament rows' spares lines, from the slicer's grams."""
     have = {r["id"]: r["qty"] for r in rows()}
     man, pieces = _print_data()
     out = {}
@@ -735,10 +751,11 @@ def addon_kit():
         share, alone = share + s, alone + a
         lines.append(f"{i}  {why}: {how} = ${s}; ${a} bought alone")
     man, pieces = _print_data()
-    grams = D(str(sum(piece_grams(p, man, pieces)[0] * n for p, n, _ in ADDON_PRINTED))).quantize(D("1"))
+    black = [x for x in ADDON_PRINTED if filament(x[0]) == "S-086"]           # the panes are clear: ADDON_NOT_PRICED
+    grams = D(str(sum(piece_grams(p, man, pieces)[0] * n for p, n, _ in black))).quantize(D("1"))
     bought = spools(float(grams) / 1000)
     pla = (grams / 1000 * PLA_PER_KG).quantize(D("0.01"), ROUND_HALF_UP)
-    lines.append(f"PLA  {', '.join(f'{n} x {p}' for p, n, _ in ADDON_PRINTED)}: about {grams} g "
+    lines.append(f"PLA  {', '.join(f'{n} x {p}' for p, n, _ in black)}: about {grams} g "
                  f"printed [derived: cad/sliced.json]: ${pla} at ${PLA_PER_KG}/kg ({bought} spool{'s' if bought > 1 else ''}, ${PLA_PER_KG} each, bought alone, a tenth for waste in it)")
     return lines, share + pla, alone + PLA_PER_KG * bought, grams
 
@@ -1000,7 +1017,7 @@ SPARES = {
     "S-070": "5 m, 0.47 m used in the machine and 0.64 m on the bench: the rest is spare",
     "S-071": "a 6 x 100 in roll for one 150 x 7 mm strip: its own spare",
     "S-072": "4 used; **1 spare pack added by T-0205**: $0.95 in the Mouser cart already",
-    "S-073": "four tubes for about 50 small joints: two are spare",
+    "S-073": "four tubes for about 60 small joints, the five window panes among them: one or two are spare",
     "S-074": "10 ml for three drops: its own spare",
     "S-075": "a tool; none spare",
     "S-088": "5 ml for five screws: its own spare. It dries on the screw before the screw goes in; ordinary liquid thread locker is not the same thing, it can crack printed plastic",
@@ -1243,7 +1260,7 @@ def order_page():
           "here is a floor. OP-8 of ADR-0023 is not met until they have rows.")
     else:
         w("- **Every decided line has a read price** (\"Not priced yet\", below, is empty). The spools of filament are counted "
-          "from a slicer's grams; nothing has been printed yet (S-086, S-081, S-087).")
+          "from a slicer's grams; nothing has been printed yet (S-086, S-081, S-087, S-093).")
     w("- Prices are single-unit list prices in USD before shipping and sales tax. Ships to the US, 120 V (C-02).")
     w("")
     w("## What it costs")
@@ -1383,7 +1400,7 @@ def order_page():
             w(f"Left out of the list above: {t[0].lower() + t[1:]}: {why}.")
             w("")
     w("A tool that is to be bought (calipers S-034, the M5 tap S-075, the M3 tap S-082 if you have none, glue S-073) is a "
-      "line of this order instead. Filament is S-086, S-081 and S-087.")
+      "line of this order instead. Filament is S-086, S-081, S-087 and S-093.")
     w("")
     w("**For the bench tests** (B-001 and B-002, \"Already yours\"):")
     w("")
