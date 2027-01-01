@@ -3,7 +3,7 @@ id: T-0576
 title: Hold the calibration's minutes in ICD-04, the state machine page and the user manual to ICD-03, by the same check
 lane: qa
 phase: F1
-status: claimed
+status: review
 priority: 3
 model: opus
 depends_on: [T-0531]
