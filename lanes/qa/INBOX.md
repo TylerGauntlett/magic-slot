@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0492: B-002's touch-noise result decides whether the floor's single touch is enough: at 0.050 mm it is behind 9 of the 10 walls that end wrong, at 0.030 mm behind none of 3,000 → see `lanes/sim/findings/T-0492.md`
 - from T-0455: TH-R1a and TH-R1b are now enforced in CI on the `real-images` photos too, in all five scenarios, on the sample index (not the full-size one). → see `lanes/vision/findings/T-0455.md`
 - from T-0462: at the first build, open and close column 2 once before the setup guide, while nothing depends on it → see `lanes/docs/findings/T-0462.md`
 - from T-0473: OP-9 is read by script now, tools included: a guide step with a tool in no list turns it "not met" by name. → see `lanes/cad/findings/T-0473.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0587: B-002's coil is 2.1 m now, 5 % more air than before; → see `lanes/elec/findings/T-0587.md`
 - from T-0592: TH-J2t quotes 43 MPa a blow instead of 30; → see `lanes/mech/findings/T-0592.md`
 - from T-0594: T-0589 can try a link on the scale, but not in a pocket. → see `lanes/cad/findings/T-0594.md`
+- from T-0553: a red `fw-pi-install` with "index.lock" in it is a fault again, also in the order point's reading (OP-10); → see `lanes/fw/findings/T-0553.md`

@@ -3,7 +3,7 @@ id: T-0553
 title: Keep the Pi install test's refusal step from meeting a git lock, so the order point's reading is not red by accident
 lane: fw
 phase: F1
-status: review
+status: done
 priority: 3
 model: opus
 depends_on: []
