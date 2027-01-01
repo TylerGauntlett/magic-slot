@@ -181,8 +181,8 @@ def test_the_words_follow_the_register():
     """T-0218: each wire names the row ICD-02 section 8 gives it, the track motor its own page and size, no part says it has
     no register row, and no text names the trays by their old numbers."""
     ids = {e["id"]: e for e in DOC["components"] + DOC["paths"]}
-    assert {i: ids[i]["bom_id"] for i in ("w-24v", "w-lights", "w-x-home", "w-i2c", "w-usb")} == \
-        {"w-24v": "S-066", "w-lights": "S-066", "w-x-home": "S-068", "w-i2c": "S-050", "w-usb": "S-059"}
+    assert {i: ids[i]["bom_id"] for i in ("w-24v", "w-lights-in", "w-lights", "w-x-home", "w-i2c", "w-usb")} == \
+        {"w-24v": "S-066", "w-lights-in": "S-066", "w-lights": "S-066", "w-x-home": "S-068", "w-i2c": "S-050", "w-usb": "S-059"}
     assert {ids[i]["bom_id"] for i in ("w-track-motor", "w-lift-motor", "w-reach-motor")} == {"S-064"}      # the bought cables, not the motors' own (T-0444)
     assert {ids[i]["bom_id"] for i in ("w-wall-end", "w-y-home", "w-z-home")} == {"S-068"}
     assert all(e["bom_id"] in BOM for e in ids.values())
@@ -507,6 +507,74 @@ def test_a_cable_led_off_the_way_is_reported():
     doc = copy.deepcopy(DOC)
     next(e for e in doc["paths"] if e["id"] == "w-way-cart")["points_mm"][2:] = []     # every place left is on the way, but it stops short
     assert any(p.startswith("w-way-cart:") for p in off_the_way(doc))
+
+
+# ---- the lights' two runs meet the regulator at its own two ends (T-0560) ----
+
+def round_the_regulator():
+    """(the regulator's box, {name: box} of what stands beside it), machine frame, from cad's constants as `bin_shell.base_fit("pi")` uses them."""
+    sys.path.insert(0, str(build.ROOT / "lanes" / "elec" / "scripts"))
+    import cable_runs as C
+    v, floor = C.cad_value, C.FLOOR_TOP
+    x0, x1, y0, y1 = v("REG_BODY")
+    arm, high, gap = v("REG_STOP")
+    outer, inner, fy0, fy1 = v("REG_FRONT")
+    mid, back, posts = (x0 + x1) / 2, y1 + gap, v("DECK_POSTS")["pi"]
+    top = floor + high
+    out = {"front stop, left": (mid - outer, mid - inner, fy0, fy1, floor, top), "front stop, right": (mid + inner, mid + outer, fy0, fy1, floor, top),
+           "side stop, input": (x0 - gap - arm, x0 - gap, *v("REG_SIDE"), floor, top),
+           "side stop, output": (x1 + gap, posts[1][0], v("REG_SIDE")[0], back + arm, floor, top),
+           "back stops": (x0, posts[1][0], back, back + arm, floor, top)}
+    for i, (xa, xb, _, ys) in enumerate(posts):
+        out[f"deck post {i + 1}"] = (xa, xb, v("DECK_POST_Y0")["pi"], ys, floor, 0.0)
+    (w, d, h, t), (cx, cy, cells, _) = v("LEVER_CELL"), v("LEVER_RACKS")["pi"]
+    for k in range(cells + 1):
+        out[f"comb wall {k + 1}"] = (cx + k * (w + t), cx + k * (w + t) + t, cy, cy + d + 2 * t, floor, floor + h)
+    out["comb, front"] = (cx, cx + cells * (w + t) + t, cy, cy + t, floor, floor + h)
+    reg = next(e for e in resolved()["components"] if e["id"] == "regulator")
+    half, z = reg["size_mm"][2] / 2, reg["position_mm"][2]
+    return (x0, x1, y0, y1, z - half, z + half), out
+
+
+def light_runs_wrong(doc):
+    """One line per fault in how W08 and W09 meet the regulator: the wrong end, or a run inside something."""
+    runs, out = {e["id"]: e for e in doc["paths"]}, []
+    reg, beside = round_the_regulator()
+
+    def off(p, b):                                                    # mm from a point to a box, 0 inside it
+        return math.hypot(*(max(b[2 * k] - p[k], p[k] - b[2 * k + 1], 0.0) for k in range(3)))
+
+    for rid, end, x in (("w-lights-in", -1, reg[0]), ("w-lights", 0, reg[1])):
+        line, r = drawn_line(runs[rid]["points_mm"]), runs[rid]["diameter_mm"] / 2
+        tip = runs[rid]["points_mm"][end]
+        if abs(tip[0] - x) > 0.5 or off(tip, reg) > 0.5:
+            out.append(f"{rid}: does not meet the regulator at x {x:g}")
+        if any(off(p, reg) < r and abs(p[0] - x) > r + 0.5 or reg[0] + 0.5 < p[0] < reg[1] - 0.5 and off(p, reg) < r for p in line):
+            out.append(f"{rid}: passes through the regulator")
+        out += [f"{rid}: passes through the {name}" for name, b in beside.items() if min(off(p, b) for p in line) < r]
+    return out
+
+
+def test_the_lights_wires_meet_the_regulator_at_its_own_two_ends():
+    """ICD-02 section 7: the input (W08) is at the left end, the output (W09) at the right, toward the comb."""
+    assert light_runs_wrong(DOC) == []
+    ids = {e["id"]: e for e in DOC["components"] + DOC["paths"]}
+    assert "W08" in ids["w-lights-in"]["note"] and "W09" in ids["w-lights"]["note"]
+    assert "regulator" not in ids["strip-lead-1"]["connects_to"]
+
+
+def test_a_light_wire_at_the_wrong_end_or_through_a_part_is_reported():
+    def broken(rid, change):
+        doc = copy.deepcopy(DOC)
+        change(next(e for e in doc["paths"] if e["id"] == rid)["points_mm"])
+        return light_runs_wrong(doc)
+    right = [137, 44.3, -56.25]
+    assert any("w-lights-in: does not meet" in p for p in broken("w-lights-in", lambda p: p.__setitem__(slice(6, None), [[142, 44.3, -56.25], right])))
+    assert any("w-lights-in: passes through the regulator" in p for p in broken("w-lights-in", lambda p: p.__delitem__(slice(7, 9))))
+    assert any("front stop" in p for p in broken("w-lights-in", lambda p: p.__setitem__(7, [41, 31, -60]) or p.__setitem__(8, [52, 31, -60])))
+    assert any("side stop, output" in p for p in broken("w-lights", lambda p: p.insert(1, [139, 57, -60])))
+    assert any("deck post 2" in p for p in broken("w-lights", lambda p: p.insert(2, [145, 66, -45])))
+    assert any("comb" in p for p in broken("w-lights", lambda p: p.__setitem__(slice(2, 4), [[152.8, 40, -62]])))
 
 
 def test_an_envelope_cad_registers_as_a_placeholder_does_not_make_a_part_designed():
