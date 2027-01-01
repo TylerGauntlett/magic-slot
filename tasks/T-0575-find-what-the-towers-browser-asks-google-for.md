@@ -3,13 +3,13 @@ id: T-0575
 title: Find out what the tower's browser asks www.google.com for at its start, and switch it off
 lane: app
 phase: F1
-status: todo
+status: claimed
 priority: 3
 model: opus
 depends_on: [T-0521]
 needs: none
 outputs: [release/software/screen.py, lanes/app/findings/T-0575.md]
-claimed_by:
+claimed_by: R-20270101-1351-worker-T-0575
 ---
 
 ## Goal
