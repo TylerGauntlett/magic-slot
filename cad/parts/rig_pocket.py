@@ -1,8 +1,8 @@
 """P-005, the pick rig's test pocket (T-0528): one pocket of the machine, standing alone. For bench B-002 only; two are printed.
 
 Not a part of the machine. The inside is `pocket_study._cavity()`, the shape every storage bin is cut with: floor, walls, 100 cards
-deep, the 30 degree lead-in round the mouth. **Without the separator lip** the bins have on the rear wall: B-002 step 5 starts
-without one, and its lips are inserts of their own (P-006, not drawn).
+deep, the 30 degree lead-in round the mouth. **Without the separator lip** the bins have on the rear wall: in the middle of that short
+wall is an open seat, and an insert (P-006, `_rig_lip.py`) fills it with a lip or without one. A pocket is never used with its seat empty.
 
 The outside is as small as prints: at the mouth's edge two lines are left of the wall, as on a bin's outer wall.
 - Two stand side by side at the machine's own pitch with a gap between them, so the shuttle (P-009) can hold them there.
@@ -19,6 +19,7 @@ from build123d import Align, Axis, Box, chamfer
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import pick_head as PH  # noqa: E402
 import pocket_study as PS  # noqa: E402
+import _rig_lip as RL  # noqa: E402
 
 OUT_X = PS.required_pitch(PS.CARD_W, PS.CLEARANCE, PS.LEAD_IN)    # 71.58 mm across the card's short side: the mouth and two lines each side
 OUT_Y = PS.required_pitch(PS.CARD_L, PS.CLEARANCE, PS.LEAD_IN)    # 96.98 mm along its long side
@@ -52,9 +53,10 @@ def verify():
 
 def build():
     verify()
+    RL.verify()
     body = Box(OUT_X, OUT_Y, PS.HEIGHT, align=(Align.CENTER, Align.CENTER, Align.MIN))
     body = chamfer(body.faces().sort_by(Axis.Z)[0].edges(), FOOT)
-    return body - PS._cavity()
+    return body - PS._cavity() - RL.seat()
 
 
 if __name__ == "__main__":
