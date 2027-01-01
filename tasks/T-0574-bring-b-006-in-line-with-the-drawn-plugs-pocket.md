@@ -3,13 +3,13 @@ id: T-0574
 title: Bring B-006 in line with the plug's pocket as drawn, and have the first joint frame's three bars looked at
 lane: qa
 phase: F1
-status: todo
+status: claimed
 priority: 3
 model: opus
 depends_on: [T-0309]
 needs: none
 outputs: [human/bench/B-006-base-joint.md, lanes/qa/thresholds.md, lanes/qa/findings/T-0574.md]
-claimed_by:
+claimed_by: R-20270101-0816-worker-T-0574
 ---
 
 ## Goal
