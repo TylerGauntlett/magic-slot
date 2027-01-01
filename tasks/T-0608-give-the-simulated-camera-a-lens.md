@@ -21,6 +21,7 @@ Since T-0547 "Calibrate the camera" sweeps the lens on each of its five cards (`
 - `lanes/app/findings/T-0547.md` (what the sweep does, where it stops, its 40 s); the review note's "Left open" is this task.
 - `software/service/focus.py`, `software/service/test_focus.py`; `lanes/vision/bowed_focus.py` says where a sweep should stop.
 - The simulated camera under `simulation/` and the playground's copy of it (`demo/play/`): find them with `grep -rn "lens\|focus" simulation/ demo/play/ --include=*.py -l`.
+- C-2668 (T-0547) left the simulated camera without a lens so the playground's calibration stays quick; C-2700 keeps that for the playground if the sweep is slow in a browser, and asks for the lens in `sim e2e`, where the order point's end-to-end run is.
 - ICD-06 sections 1 and 1a are Frozen: this task changes no name or field there.
 
 ## Acceptance criteria
