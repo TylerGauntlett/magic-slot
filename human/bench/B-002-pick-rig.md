@@ -684,15 +684,15 @@ The short alternative spring this page used to list has no seller and is not use
 
 **Put it together**, adapter unplugged:
 
-1. Lift motor up into the foot from below, its leads out through the hole in the back wall; four M3 × 10 on M3 washers from above. Press two M3 nuts into the six-sided pockets in the back of the foot's front wall.
-2. Two M5 tee nuts in the column's front slot. Column down into the socket **until it stands on the bottom**; two M5 × 20 on M5 washers through the two deep holes from the front. Clamp the foot to the table by its floor, at the left end or right of the column.
-3. The lift plate with its wheels, and on it the root block: first read step 45 (a), a wheel's thickness, because the M4 screws end near the wheels. Two M3 × 16 on M3 washers above, two M4 × 10 with nuts behind the plate below. The lift nut on its arm with four M3 × 10. The home switch in its cradle, lever up, low in its slots. All as in the assembly guide's chapter on the lift.
-4. Carriage onto the column from the top. Coupler on the motor's shaft, 13 mm deep; lift screw through the nut until it stands on the shaft's end; tighten the set screws.
-5. Two M5 tee nuts in the column's **back** slot, the stop down onto the column's end until it touches, two M5 × 20 on M5 washers from behind. Nothing may hold it off the column: its height is the home height.
-6. The head: take the handle (P-007) off and put the bracket in its place, with the same four M2 × 10 and nuts. The plate goes on before the cage, as in setup H. Repeat setup H's check of the plunger's stop (3.7 to 4.3 mm).
-7. Two M3 nuts into the slots in the root block's left column. Bracket onto that column, its narrow part between the two cheeks, **pushed back until it stands against the column**; two M3 × 10 on M3 washers from above.
-8. The air tube from the head's clip turns to the **right** and runs to the post behind the right column, where a cable tie holds it. It must not pull on the head.
-9. The deck last, its back against the foot: two M3 × 16 from the front.
+- **(a)** Lift motor up into the foot from below, its leads out through the hole in the back wall; four M3 × 10 on M3 washers from above. Press two M3 nuts into the six-sided pockets in the back of the foot's front wall.
+- **(b)** Two M5 tee nuts in the column's front slot. Column down into the socket **until it stands on the bottom**; two M5 × 20 on M5 washers through the two deep holes from the front. Clamp the foot to the table by its floor, at the left end or right of the column.
+- **(c)** The lift plate with its wheels, and on it the root block: first read step 45 (a), a wheel's thickness, because the M4 screws end near the wheels. Two M3 × 16 on M3 washers above, two M4 × 10 with nuts behind the plate below. The lift nut on its arm with four M3 × 10. The home switch in its cradle, lever up, low in its slots. All as in the assembly guide's chapter on the lift.
+- **(d)** Carriage onto the column from the top. Coupler on the motor's shaft, 13 mm deep; lift screw through the nut until it stands on the shaft's end; tighten the set screws.
+- **(e)** Two M5 tee nuts in the column's **back** slot, the stop down onto the column's end until it touches, two M5 × 20 on M5 washers from behind. Nothing may hold it off the column: its height is the home height.
+- **(f)** The head: take the handle (P-007) off and put the bracket in its place, with the same four M2 × 10 and nuts. The plate goes on before the cage, as in setup H. Repeat setup H's check of the plunger's stop (3.7 to 4.3 mm).
+- **(g)** Two M3 nuts into the slots in the root block's left column. Bracket onto that column, its narrow part between the two cheeks, **pushed back until it stands against the column**; two M3 × 10 on M3 washers from above.
+- **(h)** The air tube from the head's clip turns to the **right** and runs to the post behind the right column, where a cable tie holds it. It must not pull on the head.
+- **(i)** The deck last, its back against the foot: two M3 × 16 from the front.
 
 **Where this rig is not the machine** `[derived from CAD: finding T-0580]`, and what that means for the readings:
 
@@ -861,7 +861,7 @@ but the flashed board, so it can run as soon as J to L are done, before the lift
 
 ## Stage 2: steps
 
-10. Mount the head on the lift carriage over the pocket ("Put it together" above, 6 and 7), with the posts and the lip that met TH-P9 in step 8b, the same insert in both pockets.
+10. Mount the head on the lift carriage over the pocket ("Put it together" above, (f) and (g)), with the posts and the lip that met TH-P9 in step 8b, the same insert in both pockets.
     Then do step 38 before step 11: it may change the posts.
 11. **Touch repeatability.** 50 touches on the same stack without picking, cup empty; then 50 with one card held
     on the cup: `PROBE_ACCURACY SAMPLES=50` each time (without `SAMPLES` Klipper makes ten). `said 53` prints the height of each switch trip and, last, the standard deviation. Report the standard deviation of each 50.
