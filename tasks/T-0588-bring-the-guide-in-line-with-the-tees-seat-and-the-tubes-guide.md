@@ -3,13 +3,13 @@ id: T-0588
 title: Bring the assembly guide in line with the tee's seat on the board deck and the air tube's guide at the head
 lane: docs
 phase: F1
-status: todo
+status: claimed
 priority: 2
 model: opus
 depends_on: [T-0558, T-0581, T-0586, T-0587]
 needs: none
 outputs: [release/guide/ASSEMBLY.md, lanes/docs/findings/T-0588.md]
-claimed_by:
+claimed_by: R-20270101-0058-worker-T-0588
 ---
 
 ## Goal
