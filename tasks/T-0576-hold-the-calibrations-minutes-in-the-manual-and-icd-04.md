@@ -3,13 +3,13 @@ id: T-0576
 title: Hold the calibration's minutes in ICD-04, the state machine page and the user manual to ICD-03, by the same check
 lane: qa
 phase: F1
-status: todo
+status: claimed
 priority: 3
 model: opus
 depends_on: [T-0531]
 needs: none
 outputs: [lanes/qa/release_checks.py, lanes/qa/findings/T-0576.md]
-claimed_by:
+claimed_by: R-20270101-0822-worker-T-0576
 ---
 
 ## Goal
