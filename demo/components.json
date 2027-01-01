@@ -5323,6 +5323,10 @@
   {
    "bom_id": "S-087",
    "reason": "consumable: the PETG filament; the five parts printed in it are drawn, the spool is not (T-0469)"
+  },
+  {
+   "bom_id": "S-093",
+   "reason": "consumable: the clear PETG filament; the five window panes printed in it are drawn, the spool is not (T-0612)"
   }
  ]
 }

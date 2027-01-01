@@ -43,8 +43,8 @@ def main(folder):
     sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
     import build_bom as b
     petg = [p for p, why in b.PRINTED_LEFT_OUT.items() if why.startswith("PETG")]
-    add = {p: n for p, n, _ in b.ADDON_PRINTED}
-    pla = {p: b.STARTER_PRINTED.get(p, 0) + add.get(p, 0) for p in set(b.STARTER_PRINTED) | set(add)}
+    add = {p: n for p, n, _ in b.ADDON_PRINTED if p not in b.CLEAR_IN_MACHINE}
+    pla = {p: b.STARTER_PRINTED.get(p, 0) + add.get(p, 0) for p in (set(b.STARTER_PRINTED) | set(add)) - set(b.CLEAR_IN_MACHINE)}
     one = {p: printed_mm3(pathlib.Path(folder) / f"{p}.stl") for p in sorted(set(pla) | set(petg))}
     for p, (a, s) in sorted(one.items(), key=lambda kv: -kv[1][0] * pla.get(kv[0], 1)):
         print(f"{p:20} x{pla.get(p, 1)}  solid {s / 1000:7.1f} cm3  printed {a / 1000:7.1f} cm3  {a / s:.2f}")

@@ -213,7 +213,7 @@ END_BOSS = (9.0, (195.0, 216.0), 0.8)     # mm boss on the outer wall under them
                               # (0.1 + 0.8 + 0.1 = a 1.0 mm gap: closer, a tower lid would need over 15 N to lift, lanes/cad/magnet_pull.py)
 
 WINDOW_W, WINDOW_HT, WINDOW_Z = W - 44, 30.0, 26.0  # mm stadium window, as demo/template.html draws it
-PANE_T = 1.5                  # mm clear pane, set in a rebate from outside
+PANE_T = 1.5                  # mm clear pane (printed, clear PETG), set in a rebate from outside and glued to its ledge (T-0612)
 SLOT_EDGE = 1.5               # mm ledge of the rebate left all round behind the pane
 SLOT_W, SLOT_Z = 40.0, (14.0, 36.0)   # mm one view slot per front pocket behind the pane; top stays under the lead-in
 
