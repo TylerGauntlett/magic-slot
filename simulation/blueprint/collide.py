@@ -20,7 +20,8 @@ draws it could do it. Both sides come from cad's assembly manifest (`cad/assembl
 
 A bought part only the page places is swept twice: as the box its seat keeps, and as its model from `cad/bought/`, body by body
 (`as_bought.py`, T-0554), because a part larger than its box used to pass. `as_bought.check()` then sets the same bodies against
-everything cad draws where they stand. Both must pass.
+everything cad draws where they stand. Both must pass. The air tubes that stand still are in no move: `tubes.check()` sets them against the same
+drawing and holds their bends to the maker's least radius (T-0564).
 
 Nothing drops out unseen: `unaccounted()` lists every component and every manifest instance that is neither moved, nor
 standing, nor named in `NOT_SWEPT` with its reason, and the sweep fails while that list is not empty (T-0222).
@@ -69,6 +70,7 @@ for sub in ("", "cad/parts", "cad", "simulation/twin", "demo", "simulation/bluep
         sys.path.insert(0, str(ROOT / sub))
 
 import as_bought as A            # noqa: E402  the bought parts' own shapes, placed (T-0554)
+import tubes as T                # noqa: E402  the air tubes that stand still (T-0564)
 import build as D                # noqa: E402  demo/build.py, imported first: cad/build.py has the same name
 import retriever_envelope as R   # noqa: E402  the retriever's envelopes and the shell (T-0068)
 import movetime as M             # noqa: E402  the twin's travel path, with the carried-card rule (T-0123)
@@ -871,8 +873,11 @@ def main(argv=None) -> int:
     t1 = time.time()
     bought = A.check(sys.modules[__name__])
     stood = time.time() - t1
+    t1 = time.time()
+    tubes = T.check(sys.modules[__name__])
+    laid = time.time() - t1
     res = check(segs, args.processes)
-    lines = A.report(bought) + report(res) + ["", f"Setting the bought parts against what stands took {stood:.0f} s.", f"Building the manifest and the moves took {setup:.0f} s before the sweep."]
+    lines = A.report(bought) + T.report(tubes) + report(res) + ["", f"Setting the bought parts against what stands took {stood:.0f} s, the tubes {laid:.0f} s.", f"Building the manifest and the moves took {setup:.0f} s before the sweep."]
     print("\n".join(lines))
     if args.summary:
         with open(args.summary, "a") as fh:
@@ -889,6 +894,7 @@ def main(argv=None) -> int:
             "drawn_retriever": not undrawn() and not unaccounted(), "undrawn": undrawn(),
             "counts": counts(), "not_swept": NOT_SWEPT, "unaccounted": unaccounted(), "op6": op6(res).replace("*", ""),
             "as_bought": {**bought, "seconds": round(stood, 1)},      # the real shapes where they stand (T-0554); in the moves they are bodies and obstacles like any other
+            "tubes": {**tubes, "seconds": round(laid, 1)},            # the air tubes that stand still, in no move (T-0564)
             "accepted_exceptions": [{"moving": m, "obstacle": o, "owner": t, "what": w} for (m, o), (t, w) in sorted(ACCEPTED.items())],
             "outside_envelopes": [{"id": i, "box": bx} for i, bx in OUTSIDE],
             "accepted": [{"envelope": n, "also": res.names(s, n, t)[1:], "part": t, "mm3": v, "class": s.cls, "move": s.label, "source": s.source, "owner": o}
@@ -900,7 +906,7 @@ def main(argv=None) -> int:
             "closest_by_class_and_envelope": [{"class": c, "envelope": n, "mm": round(g, 3), "to": t, "move": l, "source": src}
                                               for (c, n), (g, t, l, src) in sorted(res.per_envelope.items(), key=lambda kv: (kv[0][0], kv[1][0]))],
         }, indent=1))
-    return 1 if failed(res) or A.bad(bought) else 0
+    return 1 if failed(res) or A.bad(bought) or T.bad(tubes) else 0
 
 
 if __name__ == "__main__":
