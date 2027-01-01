@@ -2,8 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0391: three 3 × 5 × 0.5 mm stainless shims (uxcell 100 pack, $9.49); → see `lanes/mech/findings/T-0391.md`
-- from T-0392: F-003 gains 2 (cage; → see `lanes/cad/findings/T-0392.md`
 - from T-0399: S-076 is used 5 times for the valve and tee, not 4, and once more for the USB cable (pack of 100); → see `lanes/docs/findings/T-0399.md`
 - from T-0400: S-068 eight pieces, was seven ($1.45 each, register price of 2026-12-10); → see `lanes/elec/findings/T-0400.md`
 - from T-0301: `human/orders/order-03-one-order.md` was regenerated because it copies the guide's tool table. → see `lanes/docs/findings/T-0301.md`
@@ -62,3 +60,5 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0587: S-068 text says 23.9 m and 1.7 m over; → see `lanes/elec/findings/T-0587.md`
 - from T-0594: nothing changes. → see `lanes/cad/findings/T-0594.md`
 - from T-0588: S-076's number stands (53). → see `lanes/docs/findings/T-0588.md`
+- from T-0600: new row S-092, $6.70, `bench only`, marked as an alternate like S-091. → see `lanes/cad/findings/T-0600.md`
+- from T-0568: the black spools reach while the first bin weighs at most 346 g, for 4.8 kg printed and 5.3 with waste. → see `lanes/cad/findings/T-0568.md`

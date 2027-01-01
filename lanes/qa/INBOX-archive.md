@@ -282,3 +282,6 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0492: B-002's touch-noise result decides whether the floor's single touch is enough: at 0.050 mm it is behind 9 of the 10 walls that end wrong, at 0.030 mm behind none of 3,000 → see `lanes/sim/findings/T-0492.md`
 - from T-0455: TH-R1a and TH-R1b are now enforced in CI on the `real-images` photos too, in all five scenarios, on the sample index (not the full-size one). → see `lanes/vision/findings/T-0455.md`
 - from T-0462: at the first build, open and close column 2 once before the setup guide, while nothing depends on it → see `lanes/docs/findings/T-0462.md`
+- from T-0473: OP-9 is read by script now, tools included: a guide step with a tool in no list turns it "not met" by name. → see `lanes/cad/findings/T-0473.md`
+- from T-0474: B-001 has step 7f and row A14, record only, no `TH-` number. → see `lanes/vision/findings/T-0474.md`
+- from T-0477: for T-0481's first-build page: does the dry coat leave clamping force at 0.06 N m on the two M3 screws, and does the nut of step 3.12 stay up while the stiff screw catches → see `lanes/docs/findings/T-0477.md`

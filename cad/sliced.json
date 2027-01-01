@@ -354,6 +354,13 @@
    "stl_sha256": "d855fe6c6ead49bdc7f339026ed2faad2de2c98c2c1f41f4de339a6105f7538c",
    "volume_mm3": 5242.61
   },
+  "rig_handle": {
+   "g": 20.17,
+   "min": 91.8,
+   "plates": 1,
+   "stl_sha256": "7fd7cbb343687349ebe4828db6182bf8458ad1bd182ab293d9687973abad849d",
+   "volume_mm3": 56414.26
+  },
   "rig_pocket": {
    "g": 46.72,
    "min": 90.9,
@@ -421,9 +428,10 @@
    "plates": 1
   },
   "B7": {
-   "g": 93.37,
-   "min": 167.8,
+   "g": 113.47,
+   "min": 234.8,
    "pieces": {
+    "rig_handle": 1,
     "rig_pocket": 2
    },
    "plates": 1
