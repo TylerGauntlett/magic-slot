@@ -3,7 +3,7 @@ id: T-0583
 title: Name the user manual by its title and chapter in the app's stop messages
 lane: app
 phase: F1
-status: claimed
+status: review
 priority: 3
 model: opus
 depends_on: [T-0542]
