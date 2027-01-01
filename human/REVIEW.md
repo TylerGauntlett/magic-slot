@@ -405,6 +405,7 @@ is in [`human/calls/CALLS.md`](calls/CALLS.md).
 | **C-2683** | What the bench tries (T-0594) | The link on the scale only, on the head as drawn | No try, since it cannot be built into the machine | None, it is parts already on the order |
 | **C-2684 to C-2686** | the Pi install test and a leftover git lock: the test fails and names it, a real Pi gets a task of its own (T-0601) (T-0553) | See [`CALLS.md`](calls/CALLS.md) | – | A few lines |
 | **C-2687 to C-2689** | how the page draws the lights' two wires: as two runs, by the floor wire lane, from the board's FAN1 (T-0560) | See [`CALLS.md`](calls/CALLS.md) | – | A few points in one file |
+| **C-2690 to C-2694** | how the guide sets the air tube at the pick head (by feel, from a mark) and holds and labels the cup switch's wires (T-0588) | See [`CALLS.md`](calls/CALLS.md) | – | A few sentences |
 
 <!-- calls:previous -->
 The run before: C-2616 to C-2657, in [`human/calls/CALLS.md`](calls/CALLS.md).

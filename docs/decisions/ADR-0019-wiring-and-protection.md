@@ -190,7 +190,8 @@ in the order of the table. The guide's wiring step is "match the label to the so
 Labels are self-laminating wrap labels `[assumed]` (any laser-printable kind; `bom` picks one). 24 V wires are
 red (+) and black (−); signal pairs any colours, since the label carries the meaning.
 *[2026-12-31, T-0585: two exceptions, at the switch only. `W10` has no label beside its switch, for want of room (T-0551), and
-the switch halves of `W21` to `W23` have one only at their free ends: a label does not go through the way in the input/output bin.]*
+the switch halves of `W21` to `W23` have one only at their free ends: a label does not go through the way in the input/output bin.
+2027-01-01, T-0588: a third, `W13`: none at the cup switch, because its wires go through a 2 mm hole at the pick head.]*
 
 ### 6. The contact switches have solder lugs (a fourth doubt, found here); what is soldered in all
 
