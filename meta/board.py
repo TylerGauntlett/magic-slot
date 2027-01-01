@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
 """Task board for magic-slot. Stdlib only.
 
-  board.py validate   check every task file, and that the files every session reads stay within their size
-                      limits (meta/bookkeep.py LIMITS, ADR-0029); exit 1 on problems
+  board.py validate   check every task file, that the files every session reads stay within their size
+                      limits (meta/bookkeep.py LIMITS, ADR-0029), and that no tracked file still holds a merge
+                      conflict's marker lines (T-0584); exit 1 on problems
   board.py next [--skip T-0001,T-0002]   list ready tasks, best first
   board.py render     rewrite BOARD.md
 """
 import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -121,6 +123,29 @@ def validate(tasks, errors):
     return errors
 
 
+def marker_errors(root=ROOT):
+    """A line for every merge conflict marker left in a tracked text file (T-0584).
+
+    Only the opening and closing markers count: a line of `=======` alone is a heading underline in Markdown.
+    `git grep` reads the files as they stand in the checkout and skips binary ones; outside a repository (a scratch
+    copy) it reads every file. A search that cannot run is an error, never a pass.
+    """
+    cmd = ["git", "-C", str(root), "-c", "grep.fallbackToNoIndex=true",
+           "grep", "--no-color", "-I", "-n", "-z", "-E", "^(<<<<<<<|>>>>>>>) "]
+    try:
+        r = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace")
+    except OSError as e:
+        return [f"conflict markers: git could not be started ({e})"]
+    if r.returncode > 1:  # 1 is "nothing found"
+        return [f"conflict markers: the search failed: {r.stderr.strip()}"]
+    found = {}  # a file still unmerged is listed once per side
+    for path, line, mark in re.findall(r"^([^\0\n]+)\0(\d+)\0(.{7})", r.stdout, re.M):
+        found[path, line] = f"{path}:{line}: left-over merge conflict marker '{mark}' (to quote one, indent the line)"
+    if r.returncode == 0 and not found:
+        return ["conflict markers: git found some, but its output could not be read"]
+    return list(found.values())
+
+
 def why_not_ready(t, tasks, open_gates):
     if t["status"] not in ("todo", "rework"):
         return t["status"]
@@ -176,6 +201,8 @@ def main():
     cmd = sys.argv[1] if len(sys.argv) > 1 else "next"
     tasks, errors = load()
     errors = validate(tasks, errors) if not errors else errors
+    if cmd == "validate":  # not for `render`, which is how a conflict in BOARD.md is resolved
+        errors = marker_errors() + errors
     if errors:
         print("\n".join(errors))
         sys.exit(1)
