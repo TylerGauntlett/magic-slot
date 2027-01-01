@@ -3,13 +3,13 @@ id: T-0560
 title: Draw the lights regulator's input wires to its left end and its output wires from its right
 lane: demo
 phase: F1
-status: todo
+status: done
 priority: 3
 model: opus
 depends_on: [T-0552]
 needs: none
 outputs: [demo/components.json, lanes/demo/findings/T-0560.md]
-claimed_by:
+claimed_by: R-20270101-0204-worker-T-0560
 ---
 
 ## Goal
@@ -25,10 +25,10 @@ right (ICD-02 section 7, guide step 4.9). After this task the page shows the wir
 
 ## Acceptance criteria
 
-- [ ] `W08` ends at the regulator's left end and `W09` starts at its right, as one run with two parts or as two; no run passes through the regulator, a stop, the deck's posts or the comb.
-- [ ] What the page says about each run (label, note, wire ids) agrees with ICD-02 section 8.
-- [ ] No new conflict and no accepted exception; `demo` and `board` pass.
-- [ ] Finding with evidence tags, Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
+- [x] `W08` ends at the regulator's left end and `W09` starts at its right, as one run with two parts or as two; no run passes through the regulator, a stop, the deck's posts or the comb.
+- [x] What the page says about each run (label, note, wire ids) agrees with ICD-02 section 8.
+- [x] No new conflict and no accepted exception; `demo` and `board` pass.
+- [x] Finding with evidence tags, Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
 
 ## Out of scope
 

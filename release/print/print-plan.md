@@ -29,11 +29,11 @@ Grams and times: `[derived: Bambu Studio 02.09.02.65, presets "0.20mm Standard @
 
 From filament you own. They answer whether the parts fit, and they are **not** parts of the machine: the bases are drawn again after B-006 Part A. Print B-003's and B-005's coupons first, from the folder `bench-coupons`; their own pages say how.
 
-2 plates, 16 h 02 in all.
+2 plates, 16 h 04 in all.
 
 | Plate | Pieces | Filament | g | Time | Note |
 | --- | --- | --- | --- | --- | --- |
-| T1 | 1 × `bin_base_board` | your own PLA | ~277 | ~8 h 07 | B-006 Part A |
+| T1 | 1 × `bin_base_board` | your own PLA | ~278 | ~8 h 09 | B-006 Part A |
 | T2 | 1 × `bin_base` | your own PLA | ~273 | ~7 h 55 | B-006 Part A |
 
 ### Bench prints, when the order has arrived
@@ -56,7 +56,7 @@ B-001 and B-002 run before the wall is printed. What passes here goes into the m
 
 After B-001 and B-002 have passed. W1 first: it is the piece the machine has most of, so it shows early whether the grams below are right.
 
-27 plates, 129 h 40 in all.
+27 plates, 129 h 42 in all.
 
 | Plate | Pieces | Filament | g | Time | Note |
 | --- | --- | --- | --- | --- | --- |
@@ -68,7 +68,7 @@ After B-001 and B-002 have passed. W1 first: it is the piece the machine has mos
 | W6 | 1 × `bin_shell_io` | matte grey PLA, S-081 | 276 | 8 h 08 | **The only grey piece in the machine**: its walls stand round the card in the picture; supports: `bin_shell_io` |
 | W7 | 1 × `bin_tower_base` ⏳ | black PLA, S-086 | ~195 | ~5 h 50 |  |
 | W8 | 1 × `bin_base_pi` ⏳ | black PLA, S-086 | ~282 | ~8 h 19 |  |
-| W9 | 1 × `bin_base_board` ⏳ | black PLA, S-086 | ~277 | ~8 h 07 |  |
+| W9 | 1 × `bin_base_board` ⏳ | black PLA, S-086 | ~278 | ~8 h 09 |  |
 | W10 | 1 × `bin_base` ⏳ | black PLA, S-086 | ~273 | ~7 h 55 |  |
 | W11 | 1 × `bin_tower` | black PLA, S-086 | 119 | 3 h 43 |  |
 | W12 | 1 × `bin_tower_top` | black PLA, S-086 | 126 | 4 h 01 | supports: `bin_tower_top` |
@@ -108,7 +108,7 @@ B-002 also wants one bay of `bin_shell_io` (steps 23 to 25, 31 and 32): cut it o
 | Piece | Not before | Why |
 | --- | --- | --- |
 | `bin_base`, `bin_base_board`, `bin_base_pi`, `bin_tower_base`, `bin_cap_base` | B-006 Part A is read | It can change every base once more. T1 and T2 are printed before that, as test pieces only |
-| `bin_base_board` | Also B-002 step 1 is read and the pump's seat is drawn (T-0413) | The seat is drawn for a guessed pump |
+| `bin_base_board` | Also B-002 step 1 is read and the pump's seat is drawn (T-0413) | The seat follows the maker's drawing of the pump (T-0566); nobody has measured one |
 | `bin_frame`, `bin_strut` | B-006 step 3.12 has measured the joined plug and the slot | The plug's pocket in the frame's foot is drawn for guessed sizes; one wrong size costs all three frames |
 | `bin_shell_cam` | B-001 is read | The strips' and the camera's seats in it are drawn on guessed sizes |
 | `beam_root` | B-002 step 49 is inside its limits | The arm that holds the lift nut is one print with the block |
@@ -140,7 +140,7 @@ Every other piece prints bare. Never support the thin springy leaf at a base's r
 | `bin_back` | — | 2 | 2 | S-086 | 91 | 2 h 18 | 195.6 × 199.0 × 5.0 | W19, W20 | `8f6cc40f` |
 | `bin_back_first` | — | 1 | 1 | S-086 | 96 | 2 h 24 | 205.6 × 199.0 × 5.0 | W18 | `edc1a445` |
 | `bin_base` ⏳ | — | 1 | 2 | S-086 | ~273 | ~7 h 55 | 228.0 × 247.0 × 71.6 | T2, W10 | `45f613b6` |
-| `bin_base_board` ⏳ | — | 1 | 2 | S-086 | ~277 | ~8 h 07 | 228.0 × 247.0 × 71.6 | T1, W9 | `effb0883` |
+| `bin_base_board` ⏳ | — | 1 | 2 | S-086 | ~278 | ~8 h 09 | 228.0 × 247.0 × 71.6 | T1, W9 | `fe81dc06` |
 | `bin_base_pi` ⏳ | — | 1 | 1 | S-086 | ~282 | ~8 h 19 | 228.0 × 247.0 × 71.6 | W8 | `d7ccd2e0` |
 | `bin_board_tray` | — | 1 | 1 | S-087 | 18 | 47 min | 126.3 × 74.0 × 7.0 | R4 | `0c2ae506` |
 | `bin_cap` | — | 1 | 1 | S-086 | 98 | 3 h 08 | 82.0 × 247.0 × 101.6 | W13 | `dc83aa12` |
@@ -196,11 +196,11 @@ A piece with no P- number goes by its file name, here and in the assembly guide.
 
 | Spool | Machine, g | Bench only, g | Together, g | With a tenth for failed prints and purging | Spools on the parts list |
 | --- | --- | --- | --- | --- | --- |
-| S-086, black PLA | 4,414 | 355 | 4,769 | 5,246 g: 6 of 1 kg | 6 |
+| S-086, black PLA | 4,415 | 355 | 4,770 | 5,247 g: 6 of 1 kg | 6 |
 | S-081, matte grey PLA | 276 | 116 | 393 | 432 g: 1 of 1 kg | 1 |
 | S-087, black PETG | 81 | 0 | 81 | 89 g: 1 of 1 kg | 1 |
 
-The tests before the order (T1 and T2) take about 549 g more, from filament you own. Supports add at most 29 g over 6 of the 7 pieces that need them (`bin_tower_top` was not sliced with supports): that is what the slicer lays when it places them by itself, which is more than the painted faces ask for.
+The tests before the order (T1 and T2) take about 550 g more, from filament you own. Supports add at most 29 g over 6 of the 7 pieces that need them (`bin_tower_top` was not sliced with supports): that is what the slicer lays when it places them by itself, which is more than the painted faces ask for.
 
 **Weigh plate W1.** The slicer says 304 g. The black spools on the list reach while yours is at most 347 g; if it is heavier, order one more before you go on.
 

@@ -182,7 +182,6 @@ REG_Z = (FLOOR_Z + B.REG_FEET, FLOOR_Z + B.REG_FEET + RG.WIDTH)
 REG_WIRES_Y = (B.REG_BODY[2] + RG.STEP_1_AT, B.REG_SIDE[0])   # y 34.2 to 54.5: the terminal blocks' ends, behind the case's step and in front of cad's side stops
 REG_WIRES_TAG = "10 mm of terminal room past the case's end [assumed]; the sheet does not show where in the end the wires go in"
 PLUG, CORD_BEND = PS.PLUG, 13.0                   # mm the Pi supply's plug; room past its sleeve for the 4 mm cord to turn, about 2 1/2 cords inside the bend [assumed]
-PUMP_FEET_H = 5.0                                 # mm rubber feet [assumed]
 
 
 LEVER_TALL, LEVER_NAME = max((max(_comb[2], d), n) for n, (_, _, d) in B.LEVER_BODY.items())   # 18.8, 221-412: either type may stand in any cell
@@ -207,9 +206,9 @@ PARTS = {
                       "front compartment, on the PETG tray's four standoffs at its outer holes (cad BOARD_AT, BOARD_HOLES); plugs enter from above"),
     "control board's far end": ("base 2", *seat((bx + BOARD_SIZE[0] + 2.5, bx + BOARD_SIZE[0] + 6.0, by - 2.5, B.DECK_POST_Y0["board"], FLOOR_Z + B.BOARD_UNDER, FLOOR_Z + B.BOARD_UNDER + 20.0)), (0, 0, 0, 0, 0, 15),
                                 "6 of room [assumed], 2.5 of it beside the deck's post", "in front of the deck's third post (cad DECK_POSTS), which stands 2.6 off the board from y 68 back"),
-    "pump": ("base 2", *middle(B.PUMP_FEET, (27.0, 61.0, 27.0), FLOOR_Z + PUMP_FEET_H), (5, 5, 0.5, 2.5, 5, 5),
+    "pump": ("base 2", *middle([B.PUMP_AT], (27.0, 61.0, 27.0), FLOOR_Z + B.PUMP_UP), (5, 5, 0.5, 2.5, 5, 5),
              "27 x 61 x 27 [verified: https://shop12456.sfstatic.io/upload_dir/shop/slangepumper/catalogues/Kamoer-OEM-Catalogue-2025.pdf, 2026-12-29] p. 30: (S-007, KVP04; T-0534)",
-             "front compartment, on four rubber feet in collars (cad PUMP_FEET)"),
+             "front compartment, round, between four rubber feet in collars (cad PUMP_AT, PUMP_FEET; T-0566)"),
     "valve": ("base 2", *middle([(x, y) for x in B.STRAPS[0][0] for y in B.STRAPS[0][1]], (22.2, 22.2, 39.6), DECK_TOP), (14, 14, 3.5, 3.5, 0, 5),
               "22.2 x 22.2 x 39.6 [verified: https://www.clippard.com/downloads/PDF_Documents/Clippard%20Full%20Line%20Catalog/Clippard%20Catalog%20by%20Section/electronic-valves.pdf, 2026-12-29] pp. 10, 16: (S-089, EV-3-24; T-0534)",
               "upright on the deck in the middle of cad's STRAPS place: a fitting left and right, the vent hole on top; its two screws come up through the deck (cad valve_screws())"),
@@ -399,7 +398,7 @@ def beside_the_tubes(ribs=None, comb_x=None):
     for i, (xa, xb) in enumerate(B.COIL_SADDLES):
         out[f"coil saddle {i + 1}"] = (xa, xb, *B.COIL_SADDLE[:2], DECK_TOP, DECK_TOP + B.COIL_SADDLE[2])
     out["the deck"] = KEEP["deck, base 2"]
-    out["the pump"] = (*bodies["pump"][:3], bodies["pump"][3] - 9.0, *bodies["pump"][4:])      # its body without the 9 mm of its ports [assumed: cad/bought/kvp04.py]
+    out["the pump"] = (*bodies["pump"][:3], bodies["pump"][3] - 9.0, *bodies["pump"][4:])      # its body without the 9 mm of its ports [assumed: scaled off the maker's drawing, cad/bought/kvp04.py]
     return out
 
 
@@ -545,7 +544,7 @@ board_wall = min(board[0] - BASES["base 2"][0], BASES["base 2"][1] - board[1], b
 check("RK-11: control board to the nearest PLA wall (mm of air)", board_wall, 2.0, board_wall >= 2.0, "the deck wall is nearest; the drivers' heatsinks face up, 40 mm under the bin")
 check("RK-11: control board top under the bin floor (mm of air)", TOP_Z - board[5], 30.0, TOP_Z - board[5] >= 30.0)
 pump_air = min(pump[4] - FLOOR_Z, pump[2], B.DECK_WALL_Y[0] - pump[3], pump[0] - (BASES["base 2"][0] + JOINT_RESERVE))
-check("RK-11: pump to the nearest PLA (mm of air)", pump_air, GAP_PLA["pump"], pump_air >= GAP_PLA["pump"] - 1e-9, "on rubber feet [assumed 5 mm]; runs only while a card is held")
+check("RK-11: pump to the nearest PLA (mm of air)", pump_air, GAP_PLA["pump"], pump_air >= GAP_PLA["pump"] - 1e-9, "between rubber feet (cad PUMP_UP); runs only while a card is held")
 reg_air = bodies["light regulator"][4] - FLOOR_Z
 check("RK-11: light regulator above the PLA floor (mm of air)", reg_air, GAP_PLA["regulator"], reg_air >= GAP_PLA["regulator"] - 1e-9, "15 W converter (S-057)")
 check("RK-11: riding track motor under the bin floor (mm of air)", TOP_Z - S.TM_TOP_Z, GAP_PLA["track motor"], TOP_Z - S.TM_TOP_Z >= GAP_PLA["track motor"],

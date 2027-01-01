@@ -2,10 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0344: a push over 6.1 kg in step 39 (c) comes to it: current × 5.0 ÷ (reading − 1.1), then the next Klipper step below; → see `lanes/qa/findings/T-0344.md`
-- from T-0172: the base goes on before the bins and the post after them, so a loop soldered from contact to reed ties the base to a post not yet there. → see `lanes/docs/findings/T-0172.md`
-- from T-0173: ICD-02's tube row still says 2.0 m from ADR-0002; → see `lanes/sys/findings/T-0173.md`
-- from T-0186: ICD-02 section 2's X home switch position (−77.5, 186, −20) will change; → see `lanes/mech/findings/T-0186.md`
 - from T-0292: which way the three motors' cables point is open (chapter 2), and the wall-end switch goes on with its wires already soldered → see `lanes/docs/findings/T-0292.md`
 - from T-0345: T-0362 now has a guide `OPEN` waiting on it, for the free ends of all ten outer wires and the four straight ones. → see `lanes/docs/findings/T-0345.md`
 - from T-0373: ICD-02 section 2's X home row reads (X −77.5, Y 186, Z −20); → see `lanes/mech/findings/T-0373.md`
@@ -62,3 +58,7 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0549: the comment at `RETRIEVER_ASIDE` in `lanes/elec/scripts/bins_out.py` quotes the manual's step 19.3 as "about 12 cm"; → see `lanes/docs/findings/T-0549.md`
 - from T-0585: the switch halves of `W21` to `W23` have a label at the lift tower's end only; → see `lanes/cad/findings/T-0585.md`
 - from T-0586: post to fitting is 334 mm (was 335). → see `lanes/cad/findings/T-0586.md`
+- from T-0560: `W08`'s 18 AWG pair has no cut length in ICD-02 section 8 and no row in `cable_runs.py`; → see `lanes/demo/findings/T-0560.md`
+- from T-0588: `W13` has one label only, near its free ends, put on in step 14.8. → see `lanes/docs/findings/T-0588.md`
+- from T-0564: `elec-cables.yml` also starts on `tubes.py` and `lanes/mech/base_layout.py`, because `bins_out.py` imports the sweep and `board` asks for it (two lines in each list, added here) → see `lanes/demo/findings/T-0564.md`
+- from T-0566: both ports are 4 mm, the tube's own outside diameter, so S-013's 3 mm sleeve over port and tube is the joint to plan for (T-0414); → see `lanes/cad/findings/T-0566.md`

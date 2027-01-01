@@ -3051,61 +3051,61 @@
   "pump_foot0": {
    "box": [
     249.5,
-    12.0,
-    -66.0,
+    16.0,
+    -62.033,
     257.5,
-    20.0,
-    -62.0
+    24.0,
+    -58.033
    ],
    "fidelity": "designed",
    "kind": "bought",
    "moves_with": null,
-   "note": "one of the pump's four rubber feet, in a printed collar on base 2's floor, on a 1 mm pad: its top is the pump's underside. The places follow from the pump's published 27 x 61 mm; its shape underneath is not published (T-0413)",
+   "note": "one of the pump's four rubber feet, in a printed collar on base 2's floor: two under the motor, two under the thicker head, each on a pad as tall as the round pump needs to lie level between them (T-0566, the maker's drawing); B-002 measures the pump (T-0413)",
    "part": "pump_foot"
   },
   "pump_foot1": {
    "box": [
     267.5,
-    12.0,
-    -66.0,
+    16.0,
+    -62.033,
     275.5,
-    20.0,
-    -62.0
+    24.0,
+    -58.033
    ],
    "fidelity": "designed",
    "kind": "bought",
    "moves_with": null,
-   "note": "one of the pump's four rubber feet, in a printed collar on base 2's floor, on a 1 mm pad: its top is the pump's underside. The places follow from the pump's published 27 x 61 mm; its shape underneath is not published (T-0413)",
+   "note": "one of the pump's four rubber feet, in a printed collar on base 2's floor: two under the motor, two under the thicker head, each on a pad as tall as the round pump needs to lie level between them (T-0566, the maker's drawing); B-002 measures the pump (T-0413)",
    "part": "pump_foot"
   },
   "pump_foot2": {
    "box": [
     249.5,
-    63.0,
-    -66.0,
+    51.0,
+    -63.7,
     257.5,
-    71.0,
-    -62.0
+    59.0,
+    -59.7
    ],
    "fidelity": "designed",
    "kind": "bought",
    "moves_with": null,
-   "note": "one of the pump's four rubber feet, in a printed collar on base 2's floor, on a 1 mm pad: its top is the pump's underside. The places follow from the pump's published 27 x 61 mm; its shape underneath is not published (T-0413)",
+   "note": "one of the pump's four rubber feet, in a printed collar on base 2's floor: two under the motor, two under the thicker head, each on a pad as tall as the round pump needs to lie level between them (T-0566, the maker's drawing); B-002 measures the pump (T-0413)",
    "part": "pump_foot"
   },
   "pump_foot3": {
    "box": [
     267.5,
-    63.0,
-    -66.0,
+    51.0,
+    -63.7,
     275.5,
-    71.0,
-    -62.0
+    59.0,
+    -59.7
    ],
    "fidelity": "designed",
    "kind": "bought",
    "moves_with": null,
-   "note": "one of the pump's four rubber feet, in a printed collar on base 2's floor, on a 1 mm pad: its top is the pump's underside. The places follow from the pump's published 27 x 61 mm; its shape underneath is not published (T-0413)",
+   "note": "one of the pump's four rubber feet, in a printed collar on base 2's floor: two under the motor, two under the thicker head, each on a pad as tall as the round pump needs to lie level between them (T-0566, the maker's drawing); B-002 measures the pump (T-0413)",
    "part": "pump_foot"
   },
   "reach_belt": {

@@ -380,7 +380,7 @@ outer holes (top left, top right, left, bottom right) are enough `[assumed]`; th
 ### 8. The wiring table (ADR-0019)
 
 One row per lead. The **label** is printed and wrapped on **both ends** of the lead (ADR-0019 decision 5, with
-its exceptions at the switches of `W10` and `W21` to `W23`, T-0585); the
+its exceptions at the switches of `W10`, `W13` and `W21` to `W23`, T-0585, T-0588); the
 guide's wiring step is "match the label to the socket". Sizes, connectors and the fuse are ADR-0019 decisions 1 to
 3; lengths are section 4's (buy or cut), or section 7's for fixed runs. "Pigtail" is a pre-crimped plug with a short
 lead, joined to the run by a WAGO 221 lever connector where the wire is clamped on both sides: at a fixed end, or on the cart or lift
@@ -638,3 +638,4 @@ motor's connector faces is `cad`'s (section 4 assumes its front face).
   label at the board end only stands since T-0585. No pin, name, part or wire count changes.
 - 2027-01-01, T-0600 (cad): section 4: the clip at the pick head slopes down to the tube's bow, so the computed lengths move by 2 to 3 mm (beam loop, tube, `W13`). Both cut
   lengths stay. No pin, name, part or wire changes.
+- 2027-01-01, T-0588: section 8: `W13` too has a label at its free end only. No pin, name, part, wire or length changes.

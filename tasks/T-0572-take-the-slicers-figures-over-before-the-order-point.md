@@ -6,7 +6,7 @@ phase: F1
 status: todo
 priority: 2
 model: opus
-depends_on: [T-0309, T-0558, T-0561, T-0585, T-0586, T-0592, T-0594, T-0600]
+depends_on: [T-0309, T-0558, T-0561, T-0585, T-0586, T-0592, T-0594, T-0600, T-0566]
 needs: none
 outputs: [cad/sliced.json, release/print/print-plan.md, lanes/cad/findings/T-0572.md]
 claimed_by:

@@ -160,3 +160,5 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0441: `demo/play/README.md` still says that Review's confirm, corrections and exports are missing; → see `lanes/app/findings/T-0441.md`
 - from T-0445: the two loops' end points in `components.json` moved with cad's chains; → see `lanes/cad/findings/T-0445.md`
 - from T-0196: the page reads the roles from the twin, so pocket 2 shows as scratch and 9 as storage, and a dig stays on its level; → see `lanes/sim/findings/T-0196.md`
+- from T-0197: `components.json` `display-cable` says "route 377 mm with the bends"; → see `lanes/cad/findings/T-0197.md`
+- from T-0437: `demo.yml`'s `build` may take 35 min (was 20): run 51708749655 was cancelled at 20, in the tests, with nothing failed, and run 51715701075 took 28 min, 25 of them tests; → see `lanes/demo/findings/T-0437.md`

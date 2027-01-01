@@ -3,6 +3,8 @@
 Status: Proposed
 Reviewed by Tyler: no (ticked in `human/GATES.md`; nothing waits on it)
 
+> **Status note (R-20270101-0640-synthesizer, 2027-01-01, morning UTC).** Merged: T-0560. **No headline changed.** The lights' wires are drawn where the terminals are: `w-lights-in` (`W08`, 24 V) from FAN1 to the regulator's left end, `w-lights` (`W09`, 5 V) from its right end to the lever connectors; `test_components.py` holds both. **This report counts 56 bought parts (42 from cad) and 34 runs.** `W08`'s 18 AWG pair has no cut length (T-0602, elec); `w-valve` and `w-pump` start where the board's model has no socket (T-0604). In review: T-0564 (#858). Ready: T-0590, T-0604.
+
 > **Status note (R-20261231-1621-synthesizer, 2026-12-31, afternoon UTC).** Merged: T-0563. **No headline changed.** The cup's fitting (S-012) and the tee (S-014) are models of SMC's round type (`cad/bought/kq2h04_m5a.py`, `kq2t04.py`); the tee lies on its seat's pad. The round button's 7.7 mm at 4 mm tube is derived, and B-002 can read it. `demo/tests/test_components.py` pins its "today" by hand (2026-12-31): the next task that tags a page read later moves it and its future-date example. Ready: T-0560, T-0564, T-0590 (a step of another guide linked to that guide).
 
 > **Status note (R-20261231-0405-synthesizer, 2026-12-31, night UTC).** Merged: T-0526. **No headline changed.** `demo/preview.py` stops the page's draw loop, draws each pose once and takes the picture of that still frame; a picture that fails names itself. **Proved on `main`: nine `demo` runs in a row green from the merge on, `pictures` included (newest 52885894247 at caa7b664).** The bases' wire channels and the plug's pocket are drawn (T-0309), so the line under "What it does not show yet" now names only the pump's seat. From T-0573 (docs): eleven pictures of the guides' new steps are named and not rendered (inbox, proposed). Ready: T-0563 (P2: the round fitting and tee, which the order point waits on), T-0560, T-0564.
@@ -128,8 +130,8 @@ these decisions on best judgement and keep building; detail lives in ADRs and fi
 
 This lane delivers the blueprint: the 3D page at the top of the README that shows what the whole machine is, what it
 does step by step, how every piece meets every other, and how settled each piece is. It shows the full build of the
-3 × 2 wall: the printed enclosure and the working replay, plus 57 bought and electrical parts and 33 wire, belt, tube,
-cord and chain runs, each in place, moving with its axis, and identifiable by a click. 43 of the 57 parts take their
+3 × 2 wall: the printed enclosure and the working replay, plus 56 bought and electrical parts and 34 wire, belt, tube,
+cord and chain runs, each in place, moving with its axis, and identifiable by a click. 42 of the 56 parts take their
 place from cad, all designed (the track motor and its pinion among them); the other 14 are placed by this lane, concept.
 The screen's glass shows the app's Home, redrawn from each frame of the replay.
 **The page's "Conflicts reported" list is empty (T-0218):** no overlap, no part that does not fit cad's box, no part
@@ -159,8 +161,8 @@ to switch), and the level of detail (outline and mating features; no threads, le
 
 Chosen: where cad places a part (its assembly manifest, or the retriever's envelopes from T-0068), the blueprint
 takes the position, the axis and the fidelity from cad through the generated `demo/cad_positions.json`; the
-inventory only says which box of cad's a part sits in and how. 43 of the 57 bought parts are placed that way, and four
-of the 33 runs (the reach belt and the three cable loops, whose chain stretch must lie in cad's room for it, T-0134); the
+inventory only says which box of cad's a part sits in and how. 42 of the 56 bought parts are placed that way, and four
+of the 34 runs (the reach belt and the three cable loops, whose chain stretch must lie in cad's room for it, T-0134); the
 other 14 parts (the electronics and air parts in the bases, the supplies, the X home switch) stay in `demo/components.json`.
 A part's level follows cad's word for its place: in a room the manifest calls placeholder it is concept, never designed
 (T-0134). One
@@ -235,11 +237,11 @@ second, real card pictures on the published page (C-1971), the filled machines' 
 | 9 | Power outside | 2 (24 V adapter, Pi's supply) | **models** (`gst90a24`, `pi_supply_15w`) | — | T-0535, done |
 | 10 | Beam flat | 1 | **model**: cad's drawn flat | with the lift | T-0168, done |
 | 11 | Cable chains and what runs in them | 3 runs | **models** of both chains (`drag_chain`), a line inside each; the third loop lies on the beam and has no chain | the links roll with their axis | T-0406, T-0445, done |
-| 12 | Wires, cords, tubes, belt | 30 runs (19 wires, 3 cords, 7 tubes, the reach belt) | lines at the run's diameter; the belt is cad's model too, with the line over it | those on the retriever follow it | T-0444, done |
+| 12 | Wires, cords, tubes, belt | 31 runs (20 wires, 3 cords, 7 tubes, the reach belt) | lines at the run's diameter; the belt is cad's model too, with the line over it | those on the retriever follow it | T-0444, done |
 
-All 57 bought parts are models; none is a box any more (T-0536, T-0555). The page
+All 56 bought parts are models; none is a box any more (T-0536, T-0555). The page
 draws 199 instances of cad's 101 parts, all designed, and places 57 bought parts and 33 runs, 43 of the parts where cad has
-them ([`demo` run 52504518018](https://github.com/TylerGauntlett/magic-slot/actions/runs/52504518018), `main` at 9678afac, 2026-12-29, before T-0535, which changes no count here but the models', and before T-0555, which added two parts and one run; which parts are models is counted from `demo/build.py`'s own data, not printed there).
+them ([`demo` run 52504518018](https://github.com/TylerGauntlett/magic-slot/actions/runs/52504518018), `main` at 9678afac, 2026-12-29, before T-0535, which changes no count here but the models', and before T-0555, which added two parts and one run; the file holds 56 parts, 42 of them placed from cad, and 34 runs since T-0560; which parts are models is counted from `demo/build.py`'s own data, not printed there).
 
 ## What it does not show yet
 
@@ -268,6 +270,9 @@ Checked line by line against `main` on 2026-12-29 (T-0504).
 - The pump's seat (T-0413, waits on B-002). The cover wire's channels in the bases and the plug's pocket are drawn since T-0309.
 - The collision sweep moves the parts, not the wires and tubes on the retriever; `lanes/elec/scripts/cable_runs.py`
   checks the cables' ways (proposed, finding T-0222).
+  The five air tubes that stand still are set against every drawn part, and their bends against the maker's 10 mm, by
+  `simulation/blueprint/tubes.py` in CI (T-0564). Of the 17 wires and cords that stand still, 12 are drawn through something
+  they plug into or pass, and no check holds them (finding T-0564).
 
 ## Free to change without re-approval
 
@@ -294,7 +299,7 @@ BOM coverage check or the conflicts list; moving the positions out of the repo's
   owners fails too (T-0504). Since T-0111 the
   `demo` workflow runs every test in `demo/tests`, including the page in headless Chromium: no console error, and a
   real click on a bought part and on a printed piece identifies it.
-- 50 of 89 envelopes rest on a looked-up page (`[verified`); 39 are `[assumed]` (T-0111: every `[verified]` tag now cites the page and the date, and a test holds this sentence to the file). No position is proven: nothing has been built.
+- 50 of 90 envelopes rest on a looked-up page (`[verified`); 40 are `[assumed]` (T-0111: every `[verified]` tag now cites the page and the date, and a test holds this sentence to the file). No position is proven: nothing has been built.
 
 ## Judgment calls
 

@@ -60,7 +60,7 @@ Every printed piece of the drawn machine, by the name of its file in `cad/parts/
 | Base | `bin_base` | 1 | 1, 2 | Like the Pi base, with a flat floor: no low wall, no collars |
 | End cap base | `bin_cap_base` | 1 | 1, 2 | The narrowest tub, two holes in its left wall |
 | Pi deck | `bin_deck_pi` | 1 | 4 | A flat plate, 186 by 64 mm, with standoffs for the Pi; screwed onto the low wall in the Pi base |
-| Board deck | `bin_deck_board` | 1 | 4 | A flat plate, 186 by 60 mm, with two slots for the tee's strap, two screw holes for the valve and, near one end, four small slots for the ties of the cable chain; screwed onto the low wall in the board base |
+| Board deck | `bin_deck_board` | 1 | 4 | A flat plate, 186 by 60 mm, with a short open channel for the tee and four slots round it, two screw holes for the valve and, near one end, four small slots for the ties of the cable chain; screwed onto the low wall in the board base |
 | Board tray | `bin_board_tray` | 1 | 4 | A flat tray with short standoffs that carries the control board in the board base; printed in PETG, not PLA |
 | Cord bung | `bin_cord_bung` | 1 | 8 | A thumbnail-sized block on a thin flange, with two sprung arms and a half-round notch: it closes the slot in the lift tower base round the Pi's power cord |
 | Camera bin | `bin_shell_cam` | 1 | 18 | Like a bin, with a narrow slot through the floor of one pocket |
@@ -97,7 +97,7 @@ Every printed piece of the drawn machine, by the name of its file in `cad/parts/
 | Beam root block | `beam_root` | 1 | 11 | A block with two columns that carries the steel beam, a lip that goes down the lift plate, an arm with a round hole for the lift nut, and a small post with a window for a cable tie |
 | Reach motor mount | `reach_motor_mount` | 1 | 11 | A small plate under the reach motor's face, with a flange that screws to the side of the beam's root block, a thin tongue for a cable chain, and a short tab with two nicks for a cable tie |
 | Pick head cage (P-003) | `pick_head` | 1 | 13 | A small open cage that hangs under the beam |
-| Pick head mount plate (P-003) | `pick_head_mount` | 1 | 13 | A small plate the cage hangs from |
+| Pick head mount plate (P-003) | `pick_head_mount` | 1 | 13 | A small plate the cage hangs from; on top a clamp for the belt, and at one corner a block with a narrow hole and a clip for the air tube |
 | Pick head plunger (P-003) | `pick_head_plunger` | 1 | 13 | A short tube with two legs; the cup screws into it |
 | Peel post, 2.5 mm (P-004) | `peel_post_2_5` | 2 | 13 | A tiny insert, pushed into each of the plunger's legs |
 | **In all** | | **85** | | |
@@ -168,7 +168,7 @@ bars, and the lift screw is cut shorter: see "Cut the bought metal" below.
 | Baking paper, one sheet; and a stack of books about 200 mm high | The paper spreads the strips' light (chapter 20). The books hold the camera bin up while its wires are joined (step 18.5) | ICD-06 section 1 (P-002); finding T-0476 |
 | Tin snips | Cutting the shim strip from the roll (S-071) | finding T-0205 |
 | Two sewing needles | Reaching the contacts inside a sensor's plug or socket with the multimeter (chapters 1, 2 and 22) | finding T-0385 |
-| A steel ruler, 300 mm or longer, and a fine marker | Marking the cuts and the lift plate's holes; the straight edge the calipers measure from (steps 2.5 and 3.7); the switches' and power wires (chapters 0, 5 and 18); the camera's cable (chapter 18); the paper and the film (chapter 20); the sensors' wires (chapters 1, 22 and 24); the filament (chapters 17 and 19); the switch wires and the air tube (chapter 16); the room in front of the trays' wires (chapter 21); setting the rail keepers (chapter 23); the reach belt (chapter 13) and the beam (chapter 14); where the mast stands while the lift's home switch is set (chapter 25); the marker, a permanent one, also numbers the switches (chapter 0) and writes the wire labels (chapters 0, 5, 6, 7, 16, 18 and 19) | findings T-0147, T-0205, T-0330 |
+| A steel ruler, 300 mm or longer, and a fine marker | Marking the cuts and the lift plate's holes; the straight edge the calipers measure from (steps 2.5 and 3.7); the switches' and power wires (chapters 0, 5 and 18); the camera's cable (chapter 18); the paper and the film (chapter 20); the sensors' wires (chapters 1, 22 and 24); the filament (chapters 17 and 19); the switch wires and the air tube (chapter 16); the room in front of the trays' wires (chapter 21); setting the rail keepers (chapter 23); the reach belt (chapter 13) and the beam (chapter 14); where the mast stands while the lift's home switch is set (chapter 25); the marker, a permanent one, also numbers the switches (chapter 0) and writes the wire labels (chapters 0, 5, 6, 7, 14, 16, 18 and 19) | findings T-0147, T-0205, T-0330 |
 | A card strip: 10 mm wide and as long as the card, cut from a Magic card you can spare; and a paper strip: 10 mm wide and 180 mm long, cut from printer paper | Setting the home switch in the lift tower base (steps 18.9 and 18.10). A whole card does not fit there | ICD-01 section 6, X home row; findings T-0373, T-0380 |
 | A laser printer, only if you have one | Printing the wire labels instead of writing them (step 0.8). The marker does as well | finding T-0551 |
 | Two pieces of printer filament, 1.75 mm thick, 600 mm and 300 mm long, cut from any spool | 600 mm: pulling the cart's cables under the two decks (chapter 17). 300 mm: pulling the tray switches' wires through the input/output bin (chapter 19) | findings T-0424, T-0415 |
@@ -233,7 +233,7 @@ lever is pressed); the same letters stand on the case
 - **Three switches sit behind the trays and use C and NO,** the hinge's end and the middle. A tray that is home presses its
   switch. A broken wire then looks like a missing tray, and the machine leaves that tray alone.
 
-Cut the wires to these lengths, two of each. All of it is black: the label tells the wires apart, and the length does for the three tray switches until chapter 19. The trays' wires come in two halves,
+Cut the wires to these lengths, two of each. All of it is black: the label tells the wires apart. For the pick head's switch the length does until chapter 14, and for the three tray switches until chapter 19. The trays' wires come in two halves,
 because the Pi and the trays' switches are never within reach together: you join the halves in the lift tower, in chapter 21.
 
 | Label | Switch | Lugs | Length of each wire |
@@ -344,9 +344,9 @@ The lengths and distances in the two tables above and in steps 0.2, 0.7, 1.1, 1.
 - **Parts:** wire labels (S-069)
 - **Tools:** fine marker
 - **Picture:** required (a label lying flat, white part at the bottom, one line of text at the top edge of the white, next to the clear part; beside it the same label round a pair, the text showing through the clear) — `img/A-0.8.png`, not rendered yet
-- **Way round:** Each label is a white part to write on and a longer clear part. They are made for thicker cables: on these wires the white goes round more than twice and covers its own text, all but the last turn. So write **one line only, in the white, within 4 mm of the edge where the clear part begins**, along that edge, with letters 2 to 3 mm high `[derived: finding T-0551]`. The text is the first column of the table above. Write with a permanent marker and let it dry. With a laser printer you can print the sheets instead, in 7 point type at the same place; the maker's page has a Word template. They are not made for an inkjet printer `[verified: https://mr-label.com/product/mr-label-self-laminating-wrap-around-cable-labels-us-letter-sheets-letter-sheet-laser-printer-only-for-wire-marking-identification, 2026-12-29, "Laser Printer Only", "A fine permanent marker is a necessity"]`. Lay the pair's two wires side by side on the sticky side, along the white edge farthest from the clear part. Roll the white on first and the clear part over it, tight, with the text facing out. `W11` to `W14` get one label about 50 mm from the switch and one near the free ends, and the three pairs of 600 mm one near each end. `W10` gets only the one near its free ends: beside its switch the wires lie in a place too narrow for a label. The three tray switches get no label yet: their pairs are pulled through a narrow way in chapter 19, and a label, which does not bend, sticks in it `[derived from CAD: finding T-0585]`. Until then their lengths tell them apart: `W21` 400 mm, `W22` 500 mm, `W23` 600 mm. They get theirs in step 19.6.
+- **Way round:** Each label is a white part to write on and a longer clear part. They are made for thicker cables: on these wires the white goes round more than twice and covers its own text, all but the last turn. So write **one line only, in the white, within 4 mm of the edge where the clear part begins**, along that edge, with letters 2 to 3 mm high `[derived: finding T-0551]`. The text is the first column of the table above. Write with a permanent marker and let it dry. With a laser printer you can print the sheets instead, in 7 point type at the same place; the maker's page has a Word template. They are not made for an inkjet printer `[verified: https://mr-label.com/product/mr-label-self-laminating-wrap-around-cable-labels-us-letter-sheets-letter-sheet-laser-printer-only-for-wire-marking-identification, 2026-12-29, "Laser Printer Only", "A fine permanent marker is a necessity"]`. Lay the pair's two wires side by side on the sticky side, along the white edge farthest from the clear part. Roll the white on first and the clear part over it, tight, with the text facing out. `W11`, `W12` and `W14` get one label about 50 mm from the switch and one near the free ends, and the three pairs of 600 mm one near each end. `W10` gets only the one near its free ends: beside its switch the wires lie in a place too narrow for a label. `W13` gets none yet: both its wires are pulled through a hole 2 mm wide in step 14.8, and a label does not pass it `[derived from CAD: finding T-0588]`. At 2150 mm they are the longest pair. The three tray switches get no label yet either: their pairs are pulled through a narrow way in chapter 19, and a label, which does not bend, sticks in it `[derived from CAD: finding T-0585]`. Until then their lengths tell them apart: `W21` 400 mm, `W22` 500 mm, `W23` 600 mm. They get theirs in step 19.6.
 - **Do:** At each of these places, wrap the pair's label round its two wires.
-- **Check:** You can read the whole text on every label through the clear part. There are eight pairs with fifteen labels, not counting the light strips': `W10` has one, the others two. The three tray switches have none. The length of each pair fits its label.
+- **Check:** You can read the whole text on every label through the clear part. There are seven pairs with thirteen labels, not counting the light strips': `W10` has one, the others two. `W13` and the three tray switches have none. The length of each pair fits its label.
 - **If not:** If white covers the text, peel the label off and make a new one, with the text closer to the clear part: the sheets have far more labels than you need. If you are not sure which pair is which, measure it. The three loose pairs of 600 mm may be swapped. `W11` and `W12` are equally long too, but they may not: `W12` is the pair on the switch marked `Z`.
 
 ### Step 0.9 · Cut two pieces of light strip
@@ -916,10 +916,10 @@ pads against the plate's edge as in step 3.11, tighten it and calibrate the mach
 serves up to five times (step 2.10).
 
 ## 4. Inside the base: control board, Pi, pump and valve
-<!-- source: ICD-02 sections 7 and 8 (W16, W20); lanes/mech/base_layout.py (T-0089); findings T-0183, T-0311 (the two decks), T-0399, T-0412 (the tray's screws, the straps' grooves, the higher bosses), T-0427; T-0456 (the three saddles, the valve and the tee 6 mm further back); cad/parts/bin_shell.py "what stands in the bases": DECK_POSTS, DECK_RIBS, PI_HOLES, PI_STANDOFF, SENSOR_C, REG_BODY, TRAY_SCREWS, TRAY_BOSS, PUMP_FEET, STRAPS, STRAP_GROOVE, COIL_SADDLES; pieces bin_deck_pi, bin_deck_board, bin_board_tray -->
+<!-- source: ICD-02 sections 7 and 8 (W16, W20); lanes/mech/base_layout.py (T-0089); findings T-0183, T-0311 (the two decks), T-0399, T-0412 (the tray's screws, the straps' grooves, the higher bosses), T-0427; T-0456 (the three saddles, the valve and the tee 6 mm further back), T-0558 (the tee's seat and its two ties); cad/parts/bin_shell.py "what stands in the bases": DECK_POSTS, DECK_RIBS, PI_HOLES, PI_STANDOFF, SENSOR_C, REG_BODY, TRAY_SCREWS, TRAY_BOSS, PUMP_FEET, STRAPS, tee_seat(), tee_ties(), STRAP_GROOVE, COIL_SADDLES; pieces bin_deck_pi, bin_deck_board, bin_board_tray -->
 
 Parts for this chapter: 1 control board, 1 board tray, 1 board deck, 1 valve, 1 pump, 1 tee, 1 Pi deck, 1 Raspberry Pi, 1 vacuum sensor
-with its cable, 1 regulator, 1 USB cable, 12 screws M3 × 8, 6 screws M2.5 × 6, 4 rubber feet, 10 cable ties.
+with its cable, 1 regulator, 1 USB cable, 12 screws M3 × 8, 6 screws M2.5 × 6, 4 rubber feet, 7 cable ties.
 Tools: two Torx screwdrivers, a Phillips screwdriver no. 2, scissors.
 
 Two bases get their electronics now, while they are open from above: the **board base** the control board, the pump, the valve and the
@@ -948,11 +948,11 @@ Nothing is plugged into the wall in this chapter. The Pi's power cord comes in l
 
 - **Parts:** 1 × board deck (`bin_deck_board`, P- not allocated), 1 × valve (S-089), 2 × flat head screw #6-32 × 1/4 in (F-029), 1 × push-in tee (S-014), 6 × cable tie (S-076)
 - **Tools:** Phillips screwdriver no. 2, scissors
-- **Picture:** required (the deck from above: three small cells at the left, the valve standing in the middle with nothing over the small hole in its top, the tee at the right, its tie through two slots; in front of both, along the deck's front edge, three low saddles with nothing on them; from below: the valve's two screw heads, one behind the other and level with the plate, and the strap in the groove between the slots' rear ends) — `img/A-4.2.png`, not rendered yet
-- **Way round:** Ribs up, the row of three cells at the left, the three screw holes toward you. The three low blocks along the front edge, each with two small holes in its top, are saddles for the motor cables' spare length: they stay empty until step 17.10. The valve and the tee go behind them. The valve stands upright over the two round holes in the middle, its port marked `IN` to the left, its port marked `OUT` to the right. Its two screws come from below: the holes are widened there, so that the heads go in. Stop when the valve no longer turns. The tee goes between the pair of slots at the right. Under the deck a shallow groove joins the slots' rear ends: the strap lies in it. One tie is too short: hook two end to end, and pull this strap tight. Last come two loops for the cable chain, in the four small slots near the right end, two hooked ties each: down through a front slot, up through the slot behind it, head on top, closed by two or three teeth only.
-- **Do:** From below, drive the two screws through the deck into the valve, and close the tee's strap and the two loops on top.
-- **Check:** Valve and tee do not slide. A finger drawn along the underside meets nothing that stands out, neither a screw head nor the strap: the cable chain passes close under it. All openings for tubes are free, and so is the small hole in the valve's top. At the right end two loose loops hang about 20 mm below the deck.
-- **If not:** If a strap stands out, slide it to the rear end of its slots, where the groove is, and pull again. If a tie's head is underneath, pull the strap on through the slot until the head is above. If the strap is too short, hook in one more tie. If a screw head stands out, clear the widened hole of stray plastic and turn the screw in again; never put a washer under it.
+- **Picture:** required (the deck from above: three small cells at the left, the valve standing in the middle with nothing over the small hole in its top, the tee at the right in its channel, one opening up, a tie over each of its two arms; in front of both, along the deck's front edge, three low saddles with nothing on them; from below: the valve's two screw heads, one behind the other and level with the plate, and the two ties of the tee, each in its groove from slot to slot) — `img/A-4.2.png`, not rendered yet
+- **Way round:** Ribs up, the row of three cells at the left, the three screw holes toward you. The three low blocks along the front edge, each with two small holes in its top, are saddles for the motor cables' spare length: they stay empty until step 17.10. The valve and the tee go behind them. The valve stands upright over the two round holes in the middle, its port marked `IN` to the left, its port marked `OUT` to the right. Its two screws come from below: the holes are widened there, so that the heads go in. Stop when the valve no longer turns. The tee stands in the short channel at the right, between its two walls: two of its openings point left and right, the third straight up. Each of its two arms gets one tie. There are two slots beside each arm, one in front and one behind. Push the tie down through one, forward or back under the deck and up through the other: a shallow groove under the deck joins the two, and the tie lies in it. The head stays above, beside the arm. Last come two loops for the cable chain, in the four small slots at the deck's right end, beyond the tee. One tie is too short for a loop: hook two end to end for each. They go down through a front slot, up through the slot behind it, head on top, closed by two or three teeth only.
+- **Do:** From below, drive the two screws through the deck into the valve, and close the tee's two ties and the two loops on top.
+- **Check:** Valve and tee do not slide, and the tee does not lean. Its third opening points straight up, and its left and right openings are clear of the ties. A finger drawn along the underside meets nothing that stands out, neither a screw head nor a tie: the cable chain passes close under it. All openings for tubes are free, and so is the small hole in the valve's top. At the right end two loose loops hang about 20 mm below the deck.
+- **If not:** If the tee does not go down into its channel, clean strings of plastic out of it. If it leans, it does not stand on the channel's floor: cut the ties and press it down first. If a tie stands out below, it lies beside its groove: loosen or cut it, lay it in and pull again. If a tie's head is underneath, pull the tie on through the slot until the head is above. If a screw head stands out, clear the widened hole of stray plastic and turn the screw in again; never put a washer under it.
 
 ### Step 4.3 · Screw the board deck into the board base
 
@@ -980,10 +980,10 @@ Nothing is plugged into the wall in this chapter. The Pi's power cord comes in l
 - **Parts:** 1 × pump (S-007), 4 × rubber foot (S-072)
 - **Tools:** none
 - **Picture:** required (the four feet in their collars, sticky side up; the pump over them) — `img/A-4.5.png`, not rendered yet
-- **Way round:** The four round collars are on the floor, to the left of the tray. First stand one foot in the middle of each, its sticky side up. The pump's long side runs from front to back, its openings for tubes up.
+- **Way round:** The four round collars are on the floor, to the left of the tray. First stand one foot in the middle of each, its sticky side up. The pump is round and lies in the hollow between the feet: its thinner metal end to the front, over the two taller collars, and its two openings for tubes to the back, the one marked `IN` above the one marked `OUT`.
 - **Do:** From above, press the pump down onto the four sticky feet.
 - **Check:** The pump stands on all four feet, touches neither the board nor a wall, and comes up with its feet when you lift it a little.
-- **If not:** `OPEN`: what to do if your pump has no flat underside for the feet. The collars are placed for its published 61 × 27 mm; a round motor lies in the hollow between two feet, but nobody has seen its underside yet → `cad` (T-0413; B-002 looks at the pump)
+- **If not:** `OPEN`: what to do if the pump rocks or its round side does not stick to the feet. The collars are placed from the maker's drawing (finding T-0566); nobody has laid a real pump on them yet → `cad` (T-0413; B-002 looks at the pump)
 
 ### Step 4.6 · Cut the threads for the Pi in the Pi deck
 
@@ -2259,7 +2259,7 @@ If you built the pick rig of bench test B-002, this is the same head: take it fr
 - **Parts:** 1 × switch with the wires `W13` from chapter 0 (S-015), 2 × socket head screw M2 × 10 (F-008), 2 × nut M2 (F-009)
 - **Tools:** 1.5 mm hex key
 - **Picture:** required (the switch lying on the shelf at the back, its lever toward the middle) — `img/A-13.5.png`, not rendered yet
-- **Way round:** The shelf is at the back of the cage. The switch lies on its side, its lever toward the middle. The nuts go in the two slots under the shelf. Leave the screws loose enough for the switch to slide.
+- **Way round:** The switch is the one with the longest wires, 2150 mm, and no label yet. The shelf is at the back of the cage. The switch lies on its side, its lever toward the middle. The nuts go in the two slots under the shelf. Leave the screws loose enough for the switch to slide.
 - **Do:** From above, drive the two screws through the switch and the shelf into the nuts.
 - **Check:** The switch slides about 1 mm forward and back, and does not tip.
 - **If not:** If a nut turns with its screw, hold it in its slot from below with a fingertip.
@@ -2322,7 +2322,7 @@ clamp, and what follows is easiest while the plate is still loose in your hand.
 - **Parts:** 1 × pick head mount plate (`pick_head_mount`, P-003)
 - **Tools:** small flat screwdriver
 - **Picture:** required (the two ends on either side of the clamp's post, three teeth of each in its grooves, the teeth toward the plate's right edge) — `img/A-13.11.png`, not rendered yet
-- **Way round:** Plate with its clamp up: the clamp, two thin walls with a slot between them, is at the back right, the round boss at the front left. A small post divides the slot. One belt end comes from the front and one from the back. The belt stands on its edge, its teeth toward the plate's right edge, where the wall has a groove for each tooth.
+- **Way round:** Plate with its clamp up: the clamp, two thin walls with a slot between them, is at the back right, the round boss at the front left. The block that stands outside it, at the plate's right rear corner, is the guide of the air tube: no belt goes into it. A small post divides the slot. One belt end comes from the front and one from the back. The belt stands on its edge, its teeth toward the plate's right edge, where the wall has a groove for each tooth.
 - **Do:** Into the slot from above, press the belt's two ends down, one on each side of the post.
 - **Check:** Each end stands against the post, with three teeth in three grooves, and lies on the slot's floor. Belt and plate make one loop with no twist and all teeth inside.
 - **If not:** If an end stands off the post, it sits one groove too far out: lift it out and press it in again. If the loop is twisted, take one end out and turn it over.
@@ -2342,12 +2342,12 @@ clamp, and what follows is easiest while the plate is still loose in your hand.
 the fitting: the air comes out at the cup. Both ends of the belt sit in the mount plate's clamp, and neither moved under the bag.
 
 ## 14. Reach: belt, beam and head on the lift carriage
-<!-- source: ADR-0016 Amendment 3 C2, C3 (the L-shaped loop) and C6 item 2; C9 (the belt's length, clamp, tension, note and "Order"); C8 (the lift nut, "Order"); findings T-0408 (the beam's screws, the clamp), T-0392 (the cage's screws), T-0410 (the shim ring), T-0060 (the mount plate), T-0357; the order that lets the closed loop go round the right-hand column is finding T-0375's; the reach's home switch (steps 14.9 to 14.11): ADR-0016 Amendment 4 D6, finding T-0417, cad/parts/beam_root.py y_home_seat(), y_home_check() -->
+<!-- source: ADR-0016 Amendment 3 C2, C3 (the L-shaped loop) and C6 item 2; C9 (the belt's length, clamp, tension, note and "Order"); C8 (the lift nut, "Order"); findings T-0408 (the beam's screws, the clamp), T-0392 (the cage's screws), T-0410 (the shim ring), T-0060 (the mount plate), T-0357; the order that lets the closed loop go round the right-hand column is finding T-0375's; the reach's home switch (steps 14.9 to 14.11): ADR-0016 Amendment 4 D6, finding T-0417, cad/parts/beam_root.py y_home_seat(), y_home_check(); the tube's guide on the plate and the way of W13 (steps 14.5 and 14.8): findings T-0558, T-0586, T-0588, cad/parts/pick_head.py tube_guide(), TG_HOLE, PAIR_WAY -->
 
 Parts for this chapter: the carriage from chapter 11, the beam from chapter 12, the head and the mount plate with its belt from chapter 13, 4
 thin nuts M3, 3 nuts M2, 8 screws M3 × 10, 2 washers M3, 4 screws M2 × 5, 3 screws M2 × 10, 2 flanged
-bearings, 1 shim ring, retaining compound, 1 plunger spring, the switch with the wires `W11` from chapter 0, 1 lift nut, 1 cable tie, polyimide tape. Tools: steel
-ruler, calipers, scissors, hex keys 1.5 and 2.5 mm, multimeter, the 1.6 mm drill bit, a folded cloth, a phone with a tuner app that shows hertz (or a luggage scale, one small clamp
+bearings, 1 shim ring, retaining compound, 1 plunger spring, the switch with the wires `W11` from chapter 0, 1 lift nut, 1 cable tie, polyimide tape, wire labels. Tools: steel
+ruler, fine marker, calipers, scissors, hex keys 1.5 and 2.5 mm, multimeter, the 1.6 mm drill bit, a folded cloth, a phone with a tuner app that shows hertz (or a luggage scale, one small clamp
 and a strip of scrap wood), a Magic card you can spare and a sheet of printer paper.
 
 The belt is one loop. Both its ends sit in a clamp on the head's mount plate. It runs from the head forward round the bearings at the
@@ -2402,10 +2402,10 @@ and anything from 105 to 120 Hz is good. Too slack, and the belt jumps teeth; to
 
 - **Parts:** 4 × socket head screw M2 × 5 (F-007)
 - **Tools:** 1.5 mm hex key
-- **Picture:** required (the plate under the carriage, the clamp in the gap beside the rail) — `img/A-14.5.png`, not rendered yet
-- **Way round:** The clamp stands up in the gap at the rail's right. The screws go in from below. The carriage's threads are only 2.5 mm deep: use no longer screw.
+- **Picture:** required (the plate under the carriage, the clamp in the gap beside the rail; the belt's right strand between the clamp and the air tube's guide, under the guide's clip) — `img/A-14.5.png`, not rendered yet
+- **Way round:** The clamp stands up in the gap at the rail's right. The belt's other strand, outside the beam, goes between the clamp and the guide at the plate's corner: the guide's clip leans over it. As the plate comes up, press that strand toward the beam with a fingertip until it is past the clip. The screws go in from below. The carriage's threads are only 2.5 mm deep: use no longer screw.
 - **Do:** From below, drive the four screws through the plate into the carriage.
-- **Check:** The plate lies flat under the carriage, and the carriage rolls along the rail with it. Take the tape off the rail's ends.
+- **Check:** The plate lies flat under the carriage, and the carriage rolls along the rail with it. The right strand runs under the clip and touches neither clip nor guide. Take the tape off the rail's ends.
 - **If not:** If the plate stands off, a nut has come out of its pocket, or the belt lies between plate and carriage.
 
 ### Step 14.6 · Press two bearings onto the front pin against the belt
@@ -2432,13 +2432,13 @@ and anything from 105 to 120 Hz is good. Too slack, and the belt jumps teeth; to
 
 ### Step 14.8 · Screw the pick head under the mount plate
 
-- **Parts:** 1 × plunger spring (S-016), 2 × socket head screw M3 × 10 (F-003), 1 × socket head screw M2 × 10 (F-008)
-- **Tools:** hex keys 1.5 and 2.5 mm
-- **Picture:** required (the spring in the plunger's tube, its top end under the plate's boss; the three sunk holes in the cage's underside) — `img/A-14.8.png`, not rendered yet
-- **Way round:** Stand the spring in the plunger's narrow tube, at the front left. Its upper end goes into the hole under the plate's boss. The switch is at the back. Lead its two wires, side by side, up through the short slot at the plate's back left and straight on up past the beam's left edge: further back they would get under the home switch of step 14.9. The screws' heads go into the three sunk holes in the cage's underside: the M3 at the right, the M2 at the left. Start all three before you tighten any.
+- **Parts:** 1 × plunger spring (S-016), 2 × socket head screw M3 × 10 (F-003), 1 × socket head screw M2 × 10 (F-008), 1 × wire label (S-069)
+- **Tools:** hex keys 1.5 and 2.5 mm, fine marker
+- **Picture:** required (the spring in the plunger's tube, its top end under the plate's boss; the three sunk holes in the cage's underside; from the rear right: the switch's two wires out at the cage's back, round to the right and up through the hole in the guide) — `img/A-14.8.png`, not rendered yet
+- **Way round:** Stand the spring in the plunger's narrow tube, at the front left. Its upper end goes into the hole under the plate's boss. The switch is at the back. **Its two wires go in before the screws.** They leave the cage at the back left, through the opening in its rim behind the switch. Lead them one above the other along the cage's back to the right, and round its corner to the guide, the block at the plate's right rear corner. From below, push them one after the other up through the narrow hole in the guide's foot, and pull them through to the end. They come out just in front of the clip, outside the belt, and go on past the clip on its side toward the beam. No other way is free: at the left they would meet the home switch of step 14.9. Wrap a label `W13 PROBE-CUP` round both, near their free ends, as in step 0.8. The screws' heads go into the three sunk holes in the cage's underside: the M3 at the right, the M2 at the left. Start all three before you tighten any.
 - **Do:** From below, drive the three screws through the cage and the plate into the nuts.
-- **Check:** No gap shows between cage and plate on any side, and no head stands out of its hole. Push the cup up: it moves 4 mm and the spring pushes it back.
-- **If not:** If the cup does not come back, the spring has missed its hole: take the head down and start it again. If a screw finds no thread, its nut has come out of its pocket: take the plate off the carriage and lay it in again.
+- **Check:** No gap shows between cage and plate on any side, and no head stands out of its hole. The two wires lie against the cage's back; none is pinched under the plate, and none hangs below the cage. Push the cup up: it moves 4 mm and the spring pushes it back.
+- **If not:** If a wire does not go through the guide, twist its bare strands together and clean strings of plastic out of the hole; if somebody put a label on the pair, take it off first. If a wire is pinched or hangs down, loosen the three screws, lay it in the cage's opening and pull it up through the guide. If the cup does not come back, the spring has missed its hole: take the head down and start it again. If a screw finds no thread, its nut has come out of its pocket: take the plate off the carriage and lay it in again.
 
 **Now fit the reach's home switch.** The reach finds its zero by pulling the head back until a low ramp on the head's plate pushes the lever of this
 switch aside. The switch stands on edge in front of a thin upright wall with two level slots, at the left of the beam and just in front of the
@@ -2496,7 +2496,8 @@ without touching them. The belt stays in its channels, and nothing touches it bu
 **Whenever the beam's two screws have been loose, now or later, do the check of step 14.11 again.** The beam may then stand a little further to one side, and the
 head with it. If the check fails, set the switch again from step 14.10.
 
-Roll the wires of `W11` into a coil of their own. Tape it and the coil of `W12` on top of the beam, so that they ride along until chapter 16.
+Roll the wires of `W11` and those of `W13` into a coil each. Tape both and the coil of `W12` on top of the beam, so that they ride along until chapter 16. Before you tape
+that of `W13`, push the head to the front end and leave its wires a loose bow, so that the head can still slide.
 
 ## 15. Lift: carriage, lift screw and cap on the mast
 <!-- source: ADR-0016 Amendment 3 C7 item 8 (the order on the mast), C8 ("The coupler, the shaft and the lift screw's end", "Order"), Amendment 2 B2 and B5 (the mast cap); findings T-0318, T-0338, T-0357, T-0374, T-0147; piece mast_cap -->
@@ -2631,7 +2632,7 @@ the mast's cap.** Without the rail the cart bridge cannot carry a stalled lift t
 back of the beam. Nothing touches, the belt stays in its channels, and the bearings on the cap spin.
 
 ## 16. The small cable chain; the cables on the lift and over the cart
-<!-- source: ICD-02 section 4 (both loops, the way over the cart, the way on the lift, "What holds it", the lengths); findings T-0406, T-0422, T-0423, T-0445, T-0424 (the order), T-0443 (what holds the cables), T-0450; cad/parts/_loops.py, loop_arm.py, track_motor_mount.py cable_tab(), mast_loop_foot.py, reach_motor_mount.py, beam_root.py cable_post() and corner_slot(); lanes/elec/scripts/cable_runs.py WAY, LIFT_WAY, TO_HOMES, TO_Y_HOME; finding T-0442 (the three wires at the ear) -->
+<!-- source: ICD-02 section 4 (both loops, the way over the cart, the way on the lift, "What holds it", the lengths); findings T-0406, T-0422, T-0423, T-0445, T-0424 (the order), T-0443 (what holds the cables), T-0450; cad/parts/_loops.py, loop_arm.py, track_motor_mount.py cable_tab(), mast_loop_foot.py, reach_motor_mount.py, beam_root.py cable_post() and corner_slot(); lanes/elec/scripts/cable_runs.py WAY, LIFT_WAY, TO_HOMES, TO_Y_HOME; finding T-0442 (the three wires at the ear); the tube and W13 at the head and along the beam (steps 16.3, 16.4, 16.6, 16.7): findings T-0558, T-0586, T-0587, T-0588, cad/parts/_head_tube.py -->
 
 Parts for this chapter: 1 large cable chain, 1 small cable chain, 1 motor cable, 1 air tube, 11 cable ties, wire labels, polyimide tape. Tools: scissors, steel ruler, calipers, fine marker.
 
@@ -2662,6 +2663,8 @@ the cables go this way:
 
 | Stretch | Held by |
 | --- | --- |
+| at the pick head | the clip on the guide at the head's right rear corner; no tie |
+| along the beam, in one loop | nothing: the loop rolls as the head moves. `W13` is taped to the tube |
 | from the beam's rear end over the belt | one tie on the post of the root block, hung in step 14.2 |
 | over the reach motor's mount and down **in front of** the small chain | one tie round the mount's tab |
 | the two home switches' wires, from the post to the left | one tie through the slot in the root block's corner |
@@ -2670,7 +2673,7 @@ the cables go this way:
 | over the loop arm's foot, under the reach motor, and through the slot beside the arm | two ties in the arm's foot, hung in step 7.10 |
 | over the track rail and down to the large chain | two straps round the loop arm |
 
-`W11` and `W12` are already screwed on at their switches (steps 14.9 and 12.12): take their two coils off the beam and unroll them.
+`W11`, `W12` and `W13` are already screwed on at their switches (steps 14.9, 12.12 and 13.5): take their three coils off the beam and unroll them.
 
 ### Step 16.1 · Take the two chains down to 30 and 13 links
 
@@ -2692,22 +2695,22 @@ the cables go this way:
 - **Check:** The plug holds when you pull lightly.
 - **If not:** If it does not fit, do as in step 7.12.
 
-### Step 16.3 · Push the air tube into the pick head's fitting
+### Step 16.3 · Push the air tube into the pick head's fitting and its clip
 
 - **Parts:** 1 × air tube (S-011, 2.1 m cut from the roll)
-- **Tools:** scissors, steel ruler
-- **Picture:** none needed
-- **Way round:** Cut both ends square, and make sure that they are still round.
-- **Do:** Into the fitting at the pick head's right side, push the tube until it stops.
-- **Check:** Pull lightly: the tube does not come out. It leaves the head without a kink.
-- **If not:** If it comes out, press the fitting's collar in, pull the tube out, cut its end square again and push it in further.
+- **Tools:** scissors, steel ruler, fine marker
+- **Picture:** required (from the front right: the tube out of the fitting to the right, in one free bow up and to the rear, into the clip on top of the guide, and on over the beam; the two wires on the clip's side toward the beam; the mark at the clip's front end) — `img/A-16.3.png`, not rendered yet
+- **Way round:** Turn the lift up by its coupler until your hand fits under the head. Cut both ends of the tube square, and make sure that they are still round. Mark the tube 56 mm from one end, and push that end into the fitting at the head's right side until it stops. The clip is the open channel on top of the guide, at the head's right rear corner. The tube goes there in one free bow, to the right, up and to the rear, and on past the clip to the left over the beam. **A bow that is too short holds the plunger up, so its length is set by feel.** You do not see the plunger hang at the top: it comes down, but stops a fraction of a millimetre too high. The sign is this: pull it down by a peel post, lightly, and let go; if it springs up again, the bow holds it. Lay the tube on top of the clip with the mark at the clip's front end, and hold it there with a fingertip. Draw it back a little at a time, and pull the post after each time, until the plunger just begins to spring up. From there, give 0.5 mm back: the mark should now stand within about a millimetre of the clip's front end `[derived from assumed: 42.7 mm of free bow by calculation, findings T-0586 and T-0588; settled by B-002]`. Keep the two wires of `W13` on the side toward the beam.
+- **Do:** With the bow set, press the tube from above into the clip until it lies on the channel's floor.
+- **Check:** Push the cup up as far as it goes and let it go, five times. Each time the plunger falls by itself, with no help, until it rests in the cage: a light pull down on a peel post brings it no lower, and it does not spring up when you let go. The bow touches neither the cage nor the belt and has no kink. Pull lightly at the fitting and behind the clip: the tube does not slide.
+- **If not:** If the plunger springs up after the pull, or stays higher still, the bow is too short: lift the tube out of the clip, give it 0.5 mm more and press it in again. Give no more than it needs, because a longer bow presses the cup harder onto the cards. If the tube comes out of the fitting, press the fitting's collar in, pull the tube out, cut its end square, mark it again and push it in further. If it does not stay in the clip, clean strings of plastic out of the channel; if that does not help, print a new mount plate `[assumed remedy; no clip has been printed; settled by B-002]`.
 
 ### Step 16.4 · Press the lift's cables and the tube into the small chain
 
 - **Parts:** none
 - **Tools:** steel ruler, calipers
 - **Picture:** required (the chain's outer side with the slits; the tube at one side, the ten wires beside it; what hangs out at the lift end) — `img/A-16.4.png`, not rendered yet
-- **Way round:** The chain starts at the thin tongue at the right of the reach motor, its mouth down. Leave this much free above that end: 450 mm of the tube and of `W13`, measured from the pick head; 400 mm of `W11` and `W12`, from their switches; 90 mm of `W05`, from its motor, round behind it. The tube goes in first, the ten wires after it, side by side and not twisted.
+- **Way round:** The chain starts at the thin tongue at the right of the reach motor, its mouth down. Leave this much free above that end: 530 mm of the tube, measured from the head's fitting, and 570 mm of `W13`, from its switch; 400 mm of `W11` and `W12`, from their switches; 90 mm of `W05`, from its motor, round behind it. The tube goes in first, the ten wires after it, side by side and not twisted.
 - **Do:** From the chain's lift end on, press the tube and each wire through the slits into all 13 links.
 - **Check:** Every link holds one tube and ten wires. Bend the chain: the wires slide in it. The tube, `W11`, `W12` and `W13` hang out at the lift end in one bunch, `W05` beside them.
 - **If not:** If the wires jam, measure one wire of `W05`: up to about 1.5 mm across, all ten fit. `OPEN`: how one wire is left out if they are thicker → `elec` (ICD-02 section 4 names which one)
@@ -2722,25 +2725,37 @@ the cables go this way:
 - **Check:** The end link does not slide or turn on the tongue. `W05` goes back under the tongue and round behind its motor, and is not tight. Cut the ties' tails off.
 - **If not:** If the chain bends to the left, it is on back to front: cut the ties and turn it round.
 
+**The loop on the beam.** The tube and `W13` are not tied to the beam: they lie on top of it in one long loop, which rolls along as the head moves. Lay it
+before you close the ties of the next two steps, with the head pushed to the front end of the beam:
+
+- From the clip the tube goes round to the left onto the beam, and forward along its **right** side. This side moves with the head.
+- Just behind the beam's front tip it turns round to the left in one round bend, about 25 mm across, and comes back along the **left** side. This side
+  lies still. The bend ends about a millimetre behind the tip, and never stands out over it.
+- Behind the head it crosses to the right, between the beam's two screws, and leaves the beam over its right edge, onto the post of step 16.7.
+- `W13` lies along the tube on the outside of the loop, its two wires one above the other: no higher than the tube. At about five places along the
+  loop, wrap one turn of tape round tube and wires, not tight, its ends meeting beside the wires. On top of the tube there is no room for a second turn.
+
+`[derived from assumed: cad/parts/_head_tube.py for the loop's way; that it rolls without being held down, and the tape's places, are guesses; settled by the first build]`
+
 ### Step 16.6 · Tie the tube and six wires to the tab of the reach motor's mount
 
 - **Parts:** 1 × cable tie (S-076)
 - **Tools:** scissors
 - **Picture:** required (from the front right: the tube and the wires out of the chain's mouth, round to the front, up in front of the chain, and to the left over the tab; the tie in the tab's two nicks) — `img/A-16.6.png`, not rendered yet
-- **Way round:** The tab is the short ledge at the front right of the mount's plate, in front of the chain. The tube, `W11`, `W12` and `W13` come down out of the chain, make a round bend to the right and forward, go up **in front of** the chain, and turn left over the tab and the plate. Never lead them up behind the motor: the top guide rail comes there. `W11` and `W12` end at switches that are already fixed: lay them along their way first, over the post and behind the beam's rear end as in steps 16.7 and 16.8, and push what is over back into the chain. Push the tie's end down between tab and chain, forward under the tab and up at its front, its head on top.
+- **Way round:** The tab is the short ledge at the front right of the mount's plate, in front of the chain. The tube, `W11`, `W12` and `W13` come down out of the chain, make a round bend to the right and forward, go up **in front of** the chain, and turn left over the tab and the plate. Never lead them up behind the motor: the top guide rail comes there. All of them are already fixed at their other ends, so lay them along their way first: the tube and `W13` over the post and in their loop on the beam, as said above; `W11` and `W12` over the post and behind the beam's rear end, as in steps 16.7 and 16.8. Push what is over back into the chain. Push the tie's end down between tab and chain, forward under the tab and up at its front, its head on top.
 - **Do:** Round the tab, the tube and the six wires, pull the tie tight in the tab's two nicks.
 - **Check:** The tube makes round bends under the chain and up to the tab, with no kink. In front of the tab nothing stands out but the flat strap in its nick. Cut the tail off.
 - **If not:** If the head sits at the front, turn the tie until it is on top: the bins stand 2 mm in front of the tab. If the tube kinks, push a little more of it back out of the chain.
 
 ### Step 16.7 · Tie the tube and six wires to the post between the belt's strands
 
-- **Parts:** none
+- **Parts:** polyimide tape (S-085)
 - **Tools:** scissors
-- **Picture:** required (from above: from the tab to the left, over the belt's front strand, across the post; the tube and `W13` on along the beam, the other four wires behind its end) — `img/A-16.7.png`, not rendered yet
-- **Way round:** The post stands between the belt's two strands, right of the beam, and holds the open tie of step 14.2. From the tab, the tube and the wires go left and up over the belt's front strand onto the post: side by side, the wires two high beside the tube, no higher than the tube. The tube and `W13` go on onto the beam and forward to the head in a loose bow. Set the bow with the head at the front end of the beam before you pull.
+- **Picture:** required (from above: from the tab to the left, over the belt's front strand, across the post; the tube and `W13` on between the beam's two screws to its left side, forward, round behind the tip and back along the right side into the clip; the other four wires behind the beam's end) — `img/A-16.7.png`, not rendered yet
+- **Way round:** The post stands between the belt's two strands, right of the beam, and holds the open tie of step 14.2. From the tab, the tube and the wires go left and up over the belt's front strand onto the post: side by side, the wires two high beside the tube, no higher than the tube. The tube and `W13` go on onto the beam, between its two screws and into their loop. With the head at the front end, look once more that the loop's bend stands just behind the beam's tip, and that the tape of the loop is on, before you pull.
 - **Do:** On top of the post, close the tie over the tube and the wires and pull it tight.
-- **Check:** The tie's head sits beside the cables, above the belt, not on top of them. Nothing touches the belt when you push the head to the back and to the front, and nothing pulls tight. Cut the tail off.
-- **If not:** If the bow pulls tight, cut this tie and the one at the tab, and give it more from the chain. A new tie goes through the post's window from the front, with the belt pressed aside by a fingertip. If the cables lie on the belt, they hang between tab and post: pull them straight.
+- **Check:** The tie's head sits beside the cables, above the belt, not on top of them. Push the head slowly to the back and to the front: the loop rolls along on the beam, hangs over neither its tip nor its sides, touches neither the belt nor a screw's head, and nothing pulls tight. With the head at the front and again at the back, push the cup up and let it go: the plunger still falls by itself, all the way, and does not spring up after a light pull at a peel post, as in step 16.3. Cut the tail off.
+- **If not:** If the loop pulls tight, cut this tie and the one at the tab, and give it more from the chain. If it stands out over the beam's tip, do the same and push some back. If the plunger no longer comes down all the way, the tube has moved in the clip: set the bow again as in step 16.3. A new tie goes through the post's window from the front, with the belt pressed aside by a fingertip. If the cables lie on the belt, they hang between tab and post: pull them straight.
 
 ### Step 16.8 · Tie the home switches' four wires to the root block's corner
 
@@ -2794,7 +2809,7 @@ the cables go this way:
 - **Check:** Over the rail nothing stands higher than the bases' rim. No cable lies under the rail.
 - **If not:** If a strap's head stands above the arm, turn it to the arm's side: a bin comes over it later. If a cable stands higher than the rim, two wires lie across each other: lay them flat.
 
-**Chapter check.** Follow the tube from the head to the loop arm: it is tied at the post, at the tab, at both ends of the small chain, behind the
+**Chapter check.** Follow the tube from the head to the loop arm: it sits in the clip at the head, lies in its loop on the beam, and is tied at the post, at the tab, at both ends of the small chain, behind the
 foot, twice behind the track motor, twice on the arm's foot and twice on the arm. Pull lightly between each two ties: nothing slides. Turn the lift up
 and down once by hand: the cables in front of the small chain ride with it and rub on nothing.
 
@@ -2893,11 +2908,11 @@ The adapter stays unplugged. **Never plug a motor in or out while the board has 
 
 - **Parts:** none
 - **Tools:** scissors
-- **Picture:** required (the tube from the chain's mouth round to the tee on the board deck) — `img/A-17.9.png`, not rendered yet
-- **Way round:** Any of the tee's three openings will do. Shorten the tube until it reaches the tee in one round bend, and cut the end square.
+- **Picture:** required (the tube from the chain's mouth round to the right-hand opening of the tee on the board deck) — `img/A-17.9.png`, not rendered yet
+- **Way round:** The tube goes into the tee's right-hand opening, the one toward the chain. The left one, toward the valve, and the one on top stay free for the other two tubes. Shorten the tube until it reaches the tee in one round bend, and cut the end square.
 - **Do:** On the board deck, push the tube's free end into the tee until it stops.
 - **Check:** Pull lightly: the tube holds. It has no kink between the chain and the tee.
-- **If not:** As in step 16.3.
+- **If not:** If it comes out, press the tee's collar in, pull the tube out, cut its end square again and push it in further.
 
 ### Step 17.10 · Tie the motor cables' spare length to its three saddles
 
