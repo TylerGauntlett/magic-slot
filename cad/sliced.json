@@ -361,12 +361,33 @@
    "stl_sha256": "7fd7cbb343687349ebe4828db6182bf8458ad1bd182ab293d9687973abad849d",
    "volume_mm3": 56414.26
   },
-  "rig_pocket": {
-   "g": 46.72,
-   "min": 90.9,
+  "rig_lip_0": {
+   "g": 2.71,
+   "min": 33.9,
    "plates": 1,
-   "stl_sha256": "8723ffdc93a9b6af11c07d61a409490b4bb37c2ad9dbf8f87256d51ee8b31091",
-   "volume_mm3": 59953.64
+   "stl_sha256": "9f81b6417fafe15dc2bc4c9850ac813fa22c88b177fa90c2fbb4cd9744bdce6f",
+   "volume_mm3": 2942.92
+  },
+  "rig_lip_0_5": {
+   "g": 2.67,
+   "min": 34.0,
+   "plates": 1,
+   "stl_sha256": "462a7ca8c2b15f896b03460cf9cf50be44695ac59884e69a89801ec2ae349ba2",
+   "volume_mm3": 2939.71
+  },
+  "rig_lip_1": {
+   "g": 2.66,
+   "min": 34.0,
+   "plates": 1,
+   "stl_sha256": "95bfca42ea5453c4e7d4653bcc79565071e57da69d8d53768a4449c4db0be106",
+   "volume_mm3": 2945.16
+  },
+  "rig_pocket": {
+   "g": 44.71,
+   "min": 89.3,
+   "plates": 1,
+   "stl_sha256": "f922697941a68e57b2b2f34d4db4bc713cce1579e8ca1815308699586a26d114",
+   "volume_mm3": 56958.26
   },
   "screen_frame": {
    "g": 65.67,
@@ -428,10 +449,13 @@
    "plates": 1
   },
   "B7": {
-   "g": 113.47,
-   "min": 235.0,
+   "g": 125.16,
+   "min": 268.8,
    "pieces": {
     "rig_handle": 1,
+    "rig_lip_0": 2,
+    "rig_lip_0_5": 2,
+    "rig_lip_1": 2,
     "rig_pocket": 2
    },
    "plates": 1

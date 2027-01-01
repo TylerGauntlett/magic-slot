@@ -2,8 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0486: B-007 step 3.4 (TH-F14) gets one line, no new mark: whenever `track_slips` has gone up or a `HOME` failed on X, pull the 24 V plug and push the cart by hand one column each way; → see `lanes/mech/findings/T-0486.md`
-- from T-0506: OP-9 leans on `cad / build` for the spools, because `print_plan_problems` still reads only that each piece has a row; → see `lanes/bom/findings/T-0506.md`
 - from T-0493: B-002's held-cart row can check the one assumption under this: pick from a pile with the cart 1.25 mm off and look whether the card hangs 1.25 mm off the cup or whether the cup drags the pile → see `lanes/sim/findings/T-0493.md`
 - from T-0494: B-002's held cart settles `_TRACK.look_every` (5, `[assumed]`) as well as `HOME_EVERY` → see `lanes/fw/findings/T-0494.md`
 - from T-0516: no calibration touch comes down on a pile any more, so B-002 step 11c and TH-P22 have nothing left to stand for. → see `lanes/sim/findings/T-0516.md`
@@ -62,3 +60,5 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0569: B-002 step 58 and B-007 step 4.3 name 100 cards and every 5th level change as the values they settle; → see `lanes/app/findings/T-0569.md`
 - from T-0572: B-006's "Print time: **not sliced**, up to about 11 to 18 hours a base" can be the plan's own figures: `bin_base_board` 279 g and 8 h 13, `bin_base` 275 g and 8 h 00. **Done at review.** → see `lanes/cad/findings/T-0572.md`
 - from T-0605: T-0606 can send the reader of B-002 step 18 to "Tube or silicone link at the head" in chapter 16 of the assembly guide; → see `lanes/docs/findings/T-0605.md`
+- from T-0575: nothing to measure; → see `lanes/app/findings/T-0575.md`
+- from T-0579: B-002's printed-parts text, P-006's row and steps 5 and 8 now name the inserts and say that both pockets get the same one. → see `lanes/cad/findings/T-0579.md`

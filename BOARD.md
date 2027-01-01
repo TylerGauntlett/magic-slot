@@ -23,17 +23,10 @@ Gates ticked: G0, G1, G2
 
 ## Ready
 
-- `T-0600` [cad] P2 — Draw the pick head with a short barb fitting and a silicone link, or show what stops it, before the mount plate is sliced
-- `T-0564` [demo] P3 — Set the page's fixed tubes against cad's solids in CI, so a tube through a printed wall turns a check red
-- `T-0566` [cad] P3 — Read the pump's own dimensional drawing in the maker's catalogue, and correct the ports drawn from its sister pump
-- `T-0567` [sys] P3 — Let OP-6's line say what the clearance pass rests on, now that the sweep takes the bought parts as bought
-- `T-0568` [cad] P3 — Draw P-007, the pick rig's hand handle, with the face that stops the plunger, and say so in B-002
-- `T-0569` [app] P3 — Let a long job HOME every 100 cards, not 50, and count the look at the track in a list's estimated time
-- `T-0574` [qa] P3 — Bring B-006 in line with the plug's pocket as drawn, and have the first joint frame's three bars looked at
-- `T-0575` [app] P3 — Find out what the tower's browser asks www.google.com for at its start, and switch it off
-- `T-0576` [qa] P3 — Hold the calibration's minutes in ICD-04, the state machine page and the user manual to ICD-03, by the same check
+- `T-0570` [qa] P2 — Read the three guides cold, as the order point's OP-11 asks, and write down what a first builder would miss
 - `T-0578` [qa] P3 — Have B-002 try the machine's 0.5 mm separator lip once even when the picks without a lip all passed
 - `T-0579` [cad] P3 — Draw P-006, the pick rig's lip inserts, with a seat for them in the test pocket's wall
+- `T-0580` [cad] P3 — Draw P-008 and P-010, the bracket and the column parts of B-002's lift rig, or split them
 - `T-0582` [sys] P3 — Have `lock.py capacity` say when the card data's pin is behind the newest index
 - `T-0583` [app] P3 — Name the user manual by its title and chapter in the app's stop messages
 - `T-0584` [sys] P3 — Have `board` fail when a file still holds a merge conflict's marker lines
@@ -50,6 +43,8 @@ Gates ticked: G0, G1, G2
 - `T-0604` [demo] P3 — Start the pump's and the valve's wires on the page at the board sockets they go into
 - `T-0607` [mech] P3 — Bring section_check.py's stale rows in line: the air tube's length from cable_runs.py, and no `ok` beside "does NOT fit"
 - `T-0608` [sim] P3 — Give the simulated machine's camera a lens position, so sim e2e and the playground run the calibration's focus sweep
+- `T-0609` [demo] P3 — Put the fixed air tubes into the collision sweep as things that stand, so a moving part that meets one is red
+- `T-0611` [sim] P3 — Let the sweep's own test take an owned misfit of a bought part as "OP-6 not met", so that an entry in KNOWN does not turn collide red
 
 ## F0
 
@@ -597,23 +592,23 @@ Gates ticked: G0, G1, G2
 | [T-0561](tasks/T-0561-round-the-printed-racks-roots.md) | cad | done |  | Round the roots of the printed rack's teeth, before the machine's bases are printed |
 | [T-0562](tasks/T-0562-open-the-board-decks-ribs-for-the-valves-tubes.md) | cad | done |  | Open the board deck's two ribs for the valve's tubes and give its fittings room, before the deck is printed |
 | [T-0563](tasks/T-0563-draw-the-cups-fitting-and-the-tee-as-the-round-type.md) | demo | done |  | Draw the cup's fitting and the tee as SMC's round type, which is the type on the order |
-| [T-0564](tasks/T-0564-set-the-fixed-tubes-against-cads-solids.md) | demo | ready |  | Set the page's fixed tubes against cad's solids in CI, so a tube through a printed wall turns a check red |
+| [T-0564](tasks/T-0564-set-the-fixed-tubes-against-cads-solids.md) | demo | done |  | Set the page's fixed tubes against cad's solids in CI, so a tube through a printed wall turns a check red |
 | [T-0565](tasks/T-0565-put-a-resistor-for-the-pumps-speed-wire-on-the-order.md) | bom | done |  | Put a 10 kΩ resistor for the pump's speed wire into the register, before the one order |
-| [T-0566](tasks/T-0566-read-the-pumps-own-dimensional-drawing.md) | cad | ready |  | Read the pump's own dimensional drawing in the maker's catalogue, and correct the ports drawn from its sister pump |
-| [T-0567](tasks/T-0567-let-op-6-say-what-the-clearance-pass-rests-on.md) | sys | ready |  | Let OP-6's line say what the clearance pass rests on, now that the sweep takes the bought parts as bought |
-| [T-0568](tasks/T-0568-draw-the-pick-rigs-handle-with-the-stop-face.md) | cad | ready |  | Draw P-007, the pick rig's hand handle, with the face that stops the plunger, and say so in B-002 |
-| [T-0569](tasks/T-0569-home-every-100-cards-and-count-the-look-in-the-estimate.md) | app | ready |  | Let a long job HOME every 100 cards, not 50, and count the look at the track in a list's estimated time |
-| [T-0570](tasks/T-0570-read-the-three-guides-cold-for-the-order-point.md) | qa | todo | waits on T-0600 | Read the three guides cold, as the order point's OP-11 asks, and write down what a first builder would miss |
+| [T-0566](tasks/T-0566-read-the-pumps-own-dimensional-drawing.md) | cad | done |  | Read the pump's own dimensional drawing in the maker's catalogue, and correct the ports drawn from its sister pump |
+| [T-0567](tasks/T-0567-let-op-6-say-what-the-clearance-pass-rests-on.md) | sys | done |  | Let OP-6's line say what the clearance pass rests on, now that the sweep takes the bought parts as bought |
+| [T-0568](tasks/T-0568-draw-the-pick-rigs-handle-with-the-stop-face.md) | cad | done |  | Draw P-007, the pick rig's hand handle, with the face that stops the plunger, and say so in B-002 |
+| [T-0569](tasks/T-0569-home-every-100-cards-and-count-the-look-in-the-estimate.md) | app | done |  | Let a long job HOME every 100 cards, not 50, and count the look at the track in a list's estimated time |
+| [T-0570](tasks/T-0570-read-the-three-guides-cold-for-the-order-point.md) | qa | ready |  | Read the three guides cold, as the order point's OP-11 asks, and write down what a first builder would miss |
 | [T-0571](tasks/T-0571-publish-and-pin-the-guide-pages-as-the-last-change.md) | fw | todo | waits on T-0570 | Publish the guide pages once more and pin them for the Pi, as the last change before the order point |
-| [T-0572](tasks/T-0572-take-the-slicers-figures-over-before-the-order-point.md) | cad | todo | waits on T-0600 | Take the slicer's grams and minutes over for every piece changed since 2026-12-29, once the last printed piece has changed |
+| [T-0572](tasks/T-0572-take-the-slicers-figures-over-before-the-order-point.md) | cad | done |  | Take the slicer's grams and minutes over for every piece changed since 2026-12-29, once the last printed piece has changed |
 | [T-0573](tasks/T-0573-close-the-guides-opens-on-the-cover-sensors-wires-in-the-bases.md) | docs | done |  | Say in both guides how the cover sensors' wires lie in the bases and how the plug goes into the post's foot |
-| [T-0574](tasks/T-0574-bring-b-006-in-line-with-the-drawn-plugs-pocket.md) | qa | ready |  | Bring B-006 in line with the plug's pocket as drawn, and have the first joint frame's three bars looked at |
-| [T-0575](tasks/T-0575-find-what-the-towers-browser-asks-google-for.md) | app | ready |  | Find out what the tower's browser asks www.google.com for at its start, and switch it off |
-| [T-0576](tasks/T-0576-hold-the-calibrations-minutes-in-the-manual-and-icd-04.md) | qa | ready |  | Hold the calibration's minutes in ICD-04, the state machine page and the user manual to ICD-03, by the same check |
+| [T-0574](tasks/T-0574-bring-b-006-in-line-with-the-drawn-plugs-pocket.md) | qa | done |  | Bring B-006 in line with the plug's pocket as drawn, and have the first joint frame's three bars looked at |
+| [T-0575](tasks/T-0575-find-what-the-towers-browser-asks-google-for.md) | app | done |  | Find out what the tower's browser asks www.google.com for at its start, and switch it off |
+| [T-0576](tasks/T-0576-hold-the-calibrations-minutes-in-the-manual-and-icd-04.md) | qa | done |  | Hold the calibration's minutes in ICD-04, the state machine page and the user manual to ICD-03, by the same check |
 | [T-0577](tasks/T-0577-give-the-cad-build-job-room-under-its-time-limit.md) | sys | done |  | Give the job `cad / build` room under its 35 minute limit again |
 | [T-0578](tasks/T-0578-try-the-machines-lip-in-b-002-whatever-the-first-picks-gave.md) | qa | ready |  | Have B-002 try the machine's 0.5 mm separator lip once even when the picks without a lip all passed |
 | [T-0579](tasks/T-0579-draw-the-pick-rigs-lip-inserts-and-their-seat.md) | cad | ready |  | Draw P-006, the pick rig's lip inserts, with a seat for them in the test pocket's wall |
-| [T-0580](tasks/T-0580-draw-the-pick-rigs-column-and-bracket.md) | cad | todo | waits on T-0568 | Draw P-008 and P-010, the bracket and the column parts of B-002's lift rig, or split them |
+| [T-0580](tasks/T-0580-draw-the-pick-rigs-column-and-bracket.md) | cad | ready |  | Draw P-008 and P-010, the bracket and the column parts of B-002's lift rig, or split them |
 | [T-0581](tasks/T-0581-settle-how-the-cover-loops-thin-wire-goes-into-a-lever-connector.md) | elec | done |  | Settle how the cover loop's 28 AWG wire goes into a lever connector, and take its way round the deck wall into cable_runs.py |
 | [T-0582](tasks/T-0582-have-capacity-say-when-the-card-datas-pin-is-behind.md) | sys | ready |  | Have `lock.py capacity` say when the card data's pin is behind the newest index |
 | [T-0583](tasks/T-0583-name-the-user-manual-by-its-title-and-chapter-in-the-apps-messages.md) | app | ready |  | Name the user manual by its title and chapter in the app's stop messages |
@@ -633,14 +628,18 @@ Gates ticked: G0, G1, G2
 | [T-0597](tasks/T-0597-have-b-007-read-the-lens-position-the-calibration-found.md) | qa | ready |  | Have B-007 read what lens position the camera's calibration found, and how long it took |
 | [T-0598](tasks/T-0598-build-the-whole-machine-once-for-all-of-cads-tests.md) | cad | ready |  | Build the whole machine once for all of cad's tests, so that `cad / build` stops growing |
 | [T-0599](tasks/T-0599-print-three-rack-teeth-and-hang-weights-from-one.md) | cad | ready |  | Draw a coupon of three rack teeth and a bench step that hangs weights from one, so the tooth can be tried before the pinion is ordered |
-| [T-0600](tasks/T-0600-draw-the-head-with-a-barb-fitting-and-a-silicone-link.md) | cad | ready |  | Draw the pick head with a short barb fitting and a silicone link, or show what stops it, before the mount plate is sliced |
+| [T-0600](tasks/T-0600-draw-the-head-with-a-barb-fitting-and-a-silicone-link.md) | cad | done |  | Draw the pick head with a short barb fitting and a silicone link, or show what stops it, before the mount plate is sliced |
 | [T-0601](tasks/T-0601-let-the-install-get-past-a-git-lock-left-by-a-power-cut.md) | fw | ready |  | Let install.sh get past a git lock that a power cut or a stop left in Klipper's or Moonraker's folder |
 | [T-0602](tasks/T-0602-give-the-lights-24-v-pair-a-cut-length.md) | elec | ready |  | Give the lights' 24 V pair (W08) a cut length from its drawn way, so the guide can tell the builder where to cut |
 | [T-0603](tasks/T-0603-give-fw-boards-apt-get-a-time-limit-and-a-second-try.md) | fw | ready |  | Give fw-board's apt-get a time limit and a second try, so a package mirror that hangs does not cancel the order point's check |
 | [T-0604](tasks/T-0604-start-the-pumps-and-valves-wires-at-the-boards-sockets.md) | demo | ready |  | Start the pump's and the valve's wires on the page at the board sockets they go into |
-| [T-0606](tasks/T-0606-bring-b-002-step-18-to-the-head-with-the-sloped-clip.md) | qa | todo | waits on T-0600 | Bring B-002 step 18 to the head with the sloped clip and its barb link, once T-0600 is merged |
+| [T-0605](tasks/T-0605-set-the-tubes-mark-at-the-pick-head-to-53-mm.md) | docs | done |  | Bring the assembly guide's step at the pick head in line with the sloped clip, and name what to do if B-002 chose the silicone link |
+| [T-0606](tasks/T-0606-bring-b-002-step-18-to-the-head-with-the-sloped-clip.md) | qa | done |  | Bring B-002 step 18 to the head with the sloped clip and its barb link, once T-0600 is merged |
 | [T-0607](tasks/T-0607-bring-section-checks-stale-rows-in-line.md) | mech | ready |  | Bring section_check.py's stale rows in line: the air tube's length from cable_runs.py, and no `ok` beside "does NOT fit" |
 | [T-0608](tasks/T-0608-give-the-simulated-camera-a-lens.md) | sim | ready |  | Give the simulated machine's camera a lens position, so sim e2e and the playground run the calibration's focus sweep |
+| [T-0609](tasks/T-0609-sweep-the-moving-parts-against-the-fixed-tubes.md) | demo | ready |  | Put the fixed air tubes into the collision sweep as things that stand, so a moving part that meets one is red |
+| [T-0610](tasks/T-0610-redraw-the-fixed-wires-that-run-through-a-printed-piece.md) | demo | todo | waits on T-0604 | Redraw the fixed wires that the page draws through a printed piece, and hold the fixed wires' ways in CI |
+| [T-0611](tasks/T-0611-let-the-sweeps-own-test-take-an-owned-misfit-as-not-met.md) | sim | ready |  | Let the sweep's own test take an owned misfit of a bought part as "OP-6 not met", so that an entry in KNOWN does not turn collide red |
 
 ## F2
 

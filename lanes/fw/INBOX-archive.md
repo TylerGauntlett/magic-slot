@@ -140,3 +140,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0162: the guide has the reader pick the newest Raspberry Pi OS Lite in Imager's list, not `PIOS_IMAGE`; → see `lanes/docs/findings/T-0162.md`
 - from T-0344: sets `run_current` from that. → see `lanes/qa/findings/T-0344.md`
 - from T-0172: ADR-0027 says the motors hold while a column goes on; → see `lanes/docs/findings/T-0172.md`
+- from T-0173: `fw-board` and `fw-pi-install` are must-be-green for every pull request that starts them; → see `lanes/sys/findings/T-0173.md`

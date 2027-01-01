@@ -80,14 +80,15 @@ def _cavity():
     return straight + flare
 
 
-def _lip():
-    """Separator lip on the rear (+Y) wall of a pocket centred on the origin.
+def _lip(overhang=LIP_OVERHANG):
+    """Separator lip on the rear (+Y) wall of a pocket centred on the origin; the machine's, unless a bench part asks for another overhang (T-0579).
 
     A wedge: its top carries the lead-in slope on down past the throat, so a card sliding down the lead-in cannot
     come to rest on it; its underside is flat, which is the edge that scrapes a second card off.
     """
     wall = POCKET_L / 2
-    profile = Polygon((wall, THROAT_Z), (wall - LIP_OVERHANG, THROAT_Z - LIP_T), (wall, THROAT_Z - LIP_T), align=None)
+    under = THROAT_Z - overhang / math.tan(math.radians(LEAD_ANGLE_DEG))
+    profile = Polygon((wall, THROAT_Z), (wall - overhang, under), (wall, under), align=None)
     return extrude(Plane.YZ * profile, LIP_W / 2, both=True)
 
 

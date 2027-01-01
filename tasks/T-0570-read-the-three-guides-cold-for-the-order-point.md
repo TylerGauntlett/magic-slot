@@ -3,13 +3,13 @@ id: T-0570
 title: Read the three guides cold, as the order point's OP-11 asks, and write down what a first builder would miss
 lane: qa
 phase: F1
-status: todo
+status: done
 priority: 2
 model: opus
 depends_on: [T-0309, T-0523, T-0549, T-0550, T-0551, T-0565, T-0573, T-0581, T-0585, T-0588, T-0591, T-0600, T-0605]
 needs: none
 outputs: [lanes/qa/findings/T-0570.md]
-claimed_by:
+claimed_by: R-20270101-1520-worker-T-0570
 ---
 
 ## Goal
@@ -24,10 +24,10 @@ OP-11 of the order point is read by hand: the three guides cover every part, and
 
 ## Acceptance criteria
 
-- [ ] The read is done at one named commit of `main`, by the procedure, and the finding lists every part, tool, step or reading a builder with only `release/` would miss, each with the guide and step.
-- [ ] A fault that is one sentence in a guide is corrected in this pull request (`guide pages` and `release checks` pass); anything larger is a proposed task with its lane.
-- [ ] The finding says in one line whether OP-11 is met at that commit, and what would unmeet it.
-- [ ] Finding with evidence tags, Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
+- [x] The read is done at one named commit of `main`, by the procedure, and the finding lists every part, tool, step or reading a builder with only `release/` would miss, each with the guide and step.
+- [x] A fault that is one sentence in a guide is corrected in this pull request (`guide pages` and `release checks` pass); anything larger is a proposed task with its lane.
+- [x] The finding says in one line whether OP-11 is met at that commit, and what would unmeet it.
+- [x] Finding with evidence tags, Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
 
 ## Out of scope
 
