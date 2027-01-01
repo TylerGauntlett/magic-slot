@@ -404,6 +404,9 @@ is in [`human/calls/CALLS.md`](calls/CALLS.md).
 | **C-2722** | When the plug is tried in the real pocket (T-0574) | On the first frame, with the spare lead, before the other two frames are printed | Print all three together and find out while building | None; the step can be skipped |
 | **C-2723** | `SETUP.md`, a copy the task did not name (T-0576) | Held as well: the same sentence as the manual's, so a new search would have left the two guides apart | Only the three pages named | Delete one entry |
 | **C-2724** | Whether to correct the three figures in bom's report and the "not sliced" line of B-006 here (T-0572) | Left to their lanes, named above: they are outside this task's files and nothing that is bought or printed depends on them (the reviewer then corrected both pages before the merge) | Edit both pages in this pull request | A few words in two files |
+| **C-2725** | Where the link's four steps stand (T-0605) | In chapter 16's introduction, before step 16.1, because the chapter already has its 12 steps | A lettered step 16.3a: over the limit of 12 | Moving one block of text |
+| **C-2726** | What a builder without a B-002 result builds (T-0605) | The 4 mm tube, as T-0600 chose, though by calculation only the link passes | The link: its hold on the barb and its bend under vacuum are untested | A few sentences; no reprint |
+| **C-2727** | The check for the link (T-0605) | The plunger's fall and a light pull at the three joints; the length is set by the cut, not by feel | Setting it by feel like the tube: the link pushes too little to feel it | One paragraph |
 
 <!-- calls:previous -->
 The run before: C-2658 to C-2702, in [`human/calls/CALLS.md`](calls/CALLS.md).
