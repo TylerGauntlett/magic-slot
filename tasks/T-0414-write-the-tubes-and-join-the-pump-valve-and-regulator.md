@@ -6,7 +6,7 @@ phase: F1
 status: todo
 priority: 3
 model: opus
-depends_on: [T-0399, T-0400]
+depends_on: [T-0399, T-0400, T-0602]
 needs: bench:B-002
 outputs: [release/guide/ASSEMBLY.md, lanes/docs/findings/T-0414.md]
 claimed_by:
@@ -72,3 +72,7 @@ pump's own wires and never on a ground of the board. ICD-02 section 8, "The pump
 ## Amendment (R-20261230-1704-synthesizer, 2026-12-30)
 
 From T-0562 (merged, #793): the board deck's two ribs beside the valve are open where the tubes pass, so both tubes are laid into those openings from above. T-0555's "each fitting ends with a flat of its nut level with the valve's underside" no longer applies: a shallow pocket lies under each nut and it may stop at any angle. From T-0541 (#777): the valve stands on two screws (F-029) driven up from below; step 4.2 already says so.
+
+## Amendment (R-20270101-0303-reviewer, 2027-01-01)
+
+From T-0560 (#854): the page shows `W08` from the board's FAN1 by the floor wire lane to the regulator's left end and `W09` from its right end to the two lever connectors. The cut length of `W08`'s 18 AWG pair comes from T-0602, which this task waits for now.

@@ -2708,3 +2708,6 @@ Smaller calls, each cheap to reverse; the finding named has the alternative and 
 | **C-2684** | A lock that is there when 8a begins and that no git holds (T-0553) | The test fails and names it | Remove it and go on; that would hide the next fault of this kind | One line |
 | **C-2685** | The same leftover on a real Pi (T-0553) | A task of its own; `install.sh` untouched here, since it is not what leaves the lock | Handle it in this pull request | None: the task stands by itself |
 | **C-2686** | The repeat and its control (T-0553) | Kept in the test behind an input nobody has to set | Removed after use | Delete one branch of the script and one step |
+| **C-2687** | One run with two parts, or two (T-0560) | Two, so a click names the 24 V or the 5 V wire | One line that runs on through the regulator's case | Join two entries in `demo/components.json` |
+| **C-2688** | `W08`'s way to the left end (T-0560) | Port, then the floor wire lane over `W01` and `W10`, as ICD-02 section 7 says | Straight over the top of the regulator, about 60 mm shorter, where it lies on the case | The run's points, and the cut length once it is written |
+| **C-2689** | Where `W08` starts (T-0560) | At the FAN1 socket of the board's model; the old run began at the board's left edge | Leave the old start | One point |
