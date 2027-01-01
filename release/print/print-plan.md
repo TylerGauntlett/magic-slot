@@ -21,7 +21,7 @@ On GitHub: **Actions** → **cad** → the newest green run on `main` → **Arti
 
 ## The plates, in order
 
-Grams and times: `[derived: Bambu Studio 02.09.02.65, presets "0.20mm Standard @BBL A1" and "Generic PLA @BBL A1" or "Generic PETG @BBL A1", run by cad/print_slice.py; nothing has been printed]`. Each plate with more than one print was arranged by the slicer without turning anything, and fits. They leave out the supports. A figure with ~ is not a slicer's own: the piece's figure scaled by volume, or a sum over its pieces. At the moment that holds for `bin_base`, `bin_base_board`, `bin_base_pi`, `bin_cap_base`, `bin_deck_board`, `bin_deck_pi`, `bin_frame`, `bin_tower_base`, `pick_head_mount`.
+Grams and times: `[derived: Bambu Studio 02.09.02.65, presets "0.20mm Standard @BBL A1" and "Generic PLA @BBL A1" or "Generic PETG @BBL A1", run by cad/print_slice.py; nothing has been printed]`. Each plate with more than one print was arranged by the slicer without turning anything, and fits. They leave out the supports. A figure with ~ is not a slicer's own: the piece's figure scaled by volume, or a sum over its pieces.
 
 **⏳** marks a piece that must not be printed for the machine yet: see "What waits".
 
@@ -29,53 +29,53 @@ Grams and times: `[derived: Bambu Studio 02.09.02.65, presets "0.20mm Standard @
 
 From filament you own. They answer whether the parts fit, and they are **not** parts of the machine: the bases are drawn again after B-006 Part A. Print B-003's and B-005's coupons first, from the folder `bench-coupons`; their own pages say how.
 
-2 plates, 16 h 04 in all.
+2 plates, 16 h 13 in all.
 
 | Plate | Pieces | Filament | g | Time | Note |
 | --- | --- | --- | --- | --- | --- |
-| T1 | 1 × `bin_base_board` | your own PLA | ~278 | ~8 h 09 | B-006 Part A |
-| T2 | 1 × `bin_base` | your own PLA | ~273 | ~7 h 55 | B-006 Part A |
+| T1 | 1 × `bin_base_board` | your own PLA | 279 | 8 h 13 | B-006 Part A |
+| T2 | 1 × `bin_base` | your own PLA | 275 | 8 h 00 | B-006 Part A |
 
 ### Bench prints, when the order has arrived
 
 B-001 and B-002 run before the wall is printed. What passes here goes into the machine and is not printed again.
 
-7 plates, 24 h 30 in all.
+7 plates, 22 h 23 in all.
 
 | Plate | Pieces | Filament | g | Time | Note |
 | --- | --- | --- | --- | --- | --- |
 | B1 | 1 × `photo_station`, 1 × `lens_film_cap`, 1 × `lens_film_ring` | black PLA, S-086 | 257 | 7 h 23 | B-001: the stand's box, and the machine's own lens film holder |
 | B2 | 1 × `photo_station_frame` | matte grey PLA, S-081 | 80 | 2 h 23 | B-001: the card rest |
 | B3 | 1 × `photo_station_frame_wide` | matte grey PLA, S-081 | 36 | 1 h 07 | B-001: the fallback's card rest |
-| B4 | 1 × `pick_head`, 2 × `pick_head_mount`, 1 × `pick_head_plunger`, 2 × `peel_post_2`, 2 × `peel_post_2_5`, 2 × `peel_post_3`, 1 × `bin_tray` | black PLA, S-086 | ~57 | ~4 h 29 | B-002: the head, a second mount plate to pull on, the three pairs of posts, and one tray; supports: `pick_head`, `pick_head_plunger` |
+| B4 | 1 × `pick_head`, 2 × `pick_head_mount`, 1 × `pick_head_plunger`, 2 × `peel_post_2`, 2 × `peel_post_2_5`, 2 × `peel_post_3`, 1 × `bin_tray` | black PLA, S-086 | 56 | 2 h 28 | B-002: the head, a second mount plate to pull on, the three pairs of posts, and one tray; supports: `pick_head`, `pick_head_plunger` |
 | B5 | 1 × `reach_motor_mount`, 1 × `mast_loop_foot` | black PETG, S-087 | 7.3 | 52 min | B-002 step 54: both go into the machine if the cable loop passes there; if not, they are drawn again |
-| B6 | 1 × `bin_cap_base` ⏳, 1 × `bin_reed_holder` | black PLA, S-086 | ~141 | ~4 h 22 | B-006 Part B: the end cap base and one reed clip |
+| B6 | 1 × `bin_cap_base` ⏳, 1 × `bin_reed_holder` | black PLA, S-086 | 141 | 4 h 15 | B-006 Part B: the end cap base and one reed clip |
 | B7 | 2 × `rig_pocket`, 1 × `rig_handle` | black PLA, S-086 | 113 | 3 h 55 | B-002 stage 1: the two test pockets (P-005) and the head's handle (P-007). The machine has none of them |
 
 ### The wall
 
 After B-001 and B-002 have passed. W1 first: it is the piece the machine has most of, so it shows early whether the grams below are right.
 
-27 plates, 129 h 42 in all.
+27 plates, 129 h 14 in all.
 
 | Plate | Pieces | Filament | g | Time | Note |
 | --- | --- | --- | --- | --- | --- |
-| W1 | 1 × `bin_shell` | black PLA, S-086 | 304 | 8 h 37 | **Weigh it** and read "How much filament" below |
-| W2 | 1 × `bin_shell` | black PLA, S-086 | 304 | 8 h 37 |  |
-| W3 | 1 × `bin_shell` | black PLA, S-086 | 304 | 8 h 37 |  |
-| W4 | 1 × `bin_shell` | black PLA, S-086 | 304 | 8 h 37 |  |
-| W5 | 1 × `bin_shell_cam` ⏳ | black PLA, S-086 | 312 | 8 h 56 | Black: the card mirrors what lies under it |
-| W6 | 1 × `bin_shell_io` | matte grey PLA, S-081 | 276 | 8 h 08 | **The only grey piece in the machine**: its walls stand round the card in the picture; supports: `bin_shell_io` |
-| W7 | 1 × `bin_tower_base` ⏳ | black PLA, S-086 | ~195 | ~5 h 50 |  |
-| W8 | 1 × `bin_base_pi` ⏳ | black PLA, S-086 | ~282 | ~8 h 19 |  |
-| W9 | 1 × `bin_base_board` ⏳ | black PLA, S-086 | ~278 | ~8 h 09 |  |
-| W10 | 1 × `bin_base` ⏳ | black PLA, S-086 | ~273 | ~7 h 55 |  |
+| W1 | 1 × `bin_shell` | black PLA, S-086 | 304 | 8 h 36 | **Weigh it** and read "How much filament" below |
+| W2 | 1 × `bin_shell` | black PLA, S-086 | 304 | 8 h 36 |  |
+| W3 | 1 × `bin_shell` | black PLA, S-086 | 304 | 8 h 36 |  |
+| W4 | 1 × `bin_shell` | black PLA, S-086 | 304 | 8 h 36 |  |
+| W5 | 1 × `bin_shell_cam` ⏳ | black PLA, S-086 | 312 | 8 h 57 | Black: the card mirrors what lies under it |
+| W6 | 1 × `bin_shell_io` | matte grey PLA, S-081 | 276 | 8 h 09 | **The only grey piece in the machine**: its walls stand round the card in the picture; supports: `bin_shell_io` |
+| W7 | 1 × `bin_tower_base` ⏳ | black PLA, S-086 | 195 | 5 h 53 |  |
+| W8 | 1 × `bin_base_pi` ⏳ | black PLA, S-086 | 283 | 8 h 23 |  |
+| W9 | 1 × `bin_base_board` ⏳ | black PLA, S-086 | 279 | 8 h 13 |  |
+| W10 | 1 × `bin_base` ⏳ | black PLA, S-086 | 275 | 8 h 00 |  |
 | W11 | 1 × `bin_tower` | black PLA, S-086 | 119 | 3 h 43 |  |
 | W12 | 1 × `bin_tower_top` | black PLA, S-086 | 126 | 4 h 01 | supports: `bin_tower_top` |
 | W13 | 1 × `bin_cap` | black PLA, S-086 | 98 | 3 h 08 |  |
 | W14 | 1 × `bin_cap_top` | black PLA, S-086 | 100 | 3 h 15 |  |
-| W15 | 2 × `bin_tray`, 1 × `bin_cord_bung` | black PLA, S-086 | 75 | 2 h 24 | The other two trays |
-| W16 | 1 × `bin_deck_pi`, 1 × `bin_deck_board`, 1 × `bin_prop` | black PLA, S-086 | ~86 | ~3 h 06 |  |
+| W15 | 2 × `bin_tray`, 1 × `bin_cord_bung` | black PLA, S-086 | 75 | 2 h 25 | The other two trays |
+| W16 | 1 × `bin_deck_pi`, 1 × `bin_deck_board`, 1 × `bin_prop` | black PLA, S-086 | 85 | 2 h 50 |  |
 | W17 | 5 × `bin_window`, 9 × `bin_clip`, 12 × `bin_keeper`, 3 × `bin_plug`, 2 × `bin_reed_holder` | black PLA, S-086 | 48 | 1 h 36 | The small pieces: count them off the plate |
 | W18 | 1 × `bin_back_first` | black PLA, S-086 | 96 | 2 h 24 |  |
 | W19 | 1 × `bin_back` | black PLA, S-086 | 91 | 2 h 18 |  |
@@ -85,8 +85,8 @@ After B-001 and B-002 have passed. W1 first: it is the piece the machine has mos
 | W23 | 1 × `bin_lid` | black PLA, S-086 | 133 | 3 h 12 |  |
 | W24 | 1 × `bin_tower_lid`, 1 × `bin_cap_lid` | black PLA, S-086 | 133 | 3 h 23 |  |
 | W25 | 1 × `screen_frame` | black PLA, S-086 | 66 | 2 h 42 |  |
-| W26 | 1 × `bin_frame` ⏳, 1 × `bin_strut` ⏳ | black PLA, S-086 | ~30 | ~1 h 18 | The first joint frame, alone: B-006 Part C tries it (steps 4.5 to 4.7) |
-| W27 | 2 × `bin_frame` ⏳, 2 × `bin_strut` ⏳ | black PLA, S-086 | ~59 | ~2 h 35 | After B-006 Part C |
+| W26 | 1 × `bin_frame` ⏳, 1 × `bin_strut` ⏳ | black PLA, S-086 | 31 | 1 h 11 | The first joint frame, alone: B-006 Part C tries it (steps 4.5 to 4.7) |
+| W27 | 2 × `bin_frame` ⏳, 2 × `bin_strut` ⏳ | black PLA, S-086 | 61 | 2 h 13 | After B-006 Part C |
 
 ### What moves, and its mounts
 
@@ -139,31 +139,31 @@ Every other piece prints bare. Never support the thin springy leaf at a base's r
 | `beam_root` ⏳ | P-028 | 1 | 1 | S-086 | 23 | 1 h 36 | 52.5 × 54.0 × 94.7 | R2 | `4443d4bd` |
 | `bin_back` | — | 2 | 2 | S-086 | 91 | 2 h 18 | 195.6 × 199.0 × 5.0 | W19, W20 | `8f6cc40f` |
 | `bin_back_first` | — | 1 | 1 | S-086 | 96 | 2 h 24 | 205.6 × 199.0 × 5.0 | W18 | `edc1a445` |
-| `bin_base` ⏳ | — | 1 | 2 | S-086 | ~273 | ~7 h 55 | 228.0 × 247.0 × 71.6 | T2, W10 | `45f613b6` |
-| `bin_base_board` ⏳ | — | 1 | 2 | S-086 | ~278 | ~8 h 09 | 228.0 × 247.0 × 71.6 | T1, W9 | `fe81dc06` |
-| `bin_base_pi` ⏳ | — | 1 | 1 | S-086 | ~282 | ~8 h 19 | 228.0 × 247.0 × 71.6 | W8 | `d7ccd2e0` |
+| `bin_base` ⏳ | — | 1 | 2 | S-086 | 275 | 8 h 00 | 228.0 × 247.0 × 71.6 | T2, W10 | `45f613b6` |
+| `bin_base_board` ⏳ | — | 1 | 2 | S-086 | 279 | 8 h 13 | 228.0 × 247.0 × 71.6 | T1, W9 | `fe81dc06` |
+| `bin_base_pi` ⏳ | — | 1 | 1 | S-086 | 283 | 8 h 23 | 228.0 × 247.0 × 71.6 | W8 | `d7ccd2e0` |
 | `bin_board_tray` | — | 1 | 1 | S-087 | 18 | 47 min | 126.3 × 74.0 × 7.0 | R4 | `0c2ae506` |
 | `bin_cap` | — | 1 | 1 | S-086 | 98 | 3 h 08 | 82.0 × 247.0 × 101.6 | W13 | `dc83aa12` |
-| `bin_cap_base` ⏳ | — | 1 | 1 | S-086 | ~141 | ~4 h 10 | 82.0 × 247.0 × 71.6 | B6 | `3d890fb5` |
+| `bin_cap_base` ⏳ | — | 1 | 1 | S-086 | 141 | 4 h 13 | 82.0 × 247.0 × 71.6 | B6 | `3d890fb5` |
 | `bin_cap_lid` | — | 1 | 1 | S-086 | 50 | 1 h 22 | 71.8 × 247.0 × 5.0 | W24 | `9e1bcafe` |
 | `bin_cap_top` | — | 1 | 1 | S-086 | 100 | 3 h 15 | 82.0 × 247.0 × 101.6 | W14 | `caba73bb` |
 | `bin_clip` | — | 9 | 9 | S-086 | 0.2 | 8 min | 5.5 × 5.4 × 3.9 | W17 | `0a36cc5e` |
 | `bin_cord_bung` | — | 1 | 1 | S-086 | 0.7 | 10 min | 13.0 × 19.0 × 4.5 | W15 | `754a197b` |
-| `bin_deck_board` | — | 1 | 1 | S-086 | ~31 | ~1 h 07 | 186.0 × 60.0 × 11.0 | W16 | `a10b078f` |
-| `bin_deck_pi` | — | 1 | 1 | S-086 | ~28 | ~54 min | 186.0 × 64.0 × 8.0 | W16 | `022452e7` |
-| `bin_frame` ⏳ | P-031 | 3 | 3 | S-086 | ~16 | ~41 min | 205.0 × 47.0 × 22.0 | W26, W27 | `d8ba1ba2` |
+| `bin_deck_board` | — | 1 | 1 | S-086 | 31 | 1 h 08 | 186.0 × 60.0 × 11.0 | W16 | `a10b078f` |
+| `bin_deck_pi` | — | 1 | 1 | S-086 | 28 | 54 min | 186.0 × 64.0 × 8.0 | W16 | `022452e7` |
+| `bin_frame` ⏳ | P-031 | 3 | 3 | S-086 | 17 | 44 min | 205.0 × 47.0 × 22.0 | W26, W27 | `d8ba1ba2` |
 | `bin_keeper` | — | 12 | 12 | S-086 | 0.4 | 9 min | 12.0 × 10.6 × 3.5 | W17 | `da063d14` |
 | `bin_lid` | — | 2 | 2 | S-086 | 133 | 3 h 12 | 195.6 × 247.0 × 8.5 | W22, W23 | `7f016cc8` |
 | `bin_lid_first` | — | 1 | 1 | S-086 | 140 | 3 h 22 | 205.8 × 247.0 × 8.5 | W21 | `271e7a38` |
 | `bin_plug` | — | 3 | 3 | S-086 | 0.2 | 8 min | 14.4 × 6.2 × 1.5 | W17 | `d3e0fd8c` |
 | `bin_prop` | P-011 | 1 | 1 | S-086 | 27 | 1 h 05 | 100.0 × 30.0 × 59.0 | W16 | `ebda8d05` |
 | `bin_reed_holder` | — | 3 | 3 | S-086 | 0.7 | 12 min | 35.0 × 7.2 × 6.9 | B6, W17 | `7674a0e5` |
-| `bin_shell` | — | 4 | 4 | S-086 | 304 | 8 h 37 | 216.0 × 197.0 × 101.6 | W1, W2, W3, W4 | `e6809341` |
-| `bin_shell_cam` ⏳ | — | 1 | 1 | S-086 | 312 | 8 h 56 | 216.0 × 197.0 × 101.6 | W5 | `fd59e7e5` |
-| `bin_shell_io` | — | 1 | 1 | S-081 | 276 | 8 h 08 | 216.0 × 197.0 × 101.6 | W6 | `6a9e1bcf` |
+| `bin_shell` | — | 4 | 4 | S-086 | 304 | 8 h 36 | 216.0 × 197.0 × 101.6 | W1, W2, W3, W4 | `e6809341` |
+| `bin_shell_cam` ⏳ | — | 1 | 1 | S-086 | 312 | 8 h 57 | 216.0 × 197.0 × 101.6 | W5 | `fd59e7e5` |
+| `bin_shell_io` | — | 1 | 1 | S-081 | 276 | 8 h 09 | 216.0 × 197.0 × 101.6 | W6 | `6a9e1bcf` |
 | `bin_strut` ⏳ | P-033 | 3 | 3 | S-086 | 14 | 37 min | 11.0 × 218.4 × 20.0 | W26, W27 | `28d8b960` |
 | `bin_tower` | — | 1 | 1 | S-086 | 119 | 3 h 43 | 120.0 × 247.0 × 101.6 | W11 | `5eb1b48d` |
-| `bin_tower_base` ⏳ | — | 1 | 1 | S-086 | ~195 | ~5 h 50 | 126.0 × 247.0 × 77.7 | W7 | `4fe7b86f` |
+| `bin_tower_base` ⏳ | — | 1 | 1 | S-086 | 195 | 5 h 53 | 126.0 × 247.0 × 77.7 | W7 | `4fe7b86f` |
 | `bin_tower_lid` | — | 1 | 1 | S-086 | 83 | 2 h 09 | 120.0 × 247.0 × 6.5 | W24 | `41719940` |
 | `bin_tower_stop` | P-032 | 1 | 1 | S-086 | 2.9 | 21 min | 50.1 × 34.2 × 16.0 | R1 | `7b4e918f` |
 | `bin_tower_top` | — | 1 | 1 | S-086 | 126 | 4 h 01 | 120.0 × 247.0 × 101.6 | W12 | `bcaf4ae5` |
@@ -182,9 +182,9 @@ Every other piece prints bare. Never support the thin springy leaf at a base's r
 | `photo_station_frame` | P-001 | — | 1 | S-081 | 80 | 2 h 23 | 134.2 × 158.6 × 44.0 | B2 | `bcbc49ad` |
 | `photo_station_frame_wide` | P-001 | — | 1 | S-081 | 36 | 1 h 07 | 134.2 × 158.6 × 8.2 | B3 | `474bf8f3` |
 | `pick_head` | P-003 | 1 | 1 | S-086 | 4.4 | 23 min | 39.0 × 39.0 × 11.0 | B4 | `e60efb73` |
-| `pick_head_mount` | P-003 | 1 | 2 | S-086 | ~5.0 | ~29 min | 45.5 × 50.6 × 17.9 | B4 | `086b9191` |
+| `pick_head_mount` | P-003 | 1 | 2 | S-086 | 4.9 | 28 min | 45.5 × 50.6 × 17.9 | B4 | `086b9191` |
 | `pick_head_plunger` | P-003 | 1 | 1 | S-086 | 3.6 | 31 min | 38.2 × 21.7 × 30.3 | B4 | `aa871c27` |
-| `reach_motor_mount` | P-029 | 1 | 1 | S-087 | 4.7 | 35 min | 46.0 × 29.7 × 24.2 | B5 | `d855fe6c` |
+| `reach_motor_mount` | P-029 | 1 | 1 | S-087 | 4.7 | 34 min | 46.0 × 29.7 × 24.2 | B5 | `d855fe6c` |
 | `rig_handle` | P-007 | — | 1 | S-086 | 20 | 1 h 32 | 17.0 × 30.8 × 110.0 | B7 | `7fd7cbb3` |
 | `rig_pocket` | P-005 | — | 2 | S-086 | 47 | 1 h 31 | 71.6 × 97.0 × 40.8 | B7 | `8723ffdc` |
 | `screen_frame` | — | 1 | 1 | S-086 | 66 | 2 h 42 | 117.1 × 21.0 × 149.1 | W25 | `39f6c63c` |
@@ -197,13 +197,13 @@ A piece with no P- number goes by its file name, here and in the assembly guide.
 
 | Spool | Machine, g | Bench only, g | Together, g | With a tenth for failed prints and purging | Spools on the parts list |
 | --- | --- | --- | --- | --- | --- |
-| S-086, black PLA | 4,415 | 375 | 4,790 | 5,269 g: 6 of 1 kg | 6 |
+| S-086, black PLA | 4,422 | 375 | 4,797 | 5,277 g: 6 of 1 kg | 6 |
 | S-081, matte grey PLA | 276 | 116 | 393 | 432 g: 1 of 1 kg | 1 |
 | S-087, black PETG | 81 | 0 | 81 | 89 g: 1 of 1 kg | 1 |
 
-The tests before the order (T1 and T2) take about 550 g more, from filament you own. Supports add at most 29 g over 6 of the 7 pieces that need them (`bin_tower_top` was not sliced with supports): that is what the slicer lays when it places them by itself, which is more than the painted faces ask for.
+The tests before the order (T1 and T2) take about 554 g more, from filament you own. Supports add at most 29 g over 6 of the 7 pieces that need them (`bin_tower_top` was not sliced with supports): that is what the slicer lays when it places them by itself, which is more than the painted faces ask for.
 
-**Weigh plate W1.** The slicer says 304 g. The black spools on the list reach while yours is at most 346 g; if it is heavier, order one more before you go on.
+**Weigh plate W1.** The slicer says 304 g. The black spools on the list reach while yours is at most 345 g; if it is heavier, order one more before you go on.
 
 ## Every P- number
 
