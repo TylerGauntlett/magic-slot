@@ -382,6 +382,9 @@ is in [`human/calls/CALLS.md`](calls/CALLS.md).
 
 | # | Call | Chose | Alternative | Cost to switch later |
 | --- | --- | --- | --- | --- |
+| **C-2703** | The tube drawn through the board deck's corner (T-0564) | Redrawn round it here, with no exception listed | List it as known, owned by T-0414, which waits for the bench | One run in `demo/components.json` |
+| **C-2704** | Where the check lives (T-0564) | Beside the collision sweep, in the `collide` job, which has cad's solids | In `demo/build.py --check` as the task's outputs say; its job would have to install build123d and build cad again | One file moves |
+| **C-2705** | A corner drawn as one point (T-0564) | Fails however long its sides are, because the tube would lie more than 0.5 mm from where it is drawn | Pass it when a 10 mm bend fits between its sides | One number, `OFF_LINE` |
 
 <!-- calls:previous -->
 The run before: C-2658 to C-2702, in [`human/calls/CALLS.md`](calls/CALLS.md).
