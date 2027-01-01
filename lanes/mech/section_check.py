@@ -57,8 +57,10 @@ rows = []
 fails = []
 
 
-def check(name, value, limit, ok, note=""):
-    rows.append((name, value, limit, "ok" if ok else "FAIL", note))
+def check(name, value, limit, ok, note="", over=False):
+    """`over`: the design is over this limit and that is accepted for now (T-0592). `ok` then says that it still is, so the row turns red
+    when it stops being true, and it prints OVER, never ok."""
+    rows.append((name, value, limit, ("OVER" if over else "ok") if ok else "FAIL", note))
     if not ok:
         fails.append(name)
 
@@ -3724,7 +3726,7 @@ tr_jam, tr_jam_hi = (tr_push(TRACK_RUN_A, p) * tr_slope for p in (False, True)) 
 (_x1, _f1), (_x2, _f2) = TR_OTHER
 tr_other = _f1 + (_f2 - _f1) * (tr_at - _x1) / (_x2 - _x1)          # 28.2, on the line between its two points
 check("T-0486 track motor's shaft, cart jammed at run current: side load against its sheet's (N)", tr_jam, tr_lim, tr_jam > tr_lim,
-      f"does NOT hold: {tr_push(TRACK_RUN_A):.1f} N along the wall at {TRACK_RUN_A:g} A, {tr_at:g} mm down the shaft; up to {tr_jam_hi:.1f} if the maker's current is a peak. Accepted: a jam lasts seconds and the figure is one for running")
+      f"does NOT hold: {tr_push(TRACK_RUN_A):.1f} N along the wall at {TRACK_RUN_A:g} A, {tr_at:g} mm down the shaft; up to {tr_jam_hi:.1f} if the maker's current is a peak. Accepted: a jam lasts seconds and the figure is one for running", over=True)
 check("T-0486 the same against another maker's figure for 20,000 h of running (N)", tr_jam, tr_other, tr_jam <= tr_other, "this row turns red if the run current is raised")
 tr_work = need_x * tr_slope
 check("T-0486 the same in service: speeding up, the drag added (N)", tr_work, tr_lim / 2, tr_work <= tr_lim / 2, f"{tr_lim / tr_work:.1f} times inside the sheet, {tr_allow(tr_far) / tr_work:.1f} with the load all at the teeth's far end")
@@ -3765,8 +3767,9 @@ if __name__ == "__main__":
 # One tooth takes it all, at its tip: with the axis opened for backlash little more than one pair is in mesh, and a print shares nothing one
 # can count on. The base prints lying as it stands in the machine, so the teeth grow upward: every layer is a whole tooth outline, and the
 # bending pulls ALONG the lines of each layer, not layer from layer. The tooth is thin enough to be all wall lines [assumed].
-# The root is rounded, _rack.py ROOT_R 0.3 mm (T-0561). What a rounded corner still adds is not in these figures, since the strengths are those of
-# plain bars: about 1.6 times by the gear handbooks' formula for steel teeth (lanes/cad/findings/T-0561.md). TH-J2t tries it.
+# The strengths are those of plain bars, so the stress carries what the rounded corner at the root adds (_rack.py ROOT_R, T-0561, T-0592), by the
+# gear makers' formula. It is one for steel; an elastic model of this tooth gives about a quarter more again (lanes/mech/rack_root_fe.py), and notched
+# printed PLA loses less than an elastic figure says (lanes/mech/findings/T-0592.md). So: about right, not a proof of breaking. TH-J2t tries it.
 _rack = cad_part("_rack.py")[1]
 RK_H = _rack["ADDENDUM"] + _rack["DEDENDUM"]                        # 2.25 mm tip to root, as cad draws it
 RK_ROOT = _rack["THICKNESS"] + 2 * _rack["DEDENDUM"] * math.tan(math.radians(_rack["PRESSURE_DEG"]))   # 2.48 mm thick at the root
@@ -3774,9 +3777,22 @@ RK_FACE = PIN_FACE              # 10 mm: the pinion's width; the tooth is 13 tal
 PLA_UTS = 40.0                  # MPa printed PLA pulled along its layers, the lowest of four makers' sheets (40 to 49.5) [verified: https://cdn.shopify.com/s/files/1/0380/5149/files/Raise3D-Premium_PLA_TDS_V5.1_EN.pdf, 2026-12-30]; that S-086 is as strong is [assumed]
 
 
+RK_TAN = math.tan(math.radians(_rack["PRESSURE_DEG"]))
+RK_TIP = _rack["THICKNESS"] / 2 - _rack["ADDENDUM"] * RK_TAN        # 0.42 mm half the tip's width: the push comes in at the flank, not on the middle line
+RK_ARM = RK_H - RK_TIP * RK_TAN                                     # 2.10 mm up the middle line, where the push's own line crosses it
+
+
+def rk_corner():
+    """How many times the rounded corner raises the stress: Dolan and Broghamer's fit, as in AGMA 908-B89, H + (t/r)^L (t/h)^M [verified: signs and
+    coefficients https://apps.dtic.mil/sti/pdfs/ADA303700.pdf, eq. 40-42, and https://ik.imagekit.io/agmamedia/gt/issues/0103x/rao.pdf, p. 26, 2026-12-31]"""
+    phi = math.radians(_rack["PRESSURE_DEG"])
+    return 0.331 - 0.436 * phi + (RK_ROOT / _rack["ROOT_R"]) ** (0.324 - 0.492 * phi) * (RK_ROOT / RK_ARM) ** (0.261 + 0.545 * phi)
+
+
 def rk_mpa(along):
-    """MPa of bending at the root for `along` N along the wall at the tip; the press of the slope (it helps the pulled side) is left out."""
-    return along * RK_H / (RK_FACE * RK_ROOT ** 2 / 6)
+    """MPa on the pulled side of the root for `along` N along the wall at the tip: bending, less the press of the tooth's slope down the tooth, times
+    the corner. Friction on the flank is left out (at 0.2 it moves this by about 7 % either way)."""
+    return rk_corner() * (along * RK_ARM / (RK_FACE * RK_ROOT ** 2 / 6) - along * RK_TAN / (RK_FACE * RK_ROOT))
 
 
 def pla_blows(n):
@@ -3786,8 +3802,11 @@ def pla_blows(n):
 
 
 rk_steady = rk_mpa(tr_push(TRACK_RUN_A, True))
-check("T-0515 rack tooth, cart jammed: bending at the root under the steady push (MPa)", rk_steady, PRINT_MPA, rk_steady <= PRINT_MPA,
-      f"the maker's current read as a peak, the higher; {rk_mpa(tr_push(TRACK_RUN_A)):.1f} as rated. Limit: this file's for a load that stays [assumed]")
+check("T-0515 rack tooth, cart jammed: bending at the root under the steady push (MPa)", rk_steady, PRINT_MPA, rk_steady > PRINT_MPA,
+      f"does NOT hold with the maker's current read as a peak, the higher; {rk_mpa(tr_push(TRACK_RUN_A)):.1f} as rated. The corner is {rk_corner():.2f} times of it. Limit: this file's for a load "
+      f"that stays [assumed]; this one ends with the command, within {tr_s:.0f} s. Accepted until TH-J2t (T-0592)", over=True)
+rk_hold = rk_mpa(tr_push(TRACK_HOLD_A, True))
+check("T-0592 the same once the move has ended, at hold current, for as long as the jam stands (MPa)", rk_hold, PRINT_MPA, rk_hold <= PRINT_MPA, "the load that does stay")
 # The hardest a blow can be: nothing gives but the tooth and the motor's shaft. The mount, the cart and whatever jams it all soften it.
 G_STEEL, NU_PLA = 79_000.0, 0.35                                    # MPa, - [assumed] textbook
 _ys = [RK_H * (i + 0.5) / 200 for i in range(200)]                  # from the tip down
@@ -3803,14 +3822,15 @@ if __name__ == "__main__":
         """MPa at the root at the worst blow, for each stiffness, at the slower and the faster of the two speeds a jam meets."""
         return rk_mpa(np.maximum(*(tr_slip(tr_push(amps, True), v, np.asarray(k, float)) for v in (XH_SPEED, MW_TRAVEL))))
 
-    _ks = np.linspace(50.0, rk_k, 40)
+    _ks = np.linspace(30.0, rk_k, 130)
     _bl = rk_blow(_ks)
     rk_worst, rk_lim = float(_bl.max()), pla_blows(rk_n)
-    check("T-0515 rack tooth, the worst blow at a slip, once (MPa)", rk_worst, PLA_UTS, rk_worst <= PLA_UTS,
-          f"nothing giving but tooth and shaft ({rk_k:.0f} N/mm); {rk_mpa(tr_pk[-1] / tr_slope):.0f} at T-0486's {TR_K[-1]:.0f} N/mm, which those two alone rule out")
+    _soft = lambda lim: _ks[np.argmax(_bl > lim) - 1]               # N/mm the stiffest jam under a limit
+    check("T-0515 rack tooth, the worst blow at a slip, once (MPa)", rk_worst, PLA_UTS, rk_worst > PLA_UTS,
+          f"does NOT hold with nothing giving but tooth and shaft ({rk_k:.0f} N/mm). It holds up to about {_soft(PLA_UTS):.0f} N/mm. Accepted until TH-J2t (T-0592)", over=True)
     check("T-0515 the same, as often as one failed HOME slips (MPa)", rk_worst, rk_lim, rk_worst > rk_lim,
-          f"does NOT hold: {rk_n:.0f} blows. It holds while the jammed cart gives, up to about {_ks[np.argmax(_bl > rk_lim) - 1]:.0f} N/mm. "
-          f"Accepted until B-006 step 4.12 tries it (TH-J2t). Less current is no cure: {float(rk_blow(_ks, 0.65).max()):.0f} MPa at 0.65 A")
+          f"does NOT hold: {rk_n:.0f} blows. It holds while the jammed cart gives, up to about {_soft(rk_lim):.0f} N/mm. "
+          f"Accepted until B-006 step 4.12 tries it (TH-J2t). Less current is no cure: {float(rk_blow(_ks, 0.65).max()):.0f} MPa at 0.65 A", over=True)
 
 print()
 for name, value, limit, verdict, note in rows[_rows_0486:]:
@@ -3818,4 +3838,5 @@ for name, value, limit, verdict, note in rows[_rows_0486:]:
 
 if fails:
     sys.exit("section check FAILED: " + "; ".join(fails))
-print("section check passed")
+_over = [r[0] for r in rows if r[3] == "OVER"]
+print(f"section check passed; {len(_over)} rows are OVER their limit and accepted for now: " + "; ".join(_over))

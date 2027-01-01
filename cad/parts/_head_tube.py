@@ -40,13 +40,17 @@ AIR = 0.3                     # mm least air beside the free bow; it touches not
 
 
 # --- the free bow ---------------------------------------------------------------------------------------------------
-def _rod(a, ta, b, tb, length, start=None):
-    """(points, least radius, bending energy / EI, tangents) of the rod from a (heading ta) to b (heading tb)."""
+def _rod(a, ta, b, tb, length, start=None, stiff=None):
+    """(points, least radius, bending energy / EI, tangents) of the rod from a (heading ta) to b (heading tb). `stiff`: how many times stiffer than EI
+    it is at each of the N + 1 places it bends at, for a tube put together from two kinds (lanes/cad/tube_ways.py); without it, one tube all along."""
     from scipy.optimize import minimize
     a, b, ta, tb = (np.asarray(v, float) for v in (a, b, ta, tb))
     ds, want = length / N, (b - a) * N / length
     ends = np.ones(N + 1)
     ends[[0, -1]] = 2.0                                                          # a clamp stands half a piece from the first tangent
+
+    if stiff is not None:
+        ends *= stiff
 
     def unit(q):
         v = q.reshape(-1, 3)
@@ -304,14 +308,15 @@ def check_flat(step=13.0):
             "guide_to": (round(gap, 2), who), "fitting_to_post_mm": round(max(lengths), 1)}
 
 
-def check_wall(err=None):
+def check_wall(err=None, down=None, od=OD, refuse=True):
     """Bow, guide and turn against every printed piece of the wall: down and up at every pocket and tray, along the wall on both levels, and up and
-    down in the lift's tower. Raises under AIR in a pocket, 1 mm elsewhere; returns the nearest of each."""
+    down in the lift's tower. Raises under AIR in a pocket, 1 mm elsewhere; returns the nearest of each. `down`, `od`: another tube than the drawn one,
+    its points with the plunger risen by 1.5 (lanes/cad/tube_ways.py); `refuse` off: it only measures."""
     err = PH.R.PLACE_ERR if err is None else err
     wall = [(tag, s, B._bb(s)) for tag, _, s in B.wall_assembly()]
     guide = PH.tube_guide()
     gb = PH.guide_room()
-    down = [tuple(p) for p in bow(1.5)[0]] + turn()
+    down = down or [tuple(p) for p in bow(1.5)[0]] + turn()
     best = {}
 
     def note(k, mm, what):
@@ -321,12 +326,12 @@ def check_wall(err=None):
         for lift in (0.0, 3.0, 8.0):                                             # the wall's top is 40.8: 8 mm up the bow is over it
             dz = low + lift - PH.HEAD_DROP
             pts = [(x + p["x"], y + p["y"], z + dz) for x, y, z in down]
-            lo, hi = np.min(pts, 0) - OD / 2 - 4, np.max(pts, 0) + OD / 2 + 4
+            lo, hi = np.min(pts, 0) - od / 2 - 4, np.max(pts, 0) + od / 2 + 4
             for tag, s, bb in wall:
                 if all(bb[k] < hi[k] and bb[k + 3] > lo[k] for k in range(3)):
-                    note("in a pocket", line(pts).distance_to(s) - OD / 2 - err, f"{tag} at {p['name']}, {lift:g} mm up")
+                    note("in a pocket", line(pts).distance_to(s) - od / 2 - err, f"{tag} at {p['name']}, {lift:g} mm up")
                     note("guide in a pocket", (PH.Pos(p["x"], p["y"], dz) * guide).distance_to(s) - err, f"{tag} at {p['name']}")
-    reach = [(min(q[k] for q in down) - OD / 2, max(q[k] for q in down) + OD / 2) for k in range(3)]
+    reach = [(min(q[k] for q in down) - od / 2, max(q[k] for q in down) + od / 2) for k in range(3)]
     x0, x1 = min(reach[0][0], gb[0]), max(reach[0][1], gb[1])
     y1, z1 = max(reach[1][1], gb[3]), max(reach[2][1], PH.HEAD_DROP + R.BAND)
 
@@ -337,7 +342,7 @@ def check_wall(err=None):
         for tag, s, _ in wall:
             note(key, bx.distance_to(s), tag)
     for k, (mm, what) in best.items():
-        assert mm >= (AIR if "pocket" in k else 1.0), f"{k}: {mm:.2f} mm to {what}"
+        assert not refuse or mm >= (AIR if "pocket" in k else 1.0), f"{k}: {mm:.2f} mm to {what}"
     return best
 
 
