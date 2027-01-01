@@ -3,7 +3,7 @@ id: T-0582
 title: Have `lock.py capacity` say when the card data's pin is behind the newest index
 lane: sys
 phase: F1
-status: review
+status: done
 priority: 3
 model: opus
 depends_on: [T-0538]
