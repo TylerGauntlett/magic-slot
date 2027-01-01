@@ -362,6 +362,6 @@ The "bench subset" ($1,003.91, 54 lines) is a third thing: every line a bench pa
 | Zoro stock, SparkFun backorder flags, S-024 "Unavailable", S-020 "On Demand", S-023 end-of-life | A re-read at the order point, then you, in the cart | Whether those lines need their substitute | Substitutes are named in the rows; listed under "Re-read before ordering" |
 | Which camera and which splitter stay in the machine | B-001; B-002 step 1 (measure the pump's ports) | Which alternates become spares | Both are in the order |
 | Contents of the Freenove kit you own | A look in the box, or its parts list | Whether the optional wire set and a 5 V bench source are already covered | `[assumed]` yes |
-| How many spools of PLA (S-086) | Weighing the first storage bin printed: over 345 g means a seventh spool | $24.99 a spool | Six, for 4.8 kg by a slicer, 5.3 with a tenth for waste `[derived: cad/sliced.json; the tenth assumed]` |
+| How many spools of PLA (S-086) | Weighing the first storage bin printed: over 344 g means a seventh spool | $24.99 a spool | Six, for 4.8 kg by a slicer, 5.3 with a tenth for waste `[derived: cad/sliced.json; the tenth assumed]` |
 
 This lane needs no bench test of its own.

@@ -3,7 +3,7 @@ id: T-0579
 title: Draw P-006, the pick rig's lip inserts, with a seat for them in the test pocket's wall
 lane: cad
 phase: F1
-status: claimed
+status: review
 priority: 3
 model: opus
 depends_on: [T-0528]
@@ -25,10 +25,10 @@ B-002 step 8 tries a 0.5 mm and a 1.0 mm lip at the pocket's mouth. The inserts 
 
 ## Acceptance criteria
 
-- [ ] The inserts are parts in `cad/`, in the print set and marked as bench parts. The 0.5 mm one has the machine's lip, its figures taken from `_lip()` and not typed; a check holds it.
-- [ ] With no lip wanted, the seat is filled flush (an insert without a lip) or leaves nothing a card's edge can catch on; the finding says which.
-- [ ] Two P-005 still stand side by side at the machine's pitch with an insert in place, and the long side stays within `RIG_OUT_X`.
-- [ ] B-002's row for P-006 says how an insert goes in and out. `print-plan.md` and every list a check compares with it agree.
+- [x] The inserts are parts in `cad/`, in the print set and marked as bench parts. The 0.5 mm one has the machine's lip, its figures taken from `_lip()` and not typed; a check holds it.
+- [x] With no lip wanted, the seat is filled flush (an insert without a lip) or leaves nothing a card's edge can catch on; the finding says which.
+- [x] Two P-005 still stand side by side at the machine's pitch with an insert in place, and the long side stays within `RIG_OUT_X`.
+- [x] B-002's row for P-006 says how an insert goes in and out. `print-plan.md` and every list a check compares with it agree.
 - [ ] `cad`, `demo`, `bom`, `release checks`, `board` pass. Finding with evidence tags, Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
 
 ## Out of scope
