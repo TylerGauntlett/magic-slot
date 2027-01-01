@@ -661,7 +661,7 @@ every step fits:
 | 54 | The full stroke, slowly, then at speed | Yes: the machine's own |
 | 39 | (a) within 30 mm of the bottom, 20 mm moves; (b) the full stroke, as step 34; (c) a few mm, low, then 20 mm up | Yes. (c): **take the deck off** (two screws) and clamp the foot to the table; the scale, board and block stand on the table in its place; pack them until the carriage meets the block 5 to 50 mm above its lowest position |
 
-**If the fallback screw S-022 is fitted** (steps 19 or 20 failed): it is 400 mm against the 240 mm column. Let it
+**If the fallback screw S-022 is fitted** (steps 19 or 20 failed): it is 400 mm against the 236 mm column. Let it
 stand about 200 mm proud of the 200 mm one's end (an open rig has room, and the stop leaves it a clear path; the rig has no top bush, as the machine has none), or cut it to about 200 mm and deburr the end so its nut threads on `[assumed]`; cutting is
 cheaper to live with, standing proud cheaper to undo. Klipper's `rotation_distance` for the lift becomes 2 (1600
 steps/mm at 16 microsteps). The same motor speed then moves the lift a quarter as fast: 50 mm/s on the 8 mm lead is
