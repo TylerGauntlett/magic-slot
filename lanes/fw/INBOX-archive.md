@@ -137,3 +137,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0336: after a track motor stall with the cart jammed, treat the wall's calibration as lost → see `lanes/mech/findings/T-0336.md`
 - from T-0339: ICD-03 section 6 row f now says the tray's touched floor is kept in the record and repeated with row b. → see `lanes/app/findings/T-0339.md`
 - from T-0341: the service listens on port 8080 of every address and holds a lock file, `~/card-catalog/service.lock`; → see `lanes/app/findings/T-0341.md`
+- from T-0162: the guide has the reader pick the newest Raspberry Pi OS Lite in Imager's list, not `PIOS_IMAGE`; → see `lanes/docs/findings/T-0162.md`

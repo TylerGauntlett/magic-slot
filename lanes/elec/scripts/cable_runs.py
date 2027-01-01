@@ -729,7 +729,7 @@ PI_LEFT_X = 12.0                     # past the Pi's left end (x 17.5) and in fr
 TRAY_CORNER = (-12.0, 8.0)           # x, y in the tower, by the first bin: 10 mm in front of the beam's tip (y 18.5) [assumed]
 TRAY_JOIN_Z = 100.0                  # the lower tower segment's top edge
 TRAY_FREE = 60.0                     # each half reaches this far past the join, to be joined in the fingers [assumed]
-JUMPER = 140.0                       # a 150 mm socket jumper with one plug cut off (S-065)
+JUMPER = 140.0 - 22.0                # a 150 mm socket jumper with one plug cut off (S-065), 33 mm bare folded in three to 11 (T-0591)
 TRAY_C = [36.0 + 72.0 * i + 19.35 + 6.4 - 5.08 for i in range(3)]  # each switch's lug C: pocket column's centre, the case's end from it
                                      # (section_check.py sw_x0), half the case, one lug pitch: 56.7, 128.7, 200.7
 TRAY_LUG_Z = 161.9                   # the lugs' height

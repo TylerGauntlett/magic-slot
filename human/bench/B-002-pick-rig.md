@@ -265,8 +265,8 @@ check again.
     (c) Pull test, with the cover loop's own wire, **S-077** (28 AWG, stage 2's spool; about 0.3 m). Strip 33 mm of one end, fold
     the bare part twice, in three, to 11 mm (ADR-0019 decision 3), push it into one WAGO 221 (S-058) until it stops and
     close the lever. Hang the 1 litre bottle from the wire on the string for 10 s. Did it pull out? Three times, with a
-    fresh end each. Then three times more with 22 mm bare, folded once, in half: that is how the Pi's jumper wires, with the same
-    seven strands, go in. If the wire tears instead of slipping, write that down.
+    fresh end each. The Pi's jumper wires have the same seven strands and go in the same way, so this pull stands for both.
+    If the wire tears instead of slipping, write that down.
     (d) Only if `cad`'s T-0202 has not already read them from a drawing (look in `cad/bought/mgn7.py` for a
     `[verified]` tag on each): the reach rail's (S-045) counterbore depth at one of its screw holes, by the depth
     rod, and the usable thread depth of one of its carriage's four tapped holes (screw in an M2 screw until it stops
@@ -467,7 +467,7 @@ Added by T-0239: two things to read before anything big is printed or cut.
 | TH-P15 | Step 35: pump case (and valve case, if powered) temperature at 0, 15, 30 min and every 30 min to 4 h; room temperature; `vac.py`; pump current at 0 and 4 h; after ≥ 10 h: card held, pump running, reading | at 4 h case ≤ 50 °C and rising ≤ 2 °C over the last hour; after 10 h card held, pump running, reading within 5 kPa of the 4 h reading | |
 | — | Step 36 (a): five hole diameters and centres (mm) | record only: `cad` and `mech` set the standoffs from them (M3 `[assumed]`) | |
 | — | Step 36 (b): socket kind, photographed | record only: the pigtails S-055 fit, or what does | |
-| — | Step 36 (c): S-077 in a WAGO 221 under 10 N, three times folded in three, three times in half | in three: holds every time (ADR-0019 decision 3 `[assumed adequate]`), or `elec` changes the join. In half: record only; if one slips, `elec` has the Pi's jumpers folded in three as well | |
+| — | Step 36 (c): S-077 folded in three in a WAGO 221 under 10 N, three times | holds every time (ADR-0019 decision 3 `[assumed adequate]`), or `elec` changes the join, at the cover loop and at the Pi's jumpers | |
 | — | Step 36 (d): rail counterbore depth; carriage thread depth (mm), or "read by T-0202" | record only: `cad` checks the M2 × 5 rail screws against them (finding T-0168) | |
 | — | Step 36 (e): the control board's thickness, three places (mm) | **1.0 mm or more** (1.6 drawn `[assumed]`); under it `cad` changes the board tray (finding T-0412) | |
 | — | Step 36 (f): what is printed at `POWER`, `FAN0` and `FAN1`; which screw of `POWER` beeps against `X-STOP`'s left contact | the **front** screw beeps, the **rear** one does not (ICD-02 section 8); the printing is record only | |

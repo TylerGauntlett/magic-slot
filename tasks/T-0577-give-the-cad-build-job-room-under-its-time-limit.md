@@ -3,13 +3,13 @@ id: T-0577
 title: Give the job `cad / build` room under its 35 minute limit again
 lane: sys
 phase: F1
-status: todo
+status: done
 priority: 2
 model: opus
 depends_on: []
 needs: none
 outputs: [.github/workflows/cad.yml, lanes/sys/findings/T-0577.md]
-claimed_by:
+claimed_by: R-20261231-2118-worker-T-0577
 ---
 
 ## Goal
@@ -25,9 +25,9 @@ A slow runner no longer ends `cad / build` as `cancelled`, which skips the `demo
 
 ## Acceptance criteria
 
-- [ ] The finding says which steps and tests take the time, from CI's own logs (`--durations` or the step times), and whether the stopped run was only a slow runner or a test that hung.
-- [ ] Either the job is made shorter without dropping a check, or the limit is raised, so that it stands at least 10 min over the slowest green run seen. The comment beside it gives the new figure and its run.
-- [ ] `cad`, `demo` and `board` pass. Finding with evidence tags, Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
+- [x] The finding says which steps and tests take the time, from CI's own logs (`--durations` or the step times), and whether the stopped run was only a slow runner or a test that hung.
+- [x] Either the job is made shorter without dropping a check, or the limit is raised, so that it stands at least 10 min over the slowest green run seen. The comment beside it gives the new figure and its run.
+- [x] `cad`, `demo` and `board` pass. Finding with evidence tags, Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
 
 ## Out of scope
 

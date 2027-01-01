@@ -388,6 +388,13 @@ is in [`human/calls/CALLS.md`](calls/CALLS.md).
 | **C-2666** | A card with no sharpest focus (T-0547) | The calibration stops and names the card | Leave it out and average the rest; the mean of fewer cards is less sure | One line in `settle_focus` |
 | **C-2667** | Where the two settings are kept (T-0547) | The calibration's own row, so they always belong to the calibration in use | A settings table of their own, which would need an ADR for ICD-05 | A migration of two numbers |
 | **C-2668** | The simulated camera (T-0547) | Left without a lens: the playground's calibration stays as quick as it was | Give it one: 30 more drawn pictures each time, slow in a browser | A task in `sim` |
+| **C-2669** | A card seen only in part (T-0548) | Left out of the mean; three whole cards of five are enough | Refuse the set and ask for other cards, as until now: stricter, and 17 of 100 sets fail | One condition in `recog.calibrate` |
+| **C-2670** | What the person is told about cards (T-0548) | One sentence: leave out cards with a black text box | Name card kinds (Double Feature, some promos), which few owners could look up | One sentence |
+| **C-2671** | What turns the new job red (T-0548) | Over 3 sound sets refused, over 10 displaced ones taken, or over 3 places past 1.45 mm, of 100; loosened from 3 taken after the first run | Keep 3 taken: red today for two sets whose places are good | Three constants in `real_eval.py` |
+| **C-2672** | How the Pi's jumper wires go into a lever connector (T-0591) | Folded in three, like the same wire elsewhere | In half, which the maker's fine-stranded range may allow: two folds fewer on six ends | One step in the guide and one row in the ADR |
+| **C-2673** | What the bench pulls (T-0591) | Only the cover loop's wire, in three; it stands for the jumpers, which have the same copper | Pull a jumper as well, or a 26 AWG lead in half, which no bench step tries (the guide's own pull in step 6.7 does) | One sentence on B-002 |
+| **C-2674** | The time limit of `cad / build` (T-0577) | 50 min, 15.9 over the slowest green run | 45, the least the task allows; at the present growth it would be reached sooner | One number in `cad.yml`. A hung run holds a runner 15 min longer than before |
+| **C-2675** | Workers for the cad tests (T-0577) | Four, on two jobs' evidence | Stay at two, and only raise the limit | One digit in `cad.yml` |
 
 <!-- calls:previous -->
 The run before: C-2616 to C-2657, in [`human/calls/CALLS.md`](calls/CALLS.md).

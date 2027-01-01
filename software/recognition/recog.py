@@ -104,7 +104,7 @@ def hamming(h, table):
 _BITWISE_COUNT = hasattr(np, "bitwise_count")
 
 
-def locate(photo_bgr):
+def locate(photo_bgr, card_px=None):
     """Find the card in a photo. Returns a list of candidate quads (4 x 2 float32, portrait, clockwise from top-left).
 
     The card is assumed to be the largest region that differs from the background, where the background is
@@ -113,6 +113,9 @@ def locate(photo_bgr):
 
     The closing and opening kernel is a fortieth of the picture's short side, at least 9 px and always odd: an even
     one puts the outline 2 px right and down of the card (T-0282, T-0315).
+
+    `card_px` (short, long): the card's size when it is known. A dark band across a card, the line between its picture and its text,
+    can part it in two; the parts are then taken together, as long as they do not make more than a card (T-0548).
     """
     g = cv2.cvtColor(photo_bgr, cv2.COLOR_BGR2GRAY)
     g = cv2.GaussianBlur(g, (0, 0), 3)
@@ -130,7 +133,13 @@ def locate(photo_bgr):
     c = max(contours, key=cv2.contourArea)
     if cv2.contourArea(c) < 0.05 * h * w:
         return []
-    (cx, cy), (rw, rh), ang = cv2.minAreaRect(c)
+    rect = cv2.minAreaRect(c)
+    if card_px is not None:
+        parts = [p for p in contours if cv2.contourArea(p) >= 0.05 * h * w]
+        both = cv2.minAreaRect(np.concatenate(parts))
+        if min(both[1]) <= 1.05 * card_px[0] and max(both[1]) <= 1.05 * card_px[1]:
+            rect = both
+    (cx, cy), (rw, rh), ang = rect
     out = []
     for grow in (0.0, BORDER_FRACTION):
         short = min(rw, rh)
@@ -140,11 +149,12 @@ def locate(photo_bgr):
     return out
 
 
-def locate_on_difference(photo_bgr, empty_bgr, max_side=1000):
+def locate_on_difference(photo_bgr, empty_bgr, max_side=1000, card_px=None):
     """`locate`'s rule run on |photo - empty station|, the empty picture scaled to the photo's brightness (ICD-06
     section 1a, "How the card is found", (b)). Both pictures are the same size. The difference is found on a copy at
     most `max_side` px on its long side and the outlines scaled back, so a 30 px/mm photograph costs what a small one
-    does. Returns `locate`'s two candidates, or [] when nothing in the window differs from the empty station."""
+    does. Returns `locate`'s two candidates, or [] when nothing in the window differs from the empty station. `card_px` as for
+    `locate`, in the photo's pixels."""
     g = cv2.cvtColor(photo_bgr, cv2.COLOR_BGR2GRAY)
     e = cv2.cvtColor(empty_bgr, cv2.COLOR_BGR2GRAY)
     f = min(1.0, max_side / max(g.shape))
@@ -158,7 +168,7 @@ def locate_on_difference(photo_bgr, empty_bgr, max_side=1000):
                (slice(-k, None), slice(-k, None)))
     gain = float(np.median([g[c].mean() / max(1.0, e[c].mean()) for c in corners]))
     d = np.clip(np.abs(g - gain * e), 0, 255).astype(np.uint8)
-    return [q / f for q in locate(cv2.cvtColor(d, cv2.COLOR_GRAY2BGR))]
+    return [q / f for q in locate(cv2.cvtColor(d, cv2.COLOR_GRAY2BGR), None if card_px is None else np.array(card_px) * f)]
 
 
 # ---------------------------------------------------------------- the station calibration (ICD-06 section 1a, T-0237)
@@ -168,6 +178,7 @@ STATION_TOLERANCE_MM = 1.45         # the card sits within this of its calibrate
 STATION_MARGIN_MM = (5.13, 5.88)    # window round the calibrated place: gap + 2.5 mm of wall, across x along
 CALIBRATION_CARDS = 5               # pictures with a card a calibration is made from, at least (T-0282)
 STATION_GRID = 5                    # 5 x 5 card outlines, out to the tolerance each way, offered to the hash search
+CALIBRATION_CUT_MM = 1.5            # a card seen with more than this of doubt where its middle lies is not counted (T-0548) [assumed]
 CALIBRATION_FORMAT = 1
 # What a calibration record holds, in the order ICD-06 section 1a's "The station calibration record" table lists
 # them; `test_icd06.py` holds the two equal. `settings` keys the service fills at calibration and compares before use.
@@ -254,28 +265,55 @@ def calibrate(empty, with_card, px_per_mm, tolerance_mm=STATION_TOLERANCE_MM, ma
     CALIBRATION_CARDS or more, fewer are accepted for tests). The place is the card's size at `px_per_mm`, centred and
     turned as the mean of where the difference from `empty` puts each card: cards hang anywhere in the tolerance, and
     the mean of five misses the grid's span about one time in 50, the median of three four times in ten
-    (`lanes/vision/BACKGROUND-SWEEP.md` section 11). Raises ValueError if a card is not found, or is found further
-    from the others than two cards inside the tolerance can be: a mean would carry that mistake into the place."""
+    (`lanes/vision/BACKGROUND-SWEEP.md` section 11).
+
+    A card's black parts do not differ from the dark station, so a card that is dark at one end is found short, and its middle
+    up to 8 mm off (T-0548). The card's size tells: a picture that shows too little of its card is left out of the mean, provided
+    what it shows lies where the card belongs. More than half of the pictures must show a whole card.
+
+    Raises ValueError, in words for the person at the machine, if a card is not found, if too many are too dark, or if one is found
+    further from the others than two cards inside the tolerance can be: a mean would carry that mistake into the place."""
     check_picture(empty)
     H, W = empty.shape[:2]
     cw, ch = CARD_MM[0] * px_per_mm, CARD_MM[1] * px_per_mm
-    found = []
+    rects = []
     for pic in with_card:
         check_picture(pic)
         if pic.shape != empty.shape:
             raise ValueError("pictures with a card must be the size of the empty one")
-        quads = locate_on_difference(pic, empty)
+        quads = locate_on_difference(pic, empty, card_px=(cw, ch))
         if not quads:
             raise ValueError("no card found against the empty station")
-        (cx, cy), (rw, rh), ang = cv2.minAreaRect(quads[0])
-        if rw > rh:                                   # describe the rectangle with its long side as height
-            ang -= 90
-        found.append((cx, cy, ang))
-    mid = np.median([f[:2] for f in found], axis=0)
+        rects.append(cv2.minAreaRect(quads[0]))
+    # Which way the cards lie comes from the one seen largest: half a card is wider than it is long.
+    _, (rw, rh), lie = max(rects, key=lambda r: r[1][0] * r[1][1])
+    lie -= 90 if rw > rh else 0                       # the turn of a rectangle with its long side as height
+    found, short = [], []
+    for (x, y), (rw, rh), ang in rects:
+        quarters = round((ang - lie) / 90)
+        across, along = (rh, rw) if quarters % 2 else (rw, rh)
+        found.append((x, y, ang - 90 * quarters))
+        # How far the middle of what is seen may lie from the card's: half of what is missing. A black border always is.
+        border = 2 * BORDER_FRACTION * cw
+        short.append((max(0.0, cw - border - across) / 2, max(0.0, ch - border - along) / 2, across, along))
+    whole = [i for i, s in enumerate(short) if max(s[:2]) <= CALIBRATION_CUT_MM * px_per_mm]
+    if 2 * len(whole) <= len(found):
+        raise ValueError(f"{len(found) - len(whole)} of {len(found)} cards are too dark at one end to show where they lie: "
+                         "use cards with a light text box")
+    mid = np.median([found[i][:2] for i in whole], axis=0)
+    turn = np.radians(lie)
+    axes = np.array([[np.cos(turn), np.sin(turn)], [-np.sin(turn), np.cos(turn)]])        # across the card, along it
     for i, f in enumerate(found):
-        off = float(np.abs(np.array(f[:2]) - mid).max()) / px_per_mm
-        if off > 2 * tolerance_mm + 0.5:              # 0.5 mm: how finely the difference places a card
+        d = np.abs(axes @ (np.array(f[:2]) - mid)) / px_per_mm
+        off, wrong = float(d.max()), False
+        for k, card in enumerate((cw, ch)):
+            if short[i][k] <= CALIBRATION_CUT_MM * px_per_mm:
+                wrong |= bool(d[k] > 2 * tolerance_mm + 0.5)      # 0.5 mm: how finely the difference places a card
+            else:                                     # seen short this way: what is seen must lie where a card can
+                wrong |= bool(d[k] + (short[i][k + 2] - card) / 2 / px_per_mm > tolerance_mm + 0.5)
+        if wrong:
             raise ValueError(f"card in picture {i + 1} found {off:.1f} mm from the others: take the pictures again")
+    found = [found[i] for i in whole]
     cx, cy = (float(np.mean([f[i] for f in found])) for i in range(2))
     # A turn and the same turn plus 180 degrees are one outline. At the station the card's long side runs along the
     # sensor's, so turns fall either side of the +-90 seam and a plain mean of +89 and -89 would lay the card across.
