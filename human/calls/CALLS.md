@@ -2777,3 +2777,8 @@ Smaller calls, each cheap to reverse; the finding named has the alternative and 
 | **C-2753** | What changes first when only the lip fails (T-0578) | The posts (printed already), then the bins' lip, the head last | The head first: new parts and stage 1 again | None before the bench |
 | **C-2754** | Where the check for left-over conflict markers lives (T-0584) | In `board.py validate`, which every session already runs | A script and workflow step of its own, seen only in CI unless someone remembers it | Move one function; minutes |
 | **C-2755** | A document that has to show a marker line (T-0584) | Indent it; no list of exempt files | An allow list by file | A few lines in `meta/board.py` |
+| **C-2756** | Clear or black window panes (T-0612) (T-0612) | Clear PETG, as the blueprint shows and C-29 chose; $24.99 for a spool of which 42 g is used | Black PLA, no cost, and the windows show nothing | One word in `build_bom.py`; print five panes again |
+| **C-2757** | Printed or cut panes (T-0612) | Printed: drops in as drawn, no cutting | 1.5 mm clear sheet, clearer, five cuts with round ends | None to the bin: the seat takes either |
+| **C-2758** | Which clear spool (T-0612) | Printed Solid's plain clear, the cheapest in stock at a seller the order has | The same seller's R.E.M.I. clear, sold for its clarity, $5 more; a part spool you own | One row |
+| **C-2759** | What glues it (T-0612) | The gel already on the list, S-073, in small dots | A tube of plastic glue bought for five panes | One row; the pane comes off with a push from behind |
+| **C-2760** | The panes' plate (T-0612) | W28, at the end of the wall's plates | W18, with every later plate renumbered | None |

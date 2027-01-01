@@ -270,7 +270,7 @@ class Filament(unittest.TestCase):
 
     def test_one_more_column_counts_the_same_grams(self):
         man, pieces = b._print_data()
-        g = sum(b.piece_grams(p, man, pieces)[0] * n for p, n, _ in b.ADDON_PRINTED)
+        g = sum(b.piece_grams(p, man, pieces)[0] * n for p, n, _ in b.ADDON_PRINTED if b.filament(p) == "S-086")
         lines, _, _, grams = b.addon_kit()
         self.assertEqual(int(grams), round(g))
         self.assertIn(f"about {grams} g printed", next(x for x in lines if x.startswith("PLA")))
