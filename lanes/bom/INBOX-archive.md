@@ -138,3 +138,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0375: no row for the three idler spacers; → see `lanes/docs/findings/T-0375.md`
 - from T-0380: the order page's tool list is regenerated here. → see `lanes/docs/findings/T-0380.md`
 - from T-0378: polyimide tape gains a use in step 5.6 (S- not allocated); → see `lanes/docs/findings/T-0378.md`
+- from T-0385: T-0284's row for Molex 2181130204 gives steps 1.2 and 18.11 their ID; → see `lanes/docs/findings/T-0385.md`
