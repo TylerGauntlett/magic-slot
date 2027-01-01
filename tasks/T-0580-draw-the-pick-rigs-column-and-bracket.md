@@ -3,13 +3,13 @@ id: T-0580
 title: Draw P-008 and P-010, the bracket and the column parts of B-002's lift rig, or split them
 lane: cad
 phase: F1
-status: todo
+status: claimed
 priority: 3
 model: opus
 depends_on: [T-0528, T-0568]
 needs: none
 outputs: [cad/parts/, release/print/print-plan.md, lanes/cad/findings/T-0580.md]
-claimed_by:
+claimed_by: R-20270101-2134-worker-T-0580
 ---
 
 ## Goal
