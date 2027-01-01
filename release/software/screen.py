@@ -34,7 +34,7 @@ CHECKED = Path.home() / "card-catalog" / "motors-checked"      # card-catalog.se
 SCALE = 2                       # 720 × 1280 pixels shown as 360 × 640, a phone's layout (wireframes, "Panel")
 PANEL_WAIT_S = 10               # the panel's driver may come up after this unit [assumed: how late the driver is; settled by the first build]
 ASK_S = 1                       # between two questions whether the service answers
-# The machine needs no internet and its browser asks nobody for anything (T-0575). By itself Debian's Chromium asks Google for six things at
+# The machine needs no internet and its browser asks nobody for anything (T-0575). By itself Debian's Chromium asks Google for up to six things at
 # a start, --disable-background-networking or not, and what it asks differs between builds. So no list of things to switch off, but one rule: every
 # name other than the service's own is unknown to the browser, which then asks nobody where it is.
 NAMES = f"MAP * ~NOTFOUND, EXCLUDE {urllib.parse.urlsplit(URL).hostname}"

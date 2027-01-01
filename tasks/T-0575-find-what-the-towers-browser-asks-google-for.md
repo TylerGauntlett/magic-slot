@@ -3,7 +3,7 @@ id: T-0575
 title: Find out what the tower's browser asks www.google.com for at its start, and switch it off
 lane: app
 phase: F1
-status: claimed
+status: review
 priority: 3
 model: opus
 depends_on: [T-0521]
