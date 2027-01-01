@@ -563,7 +563,7 @@ cannot notice that by itself.
 - **Picture:** none needed
 - **Do:** Lay five or more different cards, out of their sleeves, face down and square in the tray.
 - **Check:** You see only the backs, the stack lies flat, and no two of the cards are the same.
-- **If not:** Swap any card that is there twice for another one. Any cards will do; the machine does not file them now.
+- **If not:** Swap any card that is there twice for another one. Almost any cards will do, but leave out ones with a black text box: the machine cannot see where those end. It does not file the cards now.
 
 ### Step 7.6 · Push the feed tray back in
 

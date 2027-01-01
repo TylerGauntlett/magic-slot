@@ -248,7 +248,7 @@ Every bought ID the two bench pages cite is in it, is already yours, or is named
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | S-066 | [Silicone wire 18 AWG, red, 3 m, Lynxmotion AWG18-RED-3M](https://www.robotshop.com/products/red-silicon-wire-awg18-3m) | RB-Gog-57 | 2 | $2.38 | $4.76 | 2026-12-29 | machine | — | 6 m for about 3 m of red runs: the second roll is the spare | — |
 | S-067 | [Silicone wire 18 AWG, black, 3 m, Lynxmotion AWG18-BLACK-3M](https://www.robotshop.com/products/black-silicon-wire-awg18-3m) | RB-Gog-51 | 2 | $2.34 | $4.68 | 2026-12-29 | machine | — | 6 m for about 3 m of black runs: the second roll is the spare | — |
-| S-068 | [Silicone wire 24 AWG, black, 3 m, Lynxmotion AWG24-BLACK-3M, …](https://www.robotshop.com/products/black-silicon-wire-awg24-3m) | RB-Gog-52 | 9 | $1.45 | $13.05 | 2026-12-29 | machine | ⚑ B-002 | nine pieces of 3 m for eleven pairs, 23.7 m [derived from assumed: ICD-02 section 4, cable_runs.py], and four strip leads, 1.4 m (T-0478): 1.9 m over in short ends; eight do not do, because the longest pairs leave ends too short for the last tray pair | — |
+| S-068 | [Silicone wire 24 AWG, black, 3 m, Lynxmotion AWG24-BLACK-3M, …](https://www.robotshop.com/products/black-silicon-wire-awg24-3m) | RB-Gog-52 | 9 | $1.45 | $13.05 | 2026-12-29 | machine | ⚑ B-002 | nine pieces of 3 m for eleven pairs, 23.9 m [derived from assumed: ICD-02 section 4, cable_runs.py], and four strip leads, 1.4 m (T-0478): 1.7 m over in short ends; eight do not do, because the longest pairs leave ends too short for the last tray pair | — |
 
 ### Jameco — $20.50, 1 line
 
@@ -289,7 +289,7 @@ Every bought ID the two bench pages cite is in it, is already yours, or is named
 
 | ID | Part (link) | Seller's no. | Qty | Unit | Line | Read on | Mark | Bench | Spares | At risk if |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| S-011 | [Polyurethane tube 4 mm OD x 2.5 mm ID, 100 ft, white, U 5/32-2.5](https://pneumaticdepot.com/u-5-32-2-5-100f-w.html) | U 5/32-2.5(100F W) | 1 | $11.55 | $11.55 | 2026-12-29 | machine | ⚑ B-002 | 100 ft, about 2 m used: the reel is its own spare | B-002 stage 1 |
+| S-011 | [Polyurethane tube 4 mm OD x 2.5 mm ID, 100 ft, white, U 5/32-2.5](https://pneumaticdepot.com/u-5-32-2-5-100f-w.html) | U 5/32-2.5(100F W) | 1 | $11.55 | $11.55 | 2026-12-29 | machine | ⚑ B-002 | 100 ft, about 2.1 m used: the reel is its own spare | B-002 stage 1 |
 
 ### Apex Magnets — $10.99, 1 line
 

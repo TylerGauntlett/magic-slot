@@ -1,4 +1,4 @@
-"""T-0221: a green `vision real` must mean the cards were scored. These tests run the shell text of the workflow's three
+"""T-0221: a green `vision real` must mean the cards were scored. These tests run the shell text of the workflow's
 scoring steps under the shell GitHub uses, with a stand-in for `python3`, and check that each fails when it should."""
 import os
 import pathlib
@@ -11,7 +11,8 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 WORKFLOW = ROOT / ".github" / "workflows" / "vision-real.yml"
 STEPS = {"real-images": ("Score degraded copies of real cards", "results-real.md"),
          "station-camera": ("Score real cards through the station camera", "results-camera.md"),
-         "bowed-cards": ("Score real cards bowed by the pick head", "results-bowed.md")}
+         "bowed-cards": ("Score real cards bowed by the pick head", "results-bowed.md"),
+         "calibration-sets": ("Calibrate on sets of five real cards", "results-calibration.md")}
 
 
 def run_step(tmp_path, job, python_exit, sample="true", lines="true"):
@@ -55,7 +56,8 @@ def test_a_crash_or_a_failed_check_reddens_the_step_and_keeps_the_report(tmp_pat
     assert "the report" in summary
 
 
-@pytest.mark.parametrize("job, command", [("real-images", "eval"), ("station-camera", "camera"), ("bowed-cards", "bowed")])
+@pytest.mark.parametrize("job, command", [("real-images", "eval"), ("station-camera", "camera"), ("bowed-cards", "bowed"),
+                                          ("calibration-sets", "calibration")])
 def test_a_scoring_step_asks_for_the_check(tmp_path, job, command):
     _, _, args, _ = run_step(tmp_path, job, 0)
     assert f"real_eval.py {command} " in args and "--check" in args.split()
@@ -81,7 +83,7 @@ def test_the_station_geometry_is_checked(script):
     assert not step.get("continue-on-error") and "if" not in step
 
 
-@pytest.mark.parametrize("job", ["station-camera", "bowed-cards"])
+@pytest.mark.parametrize("job", ["station-camera", "bowed-cards", "calibration-sets"])
 @pytest.mark.parametrize("sample, lines", [("", "true"), ("true", ""), ("false", "false")])
 def test_a_cache_miss_fails_the_camera_step_and_says_why(tmp_path, sample, lines, job):
     code, out, args, summary = run_step(tmp_path, job, 0, sample, lines)
