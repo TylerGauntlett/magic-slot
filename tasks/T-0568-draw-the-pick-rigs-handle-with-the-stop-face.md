@@ -3,13 +3,13 @@ id: T-0568
 title: Draw P-007, the pick rig's hand handle, with the face that stops the plunger, and say so in B-002
 lane: cad
 phase: F1
-status: todo
+status: claimed
 priority: 3
 model: opus
 depends_on: [T-0557]
 needs: none
 outputs: [cad/parts/, human/bench/B-002-pick-rig.md, release/print/print-plan.md, lanes/cad/findings/T-0568.md]
-claimed_by:
+claimed_by: R-20270101-0816-worker-T-0568
 ---
 
 ## Goal
