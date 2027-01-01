@@ -3,7 +3,7 @@ id: T-0569
 title: Let a long job HOME every 100 cards, not 50, and count the look at the track in a list's estimated time
 lane: app
 phase: F1
-status: claimed
+status: review
 priority: 3
 model: opus
 depends_on: [T-0520]
@@ -25,12 +25,12 @@ After this task the service sends it after every 100 cards, still at every job's
 
 ## Acceptance criteria
 
-- [ ] `HOME_EVERY` is 100, its comment names T-0520, and it stays `[assumed]` until B-002 step 58 and B-007 step 4.3, which settle it together (T-0525); both pages and section 15 say so with the new number. `STATE_MACHINE.md` section 15 says why it is not dropped: a list on one level can go long without a look.
-- [ ] The estimate of a list adds `movetime.look_s()` for each look the firmware will make, or the finding says why a simpler rule is near enough; a test holds the estimate against the twin's clock for a list with looks in it, and one for a list from the top level alone.
-- [ ] "Up to 36 of a list" is corrected in `STATE_MACHINE.md` and ICD-03 (with a change-log line) to T-0520's figures, tag kept.
-- [ ] Any other page or test that says 50 cards between two `HOME`s says the new number (`grep`).
-- [ ] `service`, `sim e2e` and `board` pass; `simulation/e2e/COVERAGE.md` is right.
-- [ ] Finding with evidence tags, Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
+- [x] `HOME_EVERY` is 100, its comment names T-0520, and it stays `[assumed]` until B-002 step 58 and B-007 step 4.3, which settle it together (T-0525); both pages and section 15 say so with the new number. `STATE_MACHINE.md` section 15 says why it is not dropped: a list on one level can go long without a look.
+- [x] The estimate of a list adds `movetime.look_s()` for each look the firmware will make, or the finding says why a simpler rule is near enough; a test holds the estimate against the twin's clock for a list with looks in it, and one for a list from the top level alone.
+- [x] "Up to 36 of a list" is corrected in `STATE_MACHINE.md` and ICD-03 (with a change-log line) to T-0520's figures, tag kept.
+- [x] Any other page or test that says 50 cards between two `HOME`s says the new number (`grep`).
+- [x] `service`, `sim e2e` and `board` pass; `simulation/e2e/COVERAGE.md` is right.
+- [x] Finding with evidence tags, Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
 
 ## Out of scope
 
