@@ -40,14 +40,14 @@ From filament you own. They answer whether the parts fit, and they are **not** p
 
 B-001 and B-002 run before the wall is printed. What passes here goes into the machine and is not printed again.
 
-7 plates, 22 h 57 in all.
+7 plates, 22 h 58 in all.
 
 | Plate | Pieces | Filament | g | Time | Note |
 | --- | --- | --- | --- | --- | --- |
 | B1 | 1 × `photo_station`, 1 × `lens_film_cap`, 1 × `lens_film_ring` | black PLA, S-086 | 257 | 7 h 23 | B-001: the stand's box, and the machine's own lens film holder |
 | B2 | 1 × `photo_station_frame` | matte grey PLA, S-081 | 80 | 2 h 23 | B-001: the card rest |
 | B3 | 1 × `photo_station_frame_wide` | matte grey PLA, S-081 | 36 | 1 h 07 | B-001: the fallback's card rest |
-| B4 | 1 × `pick_head`, 2 × `pick_head_mount`, 1 × `pick_head_plunger`, 2 × `peel_post_2`, 2 × `peel_post_2_5`, 2 × `peel_post_3`, 1 × `bin_tray` | black PLA, S-086 | 56 | 2 h 28 | B-002: the head, a second mount plate to pull on, the three pairs of posts, and one tray; supports: `pick_head`, `pick_head_plunger` |
+| B4 | 1 × `pick_head`, 2 × `pick_head_mount`, 1 × `pick_head_plunger`, 2 × `peel_post_2`, 2 × `peel_post_2_5`, 2 × `peel_post_3`, 1 × `bin_tray` | black PLA, S-086 | 56 | 2 h 29 | B-002: the head, a second mount plate to pull on, the three pairs of posts, and one tray; supports: `pick_head`, `pick_head_plunger` |
 | B5 | 1 × `reach_motor_mount`, 1 × `mast_loop_foot` | black PETG, S-087 | 7.3 | 52 min | B-002 step 54: both go into the machine if the cable loop passes there; if not, they are drawn again |
 | B6 | 1 × `bin_cap_base` ⏳, 1 × `bin_reed_holder` | black PLA, S-086 | 141 | 4 h 15 | B-006 Part B: the end cap base and one reed clip |
 | B7 | 2 × `rig_pocket`, 1 × `rig_handle`, 2 × `rig_lip_0`, 2 × `rig_lip_0_5`, 2 × `rig_lip_1` | black PLA, S-086 | 125 | 4 h 29 | B-002 stage 1: the two test pockets (P-005), their lip inserts (P-006) and the head's handle (P-007). The machine has none of them |
@@ -56,18 +56,18 @@ B-001 and B-002 run before the wall is printed. What passes here goes into the m
 
 After B-001 and B-002 have passed. W1 first: it is the piece the machine has most of, so it shows early whether the grams below are right.
 
-28 plates, 133 h 07 in all.
+28 plates, 129 h 41 in all.
 
 | Plate | Pieces | Filament | g | Time | Note |
 | --- | --- | --- | --- | --- | --- |
-| W1 | 1 × `bin_shell` | black PLA, S-086 | 304 | 8 h 36 | **Weigh it** and read "How much filament" below |
-| W2 | 1 × `bin_shell` | black PLA, S-086 | 304 | 8 h 36 |  |
-| W3 | 1 × `bin_shell` | black PLA, S-086 | 304 | 8 h 36 |  |
-| W4 | 1 × `bin_shell` | black PLA, S-086 | 304 | 8 h 36 |  |
-| W5 | 1 × `bin_shell_cam` ⏳ | black PLA, S-086 | 312 | 8 h 57 | Black: the card mirrors what lies under it |
+| W1 | 1 × `bin_shell` | black PLA, S-086 | 304 | 8 h 37 | **Weigh it** and read "How much filament" below |
+| W2 | 1 × `bin_shell` | black PLA, S-086 | 304 | 8 h 37 |  |
+| W3 | 1 × `bin_shell` | black PLA, S-086 | 304 | 8 h 37 |  |
+| W4 | 1 × `bin_shell` | black PLA, S-086 | 304 | 8 h 37 |  |
+| W5 | 1 × `bin_shell_cam` ⏳ | black PLA, S-086 | 312 | 8 h 56 | Black: the card mirrors what lies under it |
 | W6 | 1 × `bin_shell_io` | matte grey PLA, S-081 | 276 | 8 h 09 | **The only grey piece in the machine**: its walls stand round the card in the picture; supports: `bin_shell_io` |
 | W7 | 1 × `bin_tower_base` ⏳ | black PLA, S-086 | 195 | 5 h 53 |  |
-| W8 | 1 × `bin_base_pi` ⏳ | black PLA, S-086 | 283 | 8 h 23 |  |
+| W8 | 1 × `bin_base_pi` ⏳ | black PLA, S-086 | 283 | 8 h 22 |  |
 | W9 | 1 × `bin_base_board` ⏳ | black PLA, S-086 | 279 | 8 h 13 |  |
 | W10 | 1 × `bin_base` ⏳ | black PLA, S-086 | 275 | 8 h 00 |  |
 | W11 | 1 × `bin_tower` | black PLA, S-086 | 119 | 3 h 43 |  |
@@ -76,7 +76,7 @@ After B-001 and B-002 have passed. W1 first: it is the piece the machine has mos
 | W14 | 1 × `bin_cap_top` | black PLA, S-086 | 100 | 3 h 15 |  |
 | W15 | 2 × `bin_tray`, 1 × `bin_cord_bung` | black PLA, S-086 | 75 | 2 h 25 | The other two trays |
 | W16 | 1 × `bin_deck_pi`, 1 × `bin_deck_board`, 1 × `bin_prop` | black PLA, S-086 | 85 | 2 h 50 |  |
-| W17 | 9 × `bin_clip`, 12 × `bin_keeper`, 3 × `bin_plug`, 2 × `bin_reed_holder` | black PLA, S-086 | ~8.1 | ~3 h 52 | The small pieces: count them off the plate |
+| W17 | 9 × `bin_clip`, 12 × `bin_keeper`, 3 × `bin_plug`, 2 × `bin_reed_holder` | black PLA, S-086 | 6.4 | 33 min | The small pieces: count them off the plate |
 | W18 | 1 × `bin_back_first` | black PLA, S-086 | 96 | 2 h 24 |  |
 | W19 | 1 × `bin_back` | black PLA, S-086 | 91 | 2 h 18 |  |
 | W20 | 1 × `bin_back` | black PLA, S-086 | 91 | 2 h 18 |  |
@@ -87,7 +87,7 @@ After B-001 and B-002 have passed. W1 first: it is the piece the machine has mos
 | W25 | 1 × `screen_frame` | black PLA, S-086 | 66 | 2 h 42 |  |
 | W26 | 1 × `bin_frame` ⏳, 1 × `bin_strut` ⏳ | black PLA, S-086 | 31 | 1 h 11 | The first joint frame, alone: B-006 Part C tries it (steps 4.5 to 4.7) |
 | W27 | 2 × `bin_frame` ⏳, 2 × `bin_strut` ⏳ | black PLA, S-086 | 61 | 2 h 13 | After B-006 Part C |
-| W28 | 5 × `bin_window` | clear PETG, S-093 | ~42 | ~1 h 38 | **The only clear pieces**: the panes you look through into the bins. Clean the plate first: every mark on it shows in the pane |
+| W28 | 5 × `bin_window` | clear PETG, S-093 | 41 | 1 h 29 | **The only clear pieces**: the panes you look through into the bins. Clean the plate first: every mark on it shows in the pane |
 
 ### What moves, and its mounts
 
@@ -142,7 +142,7 @@ Every other piece prints bare. Never support the thin springy leaf at a base's r
 | `bin_back_first` | — | 1 | 1 | S-086 | 96 | 2 h 24 | 205.6 × 199.0 × 5.0 | W18 | `edc1a445` |
 | `bin_base` ⏳ | — | 1 | 2 | S-086 | 275 | 8 h 00 | 228.0 × 247.0 × 71.6 | T2, W10 | `45f613b6` |
 | `bin_base_board` ⏳ | — | 1 | 2 | S-086 | 279 | 8 h 13 | 228.0 × 247.0 × 71.6 | T1, W9 | `fe81dc06` |
-| `bin_base_pi` ⏳ | — | 1 | 1 | S-086 | 283 | 8 h 23 | 228.0 × 247.0 × 71.6 | W8 | `d7ccd2e0` |
+| `bin_base_pi` ⏳ | — | 1 | 1 | S-086 | 283 | 8 h 22 | 228.0 × 247.0 × 71.6 | W8 | `d7ccd2e0` |
 | `bin_board_tray` | — | 1 | 1 | S-087 | 18 | 47 min | 126.3 × 74.0 × 7.0 | R4 | `0c2ae506` |
 | `bin_cap` | — | 1 | 1 | S-086 | 98 | 3 h 08 | 82.0 × 247.0 × 101.6 | W13 | `dc83aa12` |
 | `bin_cap_base` ⏳ | — | 1 | 1 | S-086 | 141 | 4 h 13 | 82.0 × 247.0 × 71.6 | B6 | `3d890fb5` |
@@ -159,8 +159,8 @@ Every other piece prints bare. Never support the thin springy leaf at a base's r
 | `bin_plug` | — | 3 | 3 | S-086 | 0.2 | 8 min | 14.4 × 6.2 × 1.5 | W17 | `d3e0fd8c` |
 | `bin_prop` | P-011 | 1 | 1 | S-086 | 27 | 1 h 05 | 100.0 × 30.0 × 59.0 | W16 | `ebda8d05` |
 | `bin_reed_holder` | — | 3 | 3 | S-086 | 0.7 | 12 min | 35.0 × 7.2 × 6.9 | B6, W17 | `7674a0e5` |
-| `bin_shell` | — | 4 | 4 | S-086 | 304 | 8 h 36 | 216.0 × 197.0 × 101.6 | W1, W2, W3, W4 | `e6809341` |
-| `bin_shell_cam` ⏳ | — | 1 | 1 | S-086 | 312 | 8 h 57 | 216.0 × 197.0 × 101.6 | W5 | `fd59e7e5` |
+| `bin_shell` | — | 4 | 4 | S-086 | 304 | 8 h 37 | 216.0 × 197.0 × 101.6 | W1, W2, W3, W4 | `e6809341` |
+| `bin_shell_cam` ⏳ | — | 1 | 1 | S-086 | 312 | 8 h 56 | 216.0 × 197.0 × 101.6 | W5 | `fd59e7e5` |
 | `bin_shell_io` | — | 1 | 1 | S-081 | 276 | 8 h 09 | 216.0 × 197.0 × 101.6 | W6 | `6a9e1bcf` |
 | `bin_strut` ⏳ | P-033 | 3 | 3 | S-086 | 14 | 37 min | 11.0 × 218.4 × 20.0 | W26, W27 | `28d8b960` |
 | `bin_tower` | — | 1 | 1 | S-086 | 119 | 3 h 43 | 120.0 × 247.0 × 101.6 | W11 | `5eb1b48d` |
@@ -169,7 +169,7 @@ Every other piece prints bare. Never support the thin springy leaf at a base's r
 | `bin_tower_stop` | P-032 | 1 | 1 | S-086 | 2.9 | 21 min | 50.1 × 34.2 × 16.0 | R1 | `7b4e918f` |
 | `bin_tower_top` | — | 1 | 1 | S-086 | 126 | 4 h 01 | 120.0 × 247.0 × 101.6 | W12 | `bcaf4ae5` |
 | `bin_tray` | — | 3 | 3 | S-086 | 37 | 1 h 26 | 69.7 × 162.7 × 63.8 | B4, W15 | `16806be4` |
-| `bin_window` | — | 5 | 5 | S-093 | 8.4 | 20 min | 171.6 × 29.6 × 1.5 | W28 | `bfd73627` |
+| `bin_window` | — | 5 | 5 | S-093 | 8.3 | 23 min | 171.6 × 29.6 × 1.5 | W28 | `bfd73627` |
 | `cart_bridge` ⏳ | P-030 | 1 | 1 | S-087 | 46 | 2 h 12 | 123.3 × 62.0 × 72.0 | R3 | `aa725066` |
 | `lens_film_cap` | P-036 | 1 | 1 | S-086 | 1.3 | 13 min | 22.6 × 22.6 × 8.3 | B1 | `6ff09e47` |
 | `lens_film_ring` | P-036 | 1 | 1 | S-086 | 0.6 | 9 min | 19.6 × 19.6 × 2.8 | B1 | `c1dc7770` |
@@ -201,7 +201,7 @@ A piece with no P- number goes by its file name, here and in the assembly guide.
 
 | Spool | Machine, g | Bench only, g | Together, g | With a tenth for failed prints and purging | Spools on the parts list |
 | --- | --- | --- | --- | --- | --- |
-| S-086, black PLA | 4,380 | 387 | 4,767 | 5,244 g: 6 of 1 kg | 6 |
+| S-086, black PLA | 4,380 | 387 | 4,768 | 5,244 g: 6 of 1 kg | 6 |
 | S-081, matte grey PLA | 276 | 116 | 393 | 432 g: 1 of 1 kg | 1 |
 | S-087, black PETG | 81 | 0 | 81 | 89 g: 1 of 1 kg | 1 |
 | S-093, clear PETG | 42 | 0 | 42 | 46 g: 1 of 1 kg | 1 |

@@ -96,8 +96,8 @@ READ_ON.update({i: "2026-12-29" for i in ("S-007", "S-089", "S-090")})
 READ_ON["S-091"] = "2026-12-30"
 # T-0600: the barb for the second way of the air tube at the pick head (read by T-0594).
 READ_ON["S-092"] = "2026-12-31"
-# T-0612: the window panes' clear PETG: the date of the stored copy that was read.
-READ_ON["S-093"] = "2026-12-30"
+# T-0612: the window panes' clear PETG, through CI.
+READ_ON["S-093"] = "2027-01-01"
 # T-0540 on 2026-12-29 (lanes/bom/findings/T-0540.md): the rows due by 2027-01-25, each on its seller's page with no stored-copy note.
 # S-069 moved to the maker's shop. S-088's page came back only as a copy of 2026-10-04, older than its read, so it keeps 2026-12-26.
 READ_ON.update({i: "2026-12-29" for i in (
@@ -491,10 +491,10 @@ R = [
   "machine: cart bridge, board tray, reach motor mount, loop arm, mast loop foot; B-002 step 54 prints the reach motor mount and the mast loop foot first",
   "the same PETG in White or Gun Metal Grey, $24.99, 'In stock' (same page and read); Zoro's Creality PETG-1-175-BK is discontinued (read 2026-12-26) https://www.zoro.com/creality-petg-filament-175-mm-black-3d-printer-filament-1kg-spool-22-lbs-petg-1-175-bk/i/G903553952/"),
  # The window panes' clear PETG (T-0612). Its one piece is clear because it is looked through; black PLA would close the window.
- ("S-093", "PETG filament, clear, 1.75 mm, 1 kg spool, Jessie R.E.M.I. Grade PETG Clear: the five window panes (bin_window), and the panes of every column added later; nothing else is printed in it", 1, "29.99", "Printed Solid", "016627550224",
-  "https://www.printedsolid.com/products/jessie-remi-grade-petg-1-75mm-x-clear-1kg", "'In stock' and $29.99 on a copy of the page of 2026-12-30; a 'Holiday Sale: 15% off every Jessie spool' was on and is not counted", "O-003", "yes",
+ ("S-093", "PETG filament, clear, 1.75 mm, 1 kg spool, Jessie Premium PETG Clear: the five window panes (bin_window), and the panes of every column added later; nothing else is printed in it", 1, "24.99", "Printed Solid", "016627551009",
+  "https://www.printedsolid.com/products/jessie-premium-petg-1-75mm-x-clear", "'In stock' and $24.99, through CI on 2027-01-01", "O-003", "yes",
   "machine: window panes",
-  "any clear or 'transparent' 1.75 mm PETG, also a part-used spool or a sample of 60 g: Printed Solid's plain Jessie Premium PETG Clear, $19.99 on an undated copy of its page without a stock word https://www.printedsolid.com/products/jessie-premium-petg-1-75mm-x-clear; Creality CR-PETG Transparent, 1 kg, $27.65 at Zoro, no stock wording (read 2027-01-01) https://www.zoro.com/creality-plastic-filament-3d-printer-cr-petg-transparent/i/G304203401/"),
+  "any clear or 'transparent' 1.75 mm PETG, also a part-used spool or a sample of 60 g: Printed Solid's Jessie R.E.M.I. Grade PETG Clear, 'Crystal clarity', $29.99, 'In stock' (read through CI 2027-01-01) https://www.printedsolid.com/products/jessie-remi-grade-petg-1-75mm-x-clear-1kg; Creality CR-PETG Transparent, 1 kg, $27.65 at Zoro, no stock wording (read 2027-01-01) https://www.zoro.com/creality-plastic-filament-3d-printer-cr-petg-transparent/i/G304203401/"),
  ("S-081", "PLA filament, matte mid-grey, 1.75 mm, one 1 kg spool, Creality CR-PLA Matte Grey: the one grey of ICD-06 section 1a, for the input/output bin, whose pocket walls stand round the card in the picture, and B-001's two card rests", 1, "31.69", "Zoro", "G306598512 (Creality CR-PLA Matte Grey)",
   "https://www.zoro.com/creality-3d-printer-filament-gray-cr-pla-matte-grey/i/G306598512", "no stock wording; read 2026-12-11 by T-0236; its grey level is not published, as the last spool's was not: B-001 A9 checks it", "O-003", "yes",
   "B-001 Part A (P-001's grey rests, photo_station_frame and photo_station_frame_wide); machine: the input/output bin (bin_shell_io), which holds position 7's walls",
