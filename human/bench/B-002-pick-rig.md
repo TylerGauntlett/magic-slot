@@ -86,7 +86,7 @@ lies. The three posts need none, and neither do the pockets and the handle: the 
 brings this page into line with it. The pockets and the handle (plate B7) need not wait.
 **Print `pick_head`, `pick_head_plunger` and `pick_head_mount` from one build, made after T-0586** (merged 2026-12-31). Since then the plate has
 the clip that holds the air tube; older ones also lack the belt clamp's ribs (T-0408), and the three pieces' stop for the plunger moved.
-**A cage, plate or plunger from before T-0557 (merged 2026-12-30) is no use here, not even one of the three with two newer ones**: its plunger does not end its travel on the handle's face. Setup H has the check.
+**A cage, plate or plunger from before T-0557 (merged 2026-12-30) is no use here, not even one of the three with two newer ones**: an old plunger runs on to 5 mm, and an old cage leaves the fitting no room. Setup H's check finds an old plunger; for the cage go by the run you took the files from.
 **Look at the plate's guide, the small tower at its rear right corner: an open channel on its top, with two lips that close over a 4 mm tube, is the
 clip. No guide at all, or a guide with a slot for a cable tie: do not use that plate**, step 18 and the picks would tell nothing about the machine. Files: the repository on GitHub → **Actions** →
 **cad** → the newest green run on `main` → **Artifacts** → `print-files`. Write down which run they came from, and take all three from it.
