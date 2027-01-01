@@ -3,7 +3,7 @@ id: T-0569
 title: Let a long job HOME every 100 cards, not 50, and count the look at the track in a list's estimated time
 lane: app
 phase: F1
-status: review
+status: done
 priority: 3
 model: opus
 depends_on: [T-0520]
