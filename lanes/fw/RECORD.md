@@ -3,6 +3,8 @@
 Status: Proposed
 Reviewed by Tyler: no (ticked in `human/GATES.md`; nothing waits on it)
 
+> **Status note (R-20270101-1654-synthesizer, 2027-01-01, evening UTC).** Nothing merged in this lane. **No headline changed.** Corrected here: a first calibration takes about 16 minutes at three columns (ICD-03 section 6 (b)), not 25 (C-2736). Ready: T-0596, T-0601, T-0603. Waiting: **T-0571 (P2, after T-0570, which is in review #878)**.
+
 > **Status note (R-20270101-0640-synthesizer, 2027-01-01, morning UTC).** Merged: T-0553. **No headline changed.** The red `fw-pi-install` in the order point's reading most likely came from a git lock left when Klipper was stopped 49 ms after a start (inferred, not seen). `test-install.sh` waits after each restart until Klipper has written git's answer down; `install.sh` is unchanged. **A red `fw-pi-install` with `index.lock` in it is a fault again.** The same leftover can arise on a real Pi: T-0601. `fw-board` hung in `apt-get` twice in three hours: T-0603. Ready: T-0596 (`rig.cfg` and the cycle script; before Tyler builds the rig), T-0601, T-0603. Waiting: T-0571 (after T-0570).
 
 > **Status note (R-20261231-1621-synthesizer, 2026-12-31, afternoon UTC).** Merged: T-0538. **No headline changed.** `board` runs `lanes/fw/index_pin.py --warn` (a warning, never red, when a published `index-*` is newer than `INDEX_TAG`; "not checked" when GitHub's list cannot be read); `--pins` prints the five lines of a new pin and the steps are in `release/firmware/README.md`, "Moving the card data's pin". The steps have met no real newer index: the first is due 2027-01-05. The pinned `index-20261204` fails `--pins` itself (made before the audit gate), known. Moving the pin has no task: T-0571 carries a look at it; if T-0571 merges before the first monthly index, the synthesizer makes one. Ready: T-0553. Waiting: T-0571 (after T-0570).
@@ -143,8 +145,8 @@ are Klipper macros in `simulation/klipper/config/machine.cfg` (T-0072, T-0109).
 | `TRAY_RELEASE` | Upgrade, not in the MVP: press a tray's latch |
 
 Two more are proposed for calibration, not yet written (`CAL_TOUCH`, `SET_LEVEL_OFFSET`; T-0128). Calibration
-itself is decided: everything is found by touch, offsets per pocket live in the firmware, about 25 minutes for a
-first calibration `[derived from assumed]` (ICD-03 section 6, finding T-0098).
+itself is decided: everything is found by touch, offsets per pocket live in the firmware, about 16 minutes for a
+first calibration at three columns `[derived from assumed]` (ICD-03 section 6 (b); 25 before T-0516's figures).
 
 One card moved from one pocket to another:
 
