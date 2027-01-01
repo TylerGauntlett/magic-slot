@@ -25,7 +25,7 @@ Eight printed pieces changed on 2026-12-30 (T-0541, T-0552, T-0557, T-0562) and 
 
 - [x] `print slice` has run at a commit of `main` that holds T-0309, T-0558 and T-0561, and its run is named in the finding.
 - [x] `cad/sliced.json` and `release/print/print-plan.md` carry its figures; no row of the plan is marked `~`.
-- [ ] `cad` and `release checks` pass; the filament rows of the register still cover the plan's total, or the finding names the row that does not (bom).
+- [x] `cad` and `release checks` pass; the filament rows of the register still cover the plan's total, or the finding names the row that does not (bom).
 - [x] Finding with evidence tags, Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
 
 ## Out of scope
