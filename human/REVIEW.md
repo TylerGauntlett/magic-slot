@@ -388,6 +388,9 @@ is in [`human/calls/CALLS.md`](calls/CALLS.md).
 | **C-2706** | Whether to move the pump's feet now or leave them to the measured pump (T-0413) (T-0566) | Now: the old places were wrong by the maker's own drawing, and the base is not sliced or printed for the machine yet | Only write it down for T-0413 | Two numbers in `bin_shell.py`; a base printed in between is printed again |
 | **C-2707** | How a round pump sits (T-0566) | Between the four bought feet, as in a V, on pads of two heights; the feet touch it on their inner edges only | A printed cradle with tilted feet, or a strap over the pump | One redraw of `bin_base_board`; no bought part |
 | **C-2708** | Which catalogue to follow for the length (T-0566) | Both: 59.5 to the motor's back, 61 over the boss behind it | 61.2 as the picture scales | One number in `kvp04.py` |
+| **C-2709** | A bought part that does not fit, with an open task to fix it (T-0567) | OP-6 is not met until it is fixed, as for every other known exception | Met, with the misfit named, which would let the order go out on a part known not to fit | One line in `as_bought_problems()` |
+| **C-2710** | Bought parts with a size nobody has read (T-0567) | Named by number in OP-6's line, never a reason for not met | Not met until all are read, which cannot happen before the order | One line in `op6()` |
+| **C-2711** | A sweep that set no bought part at its real shape (T-0567) | Not met, like a sweep with no bought obstacle | Leave it to the other fields | One line |
 
 <!-- calls:previous -->
 The run before: C-2658 to C-2702, in [`human/calls/CALLS.md`](calls/CALLS.md).

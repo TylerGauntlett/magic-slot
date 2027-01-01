@@ -3,7 +3,7 @@ id: T-0567
 title: Let OP-6's line say what the clearance pass rests on, now that the sweep takes the bought parts as bought
 lane: sys
 phase: F1
-status: review
+status: done
 priority: 3
 model: opus
 depends_on: [T-0554, T-0557]
