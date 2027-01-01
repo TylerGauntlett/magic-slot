@@ -1,6 +1,6 @@
 # Assembly guide
 
-Status: Draft (T-0106, T-0115, T-0206, T-0257, T-0296, T-0327, T-0292, T-0345, T-0375, T-0378, T-0380, T-0385, T-0399, T-0301, T-0416, T-0409, T-0428, T-0424, T-0450, T-0461, T-0476, T-0419, T-0477, T-0503, T-0510, T-0550, 2026-12-31). Chapters 1, 2, 18, 19 and 21 to 25 are written from the shell as drawn (`cad/parts/bin_shell.py`): three bin columns, two levels, the bases joined by pins and a snap latch (T-0187). Chapters 3, 7, 8 and 11 to 15 are written from the retriever as drawn (T-0168, T-0060, T-0305, T-0319, T-0338, T-0365, T-0392, T-0408), and so are 16 and 17, the cable chains (T-0406, T-0422, T-0423, T-0445). Chapters 0, 5 and 6 are written from the wiring as designed (ADR-0019, ICD-02 section 8), chapter 4 from the bases as drawn (T-0183, T-0311) and ICD-02 section 7, chapters 9 and 10 from the firmware's own route (T-0117) and what the closed machine hides (T-0300). Nothing has been printed, so every fit is `[assumed]`. Chapter 20 is written from the photo station as drawn (T-0217, T-0274, T-0472). The last chapter is open. The chapters were last numbered anew on 2026-12-27 (T-0476): the photo station, which was chapter 21, is chapter 20, before the upper level that covers it, now chapter 21; and steps 18.1 to 18.5 are 18.8 to 18.12. The same day (T-0419) steps 0.4 to 0.11 became 0.5 to 0.12, and 25.1 to 25.5 became 25.8, 25.7 and 25.10 to 25.12. Steps follow `STYLE.md` and pass `python3 lanes/docs/check_guides.py`. The wall is drawn as a starter of two columns and one column added to it (ADR-0027, T-0192); this guide builds all three at once. The top guide rail's steps follow the rail as cut per column (T-0252).
+Status: Draft (T-0106, T-0115, T-0206, T-0257, T-0296, T-0327, T-0292, T-0345, T-0375, T-0378, T-0380, T-0385, T-0399, T-0301, T-0416, T-0409, T-0428, T-0424, T-0450, T-0461, T-0476, T-0419, T-0477, T-0503, T-0510, T-0550, 2026-12-31; read once for missing parts and tools, T-0570, 2027-01-01). Chapters 1, 2, 18, 19 and 21 to 25 are written from the shell as drawn (`cad/parts/bin_shell.py`): three bin columns, two levels, the bases joined by pins and a snap latch (T-0187). Chapters 3, 7, 8 and 11 to 15 are written from the retriever as drawn (T-0168, T-0060, T-0305, T-0319, T-0338, T-0365, T-0392, T-0408), and so are 16 and 17, the cable chains (T-0406, T-0422, T-0423, T-0445). Chapters 0, 5 and 6 are written from the wiring as designed (ADR-0019, ICD-02 section 8), chapter 4 from the bases as drawn (T-0183, T-0311) and ICD-02 section 7, chapters 9 and 10 from the firmware's own route (T-0117) and what the closed machine hides (T-0300). Nothing has been printed, so every fit is `[assumed]`. Chapter 20 is written from the photo station as drawn (T-0217, T-0274, T-0472). The last chapter is open. The chapters were last numbered anew on 2026-12-27 (T-0476): the photo station, which was chapter 21, is chapter 20, before the upper level that covers it, now chapter 21; and steps 18.1 to 18.5 are 18.8 to 18.12. The same day (T-0419) steps 0.4 to 0.11 became 0.5 to 0.12, and 25.1 to 25.5 became 25.8, 25.7 and 25.10 to 25.12. Steps follow `STYLE.md` and pass `python3 lanes/docs/check_guides.py`. The wall is drawn as a starter of two columns and one column added to it (ADR-0027, T-0192); this guide builds all three at once. The top guide rail's steps follow the rail as cut per column (T-0252).
 
 ## Before you start
 <!-- source: STYLE.md (reader, directions, how to read a step); release/MANIFEST.md "How the pieces combine" steps 1-3 -->
@@ -169,7 +169,8 @@ bars, and the lift screw is cut shorter: see "Cut the bought metal" below.
 | Tin snips | Cutting the shim strip from the roll (S-071) | finding T-0205 |
 | Two sewing needles | Reaching the contacts inside a sensor's plug or socket with the multimeter (chapters 1, 2 and 22) | finding T-0385 |
 | A steel ruler, 300 mm or longer, and a fine marker | Marking the cuts and the lift plate's holes; the straight edge the calipers measure from (steps 2.5 and 3.7); the switches' and power wires (chapters 0, 5 and 18); the camera's cable (chapter 18); the paper and the film (chapter 20); the sensors' wires (chapters 1, 22 and 24); the filament (chapters 17 and 19); the switch wires and the air tube (chapter 16); the room in front of the trays' wires (chapter 21); setting the rail keepers (chapter 23); the reach belt (chapter 13) and the beam (chapter 14); where the mast stands while the lift's home switch is set (chapter 25); the marker, a permanent one, also numbers the switches (chapter 0) and writes the wire labels (chapters 0, 5, 6, 7, 14, 16, 18 and 19) | findings T-0147, T-0205, T-0330 |
-| A card strip: 10 mm wide and as long as the card, cut from a Magic card you can spare; and a paper strip: 10 mm wide and 180 mm long, cut from printer paper | Setting the home switch in the lift tower base (steps 18.9 and 18.10). A whole card does not fit there | ICD-01 section 6, X home row; findings T-0373, T-0380 |
+| A whole Magic card you can spare; a card strip, 10 mm wide and as long as the card, cut from another; and a paper strip, 10 mm wide and 180 mm long, cut from printer paper | The whole card: the gap under the coupler (step 7.6). The strips: setting the home switch in the lift tower base (steps 18.9 and 18.10), where a whole card does not fit | ICD-01 section 6, X home row; findings T-0373, T-0380 |
+| Small things most homes have: a sharp knife; small pliers; light machine oil; tweezers or a bit of stiff wire; scrap cardboard; two cloths; a clock or a phone | Knife: cutting the brim off (step 11.1), scraping plastic and glue off. Pliers: pulling out a pin that went in askew (step 11.2). Oil: a drop on the drill and the taps (chapters 11 and 12). Tweezers or wire: a cable tie out of reach (steps 16.10 and 17.5). Cardboard: holding the coated screws (step 2.10). Cloths: under the lift carriage (chapters 14 and 15). Clock: the waits (chapters 9 and 10) | finding T-0570 |
 | A laser printer, only if you have one | Printing the wire labels instead of writing them (step 0.8). The marker does as well | finding T-0551 |
 | Two pieces of printer filament, 1.75 mm thick, 600 mm and 300 mm long, cut from any spool | 600 mm: pulling the cart's cables under the two decks (chapter 17). 300 mm: pulling the tray switches' wires through the input/output bin (chapter 19) | findings T-0424, T-0415 |
 | A strip of printer paper, about 15 mm wide and 60 mm long | Setting the screw behind the top guide rail (chapter 24) | finding T-0328 |
@@ -382,7 +383,7 @@ The lengths and distances in the two tables above and in steps 0.2, 0.7, 1.1, 1.
 
 ### Step 0.12 · Mark the plus wire of each light strip
 
-- **Parts:** polyimide tape (S- not allocated), wire labels (S-069)
+- **Parts:** polyimide tape (S-085), wire labels (S-069)
 - **Tools:** scissors, fine marker
 - **Picture:** required (a strip with its two wires: a flag of tape near the free end of the wire from the pad marked +) — `img/A-0.12.png`, not rendered yet
 - **Way round:** Both wires are black. The one on the pad marked + gets a flag of tape about 30 mm from its free end. Round both wires goes a label made as in step 0.8, `W09 5V-LIGHT`, about 100 mm from the free ends.
@@ -579,7 +580,7 @@ beep. Do the same at the end cap base. A joint that fails is mended now, while t
 Parts for this chapter: 1 lift tower base, 1 Pi base, 1 board base, 1 base, 1 end cap base, all with their
 wires and contacts from chapter 1; 1 switch, 2 screws M2 × 10, 2 nuts M2, polyimide tape, 2 cover magnets for the chapter check; thread locker and the five
 screws that take it (step 2.10).
-Tools: calipers, steel ruler, 1.5 mm hex key, scissors, multimeter, 2 mm hex key (only to part two bases).
+Tools: calipers, steel ruler, 1.5 mm hex key, scissors, multimeter, scrap cardboard, 2 mm hex key (only to part two bases).
 
 Every joint between two bases is the same. The piece on the left has two tapered pins and a small hooked arm, the
 latch, on its right-hand wall. The piece on the right has two holes and a slot for them in its left-hand wall, and a
@@ -919,7 +920,7 @@ serves up to five times (step 2.10).
 <!-- source: ICD-02 sections 7 and 8 (W16, W20); lanes/mech/base_layout.py (T-0089); findings T-0183, T-0311 (the two decks), T-0399, T-0412 (the tray's screws, the straps' grooves, the higher bosses), T-0427; T-0456 (the three saddles, the valve and the tee 6 mm further back), T-0558 (the tee's seat and its two ties); cad/parts/bin_shell.py "what stands in the bases": DECK_POSTS, DECK_RIBS, PI_HOLES, PI_STANDOFF, SENSOR_C, REG_BODY, TRAY_SCREWS, TRAY_BOSS, PUMP_FEET, STRAPS, tee_seat(), tee_ties(), STRAP_GROOVE, COIL_SADDLES; pieces bin_deck_pi, bin_deck_board, bin_board_tray -->
 
 Parts for this chapter: 1 control board, 1 board tray, 1 board deck, 1 valve, 1 pump, 1 tee, 1 Pi deck, 1 Raspberry Pi, 1 vacuum sensor
-with its cable, 1 regulator, 1 USB cable, 12 screws M3 × 8, 6 screws M2.5 × 6, 4 rubber feet, 7 cable ties.
+with its cable, 1 regulator, 1 USB cable, 12 screws M3 × 8, 2 flat head screws #6-32, 6 screws M2.5 × 6, 4 rubber feet, 7 cable ties.
 Tools: two Torx screwdrivers, a Phillips screwdriver no. 2, scissors.
 
 Two bases get their electronics now, while they are open from above: the **board base** the control board, the pump, the valve and the
@@ -1239,8 +1240,6 @@ either side: a switch has no plus and minus.
 
 The pairs `W11` to `W14` reach the board through the cable chain of the cart. They are joined in chapter 17.
 
-> OPEN: the screen's flat cable is drawn 10 mm short → T-0197
-
 > OPEN: the bases have six cells for lever connectors, and 23 to 33 are used there. The rest lie loose, tied on both sides; where each one lies is not decided → `cad` (proposed in finding T-0243). Two of the three cells in the Pi base are for `W09`, in step 18.7: leave them free. A connector stands on end in its cell, wires up
 
 ### Step 6.1 · Cut one plug off each of six jumper wires
@@ -1373,7 +1372,7 @@ front wall. The adapter is still unplugged.
 ## 7. Cart: mast, lift motor and the holders of the cable chains
 <!-- source: ADR-0016 Amendment 3 C7 items 3, 5 and 7 (the cart on the bench), C8 "The coupler, the shaft and the lift screw's end"; findings T-0286, T-0319, T-0374, T-0406, T-0422; ICD-02 section 4; pieces cart_bridge, track_motor_mount, loop_arm, mast_loop_foot -->
 
-Parts for this chapter: the cart and the track motor on its mount from chapter 3, 2 mast (236 mm of S-023), 2 tee nuts M5,
+Parts for this chapter: the cart and the track motor on its mount from chapter 3, 1 mast (236 mm of S-023), 2 tee nuts M5,
 2 screws M5 × 20, 2 washers M5, 1 lift motor, 1 coupler, 3 screws M3 × 10, 3 washers M3, 4 screws M3 × 16, 4 nuts M3,
 1 loop arm, 1 mast loop foot, 2 screws M2 × 10, 2 nuts M2, 2 motor cables, 2 cable ties, wire labels, polyimide tape.
 Tools: hex keys 1.5, 2, 2.5 and 4 mm, scissors, vice, hacksaw, flat file, calipers, steel ruler, fine marker, tape, one Magic card.
@@ -1908,7 +1907,7 @@ Parts for this chapter: 1 beam root block, 2 pins 3 × 16, 1 gantry kit, 2 screw
 M4 × 10, 1 nut M4 (these three screws coated with thread locker in step 2.10), 1 reach motor mount, 2 countersunk screws M2.5 × 10, 2 thin nuts M2.5, 1 reach motor, 2
 socket head and 2 countersunk screws M2.5 × 6, 1 pulley, 2 flanged bearings, 1 shim ring, retaining compound. Tools: hex
 keys 2, 2.5 and 3 mm, the key that fits the pulley's screws, small Phillips screwdriver, spanners 7 and 8 mm, hammer and
-scrap wood, calipers, drill with a 2.5 mm bit, M3 tap with the tap wrench, fine marker, steel ruler.
+scrap wood, calipers, drill with a 2.5 mm bit, M3 tap with the tap wrench, light oil, fine marker, steel ruler, knife.
 
 The lift carriage is the second gantry plate. It rides up and down the mast and carries the root block, which carries
 everything that reaches into the pockets. Chapters 11 to 14 build it on the bench; chapter 15 puts it on the mast. In all
@@ -1928,7 +1927,7 @@ bearing and goes on **wet**, one small drop, in the step itself. Keep it off the
 ### Step 11.1 · Clean the supports off the beam root block
 
 - **Parts:** 1 × beam root block (`beam_root`, P- not allocated)
-- **Tools:** steel ruler
+- **Tools:** steel ruler, knife
 - **Picture:** required (the supports under the two columns and the thin ear; the flat cap-side face) — `img/A-11.1.png`, not rendered yet
 - **Way round:** It was printed lying on its flat right-hand face, the arm upward. Support plastic sits under the two columns and under the thin ear beside them. Look into the two narrow upright channels between the ear and the left-hand column too: nothing may be left in them. The arm, the holes and the grooves have none.
 - **Do:** On the root block, break off the supports under both columns and the ear, and cut the brim off the flat face.
@@ -2062,7 +2061,7 @@ Parts for this chapter: 1 beam (191.5 mm of S-046), 1 shim strip (150 × 7 mm of
 screws M2 × 5, 1 pin 3 × 10, 2 flanged bearings, 1 shim ring, retaining compound; the root block from chapter 11, the switch marked `Z`
 from chapter 0, 2 screws M2 × 10, 2 nuts M2, polyimide tape. Tools: drill with bits of 1.6, 2.4, 3 and
 4.5 mm, M2 tap with the tap wrench, centre punch and hammer, two small clamps, flat file, calipers, fine marker, steel
-ruler, hex key 1.5 mm, scrap wood, tape.
+ruler, hex key 1.5 mm, scrap wood, light oil, tape.
 
 The beam is the steel strip that reaches over the pockets. The rail hangs under it, and the head rides on the rail. The
 beam lies **underside up** on the table for steps 12.1 to 12.10, its front end toward you. The side that will face the lift
@@ -2502,7 +2501,7 @@ that of `W13`, push the head to the front end and leave its wires a loose bow, s
 ## 15. Lift: carriage, lift screw and cap on the mast
 <!-- source: ADR-0016 Amendment 3 C7 item 8 (the order on the mast), C8 ("The coupler, the shaft and the lift screw's end", "Order"), Amendment 2 B2 and B5 (the mast cap); findings T-0318, T-0338, T-0357, T-0374, T-0147; piece mast_cap -->
 
-Parts for this chapter: the lift carriage from chapter 14, 2 button head screw M4 × 10 (one coated with thread locker in step 2.10), 1 nut M4, 1 lift screw (175 mm
+Parts for this chapter: the lift carriage from chapter 14, 1 button head screw M4 × 10 (coated with thread locker in step 2.10), 1 nut M4, 1 lift screw (175 mm
 of S-020), 1 mast cap, 1 pin 2 × 10, 2 small bearings. Tools: hex keys 2, 2.5 and 3 mm, spanners 7, 8 and 10 mm, steel ruler, vice,
 calipers, two folded cloths.
 
@@ -2979,6 +2978,8 @@ screwdriver, 1.5 mm hex key, fine marker, card strip, paper strip, a stack of bo
 
 The camera and its lights stand in the camera bin, and their cable and wires go down through a slot in its floor into the Pi base. Join them
 before the bin is down: afterward no hand reaches the Pi's camera socket or the regulator. Both adapters stay unplugged.
+
+> OPEN: the machine's screen has no steps yet, and it goes on before step 18.7, while a hand still reaches the Pi: the screen (S-043) in its frame (`screen_frame`), the frame on the front of the lift tower segment with 4 screws M3 × 8 (F-006), the long flat cable (S-056, not the ones in the screen's box) to the Pi's socket `DISPLAY`, and the screen's power plug on the first three pins of the Pi's back row → `docs` (proposed in finding T-0570)
 
 Keep the input/output bin, the one with three tray openings, for chapters 19 and 21. It can only go on the top level.
 
@@ -3669,7 +3670,7 @@ reach it. One that beeps with no magnet has two joints touching.
 <!-- source: ADR-0027 sections 2 and 3 (the rail in column lengths on the joint frames' ribs); findings T-0252 (rail pieces, ribs, tower socket), T-0296 (the order: whole rail lowered at once; the 0.2 mm step and the 0.5 mm of room in the socket are design values, B-006 measures the step), T-0308 (the reed clips) and T-0332 (the frame in two pieces); ADR-0016 Amendment 2, B3 step 4; finding T-0147 "How it goes together"; piece bin_window -->
 
 Parts for this chapter: 5 window panes, 12 rail keepers, glue, 2 top guide rail pieces (543 and 216 mm), 3 joint
-frames with their sensors from chapter 22, 4 reed clips, tape. Tools: steel ruler.
+frames with their sensors from chapter 22, 3 reed clips, tape. Tools: steel ruler.
 
 The top guide rail is two pieces, one for the first two columns and one for the third. They hang from the three joint
 frames: a rib under the plate of each frame's rear piece snaps into the rail's top slot, and the second frame's rib
@@ -3685,7 +3686,7 @@ From step 23.4 on, sensors hang from the frames on thin wires. Never lift a fram
 
 > OPEN: what holds a window pane. A ledge is drawn for it to be glued to, and no glue is named → `cad`, `bom` (proposed in finding T-0106)
 
-> OPEN: the 32 magnets in the lids, back covers, keepers and top segments: which of each pair goes in first, and the tape trick that sets the second one the right way round (ADR-0018) for each piece → `docs`, after T-0188 settles the lids (proposed in finding T-0115)
+> OPEN: 40 magnets (S-041) have no step yet, and steps 23.1 and 23.2 need twelve of them in their keepers. 32 hold the covers, in pairs: in the keepers, the three bin lids, the three back covers, the lids of the lift tower and the end cap, and the two top segments. The other eight work the cover sensors, one in each cover. They are glued in with S-073. Which way round each goes is not written for this machine; the user manual's chapter "Making a column up on the table: the rails, the magnets and the covers" shows it for one added column → `docs` (proposed in finding T-0570)
 
 ### Step 23.1 · Slide six keepers into one slot of the two rail pieces
 
@@ -3804,7 +3805,7 @@ socket hanging from its foot. Each strut carries its lid sensor on top.
 ## 24. Rail onto the wall, lids and back covers
 <!-- source: findings T-0296 (the rail lowered as one set), T-0328 (the pad screw and how it is set) and T-0332 (the struts are screwed on), T-0309 (the plug's pocket in the post's foot: plug_pocket() in cad/parts/bin_shell.py); ADR-0016 Amendment 2, B3 step 5; ADR-0018 and finding T-0124 (covers on magnets) -->
 
-Parts for this chapter: the top guide rail with its three joint frames from chapter 23, 2 screw M2 × 5, glue,
+Parts for this chapter: the top guide rail with its three joint frames from chapter 23, 1 screw M2 × 5, glue,
 tape, 1 first lid, 2 lids, 1 lift tower lid, 1 end cap lid, 1 first
 back cover, 2 back covers. Tools: 1.5 mm hex key, strip of printer paper, steel ruler.
 
