@@ -44,6 +44,7 @@ jobs:
           mprfull https://www.farnell.com/datasheets/2548296.pdf
           kvp04robu https://robu.in/wp-content/uploads/2024/03/10130.pdf
           kamoerfull https://shop12456.sfstatic.io/upload_dir/shop/slangepumper/catalogues/Kamoer-OEM-Catalogue-2025.pdf
+          kamoeroldfull https://robu-prod-media.s3.ap-south-1.amazonaws.com/uploads/2021/12/kamoer-catalog-1-32-92.pdf
           evfull https://www.clippard.com/downloads/PDF_Documents/Clippard%20Full%20Line%20Catalog/Clippard%20Catalog%20by%20Section/electronic-valves.pdf
           URLS
           # long catalogues: keep only the pages that name the part
@@ -52,6 +53,8 @@ jobs:
           keep kq2full 'KQ2T04-00|KQ2H04-M5|KQ2H03-3|KQ2L04-M5'   # KQ2L: the elbow T-0586 compares
           keep mprfull '[Ll]ong [Pp]ort'
           keep kamoerfull 'KVP04'
+          keep kamoeroldfull 'KVP ?04'   # T-0566: the pump's own drawing, printed page 48; once more at 500 dpi, its small figures are read off it
+          for f in out/kamoeroldfull-p*.pdf; do [ -s "$f" ] && pdftoppm -r 500 -png "$f" "${f%.pdf}-big" || true; done
           keep evfull 'EV-3|1\.560|0\.875'
           # pages whose drawing is a picture: the pump and the sensor board
           pics() { mkdir -p "out/$1"; curl -sSL --retry 3 --max-time 60 -A "Mozilla/5.0" -o "out/$1/page.html" "$2" || true
