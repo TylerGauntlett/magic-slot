@@ -3,7 +3,7 @@ id: T-0594
 title: See in CAD whether a short piece of silicone tube fits between the pick head's fitting and the clip, before the mount plate is sliced
 lane: cad
 phase: F1
-status: review
+status: done
 priority: 2
 model: opus
 depends_on: [T-0586]
@@ -24,11 +24,11 @@ By calculation the head still misses B-002's TH-P10 with the air tube on it: 106
 
 ## Acceptance criteria
 
-- [ ] The link is worked out with both joints: how the 3 mm bore goes onto the 4 mm tube and into the 4 mm fitting, the stiff length each joint takes, the free length left, and the push at rest, at the trip and at the hard stop.
-- [ ] It holds the checks the tube holds (air to the pocket's wall with a 5 mm outside, room in the head and the lift's tower), or the finding names the one it fails and by how much. Least bend and flattening under vacuum are `[assumed]` unless a page gives them.
-- [ ] If it fits, `pick_head_mount` takes both ways on one print, changed as little as that needs, and a test holds both. If it does not, no piece changes and the finding says so.
-- [ ] The tube of T-0586 stays the first choice in the design and the guides; the finding tells qa (T-0589) in a few lines how to build and set the link on the rig.
-- [ ] `cad`, `demo`, `release checks`, `board` pass. Finding with evidence tags, Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
+- [x] The link is worked out with both joints: how the 3 mm bore goes onto the 4 mm tube and into the 4 mm fitting, the stiff length each joint takes, the free length left, and the push at rest, at the trip and at the hard stop.
+- [x] It holds the checks the tube holds (air to the pocket's wall with a 5 mm outside, room in the head and the lift's tower), or the finding names the one it fails and by how much. Least bend and flattening under vacuum are `[assumed]` unless a page gives them.
+- [x] If it fits, `pick_head_mount` takes both ways on one print, changed as little as that needs, and a test holds both. If it does not, no piece changes and the finding says so.
+- [x] The tube of T-0586 stays the first choice in the design and the guides; the finding tells qa (T-0589) in a few lines how to build and set the link on the rig.
+- [x] `cad`, `demo`, `release checks`, `board` pass. Finding with evidence tags, Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
 
 ## Out of scope
 

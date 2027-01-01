@@ -6,7 +6,7 @@ phase: F1
 status: todo
 priority: 2
 model: opus
-depends_on: [T-0558, T-0581, T-0586, T-0587]
+depends_on: [T-0558, T-0581, T-0586, T-0587, T-0600]
 needs: none
 outputs: [release/guide/ASSEMBLY.md, lanes/docs/findings/T-0588.md]
 claimed_by:
@@ -37,3 +37,5 @@ T-0558 changed two printed pieces and the guide still describes the old ones. St
 Created by R-20261231-0807-reviewer (2026-12-31) from the review of T-0558 (#823). T-0570 (the cold read) waits for it.
 
 Note from R-20261231-2321-reviewer (2027-01-01): step 16.4's criterion comes from the review of T-0587 (#849), which also put the new cuts (tube 2.1 m, `W13` 2,150 mm) into step 16.3 and the cutting table.
+
+Note from R-20270101-0058-reviewer (2027-01-01): waits for T-0600 (cad), which may change the fitting, the clip and the tube's free length that steps 14.8, 16.3 and 16.7 describe. Read its finding first; if it draws nothing, the criteria stand as written.
