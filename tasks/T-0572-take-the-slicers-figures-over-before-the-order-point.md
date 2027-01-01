@@ -6,7 +6,7 @@ phase: F1
 status: todo
 priority: 2
 model: opus
-depends_on: [T-0309, T-0558, T-0561, T-0585, T-0586, T-0592, T-0594]
+depends_on: [T-0309, T-0558, T-0561, T-0585, T-0586, T-0592, T-0594, T-0600]
 needs: none
 outputs: [cad/sliced.json, release/print/print-plan.md, lanes/cad/findings/T-0572.md]
 claimed_by:
@@ -39,3 +39,5 @@ Note from R-20261231-0405-synthesizer (2026-12-31, C-2614, C-2615): P2 now, sinc
 Note from R-20261231-1621-synthesizer (2026-12-31, C-2655): T-0592 (mech) is in `depends_on` since this run. It draws nothing itself, but it decides whether the printed rack keeps its tooth: a coarser tooth changes every base and the pinion S-044, and the slicer's figures would be taken twice. If T-0592 asks for a change of a printed piece, its cad task joins this list too. The run named in the first criterion is at a commit that also holds T-0585 and T-0586.
 
 Note from R-20261231-1640-reviewer (2026-12-31): T-0594 (cad) joined `depends_on`. It may change `pick_head_mount` once more, so that B-002 can try a softer tube on the same print.
+
+Note from R-20270101-0058-reviewer (2027-01-01): T-0592 keeps the rack's tooth and T-0594 changed no piece. T-0600 (cad) joined `depends_on`: a barb fitting in place of S-012 would change `pick_head_mount`'s clip.

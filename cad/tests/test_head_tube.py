@@ -43,6 +43,20 @@ def test_half_a_millimetre_more_or_less_of_tube_still_works():
     assert out[PH.TRIP] < 0.35 and out[PH.TRAVEL] < 1.35
 
 
+def test_a_silicone_links_joint_at_the_fitting_takes_the_room_of_the_bend():
+    """Why no link of S-013 is drawn (finding T-0594): behind the bought fitting its joint pushes the soft tube into a pocket's wall; it counts again if the
+    fitting gets shorter or the wall moves. A rod said to be equally stiff all along is the plain one."""
+    import sys
+    sys.path.insert(0, str(CAD.parent / "lanes" / "cad"))
+    import numpy as np
+    import tube_ways as W
+    args = (H.MOUTH, (1, 0, 0), H.TIED, H.HEADING, H.FREE_L)
+    assert abs(H._rod(*args)[2] - H._rod(*args, None, np.ones(H.N + 1))[2]) < 1e-6
+    air = {name: W.link(*rest)["air"] for name, *rest in W.LINKS}
+    assert air["best place, joints of 3"] < -0.5 and air["best place, joints of 5"] < -0.5
+    assert air["a barb in the fitting's place, clip sloped"] > H.AIR
+
+
 def test_a_longer_bow_presses_on_the_plunger():
     """Why its length is set by hand: 3 mm more is over 0.8 N at the trip."""
     assert H.push_n(PH.TRIP, H.FREE_L + 3.0) > 0.8
