@@ -19,6 +19,8 @@ A pull request's task is the first T-nnnn in its title; its lane comes from that
                                  It also prints a RED SCHEDULE line for each workflow with a schedule whose newest
                                  scheduled run on `main` failed or was cancelled, or that GitHub has switched off
                                  (T-0457); PROTOCOL, "A red scheduled run", says who acts on it
+                                 And a CARD DATA line when a newer recognition index is published than the one the Pi
+                                 installs, or when that could not be checked (T-0582)
   lock.py check synthesizer      exit 0 if free, 1 if held; a STALE lock counts as free, and names the
                                  pull request the new run must close before it opens its own
   lock.py check reviewer         the same lock; also exit 1 when `synth_first_at_reviews` review notes wait
@@ -257,6 +259,45 @@ def red_schedules():
     return lines
 
 
+def pin_tasks(tasks, tag=""):
+    """'T-0571 (todo)' for each open task that may move the card data's pin: it lists versions.env, where the pin stands,
+    among its outputs, and its text names INDEX_TAG, index_pin.py or the new tag."""
+    hits = []
+    for t in sorted(tasks.values(), key=lambda t: t["id"]):
+        if t["status"] in ("done", "dropped") or "release/firmware/versions.env" not in t["outputs"]:
+            continue
+        text = (board.ROOT / t["_path"]).read_text()
+        if any(word and word in text for word in ("INDEX_TAG", "index_pin", tag)):
+            hits.append(f"{t['id']} ({t['status']})")
+    return hits
+
+
+def card_data_pin(tasks):
+    """One line when the card data the Pi installs is not the newest published, or when nobody can tell; else none
+    (T-0582). The comparison is lanes/fw/index_pin.py's own; only its way to GitHub is this script's (`gh`, signed in)."""
+    try:
+        sys.path.insert(0, str(board.ROOT / "lanes" / "fw"))
+        import index_pin
+
+        def get(url):
+            got = try_api(url.split(f"/repos/{REPO}/", 1)[1])
+            if got is None:
+                raise index_pin.Unchecked("GitHub gave no answer")
+            return json.dumps(got)
+
+        res = index_pin.check(index_pin.VERSIONS.read_text(), get)
+        if res["state"] == index_pin.NEWEST:
+            return []
+        if res["state"] == index_pin.BEHIND:
+            named = pin_tasks(tasks, res["newest"])
+            return [f"CARD DATA: the Pi installs {res['tag']}, and {res['newest']} is published; "
+                    + ("the pin is for " + ", ".join(named) if named else "no open task moves the pin yet")]
+        why = res["why"]
+    except Exception as e:  # whatever breaks here, `capacity` still has to say what to fire
+        why = f"{type(e).__name__}: {e}"
+    return ["CARD DATA: not checked whether the pinned index is the newest: " + " ".join(why.split())]
+
+
 def last_commit(number):
     """(hours since the last commit, number of commits) of a pull request."""
     commits = api(f"pulls/{number}/commits?per_page=100")
@@ -351,7 +392,7 @@ def main():
         print(f"awaiting review: {len(review)} (cap {LIMITS['review_cap']}); review notes for the synthesizer: "
               f"{notes}; synthesizer/reviewer lock: {synth_state}"
               + "".join(f"\n  {describe(p, 'synthesizer')}" for p in synth))
-        for line in red_schedules():
+        for line in red_schedules() + card_data_pin(tasks):
             print(line)
         if not LIMITS["chain"]:
             print("NEXT: nothing (chaining is off in meta/limits.json)")
