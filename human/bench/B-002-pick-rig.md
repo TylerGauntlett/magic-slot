@@ -277,7 +277,7 @@ This is the first way the air can take at the head. The second, a link of soft t
    - *Set up.* The best posts of steps 5 to 8. The insert with **one dent** (0.5 mm) in both pockets, flush and taped. Run a fingertip along the lip's edge: cut off any string or blob of plastic.
    - *Which way round.* The line through the two posts runs across the card's short side. The small tower with the tube's clip, at the rear of the head, is on the **lip's** side, as in the machine.
    - *Put the pile under the lip.* Raise the pocket's other end until all the cards slide against the wall with the lip, tap it, and set it down level. Do it before the first pick, after every ten, and after each refill.
-     A pile in the middle can pass the lip without touching it, by 0.2 mm or more, and would show nothing. In the machine up to one card in three lies under the lip `[derived from assumed: finding T-0578]`; here every one should.
+     A pile in the middle can pass the lip without touching it, by 0.2 mm or more, and would show nothing. In the machine up to about one card in three lies under the lip `[derived from assumed: finding T-0578]`; here every one should.
    - *Pick* as in step 6, 100 times, lifting **straight up**: do not steer the card round the lip, the machine cannot. Tally as in step 7, and count also the cards that stay lying on the lip of the second pocket.
 
    **No double and no drop: TH-P9 is met.** Go on to step 9; leave these posts and this insert in.
