@@ -217,3 +217,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0450: T-0456 (new): a drawn place for the motor cables' spare coil. → see `lanes/docs/findings/T-0450.md`
 - from T-0247: the first column's lid (`bin_lid_first`, its edge at x 0) and the tower lid (its edge at the seam) lead in 2.5 mm over the Z home line, not `ZH_LEAD` 1.0; → see `lanes/mech/findings/T-0247.md`
 - from T-0250: `cad` now also runs when `lanes/elec/scripts/cable_runs.py` changes, because `test_cover_sensors.py` loads it → see `lanes/sys/findings/T-0250.md`
+- from T-0452: OP-8 and OP-4 also need the register row in the `model` block of 12 bought parts that T-0453 does not name (listed above); → see `lanes/qa/findings/T-0452.md`

@@ -2979,7 +2979,7 @@ screwdriver, 1.5 mm hex key, fine marker, card strip, paper strip, a stack of bo
 The camera and its lights stand in the camera bin, and their cable and wires go down through a slot in its floor into the Pi base. Join them
 before the bin is down: afterward no hand reaches the Pi's camera socket or the regulator. Both adapters stay unplugged.
 
-> OPEN: the machine's screen has no steps yet, and it goes on before step 18.7, while a hand still reaches the Pi: the screen (S-043) in its frame (`screen_frame`), the frame on the front of the lift tower segment with 4 screws M3 × 8 (F-006), the long flat cable (S-056, not the ones in the screen's box) to the Pi's socket `DISPLAY`, and the screen's power plug on the first three pins of the Pi's back row → `docs` (proposed in finding T-0570)
+> OPEN: the machine's screen has no steps yet, and it goes on before step 18.7, while a hand still reaches the Pi: the screen (S-043) in its frame (`screen_frame`), the frame on the front of the lift tower segment with 4 screws M3 × 8 (F-006), the long flat cable (S-056, not the ones in the screen's box) to the Pi's socket `DISPLAY`, and the screen's power plug on the first three pins of the Pi's back row → T-0613
 
 Keep the input/output bin, the one with three tray openings, for chapters 19 and 21. It can only go on the top level.
 
@@ -3684,9 +3684,9 @@ down the frame's post.
 
 From step 23.4 on, sensors hang from the frames on thin wires. Never lift a frame by a wire, and let no sensor drop.
 
-> OPEN: what holds a window pane. A ledge is drawn for it to be glued to, and no glue is named → `cad`, `bom` (proposed in finding T-0106)
+> OPEN: what holds a window pane. A ledge is drawn for it to be glued to, and no glue is named → T-0612
 
-> OPEN: 40 magnets (S-041) have no step yet, and steps 23.1 and 23.2 need twelve of them in their keepers. 32 hold the covers, in pairs: in the keepers, the three bin lids, the three back covers, the lids of the lift tower and the end cap, and the two top segments. The other eight work the cover sensors, one in each cover. They are glued in with S-073. Which way round each goes is not written for this machine; the user manual's chapter "Making a column up on the table: the rails, the magnets and the covers" shows it for one added column → `docs` (proposed in finding T-0570)
+> OPEN: 40 magnets (S-041) have no step yet, and steps 23.1 and 23.2 need twelve of them in their keepers. 32 hold the covers, in pairs: in the keepers, the three bin lids, the three back covers, the lids of the lift tower and the end cap, and the two top segments. The other eight work the cover sensors, one in each cover. They are glued in with S-073. Which way round each goes is not written for this machine; the user manual's chapter "Making a column up on the table: the rails, the magnets and the covers" shows it for one added column → T-0614
 
 ### Step 23.1 · Slide six keepers into one slot of the two rail pieces
 

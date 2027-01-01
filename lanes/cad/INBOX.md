@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0452: OP-8 and OP-4 also need the register row in the `model` block of 12 bought parts that T-0453 does not name (listed above); → see `lanes/qa/findings/T-0452.md`
 - from T-0300: nothing holds the USB cable's two plugs; → see `lanes/elec/findings/T-0300.md`
 - from T-0464: T-0465 draws the bridge and the 1.0 mm lead-ins. → see `lanes/mech/findings/T-0464.md`
 - from T-0466: when T-0465 draws the bridge and rewrites ICD-01 section 5's row "Where the first raise has no ceiling", keep its words on the two places that stay ("X_bin −32.5 to 23.0 on the bottom level, where the cart is half out of the tower", "20.7… → see `lanes/fw/findings/T-0466.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0564: the same holds for `least_bend()` in `_head_tube.py`; → see `lanes/demo/findings/T-0564.md`
 - from T-0574: plate W26's note says B-006 tries the first frame in "steps 4.5 to 4.7"; → see `lanes/qa/findings/T-0574.md`
 - from T-0606: a pass of step 18 (c) comes to you as T-0600's proposed task (the link as the machine's first way); → see `lanes/qa/findings/T-0606.md`
+- from T-0570: `bin_window` is drawn as a clear pane and the print plan gives it black PLA (S-086); → see `lanes/qa/findings/T-0570.md`

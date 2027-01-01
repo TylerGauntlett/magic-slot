@@ -1731,7 +1731,7 @@ Four pairs of magnets hold the column's lid and back cover: one of each pair sit
 rail, the other in the cover. A pair only pulls if the two face the right way, so you mark every magnet with a dot first. The
 two magnets left over work the sensors, one in each cover.
 
-> OPEN: what holds a window pane in its bin. A ledge is drawn for it to be glued to, and no glue is named → `cad`, `bom` (proposed in finding T-0106)
+> OPEN: what holds a window pane in its bin. A ledge is drawn for it to be glued to, and no glue is named → T-0612
 
 ### Step 18.1 · Cut two rail pieces 216 mm long
 
