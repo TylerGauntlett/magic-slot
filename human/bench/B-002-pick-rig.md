@@ -1,6 +1,6 @@
 # B-002: Pick rig — does one suction cup lift exactly one card?
 
-Requested by: T-0010, extended by T-0054, brought into line with O-001 and the thresholds by T-0090; stage 2's parts brought to the register by R-20261205-0802-synth; steps 11b, 33, 34, the leak-down and the travel check added by T-0113; M3 fasteners added by T-0136; the pump hold, the board checks, the trip setting, steps 29b and 35 to 39 and the bench's sensor (S-049) added by T-0161; step 40 (rail readings) added by T-0146; the switch sort (41), the ride test (42), the cover loop (43, 44), the meter check at the jack, the low-current press count and the homing speed ceiling added by T-0234; register rows named, the reuse of the cover parts and the place of the press count settled by T-0277; the cover loop's marks for a 15 mm lift at each cover's own place, the 12 mm/s ceiling, step 41's 6.0 floor, step 45 (the cart plate) and the head's supports by T-0288; step 45 brought to the bridge's settled grip (nothing is drilled) and step 39 (c), the lift's push at a stall, by T-0344; steps 46 to 48 (the reach belt's weight, note and clamp), the head's own screws and the look at the clamp's ribs in the slicer by T-0411; the lift's limit at 5.8 kg, the bought lift parts read before the root block is printed (49), the machine's own sensor file and the tray switches (50), the bare tray floor (51), the restart's time (52), the floor over the track motor (53), the mast loop (54) and a stop with a card held (55) by T-0239; the touch at a pile's edge (11c), added by T-0488, taken out by T-0522; the pile off its middle (58) by T-0525 · Status: requested
+Requested by: T-0010, extended by T-0054, brought into line with O-001 and the thresholds by T-0090; stage 2's parts brought to the register by R-20261205-0802-synth; steps 11b, 33, 34, the leak-down and the travel check added by T-0113; M3 fasteners added by T-0136; the pump hold, the board checks, the trip setting, steps 29b and 35 to 39 and the bench's sensor (S-049) added by T-0161; step 40 (rail readings) added by T-0146; the switch sort (41), the ride test (42), the cover loop (43, 44), the meter check at the jack, the low-current press count and the homing speed ceiling added by T-0234; register rows named, the reuse of the cover parts and the place of the press count settled by T-0277; the cover loop's marks for a 15 mm lift at each cover's own place, the 12 mm/s ceiling, step 41's 6.0 floor, step 45 (the cart plate) and the head's supports by T-0288; step 45 brought to the bridge's settled grip (nothing is drilled) and step 39 (c), the lift's push at a stall, by T-0344; steps 46 to 48 (the reach belt's weight, note and clamp), the head's own screws and the look at the clamp's ribs in the slicer by T-0411; the lift's limit at 5.8 kg, the bought lift parts read before the root block is printed (49), the machine's own sensor file and the tray switches (50), the bare tray floor (51), the restart's time (52), the floor over the track motor (53), the mast loop (54) and a stop with a card held (55) by T-0239; the touch at a pile's edge (11c), added by T-0488, taken out by T-0522; the pile off its middle (58) by T-0525; the head weighed with and without its air tube (18) and the tube's clip by T-0589 · Status: requested
 
 Stages: stage 1 (hand rig) waits on bought parts (O-003, the one order) and on printed parts: the pick head and its
 posts are drawn (T-0060), the test pocket too (T-0528), the lip inserts and the handle are not. Stage 2 (lift rig) waits on bought parts
@@ -37,7 +37,7 @@ Delivered by O-003 (its bench subset, ⚑):
 | Qwiic to female-socket cable, 4-pin, 150 mm | S-050 | 1 | The sensor to the Pi's pins, no breadboard. S-049 and S-050 are machine lines of O-003, both in the bench subset (⚑) since T-0231. The Adafruit board S-010, if it was ordered, does the same job wired by the same pad names, after soldering its header |
 | Polyurethane tube, 4 mm outside, 2.5 mm inside | S-011 | 1 reel | 2.1 m is used |
 | Push-in fitting, M5 thread to 4 mm tube (SMC KQ2H04-M5A) | S-012 | 2 | Screws into the cup. Holding vacuum is `[assumed]`; step 4 shows it |
-| Soft silicone tube, 3 mm inside, 1 m | S-013 | 2 | Sleeves, to join a tube to a port it does not fit |
+| Soft silicone tube, 3 mm inside, 1 m | S-013 | 2 | Sleeves, to join a tube to a port it does not fit; 47 mm of it for step 18 (c) |
 | Push-in tee for 4 mm tube (SMC KQ2T04-00A) | S-014 | 1 | The splitter, if the pump and valve ports take the 4 mm tube |
 | Barbed tee assortment (Motormite 47328) | S-031 | 1 | The splitter, if the ports need soft tube instead |
 | Contact switch, Omron D2F-01FL-D, solder lugs | S-015 | 2 (and 3 for step 50) | One for the head now; one for the lift's home switch in stage 2. Step 41 first sorts the whole pack of ten by where each one trips, and the stage 2 home switch is the one it picks |
@@ -82,9 +82,11 @@ this page's and may change when `cad` issues its print plan. **Supports** (`lane
 plunger's sliding faces before step 1. `pick_head_mount` prints without supports, on its wide face, clamp up, as its file
 lies. The three posts need none.
 
-**Print `pick_head` and `pick_head_mount` from one build, made after T-0408** (merged 2026-12-24): the third cage screw's
-hole moved in both (T-0392), and the belt's clamp got its ribs (T-0408). Files: the repository on GitHub → **Actions** →
-**cad** → the newest green run on `main` → **Artifacts** → `print-files`. Write down which run they came from, and take both from it.
+**Print `pick_head`, `pick_head_plunger` and `pick_head_mount` from one build, made after T-0586** (merged 2026-12-31). Since then the plate has
+the clip that holds the air tube; older ones also lack the belt clamp's ribs (T-0408), and the three pieces' stop for the plunger moved (T-0557).
+**Look at the plate's guide, the small tower at its rear right corner: an open channel on its top, with two lips that close over a 4 mm tube, is the
+clip. No guide at all, or a guide with a slot for a cable tie: do not use that plate**, step 18 and the picks would tell nothing about the machine. Files: the repository on GitHub → **Actions** →
+**cad** → the newest green run on `main` → **Artifacts** → `print-files`. Write down which run they came from, and take all three from it.
 **Print `pick_head_mount` twice**: one for the head, one to pull on in steps 47 and 48, which never goes into the machine.
 
 **Before you print `pick_head_mount`, look at the belt clamp in the slicer.** It is the pair of thin walls with a slot between them.
@@ -199,6 +201,16 @@ check again.
 2.5 mm passage, fit the spring (S-016) and the cup with its fitting (S-012) in the head, and the head on the handle
 (it can hang from the same three screws the plate uses: two F-003 with F-005 nuts, one F-008 with an F-009 nut).
 
+**Then the air tube, into its clip.** The tube's bow between fitting and clip pushes on the plunger, so its length matters to half a millimetre. It is set by feel, cup down, as in the machine:
+
+- Cut the tube's end square. Mark it **56 mm** from the end (13.3 mm go into the fitting, 42.7 mm are the bow `[derived from assumed: finding T-0586]`). Push
+  the end into the fitting until it stops, and lead the tube in one free bow: out to the right, up and to the rear, to the clip.
+- Lay it on top of the clip, the mark at the clip's front end, and hold it there with a fingertip. Pull the plunger down lightly by a peel post and let go. If it springs up
+  again, the bow holds it. Draw the tube back a little at a time until the plunger just begins to spring up, then give 0.5 mm back. Now press the tube straight down into the
+  clip until both lips are over it. Put a fresh mark at the clip's front end if the first is not there, and write down how far the first one is off.
+- **Behind the clip there is no beam here.** In the machine the tube turns left onto the beam and lies on it. On the rig, let it go on to the left in the same round turn,
+  bent no tighter than round a 20 mm coin (its maker allows 10 mm of radius), and tape it to the handle 30 to 60 mm after the clip, slack between clip and tape. The rest of the 2.1 m lies coiled on the table, so that no weight pulls at the clip.
+
 ## Stage 1: steps
 
 1. **First read the labels, before anything gets 24 V.** Write down every word on the pump and on the valve. The pump must say **24 V** (KVP04-1.1-**24**), the
@@ -238,11 +250,28 @@ check again.
    the second pocket; lower; valve to "vent"; lift. Count the cards that moved. Do it 100 times, refilling from the
    second pocket when the first runs low.
 7. Tally each pick as one of: single, double (two or more came up), no pick, dropped in transit, did not release.
+   After the first 100, before you touch the head: **does the clip still hold the tube?** Is the tube down in the channel over the clip's whole length, and how far is the mark from the clip's front end (mm)?
+   If it came out or moved more than 0.5 mm, write that down and set it again as in H before you go on: half a millimetre changes the push at the trip by about 20 g `[derived from assumed: finding T-0586]`.
 8. If there was any double or drop, repeat steps 6 and 7 with the other posts: after **doubles** the 2 mm posts first (they can bend the card
    harder, but let it hang lower), after **drops only** the 3 mm posts first (they pull at it less). Then the best post with each lip insert. Stop when one combination gives 100 picks with no double and no drop.
 9. Photograph the face and back of the 10 most-handled cards under the lamp at a low angle, beside 10 untouched cards.
-18. **Head contact force.** Put the kitchen scale under the cup. Press the head down slowly until the switch trips
-    and read the scale at that moment. Then press to the end of the plunger travel and read it again. Three times each.
+18. **Head contact force, with the air tube and without.** One weighing: the kitchen scale under the cup, pump off. Press the head down slowly until the switch trips
+    and read the scale at that moment. Then press to the end of the plunger travel (4 mm) and read it again. Three times each.
+    - **(a) With the tube in the clip**, set as in H. This is the machine's head. **Expect a miss:** the calculation says about 106 g at the trip and 229 g at full travel, over both
+      marks, with a stiffness of the tube that nobody has measured `[derived from assumed: E 45 MPa, finding T-0586]`.
+    - **(b) Without a tube.** Press the fitting's ring, draw the tube out, and lift it out of the clip. Weigh again. Expected: about 76 g and 98 g, inside both marks `[derived: finding T-0586]`.
+    - **(c) With a piece of soft tube, only if (a) missed and (b) passed.** It shows whether soft tube cures the push. Cut 19 mm of S-011 and push it into the fitting until it stops: about 5.5 mm
+      stay out. Press the end of the long tube back into the clip so that 5.5 mm of it stand out at the clip's front end, toward the fitting. Cut 47 mm of S-013 and push it 5 mm
+      over each of the two ends. Weigh it: about 76 g and 120 g expected, the first only just inside `[derived from assumed: finding T-0594]`. Then pump on,
+      valve in "grip", a fingertip on the cup: push the plunger up and down through its whole travel and watch the soft tube's bend. **Does it flatten?** Read `vac.py` beside step 4's
+      reading with the cup blocked. Last, pull lightly at both joints: do they hold?
+      **Take it off again before any pick from a pocket:** it stands about 2.7 mm into the pocket's wall `[derived from CAD: finding T-0594]`. So it is a trial, not a way to build this head.
+
+    Then put the 4 mm tube back as in H, for step 35.
+
+    **What it means.** (b) inside the marks and (a) not: the tube's bow is too stiff, and the spring and the switch are right. **Change nothing at the spring.** `cad`'s T-0600, a head with a barb and a soft
+    piece of tube, takes it; (c) tells it whether soft tube is the cure. (b) outside: the spring, the switch's ramp or a plunger that rubs, whatever (a) says. Check the trip setting (G)
+    and that the plunger falls by itself, weigh once more, and if it stays so, `mech` looks at the head. (a) inside: the head stays as it is, with the 4 mm tube.
 
 35. **The pump holds a card for a night** (TH-P15). When a fault stops the machine with a card on the cup, the pump
     keeps running until you come (finding T-0149): this step finds out whether it can. Run it last, after step 18,
@@ -461,7 +490,10 @@ Added by T-0239: two things to read before anything big is printed or cut.
 | — | Leak-down (step 4): reading at pump-off, after 10 s, after 60 s (kPa); which tube, how long; any tube flattened | record only | |
 | TH-P9 | Singles / doubles / no pick / dropped / did not release, out of 100, for each post and lip combination tried | at least one combination with 0 doubles and 0 drops | |
 | TH-P8 | Card condition after the runs: creases, edge damage, cup or post marks (step 9) | none visible on the 10 most-handled cards beside 10 untouched | |
-| TH-P10 | Scale reading when the switch trips, and at full plunger travel (g, three each) | 30 to 80 g at the trip; at most 150 g at full travel | |
+| TH-P10 | Step 18 (a), **4 mm tube in the clip**: scale reading when the switch trips, and at full plunger travel (g, three each) | 30 to 80 g at the trip; at most 150 g at full travel; every reading. 106 and 229 expected, a miss. With (b) inside: the bow, `cad` (T-0600) | |
+| TH-P10 | Step 18 (b), **no tube**: the same | the same marks; 76 and 98 expected. A miss: the spring, the ramp or friction, `mech` | |
+| — | Step 18 (c), **a link of soft tube**, only after a miss of (a) alone: the same; with the pump on and the cup blocked: does it flatten, `vac.py` (kPa); do both joints hold a light pull | the same marks, 76 and 120 expected; not flat at any place of the travel, within 2 kPa of step 4's blocked reading, both joints hold `[assumed]`. Hit or missed: `cad` (T-0600) | |
+| — | The tube in the clip (H, step 7): where the first mark stood after setting; after the first 100 picks: tube still down in the clip, how far the mark moved (mm) | still in over the clip's whole length, moved **0.5 mm or less** `[derived from assumed: finding T-0586]`. A miss: `cad` draws the clip tighter | |
 | — | Switch trip setting (G): plunger travel when the switch trips, by the depth rod (mm) | 0.5 to 1.5 mm, aim 1.0 (finding T-0060) | |
 | — | The machine's own sensor file (B): what `inputs.py` printed with the pump off (kPa) | record only: within about 0.5 kPa of 0 expected, or the error | |
 | TH-P15 | Step 35: pump case (and valve case, if powered) temperature at 0, 15, 30 min and every 30 min to 4 h; room temperature; `vac.py`; pump current at 0 and 4 h; after ≥ 10 h: card held, pump running, reading | at 4 h case ≤ 50 °C and rising ≤ 2 °C over the last hour; after 10 h card held, pump running, reading within 5 kPa of the 4 h reading | |
@@ -479,7 +511,7 @@ Added by T-0239: two things to read before anything big is printed or cut.
 | — | Step 41 (d): the lever's hinge on the chosen switch, up from the case's lever face and in from its end (mm) | record only: 1.25 and 1.16 drawn `[assumed]`; under 0.64 up, `mech` before `bin_shell_io` is printed | |
 | — | Step 42 (a), 1.0 mm short of the trip: catches and breaks in the beep in 500 + 500 passes over the seam, and 100 + 100 over the 0.1 mm step; the stacks' height used | no catch, and it beeps all the way `[assumed]` | |
 | — | Step 42 (b), 0.5 mm past the trip: catches and beeps in 500 + 500 passes; the stacks' height; F and L before and after both rides (mm) | no catch, and **silent all the way** (a beep is a held trip that let go); F and L within 0.1 mm of step 41's `[assumed]`. A miss: `mech` and `fw`, before any bin is printed for the wall (ICD-01 section 4) | |
-| — | Which `cad` run `pick_head` and `pick_head_mount` came from; the clamp's four ribs in the slicer's preview; wall generator used | all four ribs there, before printing | |
+| — | Which `cad` run `pick_head`, `pick_head_plunger` and `pick_head_mount` came from; the clip on the plate's guide; the clamp's four ribs in the slicer's preview; wall generator used | one run for all three, made after T-0586; the clip is there; all four ribs there, before printing | |
 | — | Step 46: the belt's weight W (g, three readings), length L (m), w = W ÷ L (g/m); aim, lowest and highest note from the table (Hz) | record only: 8.4 g/m expected `[assumed]`; `docs` puts the note for w in the guide | |
 | TH-P18 | Step 47: the note heard at 1.26 kg on 174 mm (Hz, five readings, the middle one) | within **5 %** of step 46's aim. In or out, the heard note is the one the machine is tuned to | |
 | TH-P17 | Step 48: 3 kg for 10 min at each end of the clamp: how far the line moved (mm); belt at the post and on the floor; ribs, post and thin wall afterwards | at both ends: moved **less than 0.3 mm** (the line still touches the edge); belt still at the post and on the floor; nothing torn, bent, white or cracked | |
@@ -490,7 +522,8 @@ Added by T-0239: two things to read before anything big is printed or cut.
 
 What stage 1 decides: TH-P9 met → the head goes on the lift rig with that post and lip. Not met with any of the nine
 combinations → `mech` changes the head (cup, vacuum level, post shape) and stage 1 runs again. 0 doubles in 100 only
-shows a rate below 3 % `[derived: thresholds.md section 8]`: it is a go-ahead, not a result. TH-P17 met → the reach belt may be
+shows a rate below 3 % `[derived: thresholds.md section 8]`: it is a go-ahead, not a result. TH-P10 missed with the tube only → the air's way at the head changes (`cad`, T-0600), and the winning
+combination's 100 picks are done again with it, because a softer push changes how the cup meets the stack; missed without a tube too → `mech` changes the head first. TH-P17 met → the reach belt may be
 fitted with the clamp as printed; missed → the clamp is redrawn first. Step 49 inside its limits → the beam root block (P-028) may be printed; outside → it waits. Ten minutes does not show what the print does under load for months:
 the guide has the builder listen to the belt again the next day.
 
@@ -503,8 +536,8 @@ All `[assumed]` unless tagged; each is a starting range for the printed head, to
 | Plunger travel, total | 5 mm | 4 to 6 mm | Room for the head to overrun a stack that is higher than the catalog says |
 | Plunger travel before the switch trips | 1 mm | 0.5 to 1.5 mm | Early enough to stop the lift with travel in hand |
 | Spring preload with the plunger fully down | 0.3 N | 0.2 to 0.4 N | S-016 pressed 4.3 mm (0.07 N/mm × 4.3); fitted length about 33.8 mm `[derived: finding T-0022]` |
-| Push on the stack when the switch trips | about 0.75 N (76 g) | 0.3 to 0.8 N | plunger weight 0.1 N (0.115 N as drawn) + preload 0.3 N + spring over the 1 mm before the trip 0.07 N + the switch's 0.25 N `[verified: https://www.farnell.com/datasheets/659393.pdf, 2026-12-01]` through the 30° ramp, 0.27 N `[derived from assumed μ 0.3: finding T-0060]`; was 0.72 N with the bare 0.25 N |
-| Push at full travel | 1.0 N (102 g) | at most 1.5 N | 0.1 + 0.3 + 0.07 × 5 + 0.25 `[derived]` |
+| Push on the stack when the switch trips | about 0.75 N (76 g), without the air tube; about 1.04 N (106 g) with it `[derived from assumed: finding T-0586]`, step 18 | 0.3 to 0.8 N | plunger weight 0.1 N (0.115 N as drawn) + preload 0.3 N + spring over the 1 mm before the trip 0.07 N + the switch's 0.25 N `[verified: https://www.farnell.com/datasheets/659393.pdf, 2026-12-01]` through the 30° ramp, 0.27 N `[derived from assumed μ 0.3: finding T-0060]`; was 0.72 N with the bare 0.25 N |
+| Push at full travel | 1.0 N (102 g) at 5 mm; as drawn, 4 mm: 0.96 N (98 g), and 2.25 N (229 g) with the air tube `[derived from assumed: finding T-0586]` | at most 1.5 N | 0.1 + 0.3 + 0.07 × 5 + 0.25 `[derived]` |
 | Spring bore | about 3.5 mm | — | The spring is slender and buckles unless it runs in a bore or on a pin |
 | Peel-post tip set-back behind the relaxed cup lip | 2.5 mm (T-0482; 2 before) | 1 to 3 mm (the three P-004 variants are 2, 2.5 and 3) | The cup's 4 mm stroke `[verified: ADR-0002, cup C1]` pulls the card up onto the posts: bow = stroke used − set-back. The same bow turns the card's long edges down, so a short set-back also makes the card hang lower (step 38) |
 | Peel-post spacing, tip centre to tip centre, either side of the cup | 34 mm (T-0482; 30 before) | 24 to 40 mm; 34 is the most inside the head's 40 mm | Further apart the card's long edges hang less and the same pull bends the card harder. A 1.5 mm bow across 34 mm is a 96 mm bend radius; 2 mm is 72 mm; 1 mm is 145 mm |
