@@ -14,7 +14,7 @@
 #   5. a changed program restarts a running service, an unchanged one does not; the catalog is left alone
 #   5b. (T-0521) the machine's own screen, on a stand-in: `cage` draws into memory instead of on a panel, and a folder takes the place of
 #      /sys. No panel: skipped, not failed, not tried again. With one: the start page, then the app's machine page, 360 x 640 at
-#      scale 2, one picture of it kept; the backlight off and on with the page; no port opened; a browser that ends is started again,
+#      scale 2, one picture of it kept; the backlight off and on with the page; no port opened; no name asked for but the machine's own (T-0575); a browser that ends is started again,
 #      five times at most. The real panel, its driver, its touch and the console switch are the first build's
 #   6. what stops the install: root, another user's data folder, a program that does not load, apt failing
 # "restarted": the machine was started again with the unit enabled and no network: the service is up by itself.
@@ -210,6 +210,8 @@ Environment=CARD_CATALOG_SYS=$fake WLR_BACKENDS=headless WLR_RENDERER=pixman WLR
 ExecStart=
 ExecStart=/usr/bin/cage -d -s -- $fake/panel.sh /usr/bin/python3 $SCREEN/screen.py
 EOF
+# The browser's own log of what it does on the network (T-0575). A file of its own, read before broken.conf, which changes the same setting.
+printf '[Service]\nEnvironment="CARD_CATALOG_BROWSER=/usr/bin/chromium --log-net-log=%s/net.json"\n' "$fake" > "$SCREEN_DROP/asks.conf"
 DEBIAN_FRONTEND=noninteractive apt-get install -y -q --no-install-recommends wlr-randr grim > /dev/null
 systemctl daemon-reload
 log() { journalctl -t card-catalog-screen --since "$since" --no-pager -o cat; }
@@ -243,6 +245,35 @@ is "and the page said so" "$(log | grep -c 'screen: backlight off')" 1
 setting 3600
 check "the page is lit again, and the backlight with it" wait_for 10 bright 200
 setting 300
+echo "the browser: $(chromium --version 2> /dev/null | head -1)"
+check_asks() { python3 - "$fake/net.json" <<'EOF'
+# Which names the browser looked up and which addresses it called since its start, from its own log. Exit 1 when one is not the machine's own.
+import ipaddress, json, sys
+text = open(sys.argv[1]).read()
+try:
+    log = json.loads(text)
+except ValueError:                                         # it is still being written: cut after the last whole event
+    log = json.loads(text[:text.rindex("\n")].rstrip().rstrip(",") + "]}")
+kinds = {number: name for name, number in log["constants"]["logEventTypes"].items()}
+own, others, made = set(), set(), set()
+for event in log["events"]:
+    kind, p = kinds[event["type"]], event.get("params") or {}
+    if kind == "HOST_RESOLVER_MANAGER_REQUEST" and p.get("host"):
+        name = p["host"].split("://")[-1].rsplit(":", 1)[0]
+        if name.lower() != "~notfound":                    # what screen.py's rule makes of every other name: nobody is asked
+            (own if name == "localhost" else others).add(name)
+    elif kind == "TCP_CONNECT_ATTEMPT" and p.get("address"):
+        address = p["address"].rsplit(":", 1)[0].strip("[]")
+        (own if ipaddress.ip_address(address).is_loopback else others).add(address)
+    elif kind == "REQUEST_ALIVE" and p.get("url", "").startswith("http") and not p["url"].startswith("http://localhost/"):
+        made.add(f"{p['url'].split('?')[0]} (traffic annotation {p.get('traffic_annotation')})")
+for what in sorted(made):
+    print("record: a request the browser made by itself:", what)
+print("asked for:", *sorted(own), "| and not the machine's own:", *(sorted(others) or ["none"]))
+sys.exit(bool(others) or "localhost" not in own)           # without localhost the log was not understood
+EOF
+}
+if check_asks; then ok "the browser asked for no name but the machine's own"; else fail "the browser asked for a name that is not the machine's own, or its log could not be read"; fi
 kb=0; for p in $(its_pids); do kb=$((kb + $(awk '/^Pss:/ {print $2}' "/proc/$p/smaps_rollup" 2> /dev/null || echo 0))); done
 echo "memory of the screen's processes, shared parts counted once: $((kb / 1024)) MB (record only)"
 run_install "$H/newer"
