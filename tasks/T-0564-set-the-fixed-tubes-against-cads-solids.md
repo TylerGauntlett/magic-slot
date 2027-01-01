@@ -8,7 +8,7 @@ priority: 3
 model: opus
 depends_on: [T-0562]
 needs: none
-outputs: [demo/build.py, demo/tests/, lanes/demo/findings/T-0564.md]
+outputs: [simulation/blueprint/tubes.py, simulation/blueprint/test_tubes.py, simulation/blueprint/collide.py, demo/components.json, lanes/demo/findings/T-0564.md]
 claimed_by: R-20270101-0437-worker-T-0564
 ---
 
