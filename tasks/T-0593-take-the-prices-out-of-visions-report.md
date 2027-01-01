@@ -3,13 +3,13 @@ id: T-0593
 title: Take the prices out of vision's lane report, and hold it to the register by the check that holds ICD-02
 lane: vision
 phase: F1
-status: todo
+status: claimed
 priority: 3
 model: opus
 depends_on: [T-0543]
 needs: none
 outputs: [lanes/vision/RECORD.md, lanes/elec/scripts/no_prices.py, lanes/vision/findings/T-0593.md]
-claimed_by:
+claimed_by: R-20270101-2248-worker-T-0593
 ---
 
 ## Goal
