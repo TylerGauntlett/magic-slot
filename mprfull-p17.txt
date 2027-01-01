@@ -1,0 +1,93 @@
+MicroPressure Board Mount Pressure Sensors, MPR Series
+
+Figure 9. Product Dimensions (For reference only: mm [in].)
+Long port
+
+
+                                                                                                                                 0,56 Typ.
+                                                                                                                                [0.022]
+                                                  5,00
+                                                [0.197]
+
+
+
+                                                                                                          2,05 Typ.
+                                                                                                         [0.081]                      0,61 Typ.
+                                                                                                                                     [0.024]
+                                                                            4,10
+                                                                          [0.161]
+                                                                                                          2,05 Typ.
+                               2,50                                                                      [0.081]
+                             [0.098]
+
+
+                                                                                               0,60
+                                            2,50              Pin 1 indication                [0.024]
+                                          [0.098]                                                            1,27 Typ.          1,27 Typ.
+                                                                                     5,8 Wet media          [0.050]            [0.050]
+                                                                                    [0.23]
+                                                                                      5,6 Dry media
+                                                                                    [0.22]
+                                                 4,10
+                                                [0.161]
+                                                    ø2,50
+                                                    [0.098]
+
+
+
+
+                               3,70
+                             [0.146]
+
+
+
+                        2,18 Wet media
+                       [0.086]
+                         1,90 Dry media
+                       [0.075]
+
+
+
+
+Short port
+
+
+                                                                                                                                   0,56 Typ.
+                                                                                                                                  [0.022]
+                                                 5,00
+                                               [0.197]
+
+
+
+                                                                                                           2,05 Typ.
+                                                                                                          [0.081]                       0,61 Typ.
+                                                                                                                                       [0.024]
+                                                                                      3,95
+                                                                                    [0.156]
+                                                                                                           2,05 Typ.
+                                2,50                                                                      [0.081]
+                              [0.098]
+
+
+                                            2,50              Pin 1 indication                  0,60
+                                          [0.098]                                              [0.024]
+                                                                                                                1,27 Typ.        1,27 Typ.
+                                                                                                               [0.050]          [0.050]
+
+
+                                                 3,95
+                                               [0.156]
+
+                                                ø2,85
+                                                [0.112]
+
+
+
+                                3,131
+                               [0.123]
+
+
+
+
+                                                                                                          Sensing and Internet of Things       17
+

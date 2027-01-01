@@ -1,0 +1,62 @@
+                       KLVP1 / KLVP1 .1 / KLVP08                                                                       KVP04 / KVP20 / HDVP1
+                       Vacuum Pump                                                                                     Vacuum Pump
+
+
+                       Main Features                                                                                   Main Features
+
+                         · Flow range: 0.8 - 1.2L/min                                                                    · Flow range: 1 - 1.8L/min
+                         · Maintenance free                                                                              · Maintenance free
+                         · Diﬀerent motors available                                                                     · Diﬀerent motors available
+                         · Enabling continuous duty operation                                                            · Enabling continuous duty operation                       KVP04
+
+                         · Compact design                                                                                · Compact design
+                                                                                      KLVP1.1
+
+
+
+
+                       Typical Applications                                                                            Typical Applications
+Diaphragm Pumps
+
+
+
+
+                                                                                                                                                                                                                           Diaphragm Pumps
+                                                                                                                                                                                                       KVP20
+
+                         · Environmental Monitoring                                                                      · Environmental Monitoring
+                                                                                                          KLVP1
+
+
+                         · Analytical Instruments                                                                        · Analytical Instruments
+                         · Industrial Automation                                                                         · Printing Machines
+                         · Medical Devices                                                                               · Medical Devices
+                         · Consumer Electronics                                       KLVP08                             · Consumer Electronics                                       HDVP1
+
+
+
+
+                       Speciﬁcations                                                                                   Speciﬁcations
+                                       Flow      Negative     Motor                                LxWxH        Web                    Flow      Negative     Motor                              LxWxH         Web
+                           Model                                          Voltage        Power                             Model                                          Voltage      Power
+                                       Rate      Pressure     Type                                  (mm)        Page                   Rate      Pressure     Type                                (mm)         Page
+
+
+
+                          KLVP1.1    ≥1.1L/min   ≤-0.05MPa   Brushless   6V/12V/24V       3W     40 x 25 x 38             HDVP1      ≥1.0L/min   ≤-0.04MPa   Brushless   6V/12V/24V      3W    62 x 27 x 27
+
+
+
+                                                             Brushed      12V/24V
+                           KLVP1     ≥1.2L/min   ≤-0.05MPa                                2W     41x 25 x 40               KVP04     ≥1.1L/min   ≤-0.04MPa   Brushless    12V/24V        5W    61 x 27 x 27
+                                                             Brushless   6V/12V/24V
+
+
+
+                          KLVP08     ≥0.8L/min   ≤-0.05MPa   Brushed     6V/12V/24V       3W     51x 24 x 40               KVP20     ≥1.8L/min   ≤-0.04MPa   Brushed      12V/24V        5W    61 x 27 x 27
+
+
+
+
+                  29                                                                                                                                                                                                  30
+

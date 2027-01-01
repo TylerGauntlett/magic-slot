@@ -1,0 +1,127 @@
+    KQ2 Series
+    Oval Type Applicable Tubing: Metric Size, Connection Thread: M, R, Rc
+
+
+
+    Dimensions
+    Male Elbow: KQ2L (Gasket seal)
+                                                     H       Release button                       Effective area Min.                                            Applicable tubing
+                        Applicable Connection
+                                                  (Width      dimensions                              [mm2]            Weight With
+                                                  across øD1                øD2 L1 L2 A M
+                         tubing thread             Model                                                          port                                                L1
+                        O.D. [mm] M                           X       Y                            Nylon Urethane size [g] a rib
+                                                   flats)                                                                                             Rib              M
+                              M3 x 0.5 KQ2L23-M3G1 7 7.1 6.7 9.5 7 15.3 13.8 14.8 13.3 0.8 0.8 1.2 2.7 V
+                         ø3.2
+                              M5 x 0.8 KQ2L23-M5m1 7 7.1 6.7 9.5 7 15.3 14.3 14.9 13.3 2.6 2.2 2.5 3.1 V
+
+
+
+
+                                                                                                                                                                                    øD1
+                              M3 x 0.5 KQ2L04-M3G1 7 8.2 7.7 10              7 15.4 14.3 15.8 13.3 0.8 0.8 1.2 2.7 V                                  øD2
+
+
+
+
+                                                                                                                                                  A
+                          ø4 M5 x 0.8 KQ2L04-M5m1 7 8.2 7.7 10               7 15.4 14.8 15.9 13.3 3.5 3.5 2.5 3.1 V
+
+
+
+
+                                                                                                                                             L2
+                              M6 x 1.0 KQ2L04-M6m1 8 8.2 7.7 10              7 15.4 15.8 15.9 13.3 3.5 3.5 2.5 4.2 V
+                                                                                                                                                                      H
+                              M5 x 0.8 KQ2L06-M5m1 7 10.4 9.7 12             7 14.5 16.5 18.7 13.3 3.5 3.5 2.5 3.2 V                                                  Connection thread
+                          ø6
+                              M6 x 1.0 KQ2L06-M6m1 8 10.4 9.7 12             7 14.5 17.5 18.7 13.3 3.5 3.5 2.5 4.3 V
+                        m: A (Brass), N (Brass + Electroless nickel plating)                                                                  Release button dimensions
+                                                                                                                                                                 X
+
+
+
+
+                                                                                                                                                                      Y
+    Male Elbow: KQ2L (Sealant)
+                                                                H      Release button              Effective area Min.                                           Applicable tubing
+                        Applicable Connection
+                                                             (Width øD1 dimensions øD2 L1 L2 A*1 M     [mm2]           Weight With                                    L1
+                         tubing thread             Model     across                                               port
+                        O.D. [mm] R                                     X       Y                  Nylon Urethane size [g] a rib                      Rib              M
+                                                              flats)
+                                     1/8        KQ2L23-01mS1 10 7.1 6.7 9.5 10 14.5 16.7 17.2 13.3 3 2.5 2.5 4.6 —
+                         ø3.2
+                                     1/4        KQ2L23-02mS1 14 7.1 6.7 9.5 10 14.5 21.2 20.1 13.3 3 2.5 2.5 14.1 —
+
+
+
+
+                                                                                                                                                                                    øD1
+                                     1/8        KQ2L04-01mS1 10 8.2 7.7 10 10 14.8 16.2 17.2 13.3 4.6 3.3 3             4.8 V
+                          ø4                                                                                                                          øD2
+
+
+
+
+                                                                                                                                                  A
+                                     1/4        KQ2L04-02mS1 14 8.2 7.7 10 10 14.8 21.7 21.1 13.3 4.6 3.3 3 14.3 V
+
+
+
+
+                                                                                                                                             L2
+                                     1/8        KQ2L06-01mS1 10 10.4 9.7 12 10 15.5 17.3 19.4 13.3 11.4 9 4.5 5.2 —                                                       H
+                          ø6         1/4        KQ2L06-02mS1 14 10.4 9.7 12 10 15.5 22.8 23.3 13.3 11.4 9 4.5 14.7 —
+                                                                                                                                                                          Connection thread
+                                     3/8        KQ2L06-03mS1 17 10.4 9.7 12 10 15.5 24.1 24.2 13.3 11.4 9 4.5 26.5 —
+                                                                                                                                                                          (With sealant)
+                        m: A (Brass), N (Brass + Electroless nickel plating)                           *1 R
+                                                                                                           eference dimensions after
+                                                                                                          installation of R thread            Release button dimensions
+                                                                                                                                                                 X
+
+
+
+
+                                                                                                                                                                      Y
+    Union Elbow: KQ2L
+                                                                                                                                                            øD
+                        Applicable                                 Release button
+                                                                    dimensions                  Mounting hole Effective
+                                                                                                                   [mm2]
+                                                                                                                        area Min.
+                                                                                                                                    Weight
+                                                                                                                                                                     Q
+                         tubing                  Model        øD                    L   Q   M                                  port                                  2 x Applicable tubing
+                        O.D. [mm]                                    X      Y                   øO øN Thickness Nylon Urethane size [g]
+                           ø3.2        KQ2L23-00A1 7.1 6.7 9.5 14.9 5.4 13.3 6                        3.2 7.1 3 2.5 2.5 1.6
+                                                                                                                                                                     øN
+
+
+
+                            ø4         KQ2L04-00A1 8.2 7.7 10 15.3 5.7 13.3 6                         3.2 8.2 4.2 4.2 3   1.9                                             øO
+                                                                                                                                              M
+                                                                                                                                             L
+
+
+
+
+                            ø6         KQ2L06-00A1 10.4 9.7 12 16.3 6.8 13.3 6                        3.2 10.4 11.4 9 4.5 2.7
+                                                                                                                                                                                   Q
+                                                                                                                                                                                 øD
+
+
+                                                                                                                                                                      M
+                                                                                                                                                                     L
+
+                                                                                                                                              Release button dimensions
+                                                                                                                                                                 X
+                                                                                                                                                                      Y
+
+
+
+
+A   11
+

@@ -1,0 +1,134 @@
+    KQ2 Series
+    Oval Type Applicable Tubing: Inch Size, Connection Thread: UNF, NPT
+
+
+
+    Dimensions
+    Male Connector: KQ2H (Gasket seal)
+                        Applicable Connection              H                Release button                              Effective area Min.                               øD      Applicable tubing
+                                                  (Width                     dimensions                                     [mm2]           Weight
+                       tubing O.D. thread        Model
+                                                  across             øD                       L        A        M                     port
+                                                                                                                                                   [g]
+                          [inch]    UNF            flats)                       X     Y                                Nylon Urethane size
+                        ø1/8 10-32UNF KQ2H01-32m1 7                  6.9     6.7     9.5 17.4 14.4 13.3 3                         2.5       2.3    2.7
+
+
+
+
+                                                                                                                                                            M
+                                                                                                                                                            A
+                                                                                                                                                           L
+                        ø5/32 10-32UNF KQ2H03-32m1 8                 7.9     7.7    10 17.6 14.6 13.3 3.3                         3.3       2.3    3.3                              H
+                        ø3/16 10-32UNF KQ2H05-32m1 8                 9       8.4    11 17.7 14.7 13.3 3.4                         3.4       2.3    3.4
+                                                                                                                                                                                  Connection thread
+                       m: A (Brass), N (Brass + Electroless nickel plating)
+                                                                                                                                                           Release button dimensions
+                                                                                                                                                                          X
+
+
+
+
+                                                                                                                                                                                  Y
+    Male Connector: KQ2H (Sealant)
+                                                           H                Release button                              Effective area Min.                               øD      Applicable tubing
+                        Applicable Connection
+                                                      (Width                 dimensions                                     [mm2]           Weight
+                       tubing O.D. thread        Model
+                                                      across øD                               L       A*1       M                     port
+                                                                                                                                                   [g]
+                          [inch]    NPT                flats)                   X     Y                                Nylon Urethane size
+                                    1/16 KQ2H01-33mS1 9.5 6.9                6.7     9.5 19.3 15.2 13.3                   3       2.5       2.5     6
+
+
+
+
+                                                                                                                                                            M
+                                                                                                                                                           A
+                         ø1/8        1/8 KQ2H01-34mS1 11.11 —                6.7     9.5 14 10.8 13.3                     3       2.5       2.5     7.1
+
+
+
+
+                                                                                                                                                          L
+                                                                                                                                                                                    H
+                                     1/4 KQ2H01-35mS1 14.29 —                6.7     9.5 16.7 12.3 13.3                   3.4     2.9       2.5    16.2
+                                    1/16 KQ2H03-33mS1 9.5 7.9                7.7    10 20 15.9 13.3                       4.8     3.4       3       6.1                            Connection thread
+                        ø5/32        1/8 KQ2H03-34mS1 11.11 —                7.7    10 14 10.8 13.3                       4.8     3.4       3       6.5                            (With sealant)
+                                     1/4 KQ2H03-35mS1 14.29 —                7.7    10 16.7 12.3 13.3                     4.8     3.4       3      15.6
+                                                                                                                                                           Release button dimensions
+                                     1/8 KQ2H05-34mS1 11.11 8.55             8.4    11 17.4 14.2 13.3                     7.8     6.5       3.5     7.4
+                        ø3/16                                                                                                                                             X
+                                     1/4 KQ2H05-35mS1 14.29 —                8.4    11 16.7 12.3 13.3                     7.8     6.5       3.5    14.9
+                       m: A (Brass), N (Brass + Electroless nickel plating)                                    *1 R
+                                                                                                                   eference dimensions after
+                                                                                                                  installation of NPT thread
+
+
+
+
+                                                                                                                                                                                  Y
+    Straight Union: KQ2H
+                                                                           Release button                       Effective area Min.                              2 x Applicable tubing
+                       Applicable tubing                                    dimensions                              [mm2]           Weight
+                         O.D. [inch]
+                                                 Model          øD                             L           M                       port
+                                                                                                                                                   [g]
+                                                                            X        Y                              Nylon Urethane size
+                                                                                                                                                          øD
+
+
+
+
+                                                                                                                                                                                               øD
+                           ø1/8             KQ2H01-00A1         7.1        6.7       9.5     27.6      13.3         3.4         2.9     2.5        1.4
+                           ø5/32            KQ2H03-00A1         8.2        7.7      10       27.6      13.3         5.6         4       3          1.6               M            M
+                           ø3/16            KQ2H05-00A1         9.1        8.4      11       27.6      13.3         7.8         6.5     3.5        1.9                     L
+
+                                                                                                                                                           Release button dimensions
+                                                                                                                                                                          X
+                                                                                                                                                                                  Y
+
+
+
+
+    Different Diameter Straight: KQ2H
+                        Applicable tubing                      Release button        Release button                         Effective area Min.            Applicable tubing a Applicable tubing b
+                          O.D. [inch]                          dimensions a          dimensions b                               [mm2]           Weight
+                                                Model    øD1                    øD2 øX                 L       M1     M2                   port
+                                                                 X      Y                     Y                             Nylon Urethane size [g]
+                                                                                                                                                          øD1
+
+
+
+
+                                                                                                                                                                                              øD2
+
+
+
+
+                         a         b                                                  (X)
+                              ø5/32 KQ2H01-03A1 7.1             6.7 9.5 8.2 7.7              10       27.6 13.3 13.3 3.4              2.9    2.5   1.5
+                        ø1/8
+                              ø1/4 KQ2H01-07A1 7.1              6.7 9.5 11.1 10.9            —        27.6 13.3 13.3 3.4              2.9    2.5   2                 M1           M2
+                              ø3/16 KQ2H03-05A1 8.2             7.7 10   9.1 8.4             11       27.6 13.3 13.3 5.6              5.6    3     1.8                        L
+                        ø5/32
+                              ø1/4 KQ2H03-07A1 8.2              7.7 10 11.1 10.9             —        27.6 13.3 13.3 5.6              5.6    3     2.1
+                        ø3/16 ø1/4 KQ2H05-07A1 9.1              8.4 11 11.1 10.9             —        27.6 13.3 13.3 7.8              6.5    3.5   2.2         Release button dimensions
+                                                                                                                                                                     X                øX
+                                                                                                                                                                          Y
+
+
+
+
+                                                                                                                                                                  Applicable
+                                                                                                                                                                  tubing O.D.:
+                                                                                                                                                                  ø1/8",
+                                                                                                                                                                   ø5/32",
+                                                                                                                                                                   ø3/16"
+
+
+
+
+A   33
+

@@ -1,0 +1,68 @@
+                   Filter / Damper / Silencer
+
+
+
+                   Filter Series                                                                                                         Vibration Damper Series
+
+                       Model       Housing             Filter Element         Medium            Filtration Rating Compatible Tube                   Model                             Material                                Application
+
+                                                                                                                        4mm(ID)
+                       KFL40         PMMA                Modiﬁed PP               Liquid                0.3mm                             JZYT Vibration Damping Table                   Metal                     KVP8/KVP8 PLUS/HLVP8 series pumps
+                                                                                                                       ﬂexible tube
+
+                                                                                                                   5mm(ID)x8mm(OD)                                              Mounting Plate: SS304            KVDP: Outer rotor brushless motor pumps
+                        KPF        Modiﬁed PP             Polymer                  Air                  20µm                              KZDP/KVDP Vibration Damper
+                                                                                                                     PVC/PU tube                                                Rubber Damper: EPDM                 KZDP: KZP15/KZP25 series pumps
+
+                        ZFC          PA, PC                 PE               Air/Nitrogen               10µm          Nylon/PU tube           Rubber Shock Pads          Natural rubber, aluminum alloy shell,         Kamoer diaphragm pumps
+                                                                                                                                                                                 ABS ﬁreproof material
+
+                                                                                                                                            Shock-absorbing Bracket                     EPDM                           Kamoer diaphragm pumps
+
+
+                                                                                                                                            Diaphragm Pump Bracket                      EPDM                     KVP04/KLP04/KLC2/EDLP600 series pumps
+
+
+                   Pulse Damper
+
+                       Model       Housing              Diaphragm             Medium            Flow Range           Flow Loss
+
+
+
+                                                                                                                Peristaltic pump: < 1%
+                        KLD           PPS                  EPDM                   Liquid          0.5~1L/min
+                                                                                                                Diaphragm pump: < 9%
+
+
+
+
+                   Silencer Series
+
+                                                                                            Noise Reduction
+                        Model            Flow Loss               Pressure Eﬀect                                        Housing
+                                                                                                  (dB)
+Accessories
+
+
+
+
+                                                                                                                                                                                                                                                                Accessories
+                                        Outlet: 3~4%                                           Outlet: 1~2
+                         KPS             Inlet: 1~2%                  No impact                 Inlet: 4~5               ABS
+                                        Both: 4~5%                                             Both: 8~10
+
+
+
+                         KDSP               About 2%                  No impact                   4~5                     PP
+
+
+
+                                       Outlet: 5~10%                                           Outlet: 2~3
+                         HDSP           Inlet: 2~5%                   No impact                 Inlet: 1~2               PA66
+                                       Both: 15~20%                                            Both: 5~8
+
+
+
+
+              63                                                                                                                                                                                                                                           64
+

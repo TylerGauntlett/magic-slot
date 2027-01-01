@@ -1,0 +1,122 @@
+Series M
+Barb Fitting: M-3AU-2, M-5AU-2
+                 Applicable tubing Connection                                                                           Weight
+                 O.D. / I.D. (mm)    thread
+                                                     Model     H         A     B     C       D          E         F      (g)                                           Applicable tubing
+                                   M3 x 0.5 M-3AU-2 4.5 9                       3            5                              0.7
+                    ø2 / ø1.2                                                           4               4         0.9               Connection e              w   q
+                                   M5 x 0.8 M-5AU-2 7   10                      4            7.7                            1.5     thread
+
+                 Component Parts
+                  No.   Description        Material                     Note
+
+
+
+
+                                                                                                                                                                                       øE
+                                                                                                                                                                                            øD
+                   1     Sleeve             C3604             Electroless nickel plated
+
+
+
+
+                                                                                                                                                                                  øF
+                   2    Barb fitting        C3604             Electroless nickel plated
+                   3     Gasket      NBR, Stainless steel 304            —
+
+
+                                                                                                                                                     B            C
+                                                                                                                                   Width                      A
+                                                                                                                                   across
+                                                                                                                                   flats H
+Barb Elbow: M-3ALU-2, M-5ALHU-2
+                 Applicable tubing Connection                                                                                                    Weight
+                 O.D. / I.D. (mm)    thread          Model     H         A     B     C       D          E         F         G       I       J     (g)
+                                   M3 x 0.5 M-3ALU-2            5         9 6.5                                   2.5 2.5 9.4 5                     1.6
+                    ø2 / ø1.2                                                           4       4       0.9
+                                   M5 x 0.8 M-5ALHU-2           7        11 7.5                                   3.5 3.5 13.5 7                    3.5
+
+
+                 Component Parts                                                            Width across                                r             e       w   q Applicable tubing
+                  No.     Description          Material                     Note            flats H
+                   1        Sleeve              C3604             Electroless nickel plated
+                   2         Stud               C3604             Electroless nickel plated
+                   3      Barb elbow            C3604             Electroless nickel plated
+
+
+                                                                                                         J
+                   4       Gasket        NBR, Stainless steel 304            —
+
+
+
+
+                                                                                                                                                                                            øD
+                                                                                                                                                    I
+                                                                                                                                                          G
+
+
+
+
+                                                                                                                                                                                       øE
+                                                                                                                                                          F
+                                                                                                                                                                              C
+                                                                                                    Connection
+                                                                                                    thread
+
+                                                                                                                                                                          B
+                                                                                                                                                                      A
+Barb One-touch: M-32F-2, M-04F-2
+                  Applicable tubing (mm)                                                                    Weight
+                   (O.D. / I.D.)  (O.D.)
+                                                   Model      A     B         C     D       E       M        (g)
+                                  ø3.2            M-32F-2 17.7 13.7 7.5                                       2.4
+                  ø2 / ø1.2                                                         4       0.9 12.7
+                                   ø4             M-04F-2 18 14 8.5                                           2.9
+                                                                                                                              r         e             w       q
+
+                                                                                                                                                                      øE
+                 Component Parts
+                  No.   Description    Material                      Note
+                   1      Sleeve        C3604              Electroless nickel plated
+                                                                                                                                                                              øD
+                                                                                                                                                                                   øC
+                   2       Body         C3604              Electroless nickel plated
+                   3       Seal           NBR                         —
+                   4     Cassette POM, Stainless steel 304            —
+
+                                                                                    Applicable tubing                                        M                        Applicable tubing
+
+                                                                                                                                                B
+                                                                                                                                                    A
+Plug-in Reducer: M-32R-2, M-04R-2
+                 Applicable tubing Fitting size                                                                               Weight
+                 O.D. / I.D. (mm)                     Model         A        B (1) B (2)            C         E         F
+                                        øD                                                                                     (g)
+                                      ø3.2          M-32R-2       36         23.3   20.5        31.5                              0.7
+                   ø2 / ø1.2                                                                         0.9                4
+                                        ø4          M-04R-2       36.5       23.8   20.5        32                                0.8
+                 Note 1) Dimensions when connected to the M5 and M6 connection threads for Series KJ and Series KQ.
+                 Note 2) Dimensions when connected to Series KQ.
+
+                 Component Parts
+                  No.    Description              Material              Note
+                   1       Sleeve                 C3604       Electroless nickel plated
+                   2    Studded body              C3604       Electroless nickel plated                                     Applicable
+                                                                                                                            fitting size øD         e w q           Applicable tubing
+                   3        Stem                    PP                   —
+                                                                                                                                        C
+                                                                                                                                                                                       øF
+                                                                          øD
+
+
+
+
+                                                                                                                                                                                  øE
+
+
+
+
+                                                                                                                                                          B
+                                                                                                                                        A
+146
+

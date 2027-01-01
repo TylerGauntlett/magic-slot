@@ -1,0 +1,241 @@
+  Product Manual
+Kamoer Fluid Tech (Shanghai) Co.,Ltd.
+
+
+                    Version: A/1
+
+
+
+
+     Product name        Mini Diaphragm Air Pump
+
+
+        Model                     HDVP1
+
+
+     Release Date               2023.01. 05
+
+
+     Manufacturer   Kamoer Fluid Tech (Shanghai) Co.,Ltd.
+                                                                                  File No. : CPBZ-HDVP1-01
+                                      Product Manual                              Version No.: A 1
+
+                              Name: Diaphragm Air Pump          Model: HDVP1      Effective date: 2023-01-05
+
+
+A. Product Overview
+
+1. Product images
+
+
+
+
+2. Product assembly drawing
+            Screw           Sealing Umbrella nail Diaphragm             Needle
+                                                    Plate               Roller    Screw
+                                                                                                     Motor
+
+
+
+
+    Valve upper      Valve lower        Diaphragm
+       plate            plate
+                                                           drive rod
+                                                                            Eccentric
+                                                                                              Body
+                                                                              wheel
+3. Model definition
+
+                 HDVP1                      B                          24                     Null
+
+                 Model                Motor type                  Voltage               Speed regulation
+
+
+3.1 Motor type
+  B: Brushless motor                    D: Brushed motor (not listed)
+
+
+Add.：Block 4, No.79 Xiangjing Road, Songjiang, Shanghai
+Tel.：021-67742578
+www.kamoer.com                                                                          Make it smart to pump fluid
+                                                          1/5
+                                                                                File No. : CPBZ-HDVP1-01
+                                       Product Manual                           Version No.: A 1
+
+                               Name: Diaphragm Air Pump          Model: HDVP1   Effective date: 2023-01-05
+
+  3.2 Voltage
+    6: DC 6V                12: DC 12V                24: DC 24V
+  3.3 Speed regulation
+    Empty: adjustable speed              N: non-adjustable speed
+
+  4. Performance characteristics, typical applications
+
+  4.1 Performance characteristics
+     Diaphragm material is EPDM , which has good resistance to chemicals such as alcohol, acid, alkali ,
+oxidant, ketone and fat , and has strong chemical stability and poor oil resistance.
+     Small size, powerful
+     Good sealing
+     Low noise
+     Dry-running, durable and maintenance-free
+     PWM speed regulation, wide range flow control
+     Using DC brushless motor, long life
+  4.2 Typical applications
+     Industrial Automation: suction cup equipment
+     Medical equipment: constant pressure adsorption equipment
+     Inkjet printer: air source output for nozzle protection
+     Environmental Engineering: gas sampling
+     Special Instruments and Equipment: portable gas analysis
+  4.3 Known Risk Notification
+     The working environment of the product should not exceed 45°C, and the humidity should not
+exceed 70% (no condensation). The harsh working environment will cause premature damage to the
+product
+     High overloading may result in premature failure of the product
+     The medium will be in contact with the pump head and the rubber, so it is necessary to check the
+chemical compatibility or conduct an immersion test when selecting the model
+     Frequent start and stop, overpressure or underpressure and other unreasonable working
+conditions will lead to premature damage of the pump
+     Dust, oil and other pollutants in the medium will contaminate the pump parts, which will lead to
+premature damage of the pump
+
+
+
+
+ Add.：Block 4, No.79 Xiangjing Road, Songjiang, Shanghai
+ Tel.：021-67742578
+ www.kamoer.com                                                                    Make it smart to pump fluid
+                                                           2/5
+                                                                                                     File No. : CPBZ-HDVP1-01
+                                                        Product Manual                               Version No.: A 1
+
+                                              Name: Diaphragm Air Pump            Model: HDVP1       Effective date: 2023-01-05
+
+
+B. Product Specification
+
+1. Product Size
+
+
+
+
+2. Technical Parameters
+
+                      Project                                             Technical Parameters
+                       Motor type                                              DC brushless motor
+                         Model                   HDVP1-B6                         HDVP1-B12                    HDVP1-B24
+                      Rated voltage                   DC 6V                        DC 12V                        DC 24V
+ Basic parameters
+
+
+
+
+                          Flow                                                     ≥1.0L/min
+                    Negative pressure                                               -0.04MPa
+                    Positive pressure                                               0.06MPa
+                         Power                                                        3W
+                         Noise                                                       ≤60dB
+                     Control method                                         PWM speed regulation
+                         Weight                                                    about 40g
+                       Product life                                                 ≥2000h
+
+
+
+3. Motor parameters
+                                            Wiring Instructions:
+
+                                      Wire     Color                       Use                                   Remark
+
+                                                                                                         Frequency: 10kHZ~30kHZ
+                                        1      Blue      PWM debugging (full speed to ground)          amplitude 5V, 100% low power
+                                                                                                              and full speed
+
+                                        2      Black           Connect the negative pole
+
+                                        3     Yellow                       Null
+
+                                                                                                           Speed (rev/min)=(FG
+                                        4     Green       Output signal line (6 pulses per circle)
+                                                                                                               signal*60)/6
+
+                                        5      Red            Connect to the positive pole
+
+
+
+
+Add.：Block 4, No.79 Xiangjing Road, Songjiang, Shanghai
+Tel.：021-67742578
+www.kamoer.com                                                                                           Make it smart to pump fluid
+                                                                         3/5
+                                                                               File No. : CPBZ-HDVP1-01
+                                      Product Manual                           Version No.: A 1
+
+                              Name: Diaphragm Air Pump          Model: HDVP1   Effective date: 2023-01-05
+
+4. Flow curve
+
+4.1 Flow-pressure curve
+
+
+
+
+4.2 Flow speed regulation curve
+
+
+
+
+Add.：Block 4, No.79 Xiangjing Road, Songjiang, Shanghai
+Tel.：021-67742578
+www.kamoer.com                                                                    Make it smart to pump fluid
+                                                          4/5
+                                                                                File No. : CPBZ-HDVP1-01
+                                      Product Manual                            Version No.: A 1
+
+                              Name: Diaphragm Air Pump          Model: HDVP1    Effective date: 2023-01-05
+
+
+C. Optional Accessories
+
+         Name                           Specifications                         Function introduction
+
+
+
+       Connection                                                           Suitable for gas transmission,
+                                                    4mm×6mm
+        PU tube                                                         economical
+
+
+
+
+       Connection                                                           Suitable for gas transmission,
+                                                    4mm×6mm
+      silicone tube                                                     does not pollute the medium
+
+
+
+
+                                                      ZFC-100
+                                                                            Contaminants for dust in the filter
+        Prefilter                                     ZFC-200
+                                                                        media, prolonging service life
+                                              (connected to Φ6 tube)
+
+
+
+     Vacuum pump                                                            Extend the life of the air pump,
+                                                           /
+         silencer                                                       small size, no consumables
+
+
+
+                                                                            For fixing the pump body, it has
+    Rubber retainer                                        /            the characteristics of vibration
+                                                                        reduction and heat resistance
+
+
+
+
+Add.：Block 4, No.79 Xiangjing Road, Songjiang, Shanghai
+Tel.：021-67742578
+www.kamoer.com                                                                       Make it smart to pump fluid
+                                                          5/5
+

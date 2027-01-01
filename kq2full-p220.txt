@@ -1,0 +1,94 @@
+                           Fittings & Tubing
+                           Precautions 2
+                           Be sure to read this before handling products.
+
+
+
+                          Mounting / Piping                                                               Air Supply
+
+          Caution                                                                   Caution
+    8. Interference in oval type release button                               1. Install an air filter.
+       The following models cannot be used if a box wrench or socket             Install an air filter at the upstream side of valve.
+       wrench is used.                                                           Select an air filter with a filtration degree of 5 μm or finer.
+                                                                              2. Install an aftercooler, air dryer or water separator,
+                       KQ2 Series                                                etc.
+                                  Applicable Connection
+                          Model
+                                   tubing      thread
+                                                                Part number      Compressed air containing a large amount of drainage can
+                                    ø3.2      M3 x 0.5       KQ2H23-M3G1         cause the malfunction of pneumatic equipment. Therefore,
+                                    ø3.2      M5 x 0.8       KQ2H23-M51         take appropriate measures to ensure air quality, such as by
+                                     ø4       M3 x 0.5       KQ2H04-M3G1         providing an aftercooler, air dryer, or water separator.
+                                     ø4       M5 x 0.8       KQ2H04-M51      3. Ensure that the fluid and ambient temperature are
+                                     ø4       M6 x 1.0       KQ2H04-M61
+                                                                                 within the specified range.
+                                     ø6       M5 x 0.8       KQ2H06-M51
+                                                                                If the fluid temperature is 5°C or less, the moisture in the circuit
+                                     ø6       M6 x 1.0       KQ2H06-M61
+                        Male
+                                     ø6         R1/8         KQ2H06-01S1
+                                                                                could freeze, causing damage to the seals and leading to
+                        connector                                               equipment malfunction. Therefore, take appropriate measures
+                                    ø1/8 10-32UNF            KQ2H01-321
+                                   ø5/32 10-32UNF            KQ2H03-321        to prevent freezing.
+                                   ø3/16 10-32UNF            KQ2H05-321      Refer to “SMC Air Preparation System” for further details on
+                                   ø5/32 NPT1/16             KQ2H03-33S1     compressed air quality.
+                                    ø1/8      M5 x 0.8       KQ2H01-M51
+                                   ø3/16      M5 x 0.8       KQ2H05-M51                         Operating Environment
+                                   ø3/16        R1/8         KQ2H05-01S1
+
+                                                                                    Warning
+                                     ø4       M3 x 0.5       KQ2F04-M31
+                                     ø4       M5 x 0.8       KQ2F04-M51
+                                     ø6       M5 x 0.8       KQ2F06-M51
+                        Female
+                                    ø1/8 10-32UNF            KQ2F01-321      1. Do not use in an atmosphere where corrosive
+                        connector                                                gases, chemicals, sea water, water, or water steam
+                                   ø5/32 10-32UNF            KQ2F03-321
+                                    ø1/8      M3 x 0.5       KQ2F23-M31         is present. Do not use in cases where there is direct
+                                    ø1/8      M5 x 0.8       KQ2F23-M51         contact with any of the above.
+                       : A (Brass), N (Brass + Electroless nickel plating)      Refer to each construction drawing on the fittings and tubing
+                                                                                 material.
+                       KQ2-G Stainless Steel Series
+                                  Applicable Connection                       2. Do not expose the product to direct sunlight for an
+                          Model                                 Part number
+                                   tubing      thread                            extended period of time.
+                                     ø4       M5 x 0.8       KQ2H04-M5G1
+                        Male
+                                     ø6       M5 x 0.8       KQ2H06-M5G1      3. Do not use in a place subject to heavy vibration
+                        connector                                                and/or impact.
+                                     ø6         R1/8         KQ2H06-01GS1
+                                                                              4. Do not mount the product in locations where it is
+                                Air Supply                                       exposed to radiant heat.
+                                                                              5. Do not use the ordinary fittings and tubing in
+          Warning                                                                locations where static electricity would be
+                                                                                 problematic.
+    1. Type of fluids                                                            It may result in the system failure and trouble. In such places,
+       Please consult with SMC when using the product in                         use of antistatic fittings (KA series) and antistatic tubing (TA
+       applications other than compressed air.                                   series) are recommended.
+       Regarding products for general fluids, please contact SMC
+       concerning applicable fluids.
+                                                                              6. Do not use the ordinary fittings and tubing in
+                                                                                 locations where spatter is generated.
+    2. When there is a large amount of drainage                                  Spattering may result in a fire hazard. In such a place, use of
+       Compressed air containing a large amount of drainage can                  flame resistant fittings (KR/KRM series) and flame resistant
+       cause malfunction of pneumatic equipment. An air dryer or                 tubing (TRS/TRB/TRBU/TRTU series) are recommended.
+       water separator should be installed upstream from filters.
+                                                                              7. Do not use in an environment where the product is
+    3. Drain flushing                                                            directly exposed to cutting oil, lubricant, coolant oil,
+      If condensation in the drain bowl is not emptied on a regular              etc.
+      basis, the bowl will overflow and allow the condensation to                Please contact SMC if using for an environment exposed to
+      enter the compressed air lines. This causes the malfunction of             cutting oil, lubricant or coolant oil, etc.
+      pneumatic equipment.
+      If the drain bowl is difficult to check and remove, the installation    8. Take note that if nylon tubing and soft nylon tubing
+      of a drain bowl with an auto drain option is recommended.                  are used in a clean room.
+    Refer to “SMC Air Preparation System” for further details on                 The antioxidant on the surface of the soft nylon tubing may
+    compressed air quality.                                                      come off, thereby lowering the cleanness level.
+
+    4. Use clean air.                                                         9. Do not use in environments where foreign matter
+       Do not use compressed air that contains chemicals, synthetic              may stick to the product or get mixed in the
+       oils that include organic solvents, salt, corrosive gases, etc., as       product’s interior.
+       they can cause damage or malfunction.                                     This may cause leakage or disconnection of the tubing.
+
+A   217
+

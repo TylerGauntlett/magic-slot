@@ -1,0 +1,55 @@
+ MicroPressure Board Mount Pressure Sensors, MPR Series
+
+Figure 2. Product Nomenclature
+
+   For example, MPRLS0025PA00001A defines an MPR Series pressure sensor, long port, silicone gel, 0 psi to 25 psi absolute pressure
+   range, low pressure, I2C, Address 0x18 output type, 10% to 90% transfer function.
+
+                                        MPR L S 0025PA 0000 1 A
+  Product Series                                                                                                               Transfer Function
+   MPR                                                                                                                          A      10% to 90%
+
+
+
+  Pressure Port                                                                                        Output Type
+   L    Long                                                                                             S SPI                  4 I2C, Address 0x48
+                                                                                                         0 I2C, Address 0x08    5 I2C, Address 0x58
+                                                                                                         1 I2C, Address 0x18    6 I2C, Address 0x68
+                                                                                                         2 I2C, Address 0x28    7 I2C, Address 0x78
+   S    Short                                                                                            3 I2C, Address 0x38    8 I2C, Address 0x88
+
+
+
+  Gel                                                                                                                          Low Pressure
+   N None                                                                                                                       0000
+
+   S Silicone gel
+   F Food grade gel
+   L Fluorosilicone gel
+                                                       Pressure Range, Unit and Reference1
+                                      Absolute                        Absolute                    Absolute
+                             0001BA   0 bar to 1 bar         0100KA   0 kPa to 100 kPa   0015PA    0 psi to 15 psi
+                             01.6BA   0 bar to 1.6 bar       0160KA   0 kPa to 160 kPa   0025PA    0 psi to 25 psi
+                             02.5BA   0 bar to 2.5 bar       0250KA   0 kPa to 250 kPa   0030PA    0 psi to 30 psi
+
+                                       Gage                            Gage                        Gage
+                             0040MG   0 mbar to 40 mbar      0004KG   0 kPa to 4 kPa     0001PG    0 psi to 1 psi
+                             0060MG   0 mbar to 60 mbar      0006KG   0 kPa to 6 kPa     0005PG    0 psi to 5 psi
+                             0100MG   0 mbar to 100 mbar     0010KG   0 kPa to 10 kPa    0015PG    0 psi to 15 psi
+                             0160MG   0 mbar to 160 mbar     0016KG   0 kPa to 16 kPa    0030PG    0 psi to 30 psi
+                             0250MG   0 mbar to 250 mbar     0025KG   0 kPa to 25 kPa
+                             0400MG   0 bar to 400 mbar      0040KG   0 kPa to 40 kPa             N inH20
+                             0600MG   0 bar to 600 mbar      0060KG   0 kPa to 60 kPa             G MPa        Other calibration units
+                             0001BG   0 bar to 1 bar         0100KG   0 kPa to 100 kPa            H HPa        may be specified.
+                             01.6BG   0 bar to 1.6 bar       0160KG   0 kPa to 160 kPa            C cmH20
+                             02.5BG   0 bar to 2.5 bar       0250KG   0 kPa to 250 kPa            Y mmHg
+
+
+The MPR series is available in a number of configurations. Contact Honeywell or your authorized distributor for a current list of
+available configurations. For applications above 250,000 units per year, additional configurations are available.
+
+
+
+
+                                                                                                          Sensing and Internet of Things              5
+

@@ -1,0 +1,173 @@
+    KQ2 Series
+    Oval Type Applicable Tubing: Metric Size, Connection Thread: M, R, Rc
+
+
+
+    Dimensions
+    Union Tee: KQ2T
+                                                                                                                                                 3 x Applicable tubing
+                        Applicable                              Release button
+                                                                 dimensions                    Mounting hole Effective
+                                                                                                                  [mm2]
+                                                                                                                       area Min.
+                                                                                                                                   Weight
+                         tubing                 Model      øD                    L1 L2 M     Q                                port                             Q       øD       Q
+                        O.D. [mm]                                 X      Y                     øO øN Thickness Nylon Urethane size [g]
+
+
+
+
+                                                                                                                                                                                øO
+                           ø3.2             KQ2T23-00A1 7.1 6.7 9.5 14.9 18.5 13.3 5.4              6   3.2 7.1 3.4 2.9 2.5 2.3
+
+
+
+
+                                                                                                                                                                             2x
+                            ø4              KQ2T04-00A1 8.2 7.7 10 15.3 19.4 13.3 5.7               6   3.2 8.2 6.4 4.4 3      2.8                                                       øN
+                                                                                                                                                                                    2x
+
+
+
+
+                                                                                                                                                M
+                            ø6              KQ2T06-00A1 10.4 9.7 12 16.3 21.5 13.3 6.8              6   3.2 10.4 13.4 10.6 4.5 3.8
+
+
+
+
+                                                                                                                                              L1
+
+
+
+
+                                                                                                                                                                                         Q
+                                                                                                                                             L2
+                                                                                                                                                  Q
+
+
+
+
+                                                                                                                                                                             øD
+                                                                                                                                                          øD
+                                                                                                                                                               M             M
+                                                                                                                                                               L1           L1
+
+                                                                                                                                               Release button dimensions
+                                                                                                                                                               X
+
+
+
+
+                                                                                                                                                                       Y
+    Different Diameter Tee: KQ2T
+                                                Release button     Release button                                                                        2 x Applicable tubing a
+                        Applicable tubing
+                                                dimensions a       dimensions b                        Mounting hole Effective
+                                                                                                                          [mm2]
+                                                                                                                               area Min.
+                                                                                                                                           Weight
+                           O.D. [mm]       øD1 øX
+                                            Model              øD2 øX             L1 L2 L3 M1 M2 Q1 Q2                                port                             øD1
+                                                         Y                  Y                          øO øN Thickness Nylon Urethane size [g]                      Q2        Q2
+                        a b                     (X)                (X)
+                        ø3.2 ø4 KQ2T23-04A1 8.2 6.7 9.5 7.1 7.7 10 14.9 15.3 18.5 13.3 13.3 5.4 5.8 6 3.2 8.2 3.8 3.5 2.5 2.6
+                                                                                                                                                  Applicable tubing b
+                        ø4 ø6 KQ2T04-06A1 10.4 7.7 10 8.2 9.7 12 15.3 16.3 19.4 13.3 13.3 5.7 6.8 6 3.2 10.4 7.1 6.6 3 3.3                                     2x
+                                                                                                                                                                  øN
+
+
+
+
+                                                                                                                                             M1
+
+
+
+
+                                                                                                                                                                                         Q1
+                        ø6 ø8 KQ2T06-08A1 13.2 9.7 12 10.4 13 — 17.2 17.3 22.4 14.2 13.3 7.3 8.4 8 4.2 13.2 16.4 16.4 4.5 5.3
+
+
+
+
+                                                                                                                                             L1
+                                                                                                                                            L3
+
+                                                                                                                                                    Q1
+
+                                                                                                                                                             øD2
+
+
+
+
+                                                                                                                                                                            øD2
+                                                                                                                                                 2 x øO
+
+                                                                                                                                                               M2           M2
+                                                                                                                                                                L2          L2
+
+                                                                                                                                                 Release button dimensions
+                                                                                                                                                          X                 øX
+
+
+
+
+                                                                                                                                                                   Y
+                                                                                                                                                     Applicable
+                                                                                                                                                     tubing O.D.:
+                                                                                                                                                     ø3.2, ø4, ø6
+    Different Diameter Tee: KQ2T
+                        Applicable tubing      Release button     Release button                      Mounting hole Effective area Min.                    2 x Applicable tubing a
+                                               dimensions a       dimensions b                                           [mm2]            Weight
+                                                                                                                                                                  Q2 øD1 Q2
+                           O.D. [mm]      øD1 øX
+                                            Model             øD2 øX             L1 L2 L3 M1 M2 Q1 Q2                                port
+                        a b                    (X) Y              (X) Y                               øO øN Thickness Nylon Urethane size [g]
+                                                                                                                                                 Applicable tubing b
+                        ø6 ø4 KQ2T06-04A1 8.2 9.7 12 10.4 7.7 10 16.3 15.3 21.5 13.3 13.3 6.8 5.7 6 3.2 10.4 6.4 4.4 3 3.5
+                                                                                                                                               L1
+
+
+
+
+                        ø8 ø6 KQ2T08-06A1 10.4 13 — 13.2 9.7 12 17.3 17.2 23.9 13.3 14.2 8.4 7.3 8 4.2 13.2 13.4 10.6 4.5 6
+                                                                                                                                                         2xø
+                                                                                                                                                               N
+                                                                                                                                                    M1
+
+
+
+
+                                                                                                                                                                                         Q1
+                                                                                                                                            L3
+                                                                                                                                                  Q1
+
+
+
+
+                                                                                                                                                2 x øO
+                                                                                                                                                                            øD2
+                                                                                                                                                             øD2
+
+
+
+
+                                                                                                                                                               M2           M2
+                                                                                                                                                               L2           L2
+
+                                                                                                                                               Release button dimensions
+                                                                                                                                                         X                 øX
+                                                                                                                                                               Y
+
+
+
+
+                                                                                                                                                     Applicable
+                                                                                                                                                     tubing O.D.:
+                                                                                                                                                     ø4, ø6
+
+
+
+
+A   19
+

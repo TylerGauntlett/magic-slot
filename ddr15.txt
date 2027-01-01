@@ -1,0 +1,312 @@
+                       15W DIN Rail Type DC-DC Converter                                       D D R - 1 5 series
+                                                                                                                            User’s Manual
+
+
+
+
+  UL62368-1   AS/NZS62368-1 TPTC004   IEC62368-1
+
+■                                                                            ■ 
+‧                                                           ‧
+‧                                                         ‧
+‧℃                                                   ‧
+‧                                                           ‧
+‧±                                                        ‧ 
+‧                                                     ‧
+‧
+‧
+
+
+                                                                                    ■ 
+                                                                                        
+‧
+‧
+
+■ 
+     
+    ℃
+     
+     
+    
+    
+
+
+■ 
+       
+
+                                            
+                                            :
+                                            
+                                            
+                                                                                                             File Name:DDR-15-SPEC 2022-09-20
+                      15W DIN Rail Type DC-DC Converter                                                                      D D R - 1 5 series
+SPECIFICATION
+MODEL                                      DDR-15G-3.3                DDR-15G-5                DDR-15G-12             DDR-15G-15                   DDR-15G-24
+             DC VOLTAGE                    3.3V                       5V                       12V                    15V                          24V
+             RATED CURRENT                 3.5A                       3A                       1.25A                  1A                           0.63A
+             CURRENT RANGE                 0 ~ 3.5A                   0 ~ 3A                   0 ~ 1.25A              0 ~ 1A                       0 ~ 0.63A
+             RATED POWER                   11.6W                      15W                      15W                    15W                          15W
+             RIPPLE & NOISE (max.) Note.2 50mVp-p                     50mVp-p                  60mVp-p                75mVp-p                      100mVp-p
+             VOLTAGE ADJ. RANGE            3.0 ~ 3.6V                 4.5 ~ 5.5V               9 ~ 13.2V              13.5 ~ 16.5V                 21.6 ~ 28V
+OUTPUT       VOLTAGE TOLERANCE Note.3 ±2.0%                           ±2.0%                    ±2.0%                  ±2.0%                        ±2.0%
+             LINE REGULATION               ±0.5%                      ±0.5%                    ±0.5%                  ±0.5%                        ±0.5%
+             LOAD REGULATION               ±1.5%                      ±1%                      ±0.5%                  ±0.5%                        ±0.5%
+             SETUP, RISE TIME              120ms, 85ms at full load
+             HOLD UP TIME (Typ.)        G-type: 8ms@24Vdc input
+             EXTERNAL CAPACITANCE                                                              1200μF                  1200μF
+                                        3300μF                 3300μF                                                                              680μF
+             LOAD (Max.)
+             VOLTAGE RANGE       Note.4 9 ~ 36Vdc
+             EFFICIENCY (Typ.)             84%                        84%                       85%                    85%                         86%
+INPUT
+             DC CURRENT (Typ.)             0.8A /24Vdc
+             INRUSH CURRENT (Typ.)         15A /24Vdc
+                                           110 ~ 150% rated output power
+             OVERLOAD
+                                           Protection type : Hiccup mode, recovers automatically after fault condition is removed
+                                           3.8 ~ 4.7V                 5.75 ~ 7V                13.8 ~ 16.2V           17.25 ~ 20.25V               28.8 ~ 32.4V
+             OVER VOLTAGE
+PROTECTION                                 Protection type : Shut down o/p voltage, re-power on to recover
+             REVERSE POLARITY      By internal MOSFET, no damage, recovers automatically after fault condition removed
+             UNDER VOLTAGE LOCKOUT Power ON≥9V , OFF≤8.5V
+             WORKING TEMP.         -40 ~ +85℃ (Refer to "Derating Curve")
+            WORKING HUMIDITY               5 ~ 95% RH non-condensing
+ENVIRONMENT STORAGE TEMP., HUMIDITY        -40 ~ +85℃, 5 ~ 95% RH non-condensing
+            TEMP. COEFFICIENT              ±0.03%/℃ (0 ~ 60℃)
+            VIBRATION                      Component:10 ~ 500Hz, 2G 10min./1cycle, 60min. each along X, Y, Z axes; Mounting: Compliance to IEC60068-2-6
+             OPERATING ALTITUDE            5000 meters
+             SAFETY STANDARDS              UL 62368-1, IEC 62368-1, AS/NZS 62368.1, EAC TP TC 004 approved
+             WITHSTAND VOLTAGE             I/P-O/P:4KVdc
+             ISOLATION RESISTANCE          I/P-O/P>100M Ohms / 500Vdc / 25℃/ 70% RH
+                                           Parameter                             Standard                            Test Level / Note
+                                           Conducted                                   BS EN/EN55032                 Class B
+             EMC EMISSION                  Radiated                                    BS EN/EN55032                 Class B
+                                           Voltage Flicker                             BS EN/EN61000-3-3             -----
+SAFETY &
+EMC                                        BS EN/EN55035 , BS EN/EN61000-6-2(BS EN/EN50082-2)
+(Note 5)                                   Parameter                                   Standard                      Test Level / Note
+                                           ESD                                         BS EN/EN61000-4-2             Level 3, 8KV air ; Level 3, 6KV contact; criteria A
+                                           Radiated                                    BS EN/EN61000-4-3             Level 3, 10V/m ; criteria A
+                                           EFT / Burst                                 BS EN/EN61000-4-4             Level 3, 2KV ; criteria A
+             EMC IMMUNITY
+                                           Surge                                       BS EN/EN61000-4-5             Level 3, 1KV/Line-Line ; criteria A
+                                           Conducted                                   BS EN/EN61000-4-6             Level 3, 10V ; criteria A
+                                           Magnetic Field                              BS EN/EN61000-4-8             Level 4, 30A/m ; criteria A
+             MTBF                          3446.2K hrs min. Telcordia SR-332 (Bellcore) ; 907.2K hrs min.     MIL-HDBK-217F (25℃)
+OTHERS       DIMENSION                     17.5*90*54.5mm (W*H*D)
+             PACKING                         68g; 160pcs/12Kg/1.14CUFT
+              ℃
+              μμ
+              
+              
+NOTE          
+              
+              (as available on http://www.meanwell.com)
+              ℃℃
+              
+             ※：https://www.meanwell.com/serviceDisclaimer.aspx
+
+
+                                                                                                                                          File Name:DDR-15-SPEC 2022-09-20
+                       15W DIN Rail Type DC-DC Converter                                                                     D D R - 1 5 series
+SPECIFICATION
+MODEL                                      DDR-15L-3.3                DDR-15L-5                DDR-15L-12              DDR-15L-15                  DDR-15L-24
+             DC VOLTAGE                    3.3V                       5V                       12V                     15V                         24V
+             RATED CURRENT                 4.5A                       3A                       1.25A                   1A                          0.63A
+             CURRENT RANGE                 0 ~ 4.5A                   0 ~ 3A                   0 ~ 1.25A               0 ~ 1A                      0 ~ 0.63A
+             RATED POWER                   15W                        15W                      15W                     15W                         15W
+             RIPPLE & NOISE (max.) Note.2 50mVp-p                     50mVp-p                  60mVp-p                 75mVp-p                     100mVp-p
+             VOLTAGE ADJ. RANGE            3.0 ~ 3.6V                 4.5 ~ 5.5V               9 ~ 13.2V               13.5 ~ 16.5V                21.6 ~ 28V
+OUTPUT       VOLTAGE TOLERANCE Note.3 ±2.0%                           ±2.0%                    ±2.0%                   ±2.0%                       ±2.0%
+             LINE REGULATION               ±0.5%                      ±0.5%                    ±0.5%                    ±0.5%                      ±0.5%
+             LOAD REGULATION               ±1.5%                      ±1%                      ±0.5%                    ±0.5%                      ±0.5%
+             SETUP, RISE TIME              120ms, 85ms at full load
+             HOLD UP TIME (Typ.)        L-type: 16ms@48Vdc input
+             EXTERNAL CAPACITANCE
+             LOAD (Max.)                3300μF                 3300μF                           1200μF                  1200μF                     680μF
+             VOLTAGE RANGE       Note.4 18 ~ 75Vdc
+             EFFICIENCY (Typ.)              84%                       85%                       86%                     86%                         87%
+INPUT
+             DC CURRENT (Typ.)             0.4A /48Vdc
+             INRUSH CURRENT (Typ.)         15A /48Vdc
+                                           110 ~ 150% rated output power
+             OVERLOAD
+                                           Protection type : Hiccup mode, recovers automatically after fault condition is removed
+PROTECTION                                 3.8 ~ 4.7V                 5.75 ~ 7V                13.8 ~ 16.2V            17.25 ~ 20.25V              28.8 ~ 32.4V
+             OVER VOLTAGE
+                                           Protection type : Shut down o/p voltage, re-power on to recover
+             REVERSE POLARITY      By internal MOSFET, no damage, recovers automatically after fault condition removed
+             UNDER VOLTAGE LOCKOUT Power ON≥18V , OFF≤17V
+             WORKING TEMP.                 -40 ~ +85℃ (Refer to "Derating Curve")
+            WORKING HUMIDITY               5 ~ 95% RH non-condensing
+ENVIRONMENT STORAGE TEMP., HUMIDITY        -40 ~ +85℃, 5 ~ 95% RH non-condensing
+            TEMP. COEFFICIENT              ±0.03%/℃ (0 ~ 60℃)
+            VIBRATION                      Component:10 ~ 500Hz, 2G 10min./1cycle, 60min. each along X, Y, Z axes; Mounting: Compliance to IEC60068-2-6
+             OPERATING ALTITUDE            2000 meters
+             SAFETY STANDARDS              IEC 62368-1 (LVD) ,AS/NZS 62368.1 approved; Design refer to UL508
+             WITHSTAND VOLTAGE             I/P-O/P:4KVdc
+             ISOLATION RESISTANCE          I/P-O/P>100M Ohms / 500Vdc / 25℃/ 70% RH
+                                           Parameter                             Standard                            Test Level / Note
+                                           Conducted                                   BS EN/EN55032                 Class B
+             EMC EMISSION                  Radiated                                    BS EN/EN55032                 Class B
+                                           Voltage Flicker                             BS EN/EN61000-3-3             -----
+SAFETY &
+EMC                                        BS EN/EN55035 , BS EN/EN61000-6-2(BS EN/EN50082-2)
+(Note 5)                                   Parameter                                   Standard                      Test Level / Note
+                                           ESD                                         BS EN/EN61000-4-2             Level 3, 8KV air ; Level 3, 6KV contact; criteria A
+                                           Radiated                                    BS EN/EN61000-4-3             Level 3, 10V/m ; criteria A
+                                           EFT / Burst                                 BS EN/EN61000-4-4             Level 3, 2KV ; criteria A
+             EMC IMMUNITY
+                                           Surge                                       BS EN/EN61000-4-5             Level 3, 1KV/Line-Line ; criteria A
+                                           Conducted                                   BS EN/EN61000-4-6             Level 3, 10V ; criteria A
+                                           Magnetic Field                              BS EN/EN61000-4-8             Level 4, 30A/m ; criteria A
+             MTBF                          907K hrs min. MIL-HDBK-217F (25℃)
+OTHERS       DIMENSION                     17.5*90*54.5mm (W*H*D)
+             PACKING                       68g; 160pcs/12Kg/1.19CUFT
+             ℃
+             μμ
+             
+             
+NOTE         
+             
+             
+             ℃℃
+             
+             ※：https://www.meanwell.com/serviceDisclaimer.aspx
+
+
+
+                                                                                                                                          File Name:DDR-15-SPEC 2022-09-20
+                                15W DIN Rail Type DC-DC Converter                                                        D D R - 1 5 series
+Block Diagram
+                                                                                                                                       fosc : 100KHz
+
+
+                                               EMI                                   POWER             RECTIFIERS              +Vo
+                          I/P                 FILTER                                SWITCHING              &
+                                                                                                                               -Vo
+                                                                                                         FILTER
+
+
+
+                                                                                                             DETECTION
+                                                                                      PWM                     CIRCUIT
+                                                                      O.L.P.         CONTROL
+
+                                                                                                            O.V.P.
+
+
+
+
+Derating Curve
+
+
+
+
+               100
+
+
+
+
+                50
+    LOAD (%)
+
+
+
+
+                40
+
+
+
+
+                    -40     -30   -20   -10   0        10   20    30     40    50   60   75 85
+                                                                                          (VERTICAL)
+
+                                   AMBIENT TEMPERATURE (℃)
+
+
+
+
+Output derating VS input voltage
+
+
+               100
+
+               90
+
+               80
+
+               70
+LOAD (%)
+
+
+
+
+               60
+
+               50
+
+               40
+
+
+     G-type: 9                     12             18             24            30        36
+     L-type: 18                    24             36             48            60        75
+
+                                                  INPUT VOLTAGE
+
+
+
+
+                                                                                                                              File Name:DDR-15-SPEC 2022-09-20
+               15W DIN Rail Type DC-DC Converter                                  D D R - 1 5 series
+Mechanical Speciﬁcation
+(Unit: mm , tolerance ± 0.5mm)
+                                                                                   58.4
+
+                           17.5
+                                                                                   54.5
+
+
+                            1     2
+
+
+
+               Power LED
+
+
+
+
+                                                                     45.15
+                                                             63.65
+                                                        90
+
+
+
+
+                            3     4
+                                                                             35
+
+
+
+
+    ADMISSIBLE DIN-RAIL:TS35/7.5 OR TS35/15
+
+
+      Terminal Pin No. Assignment
+     Pin No.    Assignment
+       1       DC Output +Vo
+       2       DC Output -Vo
+       3       DC Input     -Vin
+       4        DC Input    +Vin
+
+
+
+
+Installation Manual
+Please refer to : http://www.meanwell.com/manual.html
+
+
+
+
+                                                                                          File Name:DDR-15-SPEC 2022-09-20
+
