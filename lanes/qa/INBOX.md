@@ -2,13 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0372: (proposed), two short rows for B-002, with T-0481 or the next change to that page: tilt a printed piece on the kit's anodized plate three times (slides at 10° or more: the assumed friction 0.2 holds well enough), and the depth of the reach motor's four holes (2.2 mm of thread or more; the sheet says 4.0) → see `lanes/mech/findings/T-0372.md`
-- from T-0405: B-004's rule B (deepen the pocket when 100 loose cards stand over 33 mm) also guards the calibration, by about 0.5 mm: at 33.2 mm no wall stops, at 33.6 mm 27 of 200 do. → see `lanes/fw/findings/T-0405.md`
-- from T-0404: B-002 step 11's touch noise also decides how long a pair can stay hidden after a cancel (above); → see `lanes/sim/findings/T-0404.md`
-- from T-0419: B-002 step 19 (does the lift stay where the hand leaves it) now also settles a tag in guide step 25.4 → see `lanes/docs/findings/T-0419.md`
-- from T-0420: B-002's row for the held cart should record how many pole pairs are lost and how far the bridge turned: both numbers decide the tables above → see `lanes/sim/findings/T-0420.md`
-- from T-0483: B-003's printed pocket scatter now matters twice: at sd 0.15 mm about one sound wall in five stops, at 0.05 none. → see `lanes/app/findings/T-0483.md`
-- from T-0489: B-002's row for the held cart decides whether 50 stands: it is one constant, `HOME_EVERY` → see `lanes/app/findings/T-0489.md`
 - from T-0440: the page names TH-P2, TH-P3 and section 1's jam target with their limits (`rate_sets()` in `demo/play/vm.py`); → see `lanes/demo/findings/T-0440.md`
 - from T-0447: `DECKS.md` has new times; → see `lanes/app/findings/T-0447.md`
 - from T-0492: B-002's touch-noise result decides whether the floor's single touch is enough: at 0.050 mm it is behind 9 of the 10 walls that end wrong, at 0.030 mm behind none of 3,000 → see `lanes/sim/findings/T-0492.md`
@@ -62,3 +55,10 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0563: whoever has the fittings in hand for B-002 can read the button with calipers: 7.7 round is expected, 7.7 × 10 means the other type came, which fits as well → see `lanes/demo/findings/T-0563.md`
 - from T-0544: TH-R6's row and B-001 step 16 say what to expect and why the marks are stricter than the machine needs; → see `lanes/vision/findings/T-0544.md`
 - from T-0585: the cold read (T-0570) reads steps 0.8, 19.5 and 19.6 as changed here → see `lanes/cad/findings/T-0585.md`
+- from T-0586: B-002 weighs TH-P10 with the tube in the clip and without a tube, and T-0589 still says "tied". → see `lanes/cad/findings/T-0586.md`
+- from T-0546: B-002's commands are read by `pick_rig.py`: a new or changed command there starts `bench pages`, and a step with a new one fails until the test has it. → see `lanes/sim/findings/T-0546.md`
+- from T-0547: the calibration's `lens_position` in `service_station_cal.settings` can be read at the first build and compared with B-001 row A4's best → see `lanes/app/findings/T-0547.md`
+- from T-0548: B-001 step 6 photographs "one with a dark" face among its five: if that card is dark at one end it is the case to look at → see `lanes/vision/findings/T-0548.md`
+- from T-0591: B-002 step 36 (c) has three pulls instead of six; → see `lanes/elec/findings/T-0591.md`
+- from T-0577: `T-0307.md`'s limit (35 min) and worker count (two) are out of date: 50 min and four → see `lanes/sys/findings/T-0577.md`
+- from T-0587: B-002's coil is 2.1 m now, 5 % more air than before; → see `lanes/elec/findings/T-0587.md`

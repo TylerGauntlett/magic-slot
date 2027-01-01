@@ -2,8 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0173: T-0220's criterion on naming `release checks` in the protocol is done here; → see `lanes/sys/findings/T-0173.md`
-- from T-0292: ADR-0012 section 7 needs rows P-027 to P-033; → see `lanes/docs/findings/T-0292.md`
 - from T-0359: ICD-04, on the G2 list: `POST /attention/{id}` has four more error codes; → see `lanes/app/findings/T-0359.md`
 - from T-0366: ICD-04, on the G2 list: `POST /attention/{id}` has two more of the existing error codes, `reverify_seconds` is optional. → see `lanes/app/findings/T-0366.md`
 - from T-0353: `service moonraker` is a new workflow on its own paths; → see `lanes/app/findings/T-0353.md`
@@ -62,3 +60,5 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0543: elec's report passes its own cost limit ($273.20 against about $240, since T-0534); → see `lanes/elec/findings/T-0543.md`
 - from T-0544: `docs/risks.md` RK-32 can take these figures: the service with the index is about 247 MB on arm64, the browser about 510 → see `lanes/vision/findings/T-0544.md`
 - from T-0585: `cad/tests/test_trays.py` takes longer in `cad / build` (47 s here, for the one new test); → see `lanes/cad/findings/T-0585.md`
+- from T-0546: `meta/PROTOCOL.md`'s table of checks names the new workflow `bench pages` → see `lanes/sim/findings/T-0546.md`
+- from T-0577: `sync/REFERENCE.md` and `sync/DIGEST.md` still say 35 min for `cad / build` (and two workers); → see `lanes/sys/findings/T-0577.md`

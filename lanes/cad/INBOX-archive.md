@@ -210,3 +210,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0445: T-0443 draws its holders from here: the mast foot's mouth is at z 19.3, the loop arm's chain mouth at X +61 → see `lanes/cad/findings/T-0445.md`
 - from T-0200: the comment beside `OUTSIDE` in `cad/parts/bin_shell.py` (line 296) still says 818 x 247 x 275; → see `lanes/sys/findings/T-0200.md`
 - from T-0424: T-0443: the cables are laid in from above while the bins are off, so what holds them must take a bundle from above or behind, without threading a plug. → see `lanes/docs/findings/T-0424.md`
+- from T-0218: `demo/cad_sync.py` now also copies the lift's home switch from `beam_root.z_home_switch()`. → see `lanes/demo/findings/T-0218.md`

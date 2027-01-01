@@ -208,6 +208,52 @@ jobs:
         with:
           name: vision-real-bowed-results
           path: results-bowed.md
+  calibration-sets:
+    # T-0548: sets of five real cards given to the camera's calibration. Runs beside the other jobs and downloads nothing.
+    # Red when it refuses too many sound sets, takes too many with a card out of place, or nothing was scored.
+    name: the camera's calibration on sets of real cards
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Install tesseract and Python packages
+        run: |
+          pip install -q numpy opencv-python-headless Pillow
+      - name: Restore cached Scryfall sample
+        id: cache
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ env.DATA }}
+          key: ${{ env.CACHE_KEY }}
+      - name: Restore cached printed-line fields
+        id: lines
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ env.LINES }}
+          key: ${{ env.LINES_KEY }}
+      - name: Calibrate on sets of five real cards
+        env:
+          SAMPLE_HIT: ${{ steps.cache.outputs.cache-hit }}
+          LINES_HIT: ${{ steps.lines.outputs.cache-hit }}
+        run: |
+          set -o pipefail
+          if [ "$SAMPLE_HIT" != "true" ] || [ "$LINES_HIT" != "true" ]; then
+            echo "::error::Nothing was scored: the Scryfall sample or its printed-line fields are not in the cache. The job 'recognition on real card images' saves them; when it has finished, re-run this failed job." | tee results-calibration.md
+            cat results-calibration.md >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+          rc=0
+          python3 software/recognition/real_eval.py calibration --check --data "$DATA" --extra "$LINES" | tee results-calibration.md || rc=$?
+          cat results-calibration.md >> "$GITHUB_STEP_SUMMARY"
+          [ "$rc" -eq 0 ] || exit "$rc"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: vision-real-calibration-results
+          path: results-calibration.md
   renumber-audit:
     # T-0101: which sets do not print Scryfall's collector number? Fields from Default Cards pick the candidates;
     # the printed line is read from Scryfall's scans (in memory, a pause after every file, nothing kept). The reads

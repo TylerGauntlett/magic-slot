@@ -2,8 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0375: no row for the three idler spacers; → see `lanes/docs/findings/T-0375.md`
-- from T-0380: the order page's tool list is regenerated here. → see `lanes/docs/findings/T-0380.md`
 - from T-0378: polyimide tape gains a use in step 5.6 (S- not allocated); → see `lanes/docs/findings/T-0378.md`
 - from T-0385: T-0284's row for Molex 2181130204 gives steps 1.2 and 18.11 their ID; → see `lanes/docs/findings/T-0385.md`
 - from T-0391: three 3 × 5 × 0.5 mm stainless shims (uxcell 100 pack, $9.49); → see `lanes/mech/findings/T-0391.md`
@@ -62,3 +60,5 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0581: S-077's text and spare figures changed (edited here); → see `lanes/elec/findings/T-0581.md`
 - from T-0543: nothing to keep in step any more; → see `lanes/elec/findings/T-0543.md`
 - from T-0544: nothing changes; → see `lanes/vision/findings/T-0544.md`
+- from T-0586: nothing changes → see `lanes/cad/findings/T-0586.md`
+- from T-0587: S-068 text says 23.9 m and 1.7 m over; → see `lanes/elec/findings/T-0587.md`

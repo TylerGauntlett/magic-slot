@@ -25,7 +25,8 @@ T-0558 changed two printed pieces and the guide still describes the old ones. St
 
 - [ ] Step 4.2 and the parts table: the tee stands in its seat, third mouth up, one tie over each arm through four slots, both ties in their grooves under the deck; picture, check and "If not" follow.
 - [ ] Step 14.8 leads `W13`'s wires out at the cage's rear, round the head and up through the guide, clear of the home switch of step 14.9.
-- [ ] Steps 16.3 and 16.7 (or a new step at the end of the chapter's order that renumbers nothing): the tube through the guide's tie, its free length set the way the finding says, the loop's fixed side left and moving side right, `W13` along the tube. A check says how the builder sees that the plunger still falls by itself.
+- [ ] Steps 16.3 and 16.7 (or a new step at the end of the chapter's order that renumbers nothing): the tube pressed from above into the guide's clip (no tie there, T-0586), its free length set the way T-0586's finding says, the loop's fixed side left and moving side right, `W13` along the tube. A check says how the builder sees that the plunger still falls by itself.
+- [ ] Step 16.4's free length above the chain's lift end: about 530 mm for the tube and 570 mm for `W13`, not 450 for both (`lanes/elec/findings/T-0587.md`, Impacts), read again from `cable_runs.py` if the head has changed since.
 - [ ] Every tie, part and tool count of the changed chapters is right, and the number of S-076 the register's row counts agrees or is routed to bom.
 - [ ] `guide pages`, `release checks`, `board` pass. Finding with evidence tags, Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
 
@@ -34,3 +35,5 @@ T-0558 changed two printed pieces and the guide still describes the old ones. St
 - The pieces themselves; the tube's cut length (T-0587 writes it).
 
 Created by R-20261231-0807-reviewer (2026-12-31) from the review of T-0558 (#823). T-0570 (the cold read) waits for it.
+
+Note from R-20261231-2321-reviewer (2027-01-01): step 16.4's criterion comes from the review of T-0587 (#849), which also put the new cuts (tube 2.1 m, `W13` 2,150 mm) into step 16.3 and the cutting table.

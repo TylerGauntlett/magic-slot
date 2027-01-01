@@ -270,3 +270,10 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0364: TH-Y3's ±0.5 mm no longer costs doubts after a jam: 0 in 3,360 runs. → see `lanes/app/findings/T-0364.md`
 - from T-0368: TH-Y3 and B-002 step 23 compare every closing with the first. → see `lanes/sim/findings/T-0368.md`
 - from T-0478: B-001 gains four F-008, a soldered trial piece, a clip to measure → see `lanes/cad/findings/T-0478.md`
+- from T-0372: (proposed), two short rows for B-002, with T-0481 or the next change to that page: tilt a printed piece on the kit's anodized plate three times (slides at 10° or more: the assumed friction 0.2 holds well enough), and the depth of the reach motor's four holes (2.2 mm of thread or more; the sheet says 4.0) → see `lanes/mech/findings/T-0372.md`
+- from T-0405: B-004's rule B (deepen the pocket when 100 loose cards stand over 33 mm) also guards the calibration, by about 0.5 mm: at 33.2 mm no wall stops, at 33.6 mm 27 of 200 do. → see `lanes/fw/findings/T-0405.md`
+- from T-0404: B-002 step 11's touch noise also decides how long a pair can stay hidden after a cancel (above); → see `lanes/sim/findings/T-0404.md`
+- from T-0419: B-002 step 19 (does the lift stay where the hand leaves it) now also settles a tag in guide step 25.4 → see `lanes/docs/findings/T-0419.md`
+- from T-0420: B-002's row for the held cart should record how many pole pairs are lost and how far the bridge turned: both numbers decide the tables above → see `lanes/sim/findings/T-0420.md`
+- from T-0483: B-003's printed pocket scatter now matters twice: at sd 0.15 mm about one sound wall in five stops, at 0.05 none. → see `lanes/app/findings/T-0483.md`
+- from T-0489: B-002's row for the held cart decides whether 50 stands: it is one constant, `HOME_EVERY` → see `lanes/app/findings/T-0489.md`

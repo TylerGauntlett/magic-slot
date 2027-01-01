@@ -35,7 +35,7 @@ Delivered by O-003 (its bench subset, ⚑):
 | Push-in fitting, #10-32 thread to 4 mm (5/32 in) tube, SMC KQ2H03-32A | S-090 | 2 | Into the valve's two ports, snug by hand and a little more: its maker allows 9 in-lb (1 N·m) at most |
 | Vacuum sensor with plugs, SparkFun Qwiic MicroPressure SEN-16476 (MPRLS), I2C address 0x18 | S-049 | 1 | **The machine's own sensor** (ADR-0019), so the bench tests the part that is built in. Its port takes tube of 2.5 mm inside diameter, as S-011 is `[verified in ADR-0019]`. No soldering |
 | Qwiic to female-socket cable, 4-pin, 150 mm | S-050 | 1 | The sensor to the Pi's pins, no breadboard. S-049 and S-050 are machine lines of O-003, both in the bench subset (⚑) since T-0231. The Adafruit board S-010, if it was ordered, does the same job wired by the same pad names, after soldering its header |
-| Polyurethane tube, 4 mm outside, 2.5 mm inside | S-011 | 1 reel | 2.0 m is used |
+| Polyurethane tube, 4 mm outside, 2.5 mm inside | S-011 | 1 reel | 2.1 m is used |
 | Push-in fitting, M5 thread to 4 mm tube (SMC KQ2H04-M5A) | S-012 | 2 | Screws into the cup. Holding vacuum is `[assumed]`; step 4 shows it |
 | Soft silicone tube, 3 mm inside, 1 m | S-013 | 2 | Sleeves, to join a tube to a port it does not fit |
 | Push-in tee for 4 mm tube (SMC KQ2T04-00A) | S-014 | 1 | The splitter, if the pump and valve ports take the 4 mm tube |
@@ -181,8 +181,8 @@ or a wire whose colour the label does not name: connect nothing, photograph the 
 
 **E. Valve**: one wire, either of the two, to −. Leave the other free: touching it to + switches the valve. That is your "release" key.
 
-**F. Air.** Pump inlet (the port that sucks) → valve `IN`, valve `OUT` → splitter → 2.0 m of S-011 → S-012 → cup. The sensor goes on the splitter's third
-leg: a short length of S-011 pushes straight onto S-049's port. Leave the 2 m tube coiled; do not shorten it (the
+**F. Air.** Pump inlet (the port that sucks) → valve `IN`, valve `OUT` → splitter → 2.1 m of S-011 → S-012 → cup. The sensor goes on the splitter's third
+leg: a short length of S-011 pushes straight onto S-049's port. Leave the 2.1 m tube coiled; do not shorten it (the
 machine's tube is that long). Use the push-in tee S-014 where the 4 mm tube fits a port, a barbed tee from S-031 and
 a sleeve of S-013 where it does not.
 
@@ -265,8 +265,8 @@ check again.
     (c) Pull test, with the cover loop's own wire, **S-077** (28 AWG, stage 2's spool; about 0.3 m). Strip 33 mm of one end, fold
     the bare part twice, in three, to 11 mm (ADR-0019 decision 3), push it into one WAGO 221 (S-058) until it stops and
     close the lever. Hang the 1 litre bottle from the wire on the string for 10 s. Did it pull out? Three times, with a
-    fresh end each. Then three times more with 22 mm bare, folded once, in half: that is how the Pi's jumper wires, with the same
-    seven strands, go in. If the wire tears instead of slipping, write that down.
+    fresh end each. The Pi's jumper wires have the same seven strands and go in the same way, so this pull stands for both.
+    If the wire tears instead of slipping, write that down.
     (d) Only if `cad`'s T-0202 has not already read them from a drawing (look in `cad/bought/mgn7.py` for a
     `[verified]` tag on each): the reach rail's (S-045) counterbore depth at one of its screw holes, by the depth
     rod, and the usable thread depth of one of its carriage's four tapped holes (screw in an M2 screw until it stops
@@ -467,7 +467,7 @@ Added by T-0239: two things to read before anything big is printed or cut.
 | TH-P15 | Step 35: pump case (and valve case, if powered) temperature at 0, 15, 30 min and every 30 min to 4 h; room temperature; `vac.py`; pump current at 0 and 4 h; after ≥ 10 h: card held, pump running, reading | at 4 h case ≤ 50 °C and rising ≤ 2 °C over the last hour; after 10 h card held, pump running, reading within 5 kPa of the 4 h reading | |
 | — | Step 36 (a): five hole diameters and centres (mm) | record only: `cad` and `mech` set the standoffs from them (M3 `[assumed]`) | |
 | — | Step 36 (b): socket kind, photographed | record only: the pigtails S-055 fit, or what does | |
-| — | Step 36 (c): S-077 in a WAGO 221 under 10 N, three times folded in three, three times in half | in three: holds every time (ADR-0019 decision 3 `[assumed adequate]`), or `elec` changes the join. In half: record only; if one slips, `elec` has the Pi's jumpers folded in three as well | |
+| — | Step 36 (c): S-077 folded in three in a WAGO 221 under 10 N, three times | holds every time (ADR-0019 decision 3 `[assumed adequate]`), or `elec` changes the join, at the cover loop and at the Pi's jumpers | |
 | — | Step 36 (d): rail counterbore depth; carriage thread depth (mm), or "read by T-0202" | record only: `cad` checks the M2 × 5 rail screws against them (finding T-0168) | |
 | — | Step 36 (e): the control board's thickness, three places (mm) | **1.0 mm or more** (1.6 drawn `[assumed]`); under it `cad` changes the board tray (finding T-0412) | |
 | — | Step 36 (f): what is printed at `POWER`, `FAN0` and `FAN1`; which screw of `POWER` beeps against `X-STOP`'s left contact | the **front** screw beeps, the **rear** one does not (ICD-02 section 8); the printing is record only | |
@@ -649,8 +649,21 @@ machine's sensor file (B) run here too, after `sudo raspi-config nonint do_i2c 0
 the cable and the 24 V and run it again. Then the versions: `curl -s http://127.0.0.1:7125/printer/info` must show
 `"software_version": "v0.14.0-0-gc9559fa"` (the Pi's half) and `curl -s
 'http://127.0.0.1:7125/printer/objects/query?mcu'` must show `"mcu_version": "v0.14.0-0-gc9559fa"` (the board's half)
-`[assumed: Moonraker's documented API, not run against a real board]`. A different board version means J did not
+`[measured: finding T-0546, on a simulated board; not yet against a real one]`. A different board version means J did not
 flash. Then load the rig's configuration (`rig.cfg`) in place of `printer.cfg`'s includes and restart Klipper.
+
+**How to send Klipper a command.** There is no screen for it: you type it at the Pi's login. From here on, a command in capitals (`QUERY_ENDSTOPS`, `G1 …`,
+`SET_…`) goes through `gc`, and `said` shows what Klipper answered. Paste these lines once after each login:
+
+```
+gc() { curl -s -G http://127.0.0.1:7125/printer/gcode/script --data-urlencode "script=$1"; echo; }
+said() { curl -s "http://127.0.0.1:7125/server/gcode_store?count=${1:-10}" | python3 -c 'import json, sys; print(*(m["message"] for m in json.load(sys.stdin)["result"]["gcode_store"]), sep="\n")'; }
+```
+
+`gc "QUERY_ENDSTOPS"` prints only `{"result":"ok"}`, or a long line that starts with `{"error":` and has the reason in it. Then `said` prints the last ten lines, yours and
+Klipper's; `said 60` prints sixty. **A mistyped command is answered `ok` too, and nothing happens: `said` then shows `Unknown command`.** So look at `said` after every command whose result you write down.
+`gc "G1 …"` answers at once, while the lift still moves; `gc "M400"` waits until it stands. Where a step gives several commands, each is a `gc` of its own.
+After `gc "FIRMWARE_RESTART"` wait about ten seconds before the next one; an answer with `Klippy Disconnected` in it means wait a little more.
 
 **M. Which lead the outputs switch** (finding T-0052), before the valve, pump or regulator is connected. Nothing on
 HE0, FAN0 or FAN1; 24 V on; Klipper ready. Multimeter on DC volts. For each of HE0 (`pump`), FAN0 (`valve`) and FAN1
@@ -691,7 +704,7 @@ change. X and Y cannot be checked here (no motors); Klipper's stock file for thi
 `machine.cfg` does not, which the first build checks the same way. That difference is not a pin error.
 
 **O. The cover loop input and its pull-up** (findings T-0099, T-0071). `rig.cfg` reads TH0's pin as a button
-(`[gcode_button cover]`, `pin: ^COVER`). With nothing in the TH0 socket, `QUERY_BUTTON BUTTON=cover`; then with its
+(`[gcode_button cover]`, `pin: ^COVER`, and an empty `press_gcode:`, without which Klipper does not start). With nothing in the TH0 socket, `QUERY_BUTTON BUTTON=cover`; then with its
 two contacts joined by a short wire, again. Ten times each way, unplugging and replugging the wire. Then, wire out:
 DC volts across the two contacts (expected about 3.3 V); then the meter on its mA range across the two contacts
 (the current a closed loop draws). The pull-up is the volts divided by the current (about 4.7 kΩ, 0.7 mA,
@@ -707,7 +720,7 @@ Expected `RELEASED` free and `PRESSED` held. Then pull the plug off the header a
 normally-open lug: move it to NC and start again.
 (b) **1,000 presses at the input's own current** (ADR-0019 decision 9: the D2F's gold contacts are rated down to
 "1 mA at 5 VDC" and the board's pull-up passes about 0.07 to 0.1 mA `[assumed: 30 to 50 kΩ]`). Add a counter to
-`rig.cfg` (`[assumed]`: written for this page, not run on Klipper):
+`rig.cfg` (`[measured: finding T-0546]`: it counts on a simulated board, not yet on a real switch):
 
 ```
 [gcode_macro PRESSES]
@@ -733,9 +746,9 @@ but the flashed board, so it can run as soon as J to L are done, before the lift
 10. Mount the head on the lift carriage over the pocket, with the best post and lip from stage 1.
     Then do step 38 before step 11: it may change the posts.
 11. **Touch repeatability.** 50 touches on the same stack without picking, cup empty; then 50 with one card held
-    on the cup. The log records the height of each switch trip. Report the standard deviation of each 50
-    (Klipper's `PROBE_ACCURACY` prints it). This is at the configured touch speed, 5 mm/s. Then 50 more, cup empty,
-    at 10 mm/s and at 20 mm/s (`PROBE_ACCURACY PROBE_SPEED=10`, `PROBE_ACCURACY PROBE_SPEED=20`; Klipper silently
+    on the cup: `PROBE_ACCURACY SAMPLES=50` each time (without `SAMPLES` Klipper makes ten). `said 53` prints the height of each switch trip and, last, the standard deviation. Report the standard deviation of each 50.
+    This is at the configured touch speed, 5 mm/s. Then 50 more, cup empty,
+    at 10 mm/s and at 20 mm/s (`PROBE_ACCURACY PROBE_SPEED=10 SAMPLES=50`, `PROBE_ACCURACY PROBE_SPEED=20 SAMPLES=50`; Klipper silently
     ignores `SPEED=`, so the old wording ran all three at 5 mm/s `[measured: T-0137, Klipper v0.14.0 batch mode]`),
     and report those two as well: the fastest speed that still meets TH-H2 becomes the configured speed, which sets
     how long every touch takes (TH-T1). 20 mm/s is also the speed every `TOUCH` first finds the surface at
@@ -754,7 +767,7 @@ but the flashed board, so it can run as soon as J to L are done, before the lift
     - *If they are touched:* first see that the lip is at mid-slope and the pocket is not askew, and look again. Then measure the pocket's outside across its
       short side: more than 80 mm is too wide. Too wide, or still touching: **use the two short walls instead**, the cup over the middle of the wall. There both
       posts hang inside the pocket, however thick the wall is `[derived from assumed: finding T-0527]`. Write down that you did. Do not file the wall or take a post out.
-    - *Touch.* 30 touches, cup empty; log each height. Move the pocket, without turning it, so the lip lands at the same place on the
+    - *Touch.* 30 touches, cup empty: `PROBE_ACCURACY SAMPLES=30`, then `said 33` for each height. Move the pocket, without turning it, so the lip lands at the same place on the
       opposite slope. **Look again: it is the other post now.** Then 30 more.
     - *Report* the standard deviation of each 30, and the difference between the two
       walls' mean heights (the switch's give on a slope, both sides). Note if the cup slid along the slope, and which pair of walls it was.
@@ -774,9 +787,9 @@ but the flashed board, so it can run as soon as J to L are done, before the lift
     Raise it to mid travel. Measure from the base to the carriage with the calipers' depth rod. Turn the motors off
     (`M84`), wait 1 minute, measure; wait until 10 minutes have passed, measure. Rap the column with a knuckle five
     times and measure again. Repeat the whole step at 1.2 kg.
-20. **Lift stops when power is cut mid-move.** At 0.8 kg, start a full-speed downward move from the top and press
-    emergency stop (`M112`) at about mid travel. Record how far the carriage travels after the stop and whether it
-    then stays put. Three times. If step 19 or 20 fails, fit the 2 mm-lead screw (S-022), change the lift to 1600
+20. **Lift stops when power is cut mid-move.** At 0.8 kg and from the top, start a full-speed downward move and stop it at about mid travel, all in one line:
+    `gc "G1 Z-140 F6000"; sleep 1.8; gc "M112"` (less far than -140 if the rig's lift ends higher). Record how far the carriage travels after the stop and whether it
+    then stays put. `FIRMWARE_RESTART`, wait, `HOME`. Three times. If step 19 or 20 fails, fit the 2 mm-lead screw (S-022), change the lift to 1600
     steps/mm, and repeat both.
 21. **Where a released card lands.** Tape paper to a flat plate on the shuttle. Push one card into the corner of
     the first pocket so it starts from the same place each time. Pick it, slide the shuttle to its other stop, lower
@@ -824,7 +837,7 @@ Added by T-0090:
     full `HOME` steps back 1.0 mm before you can measure.)
     **Set the switch first, from the open side.** Raise the carriage (`G1` moves) until the gap between its top and
     the printed stop takes the ten-sheet paper stack (about 1.0 mm; write down the stack's measured thickness) with a
-    light drag. Start with the switch low in its slots and raise it until `QUERY_ENDSTOPS` first reports `z:TRIGGERED`;
+    light drag. Start with the switch low in its slots and raise it until `QUERY_ENDSTOPS` first reports `stepper_z:TRIGGERED` in place of `stepper_z:open`;
     tighten. If you go past, drop it well below and raise it again: never lower it until it releases. Lower the
     carriage 10 mm and take the paper out. (The rig's printed stop stands in for the machine's ceiling. On the
     machine the same setting is made **under column 0's top-level lid, from the open side**, judging the band's
@@ -872,9 +885,10 @@ Added by T-0113:
     seated, still lodged, or worse (bent, pushed further in).
 34. **How fast the lift can go.** Touch the fixed surface once (`PROBE_ACCURACY SAMPLES=10`). At the configured
     limits (`max_z_velocity` 50 mm/s, `max_z_accel` 300 mm/s², `machine.cfg`), with the 0.8 kg load of step 19
-    strapped on, run the carriage over its full stroke and back 20 times (`G1 Z` moves), then touch again. A change
-    of more than 0.05 mm, or a knock or grinding sound, is a missed step. If clean, raise the pair to 75 mm/s and
-    500 mm/s², then 100 mm/s and 800 mm/s², and repeat; if not, halve them until clean. Report the fastest clean
+    strapped on, run the carriage over its full stroke and back 20 times (`G1 Z… F6000`), then touch again. **Keep the `F6000`** (100 mm/s): Klipper never goes over its own limit, but without an `F`
+    a move runs at the last one given, 25 mm/s to begin with, and then the limit is not tried at all. A change
+    of more than 0.05 mm, or a knock or grinding sound, is a missed step. If clean, raise the pair in `rig.cfg` to 75 mm/s and
+    500 mm/s², then 100 mm/s and 800 mm/s², with a `FIRMWARE_RESTART` and `HOME` each time, and repeat; if not, halve them until clean. Report the fastest clean
     pair. The configuration takes it less 20 % `[assumed]`. The track and the reach cannot be timed on this rig; the
     first build times them the same way. This runs at the configured `run_current`; step 39 (b) asks the same question
     at the lift's starting current.
@@ -912,7 +926,7 @@ Added by T-0161:
     STEPPER=stepper_z CURRENT=0.31`, then move up 20 mm and back down at 10 mm/s (`G1 Z… F600`) three times, and touch
     again. A change of more than 0.05 mm, a knock or a buzz is a stall. If clean, lower the current by 0.025 A and
     repeat; stop at the first stall. Report the lowest current that was clean three times out of three, **as Klipper
-    printed it** (the driver has only certain steps: 0.31 A asked is 0.306 A set). `fw` sets the lift's `run_current`
+    printed it** (`said`). It prints two decimals, and the driver has only certain steps: `0.31A` is 0.306 A set, `0.28A` 0.275, `0.24A` 0.245, `0.21A` 0.214, `0.18A` 0.184. The same figure twice running is the same step: go on down. `fw` sets the lift's `run_current`
     to twice this (finding T-0052).
     (b) **Top speed at the starting current.** Step 34's first pair (50 mm/s, 300 mm/s²) over the full stroke and back,
     20 times, with this 1.1 kg, at 0.31 A (as `mcu-skr-mini-e3-v3.cfg` stands) and again at 0.337 A (proposed in `fw`
@@ -990,9 +1004,9 @@ release distance is not published, so these two steps measure what the design re
     magnet's centre moved 1 mm along the reed each way, then 1 mm across it each way: does it beep every time?
     Do (a) to (c) for each of the eight reeds with its own magnet, at its own place; keep each reed with its magnet.
     (d) **How fast the board sees it.** Wire one reed to TH0 in place of setup O's short wire, and give `rig.cfg`'s
-    `[gcode_button cover]` the line `press_gcode: {action_respond_info("cover open")}` `[assumed: written for this
-    page]`. Magnet on the reed's seated stack: `QUERY_BUTTON BUTTON=cover` reads `RELEASED`. Lift the magnet straight up and
-    away in one movement, 20 mm or more, ten times: does "cover open" appear in the console within about half a second, by eye?
+    `[gcode_button cover]` the line `press_gcode: {action_respond_info("cover open")}` in place of the empty one, and restart. In a second login run
+    `tail -n0 -f ~/printer_data/logs/klippy.log | grep --line-buffered "cover open"`: it waits, and prints a line each time. Magnet on the reed's seated stack: `QUERY_BUTTON BUTTON=cover` reads `RELEASED`. Lift the magnet straight up and
+    away in one movement, 20 mm or more, ten times: does "cover open" appear there within about half a second, by eye?
     (ICD-02 section 6's bench row: within 0.5 s of a cover lifting 15 mm `[assumed]`.)
 44. **The loop through four joints** (TH-V2 (d); ICD-02 section 6's bench row: under 100 Ω over 20 mates of each
     joint). The four S-051 pairs and the eight reeds are **the machine's own** (four pairs on the order, none spare; ten
@@ -1089,7 +1103,7 @@ Added by T-0239. Steps 52 and 53 need the flashed board (setup J to L) and no li
       the motor on two books, shaft down in the gap between them, its flat back up. Lay five cards (1.5 mm) along each of two opposite edges of its back, and five more on each: **3 mm**. Tape the thermometer's tip to the **underside** of SJ-02's
       floor, where the middle of the motor will be, and lay SJ-02 on the cards, pockets up. A probe too thick for the gap goes on top, inside the pocket: write that down. Tape a cardboard box round the motor,
       closed on all four sides, about 20 mm off it, up to SJ-02's underside: in the machine the air there hardly moves.
-    - *Hold.* Power on. In the console: `SET_IDLE_TIMEOUT TIMEOUT=14400` (else the motors let go after 10 minutes), `SET_TMC_CURRENT STEPPER=stepper_z CURRENT=0.4 HOLDCURRENT=0.4` (it answers with about 0.398),
+    - *Hold.* Power on. With `gc`: `SET_IDLE_TIMEOUT TIMEOUT=14400` (else the motors let go after 10 minutes), `SET_TMC_CURRENT STEPPER=stepper_z CURRENT=0.4 HOLDCURRENT=0.4` (it answers `Run Current: 0.40A Hold Current: 0.40A`; 0.398 is set),
       `SET_STEPPER_ENABLE STEPPER=stepper_z ENABLE=1`. The shaft must now resist your fingers.
     - *Read* the floor and the room, with the same thermometer, at the start and at 10, 20 and **30 minutes**. If the floor rose more than 1 °C in the last ten, go on, every 10 minutes, until it does not, two hours at most.
       Then once, quickly, the motor's own case. **Stop at once** if the floor passes 50 °C or anything smells.
@@ -1098,7 +1112,7 @@ Added by T-0239. Steps 52 and 53 need the flashed board (setup J to L) and no li
     - *The chain in your hand* (S-083), before anything goes in, by the calipers: a link's outside, height × width (10 × 13 mm expected), and ten links' length ÷ 10, the pitch (16.7 expected). Take it down to 13 links; from the pin of
       one end link to the pin of the other, laid straight: **180.5 to 188 mm** `[derived from CAD: finding T-0445, 183.7 drawn and the room its foot has either way]`. Shorter, and it is pulled tight with the lift up; longer, and its bend meets the end cap.
     - *Fill it.* One wire of the motor cable S-064 (the reach motor's) by the calipers: **1.45 mm or less** leaves the ten per cent of play its maker asks for, 1.51 only five `[derived: ICD-02 section 4]`. Press the tube S-011 first, then the cable's four wires and three pairs
-      of S-068 side by side, not twisted, through the slits into all 13 links (guide step 16.4). Use the machine's own: motor cable as bought, and the pairs `W11`, `W12` (1,900 mm) and `W13` (2,050 mm) cut as the guide's step 0.1 says, so that they go into the machine afterwards. Did all go in? Do they slide when you bend the chain? Did a slit tear a wire's skin?
+      of S-068 side by side, not twisted, through the slits into all 13 links (guide step 16.4). Use the machine's own: motor cable as bought, and the pairs `W11`, `W12` (1,900 mm) and `W13` (2,150 mm) cut as the guide's step 0.1 says, so that they go into the machine afterwards. Did all go in? Do they slide when you bend the chain? Did a slit tear a wire's skin?
     - *Tie it.* The reach motor mount (P-029) on the carriage, its tongue down; the foot (P-035) on the base, its plate **30 mm** from the tongue, on the side away from the column, front to back in line with it. With the lift at its lowest the tongue's lower end is
       about 9 mm **below** the level of the foot's mouth, and with the lift at the top about 132 mm above `[derived: ICD-02 section 4]`. Two cable ties (S-076) at each end, as guide steps 16.5 and 16.9. Lead the cables up **in front of** the chain to the carriage, not behind the mount (steps 16.6 and 16.8).
     - *Run it.* The lift by hand first, end to end. Then the full stroke at 10 mm/s five times, then **500 times** at 50 mm/s and 300 mm/s² (about 50 minutes with the stops).

@@ -26,10 +26,12 @@ of them: that is `RESULTS.md`. Photographs from the machine's own camera are ben
 | `RESULTS-full-index-photos.md` | 1,500 test photos against the release `index-20261204`, with TH-R1a and TH-R1b's CI marks (T-0185), and the same photos at two other sizes (T-0315) |
 | `RESULTS-camera.md` | The real sample photographed by the station camera model (`simulation/camera`) and by `synth.photograph`, per level, plus a tilt sweep (T-0160). Copied from the `station-camera` job's step summary; computed on [assumed] degradation |
 | `RESULTS-bowed.md` | The real sample held in the photo station flat and bowed by the pick head (T-0508). Copied from the `bowed-cards` job's step summary; computed on [assumed] degradation |
+| `RESULTS-calibration.md` | The camera's calibration on 100 sets of five real cards, before and after T-0548. Copied from the `calibration-sets` job's step summary; computed on [assumed] degradation |
+| `test_real_eval_calibration.py` | The `calibration` command on stand-ins, and what turns it red (T-0548) |
 | `test_bowed.py` | The bend `synth.StationBow` draws, and the `bowed` command on stand-ins (T-0508) |
 | `test_real_eval_camera.py` | The `camera` command on stand-ins: every row of its report shows its own condition's numbers, and `--check` fails when it should (T-0160, T-0221) |
 | `test_real_eval_check.py` | The `eval` command on stand-ins: its wrong counts are the pipeline's own rule's, and `--check` fails when it should (T-0455) |
-| `test_vision_real_workflow.py` | Runs the shell text of `vision-real.yml`'s three scoring steps: a crash, a failed check or a cache miss is red (T-0221, T-0455) |
+| `test_vision_real_workflow.py` | Runs the shell text of `vision-real.yml`'s scoring steps: a crash, a failed check or a cache miss is red (T-0221, T-0455) |
 | `test_recog.py` | 28 tests |
 
 Needs Python 3 with `numpy`, `opencv-python` and `Pillow`, and the `tesseract` program with English data
@@ -66,6 +68,7 @@ python3 software/recognition/real_eval.py annotate --data DATA --out LINES   # p
 python3 software/recognition/real_eval.py eval   --data DATA --extra LINES   # prints RESULTS.md; --check (as CI runs it) exits 1 if an answer the default rule was certain of is wrong or nothing was scored
 python3 software/recognition/real_eval.py camera --data DATA --extra LINES   # prints RESULTS-camera.md, about 10 min on 4 cores; --check (as CI runs it) exits 1 if a certain answer is wrong or nothing was scored
 python3 software/recognition/real_eval.py bowed --data DATA --extra LINES    # prints RESULTS-bowed.md; --check also exits 1 if the bow costs more than 3 names in 100
+python3 software/recognition/real_eval.py calibration --data DATA --extra LINES    # prints RESULTS-calibration.md; --check exits 1 if sound sets are refused or a card out of place is taken
 ```
 
 The full-size index is the `vision index` workflow's (`full_index.py`). Started by hand it does nothing to
