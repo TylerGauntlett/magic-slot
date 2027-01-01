@@ -4,7 +4,7 @@ Requested by: T-0010, extended by T-0054, brought into line with O-001 and the t
 
 Stages: stage 1 (hand rig) waits on bought parts (O-003, the one order) and on printed parts: the pick head and its
 posts are drawn (T-0060), the test pocket (T-0528), its lip inserts (T-0579) and the handle (T-0568) too. Stage 2 (lift rig) waits on bought parts
-(O-003), on its printed parts and on a cycle script. Tyler places one order for everything, at the order point
+(O-003), on the one printed part not drawn yet, the shuttle (P-009; the rest of the lift rig is, T-0580), and on a cycle script. Tyler places one order for everything, at the order point
 (ADR-0023); the lines this page needs are its bench subset, marked ⚑ in `human/orders/order-03-one-order.md`.
 
 Pass marks come from `lanes/qa/thresholds.md` (the `TH-` numbers); all are `[assumed]` until this test reports.

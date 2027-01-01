@@ -67,6 +67,7 @@ NOTES = {
     "bin_tower_top": "the inner corner of the top rail's socket, outside its gusset, over the open well. Not under the two thin strips on "
                      "the socket's ledge: they are the snap's springs, 28 mm bridges over a 1 mm pocket (T-0333)",
     "cart_bridge": "the shelf, the stem and its haunch, as its own print note says. Keep supports out of the nut's pocket in the stem",
+    "rig_foot": "the lift motor's shelf, from the build plate up through the open motor's room. Keep them out of the column's socket and the holes",
     "mast_cap": "the rear prong's inner face, held at the body end only and 15 mm long; clean it flat, it slides into the column's slot "
                 "with 0.2 mm to spare. The backstop tongue, 5 mm out, prints bare",
     "pick_head": "the thin flange between the walls, 9 mm up",
