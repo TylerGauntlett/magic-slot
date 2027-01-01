@@ -47,6 +47,7 @@ LAYER = 0.2               # mm: plastic within this depth under an overhang's ed
 
 NOT_PRINTED = {"retriever_envelope": "the boxes the moving parts must stay inside, never printed"}
 NOT_MACHINE = {"pocket_study": "bench study", "sample_tray": "toolchain sample", "photo_station": "B-001 stand", "rig_pocket": "B-002 rig", "rig_handle": "B-002 rig",
+               "rig_lip_0": "B-002 rig", "rig_lip_0_5": "B-002 rig", "rig_lip_1": "B-002 rig",
                "photo_station_frame": "B-001 stand", "photo_station_frame_wide": "B-001 stand"}
 
 # Overhangs left bare on purpose although they pass a limit: (parts, x, y, z of the box round it, why).
