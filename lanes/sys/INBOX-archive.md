@@ -144,3 +144,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0172: P-031 and P-033 are still not in ADR-0012 section 7, so `release_checks.py` fails a guide that cites them → see `lanes/docs/findings/T-0172.md`
 - from T-0173: T-0220's criterion on naming `release checks` in the protocol is done here; → see `lanes/sys/findings/T-0173.md`
 - from T-0292: ADR-0012 section 7 needs rows P-027 to P-033; → see `lanes/docs/findings/T-0292.md`
+- from T-0359: ICD-04, on the G2 list: `POST /attention/{id}` has four more error codes; → see `lanes/app/findings/T-0359.md`

@@ -18,7 +18,8 @@ reason; anything else fails, more than an entry's limit fails, and so does an en
   * `KNOWN`    a real misfit, owned by an open task.
 
 A pass is a pass on the sizes as read. `rests_on()` names the bought parts still drawn as a box, and the models with an outer size
-nobody has read (`[assumed]`), so that OP-6 can say what it rests on. Wires, ties and tubes are in no sweep (ICD-02 section 7).
+nobody has read (`[assumed]`), so that OP-6 can say what it rests on. Wires, ties and tubes are in no sweep (ICD-02 section 7);
+`tubes.py` sets the air tubes that stand still against what is drawn.
 What cad's own manifest draws of the bought parts (motors, rails, wheels, screen ...) is swept as its solid already, and set
 against its standing neighbours by `cad/assembly.py --check`.
 """
