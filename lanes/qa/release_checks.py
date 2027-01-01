@@ -28,7 +28,8 @@ Reports what stands between `release/` and an honest release, and fails only whe
      it, whatever its lane. A mark whose wording is no longer found fails too: move its pattern in `expected_marks()`.
      The calibration's figures (T-0531) are read as text, nothing is run: ICD-03 section 6 (b)'s words and tables, and
      `JOINT_STOPS` in `simulation/twin/test_calibration.py`, against TH-H5, TH-J2c, TH-J2d, TH-C1 and TH-F12 in
-     `thresholds.md`, B-002, B-006 and B-007, and ICD-03's own words on the joints. A figure the source no longer has
+     `thresholds.md`, B-002, B-006 and B-007, and ICD-03's own words on the joints; and how long a calibration takes at
+     two, three and four columns in ICD-04, `STATE_MACHINE.md`, `SETUP.md` and `USER_MANUAL.md` (T-0576). A figure the source no longer has
      fails every page that quotes it. What stays unheld: the list above `MARK_TEXTS`.
 
 Check 1's rule (T-0394): **tag an assumed figure where it is used, and say in the tag what settles it.** Any number of
@@ -615,6 +616,8 @@ def skeleton_guides():
 B002, THRESHOLDS = "human/bench/B-002-pick-rig.md", "lanes/qa/thresholds.md"
 B006 = "human/bench/B-006-base-joint.md"           # the base joint (T-0531)
 B007 = "human/bench/B-007-first-build.md"          # the first build (T-0481)
+ICD04, STATES = "docs/interfaces/ICD-04-service-api.md", "software/service/STATE_MACHINE.md"      # the calibration's minutes (T-0576)
+SETUP, MANUAL = "release/guide/SETUP.md", "release/guide/USER_MANUAL.md"
 # script -> {name: expression in the script's own names}. `room(row)`: value less limit of a row of section_check.py,
 # found by the words B-002 quotes it by, so a renamed row fails here as well.
 MARK_SCRIPTS = {
@@ -817,8 +820,12 @@ def expected_marks(script, v):
             got = [v[n] for n in names]
             return next((g for g in got if isinstance(g, Gone)), None) or f"{work(*map(float, got)):.{digits}f}"
         give = about(("give_service", "give_twin"), max, 2)                 # the worse of the two jobs
-        min3, min4 = about(("min3",), float, 0), about(("min4",), float, 0)
+        min2, min3, min4 = (about((n,), float, 0) for n in ("min2", "min3", "min4"))
         more = about(("min3", "min4"), lambda a, b: b - a, 0)
+        # T-0576: the words round the figures are the live sentence's. ICD-04's dated change log gives the same three in other
+        # words ("... since T-0516's search (2a, `calibration_lost`): about ..."); it is history and is not held.
+        wall, runs = "minutes to calibrate a wall of 2, 3 and 4 columns", "takes about #, # or # minutes at two, three or four columns"
+        expect = "Expect about # minutes with two columns, # with three and # with four"
         h5, page5 = "row TH-H5", "≤ # mm each: # mm is the line calibration rests on (ICD-03 section 6 (b);"
         return [
             ("TH-H5 the line", THRESHOLDS, h5, "≤ # mm pass", [v["line"]]),
@@ -838,6 +845,7 @@ def expected_marks(script, v):
             ("TH-F12 how long", THRESHOLDS, "row TH-F12", "A fourth column adds about # min (about # in all)", [more, min4]),
             ("TH-F12 how long", B007, "all", "up to three columns, where about # is expected. A fourth column adds about #, so", [min3, more]),
             ("TH-F12 how long", B007, "all", "26 or less, with about # expected", [min4]),
+            *((wall, page, "all", words, [min2, min3, min4]) for page, words in ((ICD04, runs), (STATES, runs), (SETUP, expect), (MANUAL, expect))),
         ]
     if script == STOPS_FILE:
         def stops(columns, joint):               # the count, or that the table has no such case
@@ -1053,6 +1061,7 @@ def self_test_marks(tmp):
         return {(name, place.split()[0]) for name, place, _, wrong in bench_marks(scripts, values) if wrong}
 
     # the files themselves, end to end: the criteria's own faults, one on each page
+    wall = "minutes to calibrate a wall of 2, 3 and 4 columns"
     assert red() == set(), red()
     for page, old, new, name in (
             (THRESHOLDS, "gap less 0.43 mm** (0.57", "gap less 0.45 mm** (0.55", "TH-H6 less the budget"),
@@ -1067,8 +1076,13 @@ def self_test_marks(tmp):
             (THRESHOLDS, "0.42 mm out at touch sd 0.050", "0.44 mm out at touch sd 0.050", "TH-H5 the worst pocket"),
             (B002, "worst pocket 0.42 mm of 200", "worst pocket 0.44 mm of 200", "TH-H5 the worst pocket"),
             (THRESHOLDS, "16 to 17 of 24 at ADR-0027's", "18 to 18 of 24 at ADR-0027's", "TH-J2d the joints"),
-            (B006, "starts to stop at 0.15;", "starts to stop at 0.12;", "TH-J2d the joints")):
-        if small and not any(w in name for w in ("TH-H6", "homing", "TH-P16", "TH-F13", "TH-H5", "TH-J2")):
+            (B006, "starts to stop at 0.15;", "starts to stop at 0.12;", "TH-J2d the joints"),
+            # T-0576: what T-0523 had to correct by hand, one of the three times on each page
+            (ICD04, "takes about 10, 16 or 22 minutes", "takes about 9, 16 or 22 minutes", wall),
+            (STATES, "takes about 10, 16 or 22 minutes", "takes about 10, 14 or 22 minutes", wall),
+            (SETUP, "16 with three and 22 with four", "16 with three and 19 with four", wall),
+            (MANUAL, "16 with three and 22 with four", "14 with three and 22 with four", wall)):
+        if small and not any(w in name for w in ("TH-H6", "homing", "TH-P16", "TH-F13", "TH-H5", "TH-J2", wall)):
             continue
         f = tmp / page
         was = f.read_text()
@@ -1076,6 +1090,15 @@ def self_test_marks(tmp):
         f.write_text(was.replace(old, new))
         assert red() == {(name, page)}, (name, red())
         f.write_text(was)
+    # T-0576: ICD-04's dated change log keeps the times of its day, and cannot stand in for the sentence itself
+    f = tmp / ICD04
+    was, log = f.read_text(), "`calibration_lost`): about 10, 16 or 22 minutes"
+    assert was.count(log) == 1, was.count(log)
+    f.write_text(was.replace(log, log.replace("10, 16 or 22", "9, 12 or 19")))
+    assert red() == set(), red()
+    f.write_text(was.replace("which takes about 10, 16 or 22 minutes", "which takes a while"))
+    assert red() == {(wall, ICD04)}, red()
+    f.write_text(was)
     # the scripts: one constant moved, the pages left as they are; what must turn red
     for script, constant, value, names in (
             ("lanes/fw/home_overtravel.py", "MARGIN_WANTED", "0.15", {"TH-H6 less the budget", "homing speed ceiling"}),
@@ -1097,7 +1120,13 @@ def self_test_marks(tmp):
     h5 = {("TH-H5 the worst pocket", THRESHOLDS), ("TH-H5 the worst pocket", B002)}
     joints = {("TH-J2d the joints", THRESHOLDS), ("TH-J2d the joints", B006), ("JOINT_STOPS in ICD-03", ICD03)}
     none = {("TH-J2c no joint error", THRESHOLDS), ("TH-J2c no joint error", B006), ("TH-J2d the joints", THRESHOLDS), ("TH-J2d the joints", B006)}
+    times = {(wall, page) for page in (ICD04, STATES, SETUP, MANUAL)}                                 # T-0576
+    f12 = {("TH-F12 how long", THRESHOLDS), ("TH-F12 how long", B007)}
     for source, old, new, want, gone in (
+            (ICD03, "Two columns about 10 min", "Two columns about 11 min", times, False),
+            (ICD03, "about **16 minutes**, about", "about **17 minutes**, about", times | f12 | {("TH-C1 what calibration leaves", THRESHOLDS)}, False),
+            (ICD03, "four about 21.7 (", "four about 23.1 (", times | f12, False),
+            (ICD03, "Two columns about 10 min, four about 21.7 (", "Two and four columns: see (", times | f12, True),
             (ICD03, "0.42 worst at 0.050", "0.44 worst at 0.050", h5, False),
             (ICD03, "0.42 worst at 0.050", "the worst is in finding T-0522", h5, True),
             (STOPS_FILE, "(4, 0.45): 16", "(4, 0.45): 18", joints, False),
@@ -1134,6 +1163,8 @@ def self_test():
             shutil.copytree(real / d, tmp / d)
     (tmp / "demo").mkdir()
     shutil.copy(real / COMPONENTS, tmp / COMPONENTS)
+    (tmp / STATES).parent.mkdir(parents=True)
+    shutil.copy(real / STATES, tmp / STATES)
     (tmp / ".github" / "workflows").mkdir(parents=True)
     shutil.copy(real / ".github" / "workflows" / "cad.yml", tmp / ".github" / "workflows" / "cad.yml")     # OP-9
     ROOT = tmp
@@ -1284,7 +1315,7 @@ def self_test():
         # T-0387 OP-10: first the real file is in the form the check reads (a rename there must be made here too)
         assert missing_on_a_pi((real / HARDWARE).read_text())[1] is None, missing_on_a_pi((real / HARDWARE).read_text())
         hw = tmp / HARDWARE
-        hw.parent.mkdir(parents=True)
+        hw.parent.mkdir(parents=True, exist_ok=True)
         runs_ok = 'def build(kind):\n    if kind == "pi":\n        return _pi()\n'
         refuses = 'def build(kind):\n    if kind == "pi":\n        raise NotBuilt("no")\n'
         jobs = {"install on arm64 Debian 13": "success", "install on the Pi OS image": "success"}

@@ -115,3 +115,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0173: ICD-02's tube row still says 2.0 m from ADR-0002; → see `lanes/sys/findings/T-0173.md`
 - from T-0186: ICD-02 section 2's X home switch position (−77.5, 186, −20) will change; → see `lanes/mech/findings/T-0186.md`
 - from T-0292: which way the three motors' cables point is open (chapter 2), and the wall-end switch goes on with its wires already soldered → see `lanes/docs/findings/T-0292.md`
+- from T-0345: T-0362 now has a guide `OPEN` waiting on it, for the free ends of all ten outer wires and the four straight ones. → see `lanes/docs/findings/T-0345.md`
