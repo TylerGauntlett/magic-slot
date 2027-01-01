@@ -3,13 +3,13 @@ id: T-0575
 title: Find out what the tower's browser asks www.google.com for at its start, and switch it off
 lane: app
 phase: F1
-status: todo
+status: done
 priority: 3
 model: opus
 depends_on: [T-0521]
 needs: none
 outputs: [release/software/screen.py, lanes/app/findings/T-0575.md]
-claimed_by:
+claimed_by: R-20270101-1351-worker-T-0575
 ---
 
 ## Goal
@@ -24,9 +24,9 @@ finding says what it is and why it stays.
 
 ## Acceptance criteria
 
-- [ ] The finding names the request (what part of the browser makes it) for the packaged Chromium that CI installs, or says it does not happen there.
-- [ ] If it happens: a flag or preference stops it, and a check in CI fails when the browser asks for any name but the machine's own. The app still opens without a network.
-- [ ] `fw-pi-install`, `board` and `release checks` pass. Finding with evidence tags, Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
+- [x] The finding names the request (what part of the browser makes it) for the packaged Chromium that CI installs, or says it does not happen there.
+- [x] If it happens: a flag or preference stops it, and a check in CI fails when the browser asks for any name but the machine's own. The app still opens without a network.
+- [x] `fw-pi-install`, `board` and `release checks` pass. Finding with evidence tags, Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
 
 ## Out of scope
 
