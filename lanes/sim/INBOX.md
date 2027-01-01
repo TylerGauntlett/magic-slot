@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0351: a `Machine` with a `station` and an index writes real names into `printing`; → see `lanes/app/findings/T-0351.md`
 - from T-0366: `simulation/e2e/COVERAGE.md` regenerated; → see `lanes/app/findings/T-0366.md`
 - from T-0353: the twin's `HOME_NO_TRIGGER` and `HOME_STILL_TRIGGERED` name the switch `z` [assumed]; → see `lanes/app/findings/T-0353.md`
 - from T-0379: `simulation/blueprint/collide.py` (yours) changed: the stem is an obstacle of its own, cut off the tower base, and only the cart plate may touch it. → see `lanes/cad/findings/T-0379.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0532: after a check with one unread card the card is on the reject tray under its own `card_id`, and `missing` is empty → see `lanes/app/findings/T-0532.md`
 - from T-0558: the head's drawn underside, posts and cage did not move; → see `lanes/cad/findings/T-0558.md`
 - from T-0567: an entry in `KNOWN` (`simulation/blueprint/as_bought.py`) now keeps OP-6 not met until its task clears it. → see `lanes/sys/findings/T-0567.md`
+- from T-0569: in `stall_study.py` the rows "every 50" are no longer the service's own rule; → see `lanes/app/findings/T-0569.md`

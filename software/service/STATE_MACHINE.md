@@ -81,7 +81,7 @@ lodged in the mouth (T-0137). Until then every touch is the slow one, bounded 2.
 section 4), and after any probe error it refuses everything with `E_NOT_HOMED` until `HOME` (T-0109). So before a
 cycle's first move, and before any recovery touch, the service sends `HOME` if `toolhead.homed_axes` is not `xyz` or
 if it has seen a probe error or an `E_NOT_HOMED` since its last `HOME`. It also sends one that nothing asked for: before a job's first card,
-after every 50 cards, and after every answered jam (section 15).
+after every 100 cards, and after every answered jam (section 15).
 
 ## 2. What the service keeps across restarts
 
@@ -1480,8 +1480,8 @@ finds the new ones.
 - **When it is known.** The service reads the number (`_read_slips`; the rule is ICD-05 3.11's) after every `HOME`, and after every travel that changed
   level (T-0519), because the firmware homes the track alone on every fifth level change with an empty cup (T-0494). `motion.Link` sees every
   command, the calibration job's too, and tells the machine (`_track_looked`). The mark is in the catalog, so it survives a restart.
-  **Between the stall and the next look or `HOME` nothing knows**: at most 12 cards of a filing, up to 36 of a list `[computed from assumed: finding
-  T-0494]`. Only the card in the air at the stall lands beside its pocket, and may jam. Every card after it is picked
+  **Between the stall and the next look or `HOME` nothing knows**: at most 12 cards of a filing, up to 43 of a 40-card list (its digs counted)
+  and up to 64 when all its cards lie on the top level, where the trays are `[computed from assumed: finding T-0520, table 1]`. Only the card in the air at the stall lands beside its pocket, and may jam. Every card after it is picked
   as far off as it is set down, so it goes into its pocket and nothing shows the stall `[computed from assumed: finding T-0493]`.
 - **A stall found on the way to a card** ends that cycle before anything is touched (`calibration_lost`, `TO_SRC` to `IDLE`), and it starts over with the
   calibration. Found on the way to a pocket that is only touched, it waits for the next card, as below. The wall's calibration reads the number once
@@ -1494,8 +1494,12 @@ finds the new ones.
      why it jammed. At a front tray no cover opens, and without this the check set the card down in the same wrong place again and again
      (finding T-0420). A `HOME` that fails here is `home_failed`, with the person's answer kept.
   2. **Before a job's first card** (`Machine.home_due`, set by `Jobs.start`), unless something has homed since the job began.
-  3. **After every 50 cards** (`pickplace.HOME_EVERY` `[assumed: finding T-0420, "What it costs, and why 50"; settled by B-002]`), counted from
-     the last `HOME` of any kind, across jobs.
+  3. **After every 100 cards** (`pickplace.HOME_EVERY` `[assumed: finding T-0520, "Read together"; settled by B-002 step 58 and B-007 step 4.3
+     together]`), counted from the last `HOME` of any kind, across jobs. It was 50 until T-0569. In a filing the firmware's look finds a stall within 12
+     cards, so a `HOME` in the middle of 100 found next to nothing more and cost 14 to 21 s `[computed from assumed: finding T-0520, table 2]`.
+     **It is not dropped**, because the look comes only when the lift changes level with an empty cup: a list whose cards lie on one level with the
+     trays can go long without one, and a 100-card deck pull went 651 card moves `[computed from assumed: finding T-0520]`. There this `HOME` is the only bound.
+  A list's estimate has both in it, rule 2's and 3's `HOME` and the firmware's looks (`retrieval.play`, `Picture.apply`; T-0569).
   Rules 2 and 3 (`_owe_home`) act in `TO_SRC`, with nothing on the cup, after the cycle's checks of trays and covers: a tray that is out or an open cover
   stops the cycle first, and the `HOME` stays owed. It also stays owed, not sent, when the feed pile's height says the tray is empty (the look that ends
   an intake), and between a card and the sorting out of its double (`resolve`).
