@@ -57,7 +57,7 @@ What else this request answers, and who asked:
 | Do the joint frame's two pieces screw together and keep their length, and does a snap only 0.25 to 0.4 mm deep hold a rail end that is pulled? | T-0252, T-0332 | Steps 4.5 to 4.8, TH-J2i, p |
 | How far does the cart go on from the wall-end switch's click to its hard stop? | T-0330 | Step 4.9, TH-J2q |
 | Does a sensor plug left apart stop the machine? | T-0362 | Step 4.10, TH-J2r |
-| Do the rack's teeth survive a jammed cart, when the track motor slips and strikes them about a thousand times? | T-0486, T-0515 | Steps 3.5, 4.12, TH-J2t |
+| Do the rack's teeth survive a jammed cart, when the track motor slips and strikes them about a thousand times? | T-0486, T-0515, T-0592 | Steps 3.5, 4.12, TH-J2t |
 | Whether `REMAINDER_MM` 10 mm (the wall count's window) has room | T-0170 | Record: g + s against 2.39 mm a joint |
 
 What it does not test: the bins on the bases (their fit is B-003's and the calibration's), the shelf between bins
@@ -688,8 +688,10 @@ Why these lines:
   two a wall growing from two columns to four can ask of a strut `[assumed]`.
 - **TH-J2q, 0.94 to 2.8 mm.** 2.5 less 0.20 late and 1.36 of leaf is 0.94; 2.5 and 0.28 early is 2.78 `[derived from assumed: finding
   T-0330]`. The packs read it to about ±0.1 mm `[assumed]`, so a reading within 0.1 of either end is taken once more.
-- **TH-J2t, whole teeth.** By the arithmetic a tooth bends at 7 MPa under the motor's steady push and at up to 30 at each slip; printed PLA takes 40 once but only
-  about 16 a thousand times over `[derived from assumed: finding T-0515]`. So the teeth may break or may not, and only a try says which. `DISTANCE=2000`: about 660 mm to
+- **TH-J2t, whole teeth.** By the arithmetic, the corner at the tooth's root counted, the root carries about 11 MPa under the motor's steady push and up to 43 at each
+  slip; printed PLA is taken to bear 10 for good, 40 once and about 16 a thousand times over `[derived from assumed: finding T-0592]`. So all three are over
+  their limits in the harshest case, the last by far. The arithmetic assumes that nothing gives but the tooth and the motor's shaft, so a tooth may still hold:
+  only a try says which. The marks stay as they are: they ask whether the tooth is whole, not what it carried. `DISTANCE=2000`: about 660 mm to
   the stop at three columns, then about 1,070 slips, as many as one `HOME` that never finds its switch. Other widths: 1,780 at two columns, 2,220 at four.
 
 ## Results (Tyler fills in)
