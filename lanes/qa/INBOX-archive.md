@@ -278,3 +278,5 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0483: B-003's printed pocket scatter now matters twice: at sd 0.15 mm about one sound wall in five stops, at 0.05 none. → see `lanes/app/findings/T-0483.md`
 - from T-0489: B-002's row for the held cart decides whether 50 stands: it is one constant, `HOME_EVERY` → see `lanes/app/findings/T-0489.md`
 - from T-0440: the page names TH-P2, TH-P3 and section 1's jam target with their limits (`rate_sets()` in `demo/play/vm.py`); → see `lanes/demo/findings/T-0440.md`
+- from T-0447: `DECKS.md` has new times; → see `lanes/app/findings/T-0447.md`
+- from T-0492: B-002's touch-noise result decides whether the floor's single touch is enough: at 0.050 mm it is behind 9 of the 10 walls that end wrong, at 0.030 mm behind none of 3,000 → see `lanes/sim/findings/T-0492.md`

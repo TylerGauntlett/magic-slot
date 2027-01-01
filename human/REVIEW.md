@@ -400,6 +400,12 @@ is in [`human/calls/CALLS.md`](calls/CALLS.md).
 | **C-2678** | B-002's coil on the bench (T-0587) | Lengthened to 2.1 m with the machine's | Leave it at 2.0 m, since the timing hardly changes | Two lines of the page |
 | **C-2679** | The rack's tooth is over its limits at a hard jam (T-0592) | Keep it until B-006 step 4.12 tries it on the first build | A coarser tooth and its pinion before the order: it cures the two close rows, not the thousand blows | A new pinion (S-044, $19.85 today), four base pieces printed again, the motor's axis, ICD-01 section 6 |
 | **C-2680** | Which figure the rows carry (T-0592) | The gear makers' formula, with the elastic model's quarter more named beside it | The elastic model's figure, which is harsher and needs software CI does not have | One factor in `rk_mpa()` |
+| **C-2681** | What to do with a link that fits only with another fitting (T-0594) | Draw nothing now, and propose the barb as its own task | Change fitting and clip in this task | One task; the mount plate is printed again if it was already printed |
+| **C-2682** | How long a sleeve has to sit on the 4 mm tube (T-0594) | 5 mm at each end | 3 mm, which leaves more room and still does not fit | None, one number in `tube_ways.py` |
+| **C-2683** | What the bench tries (T-0594) | The link on the scale only, on the head as drawn | No try, since it cannot be built into the machine | None, it is parts already on the order |
+| **C-2684** | A lock that is there when 8a begins and that no git holds (T-0553) | The test fails and names it | Remove it and go on; that would hide the next fault of this kind | One line |
+| **C-2685** | The same leftover on a real Pi (T-0553) | A task of its own; `install.sh` untouched here, since it is not what leaves the lock | Handle it in this pull request | None: the task stands by itself |
+| **C-2686** | The repeat and its control (T-0553) | Kept in the test behind an input nobody has to set | Removed after use | Delete one branch of the script and one step |
 
 <!-- calls:previous -->
 The run before: C-2616 to C-2657, in [`human/calls/CALLS.md`](calls/CALLS.md).

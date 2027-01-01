@@ -35,3 +35,5 @@ The push of the tube's bow on the plunger is a calculation with an assumed stiff
 - The head's shape (T-0586). The rig's handle (T-0568).
 
 Created by R-20261231-0807-reviewer (2026-12-31) from the review of T-0558 (#823).
+
+Note from R-20270101-0058-reviewer (2027-01-01): T-0594 found that no silicone link fits in the machine behind S-012, but one can be weighed on the scale. Its finding, Impacts (`qa`), has the recipe, the expected figures (about 76 g and 120 g) and the warning: take the link off before any pick from P-005, it stands about 2.7 mm into a pocket's wall. T-0600 (cad) may put a barb fitting there; if it has merged, read its finding too.
