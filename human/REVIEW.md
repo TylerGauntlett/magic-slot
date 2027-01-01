@@ -385,6 +385,9 @@ is in [`human/calls/CALLS.md`](calls/CALLS.md).
 | **C-2703** | The tube drawn through the board deck's corner (T-0564) | Redrawn round it here, with no exception listed | List it as known, owned by T-0414, which waits for the bench | One run in `demo/components.json` |
 | **C-2704** | Where the check lives (T-0564) | Beside the collision sweep, in the `collide` job, which has cad's solids | In `demo/build.py --check` as the task's outputs say; its job would have to install build123d and build cad again | One file moves |
 | **C-2705** | A corner drawn as one point (T-0564) | Fails however long its sides are, because the tube would lie more than 0.5 mm from where it is drawn | Pass it when a 10 mm bend fits between its sides | One number, `OFF_LINE` |
+| **C-2706** | Whether to move the pump's feet now or leave them to the measured pump (T-0413) (T-0566) | Now: the old places were wrong by the maker's own drawing, and the base is not sliced or printed for the machine yet | Only write it down for T-0413 | Two numbers in `bin_shell.py`; a base printed in between is printed again |
+| **C-2707** | How a round pump sits (T-0566) | Between the four bought feet, as in a V, on pads of two heights; the feet touch it on their inner edges only | A printed cradle with tilted feet, or a strap over the pump | One redraw of `bin_base_board`; no bought part |
+| **C-2708** | Which catalogue to follow for the length (T-0566) | Both: 59.5 to the motor's back, 61 over the boss behind it | 61.2 as the picture scales | One number in `kvp04.py` |
 
 <!-- calls:previous -->
 The run before: C-2658 to C-2702, in [`human/calls/CALLS.md`](calls/CALLS.md).

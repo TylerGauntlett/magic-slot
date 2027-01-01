@@ -980,10 +980,10 @@ Nothing is plugged into the wall in this chapter. The Pi's power cord comes in l
 - **Parts:** 1 × pump (S-007), 4 × rubber foot (S-072)
 - **Tools:** none
 - **Picture:** required (the four feet in their collars, sticky side up; the pump over them) — `img/A-4.5.png`, not rendered yet
-- **Way round:** The four round collars are on the floor, to the left of the tray. First stand one foot in the middle of each, its sticky side up. The pump's long side runs from front to back, its openings for tubes up.
+- **Way round:** The four round collars are on the floor, to the left of the tray. First stand one foot in the middle of each, its sticky side up. The pump is round and lies in the hollow between the feet: its thinner metal end to the front, over the two taller collars, and its two openings for tubes to the back, the one marked `IN` above the one marked `OUT`.
 - **Do:** From above, press the pump down onto the four sticky feet.
 - **Check:** The pump stands on all four feet, touches neither the board nor a wall, and comes up with its feet when you lift it a little.
-- **If not:** `OPEN`: what to do if your pump has no flat underside for the feet. The collars are placed for its published 61 × 27 mm; a round motor lies in the hollow between two feet, but nobody has seen its underside yet → `cad` (T-0413; B-002 looks at the pump)
+- **If not:** `OPEN`: what to do if the pump rocks or its round side does not stick to the feet. The collars are placed from the maker's drawing (finding T-0566); nobody has laid a real pump on them yet → `cad` (T-0413; B-002 looks at the pump)
 
 ### Step 4.6 · Cut the threads for the Pi in the Pi deck
 

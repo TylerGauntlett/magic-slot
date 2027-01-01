@@ -927,8 +927,8 @@ def build():
             parts["pump_foot"] = {"kind": "bought", "fidelity": "designed", "mesh": "meshes/pump_foot.glb", "print_file": None,
                                   "source": "cad/parts/bin_shell.py pump_feet()", "bbox_mm": _bbox(solids["pump_foot"]),
                                   "model": _model("Rubber bumper foot, Adafruit 550", "bumper_foot", "S-072", bumper_foot.EVIDENCE, bumper_foot.ENVELOPE, bumper_foot.COLOUR),
-                                  "note": "one of the pump's four rubber feet, in a printed collar on base 2's floor, on a 1 mm pad: its top is the pump's underside. "
-                                          "The places follow from the pump's published 27 x 61 mm; its shape underneath is not published (T-0413)"}
+                                  "note": "one of the pump's four rubber feet, in a printed collar on base 2's floor: two under the motor, two under the thicker head, each "
+                                          "on a pad as tall as the round pump needs to lie level between them (T-0566, the maker's drawing); B-002 measures the pump (T-0413)"}
         solids["@" + tag] = placed
         instances.append({"id": tag, "part": "pump_foot", "module": "base", "position_mm": lo, "rotation_deg": [0, 0, 0], "moves_with": None, "seated_in": holder})
     # The valve's two screws, up through the board deck from below (T-0541).
