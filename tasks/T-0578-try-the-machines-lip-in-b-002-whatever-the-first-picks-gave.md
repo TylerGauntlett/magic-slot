@@ -3,13 +3,13 @@ id: T-0578
 title: Have B-002 try the machine's 0.5 mm separator lip once even when the picks without a lip all passed
 lane: qa
 phase: F1
-status: todo
+status: claimed
 priority: 3
 model: opus
 depends_on: [T-0528]
 needs: none
 outputs: [human/bench/B-002-pick-rig.md, lanes/qa/findings/T-0578.md]
-claimed_by:
+claimed_by: R-20270101-1838-worker-T-0578
 ---
 
 ## Goal
