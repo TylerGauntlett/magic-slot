@@ -3,13 +3,13 @@ id: T-0584
 title: Have `board` fail when a file still holds a merge conflict's marker lines
 lane: sys
 phase: F1
-status: todo
+status: done
 priority: 3
 model: opus
 depends_on: []
 needs: none
 outputs: [meta/board.py, .github/workflows/, lanes/sys/, lanes/sys/findings/T-0584.md]
-claimed_by:
+claimed_by: R-20270101-1842-worker-T-0584
 ---
 
 ## Goal
@@ -24,9 +24,9 @@ the merge) and every check but the unfinished `demo` was green. After this task 
 
 ## Acceptance criteria
 
-- [ ] `board` fails and names file and line when any tracked text file has a line that starts with `<<<<<<< ` or `>>>>>>> `; a planted one fails a test, and the repository as it is passes.
-- [ ] It takes under two seconds, so a session can run it before every push.
-- [ ] `board` passes. Finding with Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
+- [x] `board` fails and names file and line when any tracked text file has a line that starts with `<<<<<<< ` or `>>>>>>> `; a planted one fails a test, and the repository as it is passes.
+- [x] It takes under two seconds, so a session can run it before every push.
+- [x] `board` passes. Finding with Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
 
 ## Out of scope
 

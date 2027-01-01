@@ -142,6 +142,11 @@ Run `capacity` on a fresh `main` (`git pull`): it counts the review notes in the
 **A red scheduled run** (T-0457): `capacity` prints `RED SCHEDULE: …` when the newest scheduled run of a workflow on `main`
 is not green, or GitHub has switched the schedule off. The **synthesizer** acts on it (step 9); a worker or reviewer
 only copies the line into its run log.
+**Newer card data** (T-0582): `CARD DATA: …` means a newer recognition index is published than the one the Pi installs. The
+**synthesizer** acts on it too: when the line names no open task, it makes one `fw` task with
+`release/firmware/versions.env` in its `outputs` and the new tag in its text (the steps: `release/firmware/README.md`,
+"Moving the card data's pin"); the line then names that task until the pin has moved. `not checked` needs nobody unless
+it comes back run after run. A worker or reviewer only copies the line.
 
 Brakes: the worker cap and review cap in `meta/limits.json`, human gates, and `"chain": false` in that file, which
 stops all chaining and leaves only the schedule. If the tools are unavailable, stop; the schedule covers it.
@@ -295,6 +300,7 @@ The synthesizer does only what needs judgment across lanes. It never reviews pul
    (`rerun-failed-jobs`). Anything else → a task in the lane that owns the workflow (`vision-index` vision, `demo` demo,
    `lock-sweep` sys), **with the run's number in its text**: the line then names the task, and stays until the next
    scheduled run is green. Switched off → `gh api -X PUT repos/…/actions/workflows/<file>/enable`.
+   A `CARD DATA` line → as "Newer card data" under "Chaining" says.
    *Once, at the first run after 2027-01-05:* follow "The first monthly run" in `lanes/sys/findings/T-0457.md`, green or red
    or absent, then delete this sentence.
 10. **Orphans**: the sweep relabels dead runs and the next run resumes them. An orphan listed in `lock.py capacity`

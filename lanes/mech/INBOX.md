@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0423: with the 10 × 10 chain redrawn, `base_layout.py`'s loop room needs 0.8 mm more at the bend at home and `CHAIN_H` 17.4 (0.6 mm under the deck, where the row asks 1.0); → see `lanes/bom/findings/T-0423.md`
 - from T-0445: `CHAIN_H` in `base_layout.py` is 17.4 and held to cad's chain; → see `lanes/cad/findings/T-0445.md`
 - from T-0196: ICD-01's list before "ready to freeze" has only T-0247 left → see `lanes/sim/findings/T-0196.md`
 - from T-0197: ICD-01 section 5, "Travel height, stated once", still says cad's envelope has 43.115 and should take the twin's constants: it does now (one sentence to cut, with T-0247, which edits ICD-01). → see `lanes/cad/findings/T-0197.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0589: a miss of step 18 (b) comes to you, whatever (a) says → see `lanes/qa/findings/T-0589.md`
 - from T-0564: `least_bend()` in `base_layout.py` passes a square corner drawn as one point when its sides are long (35 mm for sides of 50), though its comment says such a run fails; → see `lanes/demo/findings/T-0564.md`
 - from T-0566: `base_layout.py` takes the pump's place from cad's `PUMP_AT` and its height from `PUMP_UP`, no longer from the middle of its feet → see `lanes/cad/findings/T-0566.md`
+- from T-0578: the head is changed for TH-P9 only when no pair of posts passes with the machine's lip and the other lip fails as well → see `lanes/qa/findings/T-0578.md`

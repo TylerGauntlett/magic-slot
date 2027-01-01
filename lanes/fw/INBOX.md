@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0186: X homes at 40 mm/s onto a switch with 0.55 mm of overtravel at least, against 3.0 mm assumed for homing; → see `lanes/mech/findings/T-0186.md`
 - from T-0373: `homing_speed` 40 for X stands. → see `lanes/mech/findings/T-0373.md`
 - from T-0349: ICD-03 section 3 (c) no longer says that every shutdown switches the pump off: with only the USB cable out it keeps running. → see `lanes/app/findings/T-0349.md`
 - from T-0353: `service moonraker` runs on changes to `machine.cfg`, `install.sh` and the pinned versions, about 25 minutes. → see `lanes/app/findings/T-0353.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0569: ICD-03 section 4 says 100 cards, and 43 and 64 of a list; → see `lanes/app/findings/T-0569.md`
 - from T-0576: `lanes/fw/RECORD.md` line 146 says a first calibration takes about 25 minutes; → see `lanes/qa/findings/T-0576.md`
 - from T-0570: T-0571 pins the guide pages, so it should wait for the new steps and the second read, not only for this task → see `lanes/qa/findings/T-0570.md`
+- from T-0582: a task that moves the card data's pin lists `release/firmware/versions.env` in its `outputs`, or `capacity` says that no task moves it. → see `lanes/sys/findings/T-0582.md`

@@ -569,10 +569,15 @@ def test_the_machine_s_home_always_offers_stop_now_and_every_fault_says_what_to_
     app.page.route("**/api/v1/attention", lambda route: route.fulfill(json={"items": [
         {"id": "f-" + said["cause"], "kind": "fault", "opened_at": "2026-12-27T06:00:00+00:00", "choices": ["fault_cleared"], "detail": {"card_held": True, **said}}]}))
     app.page.reload()
+    opened = "has to be opened with a hex key: the user manual, chapters 19 to 21, says how."
+    pages = {"home_failed": "the user manual, chapter 8, says what to do when the retriever stands half out of the lift tower.", "link_lost": opened,
+             "shutdown": opened, "sensor_failed": "the user manual, chapter 8, says which plugs at the Pi can be reached."}       # T-0583
+    assert {cause for cause, words in look.items() if "manual" in words} == set(pages)
     for cause, words in look.items():
         said.clear()
         said.update(cause=cause, **({"message": "\n Unable to connect\nOnce more"} if cause == "shutdown" else {}))
         app.see(words)
+        assert pages.get(cause, "") in words
         app.see("A card is still held on the cup")
         app.shot(cause)
         if cause == "shutdown":
