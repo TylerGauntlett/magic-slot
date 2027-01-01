@@ -3,7 +3,7 @@ id: T-0600
 title: Draw the pick head with a short barb fitting and a silicone link, or show what stops it, before the mount plate is sliced
 lane: cad
 phase: F1
-status: claimed
+status: review
 priority: 2
 model: opus
 depends_on: [T-0594]
@@ -24,11 +24,11 @@ By calculation the head with its 4 mm air tube misses B-002's TH-P10 (106 g at t
 
 ## Acceptance criteria
 
-- [ ] The barb's outside size and its length over the seat are read from SMC's own drawing (`demo-datasheets` renders such pages) or stay `[assumed]` with the reason; whether a 3 mm bore goes on and holds is said.
-- [ ] The sloped clip, the cage's slot, the fitting's seat and the turn behind the clip are checked on the solids: `check_bow()`, `check_wall()` and `check_guide()` or their like, held by tests.
-- [ ] A judgment call: the barb and link as the machine's first way, as a second way the same print takes, or not at all. A head that only passes by calculation is no proof: B-002's scale still decides.
-- [ ] If drawn: parts, register row, order page, blueprint and the sizes other lanes read (`cable_runs.py` `head_tube()`) agree. No order is placed or marked approved. If the assembly guide's steps at the head change, a docs task for them is made and joins T-0570's `depends_on`. If not drawn, no piece changes.
-- [ ] `cad`, `demo`, `bom`, `elec cables`, `release checks`, `board` pass where they start. Finding with evidence tags, Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
+- [x] The barb's outside size and its length over the seat are read from SMC's own drawing (`demo-datasheets` renders such pages) or stay `[assumed]` with the reason; whether a 3 mm bore goes on and holds is said.
+- [x] The sloped clip, the cage's slot, the fitting's seat and the turn behind the clip are checked on the solids: `check_bow()`, `check_wall()` and `check_guide()` or their like, held by tests.
+- [x] A judgment call: the barb and link as the machine's first way, as a second way the same print takes, or not at all. A head that only passes by calculation is no proof: B-002's scale still decides.
+- [x] If drawn: parts, register row, order page, blueprint and the sizes other lanes read (`cable_runs.py` `head_tube()`) agree. No order is placed or marked approved. If the assembly guide's steps at the head change, a docs task for them is made and joins T-0570's `depends_on`. If not drawn, no piece changes.
+- [x] `cad`, `demo`, `bom`, `elec cables`, `release checks`, `board` pass where they start. Finding with evidence tags, Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
 
 ## Out of scope
 
