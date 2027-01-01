@@ -188,7 +188,7 @@ you decided on 2026-12-04 to order only after the design is integration tested a
 **Where the parts come from** (the largest carts of O-003; each price `[verified: row url in release/bom/bom.csv,
 its date_verified]`, totals `[derived: build_bom.py, 2026-12-30]`): Zoro $298.97 (35 lines, most of the small fasteners, pins and
 consumables), Printed Solid $218.93 (the rails and the filament), Adafruit $137.65, SparkFun $137.69, DigiKey $109.01 (the reeds and the plug leads), VXB $89.95 (the gantry kits), Mouser $80.76, iColorPro $75.20 (the pump), igus $69.20, SB Components $52.00 (UK, the joint contacts),
-West3D $51.81, then 21 more sellers under $45 each. **32 sellers, $1,780.78.**
+West3D $51.81, then 21 more sellers under $45 each. **32 sellers, $1,787.48.**
 
 **The honest weak point:** 32 carts. Seven sellers print a free-shipping line; only Zoro's, SparkFun's and Printed Solid's carts pass it. The
 rest is an allowance of about $290 `[assumed: $10 a paid parcel]`, roughly a sixth of the parts. Fifteen sellers carry one line
@@ -241,7 +241,7 @@ about $600**. The filament is in it since T-0469.
 | --- | --- | --- |
 | **Machine total**: 95 rows whose `use` is machine, the cord (if not owned) among them | **$1,573.27** | `[derived from verified rows]` |
 | Bench only and alternates, not in the machine total: the second camera, the MPRLS sensor ADR-0019 replaced, three comparison parts, the fallback screw, the barbed tees, the bench wire, calipers, the M5 tap, the M3 tap (if not owned), the USB-C meter, the strip clips, the pump's resistor | $207.51 | same: this is `build_bom.py`'s "use 'bench only'" figure, every row whose `use` is bench only; the order page's "Bench only" line ($8.69, one line) leaves out the alternates and the optional lines, which it counts in their own lines (T-0266) |
-| **The one order (O-003)**: both of the above | **$1,780.78** over 109 lines | same |
+| **The one order (O-003)**: both of the above | **$1,787.48** over 110 lines | same |
 | Owned, not in any total: Pi 4, card, supply | $103.45 if bought | you own a 4 GB Pi 4 |
 | **Not priced: nothing** (T-0469). The filament has rows, S-086 (6 spools of black PLA), S-081 (1 of grey) and S-087 (1 of PETG); the cord grommet is not a part any more, a printed bung closes that slot (T-0412) | — | the spools' prices `[verified]`, their number `[derived: cad/sliced.json, a slicer's grams; a tenth for waste assumed]` |
 
@@ -326,7 +326,7 @@ The "bench subset" ($1,003.91, 54 lines) is a third thing: every line a bench pa
 | --- | --- |
 | Each register row has a price, link and stock note read on its stated date | Read on the seller's page through fetch agents or the `bom-prices` workflow; a price was kept only when it was read in the page (findings T-0022, T-0102) |
 | The CSV and the order page always match the register | `build_bom.py --check` in `.github/workflows/bom.yml` on every change to the register, the order pages or the assembly guide; tests in `lanes/bom/test_build_bom.py` |
-| The totals: machine $1,573.27, the one order $1,780.78 (needed $1,620.43), bench subset $1,340.67 (64 lines), add-on column $82.64 / $131.16 | `python3 lanes/bom/build_bom.py`, run after T-0565 on 2026-12-30 |
+| The totals: machine $1,573.27, the one order $1,787.48 (needed $1,620.43), bench subset $1,347.37 (65 lines), add-on column $82.64 / $131.16 | `python3 lanes/bom/build_bom.py`, run after T-0600 on 2027-01-01 |
 | Zoro has its lines in stock | **Not shown.** Its pages show no stock; the order page lists it under "Re-read before ordering" |
 | The fitting S-012 holds vacuum; the jack S-033 has a 2.5 mm pin | `[assumed]` from the listings; substitutes with stated ratings are in the rows |
 | Shipping of about $290 | `[assumed]`; seven sellers' free-shipping lines were read (T-0214), the rest appear only in the cart |

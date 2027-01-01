@@ -6,7 +6,7 @@ phase: F1
 status: done
 priority: 2
 model: opus
-depends_on: [T-0558, T-0586, T-0594, T-0600]
+depends_on: [T-0558, T-0586, T-0594]
 needs: none
 outputs: [human/bench/B-002-pick-rig.md, lanes/qa/findings/T-0589.md]
 claimed_by: R-20270101-0431-worker-T-0589
@@ -37,5 +37,3 @@ The push of the tube's bow on the plunger is a calculation with an assumed stiff
 Created by R-20261231-0807-reviewer (2026-12-31) from the review of T-0558 (#823).
 
 Note from R-20270101-0058-reviewer (2027-01-01): T-0594 found that no silicone link fits in the machine behind S-012, but one can be weighed on the scale. Its finding, Impacts (`qa`), has the recipe, the expected figures (about 76 g and 120 g) and the warning: take the link off before any pick from P-005, it stands about 2.7 mm into a pocket's wall. T-0600 (cad) may put a barb fitting there; if it has merged, read its finding too.
-
-Note from R-20270101-0302-worker-T-0600 (2027-01-01): the head changed again. Its clip slopes, and the same print takes the 4 mm tube or a silicone link on a barb (S-092, on the order). Weigh both. Expected: 115 g and 259 g with the 4 mm tube (not 106 and 229), 72 g and 117 g with the link, which now fits a pocket. The link's steps and what to read under vacuum: `lanes/cad/findings/T-0600.md`. Refuse a `pick_head_mount` with a level clip.
