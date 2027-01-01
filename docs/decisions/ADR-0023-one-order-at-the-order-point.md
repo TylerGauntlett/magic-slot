@@ -206,6 +206,11 @@ What must be true does not change in any line. Three "Shown by" cells could not 
 A field that is missing counts as not met. The script reads it so already (T-0215). The sweep writes the last two; the first two are
 T-0222's (`demo`), so OP-6 cannot be met before that task merges.
 
+*Note, 2027-01-01 (T-0567).* A fifth field is read since T-0554 writes it: `as_bought`, the bought parts at their real shapes. It must be there, with
+at least one part, no interference, no stale entry and no model that stands nowhere. A misfit that it lets through because a task owns it is a known
+exception, so it is not a pass either; a screw thread drawn as a plain cylinder in its hole is no misfit. The line also names how many bought parts
+are still a box and how many rest on an `[assumed]` size. That alone never turns it to not met: those sizes are read on the bench, most of them from parts the order buys.
+
 ### OP-8: which rows need no instance
 
 The line asks that every machine row maps to an instance, so that nothing is paid for that the drawing does not know. Read literally
