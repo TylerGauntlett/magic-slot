@@ -403,6 +403,8 @@ is in [`human/calls/CALLS.md`](calls/CALLS.md).
 | **C-2681** | What to do with a link that fits only with another fitting (T-0594) | Draw nothing now, and propose the barb as its own task | Change fitting and clip in this task | One task; the mount plate is printed again if it was already printed |
 | **C-2682** | How long a sleeve has to sit on the 4 mm tube (T-0594) | 5 mm at each end | 3 mm, which leaves more room and still does not fit | None, one number in `tube_ways.py` |
 | **C-2683** | What the bench tries (T-0594) | The link on the scale only, on the head as drawn | No try, since it cannot be built into the machine | None, it is parts already on the order |
+| **C-2684 to C-2686** | the Pi install test and a leftover git lock: the test fails and names it, a real Pi gets a task of its own (T-0601) (T-0553) | See [`CALLS.md`](calls/CALLS.md) | – | A few lines |
+| **C-2687 to C-2689** | how the page draws the lights' two wires: as two runs, by the floor wire lane, from the board's FAN1 (T-0560) | See [`CALLS.md`](calls/CALLS.md) | – | A few points in one file |
 
 <!-- calls:previous -->
 The run before: C-2616 to C-2657, in [`human/calls/CALLS.md`](calls/CALLS.md).

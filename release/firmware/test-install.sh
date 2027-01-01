@@ -35,6 +35,8 @@
 # instead that both services came up without a network, and that an
 # installed machine with no network changes nothing, says the index and the guide pages are missing (exit 3), and takes
 # them from incoming/.
+# With "repeat N" (the workflow's input of that name; T-0553) it runs part 8a N times instead, each time after Klipper
+# was restarted twice in a row, and then shows what the wait in sv_restart is for (see lock_control).
 # The simulated controller is the only change to what install.sh left: a systemd drop-in that adds Klipper's
 # "-o FILE -d DICT" to the unit's own command line, so Klipper writes what it would send the board to a file.
 set -euo pipefail
@@ -59,6 +61,25 @@ wait_for() {  # wait_for SECONDS CMD...: retry until CMD succeeds
   for _ in $(seq "$n"); do if "$@" > /dev/null 2>&1; then return 0; fi; sleep 1; done
   return 1
 }
+VENV="$REPO/release/firmware/versions.env"
+set_pins() {  # set_pins KEY=VALUE...: edit the container's copy of versions.env; its first form is in /root/versions.env.orig
+  cp /root/versions.env.orig "$VENV"
+  for kv in "$@"; do sed -i "s|^${kv%%=*}=.*|$kv|" "$VENV"; done
+}
+# A new Klipper process, as after power off and on. reset-failed: systemd refuses a sixth start within 10 s.
+# It returns once Klipper has asked git about its own folder ("git describe --dirty", then "git status"), which it does
+# at every start and writes down as "Git version:" when it has the answers. Both take .git/index.lock, and a git that is
+# stopped just then can leave the file behind for good. git itself passes over it in silence, until the first command
+# that must write the index: 8a's "git checkout", minutes later (T-0553, run 52620024647).
+asked_git() { grep -c '^Git version:' "$DATA/logs/klippy.log" || true; }
+sv_restart() {
+  local n; n="$(asked_git)"
+  systemctl reset-failed klipper; systemctl restart klipper || return 1
+  for _ in $(seq 900); do [ "$(asked_git)" -le "$n" ] || return 0; sleep 0.1; done
+  echo "Klipper did not write down its git version within 90 s"; return 1
+}
+LOCK="$H/klipper/.git/index.lock"
+no_lock() { [ ! -e "$LOCK" ]; }
 
 sha() { sha256sum "$1" | cut -d' ' -f1; }
 run_install() {  # run_install [VAR=VALUE...]: install.sh as pi, with those variables set; sets out and rc
@@ -68,12 +89,54 @@ run_install() {  # run_install [VAR=VALUE...]: install.sh as pi, with those vari
 # said [GREP OPTIONS] PATTERN: the last run_install printed it. No pipe: under pipefail "echo | grep -q" fails when grep
 # leaves at the first match while echo is still writing (T-0340, T-0213).
 said() { grep -q "$@" <<< "$out"; }
+said_fail() { [ "$rc" -eq 1 ] && said 'install: FAIL: '; }
+edited_clone() {  # part 8a
+  local head_before
+  # A git that still runs is waited for. A lock no git holds is a fault of an earlier part, and is named here, not removed.
+  wait_for 30 no_lock || { fail "$LOCK is there before 8a begins, since $(stat -c %y "$LOCK"); git now: $(pgrep -a git || echo "none runs, so one was stopped while it held it")"; exit 1; }
+  echo '# a local edit' >> "$H/klipper/README.md"
+  set_pins "KLIPPER_REF=v0.13.0" "KLIPPER_COMMIT=61c0c8d2ef40340781835dd53fb04cc7a454e37a"
+  head_before="$(as_pi "git -C klipper rev-parse HEAD")"
+  run_install
+  said_fail && said "$H/klipper has local changes" && ok "refused: exit 1, says which folder" || fail "local edit: exit $rc"
+  [ "$(tail -1 "$H/klipper/README.md")" = '# a local edit' ] && [ "$(as_pi "git -C klipper rev-parse HEAD")" = "$head_before" ] && ok "the edit is still there and the tree did not move" || fail "the edit or the commit was lost"
+  no_lock && ok "install.sh left no git lock when it refused" || fail "install.sh left $LOCK"
+  cp /root/versions.env.orig "$VENV"; as_pi "git -C klipper checkout --quiet README.md"
+}
 names_check() { said 'done\. Check: .*check-motors\.py switches$'; }  # install.sh's last line sends the reader to the check
 said_second() { grep -q "$@" <<< "$second"; }  # the same of section 2's run
 leftovers() { find "$CC" -maxdepth 1 -name '.*' ! -name .card-data.lock -printf '%f '; }  # the swap's and staging folders, if any
 index_is() {  # index_is DIR NPZ_SHA JSON_SHA
   [ -f "$1/index.npz" ] && [ "$(sha "$1/index.npz")" = "$2" ] && [ "$(sha "$1/index.json")" = "$3" ]
 }
+
+# The same two restarts without the wait, the second a little later each time: how many leave the lock behind. It counts
+# and asserts nothing, because it is a matter of microseconds. The file is removed only with Klipper stopped, when
+# systemd has seen its last process end.
+lock_control() {  # lock_control TRIES
+  local left=0 at="" ms
+  for i in $(seq "$1"); do
+    ms=$((i % 50)); systemctl reset-failed klipper; systemctl restart klipper
+    sleep "$(printf '0.%03d' "$ms")"; systemctl stop klipper
+    no_lock || { left=$((left + 1)); at="$at $ms"; rm -f "$LOCK"; }
+  done
+  systemctl start klipper
+  echo "control: Klipper stopped 0 to 49 ms after its start, $1 times: index.lock left behind $left times (ms:${at:- none})"
+}
+if [ "${1:-}" = repeat ]; then
+  echo "== repeat: part 8a $2 times, each after two restarts of Klipper in a row"
+  cp "$VENV" /root/versions.env.orig
+  for i in $(seq "$2"); do
+    echo "-- $i of $2"
+    sv_restart && sv_restart || fail "Klipper was not restarted"
+    edited_clone
+  done
+  for i in $(seq $(($2 * 10))); do sv_restart || fail "restart $i"; systemctl stop klipper; no_lock || { fail "a lock left at restart $i"; break; }; done
+  ok "$(($2 * 10)) restarts, each stopped as soon as sv_restart returned"
+  lock_control $(($2 * 100))
+  [ "$bad" -eq 0 ] && echo "PASS: repeat" || echo "FAILED"
+  exit "$bad"
+fi
 
 if [ "${1:-}" = offline ]; then
   echo "== offline: an installed machine with no network"
@@ -167,7 +230,7 @@ board_ver="$(python3 -c 'import json; print(json.load(open("/tmp/board.dict"))["
 exec_line="$(sed -n 's/^ExecStart=//p' /etc/systemd/system/klipper.service)"
 mkdir -p /etc/systemd/system/klipper.service.d
 printf '[Service]\nExecStart=\nExecStart=%s -o /tmp/board.serial -d /tmp/board.dict\n' "$exec_line" > /etc/systemd/system/klipper.service.d/ci-simulated-board.conf
-systemctl daemon-reload; systemctl restart klipper
+systemctl daemon-reload; sv_restart || fail "Klipper was not restarted"
 ready() { [ "$(curl -fsS "$API/printer/info" | jq_py "d['result']['state']")" = ready ]; }
 if wait_for 90 ready; then ok "Klipper ready on the installed printer.cfg with the board's dictionary"; else
   fail "Klipper not ready"; curl -fsS "$API/printer/info" || true; tail -40 "$DATA/logs/klippy.log"; exit 1; fi
@@ -224,8 +287,6 @@ restarted() {  # restarted CMD...: do it, wait for Klipper to start and settle; 
   wait_for 90 settled || fail "Klipper did not settle after '$*'"
   st="$(state)"
 }
-# A new Klipper process, as after power off and on. reset-failed: systemd refuses a sixth start within 10 s.
-sv_restart() { systemctl reset-failed klipper; systemctl restart klipper; }
 fw_restart() { curl -fsS -m 30 -X POST "$API/printer/firmware_restart"; }  # as the service recovers (ICD-03 section 3 c)
 saved() {  # the calibration as the service will ask for it: ICD-03 section 2's object and field, on one line
   curl -fsS -m 10 "$API/printer/objects/query?save_variables=variables" | jq_py "json.dumps(d['result']['status']['save_variables']['variables'], sort_keys=True)"
@@ -413,7 +474,7 @@ wait_for 60 ready || fail "not ready"
 # The board without its power, and back (T-0480): without the drop-in Klipper looks for a board that is not there.
 no_board=/etc/systemd/system/klipper.service.d/ci-simulated-board.conf
 as_pi "mkdir -p card-catalog/motors-check && touch card-catalog/motors-check/switches"
-mv "$no_board" /tmp/board.conf; systemctl daemon-reload; sv_restart
+mv "$no_board" /tmp/board.conf; systemctl daemon-reload; sv_restart || fail "Klipper was not restarted"  # check-motors.py restarts it again at once
 check_motors reach '\n1\n'
 [ "$rc" = 1 ] && said 'does not come back' && said '24 V plug' && ! said 'Hands out' && ok "no board: it waits, says so, and moves nothing" || fail "no board: exit $rc"
 gone="$(state)"; echo "Klipper with no board: $gone"
@@ -458,12 +519,7 @@ else fail "the README's clone command did not give a runnable install.sh"; fi
 rm -rf /tmp/clone-check
 
 echo "== 6. the recognition index"
-VENV="$REPO/release/firmware/versions.env"
 cp "$VENV" /root/versions.env.orig
-set_pins() {  # set_pins KEY=VALUE...: edit the container's copy of versions.env
-  cp /root/versions.env.orig "$VENV"
-  for kv in "$@"; do sed -i "s|^${kv%%=*}=.*|$kv|" "$VENV"; done
-}
 REAL_NPZ="$INDEX_SHA256"; REAL_JSON="$INDEX_JSON_SHA256"
 index_is "$IDX" "$REAL_NPZ" "$REAL_JSON" && ok "after the first run: $INDEX_TAG in $IDX, both checksums as pinned" || fail "the pinned index is not in $IDX"
 [ ! -e "$IDX/previous" ] && ok "a first install has no previous index" || fail "$IDX/previous exists after a first install"
@@ -704,15 +760,8 @@ run_install
 [ "$rc" -eq 0 ] && real_guide && ok "back to $GUIDE_TAG" || fail "could not go back to $GUIDE_TAG: exit $rc"
 
 echo "== 8. what stops the install says so and ends it with 1; nothing is thrown away (T-0213)"
-said_fail() { [ "$rc" -eq 1 ] && said 'install: FAIL: '; }
 echo "-- 8a. an edited file in ~/klipper when the pin moves"
-echo '# a local edit' >> "$H/klipper/README.md"
-set_pins "KLIPPER_REF=v0.13.0" "KLIPPER_COMMIT=61c0c8d2ef40340781835dd53fb04cc7a454e37a"
-head_before="$(as_pi "git -C klipper rev-parse HEAD")"
-run_install
-said_fail && said "$H/klipper has local changes" && ok "refused: exit 1, says which folder" || fail "local edit: exit $rc"
-[ "$(tail -1 "$H/klipper/README.md")" = '# a local edit' ] && [ "$(as_pi "git -C klipper rev-parse HEAD")" = "$head_before" ] && ok "the edit is still there and the tree did not move" || fail "the edit or the commit was lost"
-cp /root/versions.env.orig "$VENV"; as_pi "git -C klipper checkout --quiet README.md"
+edited_clone
 echo "-- 8b. a program the install calls fails"
 run_install PIP_PROGRESS_BAR=no-such-bar  # pip refuses its configuration and ends with 3, the install's own "NOT DONE"
 said_fail && said 'a step stopped with status 3' && ok "pip ending with 3: exit 1 and a FAIL line" || fail "pip ending with 3: exit $rc"
