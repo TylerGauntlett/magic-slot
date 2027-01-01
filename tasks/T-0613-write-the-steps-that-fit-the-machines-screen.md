@@ -3,13 +3,13 @@ id: T-0613
 title: Write the assembly steps that fit the machine's screen
 lane: docs
 phase: F1
-status: todo
+status: claimed
 priority: 2
 model: opus
 depends_on: [T-0570]
 needs: none
 outputs: [release/guide/ASSEMBLY.md, lanes/docs/findings/T-0613.md]
-claimed_by:
+claimed_by: R-20270101-1838-worker-T-0613
 ---
 
 ## Goal
