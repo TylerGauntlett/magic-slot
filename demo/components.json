@@ -3722,7 +3722,7 @@
    "category": "pneumatics",
    "kind": "tube",
    "diameter_mm": 4,
-   "size_tag": "[verified: https://pneumaticdepot.com/u-5-32-2-5-100f-w.html, 2026-12-29] (U 5/32-2.5, white, register S-011 since T-0533) 4 mm outside diameter; 2.0 m pump to cup (ADR-0002)",
+   "size_tag": "[verified: https://pneumaticdepot.com/u-5-32-2-5-100f-w.html, 2026-12-29] (U 5/32-2.5, white, register S-011 since T-0533) 4 mm outside diameter; 2.1 m tee to cup in one piece (ICD-02 section 4)",
    "points_mm": [
     [
      387.8,

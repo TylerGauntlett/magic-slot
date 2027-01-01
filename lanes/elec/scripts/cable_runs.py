@@ -3,10 +3,11 @@
 
 ADR-0027 puts the track motor on the cart, so every moving wire leaves the starter's base through ONE rolling loop (the
 track loop), then for what rides the lift a second one beside the reach motor (the mast loop, drawn by T-0406) and, for
-the cup switch only, a loop along the beam (the beam loop). This script adds up each wire's run, segment by segment, and
+the cup switch only, a loop along the beam (the beam loop) and the way round the pick head to the switch. This script adds up each wire's run, segment by segment, and
 prints the length to buy or cut, with the working. The two chains' ends, lengths and radii are read from cad's source
 (T-0422); between them the cables go as `WAY` says and on the lift as `LIFT_WAY`, and `way_problems()` and `lift_way_problems()` fail
-if cad puts something in that way. What they are tied to on both is cad's (T-0443).
+if cad puts something in that way. What they are tied to on both is cad's (T-0443). From the cable post on, the air tube is cad's own line
+(`cad/parts/_head_tube.py`), counted to the stop inside the fitting, and the cup switch's pair lies beside it and goes on to the lugs (T-0587).
 
 Frame: cad's wall frame (demo/components.json "frame": X along the wall from the first bin's left edge, tower X -120
 to 0; Y from the front of the pocket block; Z up from the underside of the bottom bins, base Z -70 to 0).
@@ -26,11 +27,13 @@ frame, the lintel and the rail's slot are cad's (`bin_shell.py`); `channels()` c
 same polylines the lengths come from, and `channel_problems()` holds cad's width and ICD-02's to that count (T-0289).
 """
 import ast
+import functools
 import json
 import math
 import re
 import sys
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "simulation" / "twin"))
@@ -150,10 +153,68 @@ TO_REACH_MOTOR = [MAST_MOVING, *((x, y, z) for x, y, z in ((ML_X[0], ML_Y, -42.0
                                                             (REACH_MOTOR[0], 229.5, REACH_MOTOR[2]))), REACH_MOTOR]    # behind the motor, over the track motor (T-0443)
 Y_HOME = (-28.95, 171.6, 8.4)         # the reach's home switch, middle of its lugs' travel [derived from CAD: finding T-0417]
 Z_HOME = (-20.8, 187.4, 5.0)          # the lift's home switch, under its case (x -23.7 to -17.9, y 181 to 193.8, from b + 7.1)
-# --- the beam loop: horizontal along the beam, fixed end at the root, moving end on the head --------------------
-BEAM_ROOT_Y = 200.0      # beam root clamp y 194-210 (ADR-0016 table)
-CUP_Y_MIN = 155.5 - 117.0  # reference pose cup Y 155.5 at the home end; reach travel 117 mm (twin TRAVEL_Y_MM)
-BEAM_R = 12.5            # T-0165 (lanes/mech/findings/T-0165.md): the beam tube loop is R 12.5 (ADR-0016 had 15)
+# --- from the cable post to the cup: the loop on the beam's flat, the clip and the free bow, all cad's own line (T-0558, T-0586, T-0587) --------------
+
+
+@functools.lru_cache(maxsize=None)
+def head():
+    """cad/parts/_head_tube.py itself, so that its line is measured and not copied. Only its arithmetic is used, so build123d, which `elec cables` does
+    not install, is stood in for, as in demo/tests/test_models.py. Whatever this loads is taken out of sys.modules again."""
+    import numpy  # noqa: F401  before the patch: numpy must not be loaded twice
+    parts = ROOT / "cad" / "parts"
+    with mock.patch.dict(sys.modules, {"build123d": mock.MagicMock()}), mock.patch.object(sys, "path", [str(parts), str(parts.parent), *sys.path]):
+        import _head_tube
+    return _head_tube
+
+
+def beside(points, off):
+    """mm of a line that runs `off` to the left of `points` (seen from above) all the way: each turn to the left takes off x its angle away."""
+    turned = 0.0
+    way = [p for p, q in zip(points, [None, *points]) if q is None or math.dist(p, q) > 0.05]
+    for a, b, c in zip(way, way[1:], way[2:]):
+        u, v = (b[0] - a[0], b[1] - a[1]), (c[0] - b[0], c[1] - b[1])
+        turned += math.atan2(u[0] * v[1] - u[1] * v[0], u[0] * v[0] + u[1] * v[1])
+    return head().length(points) - off * turned
+
+
+def head_tube():
+    """[(segment, mm)] of the air tube from the post to the stop inside the pick head's fitting. The loop is as long at every reach (cad's check_flat())."""
+    H = head()
+    loop = H.loop(H.R.HEAD_Y[1])
+    return [("post to beam loop", manhattan(POST, loop[-1])), ("beam loop", H.length(loop)), ("clip at the head", H.length(H.turn())),
+            ("free bow", H.FREE_L), ("into the fitting", H.kq2.TUBE_IN)]
+
+
+def head_pair(f):
+    """[(segment, mm)] of the cup switch's two wires from the post to its lugs: taped to the tube's side that is outside in the loop, down through the guide's
+    foot and round the head's rear as cad's `PAIR_WAY` leaves room, in at the cage's rim, to the farther of the lugs C and NC."""
+    H = head()
+    PH, d2f = H.PH, H.PH.d2f
+    loop, line = H.loop(H.R.HEAD_Y[1]), H.pair_line()                       # line: from the guide's hole to where the tube's turn points at the tower
+    last = H._arc(*PH.TG_C, PH.TG_R, 90.0, 180.0, PH.TG_Z)                   # the tube's turn from there on
+    off = H.OD / 2 + PH.WIRE_D / 2                                          # the two wires stand one over the other beside it
+    (_, wy, *_), (rim, along, side, up) = PH.WIRE_HOLE, PH.PAIR_WAY
+
+    def mid(room, k):
+        return (room[2 * k] + room[2 * k + 1]) / 2
+    lugs = [(PH.SW_C[0] + s * d2f.LUG_PITCH, PH.SW_C[1] + d2f.HEIGHT / 2 + d2f.HOLE_Z + d2f.LUG[2], PH.SW_C[2]) for s in (-1, 1)]
+    ways = [[line[0], (mid(up, 0), mid(up, 1), mid(side, 2)), (mid(side, 0), mid(along, 1), mid(along, 2)), (mid(rim, 0), mid(along, 1), mid(along, 2)),
+             (mid(rim, 0), mid(along, 1), mid(rim, 2)), (mid(rim, 0), wy, mid(rim, 2)), lug] for lug in lugs]
+    return [("post to beam loop", manhattan(POST, loop[-1])), ("beam loop", beside(loop, off)), ("clip at the head", beside(last, off) + H.length(line)),
+            ("round the head to the lugs", max(drawn(w, f) for w in ways))]
+
+
+def head_way():
+    """mm of tube from the post to the fitting's mouth: what cad's check_flat() calls fitting_to_post_mm, and the few mm on the post before it."""
+    return sum(mm for name, mm in head_tube() if name != "into the fitting")
+
+
+def head_problems():
+    """The way on the lift, which the page draws and `lift_way_problems()` checks, must end on cad's tube."""
+    H = head()
+    off = min(math.dist(LIFT_WAY[-1], p) for p in H.loop(H.R.HEAD_Y[1]))
+    return [f"the way on the lift ends {off:.1f} mm beside the tube's middle on the flat as cad draws it"] if off > 1.0 else []
+
 
 # --- the air tube (T-0240): from the tee on base 2's deck, whose way out is to the right, down through the deck's end into the track loop -----
 TEE_Z = -42.0            # the tee's middle over the deck [assumed: T-0089 (lanes/mech/findings/T-0089.md)]
@@ -184,10 +245,9 @@ def runs(f):
     """Length of each wire for routing factor f, as a list of (name, [(segment, mm), ...])."""
     feed = _path([BOARD, (TRACK_FIXED[0] + 10.0, *TRACK_FIXED[1:]), TRACK_FIXED], f)     # 10 mm past the mouth, where the tube turns
     track, mast = TRACK_CHAIN + 2 * CLAMP, MAST_CHAIN + 2 * CLAMP
-    beam = (BEAM_ROOT_Y - CUP_Y_MIN) + math.pi * BEAM_R + 2 * CLAMP
     base = [("board to track loop", feed), ("track loop", track)]
     up = base + [("arm to mast loop", drawn(WAY, f)), ("mast loop", mast)]
-    root = ("mast loop to beam root", drawn(LIFT_WAY, f))
+    root = ("mast loop to post", drawn(TO_POST, f))
     return [
         ("track motor X", base + [("arm to motor", then(TO_TRACK_MOTOR, f))]),
         ("lift motor Z", base + [("arm to motor", then(TO_LIFT_MOTOR, f))]),
@@ -195,16 +255,21 @@ def runs(f):
         ("reach motor Y", up + [("mast loop to motor", then(TO_REACH_MOTOR, f))]),
         ("Y home switch", up + [("mast loop to switch", then(TO_Y_HOME + [Y_HOME], f))]),
         ("Z home switch", up + [("mast loop to switch", then(TO_HOMES + [Z_HOME], f))]),
-        ("cup switch", up + [root, ("beam loop", beam)]),
+        ("cup switch", up + [root] + head_pair(f)),
     ]
 
 
-def tube_run(f):
-    """The one piece of air tube that moves, tee to cup: the cup switch's way, but it starts at the tee and not at the board. It goes through the
-    same two chains, which are as long at 2, 3 and 4 columns, so one length serves every wall."""
+def tube_segments(f):
+    """[(segment, mm)] of the one piece of air tube that moves, from the stop inside the tee to the stop inside the cup's fitting. It goes through the same
+    two chains as the cup switch's pair, which are as long at 2, 3 and 4 columns, so one length serves every wall."""
     turn = TRACK_FIXED[0] + 10.0                     # 10 mm past the mouth, where the tube turns
     feed = _path([TEE_OUT, (turn, *TEE_OUT[1:]), (turn, *TRACK_FIXED[1:]), TRACK_FIXED], f)
-    return feed + sum(mm for name, mm in dict(runs(f))["cup switch"] if name != "board to track loop")
+    same = [(name, mm) for name, mm in dict(runs(f))["cup switch"] if name in ("track loop", "arm to mast loop", "mast loop", "mast loop to post")]
+    return [("into the tee", head().kq2.TUBE_IN), ("tee to track loop", feed)] + same + head_tube()
+
+
+def tube_run(f):
+    return sum(mm for _, mm in tube_segments(f))
 
 
 def tube_cut():
@@ -692,9 +757,8 @@ def main():
     print("Loops (exact, no routing factor):")
     print(f"  track loop  {TRACK_CHAIN:.0f} chain + 2 x {CLAMP:.0f} clamp = {TRACK_CHAIN + 2 * CLAMP:.0f} mm")
     print(f"  mast loop   {MAST_CHAIN:.0f} chain + 2 x {CLAMP:.0f} clamp = {MAST_CHAIN + 2 * CLAMP:.0f} mm")
-    b = (BEAM_ROOT_Y - CUP_Y_MIN) + math.pi * BEAM_R + 2 * CLAMP
-    print(f"  beam loop   span {BEAM_ROOT_Y:.0f} - {CUP_Y_MIN:.1f} = {BEAM_ROOT_Y - CUP_Y_MIN:.1f}"
-          f" + pi x {BEAM_R:.1f} + 2 x {CLAMP:.0f} = {b:.0f} mm")
+    print(f"  beam loop   {dict(head_tube())['beam loop']:.0f} mm of tube on the flat, R {head().LEG_X:g}, as cad draws it; "
+          f"post to the fitting's mouth {head_way():.0f} mm")
     print()
     table = {f: runs(f) for f in ROUTE_FACTORS}
     print(f"{'wire':18s}" + "".join(f"  x{f:<5}" for f in ROUTE_FACTORS) + "  buy/cut (worst + 100 mm, to 50 mm up)")
@@ -715,6 +779,7 @@ def main():
         print(f"  {name:18s}" + "".join(f"  {v:6.0f}" for v in vals) + f"  {buy:6d} mm")
     print()
     at13, cut = tube_cut()
+    print("Air tube at x1.3: " + " + ".join(f"{s} {mm:.0f}" for s, mm in tube_segments(1.3)))
     print(f"Air tube, tee to cup, one piece (T-0240): {at13:.0f} mm at x1.3, {cut} mm to cut (worst + 100 mm, to 50 mm up), at 2, 3 and 4 columns")
     print()
     print("Tray switches (T-0400), single 24 AWG wires, two of each, cut at the worst factor + 100 mm, to 50 mm up:")
@@ -744,7 +809,7 @@ def main():
         print(f"  {name:22s} {n} wires  needs {wide:.1f} mm  " + (f"drawn {drawn:.1f}" if drawn else "no width of its own in cad"))
     print("  solder joints: " + "; ".join(f"{who} {where}" for who, where in splice_places()))
     print(f"  plugs: {ncols_plugs(3)} at three columns; leads {POST_TAIL:.0f} mm on the post, {BASE_TAIL:.0f} mm on the base, of a {PLUG_CABLE:.0f} mm cable")
-    problems = channel_problems(ICD.read_text()) + plug_problems() + laid_problems() + way_problems() + lift_way_problems() + home_wire_problems()
+    problems = channel_problems(ICD.read_text()) + plug_problems() + laid_problems() + way_problems() + lift_way_problems() + home_wire_problems() + head_problems()
     for p in problems:
         print("  WRONG: " + p)
     return 1 if problems else 0

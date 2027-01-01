@@ -111,8 +111,8 @@ three, ADR-0027 section 4).
 | --- | --- | --- | --- |
 | Track loop, flat on the starter's base floor: fixed end at x 416, y 94.2, tied up under the board's deck; moving run along y 143.4 in the trough's front lane; **moving end at X +61 from the mast, y 143.4**, tied under the loop arm (P-034) on the cart; both mouths face the cap | **Track, lift and reach motor leads (12 wires); Y, Z, cup and wall-end switch pairs (8 wires)**; vacuum tube | 600 mm of 10 × 10 mm chain, R 24.6 as drawn (rated R18); it lies on the floor, its middle at z −58.3 | drawn as bought (`cad/parts/_loops.py`, T-0406, T-0445) [derived from CAD]: S-039, 15 × 17.4 mm outside, pitch 20 [verified: finding T-0423, 2026-12-24] |
 | Mast loop, standing over the track motor beside the reach motor, bend up: fixed end at X +101, y 209, z 19.3 on its foot (P-035) on the cart; moving end at X +71, b − 31.7 on the reach motor mount's tongue; both mouths face down (`b`: the underside of the beam band, 41.8 to 183.1) | Reach motor lead (4 wires); Y, Z and cup switch pairs (6 wires); tube. **Nothing more goes in** (below) | 217.1 mm of 7 × 7 mm chain, R 15; 257 mm of cable with 20 mm at each end | drawn as bought (T-0406, T-0445) [derived from CAD]: S-083, 10 × 13 mm outside, pitch 16.7, 13 links [verified: https://blog.igus.ca/wp-content/uploads/2025/11/EZ-Chain-2025.pdf, 2026-12-25]. Was a 10 mm chain of 20 mm radius behind the lift screw, where no chain fits (ADR-0016, note of 2026-12-24) |
-| Beam loop, R 12.5 (T-0165; was 15) | Cup switch pair, tube | 241 mm of cable for the 117 mm reach | [derived: `cable_runs.py`], radius [derived: T-0165] |
-| Vacuum tube, tee to cup (S-011), one piece | — | 1,797 mm at ×1.3, 1,950 mm to cut; **cut 2.0 m**, 4 mm OD. The same at 2, 3 and 4 columns, since both chains are. The short pieces between pump, valve, tee and sensor are extra | [derived from assumed: `cable_runs.py` `tube_run()`, T-0240]. ADR-0027 section 4's 2,022 mm was ADR-0002's sum plus a column's 216 mm, from before the loops were drawn |
+| Beam loop, R 12.5 (T-0165; was 15), and the way round the pick head: from the cable post over the flat's right edge at y 208.6, across at y 196 between its two screws to X −12.5, forward on the left, round, and back along the right side to the clip on the head (T-0558, T-0586) | Cup switch pair, tube | 338.1 mm of tube from the post to the fitting's mouth, 13.3 mm more to its stop; the pair 387 mm from the post to the switch's lugs. The same at every reach | [derived from CAD: `cad/parts/_head_tube.py`, measured by `cable_runs.py`]; the bow's 42.7 mm [assumed until B-002]. Was 241 mm, which ended at the head's edge (T-0587) |
+| Vacuum tube, tee to cup (S-011), one piece | — | 1,893 mm at ×1.3, 2,050 mm to cut; **cut 2.1 m**, 4 mm OD, and shorten it at the tee once it lies (guide step 17.9). It is counted from the stop in the tee to the stop in the head's fitting. The same at 2, 3 and 4 columns, since both chains are. The short pieces between pump, valve, tee and sensor are extra | [derived from assumed: `cable_runs.py` `tube_run()`, T-0240, T-0587]. ADR-0027 section 4's 2,022 mm was ADR-0002's sum plus a column's 216 mm, from before the loops were drawn |
 
 **Wire lengths, board to part** [derived: `python3 lanes/elec/scripts/cable_runs.py`, routing factor swept 1.15 to
 1.45 on the free runs and a third of that spread on the ways over the cart and the lift, whose corners are given below; plus 100 mm for ends]:
@@ -125,7 +125,7 @@ three, ADR-0027 section 4).
 | Reach motor Y | track, mast | 1,498 mm | **1,650 mm** (was 1,600) |
 | Y home switch (in the seat T-0417 gives it) | track, mast | 1,731 mm | **1,900 mm** (was 1,550; 1,950 until T-0445) |
 | Z home switch | track, mast | 1,702 mm | **1,900 mm** (was 1,600) |
-| Cup switch | track, mast, beam | 1,870 mm | **2,050 mm** (was 1,800) |
+| Cup switch | track, mast, beam, round the head | 1,988 mm | **2,150 mm** (was 2,050 until T-0587) |
 
 What rides the lift grew most: the mast loop itself takes 76 mm less, but its foot stands on the far side of the track motor, and
 from its moving end the wires go round in front of the chain and over the belt to the beam's root, which the old figures took as 50 to 100 mm.
@@ -155,7 +155,7 @@ guide rail (y 219 to 239, from z 180) stands in the way once the lift is high.
 | Out of the chain and up | from the mouth (X +71, y 209) round the tube's 10 mm, toward the cap and the front, up at X +88.5, y 198.75 to b − 4 | the chain's own ties and the next row's |
 | Over the reach motor mount | toward the tower at y 198.75, on the mount's tab and plate, over its two front screws' heads | one tie at X +69.5 round the mount's tab (P-029), flush in its nicks |
 | Over the belt | rising from X +45 to b + 11.5, y 210, over the belt's front strand; **tube and wires side by side, 4 mm high** | one tie round the top of the post between the belt's strands on the root block (P-028), X +24.75; it ends at b + 14.6, the beam band at b + 15 |
-| Tube and cup switch pair | onto the beam's flat at X +10.5, into the beam loop | — |
+| Tube and cup switch pair | from the post onto the beam's flat, over its right edge at y 208.6, past X +10.5 at y 200, across between the flat's two screws at y 196 to its left side, into the beam loop: the **fixed side is the left one**, the side that moves with the head the right one | the clip at the head (tube); the pair is taped to the tube |
 | Y and Z home pairs | behind the flat's end (y 212.8), over the left column, down to the block's top and forward at X −18.2 | one tie through the slanted slot in the block's corner, X −18, y 205.5 |
 | Y home pair, on | round the back of the lift switch's cradle and forward along the foot of its ear, X −28, b + 0.5 to b + 3.5: 2.9 mm under the key that turns that switch's screws | — : 40 mm to its lugs |
 
@@ -424,7 +424,7 @@ through the track loop)
 | `W10 XSTOP` | X-STOP, `^PC0` | X home, normally closed | fixed: the groove in the tower base's floor, then the floor wire lane and both wire notches (section 7) | 1,450 mm (T-0243; was 1,300) | about 0.1 mA `[assumed]` | section 4 [derived from assumed] |
 | `W11 YSTOP` | Y-STOP, PC1 | Y home, normally closed | track, mast | 1,900 mm | same | [derived from assumed] section 4 |
 | `W12 ZSTOP` | Z-STOP, PC2 | Z home, normally closed | track, mast | 1,900 mm | same | [derived from assumed] section 4 |
-| `W13 PROBE-CUP` | Z-probe header pins 1 (PC14) and 2 (GND); one 5-pin pigtail shared with `W14` | Cup switch, normally closed | track, mast, beam | 2,050 mm | same | [derived from assumed] section 4; pins section 2 |
+| `W13 PROBE-CUP` | Z-probe header pins 1 (PC14) and 2 (GND); one 5-pin pigtail shared with `W14` | Cup switch, normally closed | track, mast, beam | 2,150 mm | same | [derived from assumed] section 4; pins section 2 |
 | `W14 PROBE-END` | Z-probe header pins 3 (`^PA1`) and 5 (GND), same 5-pin pigtail | Wall-end switch, normally closed, behind the track motor | track; on the cart along the motor's leads | 1,250 mm | same | [derived from assumed] section 4; pins section 2 |
 | `W15 TH0-COVER` | TH0, PA0 | Cover loop: sensors and joint contacts in series (section 6) | fixed, base 1 only: the board to the right and left contact zones of base 1 (28 AWG, 250 and 350 mm cut) | 600 mm in two wires (T-0179; was 650) | about 0.7 mA | [derived from assumed] section 6, `cable_runs.py` |
 
@@ -633,3 +633,6 @@ motor's connector faces is `cad`'s (section 4 assumes its front face).
 - 2026-12-31, T-0543: sections 4, 5, 6 and 8: prices, stock counts and shops' order numbers taken out; the bought part is named by its register id (S-042, S-051, S-056, S-061,
   S-064, S-084), and `release/bom/bom.csv` alone says who sells it and for how much. `lanes/elec/scripts/no_prices.py` keeps it so. No pin, name, part or value changes.
 - 2026-12-31, T-0585 (cad): section 8: the leads that have no label at the switch are named. No pin, name, wire, length or part changes.
+- 2026-12-31, T-0587: sections 4 and 8: the air tube and `W13` are counted to their ends, the stop in the head's fitting and the cup switch's lugs, along cad's own line round
+  the pick head: the tube 1,893 mm at ×1.3, **cut 2.1 m** (was 2.0), `W13` **cut 2,150 mm** (was 2,050). Where the loop crosses the beam's flat is said. That `W10` has a
+  label at the board end only stands since T-0585. No pin, name, part or wire count changes.
