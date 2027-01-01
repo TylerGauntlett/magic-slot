@@ -391,6 +391,9 @@ is in [`human/calls/CALLS.md`](calls/CALLS.md).
 | **C-2709** | A bought part that does not fit, with an open task to fix it (T-0567) | OP-6 is not met until it is fixed, as for every other known exception | Met, with the misfit named, which would let the order go out on a part known not to fit | One line in `as_bought_problems()` |
 | **C-2710** | Bought parts with a size nobody has read (T-0567) | Named by number in OP-6's line, never a reason for not met | Not met until all are read, which cannot happen before the order | One line in `op6()` |
 | **C-2711** | A sweep that set no bought part at its real shape (T-0567) | Not met, like a sweep with no bought obstacle | Leave it to the other fields | One line |
+| **C-2712** | Which way the air takes at the head (T-0600) | The barb and link as a second way the same print takes; the guide builds the 4 mm tube until B-002 has weighed both | The link first, since only it passes by calculation: but its hold and its flattening under vacuum are untested | No reprint; one guide step, one row's use, two drawn parts |
+| **C-2713** | Whether the 4 mm tube may get stiffer for that (T-0600) | Yes, by 9 g at the trip: it missed the mark before as well | A second mount plate for the link, each clip at its own best: one more piece to slice, print and keep apart | One variant of the plate, about 30 min of printing |
+| **C-2714** | The barb on the one order before the bench needs it (T-0600) | Yes, $6.70 | Order it after a fail, in a parcel of its own | None, take the row out before the order |
 
 <!-- calls:previous -->
 The run before: C-2658 to C-2702, in [`human/calls/CALLS.md`](calls/CALLS.md).
