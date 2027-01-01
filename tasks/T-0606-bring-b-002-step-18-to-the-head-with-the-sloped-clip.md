@@ -3,7 +3,7 @@ id: T-0606
 title: Bring B-002 step 18 to the head with the sloped clip and its barb link, once T-0600 is merged
 lane: qa
 phase: F1
-status: review
+status: done
 priority: 2
 model: opus
 depends_on: [T-0589, T-0600]
@@ -23,10 +23,10 @@ T-0589 wrote step 18 for the head on `main` on 2027-01-01, with a level clip. T-
 
 ## Acceptance criteria
 
-- [ ] The printing rule refuses a `pick_head_mount` whose clip is level, and says how a person sees the slope.
-- [ ] Setup H's mark, step 18's expected figures and the two rows of "Head geometry" come from T-0600's finding, and so does `thresholds.md` TH-P10.
-- [ ] Step 18 (c) fits the link on the barb (S-092, a row in "What you need") by T-0600's four steps, and the warning about a pocket is gone if the link fits one. A pass of (c) then decides the head, so the page says to do the 100 picks with it.
-- [ ] `bom`, `release checks`, `board` pass. Finding with evidence tags, Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
+- [x] The printing rule refuses a `pick_head_mount` whose clip is level, and says how a person sees the slope.
+- [x] Setup H's mark, step 18's expected figures and the two rows of "Head geometry" come from T-0600's finding, and so does `thresholds.md` TH-P10.
+- [x] Step 18 (c) fits the link on the barb (S-092, a row in "What you need") by T-0600's four steps, and the warning about a pocket is gone if the link fits one. A pass of (c) then decides the head, so the page says to do the 100 picks with it.
+- [x] `bom`, `release checks`, `board` pass. Finding with evidence tags, Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
 
 ## Out of scope
 

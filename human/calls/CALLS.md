@@ -2752,3 +2752,7 @@ Smaller calls, each cheap to reverse; the finding named has the alternative and 
 | **C-2728** | How the browser is kept quiet (T-0575) | One rule: it knows no name but the service's | Switch each part off by name; three names were enough for Chromium 159, but Debian's 156 has more askers and the names change | One line of `screen.py` |
 | **C-2729** | What turns CI red (T-0575) | A name or address that leaves the browser | Also a request that was stopped inside it: every Debian update could turn it red with nothing leaving the Pi | One condition in `test-install.sh` |
 | **C-2730** | A later wish to show something from the internet on the tower (card pictures from Scryfall, say) (T-0575) | Shut out until somebody adds the name to the rule | Let the app's pages out and stop only the browser's own requests | One name in `NAMES` |
+| **C-2731** | When the head is weighed (T-0606) | After step 4, before the picks: a miss with the tube is expected, and picks done with the wrong head are done twice | After the picks, as before | Two sentences |
+| **C-2732** | What decides for the link (T-0606) | Weight, no flattening, vacuum within 2 kPa and three joints that hold, all of them | The weight alone | One sentence |
+| **C-2733** | If the link misses too (T-0606) | Go on with the 4 mm tube for the picks, and do them again with `cad`'s next head | Stop stage 1 there | One sentence |
+| **C-2734** | How a level clip is refused (T-0606) | By eye, from the leaning front edge | By the build's date alone, or a measured angle | One sentence |

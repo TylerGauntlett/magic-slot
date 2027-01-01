@@ -239,3 +239,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0420: the manual can say that a stuck card at a front tray that comes back after the answer means: take a cover off and put it back, until `app` has changed it → see `lanes/sim/findings/T-0420.md`
 - from T-0442: steps of chapters 13 and 14 have new numbers (table above) → see `lanes/docs/findings/T-0442.md`
 - from T-0463: the prompts for a silent controller, a sensor and a card dropped on its way to a tray have new words (`LOOK` in `software/app/web/app.js`); → see `lanes/app/findings/T-0463.md`
+- from T-0483: a calibration that stops this way now says where the pocket is and what to look for; → see `lanes/app/findings/T-0483.md`
