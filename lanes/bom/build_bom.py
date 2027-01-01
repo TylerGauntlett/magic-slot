@@ -94,6 +94,8 @@ READ_ON["S-064"] = "2026-12-19"   # the date of the stored copy that was read
 READ_ON.update({i: "2026-12-29" for i in ("S-007", "S-089", "S-090")})
 # T-0565: the resistor for the pump's speed wire (lanes/bom/findings/T-0565.md).
 READ_ON["S-091"] = "2026-12-30"
+# T-0600: the barb for the second way of the air tube at the pick head (read by T-0594).
+READ_ON["S-092"] = "2026-12-31"
 # T-0540 on 2026-12-29 (lanes/bom/findings/T-0540.md): the rows due by 2027-01-25, each on its seller's page with no stored-copy note.
 # S-069 moved to the maker's shop. S-088's page came back only as a copy of 2026-10-04, older than its read, so it keeps 2026-12-26.
 READ_ON.update({i: "2026-12-29" for i in (
@@ -119,6 +121,7 @@ USE = {
     "S-079": "bench only",   # B-001 step 20's USB-C meter, a tool (T-0146, T-0231)
     "S-022": "bench only",   # fallback screw for B-002 stage 2
     "S-031": "bench only",   # alternative splitter; S-014 is the one drawn
+    "S-092": "bench only",   # goes into the machine only if B-002's TH-P10 fails with the 4 mm tube at the head (T-0600)
     "S-091": "bench only",   # goes into the machine only if B-002 step 3 ends in state C (T-0565)
     "S-034": "bench only",   # calipers, a tool
     "S-035": "bench only",   # T-0194 dropped 22 AWG from the machine; B-002 still wires its bench switch with it (T-0204)
@@ -324,6 +327,9 @@ R = [
   "https://sparkfun.com/products/14491", "In stock; the lead's thickness is not given, only 'thick-lead versions'", "O-003", "yes",
   "B-002 step 3 (state C; stage 2's switch count if it slips); machine: only if B-002 step 3 ends in state C",
   "Adafruit 2784, 25 for $0.75, 'In stock' (read 2026-12-30), but '0.4mm thick wires', thinner than the 24 AWG (0.51 mm) a lever connector takes: fold the lead double https://www.adafruit.com/products/2784"),
+ ("S-092", "Barb fitting, M5 male, for soft tube, SMC M-5AU-4, pack of 10 (the air tube's second way at the pick head: a link of S-013 goes over it)", 10, "0.67", "SMC Pneumatics", "M-5AU-4",
+  "https://www.smcpneumatics.com/M-5AU-4.html", "101 to ship that day; sold in packs of 10", "O-003", "yes",
+  "B-002 step 18 (TH-P10, the head with a silicone link); machine: only if TH-P10 fails with the 4 mm tube", "none"),
  ("S-061", "Inline ATO/ATC fuse holder, Del City 78325: black with red 18 Ga leads, 10 A, 32 V (ADR-0019 decision 1; leads of 4 in, 102 mm, each by the maker's family page, 75 mm needed, ICD-02 section 8)", 1, "1.294", "Del City", "78325",
   "https://www.delcity.net/store/fuses-fuse-accessories/holders-circuit-taps/atc-ato-blade/inline-without-led/78325/", "'IN STOCK', '(1 MIN)'; $1.294 at 1 (read 2026-12-10; stock also through CI)", "O-003", "yes",
   "machine: 24 V positive lead at the jack (W01)", "Del City 78324, the same holder with 20 Ga leads, 5 A: too small for the 18 AWG runs, not a substitute; none read"),
@@ -877,6 +883,7 @@ ALTERNATE = {
     "S-006": "B-002 step 16 compares cups", "S-008": "B-002 step 16 compares pumps", "S-009": "B-002 step 16 compares valves",
     "S-031": "the splitter if the pump ports need soft tube (B-002 step 1)",
     "S-022": "the lift screw if B-002 steps 19-20 fail",
+    "S-092": "B-002 step 18 finds whether the head needs it",
     "S-091": "B-002 step 3 finds whether the pump's speed wire needs it (state C)",
 }
 
@@ -953,6 +960,7 @@ SPARES = {
     "S-058": "29 always used, 39 at most (both motor leads fixed and the pump's leads short, ADR-0019 decision 3): 11 spare at 29, one at 39. State C of the pump's speed wire takes one more (resistor to `PWM`) and, where the pump's leads are short, frees one: still 39 at most",
     "S-060": "2 used at the lights; the third is for the pump's speed wire (B-002 step 3, states B and C); **1 spare, the fourth, added by T-0565**: $0.57 in the Del City cart already",
     "S-061": "1 used; none spare ($1.29)",
+    "S-092": "pack of 10, the least sold: one used if the head needs it",
     "S-091": "bag of 20: one used in state C, none in A or B; three side by side are the 3.3 kOhm that B-002's switch count may ask for",
     "S-062": "sold in tens: 1 used, 9 spare (ADR-0019 wants two)",
     "S-063": "1 used; 4 spare (bought in fives, minimum not read)",
