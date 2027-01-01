@@ -3,13 +3,13 @@ id: T-0612
 title: Settle the window pane: clear or black, printed or cut, and what glues it into the bin
 lane: cad
 phase: F1
-status: todo
+status: claimed
 priority: 2
 model: opus
 depends_on: [T-0570]
 needs: none
 outputs: [release/print/print-plan.md, release/bom/bom.csv, lanes/cad/findings/T-0612.md]
-claimed_by:
+claimed_by: R-20270101-1838-worker-T-0612
 ---
 
 ## Goal
