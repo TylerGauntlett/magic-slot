@@ -102,6 +102,6 @@
     "display_cable": ["display-cable"],
     "camera_cable": ["camera-cable"]
   },
-  "not_machine_parts_about": "Pieces in cad's geometry lock that are not pieces of the machine, so the page does not call them missing: the bench coupon of a pocket, the scanning tray, the retriever's room (one solid of every envelope, which cad checks the drawn parts against and nobody prints), the photo station's three study layouts, and the pick rig's test pocket (P-005, bench B-002). A piece the manifest draws may not be listed.",
-  "not_machine_parts": ["pocket_study", "sample_tray", "retriever_envelope", "photo_station", "photo_station_frame", "photo_station_frame_wide", "rig_pocket"]
+  "not_machine_parts_about": "Pieces in cad's geometry lock that are not pieces of the machine, so the page does not call them missing: the bench coupon of a pocket, the scanning tray, the retriever's room (one solid of every envelope, which cad checks the drawn parts against and nobody prints), the photo station's three study layouts, and the pick rig's test pocket and hand handle (P-005 and P-007, bench B-002). A piece the manifest draws may not be listed.",
+  "not_machine_parts": ["pocket_study", "sample_tray", "retriever_envelope", "photo_station", "photo_station_frame", "photo_station_frame_wide", "rig_pocket", "rig_handle"]
 }

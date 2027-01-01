@@ -513,9 +513,10 @@ def carriage_face(up=1.0):
     return box(CAR_X[0], CAR_X[1], -CAR_L / 2, CAR_L / 2, HEAD_DROP, HEAD_DROP + up)
 
 
-def stop_check(pl=None):
-    """mm2 of the hub's top that meet the carriage's face at the hard stop. Raises unless it is met at TRAVEL, not before, round the cup's axis."""
-    pl, face, e = pl or plunger(), carriage_face(), 0.05
+def stop_check(pl=None, face=None):
+    """mm2 of the hub's top that meet the carriage's face at the hard stop. Raises unless it is met at TRAVEL, not before, round the cup's axis.
+    `face`: what stands in the carriage's place (the pick rig's handle, rig_handle.py)."""
+    pl, face, e = pl or plunger(), face or carriage_face(), 0.05
     assert _vol(Pos(0, 0, TRAVEL) * pl, face) < 1e-3, "the plunger meets the carriage before its full travel"
     area = _vol(Pos(0, 0, TRAVEL + e) * pl, face) / e
     assert area > 60.0, f"the hard stop is only {area:.0f} mm2"

@@ -606,13 +606,14 @@ PRINTED_LEFT_OUT = {
     "photo_station_frame_wide": "B-001's stand, in the grey spool S-081",
     "peel_post_2": "B-002's other post heights, printed for the bench only", "peel_post_3": "B-002's other post heights, printed for the bench only",
     "rig_pocket": "P-005, B-002's test pocket, printed for the bench only",
+    "rig_handle": "P-007, the handle of B-002's hand rig, printed for the bench only",
     "pocket_study": "a bench study of the pocket's lead-in (T-0057), not a piece of the machine",
     "sample_tray": "the toolchain's first sample (T-0012), not a piece of the machine",
     "retriever_envelope": "the space the retriever sweeps, a drawing aid that is never printed",
 }
 # What the bench tests print from the bought spools and the machine does not keep: {piece: how many}. cad/print_set.py --check
 # holds it to the plan's plates. The post heights the machine does not take are B-002's, a pair of each.
-BENCH_PRINTED = {"photo_station": 1, "photo_station_frame": 1, "photo_station_frame_wide": 1, "pick_head_mount": 1, "rig_pocket": 2,
+BENCH_PRINTED = {"photo_station": 1, "photo_station_frame": 1, "photo_station_frame_wide": 1, "pick_head_mount": 1, "rig_pocket": 2, "rig_handle": 1,
                  **{p: 2 for p in PRINTED_LEFT_OUT if p.startswith("peel_post_")}}
 ADDON_NOT_PRICED = [
     "two M2 x 5 screws (F-007) for the strut: the one order's pack has them over",
@@ -964,8 +965,8 @@ SPARES = {
     "S-069": "800 labels, 46 used: the sheets are their own spare",
     "S-059": "1 used; none spare",
     "F-007": "pack of 50, 21 used (rail 10, carriage 4, the top rail's pad 1, the joint frames' struts 6): 29 spare; each added column takes 2",
-    "F-008": "pack of 50, 17 used (the mast loop's foot 2, T-0406; the camera 4, T-0478; the reach's home switch 2, T-0417): 33 spare",
-    "F-009": "pack of 50, 13 used (the mast loop's foot 2, T-0406; the reach's home switch 2, T-0417): 37 spare",
+    "F-008": "pack of 50, 17 used (the mast loop's foot 2, T-0406; the camera 4, T-0478; the reach's home switch 2, T-0417): 33 spare; B-002's hand rig borrows 4 (T-0568)",
+    "F-009": "pack of 50, 13 used (the mast loop's foot 2, T-0406; the reach's home switch 2, T-0417): 37 spare; B-002's hand rig borrows 4 (T-0568)",
     "F-010": "pack of 10, 3 used: 7 spare",
     "F-011": "pack of 100, 2 used",
     "F-012": "pack of 25, 6 used",

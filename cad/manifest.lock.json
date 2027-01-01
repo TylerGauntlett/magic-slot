@@ -458,6 +458,15 @@
     "stl_sha256": "28dbc4303348fa843b28ff8cb0b21fd2900dee7f2475e349cc62b9c55d7188c2",
     "volume_mm3": 367621.7
   },
+  "rig_handle": {
+    "size_mm": [
+      17.0,
+      30.8,
+      110.0
+    ],
+    "stl_sha256": "7fd7cbb343687349ebe4828db6182bf8458ad1bd182ab293d9687973abad849d",
+    "volume_mm3": 56414.26
+  },
   "rig_pocket": {
     "size_mm": [
       71.58,
