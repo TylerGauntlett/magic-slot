@@ -3,7 +3,7 @@ id: T-0584
 title: Have `board` fail when a file still holds a merge conflict's marker lines
 lane: sys
 phase: F1
-status: review
+status: done
 priority: 3
 model: opus
 depends_on: []
