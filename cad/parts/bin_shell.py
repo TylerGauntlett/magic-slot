@@ -954,7 +954,7 @@ TW_CEIL = 5.0                 # mm of that ceiling left behind it at the pocket'
 TW_RAMP_Z = 61.5              # mm a ramp's foot at the window: 3.5 under the window's top; below it 2.7 of wall still stops the case
 TW_RAMP_L = 30.0              # mm from the window to the ramp's top at the hollow's floor: 16 degrees
 FISH_D, FISH_JOIN_D = 1.75, 3.0    # mm the filament; filament and two 1.51 mm wires lapped flat under tape [assumed]
-LAP = (15.0, 3.0, 3.0)        # mm the lap step 19.5 pulls through, taken as one stiff piece: long, wide, thick [assumed: guide step 19.5]
+LAP = (15.0, 3.0, 3.0)        # mm the lap step 20.5 pulls through, taken as one stiff piece: long, wide, thick [assumed: guide step 20.5]
 LABEL_ON_PAIR = (25.4, 4.2, 2.7)   # mm a pair with its wire label round it, taken as stiff [length verified: finding T-0551; the rest derived from
                               # assumed film, the same finding]. It does NOT go in at a window: no tray pair gets a label before the pull (T-0585)
 

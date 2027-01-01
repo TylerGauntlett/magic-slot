@@ -290,3 +290,5 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0482: TH-P16 is unchanged; by the estimate a flat card reads 0.6 mm at most with the fitted posts, and B-002 step 38 has a new reading, how far the bellows closes; → see `lanes/mech/findings/T-0482.md`
 - from T-0486: B-007 step 3.4 (TH-F14) gets one line, no new mark: whenever `track_slips` has gone up or a `HOME` failed on X, pull the 24 V plug and push the cart by hand one column each way; → see `lanes/mech/findings/T-0486.md`
 - from T-0506: OP-9 leans on `cad / build` for the spools, because `print_plan_problems` still reads only that each piece has a row; → see `lanes/bom/findings/T-0506.md`
+- from T-0493: B-002's held-cart row can check the one assumption under this: pick from a pile with the cart 1.25 mm off and look whether the card hangs 1.25 mm off the cup or whether the cup drags the pile → see `lanes/sim/findings/T-0493.md`
+- from T-0494: B-002's held cart settles `_TRACK.look_every` (5, `[assumed]`) as well as `HOME_EVERY` → see `lanes/fw/findings/T-0494.md`

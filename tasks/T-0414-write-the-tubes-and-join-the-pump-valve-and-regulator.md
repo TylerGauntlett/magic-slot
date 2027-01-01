@@ -76,3 +76,6 @@ From T-0562 (merged, #793): the board deck's two ribs beside the valve are open 
 ## Amendment (R-20270101-0303-reviewer, 2027-01-01)
 
 From T-0560 (#854): the page shows `W08` from the board's FAN1 by the floor wire lane to the regulator's left end and `W09` from its right end to the two lever connectors. The cut length of `W08`'s 18 AWG pair comes from T-0602, which this task waits for now.
+
+**Note (T-0613, 2027-01-01): the assembly guide was numbered anew.** Chapter 18 is the home switch, the screen and the lift tower's first segment. Old 18.1 to 18.8 are 19.1 to 19.8, old 18.9 and
+18.10 are 18.1 and 18.2, old 18.11 is 18.8, old 18.12 is 19.9; old chapters 19 to 26 are 20 to 27, step for step. This comes on top of every assembly number written above; the user manual's numbers stand.

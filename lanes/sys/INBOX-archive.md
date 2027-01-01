@@ -148,3 +148,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0366: ICD-04, on the G2 list: `POST /attention/{id}` has two more of the existing error codes, `reverify_seconds` is optional. → see `lanes/app/findings/T-0366.md`
 - from T-0353: `service moonraker` is a new workflow on its own paths; → see `lanes/app/findings/T-0353.md`
 - from T-0367: G2's first criterion has no Klipper-only `E_` name left; → see `lanes/sim/findings/T-0367.md`
+- from T-0354: `service install` is a new workflow on its own paths, not yet named in `meta/PROTOCOL.md`'s list of checks, nor run by `order-point.yml`. → see `lanes/app/findings/T-0354.md`
