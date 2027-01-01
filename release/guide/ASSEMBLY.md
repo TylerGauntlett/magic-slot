@@ -97,7 +97,7 @@ Every printed piece of the drawn machine, by the name of its file in `cad/parts/
 | Beam root block | `beam_root` | 1 | 11 | A block with two columns that carries the steel beam, a lip that goes down the lift plate, an arm with a round hole for the lift nut, and a small post with a window for a cable tie |
 | Reach motor mount | `reach_motor_mount` | 1 | 11 | A small plate under the reach motor's face, with a flange that screws to the side of the beam's root block, a thin tongue for a cable chain, and a short tab with two nicks for a cable tie |
 | Pick head cage (P-003) | `pick_head` | 1 | 13 | A small open cage that hangs under the beam |
-| Pick head mount plate (P-003) | `pick_head_mount` | 1 | 13 | A small plate the cage hangs from; on top a clamp for the belt, and at one corner a block with a narrow hole and a clip for the air tube |
+| Pick head mount plate (P-003) | `pick_head_mount` | 1 | 13 | A small plate the cage hangs from; on top a clamp for the belt, and at one corner a block with a narrow hole and a clip for the air tube, whose channel slopes down at its front end |
 | Pick head plunger (P-003) | `pick_head_plunger` | 1 | 13 | A short tube with two legs; the cup screws into it |
 | Peel post, 2.5 mm (P-004) | `peel_post_2_5` | 2 | 13 | A tiny insert, pushed into each of the plunger's legs |
 | **In all** | | **85** | | |
@@ -2249,7 +2249,7 @@ If you built the pick rig of bench test B-002, this is the same head: take it fr
 - **Parts:** 1 × push-in fitting (S-012)
 - **Tools:** none
 - **Picture:** none needed
-- **Way round:** The fitting points to the right. By hand only: the thread is plastic.
+- **Way round:** The fitting points to the right. By hand only: the thread is plastic. If B-002 chose the silicone link, the barb fitting goes in here instead: see "Tube or silicone link at the head" before step 16.1.
 - **Do:** Into the port in the plunger's right side, turn the fitting until its shoulder meets the plastic.
 - **Check:** The fitting does not wobble. Which way its flat sides point does not matter.
 - **If not:** If the fitting keeps turning, the thread is stripped: print a new plunger.
@@ -2632,7 +2632,7 @@ the mast's cap.** Without the rail the cart bridge cannot carry a stalled lift t
 back of the beam. Nothing touches, the belt stays in its channels, and the bearings on the cap spin.
 
 ## 16. The small cable chain; the cables on the lift and over the cart
-<!-- source: ICD-02 section 4 (both loops, the way over the cart, the way on the lift, "What holds it", the lengths); findings T-0406, T-0422, T-0423, T-0445, T-0424 (the order), T-0443 (what holds the cables), T-0450; cad/parts/_loops.py, loop_arm.py, track_motor_mount.py cable_tab(), mast_loop_foot.py, reach_motor_mount.py, beam_root.py cable_post() and corner_slot(); lanes/elec/scripts/cable_runs.py WAY, LIFT_WAY, TO_HOMES, TO_Y_HOME; finding T-0442 (the three wires at the ear); the tube and W13 at the head and along the beam (steps 16.3, 16.4, 16.6, 16.7): findings T-0558, T-0586, T-0587, T-0588, cad/parts/_head_tube.py -->
+<!-- source: ICD-02 section 4 (both loops, the way over the cart, the way on the lift, "What holds it", the lengths); findings T-0406, T-0422, T-0423, T-0445, T-0424 (the order), T-0443 (what holds the cables), T-0450; cad/parts/_loops.py, loop_arm.py, track_motor_mount.py cable_tab(), mast_loop_foot.py, reach_motor_mount.py, beam_root.py cable_post() and corner_slot(); lanes/elec/scripts/cable_runs.py WAY, LIFT_WAY, TO_HOMES, TO_Y_HOME; finding T-0442 (the three wires at the ear); the tube and W13 at the head and along the beam (steps 16.3, 16.4, 16.6, 16.7): findings T-0558, T-0586, T-0587, T-0588, T-0600 (the sloped clip, the link), T-0605, cad/parts/_head_tube.py, lanes/cad/tube_ways.py -->
 
 Parts for this chapter: 1 large cable chain, 1 small cable chain, 1 motor cable, 1 air tube, 11 cable ties, wire labels, polyimide tape. Tools: scissors, steel ruler, calipers, fine marker.
 
@@ -2675,6 +2675,27 @@ the cables go this way:
 
 `W11`, `W12` and `W13` are already screwed on at their switches (steps 14.9, 12.12 and 13.5): take their three coils off the beam and unroll them.
 
+**Tube or silicone link at the head.** The air tube's bow at the pick head must not press the cup too hard onto the cards. Bench test
+B-002 decides what the bow is made of: its step 18 weighs the head's push (mark TH-P10: 30 to 80 g when the switch trips, at most 150 g at
+the end of the travel). If the head passes with the 4 mm tube, or you have no result, build step 16.3 as it is written. If it passes only
+with the **silicone link**, a short piece of soft tube on a barb fitting, do these four steps in place of step 16.3. If it passes with
+neither, stop and do what B-002 says. The printed pieces are the same for both
+`[derived from assumed: by calculation only the link passes, finding T-0600; settled by B-002]`.
+
+1. Take the push-in fitting (S-012) out of the plunger's right side, if it is in. Turn the barb fitting (S-092) into that port by hand until
+   its seal meets the plastic, and a sixth of a turn more, no further: the thread is plastic. If you took the head from the pick rig with
+   the barb in it, leave it.
+2. Cut 45.5 mm of the silicone tube (S-013), both ends square. Push one end over the barb, up to the fitting's six-sided part.
+3. Cut both ends of the air tube (S-011, 2.1 m) square. Mark it 6 mm from one end, and push that end 5 mm into the free end of the silicone:
+   1 mm stays bare before the mark.
+4. Lead the silicone in one free bow to the right, up and to the rear. Press the air tube from above into the clip, on top of the guide at
+   the head's right rear corner, with the mark at the clip's lower front end. Keep the two wires of `W13` on the side toward the beam.
+
+Make step 16.3's check: the plunger falls by itself five times, nothing rubs and nothing has a kink. Here a light pull must move neither the
+silicone on the barb, nor the air tube in the silicone, nor the air tube in the clip. If the plunger does not come down all the way, look
+whether the mark stands at the clip's front end and the silicone is 45.5 mm long; if not, set the mark again or cut a new piece. In step 16.4
+measure the 530 mm from the barb fitting's six-sided part. Where step 16.7 sends you back to step 16.3, put the mark back at the clip's front end.
+
 ### Step 16.1 · Take the two chains down to 30 and 13 links
 
 - **Parts:** 1 × large cable chain (S-039), 1 × small cable chain (S-083)
@@ -2700,7 +2721,7 @@ the cables go this way:
 - **Parts:** 1 × air tube (S-011, 2.1 m cut from the roll)
 - **Tools:** scissors, steel ruler, fine marker
 - **Picture:** required (from the front right: the tube out of the fitting to the right, in one free bow up and to the rear, into the clip on top of the guide, and on over the beam; the two wires on the clip's side toward the beam; the mark at the clip's front end) — `img/A-16.3.png`, not rendered yet
-- **Way round:** Turn the lift up by its coupler until your hand fits under the head. Cut both ends of the tube square, and make sure that they are still round. Mark the tube 56 mm from one end, and push that end into the fitting at the head's right side until it stops. The clip is the open channel on top of the guide, at the head's right rear corner. The tube goes there in one free bow, to the right, up and to the rear, and on past the clip to the left over the beam. **A bow that is too short holds the plunger up, so its length is set by feel.** You do not see the plunger hang at the top: it comes down, but stops a fraction of a millimetre too high. The sign is this: pull it down by a peel post, lightly, and let go; if it springs up again, the bow holds it. Lay the tube on top of the clip with the mark at the clip's front end, and hold it there with a fingertip. Draw it back a little at a time, and pull the post after each time, until the plunger just begins to spring up. From there, give 0.5 mm back: the mark should now stand within about a millimetre of the clip's front end `[derived from assumed: 42.7 mm of free bow by calculation, findings T-0586 and T-0588; settled by B-002]`. Keep the two wires of `W13` on the side toward the beam.
+- **Way round:** Turn the lift up by its coupler until your hand fits under the head. Cut both ends of the tube square, and make sure that they are still round. If B-002 chose the silicone link, do the four steps before step 16.1 in place of this one. Mark the tube 53 mm from one end, and push that end into the fitting at the head's right side until it stops. The clip is the open channel on top of the guide, at the head's right rear corner. Its floor slopes down at the front end, toward the fitting, and the tube follows it. The tube goes there in one free bow, to the right, up and to the rear, and on past the clip to the left over the beam. **A bow that is too short holds the plunger up, so its length is set by feel.** You do not see the plunger hang at the top: it comes down, but stops a fraction of a millimetre too high. The sign is this: pull it down by a peel post, lightly, and let go; if it springs up again, the bow holds it. Lay the tube on top of the clip with the mark at the clip's front end, and hold it there with a fingertip. Draw it back a little at a time, and pull the post after each time, until the plunger just begins to spring up. From there, give 0.5 mm back, and do not leave this out: a shorter bow also bends more tightly than the tube's maker allows. The mark should now stand within about a millimetre of the clip's front end `[derived from assumed: 40.0 mm of free bow by calculation, findings T-0600 and T-0605; settled by B-002]`. Keep the two wires of `W13` on the side toward the beam.
 - **Do:** With the bow set, press the tube from above into the clip until it lies on the channel's floor.
 - **Check:** Push the cup up as far as it goes and let it go, five times. Each time the plunger falls by itself, with no help, until it rests in the cage: a light pull down on a peel post brings it no lower, and it does not spring up when you let go. The bow touches neither the cage nor the belt and has no kink. Pull lightly at the fitting and behind the clip: the tube does not slide.
 - **If not:** If the plunger springs up after the pull, or stays higher still, the bow is too short: lift the tube out of the clip, give it 0.5 mm more and press it in again. Give no more than it needs, because a longer bow presses the cup harder onto the cards. If the tube comes out of the fitting, press the fitting's collar in, pull the tube out, cut its end square, mark it again and push it in further. If it does not stay in the clip, clean strings of plastic out of the channel; if that does not help, print a new mount plate `[assumed remedy; no clip has been printed; settled by B-002]`.

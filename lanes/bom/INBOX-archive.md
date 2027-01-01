@@ -141,3 +141,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0385: T-0284's row for Molex 2181130204 gives steps 1.2 and 18.11 their ID; → see `lanes/docs/findings/T-0385.md`
 - from T-0391: three 3 × 5 × 0.5 mm stainless shims (uxcell 100 pack, $9.49); → see `lanes/mech/findings/T-0391.md`
 - from T-0392: F-003 gains 2 (cage; → see `lanes/cad/findings/T-0392.md`
+- from T-0399: S-076 is used 5 times for the valve and tee, not 4, and once more for the USB cable (pack of 100); → see `lanes/docs/findings/T-0399.md`
