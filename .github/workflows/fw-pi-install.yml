@@ -14,6 +14,10 @@ on:
     branches: [main]
     paths: ["release/firmware/**", "simulation/klipper/config/**", "simulation/klipper/smoke.gcode", "release/guide/SETUP.md", ".github/workflows/fw-pi-install.yml"]
   workflow_dispatch:
+    inputs:
+      repeat:
+        description: "Also run part 8a of test-install.sh this many times (T-0553); empty: not at all"
+        default: ""
 permissions:
   contents: read
 jobs:
@@ -104,6 +108,11 @@ jobs:
           docker exec pi chown -R pi:pi /home/pi/magic-slot
       - name: install.sh, first run, as pi
         run: docker exec -u pi -w /home/pi -e HOME=/home/pi pi bash -c 'time magic-slot/release/firmware/install.sh'
+      - name: Part 8a again and again (only when asked for by hand)
+        if: inputs.repeat != ''
+        env:
+          REPEAT: ${{ inputs.repeat }}
+        run: docker exec pi bash /home/pi/magic-slot/release/firmware/test-install.sh repeat "$REPEAT"
       - name: Second run, then HOME through Moonraker to a simulated board, the index and the guide pages
         run: docker exec pi bash /home/pi/magic-slot/release/firmware/test-install.sh
       - name: No network, installed machine, started again without one (T-0212, T-0213)
