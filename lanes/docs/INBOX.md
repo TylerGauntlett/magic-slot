@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0425: the manual's step on emptying the retrieved tray may say that a card nobody asked for, if one came along, is listed under "No deck" → see `lanes/app/findings/T-0425.md`
 - from T-0431: the manual's open mark "A pocket the machine no longer trusts" can use ICD-04 2b's "When a card may be fed in again"; → see `lanes/app/findings/T-0431.md`
 - from T-0491: the job card and "What it has done" name the camera, the wall or the bin that is calibrated, and the column that is emptied → see `lanes/app/findings/T-0491.md`
 - from T-0497: `USER_MANUAL.md` steps 8.1 and the opening of "A card is loose inside" changed, no step renumbered; → see `lanes/app/findings/T-0497.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0576: the same for "Expect about 10 minutes with two columns, 16 with three and 22 with four" in `SETUP.md` and `USER_MANUAL.md` → see `lanes/qa/findings/T-0576.md`
 - from T-0606: T-0605's four steps and B-002's say the same; → see `lanes/qa/findings/T-0606.md`
 - from T-0570: `ASSEMBLY.md` has a new tools row, two reworded `OPEN`s (the screen, now at the start of chapter 18; → see `lanes/qa/findings/T-0570.md`
+- from T-0583: renumbering the user manual's chapters 8, 19 or 21, or rewording "The retriever stands half out of the lift tower", "A sensor's plug at the Pi", or the titles of 19 and 21, turns `guide pages` red until the app, the wireframes, ICD-04 and… → see `lanes/app/findings/T-0583.md`
