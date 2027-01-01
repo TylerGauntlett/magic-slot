@@ -255,8 +255,8 @@ about $600**. The filament is in it since T-0469.
 | Two reed sensors, S-042 | $19.26 (2 at $9.629, the order's two spares: the one order already holds a fourth column's pair) | $22.06 (two at $11.03, the price for one) | `[verified: DigiKey, 2026-12-10]` |
 | 2.70 m of 28 AWG cover-loop wire, S-077 | $0.98 (of a 27.4 m spool) | $9.95 (a spool) | `[verified price; derived length: ICD-02 section 6]` |
 | One plug lead for the joint frame's foot, S-084 | $3.18 (the one order's spare is this one) | $3.18 | `[verified: DigiKey US, 2026-12-25, on the four-pin sister's page]` |
-| Printed: 2 bins, a base, a lid, a back cover, 2 windows, 3 clips, 4 keepers, the joint frame (the post, P-031, and its strut, P-033), the back reed's holder, about 1.16 kg of PLA | $28.89 | $49.98 (two spools) | `[derived: cad/sliced.json, a slicer's grams]` |
-| **Total** | **$82.64** | **$131.16** | `[derived: build_bom.py addon_kit()]` |
+| Printed: 2 bins, a base, a lid, a back cover, 2 windows, 3 clips, 4 keepers, the joint frame (the post, P-031, and its strut, P-033), the back reed's holder, about 1.16 kg of PLA | $28.91 | $49.98 (two spools) | `[derived: cad/sliced.json, a slicer's grams]` |
+| **Total** | **$82.66** | **$131.16** | `[derived: build_bom.py addon_kit()]` |
 | Not in it | four heat-shrink sleeves and the tape for four joints (the order's S-080 pack and S-085 roll have them over) (an add-on column has no tray: T-0192) | | |
 
 **Why a total with named gaps:** the project rule is that prices are looked up, not recalled. The total covers
@@ -326,7 +326,7 @@ The "bench subset" ($1,003.91, 54 lines) is a third thing: every line a bench pa
 | --- | --- |
 | Each register row has a price, link and stock note read on its stated date | Read on the seller's page through fetch agents or the `bom-prices` workflow; a price was kept only when it was read in the page (findings T-0022, T-0102) |
 | The CSV and the order page always match the register | `build_bom.py --check` in `.github/workflows/bom.yml` on every change to the register, the order pages or the assembly guide; tests in `lanes/bom/test_build_bom.py` |
-| The totals: machine $1,573.27, the one order $1,787.48 (needed $1,620.43), bench subset $1,347.37 (65 lines), add-on column $82.64 / $131.16 | `python3 lanes/bom/build_bom.py`, run after T-0600 on 2027-01-01 |
+| The totals: machine $1,573.27, the one order $1,787.48 (needed $1,620.43), bench subset $1,347.37 (65 lines), add-on column $82.66 / $131.16 | `python3 lanes/bom/build_bom.py`, run after T-0600 on 2027-01-01 (the column after T-0572) |
 | Zoro has its lines in stock | **Not shown.** Its pages show no stock; the order page lists it under "Re-read before ordering" |
 | The fitting S-012 holds vacuum; the jack S-033 has a 2.5 mm pin | `[assumed]` from the listings; substitutes with stated ratings are in the rows |
 | Shipping of about $290 | `[assumed]`; seven sellers' free-shipping lines were read (T-0214), the rest appear only in the cart |
@@ -362,6 +362,6 @@ The "bench subset" ($1,003.91, 54 lines) is a third thing: every line a bench pa
 | Zoro stock, SparkFun backorder flags, S-024 "Unavailable", S-020 "On Demand", S-023 end-of-life | A re-read at the order point, then you, in the cart | Whether those lines need their substitute | Substitutes are named in the rows; listed under "Re-read before ordering" |
 | Which camera and which splitter stay in the machine | B-001; B-002 step 1 (measure the pump's ports) | Which alternates become spares | Both are in the order |
 | Contents of the Freenove kit you own | A look in the box, or its parts list | Whether the optional wire set and a 5 V bench source are already covered | `[assumed]` yes |
-| How many spools of PLA (S-086) | Weighing the first storage bin printed: over 346 g means a seventh spool | $24.99 a spool | Six, for 4.8 kg by a slicer, 5.3 with a tenth for waste `[derived: cad/sliced.json; the tenth assumed]` |
+| How many spools of PLA (S-086) | Weighing the first storage bin printed: over 345 g means a seventh spool | $24.99 a spool | Six, for 4.8 kg by a slicer, 5.3 with a tenth for waste `[derived: cad/sliced.json; the tenth assumed]` |
 
 This lane needs no bench test of its own.

@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0399: S-076 is used 5 times for the valve and tee, not 4, and once more for the USB cable (pack of 100); → see `lanes/docs/findings/T-0399.md`
 - from T-0400: S-068 eight pieces, was seven ($1.45 each, register price of 2026-12-10); → see `lanes/elec/findings/T-0400.md`
 - from T-0301: `human/orders/order-03-one-order.md` was regenerated because it copies the guide's tool table. → see `lanes/docs/findings/T-0301.md`
 - from T-0406: S-039's chain is closed and dear; → see `lanes/cad/findings/T-0406.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0588: S-076's number stands (53). → see `lanes/docs/findings/T-0588.md`
 - from T-0600: new row S-092, $6.70, `bench only`, marked as an alternate like S-091. → see `lanes/cad/findings/T-0600.md`
 - from T-0568: the black spools reach while the first bin weighs at most 346 g, for 4.8 kg printed and 5.3 with waste. → see `lanes/cad/findings/T-0568.md`
+- from T-0572: `lanes/bom/RECORD.md` says "over 346 g means a seventh spool" (345 now), $28.89 of PLA in the add-on column ($28.91) and $82.64 for the column ($82.66); **Done at review.** → see `lanes/cad/findings/T-0572.md`

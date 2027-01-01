@@ -403,6 +403,8 @@ is in [`human/calls/CALLS.md`](calls/CALLS.md).
 | **C-2721** | What to do if a thin bar on the first frame does not print (T-0574) | Print that frame once more with a brim (about 40 min) before changing the drawing | Redraw the bars thicker at once, which leaves less room for the wires behind them | None; one line in step 4.13 |
 | **C-2722** | When the plug is tried in the real pocket (T-0574) | On the first frame, with the spare lead, before the other two frames are printed | Print all three together and find out while building | None; the step can be skipped |
 | **C-2723** | `SETUP.md`, a copy the task did not name (T-0576) | Held as well: the same sentence as the manual's, so a new search would have left the two guides apart | Only the three pages named | Delete one entry |
+| **C-2724** | Whether to correct the three figures in bom's report and the "not sliced" line of B-006 here (T-0572) | Left to their lanes, named above: they are outside this task's files and nothing that is bought or printed depends on them (the reviewer then corrected both pages before the merge) | Edit both pages in this pull request | A few words in two files |
+| **C-2725 to C-2727** | Where the guide gives the silicone link's four steps, which tube it builds without a B-002 result (the 4 mm tube), and how the link is checked (T-0605) | See [`CALLS.md`](calls/CALLS.md) | – | A few sentences of the guide |
 
 <!-- calls:previous -->
 The run before: C-2658 to C-2702, in [`human/calls/CALLS.md`](calls/CALLS.md).
