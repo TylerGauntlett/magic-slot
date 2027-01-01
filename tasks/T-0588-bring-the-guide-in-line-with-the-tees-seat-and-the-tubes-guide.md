@@ -3,7 +3,7 @@ id: T-0588
 title: Bring the assembly guide in line with the tee's seat on the board deck and the air tube's guide at the head
 lane: docs
 phase: F1
-status: claimed
+status: review
 priority: 2
 model: opus
 depends_on: [T-0558, T-0581, T-0586, T-0587]
@@ -23,12 +23,12 @@ T-0558 changed two printed pieces and the guide still describes the old ones. St
 
 ## Acceptance criteria
 
-- [ ] Step 4.2 and the parts table: the tee stands in its seat, third mouth up, one tie over each arm through four slots, both ties in their grooves under the deck; picture, check and "If not" follow.
-- [ ] Step 14.8 leads `W13`'s wires out at the cage's rear, round the head and up through the guide, clear of the home switch of step 14.9.
-- [ ] Steps 16.3 and 16.7 (or a new step at the end of the chapter's order that renumbers nothing): the tube pressed from above into the guide's clip (no tie there, T-0586), its free length set the way T-0586's finding says, the loop's fixed side left and moving side right, `W13` along the tube. A check says how the builder sees that the plunger still falls by itself.
-- [ ] Step 16.4's free length above the chain's lift end: about 530 mm for the tube and 570 mm for `W13`, not 450 for both (`lanes/elec/findings/T-0587.md`, Impacts), read again from `cable_runs.py` if the head has changed since.
-- [ ] Every tie, part and tool count of the changed chapters is right, and the number of S-076 the register's row counts agrees or is routed to bom.
-- [ ] `guide pages`, `release checks`, `board` pass. Finding with evidence tags, Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
+- [x] Step 4.2 and the parts table: the tee stands in its seat, third mouth up, one tie over each arm through four slots, both ties in their grooves under the deck; picture, check and "If not" follow.
+- [x] Step 14.8 leads `W13`'s wires out at the cage's rear, round the head and up through the guide, clear of the home switch of step 14.9.
+- [x] Steps 16.3 and 16.7 (or a new step at the end of the chapter's order that renumbers nothing): the tube pressed from above into the guide's clip (no tie there, T-0586), its free length set the way T-0586's finding says, the loop's fixed side left and moving side right, `W13` along the tube. A check says how the builder sees that the plunger still falls by itself.
+- [x] Step 16.4's free length above the chain's lift end: about 530 mm for the tube and 570 mm for `W13`, not 450 for both (`lanes/elec/findings/T-0587.md`, Impacts), read again from `cable_runs.py` if the head has changed since.
+- [x] Every tie, part and tool count of the changed chapters is right, and the number of S-076 the register's row counts agrees or is routed to bom.
+- [x] `guide pages`, `release checks`, `board` pass. Finding with evidence tags, Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
 
 ## Out of scope
 
