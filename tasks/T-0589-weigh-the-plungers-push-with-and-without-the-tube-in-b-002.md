@@ -3,13 +3,13 @@ id: T-0589
 title: Have B-002 weigh the plunger's push with and without the air tube in the clip at the head
 lane: qa
 phase: F1
-status: todo
+status: done
 priority: 2
 model: opus
 depends_on: [T-0558, T-0586, T-0594]
 needs: none
 outputs: [human/bench/B-002-pick-rig.md, lanes/qa/findings/T-0589.md]
-claimed_by:
+claimed_by: R-20270101-0431-worker-T-0589
 ---
 
 ## Goal
@@ -23,12 +23,12 @@ The push of the tube's bow on the plunger is a calculation with an assumed stiff
 
 ## Acceptance criteria
 
-- [ ] Step 18 reads the scale at the trip and at full travel twice: with no tube in the fitting, and with the tube in the clip of the mount plate's guide at the length the finding gives. The results table has a row for each, with a pass mark.
-- [ ] The page says what a fail of the second reading alone means (the bow, not the spring), and which task takes it.
-- [ ] It says how the tube is set in the clip on the hand rig, where there is no beam, and refuses a `pick_head_mount` without the clip (no guide, or T-0558's guide with a tie) where it refuses the older heads.
-- [ ] `bom`, `release checks`, `board` pass. Finding with evidence tags, Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
-- [ ] It names what the calculation expects, 106 g and 229 g with the tube against 76 g and 98 g without (T-0586): the second reading is likely to fail. If T-0594 found that a silicone link fits, the page tries it in the same step, with the pump on, and reads whether it flattens.
-- [ ] After the 100 picks the page reads whether the clip still holds the tube.
+- [x] Step 18 reads the scale at the trip and at full travel twice: with no tube in the fitting, and with the tube in the clip of the mount plate's guide at the length the finding gives. The results table has a row for each, with a pass mark.
+- [x] The page says what a fail of the second reading alone means (the bow, not the spring), and which task takes it.
+- [x] It says how the tube is set in the clip on the hand rig, where there is no beam, and refuses a `pick_head_mount` without the clip (no guide, or T-0558's guide with a tie) where it refuses the older heads.
+- [x] `bom`, `release checks`, `board` pass. Finding with evidence tags, Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
+- [x] It names what the calculation expects, 106 g and 229 g with the tube against 76 g and 98 g without (T-0586): the second reading is likely to fail. If T-0594 found that a silicone link fits, the page tries it in the same step, with the pump on, and reads whether it flattens.
+- [x] After the 100 picks the page reads whether the clip still holds the tube.
 
 ## Out of scope
 

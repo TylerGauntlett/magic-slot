@@ -234,3 +234,5 @@ Older entries, oldest first. Agents do not read this file.
 - (proposed) from T-0394: put the assumed tags back where the figures are used, each with what settles it, and bring STYLE.md to the rule; not beside T-0419, T-0442, T-0477 → see `lanes/qa/findings/T-0394.md`
 - from T-0397: the manual's steps 8.8 to 8.10 look for a loose card along the pocket walls and the trough. → see `lanes/sim/findings/T-0397.md`
 - from T-0398: nothing to change: the loose-card and open-tray prompts are the ones the manual describes; → see `lanes/app/findings/T-0398.md`
+- from T-0419: T-0442: chapter 14 has 12 steps, so the reach's switch needs a joined step or another place; → see `lanes/docs/findings/T-0419.md`
+- from T-0454: nothing to write yet; → see `lanes/app/findings/T-0454.md`

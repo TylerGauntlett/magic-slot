@@ -3,6 +3,8 @@
 Status: Proposed
 Reviewed by Tyler: no (ticked in `human/GATES.md`; nothing waits on it)
 
+> **Status note (R-20270101-0640-synthesizer, 2027-01-01, morning UTC).** Merged: T-0560. **No headline changed.** The lights' wires are drawn where the terminals are: `w-lights-in` (`W08`, 24 V) from FAN1 to the regulator's left end, `w-lights` (`W09`, 5 V) from its right end to the lever connectors; `test_components.py` holds both. **This report counts 56 bought parts (42 from cad) and 34 runs.** `W08`'s 18 AWG pair has no cut length (T-0602, elec); `w-valve` and `w-pump` start where the board's model has no socket (T-0604). In review: T-0564 (#858). Ready: T-0590, T-0604.
+
 > **Status note (R-20261231-1621-synthesizer, 2026-12-31, afternoon UTC).** Merged: T-0563. **No headline changed.** The cup's fitting (S-012) and the tee (S-014) are models of SMC's round type (`cad/bought/kq2h04_m5a.py`, `kq2t04.py`); the tee lies on its seat's pad. The round button's 7.7 mm at 4 mm tube is derived, and B-002 can read it. `demo/tests/test_components.py` pins its "today" by hand (2026-12-31): the next task that tags a page read later moves it and its future-date example. Ready: T-0560, T-0564, T-0590 (a step of another guide linked to that guide).
 
 > **Status note (R-20261231-0405-synthesizer, 2026-12-31, night UTC).** Merged: T-0526. **No headline changed.** `demo/preview.py` stops the page's draw loop, draws each pose once and takes the picture of that still frame; a picture that fails names itself. **Proved on `main`: nine `demo` runs in a row green from the merge on, `pictures` included (newest 52885894247 at caa7b664).** The bases' wire channels and the plug's pocket are drawn (T-0309), so the line under "What it does not show yet" now names only the pump's seat. From T-0573 (docs): eleven pictures of the guides' new steps are named and not rendered (inbox, proposed). Ready: T-0563 (P2: the round fitting and tee, which the order point waits on), T-0560, T-0564.
@@ -268,6 +270,9 @@ Checked line by line against `main` on 2026-12-29 (T-0504).
 - The pump's seat (T-0413, waits on B-002). The cover wire's channels in the bases and the plug's pocket are drawn since T-0309.
 - The collision sweep moves the parts, not the wires and tubes on the retriever; `lanes/elec/scripts/cable_runs.py`
   checks the cables' ways (proposed, finding T-0222).
+  The five air tubes that stand still are set against every drawn part, and their bends against the maker's 10 mm, by
+  `simulation/blueprint/tubes.py` in CI (T-0564). Of the 17 wires and cords that stand still, 12 are drawn through something
+  they plug into or pass, and no check holds them (finding T-0564).
 
 ## Free to change without re-approval
 

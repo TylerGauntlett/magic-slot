@@ -1,0 +1,100 @@
+"""The air tubes that stand still (T-0564): the machine as drawn passes, and a tube through a wall or bent too tight turns the check red.
+
+    python3 -m pytest simulation/blueprint/test_tubes.py -q      (needs build123d: cad/requirements.txt)
+"""
+import copy
+import math
+import sys
+from pathlib import Path
+
+import pytest
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import collide as C      # noqa: E402
+import tubes as T        # noqa: E402
+
+
+@pytest.fixture()
+def paths():
+    return copy.deepcopy(C.placed_components()["paths"])
+
+
+def _run(paths, ident):
+    return next(p for p in paths if p["id"] == ident)
+
+
+def test_the_machine_as_drawn_passes_and_names_the_tubes_it_does_not_check():
+    a = T.check(C)
+    assert not T.bad(a), T.report(a)
+    assert set(a["checked"]) == {"t-pump-sleeve", "t-pump-valve", "t-valve-tee", "t-tee-sensor", "t-tee-loop"}
+    assert set(a["not_checked"]) == set(T.ELSEWHERE)
+    text = "\n".join(T.report(a))
+    assert "0 crossings" in text and all(f"not checked here: {i}" in text for i in T.ELSEWHERE)
+
+
+def test_a_tube_through_a_printed_rib_is_named(paths):
+    """The valve's outlet tube 7 mm beside the opening T-0562 made for it runs through the board deck's rib, as it did before."""
+    run = _run(paths, "t-valve-tee")
+    run["points_mm"] = [[x, y - 7.0, z] for x, y, z in run["points_mm"]]
+    a = T.check(C, paths)
+    assert T.bad(a) and {"t-valve-tee"} == {h["tube"] for h in a["crossings"]}
+    assert "deck_board" in {h["meets"] for h in a["crossings"]} and "t-valve-tee runs through deck_board" in "\n".join(T.report(a))
+
+
+def test_a_tubes_own_mouth_is_no_licence_to_run_through_the_part(paths):
+    """`connects_to` lets an end stand at its mouth, not the tube go through the fitting."""
+    run = _run(paths, "t-valve-tee")
+    run["points_mm"] = [run["points_mm"][0], [375.0, 111, -42]]
+    assert "tee: body" in {h["meets"] for h in T.check(C, paths)["crossings"]}
+
+
+def test_a_bend_under_the_makers_radius_is_red(paths):
+    """The dead leg to the sensor as it was drawn until T-0564: corners, each one point."""
+    _run(paths, "t-tee-sensor")["points_mm"] = [[372.5, 111, -26.7], [372.5, 111, -20], [364, 104, -11], [342, 92, -11], [290, 90, -11], [276, 88, -20], [216, 88, -20],
+                                                [200, 92, -20], [176, 104, -20], [164.5, 107.5, -24], [162.5, 107.5, -36.5]]
+    (got,) = [b for b in T.bends(T.fixed(paths)) if not b["ok"]]
+    assert got["tube"] == "t-tee-sensor" and got["least_mm"] < 5 and got["allowed_mm"] == 10.0 and got["tag"].startswith("[verified: https://")
+
+
+def test_the_least_bend_of_a_drawn_line():
+    arc = lambda r, step: [(0, -30, 0)] + [(r - r * math.cos(math.radians(a)), r * math.sin(math.radians(a)), 0) for a in range(0, 91, step)] + [(30 + r, r, 0)]   # noqa: E731
+    for r in (8.0, 10.6, 30.0):
+        for step in (5, 10, 15):
+            assert 0.98 * r <= T.least_bend(arc(r, step)) <= 1.02 * r, (r, step)
+    assert T.least_bend([(0, 0, 0), (50, 0, 0), (90, 0, 0)]) == math.inf
+    assert T.least_bend([(0, 0, 0), (200, 0, 0), (200, 200, 0)]) < 2          # a square corner fails however long its sides are
+    assert T.least_bend([(0, 0, 0), (50, 0, 0), (0, 0, 0)]) < 0.01            # and so does a run that turns back on itself
+
+
+def test_the_radius_is_read_from_the_one_line_that_states_it():
+    import _head_tube
+    mm, tag = T.radius("S-011")
+    assert mm == _head_tube.BEND and tag.startswith("[verified: ")
+    assert T.radius("S-013") is None
+
+
+def test_a_bent_tube_nobody_read_a_radius_for_is_red(paths):
+    run = _run(paths, "t-pump-sleeve")
+    run["points_mm"] = [*run["points_mm"], [280.0, 110.0, -38.5]]
+    assert [b["tube"] for b in T.bends(T.fixed(paths)) if not b["ok"]] == ["t-pump-sleeve"]
+
+
+def test_a_new_tube_is_checked_or_named_and_an_entry_goes_with_its_reason(paths, monkeypatch):
+    monkeypatch.setattr(T, "crossings", lambda *_: [])                        # only the lists are asked here
+    extra = {**copy.deepcopy(_run(paths, "t-valve-tee")), "id": "t-new", "rides": "lift"}
+    a = T.check(C, paths + [extra])
+    assert a["unnamed"] == ["t-new"] and a["stale"] == ["t-pump-sleeve / pump: body"] and T.bad(a)
+    assert "w-loop-mast" in T.check(C, [p for p in paths if p["id"] != "w-loop-mast"])["stale"]
+
+
+def test_the_solid_is_the_tube_and_ends_where_the_run_does():
+    from as_bought import _box
+    s = T.solid([(0, 0, 0), (20, 0, 0), (20.5, 0, 0.02)], 4.0)               # a joint 0.5 mm before the end: a ball there would stand out 1.5 mm
+    assert _box(s)[1] == pytest.approx(20.5, abs=0.1) and s.volume == pytest.approx(math.pi * 4 * 20.5, rel=0.01)
+
+
+def test_a_run_that_makes_no_sound_solid_is_an_error_and_not_a_pass(monkeypatch):
+    import build123d
+    monkeypatch.setattr(build123d.Shape, "is_valid", property(lambda _: False))
+    with pytest.raises(ValueError, match="sound solid"):
+        T.solid([(0, 0, 0), (20, 0, 0)], 4.0)

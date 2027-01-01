@@ -2,8 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0455: TH-R1a and TH-R1b are now enforced in CI on the `real-images` photos too, in all five scenarios, on the sample index (not the full-size one). → see `lanes/vision/findings/T-0455.md`
-- from T-0462: at the first build, open and close column 2 once before the setup guide, while nothing depends on it → see `lanes/docs/findings/T-0462.md`
 - from T-0473: OP-9 is read by script now, tools included: a guide step with a tool in no list turns it "not met" by name. → see `lanes/cad/findings/T-0473.md`
 - from T-0474: B-001 has step 7f and row A14, record only, no `TH-` number. → see `lanes/vision/findings/T-0474.md`
 - from T-0477: for T-0481's first-build page: does the dry coat leave clamping force at 0.06 N m on the two M3 screws, and does the nut of step 3.12 stay up while the stiff screw catches → see `lanes/docs/findings/T-0477.md`
@@ -62,3 +60,5 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0592: TH-J2t quotes 43 MPa a blow instead of 30; → see `lanes/mech/findings/T-0592.md`
 - from T-0594: T-0589 can try a link on the scale, but not in a pocket. → see `lanes/cad/findings/T-0594.md`
 - from T-0553: a red `fw-pi-install` with "index.lock" in it is a fault again, also in the order point's reading (OP-10); → see `lanes/fw/findings/T-0553.md`
+- from T-0588: T-0589 can use the sign above for the tube on the hand rig: pull a peel post down and let go, and a mark 56 mm from the tube's end. → see `lanes/docs/findings/T-0588.md`
+- from T-0566: B-002 step 1 can name what to expect: both ports 4 mm across, 9 apart, `IN` at the edge, round underneath. → see `lanes/cad/findings/T-0566.md`

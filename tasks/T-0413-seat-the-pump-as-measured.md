@@ -21,6 +21,8 @@ sizes allow before the order, the valve's screws included; this task does what o
 
 - `lanes/docs/findings/T-0399.md`, Evidence (the pump's row) and Impacts (cad); `release/guide/ASSEMBLY.md` steps 4.2 and 4.5
 - `PUMP_FEET`, `STRAPS` in `cad/parts/bin_shell.py`; B-002 step 1's measurements of pump and valve
+- **T-0566 (2027-01-01) has read the maker's drawing:** the pump is round from end to end, no flat under it (motor φ24, 19 long; head φ27; ports φ4, 9 apart). `PUMP_FEET` and `foot_pad()` carry it so since then; `PUMP_UP` is 6.0 because the suction port
+  must stay in line with its tube (0.5 mm over the deck's rib). What is left here: the measured pump against those sizes, whether the feet's adhesive holds on a round side, and the shaking.
 - B-006's prints: a change to `bin_base_board` makes an earlier print stale
 
 ## Acceptance criteria
