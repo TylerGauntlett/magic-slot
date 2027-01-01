@@ -3,7 +3,7 @@ id: T-0606
 title: Bring B-002 step 18 to the head with the sloped clip and its barb link, once T-0600 is merged
 lane: qa
 phase: F1
-status: claimed
+status: review
 priority: 2
 model: opus
 depends_on: [T-0589, T-0600]
