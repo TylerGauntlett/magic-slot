@@ -3,13 +3,13 @@ id: T-0553
 title: Keep the Pi install test's refusal step from meeting a git lock, so the order point's reading is not red by accident
 lane: fw
 phase: F1
-status: todo
+status: claimed
 priority: 3
 model: opus
 depends_on: []
 needs: none
 outputs: [release/firmware/test-install.sh, .github/workflows/fw-pi-install.yml, lanes/fw/findings/T-0553.md]
-claimed_by:
+claimed_by: R-20270101-0126-worker-T-0553
 ---
 
 ## Goal
