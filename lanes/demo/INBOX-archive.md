@@ -164,3 +164,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0437: `demo.yml`'s `build` may take 35 min (was 20): run 51708749655 was cancelled at 20, in the tests, with nothing failed, and run 51715701075 took 28 min, 25 of them tests; → see `lanes/demo/findings/T-0437.md`
 - from T-0424: pictures `A-14.*` to `A-22.*` are `A-16.*` to `A-24.*`; → see `lanes/docs/findings/T-0424.md`
 - from T-0214: `demo/components.json`'s `reach-idler` note says register row S-053 is VXB's F623ZZ; → see `lanes/bom/findings/T-0214.md`
+- from T-0443: T-0444 follows `WAY`, `LIFT_WAY`, `TO_HOMES` and `TO_REACH_MOTOR`; → see `lanes/cad/findings/T-0443.md`

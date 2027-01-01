@@ -3,7 +3,7 @@ id: T-0613
 title: Write the assembly steps that fit the machine's screen
 lane: docs
 phase: F1
-status: review
+status: done
 priority: 2
 model: opus
 depends_on: [T-0570]
@@ -26,11 +26,11 @@ The assembly guide has no step for the screen (S-043), its frame, its flat cable
 
 ## Acceptance criteria
 
-- [ ] Steps in `STYLE.md`'s format fit the display in its frame, the frame on the tower, the flat cable and the power plug, each naming its parts by ID and its way round. The `OPEN` is gone.
-- [ ] The parts table's row for `screen_frame` names its chapter, and each changed chapter's parts list equals the sum of its steps.
-- [ ] No pointer to a renumbered step is left behind (`grep` for each, listed in the finding).
-- [ ] `guide pages`, `release checks`, `bom`, `demo` and `board` pass.
-- [ ] Finding with evidence tags, Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
+- [x] Steps in `STYLE.md`'s format fit the display in its frame, the frame on the tower, the flat cable and the power plug, each naming its parts by ID and its way round. The `OPEN` is gone.
+- [x] The parts table's row for `screen_frame` names its chapter, and each changed chapter's parts list equals the sum of its steps.
+- [x] No pointer to a renumbered step is left behind (`grep` for each, listed in the finding).
+- [x] `guide pages`, `release checks`, `bom`, `demo` and `board` pass.
+- [x] Finding with evidence tags, Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
 
 ## Out of scope
 

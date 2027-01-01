@@ -219,3 +219,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0250: `cad` now also runs when `lanes/elec/scripts/cable_runs.py` changes, because `test_cover_sensors.py` loads it → see `lanes/sys/findings/T-0250.md`
 - from T-0452: OP-8 and OP-4 also need the register row in the `model` block of 12 bought parts that T-0453 does not name (listed above); → see `lanes/qa/findings/T-0452.md`
 - from T-0300: nothing holds the USB cable's two plugs; → see `lanes/elec/findings/T-0300.md`
+- from T-0464: T-0465 draws the bridge and the 1.0 mm lead-ins. → see `lanes/mech/findings/T-0464.md`
