@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0411: TH-P17 and TH-P18 are the evidence C9 items 3 and 5 wait for. → see `lanes/qa/findings/T-0411.md`
 - from T-0418: nothing in `section_check.py` changes; → see `lanes/cad/findings/T-0418.md`
 - from T-0422: T-0417's seat for the reach's home switch is what `W11` is cut to (lugs' middle X −28.95, y 171.6, b + 8.4); → see `lanes/elec/findings/T-0422.md`
 - from T-0423: with the 10 × 10 chain redrawn, `base_layout.py`'s loop room needs 0.8 mm more at the bend at home and `CHAIN_H` 17.4 (0.6 mm under the deck, where the row asks 1.0); → see `lanes/bom/findings/T-0423.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0561: block "T-0515" counts no corner; → see `lanes/cad/findings/T-0561.md`
 - from T-0563: done here: the tee's box in `base_layout.py` is 19.4 high on a pad of 0.9, its top where it was → see `lanes/demo/findings/T-0563.md`
 - from T-0547: a change of `peel_posts.py`, `lift_tolerance.py` or of the posts in `pick_head.py` starts `service` as well as `vision real` → see `lanes/app/findings/T-0547.md`
+- from T-0589: a miss of step 18 (b) comes to you, whatever (a) says → see `lanes/qa/findings/T-0589.md`
