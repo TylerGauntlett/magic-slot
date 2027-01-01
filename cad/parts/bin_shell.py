@@ -1836,11 +1836,14 @@ TRAY_BOSS = (7.6, 5.7)        # mm the ear's round boss: diameter, height over t
                               # screw with 0.2 to spare; its thread holds in the floor's 2.3 mm [assumed design value]
 TRAY_SCREW = (3.4, 2.6, 2.5)  # mm clearance in the tray, pilot in the floor, pilot depth (0.5 mm of floor left) [assumed]
 PUMP_BODY = (27.0, 61.0)      # mm the pump across and front to back (S-007, Kamoer KVP04) [verified: https://shop12456.sfstatic.io/upload_dir/shop/slangepumper/catalogues/Kamoer-OEM-Catalogue-2025.pdf, 2026-12-29]
-PUMP_FEET = [(253.5, 16.0), (271.5, 16.0), (253.5, 67.0), (271.5, 67.0)]   # bin x, y: rubber feet, each whole under the pump's body, x 249 to 276,
-                              # y 11 to 72 (T-0541). Under a flat face they carry it; a round motor lies in the hollow between two of
-                              # them. Which end is round, and where the ports are, is [assumed] until B-002 step 1 (T-0413)
+PUMP_AT = (262.5, 41.5)       # bin x, y: its middle; the motor's end to the front, the ports to the back (T-0089)
+PUMP_ROUND = (24.0, 27.0)     # mm it is round from end to end, no flat under it: the motor in front, the head behind [verified: https://robu-prod-media.s3.ap-south-1.amazonaws.com/uploads/2021/12/kamoer-catalog-1-32-92.pdf, 2027-01-01]
+                              # printed p. 48 (T-0566, cad/bought/kvp04.py). Behind the head, from y 63, there is nothing but the two ports
+PUMP_FEET = [(253.5, 20.0), (271.5, 20.0), (253.5, 55.0), (271.5, 55.0)]   # bin x, y: rubber feet, two under the motor (y 12.5 to 31.5), two under the head
+                              # (y 31.5 to 63), each whole under its round and touching it on the plastic between the two seals. It lies between them as in a V (T-0566)
 FOOT_SEAT = (8.8, 12.4, 1.5)  # mm collar inside and outside diameter, depth: the 8 mm foot (S-072) with 0.4 a side [assumed fit]
-FOOT_PAD = 1.0                # mm of plastic under the foot in its collar: 4 mm of foot and this are the 5 mm the pump stands over the floor (RK-11)
+PUMP_UP = 5.0                 # mm the pump's lowest line over the floor (RK-11, T-0089)
+FOOT = (8.0, 4.0, 1.0)        # mm the rubber foot across and tall [verified: https://www.adafruit.com/products/550, 2026-12-11], its round-off [assumed] (cad/bought/bumper_foot.py)
 STRAPS = [((295.0, 335.0), (100.0, 122.0)), ((357.2, 387.8), (106.9, 115.1))]   # places of the valve and the tee on base 2's deck [derived: T-0089];
                               # 6 mm further back since T-0456, so that the coil below has the deck's front edge.
                               # Only the tee is tied: the valve stands in the middle of its place on two screws (T-0541). The tee's place is its own
@@ -2104,8 +2107,9 @@ def base_fit(which):
             cut.append(_cyl_z(x - W, y, SHELL - TRAY_SCREW[2], SHELL + 0.01, TRAY_SCREW[1] / 2))
         d_in, d_out, h = FOOT_SEAT
         for x, y in PUMP_FEET:
-            add.append(_cyl_z(x - W, y, SHELL, SHELL + FOOT_PAD + h, d_out / 2))
-            cut.append(_cyl_z(x - W, y, SHELL + FOOT_PAD, SHELL + FOOT_PAD + h + 0.01, d_in / 2))
+            pad = foot_pad(x, y)
+            add.append(_cyl_z(x - W, y, SHELL, SHELL + pad + h, d_out / 2))
+            cut.append(_cyl_z(x - W, y, SHELL + pad, SHELL + pad + h + 0.01, d_in / 2))
     if which == "tower":
         y, z, d = JACK
         cut.append(_cyl_x(y, z, -0.5, SHELL + 0.5, d / 2) - _jack_ribs())
@@ -2516,14 +2520,23 @@ def joint_contacts():
     return out
 
 
+def foot_pad(x, y):
+    """mm of plastic under the foot at bin x, y, so that the round-off of its top just touches the round pump (T-0566): 3.97 under the motor,
+    2.30 under the thicker head. So the pump lies level, its lowest line PUMP_UP over the floor. With a sharp-edged foot it lies 0.4 higher."""
+    r = PUMP_ROUND[0 if y < PUMP_AT[1] else 1] / 2
+    d, tall, rnd = FOOT
+    drop = math.sqrt((r + rnd) ** 2 - (abs(x - PUMP_AT[0]) - d / 2 + rnd) ** 2) - rnd        # the pump's axis over the foot's top
+    return PUMP_UP + PUMP_ROUND[1] / 2 - drop - tall
+
+
 def pump_feet():
     """The pump's four rubber feet in their collars on base 2's floor (T-0453): [(instance name, holder instance, solid)]. Each stands on
-    FOOT_PAD, so its top is at the pump's drawn underside (T-0541). T-0413 settles the feet's places once B-002 has looked at the pump."""
+    its foot_pad() (T-0566). T-0413 settles the seat once B-002 has the pump in hand."""
     import sys as _sys
     _sys.path.insert(0, str(_HERE.parent))
     from bought import bumper_foot
     foot = bumper_foot.build()
-    return [(f"pump_foot{k}", "base1", Pos(x, y, SHELL + FOOT_PAD - BASE_H) * foot) for k, (x, y) in enumerate(PUMP_FEET)]
+    return [(f"pump_foot{k}", "base1", Pos(x, y, SHELL + foot_pad(x, y) - BASE_H) * foot) for k, (x, y) in enumerate(PUMP_FEET)]
 
 
 def valve_fasteners():

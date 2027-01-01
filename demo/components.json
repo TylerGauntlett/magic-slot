@@ -1867,7 +1867,7 @@
     61,
     27
    ],
-   "size_tag": "[verified: https://shop12456.sfstatic.io/upload_dir/shop/slangepumper/catalogues/Kamoer-OEM-Catalogue-2025.pdf, 2026-12-29] p. 30: 61 x 27 x 27; its form and its ports [assumed] until B-002 (cad/bought/kvp04.py)",
+   "size_tag": "[verified: https://shop12456.sfstatic.io/upload_dir/shop/slangepumper/catalogues/Kamoer-OEM-Catalogue-2025.pdf, 2026-12-29] p. 30: 61 x 27 x 27; motor and ports as the maker's own drawing has them, the rest scaled off it (cad/bought/kvp04.py, T-0566)",
    "position_mm": [
     262.5,
     41.5,
@@ -1887,7 +1887,7 @@
    "source": "cad/parts/bin_shell.py (T-0183 draws its seat; place from lanes/mech/base_layout.py, T-0089)",
    "model": "kvp04",
    "replaced_by": null,
-   "note": "Base 2's front compartment, long side front to back, on four rubber feet standing in collars printed in the floor (T-0183). The collars follow the published 27 x 61 mm (T-0541); how its round motor sits on the feet: T-0413. Drawn with its ports to the back, the suction port on top; it is round, so it can be laid any way round (T-0536).",
+   "note": "Base 2's front compartment, long side front to back, between four rubber feet standing in collars printed in the floor: it is round from end to end, so two feet carry the motor and two the thicker head, each on a pad of its own height (T-0566). B-002 measures the pump, T-0413 corrects the seat. Drawn with its ports to the back, the suction port on top; it can be laid any way round.",
    "outside": false
   },
   {
@@ -3535,12 +3535,12 @@
     [
      262.5,
      64,
-     -38.5
+     -39.5
     ],
     [
      262.5,
      77,
-     -38.5
+     -39.5
     ]
    ],
    "closed": false,
@@ -3554,7 +3554,7 @@
    "fidelity": "concept",
    "source": "demo/components.json (placed by T-0103 on judgement)",
    "replaced_by": "B-002 (port sizes), T-0089",
-   "note": "B-002 paragraph F: a sleeve joins the 4 mm tube to a port that it does not fit. The port is [assumed] until B-002 has measured it; its length here too."
+   "note": "B-002 paragraph F: a sleeve joins the 4 mm tube to the suction port, which is a plain 4 mm spigot by the maker's drawing (T-0566, cad/bought/kvp04.py): tube and port end to end, the 3 mm silicone stretched over both. Its length is [assumed]."
   },
   {
    "id": "t-pump-valve",
@@ -3569,102 +3569,102 @@
     [
      262.5,
      73.0,
-     -38.5
+     -39.5
     ],
     [
      262.5,
      77.0,
-     -38.5
+     -39.5
     ],
     [
      262.79,
      79.46,
-     -38.5
+     -39.5
     ],
     [
      263.64,
      81.78,
-     -38.5
+     -39.5
     ],
     [
      265.01,
      83.85,
-     -38.5
+     -39.5
     ],
     [
      266.82,
      85.54,
-     -38.5
+     -39.5
     ],
     [
      268.97,
      86.76,
-     -38.5
+     -39.5
     ],
     [
      271.35,
      87.45,
-     -38.5
+     -39.5
     ],
     [
      273.71,
      88.14,
-     -38.55
+     -39.54
     ],
     [
      275.87,
      89.35,
-     -38.71
+     -39.66
     ],
     [
      277.68,
      91.02,
-     -38.97
+     -39.86
     ],
     [
      279.05,
      93.06,
-     -39.3
+     -40.1
     ],
     [
      279.91,
      95.36,
-     -39.7
+     -40.41
     ],
     [
      280.2,
      97.78,
-     -40.14
+     -40.74
     ],
     [
      280.2,
      100.58,
-     -40.66
+     -41.13
     ],
     [
      280.56,
      103.28,
-     -41.16
+     -41.51
     ],
     [
      281.62,
      105.79,
-     -41.63
+     -41.87
     ],
     [
      283.3,
      107.95,
-     -42.03
+     -42.17
     ],
     [
      285.5,
      109.6,
-     -42.34
+     -42.4
     ],
     [
      288.06,
      110.64,
-     -42.53
+     -42.55
     ],
     [
      291.0,
@@ -3683,7 +3683,7 @@
    "fidelity": "concept",
    "source": "demo/components.json (placed by T-0103 on judgement)",
    "replaced_by": "B-002 (port sizes), T-0089",
-   "note": "Until T-0555 one 5 mm silicone tube was drawn from the pump to the valve; the fitting takes a 4 mm tube only. Every bend is drawn at 10.6 mm; the tube's maker allows 10. It passes between the comb of lever connectors (to x 276 since T-0562) and the motor cables' coil (from x 286), sinks 4 mm on the way to the valve's port and goes through the opening in the deck's rib at x 285 to 287. Its room and its bends are held by lanes/mech/base_layout.py (T-0562)."
+   "note": "Until T-0555 one 5 mm silicone tube was drawn from the pump to the valve; the fitting takes a 4 mm tube only. Every bend is drawn at 10.6 mm; the tube's maker allows 10. It passes between the comb of lever connectors (to x 276 since T-0562) and the motor cables' coil (from x 286), sinks 3 mm on the way to the valve's port and goes through the opening in the deck's rib at x 285 to 287. Its room and its bends are held by lanes/mech/base_layout.py (T-0562)."
   },
   {
    "id": "t-valve-tee",

@@ -170,10 +170,26 @@ def test_the_deck_parts_stand_on_the_deck_and_the_pump_on_its_feet(decks):
         assert abs(_box(COMPONENTS[cid])[4] - (B.DECK_TOP - B.BASE_H + pad)) < 1e-6, cid
     pump = _box(COMPONENTS["pump"])
     assert (pump[1] - pump[0], pump[3] - pump[2]) == pytest.approx(B.PUMP_BODY)
-    for (x, y), (_, _, foot) in zip(B.PUMP_FEET, B.pump_feet()):
-        f = foot.bounding_box()
-        assert f.max.Z == pytest.approx(pump[4])                                     # the pump lies on the feet's tops
-        assert pump[0] <= f.min.X and f.max.X <= pump[1] and pump[2] <= f.min.Y and f.max.Y <= pump[3]    # each foot whole under it
+    assert ((pump[0] + pump[1]) / 2, (pump[2] + pump[3]) / 2) == pytest.approx(B.PUMP_AT)
+    assert pump[4] == pytest.approx(B.SHELL + B.PUMP_UP - B.BASE_H)
+
+
+def test_the_round_pump_lies_level_between_its_feet():
+    """The maker's drawing has no flat under the pump (T-0566): each foot touches its round, is whole under it, and the weight lies between them."""
+    from bought import bumper_foot, kvp04
+    assert B.PUMP_ROUND == (kvp04.MOTOR[0], kvp04.DIA) and B.PUMP_BODY == (kvp04.DIA, kvp04.LENGTH)
+    assert B.FOOT == (bumper_foot.D, bumper_foot.H, bumper_foot.ROUND)
+    at = B.Pos(*B.PUMP_AT, B.SHELL + B.PUMP_UP + kvp04.DIA / 2 - B.BASE_H)
+    pump = {k: at * v[0] for k, v in kvp04.bodies().items()}
+    ends = {"metal": (-kvp04.END + kvp04.REAR[1], kvp04.MOTOR_FACE), "body": (kvp04.MOTOR_FACE, kvp04.FACE)}
+    for k, (name, _, foot) in enumerate(B.pump_feet()):
+        on, f = ("metal", "body")[k // 2], foot.bounding_box()
+        y0, y1 = (B.PUMP_AT[1] + e for e in ends[on])
+        assert y0 <= f.min.Y and f.max.Y <= y1, f"{name} is not whole under the {on}"
+        assert all(B._common(foot, p) < 1e-3 for p in pump.values()), name
+        assert B._common(B.Pos(0, 0, 0.05) * foot, pump[on]) > 1e-4, f"{name} does not touch the pump"
+    for p in pump.values():                                                          # the collars stay clear of it
+        assert all(B._common(B.Pos(B.W, 0, -B.BASE_H) * a, p) < 1e-6 for a in B.base_fit("board")[0])
 
 
 def test_nothing_is_added_in_the_joint_reserve_or_the_trough():
