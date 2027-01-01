@@ -128,8 +128,8 @@ that faces down more steeply than 45 degrees above the plate) `[derived: cad/par
   the rest is the same short ledges and bridges as inside the plain base.
 - **The sensor's clip (Part B), the joint frame and its strut (Part C): nothing** `[derived: lanes/qa/supports.md]`.
 
-Print time: **not sliced**; no slicer runs in an agent session. Up to about 11 to 18 hours a base if printed solid
-`[assumed: 390.3 and 393.9 cm³ at 6 to 10 mm³/s]`, less with the stock infill. Step 1.1 records the real figure.
+Print time: `bin_base_board` 8 h 13 and 279 g, `bin_base` 8 h 00 and 275 g, each alone on its plate
+`[derived: a slicer's figures, release/print/print-plan.md; nothing has been printed]`. Step 1.1 records the real figure.
 
 Names used below. Lay the two bases side by side as they stand in the machine, fronts towards you. **Base A** is the
 board base, on the left: its right-hand face carries the two pins and the latch arm, and the rail tongue with its
