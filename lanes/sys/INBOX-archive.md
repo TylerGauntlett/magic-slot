@@ -161,3 +161,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0436: the published page now shows Wizards' card images under the Fan Content Policy and loads them from Scryfall at run time; → see `lanes/demo/findings/T-0436.md`
 - from T-0221: a red "recognition on real cards through the station camera" whose message is "Nothing was scored" is a cache miss, not a fault of the pull request: once the real-images job has finished, `rerun-failed-jobs`. → see `lanes/vision/findings/T-0221.md`
 - from T-0247: `.github/workflows/cad.yml` and `sim-klipper.yml` start on `lanes/mech/bin_placement.py` too, because `section_check.py` now runs it → see `lanes/mech/findings/T-0247.md`
+- from T-0250: the synthesizer can use `bookkeep.py since` and `human-input` again; → see `lanes/sys/findings/T-0250.md`
