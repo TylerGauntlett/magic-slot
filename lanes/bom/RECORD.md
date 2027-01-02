@@ -328,7 +328,7 @@ The "bench subset" ($1,003.91, 54 lines) is a third thing: every line a bench pa
 | --- | --- |
 | Each register row has a price, link and stock note read on its stated date | Read on the seller's page through fetch agents or the `bom-prices` workflow; a price was kept only when it was read in the page (findings T-0022, T-0102) |
 | The CSV and the order page always match the register | `build_bom.py --check` in `.github/workflows/bom.yml` on every change to the register, the order pages or the assembly guide; tests in `lanes/bom/test_build_bom.py` |
-| The totals: machine $1,600.21, the one order $1,814.42 (needed $1,654.07: the script's "needed" counts the four alternates, S-092 among them), bench subset $1,349.32 (66 lines), add-on column $82.24 / $131.16 | `python3 lanes/bom/build_bom.py`, run after T-0618 on 2027-01-01 |
+| The totals: machine $1,600.21, the one order $1,814.42 (needed $1,654.07: the script's "needed" counts the four alternates, S-092 among them), bench subset $1,367.32 (72 lines), add-on column $82.24 / $131.16 | `python3 lanes/bom/build_bom.py`, run after T-0618 on 2027-01-01 |
 | Zoro has its lines in stock | **Not shown.** Its pages show no stock; the order page lists it under "Re-read before ordering" |
 | The fitting S-012 holds vacuum; the jack S-033 has a 2.5 mm pin | `[assumed]` from the listings; substitutes with stated ratings are in the rows |
 | Shipping of about $290 | `[assumed]`; seven sellers' free-shipping lines were read (T-0214), the rest appear only in the cart |

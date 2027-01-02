@@ -399,6 +399,7 @@ is in [`human/calls/CALLS.md`](calls/CALLS.md).
 | **C-2762** | The power lead's unknown length (T-0613) | An `OPEN` with what it must reach, and an elec task | Write the step as if the lead reached | One paragraph |
 | **C-2763** | A cable that comes out the wrong way round at the Pi (T-0613) | One loose half turn in the lift tower base | Order a second cable of the other kind | One sentence, a $3 part |
 | **C-2764** | How the spare cable is held (T-0613) | Two strips of the polyimide tape already on the list | A printed clip on the lift tower base | One step; a small print |
+| **C-2765 to C-2770** | the lift rig of B-002: the head on the machine's own root block, the cup over the rear row, no top bush, the motor's uncut shaft lower, a printed deck, black PLA (T-0580) | See [`CALLS.md`](calls/CALLS.md) | – | A few lines |
 
 <!-- calls:previous -->
 The run before: C-2703 to C-2737, in [`human/calls/CALLS.md`](calls/CALLS.md).
