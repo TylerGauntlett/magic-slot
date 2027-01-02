@@ -924,6 +924,9 @@ but the flashed board, so it can run as soon as J to L are done, before the lift
       attempts, time from valve switch to vacuum threshold (`grip_s`), the weakest vacuum while it held the card (`held_kpa`, under the air), time to vent (`vent_s`: until the line is within 2 kPa of the air), cycle time (`cycle_s`, **your sliding left out**), and the
       height the touch was expected at (`expected_z`: the number of cards in the pocket × the card's thickness, 0.305 mm, above the floor height
       touched with the pocket empty). `flags` names what it noticed: `double`, `drop`, `pile` (not as high as the last move left it), `no vacuum`.
+    - *For TH-T4*, from the lines the script prints at the end: the typical cycle, less the typical "valve switch to grip", less what the typical "to vent" is over 0.3 s. About 9.1 s is expected with
+      100 cards, 11.2 with nearly empty pockets (step 15: no mark) `[computed from assumed: lanes/qa/cycle_time.py]`. That is the lift and Klipper alone: a figure over 9.5 s means the lift runs slower than `machine.cfg` says, not that the head is bad.
+      For the worst, take the longest `cycle_s` among the log's lines with `attempts` 1: the script's own "worst" counts picks that were tried again. A line about 4.3 s longer than its neighbours had a touch that was taken again.
 13. Watch or film the run. After every 100 cycles the script asks: count the cards in each pocket by hand, put them back as they lay, and type the two numbers. It compares them with its own
     count. A difference the log did not flag is an **unflagged** double pick or drop, and the log says `UNFLAGGED`.
 14. Repeat 100 cycles with the curled cards on top of the stack: `python3 lanes/fw/pick_cycles.py --cards 100 --cycles 100`.
@@ -970,7 +973,7 @@ Added by T-0090:
     second card under the first by hand so the cup carries two (pick from a stack of two loose cards), and touch 20
     more times. Report the difference for each of the 20 pairs.
 28. **Wear.** 10 marked cards and nothing else: `python3 lanes/fw/pick_cycles.py --cards 10 --cycles 2000`, so that each is picked 200
-    times (about 4.5 hours at 8 s a cycle `[derived: 2,000 × 8 s]`, and your sliding on top; it can be done in parts, each with fewer `--cycles`). Photograph them as in step 9
+    times (about 6 to 7 hours at 11.1 to 12.7 s a cycle `[computed from assumed: lanes/qa/cycle_time.py]`, and your sliding on top; it can be done in parts, each with fewer `--cycles`). Photograph them as in step 9
     beside 10 untouched cards.
 29. **Homing repeats.** `HOME` ten times. After each, `PROBE_ACCURACY SAMPLES=10` on the same fixed surface (the
     empty pocket floor): ten touches, and Klipper prints their average. If step 11 read above 0.030 mm, use
@@ -1036,7 +1039,8 @@ Added by T-0113:
     a move runs at the last one given, 25 mm/s to begin with, and then the limit is not tried at all. A change
     of more than 0.05 mm, or a knock or grinding sound, is a missed step. If clean, raise the pair in `rig.cfg` to 75 mm/s and
     500 mm/s², then 100 mm/s and 800 mm/s², with a `FIRMWARE_RESTART` and `HOME` each time, and repeat; if not, halve them until clean. Report the fastest clean
-    pair. The configuration takes it less 20 % `[assumed]`. The track and the reach cannot be timed on this rig; the
+    pair. The configuration takes it less 20 % `[assumed]`, and `variable_f_z` in `machine.cfg` with it (mm/min, 3000 now): LIFT asks for that speed, so without it only the acceleration helps. A faster lift is worth 0.3 to 0.8 s a cycle
+    `[computed from assumed: lanes/qa/cycle_time.py]`. The track and the reach cannot be timed on this rig; the
     first build times them the same way. This runs at the configured `run_current`; step 39 (b) asks the same question
     at the lift's starting current.
 
@@ -1304,7 +1308,7 @@ Added by T-0525 (the "held cart"):
 | TH-P5 | Cards dropped in transit | 0 in 800 | |
 | TH-P6 | Cards that did not release on vent | 0 in 800 | |
 | TH-P7 | Time from valve switch to grip threshold; time to vent (s, typical and worst) | typical ≤ 1.0 s each; worst ≤ 2.0 s. The typical figures replace the twin's 0.3 s waits (TH-T1) | |
-| TH-T4 | Lift-rig cycle time: touch, grip, lift, lower, vent, lift (s, typical and worst) | typical ≤ 8 s; worst ≤ 12 s | |
+| TH-T4 | Lift-rig cycle time, step 12: touch, grip, lift, lower, vent, lift (s). Typical less the pump, as step 12 works it out; the longest with `attempts` 1, pump and all | typical less the pump ≤ 9.5 s; worst ≤ 24 s | |
 | TH-P8 | Card condition after steps 17 and 28: creases, edge damage, cup or post marks | none visible, against 10 untouched cards | |
 | TH-P11 | Step 19: carriage sink with motors off at 0.8 kg: after 1 min, 10 min, after rapping (mm) | ≤ 0.5 mm in every case; 1.2 kg is record only | |
 | TH-P12 | Step 20: travel after emergency stop (mm), and whether the carriage then holds | holds every time; travel is record only | |
@@ -1324,7 +1328,7 @@ Added by T-0525 (the "held cart"):
 | — | Step 31: did the filament find the bin's end, and pull the pair through; is the switch's case still at the back of its window after 50 pulls, without glue | record only: a case that creeps makes the guide's drop of glue (step 21.7) the rule, and a filament that sticks goes to `cad` | |
 | TH-Y6 | Step 32: tally of 100 cycles from the tray; unflagged doubles or drops | 0 unflagged; ≤ 2 doubles; ≤ 5 first-try misses; 0 failing after three attempts; 0 dropped; 0 stuck | |
 | — | Step 33: lodged card pressed once: seated / still lodged / worse, out of 20; the same with a held card set down on it | record only: it decides whether the service tries one press before calling you (ADR-0018) | |
-| — | Step 34: fastest clean lift speed and acceleration (mm/s, mm/s²), 0.8 kg | record only: sets `max_z_velocity` and `max_z_accel`, and with them TH-T1 on the twin | |
+| — | Step 34: fastest clean lift speed and acceleration (mm/s, mm/s²), 0.8 kg | record only: sets `max_z_velocity`, `max_z_accel` and `variable_f_z`, and with them TH-T1 on the twin | |
 | TH-H7 | Step 37: ten from-above minus from-below differences and their mean (mm); the hand-push movement, three times (mm) | mean ≤ 0.23 mm, and each hand-push movement ≤ 0.23 mm | |
 | TH-P16 | Step 38: posts fitted (set-back, mm); the lip's reading; each card's largest hang, ten flat and ten curled (mm); how far the bellows closed with a flat card (mm); for a curled card over the mark, its arch's height | **≤ 1.2 mm every card.** Over 1.2 and up to 1.5 mm: passes only on a machine whose calibration left every level's offset under 0.9 mm. Until that machine is calibrated, write "1.5, waits for the levels". Then read `level_cal` at `http://<the machine>/api/v1/calibration`: each `dz` under 0.9 passes; a `dz` of 0.9 was cut short and does not | |
 | — | Step 39 (a): lowest clean lifting current at 1.1 kg, as Klipper printed it (A) | record only: `fw` sets `run_current` to twice it | |

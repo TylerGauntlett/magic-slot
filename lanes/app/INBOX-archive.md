@@ -160,3 +160,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0387: `MISSING_ON_A_PI` must stay one plain tuple of texts at the top of `software/service/hardware.py`; → see `lanes/qa/findings/T-0387.md`
 - from T-0389: two faults in the service: an extra card stays on the retrieved tray after a restart (**T-0402**), and one card read one high at filing is cataloged twice (**T-0403**) → see `lanes/sim/findings/T-0389.md`
 - from T-0396: the last adapter's task builds `cam = pi_camera.Picamera2Camera(settings)` and passes `camera=cam, camera_settings=cam.settings`. → see `lanes/vision/findings/T-0396.md`
+- from T-0301: the manual says to pull the Pi's plug to turn the machine off and on; → see `lanes/docs/findings/T-0301.md`

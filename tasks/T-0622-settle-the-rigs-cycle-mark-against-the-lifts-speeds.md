@@ -3,13 +3,13 @@ id: T-0622
 title: Settle the pick rig's 8 s cycle mark (TH-T4) against the lift speeds the firmware is set to
 lane: qa
 phase: F1
-status: todo
+status: done
 priority: 3
 model: opus
 depends_on: [T-0596]
 needs: none
 outputs: [lanes/qa/thresholds.md, human/bench/B-002-pick-rig.md, lanes/qa/RECORD.md, lanes/qa/findings/T-0622.md]
-claimed_by:
+claimed_by: R-20270102-1918-worker-T-0622
 ---
 
 ## Goal
@@ -25,10 +25,10 @@ B-002 would report a failure that says nothing of the head. After this task the 
 
 ## Acceptance criteria
 
-- [ ] The cycle is broken down into its moves (two touches, two lifts, grip, vent) at the configured speeds, for a full and a nearly empty pocket, from `machine.cfg`'s values and not copied from the finding; it agrees with T-0596's two figures or says why not.
-- [ ] TH-T4 has a typical and a worst mark that follow from that and from TH-T2, with the margin stated, or it stays and B-002 says to run step 34 first. Whatever else rests on the 8 s (TH-P7's reason, TH-T2's travel share, step 28's hours, the report's row) agrees.
-- [ ] If the twin's card move takes the cycle as shorter than the firmware makes it, the finding says so and proposes the `sim` task; Q-008's 30 minutes are not touched here.
-- [ ] `board` and what starts are green. Finding with evidence tags, Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
+- [x] The cycle is broken down into its moves (two touches, two lifts, grip, vent) at the configured speeds, for a full and a nearly empty pocket, from `machine.cfg`'s values and not copied from the finding; it agrees with T-0596's two figures or says why not.
+- [x] TH-T4 has a typical and a worst mark that follow from that and from TH-T2, with the margin stated, or it stays and B-002 says to run step 34 first. Whatever else rests on the 8 s (TH-P7's reason, TH-T2's travel share, step 28's hours, the report's row) agrees.
+- [x] If the twin's card move takes the cycle as shorter than the firmware makes it, the finding says so and proposes the `sim` task; Q-008's 30 minutes are not touched here.
+- [x] `board` and what starts are green. Finding with evidence tags, Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
 
 ## Out of scope
 

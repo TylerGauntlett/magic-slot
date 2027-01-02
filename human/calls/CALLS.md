@@ -2872,3 +2872,9 @@ Smaller calls, each cheap to reverse; the finding named has the alternative and 
 | **C-2848** | A slip during the run (T-0620) | Ends the run at the next look, at most 100 passes later | Count slips and go on to 1,000 | A few lines; a slipping cart wears the teeth in another way than the step asks about |
 | **C-2849** | Ctrl-C (T-0620) | Stops the cart at once; Klipper must be restarted after it | Let the pass end (up to 4 s), no restart | A few lines; a person who stops it may have a hand in the way |
 | **C-2850** | A login that is cut off (T-0620) | Stops the run too; the page asks for a computer that stays awake | Run on unattended | One line; nobody would see the cart |
+| **C-2851** | What TH-T4 measures (T-0622) | The cycle less the pump, so that it tells a slow lift from a slow pump (TH-P7) | One mark for the whole cycle, 11 s: simpler to read, but a lift at half speed passes it with a quick pump | Two rows and a line of step 12 |
+| **C-2852** | How tight (T-0622) | 9.5 s typical: 0.4 over the sum | 10 s, which still catches half speed | One number in `cycle_time.py` and three places check 7 names |
+| **C-2853** | The worst cycle (T-0622) | 24 s, first tries only, everything else at its allowed worst | 15 s, which a sound rig misses each time both touches are looked at again | One number |
+| **C-2854** | TH-T2 is left at 13 s although the configured speeds miss it (T-0622) | Kept: it is what Tyler's 30 minutes leave | Raise it to about 16 s, which gives up the 30 minutes | One row; his number |
+| **C-2855** | The twin's too fast clock (T-0622) | Said beside the table in section 3, the figures left as the twin prints them | Correct each figure by hand | The sim task does it once |
+| **C-2856** | Who keeps the marks true (T-0622) | Check 7 runs `cycle_time.py`, so a changed speed in `machine.cfg` turns `release checks` red until the page follows | A note | One entry in `MARK_SCRIPTS` |

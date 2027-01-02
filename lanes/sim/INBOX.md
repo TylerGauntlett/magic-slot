@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0353: the twin's `HOME_NO_TRIGGER` and `HOME_STILL_TRIGGERED` name the switch `z` [assumed]; → see `lanes/app/findings/T-0353.md`
 - from T-0379: `simulation/blueprint/collide.py` (yours) changed: the stem is an obstacle of its own, cut off the tower base, and only the cart plate may touch it. → see `lanes/cad/findings/T-0379.md`
 - from T-0360: `POST /jobs` `retrieve` is no longer `Machine.retrieve` (`simulation/e2e/coverage.py` line 298 names it so); → see `lanes/app/findings/T-0360.md`
 - from T-0361: `demo/` and `simulation/e2e` need no change: no command was added, `PARK` is sent where "Add a column" sent it → see `lanes/app/findings/T-0361.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0567: an entry in `KNOWN` (`simulation/blueprint/as_bought.py`) now keeps OP-6 not met until its task clears it. → see `lanes/sys/findings/T-0567.md`
 - from T-0569: in `stall_study.py` the rows "every 50" are no longer the service's own rule; → see `lanes/app/findings/T-0569.md`
 - from T-0595: `pick_rig.py` reads B-006's "Do:" and "Check:" bullets: a new command in a "Do:" there fails `bench pages` until the test has it. → see `lanes/qa/findings/T-0595.md`
+- from T-0622: `touch_s`, `lift_s` and the travel commands leave out Klipper's waits after each M400 and probe, about 3 s a card move; → see `lanes/qa/findings/T-0622.md`

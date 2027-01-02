@@ -21,8 +21,8 @@ Reports what stands between `release/` and an honest release, and fails only whe
      pocket that is not in ICD-01's data file (`ICD-01-wall.json`) fails. ADRs,
      findings and run logs are history and are not read (ADR-0021). Check 6 has no baseline: nothing on `main` fails it.
   7. Bench marks copied from a script (T-0321): TH-H6 (homing over-travel), TH-V2 (the cover loop), B-002 step 45
-     (the cart plate) and TH-P16 (a held card's hang, T-0471) against `home_overtravel.py`, `cover_sensor.py`,
-     `section_check.py` and `held_card_hang.py`; and B-007's TH-P16, TH-F5, TH-F13 and TH-V1 (b) (the first build, T-0481)
+     (the cart plate), TH-P16 (a held card's hang, T-0471) and TH-T4 (the rig's cycle, T-0622) against `home_overtravel.py`, `cover_sensor.py`,
+     `section_check.py`, `held_card_hang.py` and `cycle_time.py`; and B-007's TH-P16, TH-F5, TH-F13 and TH-V1 (b) (the first build, T-0481)
      against `held_card_hang.py`, `bin_placement.py` and `magnet_pull.py`. It runs them all. It says
      that page and script disagree, not which is right: the pull request that moves the script brings the page after
      it, whatever its lane. A mark whose wording is no longer found fails too: move its pattern in `expected_marks()`.
@@ -643,6 +643,7 @@ MARK_SCRIPTS = {
     "lanes/qa/held_card_hang.py": {"any": "held(PASS, SHORT)", "level": "held(PASS_IF_LEVELS_REACH, 0.0)", "card": "CARD_T",
                                    "dz_max": "P.LEVEL_DZ_MAX_MM", "worst": "most_read(SHORT, DRIVE)", "whole": "most_read(SHORT, L.LIFT_TOL_MM)",
                                    "reach": "most_read(0.0, L.LIFT_TOL_MM)", "low": "LOW_OK", "stack": "L.STACK_WC"},
+    "lanes/qa/cycle_time.py": {"full": "less_pump(*FULL)", "none": "less_pump(*NONE)", "worst": "worst()", "pass_": "TYPICAL_LESS_PUMP_S", "pass_worst": "WORST_S"},
     "lanes/mech/bin_placement.py": {"worst": "[max(placement(n)[i] for n in (0, 1)) for i in (3, 4, 5, 6)]", "max": "MAX_OFFSET"},
     "lanes/cad/magnet_pull.py": {"most": "MAX_LIFT_N", "off": "take_off_n()"},
 }
@@ -795,6 +796,18 @@ def expected_marks(script, v):
             ("TH-F5 the tower's lid", B007, "row TH-F5", "at most # mm either way", [f"{v['stack']:.1f}"]),
             ("TH-F5 the tower's lid", B007, "all", "At most # mm either way", [f"{v['stack']:.1f}"]),
             ("TH-F5 the tower's lid", B007, "all", "Up to # mm lower is what step 3.3 hopes for", [f"{v['low']:.2f}"]),
+        ]
+    if "cycle_time" in script:
+        full, none, t4 = f"{v['full']:.1f}", f"{v['none']:.1f}", "row TH-T4"
+        typical, worst = f"{v['pass_']:.1f}", f"{v['pass_worst']:.0f}"
+        return [
+            ("TH-T4 the marks", THRESHOLDS, t4, "typical ≤ # s; worst ≤ # s | typical", [typical, worst]),
+            ("TH-T4 the marks", B002, t4, "typical less the pump ≤ # s; worst ≤ # s", [typical, worst]),
+            ("TH-T4 the configured speeds", THRESHOLDS, t4, "take # s with 100 cards in the two pockets and # s with one", [full, none]),
+            ("TH-T4 the configured speeds", THRESHOLDS, t4, "taken again (4.3 s each; about one touch in 14 at TH-H2's noise) is # s", [f"{v['worst']:.1f}"]),
+            ("TH-T4 the configured speeds", THRESHOLDS, "row TH-P7", "on top of the lift rig's # s", [full]),
+            ("TH-T4 the configured speeds", B002, "step 12", "About # s is expected with 100 cards, # with nearly empty pockets", [full, none]),
+            ("TH-T4 the marks", B002, "step 12", "a figure over # s means", [typical]),
         ]
     if "bin_placement" in script:
         (x, y), (rx, ry) = (f"{w:.1f}" for w in v["worst"][:2]), (f"{w:.2f}" for w in v["worst"][2:])

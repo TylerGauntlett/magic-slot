@@ -157,3 +157,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0349: the twin's `shutdown(LOST_COMMS)` always drops the card; → see `lanes/app/findings/T-0349.md`
 - from T-0351: a `Machine` with a `station` and an index writes real names into `printing`; → see `lanes/app/findings/T-0351.md`
 - from T-0366: `simulation/e2e/COVERAGE.md` regenerated; → see `lanes/app/findings/T-0366.md`
+- from T-0353: the twin's `HOME_NO_TRIGGER` and `HOME_STILL_TRIGGERED` name the switch `z` [assumed]; → see `lanes/app/findings/T-0353.md`

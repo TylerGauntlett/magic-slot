@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0301: the manual says to pull the Pi's plug to turn the machine off and on; → see `lanes/docs/findings/T-0301.md`
 - from T-0407: T-0395 builds the client as `MoonrakerMotion(inputs=…)`; → see `lanes/app/findings/T-0407.md`
 - from R-20261224-1913-human-assist: the app exists: `software/app/web` (index.html, app.js, app.css), served by `api.py` at `/`; `APP_VERSION` is no longer empty (ADR-0030). It is this lane's from here: the report's "Not built: the app shell" is out of date; → see `docs/decisions/ADR-0030-playground.md`
 - from R-20261224-1913-human-assist: the service must keep running on one thread (`demo/play/vm.py` stands for `serve.py` in the browser): `demo/tests/test_play_vm.py` fails on a new thread, socket or library, and says which; → see `docs/decisions/ADR-0030-playground.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0597: if B-007 step 3.8 finds a late lens, `LENS_S` in `software/service/pi_camera.py` goes up; → see `lanes/qa/findings/T-0597.md`
 - from T-0617: `LOOP` ends "the user manual, chapter 8, says how to find it"; → see `lanes/docs/findings/T-0617.md`
 - from T-0608: a change of `focus.py`, `Station.look` or `for_height` that moves where the lens stops now fails `sim e2e` too; → see `lanes/sim/findings/T-0608.md`
+- from T-0622: times the service or the app foretells from the twin's clock are short by the same 3 s a move → see `lanes/qa/findings/T-0622.md`
