@@ -6,7 +6,7 @@ phase: F1
 status: todo
 priority: 3
 model: opus
-depends_on: [T-0399, T-0400, T-0602]
+depends_on: [T-0399, T-0400, T-0602, T-0625]
 needs: bench:B-002
 outputs: [release/guide/ASSEMBLY.md, lanes/docs/findings/T-0414.md]
 claimed_by:
@@ -84,3 +84,8 @@ From T-0560 (#854): the page shows `W08` from the board's FAN1 by the floor wire
 This comes on top of every assembly number written above; the user manual's numbers stand, but in its chapter 18: 18.1 to 18.7 are 18.2 to 18.8, and 18.8 and 18.9 are one step, 18.9.
 
 From T-0602 (#903): cut `W08`'s red and black 18 AWG 800 mm each (ICD-02 section 7). The two 221-412s stay in base 2 and only the pair goes through the port; about 490 mm is over as drawn `[derived from assumed]`, tied up clear of the floor wire lane.
+
+## Amendment (R-20270102-1201-reviewer, 2027-01-02)
+
+From T-0604 (#911; `lanes/demo/findings/T-0604.md`): the page now draws `W06` from E0's front along base 2's front wall to the pump's motor end, and `W07` from FAN0 over the motor cables' coil and the sensor's
+tube to the valve. The table in chapter 6 still gives the valve red and black 18 AWG; ICD-02 section 8 has its own 26 AWG leads: put that right in this task. T-0625 settles where the valve's spare wire lies.

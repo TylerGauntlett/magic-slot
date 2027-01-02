@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0474: the builder leaves the camera's cable as it comes; → see `lanes/vision/findings/T-0474.md`
 - from T-0480: the "Way round" lines of `SETUP.md` steps 4.8 to 4.12 are also `BEFORE` in `release/firmware/check-motors.py`: change both, or `guide pages` turns red; two sentences (step 3.5, chapter 4's introduction) changed → see `lanes/fw/findings/T-0480.md`
 - from T-0481: nine steps could end with "read B-007 step n here": A-3.12, A-11.6, A-11.7, A-12.12, A-24.12, A-25.12, S-4.11, S-5.2, S-7.3; the tags "settled by the first build" can name B-007. → see `lanes/qa/findings/T-0481.md`
 - from T-0482: step 13.3 says which way round the post goes and checks 34 mm; the picture `A-13.3` must show the tips outward; → see `lanes/mech/findings/T-0482.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0597: `SETUP.md` step 7.9's `**First build:**` line names reading 3.8 before 3.4; → see `lanes/qa/findings/T-0597.md`
 - from T-0602: for T-0414: cut `W08`'s red and black **800 mm** each; → see `lanes/elec/findings/T-0602.md`
 - from T-0601: `SETUP.md`'s table "If setup stops" has one more row; → see `lanes/fw/findings/T-0601.md`
+- from T-0604: for T-0414: the page shows `W06` from E0's front along the front wall to the pump's motor end, and `W07` from FAN0 over the motor cables' coil and the sensor's tube to the valve; → see `lanes/demo/findings/T-0604.md`
