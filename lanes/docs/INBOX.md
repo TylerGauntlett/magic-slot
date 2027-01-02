@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0491: the job card and "What it has done" name the camera, the wall or the bin that is calibrated, and the column that is emptied → see `lanes/app/findings/T-0491.md`
 - from T-0497: `USER_MANUAL.md` steps 8.1 and the opening of "A card is loose inside" changed, no step renumbered; → see `lanes/app/findings/T-0497.md`
 - from T-0456: step 17.10 (its `OPEN` closes): wind the three spare lengths together into one flat coil about 11 cm long and 12 mm thick, lay it on the three saddles along the board deck's front edge, behind the control board, and tie it at each: the tie… → see `lanes/cad/findings/T-0456.md`
 - from T-0458: `lanes/docs/RECORD.md` lines 84, 175 and 245 wait for tasks that are done (T-0079, T-0080, T-0262) → see `lanes/sys/findings/T-0458.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0570: `ASSEMBLY.md` has a new tools row, two reworded `OPEN`s (the screen, now at the start of chapter 18; → see `lanes/qa/findings/T-0570.md`
 - from T-0583: renumbering the user manual's chapters 8, 19 or 21, or rewording "The retriever stands half out of the lift tower", "A sensor's plug at the Pi", or the titles of 19 and 21, turns `guide pages` red until the app, the wireframes, ICD-04 and… → see `lanes/app/findings/T-0583.md`
 - from T-0612: T-0614 can write the pane's step: glue S-073, the section "For docs" above; → see `lanes/cad/findings/T-0612.md`
+- from T-0590: a guide may name a step of another guide by its number again (`release/guide/STYLE.md` rule 9); → see `lanes/demo/findings/T-0590.md`

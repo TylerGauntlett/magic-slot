@@ -3,7 +3,7 @@ id: T-0590
 title: Link a step or chapter of another guide to that guide's page, not to the page's own step of the same number
 lane: demo
 phase: F1
-status: review
+status: done
 priority: 3
 model: opus
 depends_on: [T-0549]
