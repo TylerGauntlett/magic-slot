@@ -4,17 +4,25 @@ The cards are drawn as the head holds them, bent, seen from the lens and out of 
 from `lanes/vision/bowed_focus.py`, the file ICD-06's row "Focus" quotes. How a real lens and a real card behave is B-001's and B-002's.
 """
 import json
+import os
+import re
+import sqlite3
+import subprocess
 import sys
+from contextlib import closing
 from pathlib import Path
 
 import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT / p) for p in ("software/recognition", "lanes/vision", "lanes/mech")]
+sys.path.append(str(ROOT / "software/service/moonraker_live"))
 import numpy as np  # noqa: E402
 
 import bowed_focus  # noqa: E402
 import focus  # noqa: E402
+import jobs  # noqa: E402
+import page  # noqa: E402
 import params as P  # noqa: E402
 import pi_camera  # noqa: E402
 import recog  # noqa: E402
@@ -234,3 +242,201 @@ def test_an_empty_picture_taken_as_a_cover_comes_off_is_not_kept(images, tmp_pat
     cam.during = lambda: len(cam.shots) == shot and twin.open_cover()
     assert m.calibrate_camera() is None and m.state == "COVER"
     assert cam.settings() == before and m.station.why_not() == "not_taken"
+
+
+# ---- bench page B-007, step 3.8: its lines, taken off the page and run by bash as they stand (T-0623) --------------------------------
+
+STEP = page.part((ROOT / "human/bench/B-007-first-build.md").read_text(), "### Step 3.8")
+MINUTES = 1.9                                  # how long the calibration is made to have taken
+# `gc` and `sudo` write down what they were asked. The camera's library: pictures of an even grey, and the n-th has LIGHT[n] levels more on
+# PATCH of the calibration's window; outside that window the second picture is far brighter, which is nobody's business.
+TOOL = '#!/bin/sh\necho "$(basename "$0") $*" >> "$HOME/asked"\n'
+LIBCAMERA = "class controls:\n    class AfModeEnum:\n        Manual = 0\n"
+PICAMERA2 = """
+import json, os, pathlib
+import numpy as np
+ROOM = json.loads(os.environ["ROOM"])
+class Picamera2:
+    camera_controls = {}
+    shots = 0
+    def create_still_configuration(self, main): return {"main": main}
+    def configure(self, config): self.config = config
+    def camera_configuration(self): return self.config
+    def set_controls(self, asked): self.asked = asked
+    def start(self): pathlib.Path.home().joinpath("lens").write_text(str(self.asked["LensPosition"]))
+    def close(self): pass
+    def capture_request(self, wait, flush): return self
+    def get_result(self, timeout): return self
+    def get_metadata(self): return {"ExposureTime": self.asked["ExposureTime"]}
+    def release(self): pass
+    def make_array(self, name):
+        n, (x, y, w, h), (px, py, pw, ph) = self.shots, ROOM["window"], ROOM["patch"]
+        self.shots += 1
+        wide, high = self.config["main"]["size"]
+        image = np.full((high, wide, 3), 240 if n == 1 else 40, np.uint8)
+        image[y:y + h, x:x + w] = 40
+        image[y + py:y + py + ph, x + px:x + px + pw] += ROOM["light"][n]
+        return image
+"""
+PATCH = (50, 100, 50, 50)                      # x, y, w, h in the window: one of the squares the page takes the mean of
+
+
+def lines_of(step, letter):
+    """The pasted block of (a) or (b)."""
+    halves = re.split(r"(?m)^  \(b\) \*The room light\.\*", step.split("- **Check:**")[0])
+    assert len(halves) == 2, "step 3.8 no longer has its (a) and (b)"
+    return page.block(halves["ab".index(letter)])
+
+
+def type_in(home, lines, **env):
+    """What a person sees who pastes `lines` on the Pi and presses Enter whenever asked."""
+    path = os.pathsep.join([str(home / "tools"), str(Path(sys.executable).parent), os.environ["PATH"]])
+    ran = subprocess.run(["bash", "-c", lines], input="\n" * 9, capture_output=True, text=True, timeout=60, cwd=home,
+                         env={**os.environ, "HOME": str(home), "PATH": path, "PYTHONPATH": str(home / "library"), **env})
+    assert ran.returncode == 0 and not ran.stderr, ran.stderr or ran.stdout
+    return ran.stdout
+
+
+@pytest.fixture(scope="module")
+def calibrated(images, tmp_path_factory):
+    """`calibrated(dz)`: a home folder as the Pi has it after "Calibrate the camera", with the level `dz` off the drawing; made once for each."""
+    made = {}
+
+    def make(dz):
+        if dz not in made:
+            home = tmp_path_factory.mktemp("home")
+            twin, m, cam = machine(images, home / "card-catalog", offset=dz, cards=[])
+            runner = jobs.Jobs()
+            runner.attach(m)
+            for what in ("full", "camera"):    # no card moves before the wall is calibrated, which needs empty trays
+                job = runner.start({"kind": "calibrate", "what": what}, True)
+                for _ in range(100):
+                    if runner.job_id is None:
+                        break
+                    runner.step()
+                assert jobs.get(m.db, m, job)["state"] == "finished", jobs.get(m.db, m, job)
+                if what == "full":
+                    m._level_sent(1, dz)
+                    feed_again(twin, m, images)
+            with m.db:                         # the twin's job takes no time
+                m.db.execute("UPDATE service_job SET started_at = strftime('%Y-%m-%dT%H:%M:%fZ', julianday(ended_at) - ? / 1440)", (MINUTES,))
+            with closing(sqlite3.connect(home / "card-catalog/catalog.db")) as kept:
+                m.db.backup(kept)
+            made[dz] = home, cam.now["lens_position"]
+        return made[dz]
+    return make
+
+
+@pytest.fixture
+def pi(calibrated, tmp_path):
+    """`pi(dz)`: a copy of that home folder to run the page in, with the service's camera file and the stand-ins; and where the lens stopped."""
+    def make(dz=0.0):
+        made, lens = calibrated(dz)
+        home = tmp_path / "pi"
+        service = home / "card-catalog-service/software/service"
+        for folder in (service, home / "card-catalog", home / "tools", home / "library"):
+            folder.mkdir(parents=True)
+        for file in (made / "card-catalog").iterdir():
+            (home / "card-catalog" / file.name).write_bytes(file.read_bytes())
+        (service / "pi_camera.py").write_text(Path(pi_camera.__file__).read_text())
+        for tool in ("gc", "sudo"):
+            (home / "tools" / tool).write_text(TOOL)
+            (home / "tools" / tool).chmod(0o755)
+        (home / "library/libcamera.py").write_text(LIBCAMERA)
+        (home / "library/picamera2.py").write_text(PICAMERA2)
+        return home, lens
+    return make
+
+
+def read_lens(home, lens, dz, step=STEP):
+    """(a), with the lens position B-001 finds for the lens drawn here: sharpest on a flat card where it lies."""
+    lines, n = re.subn(r"\ABEST=8\.9\n", f"BEST={1000 / pi_camera.FLAT_MM:.2f}\n", lines_of(step, "a"))
+    assert n == 1, "the first line is not the one the step has a person change"
+    said = type_in(home, lines)
+    got = re.fullmatch(r"found (\S+), expected (\S+), apart (\S+); level 1 dz (\S+); minutes (\S+)\n", said)
+    assert got, said
+    found, expected, apart, level, minutes = map(float, got.groups())
+    assert abs(apart) <= 0.10, said                                # TH-F19
+    assert found == pytest.approx(lens, abs=0.006) and apart == pytest.approx(found - expected, abs=0.011), said
+    assert (level, minutes) == (dz, MINUTES), said
+
+
+def read_room(home, lens, light, step=STEP):
+    """(b), with `light` levels more in the three pictures."""
+    (record,) = (home / "card-catalog").glob("station-*.npz")
+    with np.load(record) as kept:
+        window = [int(v) for v in kept["window"]]
+    said = type_in(home, lines_of(step, "b"), ROOM=json.dumps({"window": window, "patch": PATCH, "light": light}))
+    assert re.findall(r"Make the room (.*?), then press Enter ", said) == ["dark", "bright", "dark again"], said
+    got = re.search(r"room light: (\S+) levels of 255; without it: (\S+)\n\Z", said)
+    assert got, said
+    assert [float(v) for v in got.groups()] == [light[1] - light[0], light[2] - light[0]], said
+    assert float((home / "lens").read_text()) == pytest.approx(lens)         # focused as the calibration left it
+    assert (home / "asked").read_text().splitlines() == ["sudo systemctl stop card-catalog", "gc HOME", "gc GOTO_STATION", "gc LIGHTS ON=1"]
+
+
+def give_the_lens_2_s(home, step=STEP):
+    """The `sed` line under "If not"."""
+    (line,) = re.findall(r"`(sed -i [^`]+)`", step)
+    file = home / "card-catalog-service/software/service/pi_camera.py"
+    before = file.read_text().splitlines()
+    type_in(home, line)
+    after = file.read_text().splitlines()
+    changed = [(a, b) for a, b in zip(before, after, strict=True) if a != b]
+    assert len(changed) == 1, f"{len(changed)} lines changed"
+    waits = type_in(home, f"cd {file.parent} && python3 -c 'import pi_camera; print(pi_camera.LENS_S)'")
+    assert float(waits) == 2.0 != pi_camera.LENS_S, changed
+
+
+@pytest.mark.parametrize("dz", [0.0, -2.0])
+def test_the_page_reads_where_the_lens_stopped(pi, dz):
+    read_lens(*pi(dz), dz)
+
+
+@pytest.mark.parametrize("light", [(0, 12, 0), (0, 0, 0), (0, 12, 4)])
+def test_the_page_tells_a_brighter_picture_from_an_equal_one(pi, light):
+    read_room(*pi(), light)
+
+
+def test_the_page_gives_the_lens_its_2_s_by_one_line(pi):
+    give_the_lens_2_s(pi()[0])
+
+
+def change(file, old, new):
+    text = file.read_text()
+    assert text.count(old) == 1, f"{old!r} is {text.count(old)} times in {file.name}"
+    file.write_text(text.replace(old, new))
+
+
+def without(text, old, new=""):
+    assert text.count(old) == 1, f"{old!r} is {text.count(old)} times on the page"
+    return text.replace(old, new)
+
+
+def test_a_fault_in_the_lens_lines_or_in_what_they_read_is_seen(pi):
+    home, lens = pi(-2.0)
+    with pytest.raises(AssertionError, match="apart"):
+        read_lens(home, lens, -2.0, without(STEP, "(115.5 + dz)", "115.5"))
+    with closing(sqlite3.connect(home / "card-catalog/catalog.db")) as db:
+        db.execute("ALTER TABLE service_station_cal RENAME COLUMN settings TO camera")
+    with pytest.raises(AssertionError, match="no such column: c.settings"):
+        read_lens(home, lens, -2.0)
+
+
+def test_a_fault_in_the_room_lights_lines_or_in_what_they_read_is_seen(pi):
+    home, lens = pi()
+    with pytest.raises(AssertionError, match="room light"):
+        read_room(home, lens, (0, 12, 0), without(STEP, "[y:y + h, x:x + w]"))      # the whole picture, not the window
+    (home / "asked").unlink()
+    change(home / "card-catalog-service/software/service/pi_camera.py", "class Picamera2Camera:", "class StationCamera:")
+    with pytest.raises(AssertionError, match="no attribute 'Picamera2Camera'"):
+        read_room(home, lens, (0, 12, 0))
+
+
+def test_a_fault_in_the_sed_line_or_in_the_line_it_changes_is_seen(pi):
+    home, _ = pi()
+    with pytest.raises(AssertionError, match="0 lines changed"):
+        give_the_lens_2_s(home, without(STEP, "s/^LENS_S = 0.5/", "s/^LENS_S = 0.6/"))
+    change(home / "card-catalog-service/software/service/pi_camera.py", "\nLENS_S = 0.5 ", "\nLENS_S: float = 0.5 ")
+    with pytest.raises(AssertionError, match="0 lines changed"):
+        give_the_lens_2_s(home)
