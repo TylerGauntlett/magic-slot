@@ -1166,6 +1166,16 @@ NOT_IN_THE_WALL = {
     "rig_bracket": "P-008, B-002's lift rig (T-0580): it stands for beam, rail and carriage on the machine's root block, not a piece of the machine",
     "rig_foot": "P-010, the lift rig's foot: it stands for the cart bridge",
     "rig_deck": "P-010, the lift rig's table for the pocket shuttle (P-009)",
+    "rig_shuttle": "P-009, the lift rig's pocket shuttle (T-0619): not a piece of the machine",
+    "rig_key": "P-009, the key that leads the shuttle in the deck's slot",
+    "rig_spacer_1": "P-009, a spacer of the shuttle",
+    "rig_spacer_1_5": "P-009, a spacer of the shuttle",
+    "rig_spacer_2": "P-009, a spacer of the shuttle",
+    "rig_spacer_2_5": "P-009, a spacer of the shuttle",
+    "rig_spacer_3_5": "P-009, a spacer of the shuttle",
+    "rig_bay": "P-009, one tray bay of the input/output bin, for the shuttle: the machine has the whole bin",
+    "rig_bay_tail": "P-009, the runners' tunnels behind that bay",
+    "rig_tray": "P-009, the tray with its runners ended at that bay's back",
     "rig_stop": "P-010, the lift rig's stop for the home switch: it stands for the ceiling over the top level",
     "photo_station": "the B-001 card stand (T-0061), drawn to the machine's station (ADR-0013 Amendment 1): in the "
                      "machine its seats and bosses are built into bay 1 (bin00) and position 7 of the input/output bin has "

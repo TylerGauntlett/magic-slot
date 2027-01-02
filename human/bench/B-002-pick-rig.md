@@ -1,10 +1,10 @@
 # B-002: Pick rig — does one suction cup lift exactly one card?
 
-Requested by: T-0010, extended by T-0054, brought into line with O-001 and the thresholds by T-0090; stage 2's parts brought to the register by R-20261205-0802-synth; steps 11b, 33, 34, the leak-down and the travel check added by T-0113; M3 fasteners added by T-0136; the pump hold, the board checks, the trip setting, steps 29b and 35 to 39 and the bench's sensor (S-049) added by T-0161; step 40 (rail readings) added by T-0146; the switch sort (41), the ride test (42), the cover loop (43, 44), the meter check at the jack, the low-current press count and the homing speed ceiling added by T-0234; register rows named, the reuse of the cover parts and the place of the press count settled by T-0277; the cover loop's marks for a 15 mm lift at each cover's own place, the 12 mm/s ceiling, step 41's 6.0 floor, step 45 (the cart plate) and the head's supports by T-0288; step 45 brought to the bridge's settled grip (nothing is drilled) and step 39 (c), the lift's push at a stall, by T-0344; steps 46 to 48 (the reach belt's weight, note and clamp), the head's own screws and the look at the clamp's ribs in the slicer by T-0411; the lift's limit at 5.8 kg, the bought lift parts read before the root block is printed (49), the machine's own sensor file and the tray switches (50), the bare tray floor (51), the restart's time (52), the floor over the track motor (53), the mast loop (54) and a stop with a card held (55) by T-0239; the touch at a pile's edge (11c), added by T-0488, taken out by T-0522; the pile off its middle (58) by T-0525; the head weighed with and without its air tube (18) and the tube's clip by T-0589; the handle and the check of the plunger's stop (setup H) by T-0568; the sloped clip, the soft link on a barb (18 c) and the weighing before the picks by T-0606; the picks past the machine's own lip (8b) by T-0578; the rig's configuration and the cycle script by T-0596 · Status: requested
+Requested by: T-0010, extended by T-0054, brought into line with O-001 and the thresholds by T-0090; stage 2's parts brought to the register by R-20261205-0802-synth; steps 11b, 33, 34, the leak-down and the travel check added by T-0113; M3 fasteners added by T-0136; the pump hold, the board checks, the trip setting, steps 29b and 35 to 39 and the bench's sensor (S-049) added by T-0161; step 40 (rail readings) added by T-0146; the switch sort (41), the ride test (42), the cover loop (43, 44), the meter check at the jack, the low-current press count and the homing speed ceiling added by T-0234; register rows named, the reuse of the cover parts and the place of the press count settled by T-0277; the cover loop's marks for a 15 mm lift at each cover's own place, the 12 mm/s ceiling, step 41's 6.0 floor, step 45 (the cart plate) and the head's supports by T-0288; step 45 brought to the bridge's settled grip (nothing is drilled) and step 39 (c), the lift's push at a stall, by T-0344; steps 46 to 48 (the reach belt's weight, note and clamp), the head's own screws and the look at the clamp's ribs in the slicer by T-0411; the lift's limit at 5.8 kg, the bought lift parts read before the root block is printed (49), the machine's own sensor file and the tray switches (50), the bare tray floor (51), the restart's time (52), the floor over the track motor (53), the mast loop (54) and a stop with a card held (55) by T-0239; the touch at a pile's edge (11c), added by T-0488, taken out by T-0522; the pile off its middle (58) by T-0525; the head weighed with and without its air tube (18) and the tube's clip by T-0589; the handle and the check of the plunger's stop (setup H) by T-0568; the sloped clip, the soft link on a barb (18 c) and the weighing before the picks by T-0606; the picks past the machine's own lip (8b) by T-0578; the rig's configuration and the cycle script by T-0596; the shuttle and the tray's bay by T-0619 · Status: requested
 
 Stages: stage 1 (hand rig) waits on bought parts (O-003, the one order) and on printed parts: the pick head and its
 posts are drawn (T-0060), the test pocket (T-0528), its lip inserts (T-0579) and the handle (T-0568) too. Stage 2 (lift rig) waits on bought parts
-(O-003) and on the one printed part not drawn yet, the shuttle (P-009; the rest of the lift rig is, T-0580). Tyler places one order for everything, at the order point
+(O-003) and on printed parts, all drawn: the lift rig (T-0580) and its shuttle (T-0619). Tyler places one order for everything, at the order point
 (ADR-0023); the lines this page needs are its bench subset, marked ⚑ in `human/orders/order-03-one-order.md`.
 
 Pass marks come from `lanes/qa/thresholds.md` (the `TH-` numbers); all are `[assumed]` until this test reports.
@@ -627,9 +627,9 @@ rig uses the machine's own lift parts (C-142), so nothing here is bought for the
 | M5 washers, 50 pack; M3 washers, 50 pack | F-023; F-022 | 4 and 8: under those four; under the motor's four, the root block's two and the bracket's two |
 | M4 × 10 button heads; M4 nuts | F-024; F-025 | 2; 2: the root block's lip to the lift plate |
 | M2.5 × 10 countersunk; M2.5 nuts | F-017; F-018 | 2; 2: the reach motor mount on the root block's side, for step 54 |
-| M3 × 10 socket screws, 50 pack | F-003 | Ten: four for the lift nut, two for the bracket (P-008), and four hold the motor to its printed mount: the motor's holes are "4-M3 DEPTH 4.5MIN" `[verified: https://static.maritex.eu/file/display/5sXxpHH1SP-JwnhJEZ0lhfX-xdYKZRi3/17HS19-2004S1_Full_Datasheet.pdf, 2026-12-05]`, so the mount's flange is 6 mm thick and leaves 4 mm of thread `[assumed: C-220]` |
+| M3 × 10 socket screws, 50 pack | F-003 | Twelve: four for the lift nut, two for the bracket (P-008), two for the shuttle's key, and four hold the motor to its printed mount: the motor's holes are "4-M3 DEPTH 4.5MIN" `[verified: https://static.maritex.eu/file/display/5sXxpHH1SP-JwnhJEZ0lhfX-xdYKZRi3/17HS19-2004S1_Full_Datasheet.pdf, 2026-12-05]`, so the mount's flange is 6 mm thick and leaves 4 mm of thread `[assumed: C-220]` |
 | M3 × 16 socket screws, 50 pack | F-004 | Four: two hold the root block to the lift plate's own threads, two the deck to the foot |
-| M3 thin hex nuts, 100 pack | F-005 | Four: two in the root block's column under the bracket, two pressed into the back of the foot's front wall for the deck `[assumed: C-220]` |
+| M3 thin hex nuts, 100 pack | F-005 | Six: two in the root block's column under the bracket, two in the shuttle's key, two pressed into the back of the foot's front wall for the deck `[assumed: C-220]` |
 | Control board; 24 V adapter | S-017, S-018 | |
 | USB cable, A to Micro-B | S-059 | The Pi to the board. The board's USB power jumper (printed `SW_USB`, `USB_PWR` in the schematic) stays off (ADR-0005): the board's logic runs from 24 V |
 | microSD card | S-028 | The machine's Pi card. Used first, empty and FAT32, to flash the board (setup J), then written with the Pi's system (setup K). The register has no second card for the board alone (finding T-0117) |
@@ -653,11 +653,11 @@ every step fits:
 | 11, 11b, 12 to 17, 21, 22, 27, 28, 32, 33 | From clear of a pocket's rim down to its empty floor: about 45 mm (the machine's plunge from travel height to an empty floor is 41.3 mm, `machine.cfg` `_CC`) | Yes: on the deck with the shuttle's 4 mm plate under it a pocket stands as high as in the machine's bottom bins |
 | 19 | Mid travel, about 70 mm from either end | Yes |
 | 20 | A full-speed move down from the top, stopped at mid travel: about 70 mm. At 50 mm/s and 300 mm/s² the lift is at full speed after 4.2 mm `[derived: 50² ÷ (2 × 300)]` | Yes: about 65 mm at full speed before the stop |
-| 23 to 25, 31 | The tray floor: about 45 mm below the bin's top edge, as for a pocket (step 26 is withdrawn) | Yes, as a pocket, if the bay stands on the deck with the same 4 mm under it |
+| 23 to 25, 31 | None: the bay stands on a table, see "The tray's bay" (step 26 is withdrawn) | The lift is not used |
 | 29, 29b, 34 | The home switch at the top; full-stroke moves | Yes: the machine's own 144.3 |
 | 37 | Mid travel, ±5 mm | Yes |
 | 38 | 30 mm above the shuttle's plate, as step 21 | Yes |
-| 51 | As 23 to 25, then up to travel height | Yes, as 23 to 25 |
+| 51 | The tray's floor, 1.8 mm over a pocket's, then up to travel height | Yes, as a pocket: the bay stands in pocket A's place |
 | 54 | The full stroke, slowly, then at speed | Yes: the machine's own |
 | 39 | (a) within 30 mm of the bottom, 20 mm moves; (b) the full stroke, as step 34; (c) a few mm, low, then 20 mm up | Yes. (c): **take the deck off** (two screws) and clamp the foot to the table; the scale, board and block stand on the table in its place; pack them until the carriage meets the block 5 to 50 mm above its lowest position |
 
@@ -679,7 +679,9 @@ The short alternative spring this page used to list has no seller and is not use
 | `rig_bracket` | P-008 | B9 | Lies on the root block where the machine's beam does and holds the head where the rail's carriage does |
 | `rig_foot` | P-010 | B9 | Holds the column and the lift motor; on its right a post for the mast loop's foot. **Supports under the motor's shelf only** |
 | `rig_stop` | P-010 | B9 | On the column's end: what the home switch's lever meets, as high as the machine's ceiling |
-| `rig_deck` | P-010 | B8 | The table for the shuttle, in front of the foot |
+| `rig_deck` | P-010 | B8 | The table for the shuttle, in front of the foot. The shuttle's key runs in its slot, and the slot's two ends are the stops |
+| `rig_shuttle`, `rig_key`, seven spacers `rig_spacer_…` | P-009 | B10 | Two test pockets side by side, slid by hand under the cup; see "The shuttle" below |
+| `rig_bay`, `rig_bay_tail`, `rig_tray` | P-009 | B11 | One tray bay of the input/output bin; see "The tray's bay" below |
 | `reach_motor_mount`, `mast_loop_foot` | P-029, P-035 | B5 | The machine's own, for step 54 |
 
 **Put it together**, adapter unplugged:
@@ -701,17 +703,42 @@ The short alternative spring this page used to list has no seller and is not use
 - The lift screw is 25 mm longer and ends in free air, as in the machine. Steps 20, 34 and 39 (b) may find a whip or a noise here that the cut screw would not have, not the other way round.
 - The foot stands on a table and is clamped. The machine's stands on a cart with wheels.
 
-Not drawn yet: a shuttle that holds two P-005 pockets side
-by side, slides by hand on the deck between two stops, and takes snap-in spacers that shift the second pocket by 1.0, 1.5, 2.0
-and 2.5 mm (P-009; the second pocket carries the lead-in from T-0057, and one pocket must lift out again for step 11b). **Print the deck only together with it**: how the shuttle is led may still change the deck.
+**The shuttle (P-009, T-0619, plate B10).** A plate that carries the two test pockets along the deck, by hand, from one stop to the other. Pocket **A**, the "first", stands on the left; **B**, the "second", on the right.
+The plate at its **right** stop has A under the cup, at its **left** stop B `[derived from CAD: finding T-0619]`.
 
-For steps 23 to 25, 31 and 32: one printed tray in its
+- **(j)** An M3 nut into each six-sided pocket in the key's underside. The key under the plate, its nuts downward, two M3 × 10 from above. Their heads sit half sunk in the plate.
+- **(k)** Set the shuttle on the deck with its key in the slot. It must slide from stop to stop without sticking; if it sticks, file the slot's sides, **not its ends**: slot and key set how far it travels.
+- **(l)** Pocket A in the left place, B in the right, both with the insert's side to the back. The **three thick spacers (3.5 mm, no notch in the top)**: one in front of A, one in front of B, one to the right of B, each with its small tongue down in the notch of the fence.
+  Each pocket must now stand without play you can feel, and still lift straight out.
+- **To slide it:** take the grip in front, push it **away from you, toward the lift,** while you slide, until it stops. Always push the same way: the key has 0.25 mm of air on each side, which is about 0.2 mm at the cup `[derived from assumed clearance]`. Only with the head up.
+- **To move B** (steps 22 and 58): lift B out and put these in. The notches in a spacer's top say which it is: one 1.0 mm, two 1.5, three 2.0, four 2.5. Check its thickness with the calipers.
+
+  | B moves by | To the right, away from A: left of B / right of B | To the front: behind B / in front of B |
+  | --- | --- | --- |
+  | 1.0 mm | 1.0 / 2.5 | 1.0 / 2.5 |
+  | 1.5 mm | 1.5 / 2.0 | 1.5 / 2.0 |
+  | 2.0 mm | 2.0 / 1.5 | 2.0 / 1.5 |
+  | 2.5 mm | 2.5 / 1.0 | 2.5 / 1.0 |
+
+  The other direction keeps its 3.5 mm spacer. No spacer, in the steps' words, means both directions have it.
+- **The flat plate** of steps 21, 38 and 58 is the shuttle's own floor: lift the pocket out of its place, with its front spacer, and tape the paper down there. The lift comes down far enough `[derived from CAD: finding T-0619]`.
+
+**The tray's bay (plate B11, T-0619).** One bay of the machine's input/output bin, cut out of its drawing in two pieces: `rig_bay`, with the tray's opening, magnet seat, switch window and the wires' way out at its left end, and `rig_bay_tail`, the two
+tunnels behind it in which the tray's long runners slide. **Supports for `rig_bay` under the top of its opening, as the print plan says.**
+
+- **Steps 23 to 25 and 31: on the table, not on the lift.** No motor takes part in them, and behind a tray that is home its runners reach 59 mm further back, where this rig has its column. Stand `rig_bay` on the flat table, its open front at the table's edge so that the tray can come right out;
+  `rig_bay_tail` close behind it, tunnels in line. Put the **whole** tray (`bin_tray`) in through both. Then tape `rig_bay` down along the foot of both sides, and lay a full filament spool on `rig_bay_tail`: only its weight keeps the runners down when the tray is out.
+  Both pieces stand on the same table, so bay and tunnels are as high to each other as in the machine.
+- **Steps 32 and 51: on the shuttle.** Lift pocket A out, and its front spacer. `rig_bay` goes in its place, opening to the front, pushed back: its floor is then as high as in the machine, and the fences hold it. In it goes the **short** tray, `rig_tray`: the same tray, its runners
+  ended at the bay's back, so it passes the column. It comes free when you pull it right out: hold it by its lip and below. The tray's opening is in front, left of the shuttle's grip.
+
+For steps 23 to 25, 31, 32 and 51: one printed tray in its
 bay with runners, lip, magnet pair (two 6 × 3 mm N48 disc magnets, from the S-041 pack) and seated switch (an S-015)
 in its window, pressed by the tray's nose, an **M2 × 8** cup-point grub screw (ISO 4029; register row
 **F-010**, a pack of 100 of which the machine uses 3) (`cad/parts/bin_tray.py`, `bin_shell_io.py`). A 0.15 mm
 feeler blade for step 31
-(not bought; on the assembly guide's tool list), and 300 mm of 1.75 mm filament. Print one bay of `bin_shell_io` from a build after T-0415 (its wires' way
-and the switch's window changed), and one `bin_tray`: the machine's three trays are one print, so this one stands for the feed, retrieved and reject trays.
+(not bought; on the assembly guide's tool list), and 300 mm of 1.75 mm filament. Print plates B11 (the bay and the short tray, above) and B4, whose
+`bin_tray` is one of the machine's: the three trays are one print, so this one stands for the feed, retrieved and reject trays. The short tray takes a 6 × 3 mm magnet of its own, the same way round; it needs no grub screw.
 
 For step 53: **SJ-02 of B-005** (`shelf_upper`), if that test is done with: its floor is a bin's own printed floor. Without it, any flat PLA print 3 mm thick and at least 80 × 80 mm.
 Cardboard and tape for a box, two books or blocks, and stage 1's thermometer (no register row: already yours).
@@ -868,7 +895,7 @@ but the flashed board, so it can run as soon as J to L are done, before the lift
     (ICD-03 section 1, T-0137): note any knock or a card pushed down, and whether the 5 mm/s touches taken straight
     after the 20 mm/s ones read the same as before them (a lift that slips steps stopping on the switch would not).
     11b. **Touch on a slope** (calibration touches the 30° lead-in of every pocket, ICD-03 section 6). It needs a pocket whose mouth slopes:
-    one of the two test pockets (**P-005**), empty, off the shuttle. (The B-003 coupon will not do: its pocket has straight walls.)
+    one of the two test pockets (**P-005**), empty, off the shuttle, and the shuttle off the deck. (The B-003 coupon will not do: its pocket has straight walls.)
     - *Set up.* Stand the pocket by itself on the rig, nothing beside it, and turn it as for a pick: the line through the two peel posts runs
       across its short side. Tape it down at its foot, so that the cup's lip comes down on the middle of the slope of one **long** wall.
     - *Look before you touch.* The cup now stands so close to the wall that the **outer peel post** hangs beyond it. It must pass outside the wall:
@@ -911,19 +938,19 @@ but the flashed board, so it can run as soon as J to L are done, before the lift
     `gc "G1 Z-140 F6000"; sleep 1.8; gc "M112"` (less far than -140 if the rig's lift ends higher). Record how far the carriage travels after the stop and whether it
     then stays put. `FIRMWARE_RESTART`, wait, `HOME`. Three times. If step 19 or 20 fails, fit the 2 mm-lead screw (S-022), change the lift to 1600
     steps/mm, and repeat both.
-21. **Where a released card lands.** Tape paper to a flat plate on the shuttle. Push one card into the corner of
+21. **Where a released card lands.** Take pocket B and its front spacer out and tape paper to the shuttle's floor in its place. Push one card into the corner of
     the first pocket so it starts from the same place each time. Pick it, slide the shuttle to its other stop, lower
     to 2 mm above the paper, vent, lift. Trace two corners of the card with a sharp pencil. Thirty times with the
     same card, then measure the spread of the pencil marks across and along the card.
-22. **What the lead-in will swallow.** Fit the 1.0 mm spacer so the second pocket is off-centre by that much. Push
+22. **What the lead-in will swallow.** Pocket B back in. Fit the 1.0 mm spacer so the second pocket is off-centre by that much (to the right; "The shuttle" says which spacer goes on the other side). Push
     the card in the first pocket hard against the wall on the side the second was moved away from. Pick, slide,
     place, 20 times; count the cards that land flat without help. Repeat with the 1.5, 2.0 and 2.5 mm spacers, then
-    all four again with the second pocket shifted along the card's long side instead. **Leave the spacers out: step 58 uses
+    all four again with the second pocket shifted along the card's long side instead (to the front; push the card against the first pocket's **rear** wall then). **Leave the spacers out: step 58 uses
     them next.**
 
 Trays (need the printed tray and bay; steps 23 to 26 are ADR-0016's. **Rewritten by T-0069 for ADR-0016
 Amendment 4**: a tray is held shut by one magnet pair and a lip on its face, with no hook, spring or pop, and has its
-own seated switch in a pocket above its opening. Numbers are unchanged; step 26 is withdrawn, not reused):
+own seated switch in a pocket above its opening. Numbers are unchanged; step 26 is withdrawn, not reused. **Steps 23 to 25 and 31 are done on a table**, `rig_bay` and `rig_bay_tail` end to end: "The tray's bay" above):
 
 23. **Tray seat.** Shut the tray 30 times with 50 cards on it, then 30 times with 100. Each time measure, with the
     calipers' depth rod, from the bin front to the tray face at the same mark, and from the bin's top edge down to
@@ -993,7 +1020,7 @@ Added by T-0090:
     Then, with the tray seated, push its front left and right and measure the movement. Pull
     it out slowly and note, with the depth rod, how far out it is when the switch changes. Last, pull the tray right out and push it home **50 times**: is the switch's case
     still against the back of its window, or has it crept forward? Read the change once more. (The guide has a drop of glue for a case that slides; this says whether every machine needs it.)
-32. **Picking from a tray.** 100 pick-and-place cycles with the tray as the source pocket, opening and shutting the
+32. **Picking from a tray.** `rig_bay` with the short tray in pocket A's place on the shuttle ("The tray's bay"). 100 pick-and-place cycles with the tray as the source pocket, opening and shutting the
     tray by hand every 10 cycles, when the script asks: `python3 lanes/fw/pick_cycles.py --cards 100 --cycles 100 --tray`. Pocket B and the tray take turns under the cup. Tally as in step 7, and count by hand as in step 13.
 
 Added by T-0113:
@@ -1185,7 +1212,7 @@ Added by T-0288, rewritten by T-0344 (ADR-0016 Amendment 3 C7 item 9; finding T-
 Added by T-0239. Steps 52 and 53 need the flashed board (setup J to L) and no lift, so they can run early.
 
 51. **Does the cup take hold of a bare tray?** (findings T-0346, T-0342, T-0382.) At the end of a load the machine cannot tell the last card from the tray's floor by height, so it tries to pick: vacuum after the lift means a card. That works only if
-    the cup finds **no** hold on the printed floor. Tray home and **empty**. Touch its floor, valve to "grip", wait 1 s, lift to travel height as in a pick, wait 1 s, read `vac.py`; then vent. **20 times**, at five places round the middle, four each.
+    the cup finds **no** hold on the printed floor. Bay and short tray stand on the shuttle as in step 32. Tray home and **empty**. Touch its floor, valve to "grip", wait 1 s, lift to travel height as in a pick, wait 1 s, read `vac.py`; then vent. **20 times**, at five places round the middle, four each.
     Each time: how far under the pump-off reading is it after the lift? Did the tray lift, shift or click against its magnet? The three trays are the same print, so this one answers for the feed, the retrieved and the reject tray.
 52. **How long the controller takes to come back** (TH-E3; finding T-0184). After a fault or Stop now the service restarts the board's firmware and waits for it, and you stand there meanwhile. In the repository's folder or anywhere on the Pi, save this as `restart.py`:
 
@@ -1252,7 +1279,7 @@ Added by T-0525 (the "held cart"):
 58. **A pile off its middle: does the card hang where it was picked, or does the cup drag the pile?** (findings T-0493, T-0494.) When something holds the machine's cart, its track motor loses whole pole pairs, 1.25 mm each `[derived]`, and says nothing. From then on
     every card is picked that far off its middle. The design counts on the pile lying still: the card then hangs just as far off the cup the other way, so it still goes into its next pocket, and nobody notices.
     This rig has no track, so no cart can be held here. The spacers of step 22 stand in for one: 1.0 and 1.5 mm lie either side of one pole pair, 2.5 mm is two. **Do it straight after step 22**, while they are out.
-    - *Set up.* 20 cards in the **second** pocket, the one the spacers move. Tape paper to a flat plate as in step 21, but in the **first** pocket's place. No spacer yet.
+    - *Set up.* 20 cards in the **second** pocket, the one the spacers move. Take the first pocket and its front spacer out and tape paper to the shuttle's floor there, as in step 21 on the other side. No spacer yet.
     - *Each pick.* Push the whole pile against the wall on the side **toward which the spacers move the pocket**: the same wall every time, also without a spacer. That leaves it about 1.4 mm to be dragged `[derived from assumed: ICD-01 section 1]`.
       Pick the top card, slide, lower to 2 mm above the paper, vent, lift. Trace two corners of the card, then put it back. Before the next push, look at the wall: does the pile still touch it, or is there a gap? Measure a gap with the ruler.
     - *How many.* Ten picks without a spacer, then ten each with 1.0, 1.5 and 2.5 mm, shifted across the card's short side: that is the way the cart runs.

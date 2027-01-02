@@ -397,6 +397,11 @@ is in [`human/calls/CALLS.md`](calls/CALLS.md).
 | **C-2836** | Where a wire ends (T-0610) | At the face of what it goes into, with no list of exceptions | Drawn into the plug or pin, with a limit for each | Points in `demo/components.json` and a row in `KNOWN` for each |
 | **C-2837** | The order in the notch beside the tower (T-0610) | The 24 V pair, the home switch's pair and the Pi's cord on the floor, the tray pairs over them | The tray pairs on the floor, as drawn before | A few points for each run |
 | **C-2838** | The strips' leads under the camera bin (T-0610) | Behind the camera's flat cable | In front of it, under the cable's fold | Three points in each run |
+| **C-2839** | How the shuttle is led (T-0619) | A key under it in a slot of the deck, whose ends are the stops | Lips round the deck's edges: no slot, but they print only with supports, and there is no room for one at the back | The deck and the shuttle again, 176 g |
+| **C-2840** | The pockets' distance on the rig (T-0619) | 75 mm, with a fence between them | The machine's 72 mm, with nothing between them that holds pocket A | One constant; three prints |
+| **C-2841** | Where the tray's seat, pull, droop and switch are tried (steps 23 to 25, 31) (T-0619) | On a table: no motor takes part | On the lift, as the page had it: the whole tray does not go there | Text only |
+| **C-2842** | What steps 32 and 51 pick from (T-0619) | A drawn piece of the bin and a tray of its own with short runners, 104 g with the tunnels | Cut the runners off one of the machine's trays: 37 g less, but one tray to print again for the machine | None: the cut can still be made |
+| **C-2843** | The flat plate of steps 21 and 58 (T-0619) | The shuttle's own floor with paper on it | A plate laid in: one more thing to find | Text only |
 
 <!-- calls:previous -->
 The run before: C-2782 to C-2826, in [`human/calls/CALLS.md`](calls/CALLS.md).
