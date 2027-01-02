@@ -3,7 +3,7 @@ id: T-0617
 title: Say in the user manual how to find a break in the cover loop
 lane: docs
 phase: F1
-status: claimed
+status: review
 priority: 2
 model: opus
 depends_on: [T-0583, T-0614]
