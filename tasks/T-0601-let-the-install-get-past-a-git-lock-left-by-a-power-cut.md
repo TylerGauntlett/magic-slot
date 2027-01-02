@@ -3,7 +3,7 @@ id: T-0601
 title: Let install.sh get past a git lock that a power cut or a stop left in Klipper's or Moonraker's folder
 lane: fw
 phase: F1
-status: review
+status: done
 priority: 2
 model: opus
 depends_on: [T-0553]
