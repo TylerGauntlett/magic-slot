@@ -22,7 +22,7 @@ from pick_rig import klippers, machine, rig  # noqa: E402,F401  the fixtures
 from twin import Twin  # noqa: E402
 
 TIMES = 8
-MOVES = [("three pocket columns along the top level", (1, 3, 1), (1, 6, 1)), ("from the top level to the bottom one", (1, 3, 1), (0, 4, 1))]
+MOVES = [("three pocket columns along the top level", (1, 2, 1), (1, 5, 1)), ("from the top level to the bottom one", (1, 3, 1), (0, 4, 1))]
 
 
 def took(what, *args) -> float:
