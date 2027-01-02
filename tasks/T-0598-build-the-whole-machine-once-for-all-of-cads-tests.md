@@ -3,7 +3,7 @@ id: T-0598
 title: Build the whole machine once for all of cad's tests, so that `cad / build` stops growing
 lane: cad
 phase: F1
-status: review
+status: done
 priority: 3
 model: opus
 depends_on: [T-0577]
@@ -28,7 +28,7 @@ The step "Pipeline tests" of `cad / build` builds the whole machine once instead
 - [x] Those that can, do. Without `CAD_BUILD_OUT` the tests still run on their own. No test is dropped, and none accepts more than before: the number of tests is the same or larger, from CI's log.
 - [x] A shared build cannot be changed by one test under another, or a test shows that it is noticed.
 - [x] The step's time over the build step's, from at least two CI jobs, is in the finding beside T-0577's 1.72 and 1.90. If it did not fall, the finding says so and the change is left out.
-- [ ] `cad`, `demo` and `board` pass. Finding with evidence tags, Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
+- [x] `cad`, `demo` and `board` pass. Finding with evidence tags, Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
 
 ## Out of scope
 
