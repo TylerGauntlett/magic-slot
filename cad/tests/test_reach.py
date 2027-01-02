@@ -104,12 +104,11 @@ def test_the_nut_arms_check_bites(monkeypatch, name, value, says):
         beam_root.check()
 
 
-def test_the_shaft_and_the_lift_screw_meet_inside_the_coupler():
+def test_the_shaft_and_the_lift_screw_meet_inside_the_coupler(machine):
     """C8 (T-0374): the coupler a card over the motor's ring, z -13.7 to 11.3; the shaft cut to 15.5 and the 175 mm screw standing on it."""
     assert R.CART["coupler"][4:] == pytest.approx((-13.7, 11.3))
     assert R.CART["lift screw"][4:] == pytest.approx((-0.5, 174.5))
-    import assembly
-    manifest, solids = assembly.build()
+    manifest, _ = machine
     at = {i["id"]: i for i in manifest["instances"]}
     shaft, screw = (manifest["parts"][at[n]["part"]]["bbox_mm"] for n in ("lift_motor_shaft", "lift_screw"))
     top = at["lift_motor_shaft"]["position_mm"][2] + shaft[1][2]

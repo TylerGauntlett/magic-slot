@@ -150,3 +150,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0409: still to count from T-0408: F-003, F-005 and F-022 gain two each for the beam, F-006 is not used on it, and the tools need a 4.5 mm metal bit. → see `lanes/docs/findings/T-0409.md`
 - from T-0411: `used_in` of S-070, S-076, F-008 and F-009 names B-002 (edited here, because `--check` fails otherwise). → see `lanes/qa/findings/T-0411.md`
 - from T-0418: no count changes; → see `lanes/cad/findings/T-0418.md`
+- from T-0417: F-008 and F-009 each gain 2 (9 used become 11 of 50): text and spare count only, nothing more to buy → see `lanes/mech/findings/T-0417.md`
