@@ -3,7 +3,7 @@ id: T-0597
 title: Have B-007 read what lens position the camera's calibration found, and how long it took
 lane: qa
 phase: F1
-status: claimed
+status: review
 priority: 2
 model: opus
 depends_on: [T-0547]
