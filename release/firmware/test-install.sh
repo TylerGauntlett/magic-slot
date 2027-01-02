@@ -31,6 +31,8 @@
 #      with the bad entry first among 6,000; a run killed at each point of the swap, then run again, ends whole
 #   8. (T-0213) an edited file in a clone is not overwritten; a program that fails (pip, git, apt-get) ends the install
 #      with 1 and a FAIL line; with pypi.org gone and an environment missing it changes nothing and ends with 2
+#      (T-0601) a clone that must move while git's lock is in it: a lock a killed git left is removed and the install goes
+#      on; a lock a running git holds is left alone, waited for, and after the limit refused
 # With the argument "offline" (the workflow has disconnected the container's network and restarted it) it checks
 # instead that both services came up without a network, and that an
 # installed machine with no network changes nothing, says the index and the guide pages are missing (exit 3), and takes
@@ -762,6 +764,56 @@ run_install
 echo "== 8. what stops the install says so and ends it with 1; nothing is thrown away (T-0213)"
 echo "-- 8a. an edited file in ~/klipper when the pin moves"
 edited_clone
+echo "-- 8a2. a git lock in ~/klipper when the pin moves (T-0601)"
+# The locks are git's own: "git commit -a" takes index.lock and keeps it while its editor is open. The editor here stays
+# until /tmp/let-go is there, or the install has said that it waits; it then notes whether the lock was still there. It writes no message, so
+# that git gives up its commit and the lock. It ends by itself after 120 s.
+cat > /tmp/slow-editor <<EOF
+#!/bin/sh
+touch /tmp/git-holds
+for i in \$(seq 600); do [ ! -e /tmp/let-go ] && ! grep -qs 'waiting for another git' /tmp/git-run || break; sleep 0.2; done
+sleep 2; [ ! -e $LOCK ] || touch /tmp/lock-kept
+EOF
+chmod 755 /tmp/slow-editor
+at_pin() { [ "$(as_pi "git -C klipper rev-parse HEAD")" = "$KLIPPER_COMMIT" ]; }
+old_clone() {  # ~/klipper as an older release left it, so that this release's pin moves it
+  wait_for 30 no_lock || fail "$LOCK is there before the case begins"
+  as_pi "git -C klipper fetch --quiet --depth 1 origin refs/tags/v0.13.0:refs/tags/v0.13.0 && git -C klipper checkout --quiet --force v0.13.0" || fail "git could not move the clone"
+  ! at_pin || fail "the clone did not go back to v0.13.0"
+}
+git_holds() {  # a git at work in ~/klipper that holds index.lock
+  rm -f /tmp/git-holds /tmp/let-go /tmp/lock-kept /tmp/git-run
+  as_pi "GIT_EDITOR=/tmp/slow-editor nohup git -C klipper -c user.name=ci -c user.email=ci@localhost commit -a --allow-empty > /tmp/git-commit 2>&1 &"
+  wait_for 20 test -e /tmp/git-holds && [ -e "$LOCK" ] || fail "no git holds the lock: $(cat /tmp/git-commit)"
+}
+asked_more() { [ "$(asked_git)" -gt "$n" ]; }
+settle() {  # a Klipper the install has started again has asked git about its folder (see sv_restart); n: its count before
+  ! said 'install: klipper restarted' || wait_for 90 asked_more || fail "Klipper did not write down its git version"
+}
+old_clone; git_holds
+pkill -KILL -x git; pkill -f /tmp/slow-editor || true; wait_for 10 eval '! pgrep -x git' || fail "git still runs"
+[ -e "$LOCK" ] || fail "the killed git left no lock: the case shows nothing"
+as_pi "touch klipper/.git/shallow.lock moonraker/.git/index.lock"  # a fetch's, and one in the other clone, which does not move
+n="$(asked_git)"
+run_install
+settle
+[ "$rc" -eq 0 ] && at_pin && ok "a killed git's lock: the install went on to $KLIPPER_REF: exit 0" || fail "a killed git's lock: exit $rc"
+said "removed .*$LOCK" && said "removed .*klipper/.git/shallow.lock" && said "removed .*moonraker/.git/index.lock" && ok "it says which files it removed" || fail "the removal is not said"
+[ -z "$(find "$H/klipper/.git" "$H/moonraker/.git" -name '*.lock')" ] && ok "no lock left in either clone" || { fail "a lock is left"; find "$H/klipper/.git" "$H/moonraker/.git" -name '*.lock' -print -delete; }
+echo "-- 8a3. the same while a git is at work there"
+old_clone; git_holds
+run_install CARD_CATALOG_TEST_GIT_WAIT=3
+said_fail && said "another git is still at work" && ! at_pin && ok "past the limit: exit 1, says so, the tree did not move" || fail "past the limit: exit $rc"
+[ -e "$LOCK" ] && pgrep -x git > /dev/null && ok "the running git still has its lock" || fail "the lock of a running git is gone"
+n="$(asked_git)"
+as_pi "magic-slot/release/firmware/install.sh" > /tmp/git-run 2>&1 && rc=0 || rc=$?
+out="$(cat /tmp/git-run)"; echo "$out" | sed 's/^/    | /'
+settle
+[ "$rc" -eq 0 ] && said 'waiting for another git' && ! said 'removed .*\.lock' && at_pin && ok "within the limit: the install waited, then went on: exit 0" || fail "with git at work: exit $rc"
+[ -e /tmp/lock-kept ] && ok "the lock was there until that git gave it up" || fail "the lock was gone before git had ended"
+touch /tmp/let-go
+wait_for 30 eval '! pgrep -x git' || fail "git still runs"
+if [ "$rc" -ne 0 ]; then run_install; fi  # the parts below start from a whole install
 echo "-- 8b. a program the install calls fails"
 run_install PIP_PROGRESS_BAR=no-such-bar  # pip refuses its configuration and ends with 3, the install's own "NOT DONE"
 said_fail && said 'a step stopped with status 3' && ok "pip ending with 3: exit 1 and a FAIL line" || fail "pip ending with 3: exit $rc"
