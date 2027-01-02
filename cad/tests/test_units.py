@@ -1,7 +1,7 @@
 """The wall is a 2 x 2 starter, one 1 x 2 add-on column and the end cap (ADR-0027, Tyler's O-5; T-0192).
 
 `assembly.unit_errors()` runs in every build (`cad/build.py`, `assembly.py --check`). These tests say what the
-grouping is, and that each of its checks fails when the drawing is broken. One build is shared; about a minute.
+grouping is, and that each of its checks fails when the drawing is broken. The build is conftest.py's `machine`.
 """
 import copy
 import json
@@ -16,10 +16,9 @@ sys.path.insert(0, str(CAD / "parts"))
 import assembly  # noqa: E402
 
 
-@pytest.fixture(scope="module")
-def built():
-    manifest, solids = assembly.build()
-    return manifest, solids
+@pytest.fixture
+def built(machine):
+    return machine
 
 
 def _unit(manifest, uid):

@@ -27,6 +27,7 @@ pip install -r cad/requirements.txt pytest   # about 2 minutes, about 900 MB
 python3 cad/build.py                          # builds cad/parts into cad/out, then the blueprint and all of its checks
 python3 -m pytest cad/tests -q                # checks the pipeline and the assembly (about 15 minutes)
 CAD_BUILD_OUT=cad/out python3 -m pytest cad/tests/test_build.py -q   # the pipeline's tests alone, on the build just made (T-0316)
+python3 cad/build.py --keep-solids /tmp/solids && CAD_BUILD_OUT=cad/out CAD_BUILD_SOLIDS=/tmp/solids python3 -m pytest cad/tests -q   # all, as CI does: only what compares two builds builds again (T-0598)
 python3 cad/assembly.py --check               # blueprint files and their checks only, without the print files
 python3 cad/build.py --parts cad/coupons --out cad/out/coupons --lock cad/coupons/manifest.lock.json   # test coupons
 ```

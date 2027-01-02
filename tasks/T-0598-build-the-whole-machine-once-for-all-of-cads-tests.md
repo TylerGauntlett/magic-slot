@@ -3,13 +3,13 @@ id: T-0598
 title: Build the whole machine once for all of cad's tests, so that `cad / build` stops growing
 lane: cad
 phase: F1
-status: todo
+status: done
 priority: 3
 model: opus
 depends_on: [T-0577]
 needs: none
-outputs: [cad/tests/conftest.py, lanes/cad/findings/T-0598.md]
-claimed_by:
+outputs: [cad/tests/conftest.py, cad/tests/test_assembly.py, cad/tests/test_bought.py, cad/tests/test_bought_rows.py, cad/tests/test_reach.py, cad/tests/test_units.py, cad/assembly.py, cad/build.py, cad/README.md, .github/workflows/cad.yml, lanes/cad/findings/T-0598.md]
+claimed_by: R-20270102-0314-worker-T-0598
 ---
 
 ## Goal
@@ -24,11 +24,11 @@ The step "Pipeline tests" of `cad / build` builds the whole machine once instead
 
 ## Acceptance criteria
 
-- [ ] The finding says what each of the five files builds and why, and which of them can read a shared build (the job's own `cad/out`, or one read-only build kept for all workers). A test that compares two builds or exports keeps building its own.
-- [ ] Those that can, do. Without `CAD_BUILD_OUT` the tests still run on their own. No test is dropped, and none accepts more than before: the number of tests is the same or larger, from CI's log.
-- [ ] A shared build cannot be changed by one test under another, or a test shows that it is noticed.
-- [ ] The step's time over the build step's, from at least two CI jobs, is in the finding beside T-0577's 1.72 and 1.90. If it did not fall, the finding says so and the change is left out.
-- [ ] `cad`, `demo` and `board` pass. Finding with evidence tags, Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
+- [x] The finding says what each of the five files builds and why, and which of them can read a shared build (the job's own `cad/out`, or one read-only build kept for all workers). A test that compares two builds or exports keeps building its own.
+- [x] Those that can, do. Without `CAD_BUILD_OUT` the tests still run on their own. No test is dropped, and none accepts more than before: the number of tests is the same or larger, from CI's log.
+- [x] A shared build cannot be changed by one test under another, or a test shows that it is noticed.
+- [x] The step's time over the build step's, from at least two CI jobs, is in the finding beside T-0577's 1.72 and 1.90. If it did not fall, the finding says so and the change is left out.
+- [x] `cad`, `demo` and `board` pass. Finding with evidence tags, Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
 
 ## Out of scope
 

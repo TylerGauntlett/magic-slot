@@ -83,6 +83,8 @@ machine by copying a file someone else built.
    **If it says `FAIL:`** (exit 1), the line says what stopped it. When that was a program it called (`apt-get`, `git`,
    `pip`), that program's own message is just above. Put it right and run it again. A file you edited in `~/klipper` or
    `~/moonraker` stops it too, before that folder is touched: move the folder aside.
+   A lock that a git cut off by a power cut or a stop left in either folder is removed, and the script says so; while
+   another git is running it waits up to two minutes, then stops and leaves the lock alone.
 
    **If it stops for the network.** Exit 2: no network before Klipper, Moonraker and their Python packages were in;
    nothing was changed; connect the Pi and run it again. Exit 3: everything is installed except the index or the guide
