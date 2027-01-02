@@ -137,7 +137,7 @@
 
   const STEP = { base: "Push the new base onto the pins of the last one", bins: "Set its two bins on it, one above the other", frame: "Press its rail and post on, and screw its strut down",
                  lid: "Put its lid and its back cover on" };           // `add_column`'s steps (ICD-04 2b); the cap comes first and last
-  const LOOP = "Check that every lid and back cover is down, the end cap is on, and every column is pushed up against the one before. If all are, a wire or a contact may be broken.";
+  const LOOP = "Check that every lid and back cover is down, the end cap is on, and every column is pushed up against the one before. If all are, a wire or a contact may be broken: the user manual, chapter 8, says how to find it.";
   const LOST = { track_stalled: "The cart got stuck on its way, so the machine no longer knows exactly where its pockets are.",
                  track_not_found: "The cart could not find its home switch, so the machine no longer knows exactly where its pockets are." };
   const LOST_WAITS = "Look along the track for what stopped it: a card, a cable, a loose part. Then press Calibrate the wall.";
