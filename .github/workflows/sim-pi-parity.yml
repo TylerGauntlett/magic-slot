@@ -8,12 +8,14 @@ on:
     paths: ["docs/interfaces/ICD-01-wall.json", "software/service/**", "software/app/openapi.yaml", "software/app/web/**", "software/recognition/**", ".github/workflows/vision-index.yml", ".github/workflows/vision-real.yml", "release/firmware/install.sh", "release/firmware/versions.env", "simulation/twin/**", "simulation/camera/**",
             "simulation/pi/**", "simulation/e2e/**", "software/planner_sim/**", "docs/interfaces/ICD-0*.md", "docs/decisions/ADR-0027-wall-grows-by-columns.md", "lanes/qa/thresholds.md", "lanes/qa/thresholds_calc.py", "simulation/klipper/config/machine.cfg", "cad/parts/pick_head.py", "cad/parts/retriever_envelope.py", "cad/bought/s016.py", "cad/parts/pocket_study.py", "lanes/fw/calibration_sim.py",
             "lanes/vision/bowed_focus.py", "lanes/vision/station_geometry.py", "lanes/mech/peel_posts.py", "lanes/mech/lift_tolerance.py", "lanes/qa/held_card_hang.py", "lanes/fw/home_overtravel.py",   # where test_focus.py's lens should stop (T-0547)
+            "human/bench/B-007-first-build.md",   # test_focus.py runs the lines of its step 3.8 (T-0623)
             ".github/workflows/sim-pi-parity.yml"]
   push:
     branches: [main]
     paths: ["docs/interfaces/ICD-01-wall.json", "software/service/**", "software/app/openapi.yaml", "software/app/web/**", "software/recognition/**", ".github/workflows/vision-index.yml", ".github/workflows/vision-real.yml", "release/firmware/install.sh", "release/firmware/versions.env", "simulation/twin/**", "simulation/camera/**",
             "simulation/pi/**", "simulation/e2e/**", "software/planner_sim/**", "docs/interfaces/ICD-0*.md", "docs/decisions/ADR-0027-wall-grows-by-columns.md", "lanes/qa/thresholds.md", "lanes/qa/thresholds_calc.py", "simulation/klipper/config/machine.cfg", "cad/parts/pick_head.py", "cad/parts/retriever_envelope.py", "cad/bought/s016.py", "cad/parts/pocket_study.py", "lanes/fw/calibration_sim.py",
             "lanes/vision/bowed_focus.py", "lanes/vision/station_geometry.py", "lanes/mech/peel_posts.py", "lanes/mech/lift_tolerance.py", "lanes/qa/held_card_hang.py", "lanes/fw/home_overtravel.py",   # where test_focus.py's lens should stop (T-0547)
+            "human/bench/B-007-first-build.md",   # test_focus.py runs the lines of its step 3.8 (T-0623)
             ".github/workflows/sim-pi-parity.yml"]
   workflow_dispatch:
 permissions:

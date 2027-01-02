@@ -3,13 +3,13 @@ id: T-0623
 title: Run the two pasted blocks of B-007 step 3.8 (the lens position, the room light) in CI, as they stand on the page
 lane: app
 phase: F1
-status: todo
+status: review
 priority: 3
 model: opus
 depends_on: [T-0597]
 needs: none
 outputs: [software/service/test_focus.py, .github/workflows/service.yml, lanes/app/findings/T-0623.md]
-claimed_by:
+claimed_by: R-20270102-1918-worker-T-0623
 ---
 
 ## Goal
@@ -24,10 +24,10 @@ so a renamed column, key or constant would be found at the first build. After th
 
 ## Acceptance criteria
 
-- [ ] Block (a), taken from the page, runs on a catalog that "Calibrate the camera" wrote and prints `apart` within 0.10 for a sound lens, at `dz` 0 and at one other value.
-- [ ] Block (b)'s Python runs on the same calibration's `station-*.npz` with a stand-in camera library, and tells a brighter second picture from an equal one.
-- [ ] The `sed` line changes exactly one line of `pi_camera.py`. One planted fault in each of the three turns the test red.
-- [ ] `service` also starts on `human/bench/B-007-first-build.md` (`lanes/sys/check_trigger_paths.py` green). Finding with Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
+- [x] Block (a), taken from the page, runs on a catalog that "Calibrate the camera" wrote and prints `apart` within 0.10 for a sound lens, at `dz` 0 and at one other value.
+- [x] Block (b)'s Python runs on the same calibration's `station-*.npz` with a stand-in camera library, and tells a brighter second picture from an equal one.
+- [x] The `sed` line changes exactly one line of `pi_camera.py`. One planted fault in each of the three turns the test red.
+- [x] `service` also starts on `human/bench/B-007-first-build.md` (`lanes/sys/check_trigger_paths.py` green). Finding with Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
 
 ## Out of scope
 

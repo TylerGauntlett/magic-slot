@@ -8,11 +8,13 @@ on:
   pull_request:
     paths: ["docs/interfaces/ICD-01-mechanical.md", "docs/interfaces/ICD-01-wall.json", "software/service/**", "software/app/**", "software/recognition/recog.py", "software/recognition/synth.py", "simulation/camera/camera.py", "simulation/twin/**", "docs/interfaces/ICD-05-catalog-schema.md", "docs/interfaces/ICD-06-vision.md", "docs/interfaces/ICD-02-electrical.md", "docs/interfaces/ICD-03-motion.md", "docs/interfaces/ICD-04-service-api.md", "release/firmware/install.sh", "release/firmware/versions.env", "software/recognition/index_refresh.py", "software/recognition/full_index.py", "software/recognition/real_eval.py", "software/recognition/renumber_audit.py", "simulation/klipper/config/machine.cfg", "lanes/qa/thresholds_calc.py", "cad/parts/pick_head.py", "cad/parts/pocket_study.py",
             "lanes/vision/bowed_focus.py", "lanes/vision/station_geometry.py", "lanes/mech/peel_posts.py", "lanes/mech/lift_tolerance.py", "lanes/qa/held_card_hang.py", "lanes/fw/home_overtravel.py", "cad/parts/photo_station.py", "cad/bought/camera_module3.py",   # where test_focus.py's lens should stop (T-0547)
+            "human/bench/B-007-first-build.md",   # test_focus.py runs the lines of its step 3.8 (T-0623)
             ".github/workflows/service.yml"]
   push:
     branches: [main]
     paths: ["docs/interfaces/ICD-01-mechanical.md", "docs/interfaces/ICD-01-wall.json", "software/service/**", "software/app/**", "software/recognition/recog.py", "software/recognition/synth.py", "simulation/camera/camera.py", "simulation/twin/**", "docs/interfaces/ICD-05-catalog-schema.md", "docs/interfaces/ICD-06-vision.md", "docs/interfaces/ICD-02-electrical.md", "docs/interfaces/ICD-03-motion.md", "docs/interfaces/ICD-04-service-api.md", "release/firmware/install.sh", "release/firmware/versions.env", "software/recognition/index_refresh.py", "software/recognition/full_index.py", "software/recognition/real_eval.py", "software/recognition/renumber_audit.py", "simulation/klipper/config/machine.cfg", "lanes/qa/thresholds_calc.py", "cad/parts/pick_head.py", "cad/parts/pocket_study.py",
             "lanes/vision/bowed_focus.py", "lanes/vision/station_geometry.py", "lanes/mech/peel_posts.py", "lanes/mech/lift_tolerance.py", "lanes/qa/held_card_hang.py", "lanes/fw/home_overtravel.py", "cad/parts/photo_station.py", "cad/bought/camera_module3.py",   # where test_focus.py's lens should stop (T-0547)
+            "human/bench/B-007-first-build.md",   # test_focus.py runs the lines of its step 3.8 (T-0623)
             ".github/workflows/service.yml"]
   workflow_dispatch:   # the order point runs every gate check at one commit (T-0138, order-point.yml)
 permissions:
