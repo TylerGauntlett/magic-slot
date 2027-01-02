@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0409: still to count from T-0408: F-003, F-005 and F-022 gain two each for the beam, F-006 is not used on it, and the tools need a 4.5 mm metal bit. → see `lanes/docs/findings/T-0409.md`
 - from T-0411: `used_in` of S-070, S-076, F-008 and F-009 names B-002 (edited here, because `--check` fails otherwise). → see `lanes/qa/findings/T-0411.md`
 - from T-0418: no count changes; → see `lanes/cad/findings/T-0418.md`
 - from T-0417: F-008 and F-009 each gain 2 (9 used become 11 of 50): text and spare count only, nothing more to buy → see `lanes/mech/findings/T-0417.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0612: new row S-093 ($24.99, needed, machine); → see `lanes/cad/findings/T-0612.md`
 - from T-0613: the order page was written anew (guide chapters in the tool list; → see `lanes/docs/findings/T-0613.md`
 - from T-0580: F-017, F-018, F-022 to F-025 are now used by B-002 stage 2, so they joined the bench subset (71 lines, $1,365.37; → see `lanes/cad/findings/T-0580.md`
+- from T-0593: dropping S-002, S-003, S-004, S-030 or S-078 from the register now also turns `elec cables` red, through vision's report → see `lanes/vision/findings/T-0593.md`

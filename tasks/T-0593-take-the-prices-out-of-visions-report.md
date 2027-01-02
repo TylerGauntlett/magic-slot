@@ -3,7 +3,7 @@ id: T-0593
 title: Take the prices out of vision's lane report, and hold it to the register by the check that holds ICD-02
 lane: vision
 phase: F1
-status: review
+status: done
 priority: 3
 model: opus
 depends_on: [T-0543]
