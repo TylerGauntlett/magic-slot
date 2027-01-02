@@ -7,12 +7,13 @@ the deck, from one stop to the other. Pocket A (left, the "first") is under the 
   rig_key         screwed under it, runs in the deck's slot. Slot less key is the travel, and the travel is PITCH: one print sets each length
   rig_spacer_*    a strip with a tongue that drops into a notch in a fence. Pocket B's place is FILL too wide both ways. Filled by the 3.5 alone B stands
                   at PITCH; by 1.0 + 2.5 or 1.5 + 2.0, either way round, it stands 1.0, 1.5, 2.0 or 2.5 mm off, away from pocket A or toward the front
-  rig_bay         bay A of `bin_shell_io`, cut out of the machine's own piece to stand in pocket A's place: steps 23 to 25, 31, 32 and 51
+  rig_bay         bay A of `bin_shell_io`, cut out of the machine's own piece to stand in pocket A's place: steps 32 and 51, and 23 to 25 and 31 on a table
   rig_bay_tail    what lies behind it in the bin, the tunnels for the tray's runners: step 25 only, on a table
 
 Nothing thick fits behind a pocket: in the machine, as here, root block and reach motor pass 2 mm behind it. So the rear fence is 2.5 mm high, under the
 root block at its lowest, and has a gap where the reach motor comes down; it also stays under the insert's slot and its tape (P-006).
-The **tray's runners** reach 60 mm behind their bay, where the rig's column stands, so a tray that is to go under the cup has them cut off.
+The **tray's runners** reach 60 mm behind their bay, where the rig's column stands, so under the cup goes `rig_tray`, the machine's tray with its runners ended at the bay's back.
+On the table, where its seat, pull and droop are measured, the bay takes a whole `bin_tray`.
 
 Frame: `_rig_column.py`'s cart frame, the shuttle in mid travel: pocket A's middle at x -PITCH / 2, B's at +PITCH / 2. `at(k)` is how far it stands aside.
 """
@@ -76,7 +77,6 @@ BAY_Y1 = 97.0         # bin frame: 1.05 behind the bay's rear face, and as far b
 BAY_TO_Y = C.CUP_Y - BS.POCKET_Y[0]         # 97: a bay's middle under the cup
 TAIL_Y1 = BS.BAY_REAR + BS.TAIL + 4.0
 TAIL_Z = BS.TUNNEL_Z1 + 3.0
-TRAY_CUT = 0.4        # mm of the runners that may stand out behind the bay once they are cut off
 
 
 def at(k):
@@ -163,9 +163,9 @@ def bay_tail():
 
 
 def tray(slide=0.0, tails=False):
-    """The machine's tray in bay A, the bin's frame, its runners cut off behind the bay unless `tails`."""
+    """The machine's tray in bay A, the bin's frame, its runners ended at the bay's back unless `tails`."""
     t = BS.build_tray(BAY_CX, slide)
-    return t if tails else t & box(-200, 400, -300, BAY_Y1 + TRAY_CUT - slide, -5, 200)
+    return t if tails else t & box(-200, 400, -300, BAY_Y1 - slide, -5, 200)
 
 
 def on_shuttle(solid):
@@ -175,7 +175,7 @@ def on_shuttle(solid):
 
 @lru_cache(maxsize=None)
 def pieces():
-    return {"rig_shuttle": shuttle(), "rig_key": key(), **{n: strip(n) for n in STRIPS}, "rig_bay": bay(), "rig_bay_tail": bay_tail()}
+    return {"rig_shuttle": shuttle(), "rig_key": key(), **{n: strip(n) for n in STRIPS}, "rig_bay": bay(), "rig_bay_tail": bay_tail(), "rig_tray": tray()}
 
 
 def _held(pocket, stands, name, play):

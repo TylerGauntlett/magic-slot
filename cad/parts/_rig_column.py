@@ -294,7 +294,7 @@ def verify(parts=None, eps=1e-3):
         s = cyl_y(x, z, 3.0, DECK_Y[1] - DECK_WALL, DECK_Y[1] - DECK_WALL + 16.0)          # M3 x 16 (F-004), through to its tip
         assert common(s, ft) < eps and common(s, dk) < eps, "a screw of the deck runs into something"
     # 5. the lift from the lowest pick to past its home: clear of all of it, the pockets on the deck included
-    pocket = [box(x - 35.8, x + 35.8, CUP_Y - 48.5, CUP_Y + 48.5, 0.0, R.WALL_H) for x in (-72.0, 0.0, 72.0)]
+    pocket = [box(x - 35.8, x + 35.8, CUP_Y - 48.5, CUP_Y + 48.5, 0.0, R.WALL_H) for x in (-75.0, 0.0, 75.0)]     # where the shuttle puts them (_rig_shuttle.PITCH, which proves the rest)
     still = {"foot": ft, "deck": dk, "stop": st, "coupler": got["coupler"], "mast loop's foot": loop, **{f"pocket {k}": s for k, s in enumerate(pocket)}}
     top = CEILING - R.BAND                                                                    # 185: where the beam's band would meet the ceiling
     gaps = {}

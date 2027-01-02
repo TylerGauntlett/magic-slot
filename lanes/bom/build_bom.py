@@ -631,6 +631,8 @@ PRINTED_LEFT_OUT = {
     "rig_handle": "P-007, the handle of B-002's hand rig, printed for the bench only",
     "rig_bracket": "P-008, B-002's lift rig, printed for the bench only", "rig_foot": "P-010, B-002's lift rig, printed for the bench only",
     "rig_deck": "P-010, B-002's lift rig, printed for the bench only", "rig_stop": "P-010, B-002's lift rig, printed for the bench only",
+    **{p: "P-009, B-002's shuttle, printed for the bench only" for p in (
+        "rig_shuttle", "rig_key", "rig_spacer_1", "rig_spacer_1_5", "rig_spacer_2", "rig_spacer_2_5", "rig_spacer_3_5", "rig_bay", "rig_bay_tail", "rig_tray")},
     "pocket_study": "a bench study of the pocket's lead-in (T-0057), not a piece of the machine",
     "sample_tray": "the toolchain's first sample (T-0012), not a piece of the machine",
     "retriever_envelope": "the space the retriever sweeps, a drawing aid that is never printed",
@@ -639,6 +641,8 @@ PRINTED_LEFT_OUT = {
 # holds it to the plan's plates. The post heights the machine does not take are B-002's, a pair of each.
 BENCH_PRINTED = {"photo_station": 1, "photo_station_frame": 1, "photo_station_frame_wide": 1, "pick_head_mount": 1, "rig_pocket": 2, "rig_handle": 1,
                  "rig_lip_0": 2, "rig_lip_0_5": 2, "rig_lip_1": 2, "rig_bracket": 1, "rig_foot": 1, "rig_deck": 1, "rig_stop": 1,
+                 "rig_shuttle": 1, "rig_key": 1, "rig_spacer_1": 1, "rig_spacer_1_5": 1, "rig_spacer_2": 1, "rig_spacer_2_5": 1, "rig_spacer_3_5": 3,
+                 "rig_bay": 1, "rig_bay_tail": 1, "rig_tray": 1,
                  **{p: 2 for p in PRINTED_LEFT_OUT if p.startswith("peel_post_")}}
 ADDON_NOT_PRICED = [
     "the two window panes in clear PETG (S-093), under 25 g: the one order's spool has them over",
