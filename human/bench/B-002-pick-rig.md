@@ -4,7 +4,7 @@ Requested by: T-0010, extended by T-0054, brought into line with O-001 and the t
 
 Stages: stage 1 (hand rig) waits on bought parts (O-003, the one order) and on printed parts: the pick head and its
 posts are drawn (T-0060), the test pocket (T-0528), its lip inserts (T-0579) and the handle (T-0568) too. Stage 2 (lift rig) waits on bought parts
-(O-003), on its printed parts and on a cycle script. Tyler places one order for everything, at the order point
+(O-003), on the one printed part not drawn yet, the shuttle (P-009; the rest of the lift rig is, T-0580), and on a cycle script. Tyler places one order for everything, at the order point
 (ADR-0023); the lines this page needs are its bench subset, marked ⚑ in `human/orders/order-03-one-order.md`.
 
 Pass marks come from `lanes/qa/thresholds.md` (the `TH-` numbers); all are `[assumed]` until this test reports.
@@ -477,7 +477,7 @@ Added by T-0239: two things to read before anything big is printed or cut.
 
     **Do not cut the motor's shaft or the lift screw for this rig.** The machine needs both cut (shaft to 15.5 mm, screw to 175 mm), but a cut motor cannot go back to its seller, and
     this rig decides whether the lift is right. On the rig the coupler stands higher: push the shaft 12 to 13 mm into it, stand the lift screw on the shaft's end, and tighten the
-    screws. P-010's motor mount must leave that room.
+    screws. The rig's foot (P-010, `rig_foot`) leaves that room: its shelf holds the motor 8.5 mm lower than the machine's does, so the coupler, the screw's foot and the lift's whole stroke stand where they do in the machine, with 13.2 mm of shaft in the coupler.
 50. **The machine's own inputs: the tray switches and the sensor** (finding T-0395). Take three more switches from the S-015 pack, sorted in step 41, and solder two wires to each: lugs **C** and **NO**, so that it
     is closed while its lever is pressed, as when a tray is home. With the Pi off, connect one switch to each tray's pins on the header (ICD-02 section 3): pins **11 and 9** are tray 10's,
     pins **13 and 20** tray 11's, pins **15 and 25** tray 12's. The sensor stays as in A. Start the Pi. In the repository's folder, save this as `trays.py`:
@@ -618,15 +618,18 @@ rig uses the machine's own lift parts (C-142), so nothing here is bought for the
 | T8 lead screw, 8 mm lead (4-start), 200 mm, no nut | S-020 | The machine's screw (trimmed to 175 mm for the machine, ADR-0016 Amendment 3 C8); the rig uses it untrimmed (step 49) |
 | Lift nut: a plain brass flange nut, M3 threads in its flange (Pololu 2688) | S-021 | **Not an anti-backlash nut** (too long to fit, ADR-0016 Amendment 3 C8). Step 49 reads it with the calipers, step 37 its play |
 | T8 lead screw, 2 mm lead, 400 mm, with nut | S-022 | The fallback if step 19 or 20 fails. Optional line. What it needs is under "Travel" below |
-| 2020 V-slot, 1.5 m bar; the column is the machine's 240 mm mast, cut from bar 1 | S-023 | Cut by hand (C-127; whether the guides allow a saw is T-0115's). The second bar's offcut gives a taller column with no purchase |
+| 2020 V-slot, 1.5 m bar; the column is the machine's **236 mm** mast, cut from bar 1 | S-023 | Cut by hand (C-127; whether the guides allow a saw is T-0115's). The second bar's offcut gives a taller column with no purchase |
 | V-slot gantry kit, 20 mm: plate and wheels (the lift carriage) | S-024 | VXB's kit, in stock on 2026-12-29 (T-0533); its page gives no wheel size and no hole places, so step 45 measures them |
 | Flexible coupler, 5 mm to 8 mm | S-025 | |
 | Stepper motor, StepperOnline 17HS19-2004S1 | S-026 | One piece, for the rig and then the machine, whose lift is its only motor of this kind. Its shaft is not cut before the rig (step 49) |
-| Drop-in tee nuts M5, 25 pack | F-001 | |
-| M5 × 20 socket screws, 50 pack | F-020 | The machine's own; two are used there. The rig's printed parts meet the tee nuts with these: head on 15 mm of part leaves 5 mm in the slot |
-| M3 × 10 socket screws, 50 pack | F-003 | Four hold the motor to its printed mount: the motor's holes are "4-M3 DEPTH 4.5MIN" `[verified: https://static.maritex.eu/file/display/5sXxpHH1SP-JwnhJEZ0lhfX-xdYKZRi3/17HS19-2004S1_Full_Datasheet.pdf, 2026-12-05]`, so the mount's flange is 6 mm thick and leaves 4 mm of thread `[assumed: C-220]` |
-| M3 × 16 socket screws, 50 pack | F-004 | Join the printed parts P-008 to P-010 through a captive nut `[assumed: C-220]` |
-| M3 thin hex nuts, 100 pack | F-005 | Captive nuts for F-004: a 5.6 mm hex pocket, 2 mm deep, in the printed part `[assumed: C-220]` |
+| Drop-in tee nuts M5, 25 pack | F-001 | Four: two for the foot, two for the stop |
+| M5 × 20 socket screws, 50 pack | F-020 | The machine's own; two are used there. The rig takes four, two in the foot and two in the stop, each on an M5 washer: 14 mm of part and the washer leave 5 mm in the slot |
+| M5 washers, 50 pack; M3 washers, 50 pack | F-023; F-022 | 4 and 8: under those four; under the motor's four, the root block's two and the bracket's two |
+| M4 × 10 button heads; M4 nuts | F-024; F-025 | 2; 2: the root block's lip to the lift plate |
+| M2.5 × 10 countersunk; M2.5 nuts | F-017; F-018 | 2; 2: the reach motor mount on the root block's side, for step 54 |
+| M3 × 10 socket screws, 50 pack | F-003 | Ten: four for the lift nut, two for the bracket (P-008), and four hold the motor to its printed mount: the motor's holes are "4-M3 DEPTH 4.5MIN" `[verified: https://static.maritex.eu/file/display/5sXxpHH1SP-JwnhJEZ0lhfX-xdYKZRi3/17HS19-2004S1_Full_Datasheet.pdf, 2026-12-05]`, so the mount's flange is 6 mm thick and leaves 4 mm of thread `[assumed: C-220]` |
+| M3 × 16 socket screws, 50 pack | F-004 | Four: two hold the root block to the lift plate's own threads, two the deck to the foot |
+| M3 thin hex nuts, 100 pack | F-005 | Four: two in the root block's column under the bracket, two pressed into the back of the foot's front wall for the deck `[assumed: C-220]` |
 | Control board; 24 V adapter | S-017, S-018 | |
 | USB cable, A to Micro-B | S-059 | The Pi to the board. The board's USB power jumper (printed `SW_USB`, `USB_PWR` in the schematic) stays off (ADR-0005): the board's logic runs from 24 V |
 | microSD card | S-028 | The machine's Pi card. Used first, empty and FAT32, to flash the board (setup J), then written with the Pi's system (setup K). The register has no second card for the board alone (finding T-0117) |
@@ -638,29 +641,28 @@ rig uses the machine's own lift parts (C-142), so nothing here is bought for the
 | Comparison cup, pump and valve (optional, step 16) | S-006, S-008, S-009 | The pump and valve need a 5 to 6 V source, not chosen (T-0052) |
 
 Every bought item of stage 2 now has a register row (T-0136 added the M3 fasteners F-003 to F-005). Their counts
-come with the rig's printed parts (P-008 to P-010, not drawn); one pack of each covers the rig and the machine.
+are in the table (T-0580); one pack of each covers the rig and the machine, and nearly all of them go on into the machine.
 
-**Travel (checked by T-0113).** With the 200 mm screw in the 240 mm column the carriage travels about 150 mm
-`[assumed: T-0086; the rig's printed parts P-008 to P-010 are not drawn]`. The machine's own lift uses 144.3 mm
-(0 at the home switch to −144.3 at its lowest limit, ICD-03 section 5 `[derived from assumed]`), so the rig covers
-the machine's whole stroke and every step fits:
+**Travel (checked by T-0113).** The rig's lift has the machine's own stroke, because home stop, coupler, screw foot and pocket
+floor stand where the machine's do `[derived from CAD: finding T-0580; was "about 150 mm", assumed]`. The machine's lift uses 144.3 mm
+(0 at the home switch to −144.3 at its lowest limit, ICD-03 section 5 `[derived from assumed]`), so
+every step fits:
 
-| Steps | Travel the step uses | Fits about 150 mm? |
+| Steps | Travel the step uses | Fits 144 mm? |
 | --- | --- | --- |
-| 11, 11b, 12 to 17, 21, 22, 27, 28, 32, 33 | From clear of a pocket's rim down to its empty floor: about 45 mm (the machine's plunge from travel height to an empty floor is 41.3 mm, `machine.cfg` `_CC`) | Yes, if P-010 stands the pockets so their floors are inside the stroke |
-| 19 | Mid travel, about 75 mm from either end | Yes |
-| 20 | A full-speed move down from the top, stopped at mid travel: about 75 mm. At 50 mm/s and 300 mm/s² the lift is at full speed after 4.2 mm `[derived: 50² ÷ (2 × 300)]` | Yes: about 70 mm at full speed before the stop |
-| 23 to 25, 31 | The tray floor: about 45 mm below the bin's top edge, as for a pocket (step 26 is withdrawn) | Yes, if P-010 stands the bin so the floor is inside the stroke |
-| 29, 29b, 34 | The home switch at the top; full-stroke moves | Yes: 150 mm against the machine's 144.3 |
+| 11, 11b, 12 to 17, 21, 22, 27, 28, 32, 33 | From clear of a pocket's rim down to its empty floor: about 45 mm (the machine's plunge from travel height to an empty floor is 41.3 mm, `machine.cfg` `_CC`) | Yes: on the deck with the shuttle's 4 mm plate under it a pocket stands as high as in the machine's bottom bins |
+| 19 | Mid travel, about 70 mm from either end | Yes |
+| 20 | A full-speed move down from the top, stopped at mid travel: about 70 mm. At 50 mm/s and 300 mm/s² the lift is at full speed after 4.2 mm `[derived: 50² ÷ (2 × 300)]` | Yes: about 65 mm at full speed before the stop |
+| 23 to 25, 31 | The tray floor: about 45 mm below the bin's top edge, as for a pocket (step 26 is withdrawn) | Yes, as a pocket, if the bay stands on the deck with the same 4 mm under it |
+| 29, 29b, 34 | The home switch at the top; full-stroke moves | Yes: the machine's own 144.3 |
 | 37 | Mid travel, ±5 mm | Yes |
-| 38 | 30 mm above the shuttle's plate, as step 21 | Yes, if P-010 stands the shuttle inside the stroke |
+| 38 | 30 mm above the shuttle's plate, as step 21 | Yes |
 | 51 | As 23 to 25, then up to travel height | Yes, as 23 to 25 |
-| 54 | The full stroke, slowly, then at speed | Yes: 150 mm against the machine's 141 to 144 |
-| 39 | (a) within 30 mm of the bottom, 20 mm moves; (b) the full stroke, as step 34; (c) a few mm, low, then 20 mm up | Yes. (c): the scale, board and block stand on the base; pack them until the carriage meets the block 5 to 50 mm above its lowest position |
+| 54 | The full stroke, slowly, then at speed | Yes: the machine's own |
+| 39 | (a) within 30 mm of the bottom, 20 mm moves; (b) the full stroke, as step 34; (c) a few mm, low, then 20 mm up | Yes. (c): **take the deck off** (two screws) and clamp the foot to the table; the scale, board and block stand on the table in its place; pack them until the carriage meets the block 5 to 50 mm above its lowest position |
 
-**If the fallback screw S-022 is fitted** (steps 19 or 20 failed): it is 400 mm against the 240 mm column. Let it
-stand about 160 mm proud above the top bush (an open rig has room; P-010's top bush and the home-switch stop must
-leave it a clear path), or cut it to about 200 mm and deburr the end so its nut threads on `[assumed]`; cutting is
+**If the fallback screw S-022 is fitted** (steps 19 or 20 failed): it is 400 mm against the 236 mm column. Let it
+stand about 200 mm proud of the 200 mm one's end (an open rig has room, and the stop leaves it a clear path; the rig has no top bush, as the machine has none), or cut it to about 200 mm and deburr the end so its nut threads on `[assumed]`; cutting is
 cheaper to live with, standing proud cheaper to undo. Klipper's `rotation_distance` for the lift becomes 2 (1600
 steps/mm at 16 microsteps). The same motor speed then moves the lift a quarter as fast: 50 mm/s on the 8 mm lead is
 375 rpm, which on the 2 mm lead is 12.5 mm/s `[derived]`. Repeat steps 19, 20, 29, 34 and 39 (c) with it (a finer screw pushes
@@ -669,10 +671,41 @@ filing on the twin (`simulation/twin/times.py` with the new `max_z_velocity`) be
 
 The short alternative spring this page used to list has no seller and is not used (its retired ID is no longer named, T-0204).
 
-Printed, not drawn yet: a bracket from the head to the carriage (P-008); a shuttle that holds two P-005 pockets side
-by side, slides by hand between two stops, and takes snap-in spacers that shift the second pocket by 1.0, 1.5, 2.0
-and 2.5 mm (P-009; the second pocket carries the lead-in from T-0057, and one pocket must lift out again for step 11b); motor mount, nut mount, top bush, a stop for
-the home switch at the top of the column, and a base (P-010). For steps 23 to 25, 31 and 32: one printed tray in its
+**Printed for the lift rig** (T-0580, `cad/parts/_rig_column.py`): the machine's own prints wherever there is one, so that the lift you try is the one you build.
+
+| Print | ID | Plate | What it does |
+| --- | --- | --- | --- |
+| `beam_root` | P-028 | R2 | **The machine's root block**, and it goes on into the machine: lift nut, home switch and lift plate sit in it as there. Print it once stage 1's step 49 is inside its limits; supports and a brim as the print plan says |
+| `rig_bracket` | P-008 | B9 | Lies on the root block where the machine's beam does and holds the head where the rail's carriage does |
+| `rig_foot` | P-010 | B9 | Holds the column and the lift motor; on its right a post for the mast loop's foot. **Supports under the motor's shelf only** |
+| `rig_stop` | P-010 | B9 | On the column's end: what the home switch's lever meets, as high as the machine's ceiling |
+| `rig_deck` | P-010 | B8 | The table for the shuttle, in front of the foot |
+| `reach_motor_mount`, `mast_loop_foot` | P-029, P-035 | B5 | The machine's own, for step 54 |
+
+**Put it together**, adapter unplugged:
+
+- **(a)** Lift motor up into the foot from below, its leads out through the hole in the back wall; four M3 × 10 on M3 washers from above. Press two M3 nuts into the six-sided pockets in the back of the foot's front wall.
+- **(b)** Two M5 tee nuts in the column's front slot. Column down into the socket **until it stands on the bottom**; two M5 × 20 on M5 washers through the two deep holes from the front. Clamp the foot to the table by its floor, at the left end or right of the column.
+- **(c)** The lift plate with its wheels, and on it the root block: first read step 45 (a), a wheel's thickness, because the M4 screws end near the wheels. Two M3 × 16 on M3 washers above, two M4 × 10 with nuts behind the plate below. The lift nut on its arm with four M3 × 10. The home switch in its cradle, lever up, low in its slots. All as in the assembly guide's chapter on the lift.
+- **(d)** Carriage onto the column from the top. Coupler on the motor's shaft, 13 mm deep; lift screw through the nut until it stands on the shaft's end; tighten the set screws.
+- **(e)** Two M5 tee nuts in the column's **back** slot, the stop down onto the column's end until it touches, two M5 × 20 on M5 washers from behind. Nothing may hold it off the column: its height is the home height.
+- **(f)** The head: take the handle (P-007) off and put the bracket in its place, with the same four M2 × 10 and nuts. The plate goes on before the cage, as in setup H. Repeat setup H's check of the plunger's stop (3.7 to 4.3 mm).
+- **(g)** Two M3 nuts into the slots in the root block's left column. Bracket onto that column, its narrow part between the two cheeks, **pushed back until it stands against the column**; two M3 × 10 on M3 washers from above.
+- **(h)** The air tube from the head's clip turns to the **right** and runs to the post behind the right column, where a cable tie holds it. It must not pull on the head.
+- **(i)** The deck last, its back against the foot: two M3 × 16 from the front.
+
+**Where this rig is not the machine** `[derived from CAD: finding T-0580]`, and what that means for the readings:
+
+- No beam, rail, carriage or belt: a stiff bar stands for them. Steps 11, 27, 29 and 37 read the lift, the screw and the head **without the play and the spring of the reach**; the machine will read somewhat worse.
+- The cup stands over the rear row of pockets, 69 mm in front of the lift plate. At the front row it is 97 mm further out, and a push on the cup tips the lift more there.
+- The lift screw is 25 mm longer and ends in free air, as in the machine. Steps 20, 34 and 39 (b) may find a whip or a noise here that the cut screw would not have, not the other way round.
+- The foot stands on a table and is clamped. The machine's stands on a cart with wheels.
+
+Not drawn yet: a shuttle that holds two P-005 pockets side
+by side, slides by hand on the deck between two stops, and takes snap-in spacers that shift the second pocket by 1.0, 1.5, 2.0
+and 2.5 mm (P-009; the second pocket carries the lead-in from T-0057, and one pocket must lift out again for step 11b). **Print the deck only together with it**: how the shuttle is led may still change the deck.
+
+For steps 23 to 25, 31 and 32: one printed tray in its
 bay with runners, lip, magnet pair (two 6 × 3 mm N48 disc magnets, from the S-041 pack) and seated switch (an S-015)
 in its window, pressed by the tray's nose, an **M2 × 8** cup-point grub screw (ISO 4029; register row
 **F-010**, a pack of 100 of which the machine uses 3) (`cad/parts/bin_tray.py`, `bin_shell_io.py`). A 0.15 mm
@@ -684,8 +717,7 @@ For step 53: **SJ-02 of B-005** (`shelf_upper`), if that test is done with: its 
 Cardboard and tape for a box, two books or blocks, and stage 1's thermometer (no register row: already yours).
 
 For step 54 (the mast loop): the mast loop's foot, **P-035** (`mast_loop_foot`), and the reach motor mount, **P-029** (`reach_motor_mount`), whose tongue holds the chain's other end. Both from one
-`print-files` of the newest green **cad** run, made after T-0445 (merged 2026-12-25). Still to be drawn for the rig: something on the carriage bracket (P-008) that holds P-029, and a place on the base (P-010) for P-035;
-until then clamp or tape them where the step says.
+`print-files` of the newest green **cad** run, made after T-0445 (merged 2026-12-25). They go on where they go in the machine: P-029 on the root block's right side with two M2.5 × 10, P-035 on the foot's post with two M2 × 10 and nuts (F-008, F-009).
 
 For steps 43 and 44 (the cover loop, ICD-02 section 6): the machine's **eight cover reeds**, Littelfuse
 59010-1-T-02-F (chosen by T-0178; register row **S-042**, ten on the order, eight in the MVP), each with its 300 mm leads; **eight
@@ -829,7 +861,7 @@ but the flashed board, so it can run as soon as J to L are done, before the lift
 
 ## Stage 2: steps
 
-10. Mount the head on the lift carriage over the pocket, with the posts and the lip that met TH-P9 in step 8b, the same insert in both pockets.
+10. Mount the head on the lift carriage over the pocket ("Put it together" above, (f) and (g)), with the posts and the lip that met TH-P9 in step 8b, the same insert in both pockets.
     Then do step 38 before step 11: it may change the posts.
 11. **Touch repeatability.** 50 touches on the same stack without picking, cup empty; then 50 with one card held
     on the cup: `PROBE_ACCURACY SAMPLES=50` each time (without `SAMPLES` Klipper makes ten). `said 53` prints the height of each switch trip and, last, the standard deviation. Report the standard deviation of each 50.
@@ -1023,8 +1055,9 @@ Added by T-0161:
     printed parts on them. About **51 N (5.2 kg)** is expected `[derived from assumed: lanes/elec/scripts/lift_current.py, screw efficiency 0.4]`.
     Keep the 1.1 kg on and the current at 0.31. The push is read under the carriage, not under the cup: that is the most that
     can reach the cup, and it spares the cup, the plunger and the bracket.
-    - *Set up.* `G28 Z`, then touch the fixed surface (`PROBE_ACCURACY SAMPLES=10`) and write down the average. Stand the scale on the
-      base in front of the column. Lay one pencil across the scale's pan and the other on a block of the same height, 240 mm away, and the board across both:
+    - *Set up.* `G28 Z`, then touch the fixed surface (`PROBE_ACCURACY SAMPLES=10`) and write down the average. Take the deck off (two screws) and clamp the rig's foot to the table: the push lifts it. Stand the scale on the
+      table in front of the column, where the deck stood. The board runs from front to back to the right of the column and over the foot's 37 mm front wall: pack scale and block alike until it clears that wall by a few millimetres.
+      The fixed surface stands on the deck, so first learn how well the deck comes back: mark its feet on the table, touch, take it off, put it back against the foot, screw it, touch. What the two averages differ by is not the lift's fault later on. Lay one pencil across the scale's pan and the other on a block of the same height, 240 mm away, and the board across both:
       the scale now carries half of what presses on the board's middle, so a 5 kg scale is enough. Mark the middle between the pencils and stand a wood block on
       it, under the carriage plate's lower edge and as near the column as it goes. Nothing else, the strapped weight included, may touch the
       block or the board. Set the scale to zero with the board and block on it. Fingers stay clear of the block from here on.
@@ -1199,7 +1232,7 @@ Added by T-0239. Steps 52 and 53 need the flashed board (setup J to L) and no li
       one end link to the pin of the other, laid straight: **180.5 to 188 mm** `[derived from CAD: finding T-0445, 183.7 drawn and the room its foot has either way]`. Shorter, and it is pulled tight with the lift up; longer, and its bend meets the end cap.
     - *Fill it.* One wire of the motor cable S-064 (the reach motor's) by the calipers: **1.45 mm or less** leaves the ten per cent of play its maker asks for, 1.51 only five `[derived: ICD-02 section 4]`. Press the tube S-011 first, then the cable's four wires and three pairs
       of S-068 side by side, not twisted, through the slits into all 13 links (guide step 16.4). Use the machine's own: motor cable as bought, and the pairs `W11`, `W12` (1,900 mm) and `W13` (2,150 mm) cut as the guide's step 0.1 says, so that they go into the machine afterwards. Did all go in? Do they slide when you bend the chain? Did a slit tear a wire's skin?
-    - *Tie it.* The reach motor mount (P-029) on the carriage, its tongue down; the foot (P-035) on the base, its plate **30 mm** from the tongue, on the side away from the column, front to back in line with it. With the lift at its lowest the tongue's lower end is
+    - *Tie it.* The reach motor mount (P-029) on the root block's right side, its tongue down; the loop's foot (P-035) on the post of the rig's foot. Its plate then stands **30 mm** from the tongue, in line with it, as in the machine: look that it does. With the lift at its lowest the tongue's lower end is
       about 9 mm **below** the level of the foot's mouth, and with the lift at the top about 132 mm above `[derived: ICD-02 section 4]`. Two cable ties (S-076) at each end, as guide steps 16.5 and 16.9. Lead the cables up **in front of** the chain to the carriage, not behind the mount (steps 16.6 and 16.8).
     - *Run it.* The lift by hand first, end to end. Then the full stroke at 10 mm/s five times, then **500 times** at 50 mm/s and 300 mm/s² (about 50 minutes with the stops).
       Watch the first ten and the last ten; film one. Does the arch stand upright through the stroke, or lean, and to which side? What does it touch: the carriage, the lift screw, the column, itself? Do the ties hold, or has an end link slid or turned? Is the tube

@@ -3,6 +3,8 @@
 Status: Proposed
 Reviewed by Tyler: no (ticked in `human/GATES.md`; nothing waits on it)
 
+> **Status note (R-20270102-0304-synthesizer, 2027-01-02, night UTC).** Merged: T-0582, T-0584. **No headline changed.** `lock.py capacity` prints a `CARD DATA` line when a newer recognition index is published than the one the Pi installs; the synthesizer makes one fw task when the line names none (C-2745). `board.py validate` fails on a left-over conflict marker in any tracked text file. The order point is further off than a day ago: OP-11 is not met and the chain is T-0614, T-0618, T-0615, T-0617, T-0597, T-0601, T-0616, then T-0571 (C-2779, C-2780). Ready: T-0621 (new: the prices out of mech's and of this report, held by `no_prices.py`).
+
 > **Status note (R-20270101-1654-synthesizer, 2027-01-01, evening UTC).** Merged: T-0567. **No headline changed.** OP-6's line in `meta/order_point.py` reads `as_bought` in `collide.json`: not met when the block is missing or short, or has an interference, a stale entry, a model that stands nowhere or a misfit a task owns; it ends with what the pass rests on (on 2027-01-01: 0 bought parts as a box, 41 with an `[assumed]` size). ADR-0023 Amendment 1 has a dated note. In review: T-0582 (#876). Ready: T-0584.
 
 > **Status note (R-20270101-0640-synthesizer, 2027-01-01, morning UTC).** Merged: T-0577. **No headline changed.** `cad / build` may take 50 min (was 35) and its tests run on four workers (was two); the three stopped runs were slow runners. The job still grows: T-0598 (cad) builds the machine once. In review: T-0567 (#859, OP-6's line). Ready: T-0582, T-0584. The first monthly card-data run is due 2027-01-05 (protocol step 9's one-time sentence).

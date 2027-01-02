@@ -469,7 +469,7 @@ three figures, the clip's ten and the plug's eight written down.
 
 ## 4. On the first build (Part C)
 
-Parts for this chapter: the first build, with its own first joint frame (`bin_frame` P-031, `bin_strut` P-033), 2 × F-007, the two top rail pieces of S-023 and the plug lead S-084 that step 3.12 left whole. Tools: calipers S-034, steel ruler, kitchen scale, multimeter, hex keys 1.5, 2, 2.5 and 3 mm, feeler gauges or paper, a bag with 1.5 kg of water.
+Parts for this chapter: the first build, with its own first joint frame (`bin_frame` P-031, `bin_strut` P-033), 2 × F-007, the two top rail pieces of S-023 and the plug lead S-084 that step 3.12 left whole. Tools: calipers S-034, steel ruler, kitchen scale, multimeter, hex keys 1.5, 2, 2.5 and 3 mm, feeler gauges or paper, a bag with 1.5 kg of water, a computer with the login to the Pi.
 
 > OPEN: a script that runs 1,000 passes of the cart across the joints and reads `MEASURE_WALL` before and after → fw (proposed by T-0230)
 
@@ -483,6 +483,18 @@ The steps are not done in the order of their numbers, because some places are sh
 | Guide chapter 26, after "Stand a back cover behind each bin column" (26.12) | 4.11 | Every lid is on, which is what the step tries, and nothing has power yet |
 | When `SETUP.md` has the machine running | 4.1 to 4.4, 4.10 | They need the firmware |
 | Straight after 4.4, before the app calibrates the wall | 4.12 | It ends in a slipped motor on purpose, and the app calibrates again after one |
+
+**How to send Klipper a command** (steps 4.3, 4.4, 4.10 and 4.12). There is no screen for it: you type it at the login to the Pi, the one of `release/guide/SETUP.md` step 3.2
+(`ssh cards@card-catalog.local`). A command in capitals (`HOME`, `MEASURE_WALL`) goes through `gc`, and `said` shows what Klipper answered. Paste these lines once after each login:
+
+```
+gc() { curl -s -G http://127.0.0.1:7125/printer/gcode/script --data-urlencode "script=$1"; echo; }
+said() { curl -s "http://127.0.0.1:7125/server/gcode_store?count=${1:-10}" | python3 -c 'import json, sys; print(*(m["message"] for m in json.load(sys.stdin)["result"]["gcode_store"]), sep="\n")'; }
+```
+
+`gc "HOME"` waits until the machine is done and prints only `{"result":"ok"}`, or a long line that starts with `{"error":` and has the reason in it (`E_COVER_OPEN`, say). Then `said` prints the last
+ten lines, yours and Klipper's; `said 30` prints thirty. Klipper's start with `//`. **A mistyped command is answered `ok` too, and nothing happens: `said` then shows `Unknown command`.** So paste, do not
+retype, and look at `said` after every command whose result you write down. Where a step gives several commands, each is a `gc` of its own.
 
 ### Step 4.1 · Measure the backlash over each base and across the joint
 
@@ -506,20 +518,20 @@ The steps are not done in the order of their numbers, because some places are sh
 ### Step 4.3 · Run `MEASURE_WALL` five times
 
 - **Parts:** none
-- **Tools:** none
+- **Tools:** the login to the Pi
 - **Picture:** none needed
-- **Do:** In the console, run `MEASURE_WALL` five times and copy each line it prints.
-- **Check:** Five counts that agree with the columns built; the remainder in each within ±10 mm, its spread across the five **≤ 0.5 mm**; record how far past the trip the cart stopped. Pass mark: **TH-J2l** (a).
-- **If not:** Copy the error line (`wall_count` or the trip's absence) for `fw`.
+- **Do:** At the login, send `HOME` once and then `MEASURE_WALL` five times. Then type `said 30` and copy the five lines that start with `// MEASURE_WALL travel`.
+- **Check:** Each line reads like `// MEASURE_WALL travel 654.00 mm: 3 columns`. Five counts that agree with the columns built; the remainder in each within ±10 mm, its spread across the five **≤ 0.5 mm**. The **remainder** is the travel less the drawn one: 438 mm for two columns, 654 for three, 870 for four `[derived: simulation/klipper/config/machine.cfg, MEASURE_WALL]`. The cart moves 0.5 mm at a time there, so the line does not say how far past the click it stopped: step 4.9 measures what room there is. Pass mark: **TH-J2l** (a).
+- **If not:** Copy the line that starts with `{"error":` for `fw`: `E_WALL_COUNT` and what follows it say what did not fit. `E_NOT_HOMED`: send `HOME` and begin again.
 
 ### Step 4.4 · Run the cart across the joints 1,000 times
 
 - **Parts:** none
-- **Tools:** none
+- **Tools:** the login to the Pi
 - **Picture:** none needed
-- **Do:** Run the 1,000-pass script at travel speed and 1,000 mm/s², ending with one more `MEASURE_WALL`.
-- **Check:** No error in the console, the last `MEASURE_WALL` within 0.5 mm of step 4.3's mean, and no white dust or shaved teeth at a joint. Pass mark: **TH-J2l** (b).
-- **If not:** Copy the console's error for `fw`. `OPEN`: the 1,000-pass script → fw
+- **Do:** Run the 1,000-pass script (**not written yet**, see `OPEN` below: until it is, skip this step) at travel speed and 1,000 mm/s², ending with one more `MEASURE_WALL`.
+- **Check:** No line that starts with `{"error":`, the last `MEASURE_WALL` within 0.5 mm of step 4.3's mean, and no white dust or shaved teeth at a joint. Pass mark: **TH-J2l** (b).
+- **If not:** Copy the error line for `fw`. `OPEN`: the 1,000-pass script → fw
 
 ### Step 4.5 · Press the two top rail pieces onto the first joint frame
 
@@ -584,12 +596,12 @@ The steps are not done in the order of their numbers, because some places are sh
 ### Step 4.10 · Pull one post's plug apart and read the cover loop
 
 - **Parts:** none
-- **Tools:** none
+- **Tools:** the login to the Pi
 - **Picture:** none needed
 - **Way round:** from behind, at any bin column: its back cover off, the plug in the pocket at the post's foot, where guide step "Lay each joined plug and its wires into the pocket in the post's foot" (26.11) put it. Reach round the post on the side of the lift tower, slip the wires out from behind the bars at their free ends and lift the plug out. Hold both housings, never the wires
 - **Warning:** When the last cover goes on with every plug joined, the machine may move at once. Hands out before you close it.
-- **Do:** Pull the plug apart, put the back cover on again so that every cover is on, and in the console run `QUERY_BUTTON BUTTON=cover_loop`.
-- **Check:** Before you begin, with every plug joined and every cover on, it answers `RELEASED`. With the plug apart and every cover on it answers **`PRESSED`**: the loop is open, and no motor command starts (`docs/interfaces/ICD-03-motion.md` section 4). Join the plug, lay it back into its pocket as guide step 26.11 says, and close the cover: `RELEASED` again. Do it at each of the three posts. Pass mark: **TH-J2r**, 3 of 3. Record only: could your fingers reach round the post and work the wires in and out at all three posts, and did a bar break?
+- **Do:** Pull the plug apart, put the back cover on again so that every cover is on, and at the login send `QUERY_BUTTON BUTTON=cover_loop`. Then type `said`.
+- **Check:** Before you begin, with every plug joined and every cover on, the last line is `// cover_loop: RELEASED`. With the plug apart and every cover on it is **`// cover_loop: PRESSED`**: the loop is open, and no motor command starts: `HOME` is answered with `E_COVER_OPEN` (`docs/interfaces/ICD-03-motion.md` section 4). Join the plug, lay it back into its pocket as guide step 26.11 says, and close the cover: `RELEASED` again. Do it at each of the three posts. Pass mark: **TH-J2r**, 3 of 3. Record only: could your fingers reach round the post and work the wires in and out at all three posts, and did a bar break?
 - **If not:** *`RELEASED` with a plug apart:* that column's two wires touch each other somewhere between the plug and the joint contacts, and the machine cannot see that column's lid or back cover. **Do not run it.** Look at the two joints beside the contact and at the taped ones, then `elec`. *`PRESSED` before you begin:* a cover, a sensor or another plug is open: put that right first.
 
 ### Step 4.11 · Take both struts beside column 2 off and see whether the rail stays
@@ -608,11 +620,11 @@ The steps are not done in the order of their numbers, because some places are sh
 ### Step 4.12 · Let the track motor slip against its stop, and look at the teeth
 
 - **Parts:** none
-- **Tools:** a lamp, a phone's camera
+- **Tools:** the login to the Pi, a lamp, a phone's camera
 - **Picture:** none needed
 - **Way round:** the cart runs right until its motor's mount stands on the hard stop in the end cap. The pinion is then on the end cap's own short rack, about 57 mm past the last joint `[derived: section_check.py]`: if a tooth breaks, the end cap base is the smallest base to print again
 - **Warning:** This is the worst jam the design knows, made on purpose. The motor rattles loudly for about half a minute: that is the test. Every cover on, no card on the cup. To stop it early, pull the 24 V plug.
-- **Do:** For a wall of three columns, in the console run these one after the other: `HOME`, `MEASURE_WALL`, `FORCE_MOVE STEPPER=stepper_x DISTANCE=2000 VELOCITY=40 ACCEL=1000`, `HOME`, `MEASURE_WALL`.
+- **Do:** For a wall of three columns, at the login send these one after the other: `HOME`, `MEASURE_WALL`, `FORCE_MOVE STEPPER=stepper_x DISTANCE=2000 VELOCITY=40 ACCEL=1000`, `HOME`, `MEASURE_WALL`. Then type `said 30` and copy what it shows.
 - **Check:** (a) The second `MEASURE_WALL` counts the same columns, within 0.5 mm of the first. (b) Pull the 24 V plug, take the last column's back cover off and light the end cap's rack from the side: no tooth is broken, cracked, white at its root or leaning, beside step 3.5's photograph. If you cannot see the teeth there, photograph them with the phone held in. Pass mark: **TH-J2t** (b). `HOME` says `track motor slipped`: it should, and the app will ask for a new calibration.
 - **If not:** Do not use the machine with a broken tooth: the cart jumps there. Photograph it, count the teeth hurt, and write down which way they lean. `mech` and `cad` make the tooth stronger (a coarser tooth and its pinion; the roots are rounded since T-0561) before the end cap base is printed again. *Only the count or the 0.5 mm is off:* run `HOME` and `MEASURE_WALL` once more and copy both lines for `fw`.
 
@@ -671,7 +683,7 @@ this request (`thresholds.md` section 9).
 | The folded lead alone at the three bands: the thickest of the three, and which band (3.12) | **TH-J2o (b): ≤ 2.6 mm** | |
 | Backlash over columns 1 and 2 and their joint (4.1) | **TH-J2h: 0.20 to 0.70 mm** | |
 | Drag force (4.2) | record only (3 N assumed) | |
-| `MEASURE_WALL` ×5: counts, remainders, stop past the trip (4.3) | **TH-J2l (a)**: counts right, spread ≤ 0.5 mm | |
+| `MEASURE_WALL` ×5: the five lines; counts, remainders (4.3) | **TH-J2l (a)**: counts right, spread ≤ 0.5 mm | |
 | After 1,000 passes (4.4) | **TH-J2l (b)**: no error, within 0.5 mm, no wear | |
 | First frame's three bars: whole, upright, 1.5 mm key passes at each free end, none stands out in front (4.13) | **TH-J2u (a)**: 3 of 3 | |
 | A 28 AWG wire goes behind each bar from its free end (4.13) | **TH-J2u (b)**: 3 of 3 | |
