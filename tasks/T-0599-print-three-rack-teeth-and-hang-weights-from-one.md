@@ -3,7 +3,7 @@ id: T-0599
 title: Draw a coupon of three rack teeth and a bench step that hangs weights from one, so the tooth can be tried before the pinion is ordered
 lane: cad
 phase: F1
-status: claimed
+status: review
 priority: 3
 model: opus
 depends_on: [T-0592]

@@ -20,7 +20,7 @@ import runpy
 import sys
 from pathlib import Path
 
-from build123d import Axis, Box, Align, Cylinder, GeomType, Polygon, Pos, chamfer, extrude, fillet
+from build123d import Align, Axis, Box, Cylinder, GeomType, Plane, Polygon, Pos, chamfer, extrude, fillet, section
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "cad" / "parts"))
@@ -140,6 +140,37 @@ def skin_mpa(weight):
     return out
 
 
+def picture(parts=None):
+    """How the two pieces hang, seen from the teeth's open side, as SVG: cut through the middle of the hook, the pull straight down."""
+    k, mx, my = 6.0, 290.0, 300.0                                       # px a mm, and where the tip corner stands
+    a = math.radians(90 - LEAN)
+    px = lambda x, y: (mx + k * (x * math.cos(a) - y * math.sin(a)), my - k * (x * math.sin(a) + y * math.cos(a)))
+    shapes = []
+    for part, colour in zip(parts or (coupon(), hook()), ("#c9c9c9", "#f0a860")):
+        for face in section(part, section_by=Plane.XY.offset(MID_Z)).faces():
+            d = ""
+            for wire in [face.outer_wire(), *face.inner_wires()]:
+                pts = []
+                for e in wire.order_edges():
+                    n = 1 if e.geom_type == GeomType.LINE else 24
+                    pts += [e @ (i / n) for i in range(n)]
+                d += "M" + " L".join("%.1f %.1f" % px(v.X, v.Y) for v in pts) + " Z "
+            shapes.append(f'<path d="{d.strip()}" fill="{colour}" stroke="#222" stroke-width="1.5" fill-rule="evenodd"/>')
+    top, low = px(*HOLE_UP), px(*HOLE_DOWN)
+    r = k * CORD_D / 2 - 6
+    cord = lambda x0, y0, x1, y1: f'<path d="M{x0:.1f} {y0:.1f} L{x1:.1f} {y1:.1f}" stroke="#1565c0" stroke-width="6" stroke-linecap="round"/>'
+    say = lambda x, y, *lines: "".join(f'<text x="{x}" y="{y + 20 * i}">{t}</text>' for i, t in enumerate(lines))
+    line = lambda x0, y0, x1, y1: f'<path d="M{x0} {y0} L{x1} {y1}" stroke="#222" stroke-width="1"/>'
+    return "\n".join(['<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 640" font-family="sans-serif" font-size="16">',
+                      '<rect width="760" height="640" fill="#fff"/>', *shapes, cord(top[0], top[1] - r, top[0], 8), cord(low[0], low[1] + r, low[0], 628),
+                      say(375, 24, "to the bar"), say(310, 620, "to the bucket"), say(520, 120, "rack_teeth (TC-10)", "hangs from its arm"),
+                      say(20, 120, "tooth_hook (TC-11)", "its nose lies on the", "top tooth"), line(130, 168, mx - 3, my - 6),
+                      say(520, 330, "the top tooth", "takes the weight;", "the two below it", "stay untouched"), line(514, 326, mx + 8, my + 5), "</svg>", ""])
+
+
 if __name__ == "__main__":
+    if "--picture" in sys.argv:                                         # the drawing in B-003 step 30
+        (Path(__file__).parent / "rack_teeth.svg").write_text(picture(), encoding="utf-8")
+        sys.exit()
     for what, (n, kg) in weights().items():
         print(f"{what}: {n:.1f} N along the wall, hang {kg:.2f} kg ({kg * 2.20462:.1f} lb); skin alone " + ", ".join(f"{k} {v:.1f} MPa" for k, v in skin_mpa(kg * 9.81).items()))
