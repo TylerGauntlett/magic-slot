@@ -158,3 +158,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0402: ICD-04 (`Estimate`) and ICD-05 (3.5, 3.13) each gained a sentence; → see `lanes/app/findings/T-0402.md`
 - from T-0421: `sim e2e` has expected failures again (15, all T-0430's), so G2's first criterion is not met until T-0430 merges → see `lanes/sim/findings/T-0421.md`
 - from T-0430: G2's first criterion no longer has expected failures against it; → see `lanes/app/findings/T-0430.md`
+- from T-0436: the published page now shows Wizards' card images under the Fan Content Policy and loads them from Scryfall at run time; → see `lanes/demo/findings/T-0436.md`
