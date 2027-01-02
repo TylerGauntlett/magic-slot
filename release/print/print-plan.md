@@ -54,7 +54,7 @@ B-001 and B-002 run before the wall is printed. What passes here goes into the m
 | B8 | 1 × `rig_deck` | black PLA, S-086 | ~113 | ~3 h 51 | B-002 stage 2: the lift rig's deck (P-010), on its top |
 | B9 | 1 × `rig_foot`, 1 × `rig_stop`, 1 × `rig_bracket` | black PLA, S-086 | 116 | 4 h 03 | B-002 stage 2: the rest of the lift rig (P-008, P-010). It also takes plate R2, once its row in "What waits" is settled, and plate B5; supports: `rig_foot` |
 | B10 | 1 × `rig_shuttle`, 1 × `rig_key`, 1 × `rig_spacer_1`, 1 × `rig_spacer_1_5`, 1 × `rig_spacer_2`, 1 × `rig_spacer_2_5`, 3 × `rig_spacer_3_5` | black PLA, S-086 | ~81 | ? | B-002 stage 2: the shuttle for the two test pockets, its key and its spacers (P-009) |
-| B11 | 1 × `rig_bay`, 1 × `rig_bay_tail`, 1 × `rig_tray` | black PLA, S-086 | ~95 | ? | B-002 stage 2, steps 23 to 25, 31, 32 and 51: one tray bay of the input/output bin in two pieces, and a tray with short runners for the shuttle (P-009). Steps 23 to 25 and 31 take the whole tray of plate B4 |
+| B11 | 1 × `rig_bay`, 1 × `rig_bay_tail`, 1 × `rig_tray` | black PLA, S-086 | ~95 | ? | B-002 stage 2, steps 23 to 25, 31, 32 and 51: one tray bay of the input/output bin in two pieces, and a tray with short runners for the shuttle (P-009). Steps 23 to 25 and 31 take the whole tray of plate B4; supports: `rig_bay` |
 
 ### The wall
 
@@ -134,6 +134,7 @@ In Bambu Studio tick *Enable support*, set *Type* to **tree(manual)**, paint onl
 | `mast_cap` | the rear prong's inner face, held at the body end only and 15 mm long; clean it flat, it slides into the column's slot with 0.2 mm to spare. The backstop tongue, 5 mm out, prints bare |
 | `pick_head` | the thin flange between the walls, 9 mm up |
 | `pick_head_plunger` | the feet of the two post legs start 3.3 mm above the plate; two edges under the hub |
+| `rig_bay` | the top of the tray opening, as in `bin_shell_io`: a 65 mm bridge, 0.9 mm deep |
 | `rig_foot` | the lift motor's shelf, from the build plate up through the open motor's room. Keep them out of the column's socket and the holes |
 
 Every other piece prints bare. Never support the thin springy leaf at a base's right-hand end: support would weld it to the piece.
@@ -225,7 +226,7 @@ A piece with no P- number goes by its file name, here and in the assembly guide.
 | S-087, black PETG | 81 | 0 | 81 | 89 g: 1 of 1 kg | 1 |
 | S-093, clear PETG | 42 | 0 | 42 | 46 g: 1 of 1 kg | 1 |
 
-The tests before the order (T1 and T2) take about 554 g more, from filament you own. Supports add at most 36 g over 7 of the 8 pieces that need them (`bin_tower_top` was not sliced with supports): that is what the slicer lays when it places them by itself, which is more than the painted faces ask for.
+The tests before the order (T1 and T2) take about 554 g more, from filament you own. Supports add at most 36 g over 7 of the 9 pieces that need them (`bin_tower_top`, `rig_bay` was not sliced with supports): that is what the slicer lays when it places them by itself, which is more than the painted faces ask for.
 
 **Weigh plate W1.** The slicer says 304 g. The black spools on the list reach while yours is at most 320 g; if it is heavier, order one more before you go on.
 
