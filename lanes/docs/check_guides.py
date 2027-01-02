@@ -34,6 +34,8 @@ Rules checked (STYLE.md marks each with a tick):
     test_parts_table_agrees_with_the_drawn_wall fails on them in CI (`guide pages`), and the pull request that changes
     the pieces corrects the row, whatever its lane (T-0370, meta/PROTOCOL.md "Checks that must be green");
   * that table has its `**In all**` row: an error in draft mode too, since only this lane can delete it (T-0292);
+  * each chapter's parts list agrees with the sum of its steps, and the user manual's table of a column with the steps that
+    use it; what cannot be compared is printed (parts_sums.py, T-0615);
   * STYLE.md contains at least one well-formed step (the worked example).
 With --release: no assumption tag (`[assumed`, `[derived from assumed`, any `[... assumed ...]`), no `OPEN` and no
 unallocated part anywhere in the three guides, and no skeleton.
@@ -438,6 +440,12 @@ def main(argv=None):
     if len(guides) == len(GUIDES):
         for name in GUIDES:
             errors += check_cross_refs(name, guides[name], guides)
+        import parts_sums     # here, not at the top: it imports this file
+        wrong, unread, compared = parts_sums.check(guides)
+        errors += wrong
+        print(f"parts lists: {compared} counts agree with their steps; {len(unread)} entries not compared by count:")
+        for line in unread:
+            print("  ", line)
     for name in GUIDES + ["STYLE.md"]:
         path = GUIDE / name
         if not path.exists():

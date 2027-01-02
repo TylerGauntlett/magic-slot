@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0358: nothing now. → see `lanes/mech/findings/T-0358.md`
 - from T-0367: `E_REACH_LIMIT`'s text, limit and place in `_GOTO`'s order are now held to the twin; → see `lanes/sim/findings/T-0367.md`
 - from T-0354: `~/card-catalog-service/` and the unit `card-catalog` are the service's. → see `lanes/app/findings/T-0354.md`
 - from T-0370: ICD-03 section 6 (b) says "pockets empty" above the job's steps, while ICD-05 section 3.11 and the service's tests calibrate with cards stored; → see `lanes/docs/findings/T-0370.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0580: `rig.cfg` (T-0596) can take `[stepper_z]` from `machine.cfg` unchanged, limits included: home height, stroke and a pocket's floor on the deck are the machine's, bottom level, rear row → see `lanes/cad/findings/T-0580.md`
 - from T-0590: three of the four guide pages change, so T-0571 should publish from a commit that holds T-0590; → see `lanes/demo/findings/T-0590.md`
 - from T-0595: the 1,000-pass script of B-006 step 4.4 is still to be written; → see `lanes/qa/findings/T-0595.md`
+- from T-0615: the guide changed, so `GUIDE_TAG` stays behind until it is pinned last (T-0571), as before → see `lanes/docs/findings/T-0615.md`
