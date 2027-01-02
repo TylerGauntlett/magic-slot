@@ -226,3 +226,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0326: a redrawn frame, strut, end cap, upper bin or tower socket that closes the straight way down now fails `collide` by name; → see `lanes/sim/findings/T-0326.md`
 - from the synthesizer (R-20261226-1734-synthesizer): `release_finger` is a criterion of T-0472 (OP-3); the lens film's holder (T-0217, T-0269, T-0453) is **T-0472**; the print set and print plan (OP-9) are **T-0473**; the page has 0.11 MB left of 3 MB, so a new mesh coarsens something → see `sync/runs/R-20261226-1734-synthesizer.md`
 - from T-0331: read B-006 step 3.12 before T-0309 draws the plug's pocket, and do not have a frame printed before both. → see `lanes/qa/findings/T-0331.md`
+- from T-0334: a change to `build_prop()`, to `WALL_H` or to the pocket rows now needs `stands_mm` in `demo/grow.json` changed with it; → see `lanes/demo/findings/T-0334.md`

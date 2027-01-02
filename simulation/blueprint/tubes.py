@@ -1,16 +1,17 @@
 """The air tubes that stand still, set against what cad draws, and their bends against what the maker allows (T-0564; ADR-0017, ADR-0026).
 
 Both tubes at the valve ran through ribs of the board deck and no check saw it: `demo/build.py --check` compares parts, and the sweep in
-`collide.py` takes parts only (ICD-02 section 7). Here every run of kind `tube` in `demo/components.json` that rides nothing is made solid at
+`collide.py` took parts only. Here every run of kind `tube` in `demo/components.json` that rides nothing is made solid at
 its own diameter and held to three things:
 
   * **its way**: against every solid cad draws, printed and bought, and every model of `as_bought.py`. What rides is taken at the reference
-    pose and a cable chain as the room it rolls in, so a pass does not say that the moving retriever clears a tube;
+    pose and a cable chain as the room it rolls in; that the moving retriever clears them is the sweep's to say, where the same solids
+    stand as obstacles (`collide.obstacles()`, T-0609);
   * **its ends**: the part a tube is pushed into (`connects_to`) may share `END_VOL` with it, the edge of an end drawn a little off square;
   * **its bends**: `least_bend()` against the least radius its maker gives (`RADIUS`). A tube whose maker gives none may only be straight.
 
 Anything else fails unless `KNOWN` lists it with its owner and its reason; an entry nothing meets any more fails too. Tubes are not set against
-each other. The tubes on the retriever and in the chains are not checked here: `ELSEWHERE` names each and who looks at it, and one it does not
+each other. The tubes on the retriever and in the chains are not checked here and are in no sweep: `ELSEWHERE` names each and who looks at it, and one it does not
 name fails, so a new tube is never silently left out.
 
 `collide.py` runs this in the `collide` job of `demo` (it needs build123d, which `demo / build` does not install).
@@ -22,6 +23,7 @@ import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+PART = "air tube"  # what an obstacle of the sweep that is one of these tubes carries where cad's carry their part's name
 END_VOL = 0.5      # mm3 [assumed design value]: a 4 mm end 3 degrees off square dips about 0.1 into the mouth it stands at
 OFF_LINE = 0.5     # mm [assumed design value]: how far the real tube may lie from its drawn corner; TUBE_AIR of lanes/mech/base_layout.py
 
@@ -141,7 +143,7 @@ def bad(a: dict) -> bool:
 def report(a: dict) -> list[str]:
     tight = [b for b in a["bends"] if not b["ok"]]
     out = [f"**Air tubes that stand still: {len(a['checked'])} checked, {len(a['crossings'])} crossing{'' if len(a['crossings']) == 1 else 's'}, "
-           f"{len(tight)} bent too tight.** Each at its own diameter against everything cad draws and every bought part's model, the retriever at its reference pose.", ""]
+           f"{len(tight)} bent too tight.** Each at its own diameter against everything cad draws and every bought part's model, the retriever at its reference pose; the sweep below takes them as obstacles to every move.", ""]
     out += [f"- **{h['tube']} runs through {h['meets']}**: {h['mm3']} mm³" for h in a["crossings"]]
     for b in a["bends"]:
         least = "straight" if b["least_mm"] is None else f"tightest bend {b['least_mm']} mm"
