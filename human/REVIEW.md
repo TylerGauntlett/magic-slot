@@ -393,6 +393,10 @@ is in [`human/calls/CALLS.md`](calls/CALLS.md).
 | **C-2798** | One new step, not two (T-0597) | Lens and room light in step 3.8, number out of order as 1.9 and 3.7 are | A step each, two lines in the guide | Renumbering and the guide's line |
 | **C-2799** | Where the shared build comes from (T-0598) | The job's own build step keeps its solids in a file (an option of `cad/build.py`, two small functions in `cad/assembly.py`, one line in `cad.yml`; more files than the task named) | `conftest.py` alone builds once behind a lock: no change outside the tests, but one more build per job, and the workers that start with these files would wait for it | One fixture; the option can stay unused |
 | **C-2800** | How a test is kept from changing another's build (T-0598) | Each test reads its own copy | One copy per worker and a check after each test that it is unchanged | One fixture |
+| **C-2801** | How long to cut `W08` (T-0602) | 800 mm: the whole routing factor, as `W01`, and the lift on top. About 490 mm is over if it lies exactly as drawn | About 650 mm, with a third of the factor, as on the cart, where a check holds the way clear | None before the cut; a long wire is shortened in a minute, a short one is cut again |
+| **C-2802** | Where the way comes from (T-0602) | The blueprint's own points | The same points copied into the script, or built from cad's seats | A few lines; copies go stale |
+| **C-2803** | When the wire on the order counts as enough (T-0602) | All of a colour's pieces come out of one roll, the second is the spare | Count both rolls together | One line in `power_wire_problems()` |
+| **C-2804** | `W06`'s piece (T-0602) | Counted as if the pump had no leads, 300 mm | Leave it out until B-002 step 1 reads them | One line |
 
 <!-- calls:previous -->
 The run before: C-2738 to C-2781, in [`human/calls/CALLS.md`](calls/CALLS.md).

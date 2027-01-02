@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0458: `lanes/docs/RECORD.md` lines 84, 175 and 245 wait for tasks that are done (T-0079, T-0080, T-0262) → see `lanes/sys/findings/T-0458.md`
 - from T-0473: chapter 0's two `OPEN`s on the print plan can close: filament per piece (S-086 black, S-081 for `bin_shell_cam`, S-087 for the five PETG pieces), 39 plates, about 170 hours and 5.1 kg of black PLA in all, most pieces have no `P-` number an… → see `lanes/cad/findings/T-0473.md`
 - from T-0474: the builder leaves the camera's cable as it comes; → see `lanes/vision/findings/T-0474.md`
 - from T-0480: the "Way round" lines of `SETUP.md` steps 4.8 to 4.12 are also `BEFORE` in `release/firmware/check-motors.py`: change both, or `guide pages` turns red; two sentences (step 3.5, chapter 4's introduction) changed → see `lanes/fw/findings/T-0480.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0590: a guide may name a step of another guide by its number again (`release/guide/STYLE.md` rule 9); → see `lanes/demo/findings/T-0590.md`
 - from T-0618: chapter 18's steps 18.3, 18.4, 18.9, 18.11 and 18.12 and step 4.11 say how the lead is lengthened; → see `lanes/elec/findings/T-0618.md`
 - from T-0597: `SETUP.md` step 7.9's `**First build:**` line names reading 3.8 before 3.4; → see `lanes/qa/findings/T-0597.md`
+- from T-0602: for T-0414: cut `W08`'s red and black **800 mm** each; → see `lanes/elec/findings/T-0602.md`
