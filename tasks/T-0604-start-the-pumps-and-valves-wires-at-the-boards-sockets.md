@@ -3,13 +3,13 @@ id: T-0604
 title: Start the pump's and the valve's wires on the page at the board sockets they go into
 lane: demo
 phase: F1
-status: todo
+status: claimed
 priority: 3
 model: opus
 depends_on: [T-0560]
 needs: none
 outputs: [demo/components.json, demo/tests/test_components.py, lanes/demo/findings/T-0604.md]
-claimed_by:
+claimed_by: R-20270102-1031-worker-T-0604
 ---
 
 ## Goal
