@@ -3,13 +3,13 @@ id: T-0610
 title: Redraw the fixed wires that the page draws through a printed piece, and hold the fixed wires' ways in CI
 lane: demo
 phase: F1
-status: todo
+status: claimed
 priority: 3
 model: opus
 depends_on: [T-0564, T-0604]
 needs: none
 outputs: [demo/components.json, simulation/blueprint/tubes.py, simulation/blueprint/test_tubes.py, lanes/demo/findings/T-0610.md]
-claimed_by:
+claimed_by: R-20270102-1414-worker-T-0610
 ---
 
 ## Goal
