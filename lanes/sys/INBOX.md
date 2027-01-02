@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0402: ICD-04 (`Estimate`) and ICD-05 (3.5, 3.13) each gained a sentence; → see `lanes/app/findings/T-0402.md`
 - from T-0421: `sim e2e` has expected failures again (15, all T-0430's), so G2's first criterion is not met until T-0430 merges → see `lanes/sim/findings/T-0421.md`
 - from T-0430: G2's first criterion no longer has expected failures against it; → see `lanes/app/findings/T-0430.md`
 - from T-0436: the published page now shows Wizards' card images under the Fan Content Policy and loads them from Scryfall at run time; → see `lanes/demo/findings/T-0436.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0596: `bench pages` takes about 33 of its 40 minutes; → see `lanes/fw/findings/T-0596.md`
 - from T-0598: `sync/REFERENCE.md` still says five test files build the whole machine each (T-0598); → see `lanes/cad/findings/T-0598.md`
 - from T-0599: B-003 is out of `ALLOWED` in `lanes/sys/check_trigger_paths.py` (in review): `cad.yml` names the page now → see `lanes/cad/findings/T-0599.md`
+- from T-0603: the digest's "`fw-board` cancelled in `apt-get` at 15 min is re-run, also inside the `order point` job" ends with this merge. → see `lanes/fw/findings/T-0603.md`

@@ -399,6 +399,8 @@ is in [`human/calls/CALLS.md`](calls/CALLS.md).
 | **C-2816** | What comes before the meter (T-0617) | Press on every cover and the end cap with the power on and watch the line **Closed** | Start with the plugs out: no movement to expect, but a loose cover costs the whole search | One paragraph |
 | **C-2817** | The form (T-0617) | Numbered lists and a table of measurements, as the other faults in chapter 8 have | Full steps with pictures: clearer for a novice, but the chapter already has the 12 steps the style allows | Split chapter 8, which renumbers chapters the app names |
 | **C-2818** | A broken post or joint at columns 1 and 2 (T-0617) | The manual finds it and says plainly that the mend is not written yet | Write the mend from the drawings, unproven | New steps after the first build |
+| **C-2819** | The other 16 workflows that call apt (T-0603) | Left alone: none of them ever hung there | The same limit and second try in each | A few lines per file |
+| **C-2820** | How the hang is cured (T-0603) | A limit and a second try, as the task asks | Keep the Arm packages in GitHub's cache, so that nearly no run downloads them | One step more; the limits stay useful for a cache miss |
 
 <!-- calls:previous -->
 The run before: C-2738 to C-2781, in [`human/calls/CALLS.md`](calls/CALLS.md).
