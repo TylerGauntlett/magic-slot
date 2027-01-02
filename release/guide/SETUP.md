@@ -283,7 +283,7 @@ moved.
 If the board's version is still wrong after that, `OPEN`: what to look at next → `fw` (after the first build)
 
 ### Check the switches and the motors
-<!-- source: release/firmware/check-motors.py (the words it prints; held to these steps by lanes/docs/test_check_guides.py), machine.cfg CHECK_MOTOR and ICD-03 section 1 "The setup check's command"; ICD-01 sections 4 to 6 (where each switch stands, the well); ICD-02 section 8 (the labels); the assembly guide's chapters 25 and 26 (lids, back covers, the cart slid into the lift tower) -->
+<!-- source: release/firmware/check-motors.py (the words it prints; held to these steps by lanes/docs/test_check_guides.py), machine.cfg CHECK_MOTOR and ICD-03 section 1 "The setup check's command"; ICD-01 sections 4 to 6 (where each switch stands, the well); ICD-02 section 8 (the labels); the assembly guide's chapters 26 and 27 (lids, back covers, the cart slid into the lift tower) -->
 
 The machine finds its place by driving each part toward a switch until it clicks. If a motor turned the wrong way, or a switch
 did not answer, that part would run into its stop instead. No machine can tell this about itself, so you look once, before it

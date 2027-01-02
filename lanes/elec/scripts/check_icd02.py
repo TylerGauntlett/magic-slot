@@ -135,6 +135,11 @@ def rules():
     add("camera cable used, section 3", "3", rf"As routed today {NUM} to {NUM} mm", *used)
     add("camera cable used, section 7", "7", rf"CSI socket: {NUM} to {NUM} mm of the", *used)
     add("camera cable used, W17", "8", rf"route at most {NUM} mm, {NUM} to {NUM} mm as routed", PR.CSI_LIMIT, *used)
+    # The screen's power lead (T-0618)
+    lead = CR.screen_lead()
+    add("screen lead, W19", "8", rf"Way {NUM} mm as drawn, {NUM} mm with `J1` at the far edge; a cable of {NUM} mm or more goes without them, "
+        rf"one under {NUM} mm takes a second pair", lead["way"], lead["need"], lead["need"], lead["one"])
+    add("screen lead's loss, W19", "8", rf"at most {NUM} mm of cable and jumpers, {NUM} V lost there and back", lead["longest"], lead["drop"], dp=2)
     # The lift that opens a reed
     lift = CS.lift_summary()
     add("stated lift, section 6", "6", rf"\*\*A cover lifted {NUM} mm opens its reed\*\*", lift["stated"])

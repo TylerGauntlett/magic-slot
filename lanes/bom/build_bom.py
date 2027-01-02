@@ -98,6 +98,8 @@ READ_ON["S-091"] = "2026-12-30"
 READ_ON["S-092"] = "2026-12-31"
 # T-0612: the window panes' clear PETG, through CI.
 READ_ON["S-093"] = "2027-01-01"
+# T-0618: the jumper wires that lengthen the screen's power lead (lanes/elec/findings/T-0618.md).
+READ_ON["S-094"] = "2027-01-01"
 # T-0540 on 2026-12-29 (lanes/bom/findings/T-0540.md): the rows due by 2027-01-25, each on its seller's page with no stored-copy note.
 # S-069 moved to the maker's shop. S-088's page came back only as a copy of 2026-10-04, older than its read, so it keeps 2026-12-26.
 READ_ON.update({i: "2026-12-29" for i in (
@@ -347,6 +349,10 @@ R = [
  ("S-065", "Female/female jumper wires, 20 x 150 mm, 28 AWG (7 x 36 AWG): socket jumpers at the Pi to the tray pairs (W21 to W23, six used, one end cut and folded into a 221-412)", 1, "1.95", "Adafruit", "1950",
   "https://www.adafruit.com/products/1950", "'In stock' (read through CI 2026-12-10)", "O-003", "yes",
   "machine: Pi header to the tray switch pairs", "Adafruit 266, 40 x 150 mm F/F https://adafruit.com/products/266 (price not read); the Freenove kit's jumpers Tyler owns (B-001)"),
+ ("S-094", "Female/male jumper wires, strip of 10 x 300 mm, 28 AWG (7 x 36 AWG), 0.1 in contacts: two lengthen the screen's own power lead to the Pi (W19, T-0618)", 1, "1.95", "Adafruit", "5018",
+  "https://www.adafruit.com/products/5018", "'In stock' (read 2027-01-01); 'a strip of 10 (1 piece each of ten rainbow colors)'", "O-003", "yes",
+  "B-001 Part C step 18, if the screen's lead is short; machine: the screen's power lead to the Pi's pins 2 and 6",
+  "Adafruit 1952, the same in a strip of 20, $3.95, 'In stock' (read 2027-01-01) https://www.adafruit.com/products/1952; SparkFun PRT-09385, 10 x 12 in, 26 AWG, $4.95, 'In stock' (read 2027-01-01) https://www.sparkfun.com/jumper-wires-premium-12-m-f-pack-of-10.html"),
  ("S-066", "Silicone wire 18 AWG, red, 3 m, Lynxmotion AWG18-RED-3M (every 24 V positive run, ADR-0019 decision 2: about 3 m)", 2, "2.38", "RobotShop", "RB-Gog-57",
   "https://www.robotshop.com/products/red-silicon-wire-awg18-3m", "'In stock, 4 units' (stock from a page summary); USD in the page metadata; strand count not stated (read 2026-12-10; RobotShop refuses the CI runner)", "O-003", "yes",
   "machine: 24 V positive runs and the regulator's 5 V output", "Remington Industries 18UL1429STRRED25, 25 ft, 19/30 strand, $28.15 at Zoro G407452669 https://zoro.com/remington-industries-18-awg-gauge-ul1429-stranded-hook-up-wire-150v-00660-diameter-red-25-ft-length-18ul1429strred25/i/G407452669"),
@@ -961,7 +967,7 @@ SPARES = {
     "S-077": "27.4 m for 11.0 m at three columns, bridges included: 16.4 m over; each added column takes 2.70 m, so a fifth column (16.4 m in all) is covered [derived: ICD-02 section 6]",
     "S-084": "3 used; 1 spare: an added column's, or one for a cut that goes wrong",
     "S-085": "33 m, a few metres used [assumed]: the roll is its own spare",
-    "S-080": "24 in (610 mm) of 3/32 in for 12 sleeves of 15 mm (180 mm; guide steps 1.8 and 23.6): the other sizes are spare",
+    "S-080": "24 in (610 mm) of 3/32 in for 12 sleeves of 15 mm (180 mm; guide steps 1.8 and 24.6): the other sizes are spare",
     "S-044": "1 used; none spare ($19.85)",
     "S-045": "1 used; none spare ($20.99)",
     "S-046": "one 18 in (457 mm) bar; the offcut is the spare",
@@ -989,6 +995,7 @@ SPARES = {
     "S-063": "1 used; 4 spare (bought in fives, minimum not read)",
     "S-064": "pack of 4, 3 used: 1 spare",
     "S-065": "20 jumpers, 6 used: 14 spare",
+    "S-094": "strip of 10: 2 used, 4 if the screen's own lead is under 175 mm, none if it is 460 mm or longer",
     "S-066": "6 m for about 3 m of red runs: the second roll is the spare",
     "S-067": "6 m for about 3 m of black runs: the second roll is the spare",
     "S-068": "nine pieces of 3 m for eleven pairs, 23.9 m [derived from assumed: ICD-02 section 4, cable_runs.py], and four strip leads, 1.4 m (T-0478): 1.7 m over in short ends; eight do not do, because the longest pairs leave ends too short for the last tray pair",
@@ -1024,7 +1031,7 @@ SPARES = {
     "S-075": "a tool; none spare",
     "S-088": "5 ml for five screws: its own spare. It dries on the screw before the screw goes in; ordinary liquid thread locker is not the same thing, it can crack printed plastic",
     "S-082": "a tool, sold in pairs: the second is the spare",
-    "S-076": "pack of 100, 53 used in the machine, counted from the guide's Parts lines (chapter 3: 2, 4: 7, 6: 10, 7: 2, 14: 1, 16: 11, 17: 18, 21: 2), 8 on the bench: 39 over. The cable chains' ends take 12 of them, because one tie closes round 65 mm and the way round the track chain and what holds it is about 74 to 78; the motor cables' spare coil takes 6, two hooked at each of its three saddles, for the same reason (T-0456, T-0503)",
+    "S-076": "pack of 100, 53 used in the machine, counted from the guide's Parts lines (chapter 3: 2, 4: 7, 6: 10, 7: 2, 14: 1, 16: 11, 17: 18, 23: 2), 8 on the bench: 39 over. The cable chains' ends take 12 of them, because one tie closes round 65 mm and the way round the track chain and what holds it is about 74 to 78; the motor cables' spare coil takes 6, two hooked at each of its three saddles, for the same reason (T-0456, T-0503)",
     "F-006": "two packs of 100 (sold in pairs), 18 used: the deck plates 6 (T-0311), the lift's stop 2 (T-0253), the screen frame 4, the board tray 6 (T-0412); none on the beam (T-0408)",
 }
 
