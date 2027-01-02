@@ -3,7 +3,7 @@ id: T-0607
 title: Bring section_check.py's stale rows in line: the air tube's length from cable_runs.py, and no `ok` beside "does NOT fit"
 lane: mech
 phase: F1
-status: review
+status: done
 priority: 3
 model: opus
 depends_on: [T-0587, T-0592]
