@@ -14,12 +14,15 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT / "software" / "service" / "moonraker_live"), str(ROOT / "simulation" / "twin"), str(ROOT / "lanes" / "fw"), str(ROOT / "software" / "service")]
 
+import moonraker  # noqa: E402
 import movetime as M  # noqa: E402
 import pick_cycles  # noqa: E402
 import pick_rig as B  # noqa: E402
-from pick_rig import klippers, rig  # noqa: E402,F401  the fixtures
+from pick_rig import klippers, machine, rig  # noqa: E402,F401  the fixtures
+from twin import Twin  # noqa: E402
 
 TIMES = 8
+MOVES = [("three pocket columns along the top level", (1, 3, 1), (1, 6, 1)), ("from the top level to the bottom one", (1, 3, 1), (0, 4, 1))]
 
 
 def took(what, *args) -> float:
@@ -62,10 +65,49 @@ def test_as_configured(rig):  # noqa: F811
     script(rig, "as configured")
 
 
-def test_a_faster_lift(rig):  # noqa: F811
-    """Step 34's next pair, put in where the page says."""
-    B.Shell(rig).restart(settings={"max_z_velocity": "75", "max_z_accel": "500"})
+def test_a_second_look(rig):  # noqa: F811
+    """What the cycle script does when a touch is a quarter card off: three more samples from where the head is."""
+    head = pick_cycles.Head(rig.api)
+    head.home()
+    rig.board.floor = round((B.FLOOR_MM[0] + 50 * pick_cycles.T) * B.PER_MM[2])
+    for _ in range(3):
+        head.over()
+        head.touch()
+        B.note(f"QA second look, TOUCH SAMPLES=3 with the head down | {took(head.touch, 3):.3f}")
+        head.lift()
+
+
+def test_other_lift_speeds(rig):  # noqa: F811
+    """Step 34's next pair, and half the configured one, put in where the page says."""
     try:
-        commands(rig, "75 and 500")
+        for v, a in ((75, 500), (25, 150)):
+            B.Shell(rig).restart(settings={"max_z_velocity": str(v), "max_z_accel": str(a)})
+            script(rig, f"{v} mm/s and {a} mm/s2")
     finally:
         B.Shell(rig).restart()
+
+
+def test_card_moves_against_the_twins_clock(machine):  # noqa: F811
+    """The same commands to the machine's own Klipper and to the twin, 50 cards in every pocket, no wait for the vacuum on either side."""
+    board, link, twin = machine.board, moonraker.MoonrakerMotion(machine.api), Twin()
+    for p in twin.pockets.values():
+        twin.load(p.pocket_id, ["x"] * 50)
+    where = {(p.level, p.col, p.row): p.pocket_id for p in twin.pockets.values()}
+    link.home()
+    twin.home()
+
+    def at(name: str) -> tuple[float, float]:
+        start, was = pick_cycles.now(), twin.clock_s
+        for m in (link, twin):
+            getattr(m, name.split()[0])(*map(int, name.split()[1:]))
+        return pick_cycles.now() - start, twin.clock_s - was
+
+    for label, src, dst in MOVES:
+        link.goto_pocket(where[src])
+        twin.goto_pocket(where[src])
+        out = []
+        for name in ("touch", "grip", "lift", f"goto_pocket {where[dst]}", "touch", "release", "lift"):
+            board.floor = round((B.FLOOR_MM[(src if len(out) < 3 else dst)[0]] + 50 * pick_cycles.T) * B.PER_MM[2])
+            out.append((name, *at(name)))
+        B.note(f"QA card move, {label} | Klipper {sum(o[1] for o in out):.2f} | twin {sum(o[2] for o in out):.2f} | "
+               + "; ".join(f"{n.split()[0]} {k:.2f} ({t:.2f})" for n, k, t in out))
