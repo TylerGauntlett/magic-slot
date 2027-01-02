@@ -3,13 +3,13 @@ id: T-0598
 title: Build the whole machine once for all of cad's tests, so that `cad / build` stops growing
 lane: cad
 phase: F1
-status: todo
+status: claimed
 priority: 3
 model: opus
 depends_on: [T-0577]
 needs: none
 outputs: [cad/tests/conftest.py, lanes/cad/findings/T-0598.md]
-claimed_by:
+claimed_by: R-20270102-0314-worker-T-0598
 ---
 
 ## Goal
