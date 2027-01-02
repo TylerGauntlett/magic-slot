@@ -165,6 +165,7 @@ def camera_calibration(wall: P.Wall = P.MVP_WALL, cards: int = 5, positions: int
     twin, c, _ = machine(0, wall=wall)
     twin.load(c.input, [f"cal-{i}" for i in range(cards)])
     mark = snapshot(twin)
+    twin.home()                                            # the service's, before its first move
     twin.goto_station()
     twin.camera_waits(again=False, lens_moved=True)        # to where a card at this height is expected to be sharp
     for i in range(cards):
@@ -275,8 +276,9 @@ def main() -> None:
 
     r = camera_calibration()
     out(f"\n## Calibrating the camera (T-0547, T-0608)\n\n"
-        f"Five cards, {r['pictures']} pictures: **{r['s']:.0f} s, about {r['s'] / 60:.0f} minutes**, of which {r['sweep_s']:.0f} s is the focus sweep's "
-        "further pictures and the lens's way. A sweep that has to look further than its seven positions adds "
+        f"`HOME`, five cards from the feed tray to the retrieved tray by way of the station, {r['pictures']} pictures: **{r['s']:.0f} s, about {r['s'] / 60:.0f} minutes**, of which {r['sweep_s']:.0f} s is the focus sweep's "
+        "further pictures and the lens's way. The service's own job takes up to a tenth longer, for two more touches on the feed tray "
+        "(`simulation/e2e/test_camera_calibration.py`). A sweep that has to look further than its seven positions adds "
         f"{M.camera_waits_s(True, True):.1f} s a picture. `[derived from assumed]`\n")
 
     out("\n## The limits and waits behind these figures\n\n| Limit | Value (mm, s) | Evidence |\n| --- | --- | --- |\n")

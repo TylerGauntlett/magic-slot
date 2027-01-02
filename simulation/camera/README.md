@@ -10,12 +10,13 @@ B-001 photographs real cards; then the parameters are fitted (below) and the mod
 
 | File | What |
 | --- | --- |
-| `camera.py` | The model (`photograph`, `light_maps`, `defocus_sigma_px`, `card_outline_px`), the parameters (`Degradation`, `LEVELS`), and the adapter: `Camera.capture() -> Frame`, with `SyntheticCamera` and `TwinCamera` (the real camera is not here: ADR-0008, lane `vision`) |
+| `camera.py` | The model (`photograph`, `light_maps`, `defocus_sigma_px`, `card_outline_px`), the parameters (`Degradation`, `LEVELS`), and the adapter: `Camera.capture() -> Frame`, with `SyntheticCamera`, `TwinCamera` and `LensCamera` (the real camera is not here: ADR-0008, lane `vision`) |
 | `accuracy.py` | Scores the recognition prototype (`software/recognition/recog.py`) on this camera; `--sweep field=a,b,c` runs one parameter across a range |
 | `test_camera.py` | 19 tests: determinism, geometry against ADR-0006, light (including which side is bright, T-0157), the twin's camera, recognition through it |
+| `test_lens_camera.py` | 13 tests of `LensCamera` (T-0608): where it is sharpest, its scale and time, one visit's pictures |
 
 Needs `numpy`, `opencv-python`, `Pillow` (for the stand-in cards) and `tesseract` for the recognition test.
-Run `python3 -m pytest simulation/camera -q` (about 8 s). CI runs it as `sim camera` (`.github/workflows/sim-camera.yml`)
+Run `python3 -m pytest simulation/camera -q` (about half a minute). CI runs it as `sim camera` (`.github/workflows/sim-camera.yml`)
 on every change to `simulation/camera/`, `simulation/twin/` or `software/recognition/`.
 
 ## The adapter
@@ -29,6 +30,10 @@ class Camera:
 - `TwinCamera(twin, source, level, seed, scale)` — the twin's station camera. It sees what
   `Twin.visible_printing()` reports (the lower card on the cup, at the station, lights on), a dark frame when the
   station lights are off and the empty station otherwise. `source(printing)` returns that printing's card image.
+- `LensCamera(twin, source, level, seed, scale)` — the same with a lens that can be set, so that "Calibrate the camera" sweeps its focus
+  (T-0608). Settings and `for_height` are `pi_camera.py`'s. **Its optics are `[assumed]`:** the face is blurred evenly by how far the lens is from
+  the height where `lanes/vision/bowed_focus.py` says a sweep over the bent card stops; the card itself is drawn flat. Used by
+  `simulation/e2e/test_camera_calibration.py`; `hardware.py`'s twin, and so the playground, keep `TwinCamera`.
 
 `Frame.truth` (printing, pose, seed, capture number) is filled only by simulated cameras, for tests. The service
 must never read it. The real camera, `Picamera2Camera`, is `software/service/pi_camera.py` (ADR-0008,

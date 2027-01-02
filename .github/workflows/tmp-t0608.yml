@@ -1,0 +1,17 @@
+name: tmp t0608
+on:
+  push:
+    branches: [task/T-0608]
+    paths: [".github/workflows/tmp-t0608.yml"]
+permissions:
+  contents: read
+jobs:
+  look:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.13"}
+      - run: pip install -q numpy opencv-python-headless && python3 .github/tmp-t0608/look.py
+      - run: npm i --no-save pyodide@314.0.8 && cp .github/tmp-t0608/run.mjs ./run.mjs && node run.mjs
