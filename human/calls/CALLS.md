@@ -2792,3 +2792,6 @@ Smaller calls, each cheap to reverse; the finding named has the alternative and 
 | **C-2768** | The lift motor's uncut shaft (T-0580) | The shelf 8.5 mm lower | The coupler 8.5 mm higher, as B-002 had it: 8.5 mm of the stroke lost at the bottom | One constant, one print |
 | **C-2769** | The deck (T-0580) | A printed table, 240 × 96 mm, that comes off | Books or wood: no print, but the height must be packed by hand | None: it can be left unprinted |
 | **C-2770** | The foot's plastic (T-0580) | Black PLA, as all bench parts | PETG as the cart bridge, for the motor's warmth over months; the rig runs for days | One list entry, one print |
+| **C-2771** | Whether chapter numbers of another guide become links too (T-0590) | Yes, as the task's title says: every such place in today's guides is a chapter, and the pinned pages are behind and due to be published again anyway | Steps only, as the first criterion reads; today's pages would not change at all | One condition in `mark_cross_refs()` |
+| **C-2772** | A guide's own chapter numbers (T-0590) | Left as plain text, as before; the page's contents list is at its top | Link them too | A few lines in `link_steps()` |
+| **C-2773** | The step's title beside the number in STYLE.md rule 9 (T-0590) | Allowed, not required | Keep it required, for a reader on paper | One sentence |

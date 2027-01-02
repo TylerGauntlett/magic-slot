@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0349: ICD-03 section 3 (c) no longer says that every shutdown switches the pump off: with only the USB cable out it keeps running. → see `lanes/app/findings/T-0349.md`
 - from T-0353: `service moonraker` runs on changes to `machine.cfg`, `install.sh` and the pinned versions, about 25 minutes. → see `lanes/app/findings/T-0353.md`
 - from T-0358: nothing now. → see `lanes/mech/findings/T-0358.md`
 - from T-0367: `E_REACH_LIMIT`'s text, limit and place in `_GOTO`'s order are now held to the twin; → see `lanes/sim/findings/T-0367.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0570: T-0571 pins the guide pages, so it should wait for the new steps and the second read, not only for this task → see `lanes/qa/findings/T-0570.md`
 - from T-0582: a task that moves the card data's pin lists `release/firmware/versions.env` in its `outputs`, or `capacity` says that no task moves it. → see `lanes/sys/findings/T-0582.md`
 - from T-0580: `rig.cfg` (T-0596) can take `[stepper_z]` from `machine.cfg` unchanged, limits included: home height, stroke and a pocket's floor on the deck are the machine's, bottom level, rear row → see `lanes/cad/findings/T-0580.md`
+- from T-0590: three of the four guide pages change, so T-0571 should publish from a commit that holds T-0590; → see `lanes/demo/findings/T-0590.md`
