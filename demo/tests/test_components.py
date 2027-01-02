@@ -668,6 +668,17 @@ def test_the_boards_wires_start_at_their_own_sockets():
     assert all(w in note for w in ("Vm", "GND", "FG", "NC", "PWM", "not known yet", "B-002 step 3"))      # three of its five wires go to no socket
 
 
+def test_the_power_and_the_home_switch_go_to_their_own_places_on_the_board():
+    """ICD-02 section 8 (T-0610): W01 ends at POWER, in from the front as at E0, and W10 starts in X-STOP, which the model's row calls `X-`. Until
+    then both met in the air over POWER."""
+    runs, board = {e["id"]: e for e in DOC["paths"]}, on_the_board()
+    (x, y, z), (x0, x1, y0, y1, z0, z1) = runs["w-24v"]["points_mm"][-1], board["POWER"]
+    assert x0 + 1.5 <= x <= x1 - 1.5 and abs(y - y0) <= 0.5 and z0 + 1.5 <= z <= z1 - 1.5
+    (x, y, z), (x0, x1, y0, y1, z0, z1) = runs["w-x-home"]["points_mm"][0], board["X-"]
+    assert x0 + 1 <= x <= x1 - 1 and y0 + 1 <= y <= y1 - 1 and z1 - 2 <= z <= z1 + 1
+    assert runs["w-24v"]["note"].startswith("W01") and runs["w-x-home"]["note"].startswith("W10")
+
+
 def test_a_wire_at_another_socket_or_through_something_is_reported():
     def broken(rid, change):
         doc = copy.deepcopy(DOC)
@@ -685,11 +696,11 @@ def test_a_wire_at_another_socket_or_through_something_is_reported():
     assert "w-valve: passes through w-motor-coil" in broken("w-valve", lambda p: p.__setitem__(slice(1, None), old))
     for rid, k, point, what in (("w-valve", 5, [340, 98, -11], "t-tee-sensor"), ("w-valve", 5, [340, 98, 0], "the bin over it"),
                                 ("w-valve", 5, [340, 98, -40], "the deck"), ("w-valve", 2, [357.1, 24, -50], "the board's FAN1"),
-                                ("w-pump", 3, [310, 0.5, -31], "the base's front wall"), ("w-pump", 3, [310, 12, -40], "w-24v"),
-                                ("w-pump", 2, [320, 15, -50], "the board's HB"), ("w-pump", 5, [262.5, 30, -40], "the pump")):
+                                ("w-pump", 4, [310, 0.5, -31], "the base's front wall"), ("w-pump", 4, [312, 8, -54], "w-24v"),
+                                ("w-pump", 3, [320, 15, -50], "the board's HB"), ("w-pump", 6, [262.5, 30, -40], "the pump")):
         assert f"{rid}: passes through {what}" in broken(rid, lambda p: p.__setitem__(k, point)), what
     assert "w-valve: does not end at the valve" in broken("w-valve", lambda p: p.pop())
-    assert "w-pump: does not end at the pump" in broken("w-pump", lambda p: p.__delitem__(slice(5, None)))
+    assert "w-pump: does not end at the pump" in broken("w-pump", lambda p: p.__delitem__(slice(6, None)))
 
 
 def test_an_envelope_cad_registers_as_a_placeholder_does_not_make_a_part_designed():
