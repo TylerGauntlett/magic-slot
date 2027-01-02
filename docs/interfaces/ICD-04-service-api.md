@@ -330,8 +330,8 @@ Wall = {columns, counted, travel_mm, column_states: [{column, state: "ready" | "
 - **"Put the cover back" says what else opens the loop.** Every prompt step that asks for a cover back (the jam, the
   loose card, `cover_open`, `add_column`, `take_column_off`) is followed, while `covers.closed` stays `false` after the person says it
   is on, by: "Still open. Check that every lid and back cover is down, the end cap is on, and every column is pushed
-  up against the one before. If all are, a wire or a contact may be broken." The answer buttons stay
-  grey until the loop closes (`409 cover_open` otherwise).
+  up against the one before. If all are, a wire or a contact may be broken: the user manual, chapter 8, says how
+  to find it." The answer buttons stay grey until the loop closes (`409 cover_open` otherwise).
 - **`counts`**: `stored` is the cards in storage and scratch pockets, a column that is not connected included; `checked_out`,
   `missing` and `review` are the ICD-05 views; `attention` the items `GET /attention` would list, one for each suspect
   pocket but one whose jam is open (2b, T-0359). `pockets.storage` leaves out columns not on the wall (T-0341).
@@ -876,3 +876,5 @@ Nothing (T-0491; the row-by-row table is in `lanes/app/findings/T-0491.md`). Eve
   (2.1). Words only: no path, field, value or code added or changed.
 - 2027-01-01, T-0583: the prompts of 2a and 2c name the user manual and its chapter where they said "the user guide"; the line on a loop that stays open points to no
   book, because none says how to find a broken wire. Words only: no path, field, value or code added or changed.
+- 2027-01-02, T-0617: the line on a loop that stays open names the user manual, chapter 8, which says now how to find the broken place (2a).
+  Words only: no path, field, value or code added or changed.

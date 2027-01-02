@@ -394,6 +394,11 @@ is in [`human/calls/CALLS.md`](calls/CALLS.md).
 | **C-2806** | How many teeth are tried (T-0599) | Two copies, the worse one counts | One copy: half the filament and time, but one lucky print decides | Print one instead of two |
 | **C-2807** | How long the weights hang (T-0599) | 10 minutes and 1 minute | Hours, for a tooth that creeps: a jam's full push ends after 33 s | One line in steps 31 and 32 |
 | **C-2808 to C-2811** | How the install treats a leftover git lock: every lock in the folder goes, any running git counts as at work, it waits 120 s, and it looks at every run (T-0601) | See [`CALLS.md`](calls/CALLS.md) | – | A few lines |
+| **C-2812 to C-2814** | How each chapter's parts list is compared with its steps: names matched by words, a difference fails at once, and wire, tape, glue and labels stay without a number (T-0615) | See [`CALLS.md`](calls/CALLS.md) | – | A few lines |
+| **C-2815** | How to find the broken place (T-0617) | Plugs out, with the multimeter and needles the builder already owns | Bridge one piece at a time with the power on and watch the app: no meter needed, but the machine moves by itself the moment the loop closes | Rewrite one part of chapter 8 |
+| **C-2816** | What comes before the meter (T-0617) | Press on every cover and the end cap with the power on and watch the line **Closed** | Start with the plugs out: no movement to expect, but a loose cover costs the whole search | One paragraph |
+| **C-2817** | The form (T-0617) | Numbered lists and a table of measurements, as the other faults in chapter 8 have | Full steps with pictures: clearer for a novice, but the chapter already has the 12 steps the style allows | Split chapter 8, which renumbers chapters the app names |
+| **C-2818** | A broken post or joint at columns 1 and 2 (T-0617) | The manual finds it and says plainly that the mend is not written yet | Write the mend from the drawings, unproven | New steps after the first build |
 
 <!-- calls:previous -->
 The run before: C-2738 to C-2781, in [`human/calls/CALLS.md`](calls/CALLS.md).

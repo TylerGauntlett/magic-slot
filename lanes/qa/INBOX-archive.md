@@ -298,3 +298,5 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0521: B-007 has no step for the tower's screen; → see `lanes/app/findings/T-0521.md`
 - from T-0502: before B-002 step 3 powers the pump and the valve at 24 V, their labels should be read for a voltage; → see `lanes/bom/findings/T-0502.md`
 - from T-0503: two new figures wait for the first build or B-002: the strip's 0.35 to 0.45 mm (step 14.7) and the coil's size (step 17.10) → see `lanes/docs/findings/T-0503.md`
+- from T-0504: `op3()` and `op4()` in `meta/order_point.py` read cad's manifest only, so 12 parts placed by `demo/components.json` alone, 11 of them boxes, never count; → see `lanes/demo/findings/T-0504.md`
+- from T-0505: B-007 and TH-V1 (b) now read 8.6, 12.1 and 11.4 N; → see `lanes/cad/findings/T-0505.md`

@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0379: the X home pair leaves the groove between the legs, goes out under the head at z −26 to −19 and up behind it at x −83.5 to the lugs at (−79, 181.1, 0.25) (`_xhome.py` `WIRE_PATH`): about 10 mm more than straight up. → see `lanes/cad/findings/T-0379.md`
 - from T-0378: five things the guide cannot say: whether the switches' bare lugs get a sleeve or tape (two that touch read "never pressed", the unsafe way); → see `lanes/docs/findings/T-0378.md`
 - from T-0385: BR (300 mm) and BL (550 mm) are cut at the worst factor plus 100 mm, but the plug's 325 mm lead already covers most of the way; → see `lanes/docs/findings/T-0385.md`
 - from T-0399: ICD-02 section 7 should say that the pump's two wires go either way round, by its maker; → see `lanes/docs/findings/T-0399.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0574: a folded lead over 2.6 mm at a bar can ask for a shorter `PLUG_FREE` (60 mm) in `cable_runs.py` → see `lanes/qa/findings/T-0574.md`
 - from T-0613: ICD-02 `W19` is "as supplied", but the lead goes the flat cable's way, about 390 mm, and its length is published nowhere read; → see `lanes/docs/findings/T-0613.md`
 - from T-0593: `no_prices.py` now takes a list of reports (`REPORTS`), and `elec cables` starts on `lanes/vision/RECORD.md` as well; → see `lanes/vision/findings/T-0593.md`
+- from T-0617: the manual leaves one `OPEN` to this lane: how to tell a dead `TH0` input on the control board → see `lanes/docs/findings/T-0617.md`
