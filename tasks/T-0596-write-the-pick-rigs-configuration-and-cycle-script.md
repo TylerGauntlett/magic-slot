@@ -3,13 +3,13 @@ id: T-0596
 title: Write the pick rig's rig.cfg and its cycle script, and run both in the workflow bench pages
 lane: fw
 phase: F1
-status: todo
+status: claimed
 priority: 3
 model: opus
 depends_on: [T-0546]
 needs: none
 outputs: [simulation/klipper/config/, human/bench/B-002-pick-rig.md, software/service/moonraker_live/pick_rig.py, lanes/fw/findings/T-0596.md]
-claimed_by:
+claimed_by: R-20270102-0304-worker-T-0596
 ---
 
 ## Goal
