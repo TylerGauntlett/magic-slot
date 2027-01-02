@@ -786,15 +786,15 @@ git_holds() {  # a git at work in ~/klipper that holds index.lock
   as_pi "GIT_EDITOR=/tmp/slow-editor nohup git -C klipper -c user.name=ci -c user.email=ci@localhost commit -a --allow-empty > /tmp/git-commit 2>&1 &"
   wait_for 20 test -e /tmp/git-holds && [ -e "$LOCK" ] || fail "no git holds the lock: $(cat /tmp/git-commit)"
 }
-asked_more() { [ "$(asked_git)" -gt "$n" ]; }
-settle() {  # a Klipper the install has started again has asked git about its folder (see sv_restart); n: its count before
+asked_more() { [ "$(asked_git)" -gt "$asked" ]; }
+settle() {  # a Klipper the install has started again has asked git about its folder (see sv_restart); asked: its count before
   ! said 'install: klipper restarted' || wait_for 90 asked_more || fail "Klipper did not write down its git version"
 }
 old_clone; git_holds
 pkill -KILL -x git; pkill -f /tmp/slow-editor || true; wait_for 10 eval '! pgrep -x git' || fail "git still runs"
 [ -e "$LOCK" ] || fail "the killed git left no lock: the case shows nothing"
 as_pi "touch klipper/.git/shallow.lock moonraker/.git/index.lock"  # a fetch's, and one in the other clone, which does not move
-n="$(asked_git)"
+asked="$(asked_git)"
 run_install
 settle
 [ "$rc" -eq 0 ] && at_pin && ok "a killed git's lock: the install went on to $KLIPPER_REF: exit 0" || fail "a killed git's lock: exit $rc"
@@ -805,12 +805,12 @@ old_clone; git_holds
 run_install CARD_CATALOG_TEST_GIT_WAIT=3
 said_fail && said "another git is still at work" && ! at_pin && ok "past the limit: exit 1, says so, the tree did not move" || fail "past the limit: exit $rc"
 [ -e "$LOCK" ] && pgrep -x git > /dev/null && ok "the running git still has its lock" || fail "the lock of a running git is gone"
-n="$(asked_git)"
+asked="$(asked_git)"
 as_pi "magic-slot/release/firmware/install.sh" > /tmp/git-run 2>&1 && rc=0 || rc=$?
 out="$(cat /tmp/git-run)"; echo "$out" | sed 's/^/    | /'
 settle
 [ "$rc" -eq 0 ] && said 'waiting for another git' && ! said 'removed .*\.lock' && at_pin && ok "within the limit: the install waited, then went on: exit 0" || fail "with git at work: exit $rc"
-[ -e /tmp/lock-kept ] && ok "the lock was there until that git gave it up" || fail "the lock was gone before git had ended"
+[ -e /tmp/lock-kept ] && ok "the lock was there until that git gave it up" || fail "the lock was gone before that git ended, or the install never said that it waits"
 touch /tmp/let-go
 wait_for 30 eval '! pgrep -x git' || fail "git still runs"
 if [ "$rc" -ne 0 ]; then run_install; fi  # the parts below start from a whole install
