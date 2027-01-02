@@ -390,17 +390,15 @@ is in [`human/calls/CALLS.md`](calls/CALLS.md).
 | **C-2753** | What changes first when only the lip fails (T-0578) | The posts (printed already), then the bins' lip, the head last | The head first: new parts and stage 1 again | None before the bench |
 | **C-2754** | Where the check for left-over conflict markers lives (T-0584) | In `board.py validate`, which every session already runs | A script and workflow step of its own, seen only in CI unless someone remembers it | Move one function; minutes |
 | **C-2755** | A document that has to show a marker line (T-0584) | Indent it; no list of exempt files | An allow list by file | A few lines in `meta/board.py` |
-| **C-2756** | Clear or black window panes (T-0612) (T-0612) | Clear PETG, as the blueprint shows and C-29 chose; $24.99 for a spool of which 42 g is used | Black PLA, no cost, and the windows show nothing | One word in `build_bom.py`; print five panes again |
-| **C-2757** | Printed or cut panes (T-0612) | Printed: drops in as drawn, no cutting | 1.5 mm clear sheet, clearer, five cuts with round ends | None to the bin: the seat takes either |
-| **C-2758** | Which clear spool (T-0612) | Printed Solid's plain clear, the cheapest in stock at a seller the order has | The same seller's R.E.M.I. clear, sold for its clarity, $5 more; a part spool you own | One row |
-| **C-2759** | What glues it (T-0612) | The gel already on the list, S-073, in small dots | A tube of plastic glue bought for five panes | One row; the pane comes off with a push from behind |
-| **C-2760** | The panes' plate (T-0612) | W28, at the end of the wall's plates | W18, with every later plate renumbered | None |
-| **C-2761** | Where the screen's steps stand (T-0613) | A chapter of its own before the bins, with the home switch and the lift tower segment; later chapters move up by one | Leave the numbers and hang the finished segment beside the machine on its cable until old step 18.11 | Renumber by script again, before the first build |
-| **C-2762** | The power lead's unknown length (T-0613) | An `OPEN` with what it must reach, and an elec task | Write the step as if the lead reached | One paragraph |
-| **C-2763** | A cable that comes out the wrong way round at the Pi (T-0613) | One loose half turn in the lift tower base | Order a second cable of the other kind | One sentence, a $3 part |
-| **C-2764** | How the spare cable is held (T-0613) | Two strips of the polyimide tape already on the list | A printed clip on the lift tower base | One step; a small print |
+| **C-2756 to C-2760** | the window panes: printed in clear PETG, which spool, glued with the gel already bought, on plate W28 (T-0612) | See [`CALLS.md`](calls/CALLS.md) | – | A few lines |
+| **C-2761 to C-2764** | the screen's steps: a chapter of its own before the bins; the power lead's unknown length left open; a half turn for a cable that comes out the wrong way; the spare cable under tape (T-0613) | See [`CALLS.md`](calls/CALLS.md) | – | A few lines |
 | **C-2765 to C-2770** | the lift rig of B-002: the head on the machine's own root block, the cup over the rear row, no top bush, the motor's uncut shaft lower, a printed deck, black PLA (T-0580) | See [`CALLS.md`](calls/CALLS.md) | – | A few lines |
 | **C-2771 to C-2773** | guide pages: another guide's chapter numbers become links too; a guide's own stay plain; the step's title beside a number is optional (T-0590) | See [`CALLS.md`](calls/CALLS.md) | – | A few lines |
+| **C-2774** | Vision's report has its own cost limit, about $50 for camera and lights, and it is passed (T-0593) | Kept at $50 and said to be passed, for you to see when you read the report | Raise it over today's total (about $65), which would hide that it was passed | One number in the report and one in the script |
+| **C-2775** | What counts as "camera and lights" (T-0593) | What the machine carries: camera, strip and polarising film | The three rows the limit was written on, which are still just under it ($49.80) but leave out the film and count a bench-only clip | The ids in one table row |
+| **C-2776** | How far past the click the cart stops, in step 4.3 (T-0595) | Not asked for there any more; step 4.9 measures the room | Have the firmware print it | One line in `machine.cfg` and one on the page |
+| **C-2777** | The remainder in step 4.3 (T-0595) | The person takes 438, 654 or 870 mm off the travel | Have the firmware print it beside the travel | One line in `machine.cfg` |
+| **C-2778** | Step 4.4 while its script is missing (T-0595) | The page says to skip it | A shell loop over `GOTO_POCKET`, as B-007 step 3.4 has | One block on the page |
 
 <!-- calls:previous -->
 The run before: C-2703 to C-2737, in [`human/calls/CALLS.md`](calls/CALLS.md).

@@ -2,8 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0360: ICD-04 and ICD-05 changed before the freeze; → see `lanes/app/findings/T-0360.md`
-- from T-0376: ICD-04, on the G2 list, has section 2g; → see `lanes/app/findings/T-0376.md`
 - from T-0387: the order point runs ten workflows; → see `lanes/qa/findings/T-0387.md`
 - from T-0382: ICD-04 gained the item kind `reject_tray_not_empty` and ICD-05 a changed key in `service_tray_look`, both before the freeze. → see `lanes/app/findings/T-0382.md`
 - from T-0401: a reviewer told `left to the synthesizer` takes no lock, chains and stops; → see `lanes/sys/findings/T-0401.md`
@@ -62,3 +60,5 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0570: `release/MANIFEST.md` says of the assembly guide "no cold read passed yet" (was "no cold read yet") → see `lanes/qa/findings/T-0570.md`
 - from T-0584: `board` is red on a left-over conflict marker in any tracked text file, and `board.py validate` shows it before a push; → see `lanes/sys/findings/T-0584.md`
 - from T-0613: `sync/REFERENCE.md`'s bullets that name assembly chapters 20, 21 and 25 mean 21, 22 and 26 now → see `lanes/docs/findings/T-0613.md`
+- from T-0593: vision's report passes its own cost limit ($60.52 against about $50, since the polarising film S-078); → see `lanes/vision/findings/T-0593.md`
+- from T-0595: `meta/PROTOCOL.md`'s table of checks says `bench pages` takes about 23 min; → see `lanes/qa/findings/T-0595.md`
