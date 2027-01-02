@@ -3,7 +3,7 @@ id: T-0617
 title: Say in the user manual how to find a break in the cover loop
 lane: docs
 phase: F1
-status: review
+status: done
 priority: 2
 model: opus
 depends_on: [T-0583, T-0614]
@@ -26,11 +26,11 @@ machine starts no move until it is mended. No guide says how to find it. After t
 
 ## Acceptance criteria
 
-- [ ] A part of chapter 8 finds which column, joint or cover breaks the loop, with the plugs out and the tools the machine's owner already has (or it names the tool). Each step says what a good and a bad result look like. No chapter is renumbered.
-- [ ] It says what to do with what it finds, or names the chapter that does. What nobody can know before a machine is built is an `OPEN` with its owner.
-- [ ] The app's line on a loop that stays open names the user manual, chapter 8; the wireframes, if they show the line, and ICD-04 carry the same words (with a change-log line), and `NAMED` has the entry.
-- [ ] `guide pages`, `service` and `board` pass.
-- [ ] Finding with evidence tags, Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
+- [x] A part of chapter 8 finds which column, joint or cover breaks the loop, with the plugs out and the tools the machine's owner already has (or it names the tool). Each step says what a good and a bad result look like. No chapter is renumbered.
+- [x] It says what to do with what it finds, or names the chapter that does. What nobody can know before a machine is built is an `OPEN` with its owner.
+- [x] The app's line on a loop that stays open names the user manual, chapter 8; the wireframes, if they show the line, and ICD-04 carry the same words (with a change-log line), and `NAMED` has the entry.
+- [x] `guide pages`, `service` and `board` pass.
+- [x] Finding with evidence tags, Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
 
 ## Out of scope
 
