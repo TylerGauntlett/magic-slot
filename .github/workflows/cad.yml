@@ -36,7 +36,7 @@ jobs:
           cache-dependency-path: cad/requirements.txt
       - run: pip install -r cad/requirements.txt pytest pytest-xdist==3.9.0
       - name: Build parts, web meshes and assembly.json (fails on oversize, invalid or unlocked geometry)
-        run: python3 cad/build.py
+        run: python3 cad/build.py --keep-solids "$RUNNER_TEMP/machine-solids"     # for the pipeline tests below; not in an artifact
       - name: Build test coupons (cad/coupons has its own lock file)
         run: python3 cad/build.py --parts cad/coupons --out cad/out/coupons --lock cad/coupons/manifest.lock.json
       - name: Supports table is what the parts give (T-0278; reads the print files just built, about 30 s)
@@ -79,6 +79,7 @@ jobs:
       - name: Pipeline tests (oversize part rejected; static parts do not interfere; pockets match the twin)
         env:
           CAD_BUILD_OUT: cad/out     # test_build.py reads the build step's output instead of repeating it, and compares its one rebuild with it (T-0316)
+          CAD_BUILD_SOLIDS: ${{ runner.temp }}/machine-solids     # the same build's solids in place: conftest.py's `machine`, read by five files that each built them (T-0598)
         run: python3 -m pytest cad/tests -q -n 4 --dist loadfile --no-loadscope-reorder --durations=10
       - name: Show that the size check fails on an oversize part
         run: |

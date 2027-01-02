@@ -52,6 +52,18 @@ def head_rules():
         ("cup switch, section 4", "4", rf"^\| Cup switch [^|]*\|[^|]*\| {NUM} mm \| \**{NUM} mm", CR.cut_lengths()["cup switch"], 0)]
 
 
+def lights_rules():
+    """W08's way and cut, and what the 18 AWG adds up to (T-0602)."""
+    w08, wire = CR.lights_pair(), {c: sum(mm for _, mm in runs) for c, runs in CR.power_wire().items()}
+    return [
+        ("W08, section 8", "8", rf"^\| `W08 FAN1` .*then 18 AWG, \*\*{NUM} mm cut\*\*", (w08["cut"],), 0),
+        ("W08's way, section 7", "7", rf"The way is {NUM} mm along the drawn line, {NUM} mm counted square\. The pigtail reaches {NUM} mm of it; {NUM} mm more",
+         (w08["line"], w08["way"], CR.PIGTAIL, w08["lift"]), 0),
+        ("W08, section 7", "7", rf"That makes {NUM} mm of 18 AWG at ×1\.3, \*\*{NUM} mm cut\*\*", (w08["at13"], w08["cut"]), 0),
+        ("18 AWG in all, section 7", "7", rf"{NUM} mm of red and {NUM} mm of black at most: .*, {NUM} mm for `W06`.*and {NUM} mm of red for the fuse",
+         (wire["red"], wire["black"], CR.pump_piece(), CR.FUSE_PIECE), 0)]
+
+
 def rules():
     """[(name, section, pattern, (expected, ...), decimals)]"""
     cut = CR.cut_lengths()
@@ -94,6 +106,7 @@ def rules():
     add("W01, section 7", "7", rf"^\| `W01` [^|]*\|[^|]*\| {NUM} mm \| \*\*{NUM} mm", *w01)
     add("W10, section 7", "7", rf"^\| `W10` [^|]*\|[^|]*\| {NUM} mm \| \*\*{NUM} mm", *x_home)
     add("W01, section 8", "8", rf"^\| `W01 24V` .*\*\*{NUM} m cut\*\*", w01[1] / 1000, dp=2)
+    out += lights_rules()
     for label, mm in (("W10 XSTOP", x_home[1]), ("W11 YSTOP", cut["Y home switch"][1]), ("W12 ZSTOP", cut["Z home switch"][1]),
                       ("W13 PROBE-CUP", cut["cup switch"][1]), ("W14 PROBE-END", cut["wall-end switch"][1])):
         add(f"{label}, section 8", "8", rf"^\| `{label}` \|[^|]*\|[^|]*\|[^|]*\| {NUM} mm", mm)
@@ -259,6 +272,29 @@ def self_test_head(text):
     return tried
 
 
+def self_test_lights(text):
+    """Make W08's drawn way longer than its cut covers, lift the regulator higher, and order less 18 AWG than is cut: each must be named. Returns how
+    many were tried."""
+    tried, way, lift = 0, CR.lights_way(), CR.lights_lift()
+    longer = [*way[:-1], (way[-1][0] - 60.0, *way[-1][1:]), way[-1]]                  # 60 mm out past the terminals and back
+    for name, wrong in (("lights_way", longer), ("lights_lift", lift + 50.0)):
+        whole = getattr(CR, name)
+        setattr(CR, name, lambda wrong=wrong: wrong)
+        try:
+            named = compare(text, lights_rules())[0]
+        finally:
+            setattr(CR, name, whole)
+        if not any(p.startswith("W08, section 8") for p in named):
+            raise SystemExit(f"check_icd02 --self-test: {name}() changed past what W08's cut covers went unnoticed")
+        tried += 1
+    for c in CR.ROLL:
+        for short in ((0, 3000.0), (2, 2000.0)):
+            if not any(f"18 AWG {c}:" in p for p in CR.power_wire_problems({**CR.power_wire_bought(), c: short})):
+                raise SystemExit(f"check_icd02 --self-test: {short[0]} roll(s) of {short[1]:.0f} mm of {c} 18 AWG went unnoticed")
+            tried += 1
+    return tried
+
+
 def main(argv):
     text = ICD.read_text()
     todo = rules()
@@ -266,6 +302,7 @@ def main(argv):
     for p in pending:
         print("pending: " + p)
     problems += CR.channel_problems(text)      # section 6's channel table against the routes and cad's widths (T-0289)
+    problems += CR.power_wire_problems()       # the 18 AWG on the order covers every run cut from it (T-0602)
     problems += CR.way_problems()              # the cables' way on the cart is clear of what cad draws (T-0422)
     problems += CR.home_wire_problems() + CR.lift_way_problems()   # and on the lift, at every height (T-0443)
     problems += CR.head_problems()             # and it ends on the tube as cad lays it on the beam's flat (T-0587)
@@ -281,6 +318,7 @@ def main(argv):
         print(f"check_icd02 --self-test: {self_test_channels(text)} changes to the cover loop's channels, every one caught")
         print(f"check_icd02 --self-test: {self_test_way()} parts put in the cables' way on the cart, every one caught")
         print(f"check_icd02 --self-test: {self_test_head(text)} times a stretch between the cable post and the cup left out, every one caught")
+        print(f"check_icd02 --self-test: {self_test_lights(text)} changes to W08's way and to the 18 AWG on the order, every one caught")
     return 0
 
 

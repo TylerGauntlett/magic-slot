@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0452: the first word of an `excluded` reason in `demo/components.json` now decides OP-8, exactly as written; → see `lanes/qa/findings/T-0452.md`
 - from T-0284: `demo/components.json` has exclusion lines for S-084 and S-085 (added here, because its test fails otherwise) → see `lanes/bom/findings/T-0284.md`
 - from T-0457: a red Monday prune (`demo.yml`, `prune-pictures`) comes back as a demo task naming the run → see `lanes/sys/findings/T-0457.md`
 - from T-0461: pictures `A-9.*` to `A-24.*` are `A-11.*` to `A-26.*`; → see `lanes/docs/findings/T-0461.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0613: pictures from `A-18.1` on have new numbers (table above); → see `lanes/docs/findings/T-0613.md`
 - from T-0614: pictures from `A-19.1` on have new numbers (chapter plus one); → see `lanes/docs/findings/T-0614.md`
 - from T-0618: S-094 stands under `excluded` in `demo/components.json`; → see `lanes/elec/findings/T-0618.md`
+- from T-0602: `elec cables` now reads `w-lights-in` and the regulator's place: a change to either that alters a figure turns it red until ICD-02 follows → see `lanes/elec/findings/T-0602.md`
