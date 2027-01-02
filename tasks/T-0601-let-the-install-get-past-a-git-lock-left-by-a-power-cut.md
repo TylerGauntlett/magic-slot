@@ -3,13 +3,13 @@ id: T-0601
 title: Let install.sh get past a git lock that a power cut or a stop left in Klipper's or Moonraker's folder
 lane: fw
 phase: F1
-status: todo
+status: done
 priority: 2
 model: opus
 depends_on: [T-0553]
 needs: none
 outputs: [release/firmware/install.sh, release/firmware/test-install.sh, release/guide/SETUP.md, lanes/fw/findings/T-0601.md]
-claimed_by:
+claimed_by: R-20270102-0714-worker-T-0601
 ---
 
 ## Goal
@@ -24,10 +24,10 @@ Klipper asks git about its own folder at every start, and a git stopped in those
 
 ## Acceptance criteria
 
-- [ ] With a lock there and a git running in that folder, the install waits for it, with a limit; it never removes a lock a live process may hold.
-- [ ] With a lock there and no git running, the install says so, removes it and goes on. The refusal of a folder with local changes (8a) stays as it is.
-- [ ] `test-install.sh` has a case for each, at a moved pin, and each fails without the change.
-- [ ] `fw-pi-install`, `guide pages` and `board` pass. Finding with evidence tags, Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
+- [x] With a lock there and a git running in that folder, the install waits for it, with a limit; it never removes a lock a live process may hold.
+- [x] With a lock there and no git running, the install says so, removes it and goes on. The refusal of a folder with local changes (8a) stays as it is.
+- [x] `test-install.sh` has a case for each, at a moved pin, and each fails without the change.
+- [x] `fw-pi-install`, `guide pages` and `board` pass. Finding with evidence tags, Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
 
 ## Out of scope
 

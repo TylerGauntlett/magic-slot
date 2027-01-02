@@ -2829,3 +2829,7 @@ Smaller calls, each cheap to reverse; the finding named has the alternative and 
 | **C-2805** | A tooth that holds the steady push but breaks at the worst blow's force (T-0599) | Ask for the coarser tooth before the order all the same | Keep the tooth, because the worst blow needs a jam as stiff as the motor's own shaft | None before the order: one row on B-003 |
 | **C-2806** | How many teeth are tried (T-0599) | Two copies, the worse one counts | One copy: half the filament and time, but one lucky print decides | Print one instead of two |
 | **C-2807** | How long the weights hang (T-0599) | 10 minutes and 1 minute | Hours, for a tooth that creeps: a jam's full push ends after 33 s | One line in steps 31 and 32 |
+| **C-2808** | Which locks are cleared (T-0601) | Every `*.lock` in the clone's `.git`, because a cut-off `fetch` leaves others that stop the install the same way | `index.lock` only, as the task names it | One pattern |
+| **C-2809** | Which git counts as at work (T-0601) | Any git running on the Pi, whatever folder it is in | Only one standing in that folder; a git told its folder by option would be missed | One function |
+| **C-2810** | How long it waits (T-0601) | 120 s, then it stops and leaves the lock | Longer, or for ever as with the card data's lock | One number, and "two minutes" in the README |
+| **C-2811** | When it looks (T-0601) | At every run, also when the version does not change, so a leftover goes before it matters | Only when the folder must move | Move one line |

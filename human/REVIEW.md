@@ -389,13 +389,11 @@ is in [`human/calls/CALLS.md`](calls/CALLS.md).
 | **C-2798** | One new step, not two (T-0597) | Lens and room light in step 3.8, number out of order as 1.9 and 3.7 are | A step each, two lines in the guide | Renumbering and the guide's line |
 | **C-2799** | Where the shared build comes from (T-0598) | The job's own build step keeps its solids in a file (an option of `cad/build.py`, two small functions in `cad/assembly.py`, one line in `cad.yml`; more files than the task named) | `conftest.py` alone builds once behind a lock: no change outside the tests, but one more build per job, and the workers that start with these files would wait for it | One fixture; the option can stay unused |
 | **C-2800** | How a test is kept from changing another's build (T-0598) | Each test reads its own copy | One copy per worker and a check after each test that it is unchanged | One fixture |
-| **C-2801** | How long to cut `W08` (T-0602) | 800 mm: the whole routing factor, as `W01`, and the lift on top. About 490 mm is over if it lies exactly as drawn | About 650 mm, with a third of the factor, as on the cart, where a check holds the way clear | None before the cut; a long wire is shortened in a minute, a short one is cut again |
-| **C-2802** | Where the way comes from (T-0602) | The blueprint's own points | The same points copied into the script, or built from cad's seats | A few lines; copies go stale |
-| **C-2803** | When the wire on the order counts as enough (T-0602) | All of a colour's pieces come out of one roll, the second is the spare | Count both rolls together | One line in `power_wire_problems()` |
-| **C-2804** | `W06`'s piece (T-0602) | Counted as if the pump had no leads, 300 mm | Leave it out until B-002 step 1 reads them | One line |
+| **C-2801 to C-2804** | How W08's cut length is worked out: 800 mm with the whole routing factor, its way from the blueprint, one roll a colour, W06 counted without the pump's leads (T-0602) | See [`CALLS.md`](calls/CALLS.md) | – | A few lines |
 | **C-2805** | A tooth that holds the steady push but breaks at the worst blow's force (T-0599) | Ask for the coarser tooth before the order all the same | Keep the tooth, because the worst blow needs a jam as stiff as the motor's own shaft | None before the order: one row on B-003 |
 | **C-2806** | How many teeth are tried (T-0599) | Two copies, the worse one counts | One copy: half the filament and time, but one lucky print decides | Print one instead of two |
 | **C-2807** | How long the weights hang (T-0599) | 10 minutes and 1 minute | Hours, for a tooth that creeps: a jam's full push ends after 33 s | One line in steps 31 and 32 |
+| **C-2808 to C-2811** | How the install treats a leftover git lock: every lock in the folder goes, any running git counts as at work, it waits 120 s, and it looks at every run (T-0601) | See [`CALLS.md`](calls/CALLS.md) | – | A few lines |
 
 <!-- calls:previous -->
 The run before: C-2738 to C-2781, in [`human/calls/CALLS.md`](calls/CALLS.md).
