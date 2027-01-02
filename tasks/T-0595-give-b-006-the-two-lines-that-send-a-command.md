@@ -3,7 +3,7 @@ id: T-0595
 title: Give B-006 the two lines that send Klipper a command and read its answer, and take "console" out
 lane: qa
 phase: F1
-status: review
+status: done
 priority: 3
 model: opus
 depends_on: [T-0546]
