@@ -396,6 +396,9 @@ is in [`human/calls/CALLS.md`](calls/CALLS.md).
 | **C-2771 to C-2773** | guide pages: another guide's chapter numbers become links too; a guide's own stay plain; the step's title beside a number is optional (T-0590) | See [`CALLS.md`](calls/CALLS.md) | – | A few lines |
 | **C-2774** | Vision's report has its own cost limit, about $50 for camera and lights, and it is passed (T-0593) | Kept at $50 and said to be passed, for you to see when you read the report | Raise it over today's total (about $65), which would hide that it was passed | One number in the report and one in the script |
 | **C-2775** | What counts as "camera and lights" (T-0593) | What the machine carries: camera, strip and polarising film | The three rows the limit was written on, which are still just under it ($49.80) but leave out the film and count a bench-only clip | The ids in one table row |
+| **C-2776** | How far past the click the cart stops, in step 4.3 (T-0595) | Not asked for there any more; step 4.9 measures the room | Have the firmware print it | One line in `machine.cfg` and one on the page |
+| **C-2777** | The remainder in step 4.3 (T-0595) | The person takes 438, 654 or 870 mm off the travel | Have the firmware print it beside the travel | One line in `machine.cfg` |
+| **C-2778** | Step 4.4 while its script is missing (T-0595) | The page says to skip it | A shell loop over `GOTO_POCKET`, as B-007 step 3.4 has | One block on the page |
 
 <!-- calls:previous -->
 The run before: C-2703 to C-2737, in [`human/calls/CALLS.md`](calls/CALLS.md).
