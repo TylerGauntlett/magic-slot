@@ -390,6 +390,8 @@ is in [`human/calls/CALLS.md`](calls/CALLS.md).
 | **C-2829** | Whether two missing household things fail OP-11 (T-0616) (T-0616) | Yes: the procedure's pass is "no gap", and it names tools and consumables | Call them trivial and pass the read at e8a77ebe | None; the synthesizer can weigh it when it reads the line |
 | **C-2830** | How the meter's tips stay on the wires in steps 13.8 and 14.10 (T-0616) (T-0616) | Tape, which the builder has | Clips for the meter as one more tool to own or buy | One line in the tools list and two steps |
 | **C-2831** | Whether this session passes its own corrections (T-0616) (T-0616) | No: it is now an author of the text | Re-read the changed lines here and call OP-11 met | None |
+| **C-2832** | The playground's camera (T-0608) | Left without a lens, so its first step stays short | The sweep there too, and a wait about five times as long before the first card | A small task: `LensCamera` for `TwinCamera` in `hardware.py`, its settings with it, and the filled machines built again |
+| **C-2833** | How the blur is drawn (T-0608) | Even over the card, sharpest where the bent-card model says a sweep stops | The bent card itself, as `test_focus.py` draws it: truer, slower, and already tested there | `LensCamera.capture` |
 
 <!-- calls:previous -->
 The run before: C-2782 to C-2826, in [`human/calls/CALLS.md`](calls/CALLS.md).

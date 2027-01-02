@@ -117,6 +117,16 @@ class CameraEye:
         return sum(1 for truth, got, sure in self.log if sure and got != truth)
 
 
+def lens_station(twin: Twin, stand_ins: StandIns, folder: Path, level: str = "expected", seed: int = 0):
+    """(camera, station): the service's own photo station (`station.Station`) over the twin's camera with a lens that can be set
+    (`camera.LensCamera`, whose optics are `[assumed]`), held cards within ICD-06's placement tolerance. No OCR, as in `hardware.py`'s twin."""
+    import camera as C  # noqa: PLC0415
+    import station  # noqa: PLC0415
+    held = C.LEVELS[level].replace(shift_mm=1.45, tilt_deg=0.3)
+    cam = C.LensCamera(twin, stand_ins.images.get, held, seed=seed)
+    return cam, station.Station(cam, stand_ins.index, cam.settings, folder, use_ocr=False)
+
+
 # ---- the world --------------------------------------------------------------------------------------------------
 
 @dataclass
@@ -263,11 +273,12 @@ class World:
     """One machine, one service, one person. `faults` and `seed` set the twin; `camera` puts recognition in the loop;
     `end_cap=False` starts the service with the wall's end cap off, so its first wall count is refused. `build` (an
     `as_built.BuildErrors`) builds the wall off its drawing, seeded by `build_seed`; such a wall needs calibrating
-    (`calibrate`) before the service files into it (T-0216)."""
+    (`calibrate`) before the service files into it (T-0216). `station_folder` (with `camera`) gives the service its own photo station, as on the
+    Pi: it has to calibrate the camera (`calibrate_camera`) before it reads a card, and keeps its files there (T-0608)."""
 
     def __init__(self, faults: P.FaultRates = THRESHOLD_RATES, seed: int = 1, noise: float = TOUCH_NOISE_MM,
                  columns: int = COLUMNS_TODAY, camera: StandIns | None = None, camera_level: str = "expected",
-                 end_cap: bool = True, build=None, build_seed: int = 0):
+                 end_cap: bool = True, build=None, build_seed: int = 0, station_folder: Path | None = None):
         self.columns = columns
         self.wall = P.Wall(columns)                         # ValueError outside 2 to 4 columns (ADR-0027)
         self.twin = Twin(params=P.Params(faults=faults, seed=seed, touch_noise_mm=noise), layout=P.ENCLOSED_LAYOUT, wall=self.wall,
@@ -276,12 +287,15 @@ class World:
         if build is None:                                   # built as drawn: the saved file of a machine calibrated at set-up, every
             self.twin.offsets.update(dict.fromkeys([*self.twin.pockets, self.twin.layout.station[0]], (0.0, 0.0)))     # offset 0. The
         self.eye = None                                     # service moves no card for a list before that (T-0426); Klipper has 0 for none
-        if camera is not None:
+        self.lens = None                                    # the camera under the service's own `station.Station` (T-0608), instead of the eye
+        if station_folder is not None:
+            self.lens, photo_station = lens_station(self.twin, camera, station_folder, camera_level, seed)
+        elif camera is not None:
             self.eye = CameraEye(self.twin, camera, camera_level, seed=seed)
             self.twin.visible_printing = self.eye
         self.stream = Recorder(self.twin)                   # every command the service sends, as G-code (T-0175), headed by the width
         STREAMS.append(self.stream)
-        self.m = Machine(self.stream)
+        self.m = Machine(self.stream) if self.lens is None else Machine(self.stream, station=photo_station)
         self.jobs: jobs.Jobs | None = None                  # the service's job runner, from the first `ask` on (T-0389)
         self.person = Person(self)
         self.rng = random.Random(seed)
@@ -395,12 +409,17 @@ class World:
         """One `retrieve` job from start to end, the person answering what it stops for. Returns the job as `GET /jobs/{id}`
         gives it. What `serve.MachineThread` does between two steps and matters here is done here: the look a retrieved tray
         is owed. `PowerCut` goes through to the test."""
+        return self.ask_for(lambda: self._request(deck))
+
+    def ask_for(self, request) -> dict:
+        """`ask`, for any job: `request` as `jobs.parse` takes it, or what makes one once the trays were looked at."""
         if self.jobs is None:
             self.jobs = jobs.Jobs()
             self.jobs.attach(self.m)
         self.m.look_at_tray()
         self.person.attend()
-        return self._to_its_end(self.jobs.start(self._request(deck), True))
+        body = request() if callable(request) else jobs.resolve(jobs.parse(json.dumps(request).encode()), self.m.db, self.m.station)
+        return self._to_its_end(self.jobs.start(body, True))
 
     def _to_its_end(self, job_id: str) -> dict:
         for _ in range(10_000):
@@ -490,6 +509,11 @@ class World:
             if floor is not None:
                 self.m.floors.set(pocket, floor)
         return rec
+
+    def calibrate_camera(self) -> dict:
+        """"Calibrate the camera" as the app asks for it (`POST /jobs` `calibrate`, `camera`), on cards already on the feed tray.
+        Returns the job as `GET /jobs/{id}` gives it. The sweep's commands are the service's own, so they are in the stream."""
+        return self.ask_for({"kind": "calibrate", "what": "camera"})
 
     def attention(self) -> list[dict]:
         """The open items of `GET /attention` (ICD-04 2b)."""
@@ -650,5 +674,5 @@ def shut_down_on_the_way(world: World, leg) -> dict:
     return shot
 
 
-__all__ = ["World", "PowerCut", "cancel_at", "cut_power_at", "pick_two_on", "pull_tray_at", "shut_down_on_the_way", "track_moves", "Person", "Verdict", "StandIns", "CameraEye", "THRESHOLD_RATES", "TOUCH_NOISE_MM",
+__all__ = ["World", "PowerCut", "cancel_at", "cut_power_at", "pick_two_on", "pull_tray_at", "shut_down_on_the_way", "track_moves", "Person", "Verdict", "StandIns", "CameraEye", "lens_station", "THRESHOLD_RATES", "TOUCH_NOISE_MM",
            "printings_for", "shutdown_in_transit", "supported_columns", "pickplace", "STREAMS"]

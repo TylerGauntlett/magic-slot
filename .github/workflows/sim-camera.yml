@@ -6,10 +6,14 @@ name: sim camera
 on:
   pull_request:
     paths: ["docs/interfaces/ICD-01-wall.json", "simulation/camera/**", "simulation/twin/**", "software/recognition/**", "simulation/klipper/config/machine.cfg",
+            "software/service/pi_camera.py", "lanes/vision/bowed_focus.py", "lanes/vision/station_geometry.py", "lanes/mech/peel_posts.py", "lanes/mech/lift_tolerance.py", "lanes/qa/held_card_hang.py", "lanes/fw/home_overtravel.py",
+            "cad/parts/pick_head.py", "cad/parts/pocket_study.py", "docs/interfaces/ICD-01-mechanical.md", "cad/parts/photo_station.py", "cad/bought/camera_module3.py",   # where test_lens_camera.py's lens is sharpest (T-0608)
             ".github/workflows/sim-camera.yml"]
   push:
     branches: [main]
     paths: ["docs/interfaces/ICD-01-wall.json", "simulation/camera/**", "simulation/twin/**", "software/recognition/**", "simulation/klipper/config/machine.cfg",
+            "software/service/pi_camera.py", "lanes/vision/bowed_focus.py", "lanes/vision/station_geometry.py", "lanes/mech/peel_posts.py", "lanes/mech/lift_tolerance.py", "lanes/qa/held_card_hang.py", "lanes/fw/home_overtravel.py",
+            "cad/parts/pick_head.py", "cad/parts/pocket_study.py", "docs/interfaces/ICD-01-mechanical.md", "cad/parts/photo_station.py", "cad/bought/camera_module3.py",   # where test_lens_camera.py's lens is sharpest (T-0608)
             ".github/workflows/sim-camera.yml"]
 permissions:
   contents: read
