@@ -3,13 +3,13 @@ id: T-0619
 title: Draw P-009, the shuttle of B-002's lift rig, with its spacers
 lane: cad
 phase: F1
-status: todo
+status: claimed
 priority: 3
 model: opus
 depends_on: [T-0580]
 needs: none
 outputs: [cad/parts/, release/print/print-plan.md, human/bench/B-002-pick-rig.md, lanes/cad/findings/T-0619.md]
-claimed_by:
+claimed_by: R-20270102-1346-worker-T-0619
 ---
 
 ## Goal
