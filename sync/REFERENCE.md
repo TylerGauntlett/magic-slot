@@ -10,7 +10,7 @@ Figures live in the files named here; read the file, do not copy from this page.
   Q-008. Remote access off the MVP (ADR-0011). Which document wins: ADR-0021 (Tyler > bench > ICD > owning lane's
   newest ADR > the rest); a part's position is stated once, in cad's manifest.
 - **CAD:** build123d 0.13.0 (ADR-0004); CI rejects a part over 250 mm, drift from the lock, an unlisted part file.
-  `cad / build` has a 50 min limit and runs `pytest cad/tests` on four workers, each file whole (T-0307, T-0577; five test files still build the whole machine each, T-0598; times in `lanes/cad/findings/T-0316.md`; in CI `test_build.py` reads the job's own `cad/out` and a test that needs a full build uses the module's shared builds, T-0316): a new test must not write to a path another test file uses. **The eight cover reeds, their magnets and the loop's channels are drawn (T-0270; `cad/tests/test_cover_sensors.py`); the back reeds' holder is not (T-0308), nor the channels in the bases (T-0309, after B-006).** **The wall as units (T-0192):** every instance has a `unit` (starter, add-on, cap); `unit_errors()` in `--check` holds R15. Both D2F seats as the datasheet reads (T-0254; `cad/tests/test_d2f_seats.py`).
+  `cad / build` has a 50 min limit and runs `pytest cad/tests` on four workers, each file whole (T-0307, T-0577; since T-0598 the job builds the machine once with `cad/build.py --keep-solids` and every test reads it through the fixtures `machine` or `export` of `cad/tests/conftest.py`, never `assembly.build()`; only `test_export_is_reproducible` builds again; times in `lanes/cad/findings/T-0316.md`; in CI `test_build.py` reads the job's own `cad/out` and a test that needs a full build uses the module's shared builds, T-0316): a new test must not write to a path another test file uses. **The eight cover reeds, their magnets and the loop's channels are drawn (T-0270; `cad/tests/test_cover_sensors.py`); the back reeds' holder is not (T-0308), nor the channels in the bases (T-0309, after B-006).** **The wall as units (T-0192):** every instance has a `unit` (starter, add-on, cap); `unit_errors()` in `--check` holds R15. Both D2F seats as the datasheet reads (T-0254; `cad/tests/test_d2f_seats.py`).
 - **Form:** ADR-0015, ADR-0018 + Amendments 1 and 2, ADR-0025. **Joint frames (T-0251): `bin_frame` (P-031) at x 216, 432, 648, a tab down a slot in each top bin's lintel (`SLOT_X` 2 to 10.2, `SLOT_Y` 10.4 to 14.4, in every bin); lids and backs 195.6 mm (`bin_lid_first` 205.8, `bin_back_first` 205.6); heaviest lid 316 g, 8.6 N (`lanes/mech/cover_check.py`). The tab has no play backward (T-0252).** Drawn wall 850 × 247 × 275 at three columns; widths
   634 / 850 / 1,066; end cap 82 mm with rack stub, leaf and stop (T-0191, `bin_shell.py` `cap_fit()`). **Top rail (T-0252): cut 543 + 216 mm per add-on column on each frame's rib (`top_rail_pieces()`, `frame_rib()`); the cap has no socket; the tower socket stands `SOCKET_Y_PLAY` off the rail. Lift stop (T-0253): `bin_tower_stop` (P-032) in the tower lid, two M3 × 8; Z home lead-ins 4.7 mm (`ZH_FAR`), walked by `cad/tests/test_zhome_line.py`; ICD-01 section 5 still says 3.1 (T-0297).**
 - **ICD-01 and the lift's home:** `docs/interfaces/ICD-01-*.md` sections 4 to 6, `lanes/mech/lift_tolerance.py`,
@@ -356,3 +356,18 @@ Figures live in the files named here; read the file, do not copy from this page.
   (T-0595). **Checks:** `board.py validate` fails on a left-over conflict marker (`meta/test_board.py`, T-0584); `lock.py
   capacity` prints `CARD DATA` from `lanes/fw/index_pin.py` (T-0582); `no_prices.py` reads vision's report (`REPORTS`, T-0593).
   **Parts list:** 111 lines, 32 sellers; register rows end at S-093; the bench subset is 71 lines.
+- **Settled by the 12 merges of 2027-01-02, 04:39 to 13:45 UTC (detail in each lane's newest RECORD status note):**
+  **Guides:** `ASSEMBLY.md` has 29 chapters, 0 to 28: chapter 19 glues in the five panes and the 40 cover magnets, and the
+  chapters T-0613 numbered 19 to 27 are 20 to 28 step for step (T-0614, C-2782; every assembly number from 19 up in an older
+  bullet of this file means one more, or two more if it is older than T-0613); the manual's 18.1 to 18.7 are 18.2 to 18.8,
+  and 18.8 and 18.9 are one step, 18.9; the screen's power lead is lengthened by two jumper wires S-094 in step 18.4, ICD-02
+  `W19`, `screen_lead()` in `cable_runs.py` (T-0618); `lanes/docs/parts_sums.py` holds each chapter's parts list to its steps
+  in `guide pages` and `release checks`, `STYLE.md` rule 4 (T-0615); the manual's chapter 8 finds a break in the cover loop,
+  the app's `LOOP` line, the wireframes and ICD-04 name it (T-0617); `SETUP.md` "If setup stops" has a row for a git lock
+  (T-0601). **Bench:** B-007 step 3.8 reads the lens position and the room light, TH-F19 (T-0597); B-002 stage 2 has
+  `simulation/klipper/config/rig.cfg` and `lanes/fw/pick_cycles.py`, run in `bench pages`, button `cover_loop` (T-0596);
+  B-003 has TC-10 `rack_teeth` and TC-11 `tooth_hook`, steps 26 to 34, TH-J2v, weights from `cad/coupons/_rack_teeth.py`
+  (T-0599). **Wires:** `W08` cut 800 mm, every 18 AWG piece summed to one roll a colour (T-0602); on the page `W06` starts at
+  E0 and `W07` at FAN0, `board_runs_wrong()` in `demo/tests/test_components.py` (T-0604). **CI:** `fw-board`'s "Arm
+  toolchain" stops a hung `apt-get` and tries once more (T-0603). **Parts list:** 112 lines, 32 sellers; register rows end at
+  S-094; the bench subset is 72 lines.
