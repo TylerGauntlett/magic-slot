@@ -294,17 +294,16 @@ class Cycles:
             self.head.release()
             self.head.lift()
             if grip_s is not None:
-                self.dropped(src)
+                self.dropped(row, src)
                 return False
         row["flags"].append(f"no vacuum in {ATTEMPTS} tries")
         src.top = None
-        ask(f"Three picks without vacuum. Look at the pile in {src.name} and at the cup; put a card that moved back: Enter (q ends)")
+        row["ask"] = (f"Three picks without vacuum. Look at the pile in {src.name} and at the cup; put a card that moved back: Enter (q ends)")
         return False
 
-    def dropped(self, src: Pocket) -> None:
+    def dropped(self, row: dict, src: Pocket) -> None:
         src.top = None
-        ask(f"The card fell off. Put it back flat on the pile in {src.name}: Enter (q ends)")
-        self.here = None
+        row["ask"] = f"The card fell off. Put it back flat on the pile in {src.name}: Enter (q ends)"
 
     def place(self, row: dict, src: Pocket, dst: Pocket) -> None:
         """A card hangs over `dst`."""
@@ -329,15 +328,8 @@ class Cycles:
         dst.top = z - self.hang
         src.top = None if src.top is None else src.top - moved * T
 
-    def cycle(self, src: Pocket, dst: Pocket) -> bool:
-        """-> False: `src` was empty, and nothing was picked."""
-        if dst.top is None:                     # after a count by hand: a double set down there could not be told
-            self.bring(dst)
-            dst.top = self.find(dst)
-            self.head.lift()
-        self.bring(src)
-        row = {"cycle": len(self.rows) + 1, "time": time.strftime("%H:%M:%S"), "from": src.name, "to": dst.name, "cards_from": src.cards,
-               "cards_to": dst.cards, "expected_z": src.floor + src.cards * T, "flags": []}
+    def move(self, row: dict, src: Pocket, dst: Pocket) -> bool:
+        """The cycle itself, from the touch on. Fills in `row`. -> False: `src` was empty."""
         start = now()
         z = self.find(src, src.top)
         empty = z < src.floor + T / 2
@@ -362,11 +354,31 @@ class Cycles:
             else:
                 row["flags"].append("drop on the way")
                 self.head.release()
-                self.dropped(src)
+                self.dropped(row, src)
+        return True
+
+    def cycle(self, src: Pocket, dst: Pocket) -> bool:
+        """-> False: `src` was empty, and nothing was picked."""
+        if dst.top is None:                     # after a count by hand: a double set down there could not be told
+            self.bring(dst)
+            dst.top = self.find(dst)
+            self.head.lift()
+        self.bring(src)
+        row = {"cycle": len(self.rows) + 1, "time": time.strftime("%H:%M:%S"), "from": src.name, "to": dst.name, "cards_from": src.cards,
+               "cards_to": dst.cards, "expected_z": src.floor + src.cards * T, "flags": []}
+        try:
+            if not self.move(row, src, dst):
+                return False
+        except BaseException:
+            self.write({**row, "flags": "; ".join([*row["flags"], "cut short"])})
+            raise
         self.rows.append(row)
         self.write({**row, "flags": "; ".join(row["flags"])})
         seen = "  ".join(f"{c} {row[c]:.2f}" for c in ("touch_z", "grip_s", "vent_s", "cycle_s") if isinstance(row.get(c), float))
         print(f"{row['cycle']:5d}  {seen}  {'  '.join(row['flags'])}", flush=True)
+        if "ask" in row:                        # only now: the log has the cycle, whatever the answer is
+            ask(row["ask"])
+            self.here = None
         return True
 
     # ---- the run -------------------------------------------------------------------------------------------------------
@@ -489,7 +501,7 @@ def main() -> int:
 
     def told(*_):
         raise KeyboardInterrupt
-    for name in ("SIGHUP", "SIGTERM"):          # the login went: nobody is there to see the next move
+    for name in ("SIGINT", "SIGHUP", "SIGTERM"):        # Ctrl-C also when started in the background; the login went, and nobody sees the next move
         signal.signal(getattr(signal, name), told)
     head = line = run = None
     result, why = [], ""

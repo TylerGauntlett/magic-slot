@@ -811,9 +811,9 @@ class Hands:
 
     def answer(self, question: str) -> str:
         """What a person does and types. They never touch a pocket while the lift moves or the head is down in one."""
-        if " under the cup" in question:
+        if where := re.match(r"(pocket [AB]|the tray) under the cup", question):
             assert self.clear(), question
-            self.here = question.split(" under the cup")[0]
+            self.here = where[1]
             if more := re.search(r"(EMPTY)|(ONE)|all (\d+) cards", question):
                 self.pile[self.here] = 0 if more[1] else 1 if more[2] else int(more[3])
         elif question.startswith("Count"):
@@ -966,7 +966,7 @@ def cycle_run(sh: Shell, page: str) -> None:
 
 
 def cycle_stops(sh: Shell, page: str) -> None:
-    """Three picks without vacuum and `q`; a card that falls; a login that goes; Ctrl-C while the lift moves with a card; a switch that never trips."""
+    """A card that falls, three picks without vacuum, a login that goes; `q`; Ctrl-C while the lift moves with a card; a switch that never trips."""
     rig = sh.rig
     line = cycle_line(page, "12", cards=2, cycles=4)
     cards = Cards(rig, [1, "drop", 0, 0, 0])
@@ -978,13 +978,7 @@ def cycle_stops(sh: Shell, page: str) -> None:
         s.until("Three picks without vacuum")
         quiet(rig)
         assert rig.mm[2] == -101.0
-        s.type("q")
-        s.until()
-        assert s.proc.returncode == 0 and "Ended by you" in s.printed and [r["flags"] for r in s.rows()] == ["drop in the lift", "no vacuum in 3 tries"]
-        quiet(rig)
-
-        cards.plan = []
-        s = Script(sh, line, cards)
+        s.type("")
         s.until("pocket B under the cup, hands")                    # a card hangs on the cup
         assert rig.board.out[PUMP]
         made = rig.board.steps
@@ -992,26 +986,34 @@ def cycle_stops(sh: Shell, page: str) -> None:
         s.until()
         assert rig.board.steps == made, "it moved after the login was gone"
         quiet(rig)
+        assert [r["flags"] for r in s.rows()] == ["drop in the lift", "no vacuum in 3 tries", "cut short"]
         assert rig.klipper_says()["state"] == "ready"
 
         s = Script(sh, line, cards)
-        s.until("all 2 cards")
-        s.type(cards.answer(s.asked[-1]))
-        assert until(lambda: cards.held and rig.moving(0.05) and rig.mm[2] > -135, 30, 0.01), "no card on the way up"
-        s.proc.send_signal(signal.SIGINT)
+        s.until("pocket B under the cup, EMPTY")
+        s.type("q")
         s.until()
-        dead(rig)
-        assert "FIRMWARE_RESTART" in s.printed and rig.mm[2] < -101, rig.mm
-        sh.restart()
-
-        s = Script(sh, line, cards)
-        s.until("pocket B under the cup, hands")
-        cards.trips = False
-        s.type("")
-        s.until()
-        assert s.proc.returncode == 1 and "STOPPED: " in s.printed and "No trigger on probe after full movement" in s.printed, s.printed[-400:]
+        assert s.proc.returncode == 0 and "Ended by you. Pump and valve are off and the head is up" in s.printed
         quiet(rig)
-        sh.gc("HOME")
+
+        for broken in (False, True):                                # with the first card, as it goes up
+            s = Script(sh, line, cards)
+            s.until("ONE card")
+            s.type(cards.answer(s.asked[-1]))
+            assert until(lambda: cards.held and rig.moving(0.05) and rig.mm[2] > -138, 30, 0.01), "no card on the way up"
+            if broken:
+                cards.trips = False
+                s.until()
+                assert s.proc.returncode == 1 and "STOPPED: " in s.printed and "No trigger on probe after full movement" in s.printed, s.printed[-400:]
+                quiet(rig)
+                sh.gc("HOME")
+            else:
+                s.proc.send_signal(signal.SIGINT)
+                s.until()
+                assert "motor are off" in s.printed, s.printed[-500:]
+                dead(rig)
+                assert "FIRMWARE_RESTART" in s.printed and rig.mm[2] < -101, rig.mm
+                sh.restart()
     finally:
         cards.close()
 
@@ -1028,9 +1030,7 @@ def strokes(sh: Shell, page: str) -> None:
             heights = [z for _, z in seen.at]
             assert s.proc.returncode == 0 and "the lift came home +0.000 mm off" in s.printed, s.printed
             assert min(heights) == pytest.approx(-142.3, abs=0.02)
-            down = [(a, z) for a, z in seen.at if z < -130]             # the turn at the bottom: 24.6 mm of it there and back, each time
-            first = [a for a, _ in down if a < down[0][0] + 24.6 / speed + 0.5]
-            assert 24.6 / (first[-1] - first[0]) == pytest.approx(speed, rel=0.25), (speed, first[-1] - first[0])
+            assert seen.top_speed() == pytest.approx(speed, abs=1.5)        # homing is slower, or as slow
             note(f"step 54: {s.printed.splitlines()[-2:]}")
     finally:
         cards.close()
@@ -1131,6 +1131,7 @@ def test_a_long_run_counts_right(step, monkeypatch, capsys):
     run = pick_cycles.Cycles(args, fast, fast, log)
     run.run()
     assert log.getvalue().count("UNFLAGGED") == 1 and "differ from the log: 1 of 1" in "\n".join(run.numbers())
+    capsys.readouterr()                                             # thousands of lines nobody reads
 
 
 # One wrong letter each, and the step that must notice. Klipper answers the first, third and fourth `ok`.
