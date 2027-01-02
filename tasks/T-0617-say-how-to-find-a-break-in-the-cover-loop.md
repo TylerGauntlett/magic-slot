@@ -3,13 +3,13 @@ id: T-0617
 title: Say in the user manual how to find a break in the cover loop
 lane: docs
 phase: F1
-status: todo
+status: claimed
 priority: 2
 model: opus
 depends_on: [T-0583, T-0614]
 needs: none
 outputs: [release/guide/USER_MANUAL.md, software/app/web/app.js, software/app/wireframes.html, docs/interfaces/ICD-04-service-api.md, lanes/docs/test_check_guides.py, lanes/docs/findings/T-0617.md]
-claimed_by:
+claimed_by: R-20270102-0738-worker-T-0617
 ---
 
 ## Goal
