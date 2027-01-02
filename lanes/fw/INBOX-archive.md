@@ -146,3 +146,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0349: ICD-03 section 3 (c) no longer says that every shutdown switches the pump off: with only the USB cable out it keeps running. → see `lanes/app/findings/T-0349.md`
 - from T-0353: `service moonraker` runs on changes to `machine.cfg`, `install.sh` and the pinned versions, about 25 minutes. → see `lanes/app/findings/T-0353.md`
 - from T-0358: nothing now. → see `lanes/mech/findings/T-0358.md`
+- from T-0367: `E_REACH_LIMIT`'s text, limit and place in `_GOTO`'s order are now held to the twin; → see `lanes/sim/findings/T-0367.md`
