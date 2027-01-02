@@ -3,13 +3,13 @@ id: T-0621
 title: Take the prices out of mech's and sys's lane reports, and hold both to the register by the check that holds the others
 lane: sys
 phase: F1
-status: todo
+status: claimed
 priority: 3
 model: opus
 depends_on: [T-0593]
 needs: none
 outputs: [lanes/mech/RECORD.md, lanes/sys/RECORD.md, lanes/elec/scripts/no_prices.py, lanes/sys/findings/T-0621.md]
-claimed_by:
+claimed_by: R-20270102-1806-worker-T-0621
 ---
 
 ## Goal
