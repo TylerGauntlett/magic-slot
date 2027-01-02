@@ -380,7 +380,7 @@ def render():
         o.append(f"| {r}, {SPOOL[r]} | {a:,.0f} | {b:,.0f} | {a + b:,.0f} | {(a + b) * float(bom.PRINT_WASTE):,.0f} g: {bom.spools((a + b) / 1000)} of 1 kg | {by_id[r]['qty']} |")
     up = {n: v["g_auto_support"] - v["g"] for n, v in sl["pieces"].items() if v.get("g_auto_support")}
     left = [f"`{n}`" for n in sorted(where) if n in printed() and n not in up]
-    no_up = f" ({', '.join(left)} was not sliced with supports)" if left else ""
+    no_up = f" ({', '.join(left)} {'were' if len(left) > 1 else 'was'} not sliced with supports)" if left else ""
     ref = figures("bin_shell", man, sl)
     o += ["", f"The tests before the order (T1 and T2) take about {mass[BLACK]['test']:,.0f} g more, from filament you own."
           + (f" Supports add at most {math.ceil(sum(up.values()))} g over {len(up)} of the {len(where)} pieces that need them{no_up}: that is what the slicer lays when it places them by itself, "

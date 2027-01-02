@@ -3,7 +3,7 @@ id: T-0619
 title: Draw P-009, the shuttle of B-002's lift rig, with its spacers
 lane: cad
 phase: F1
-status: claimed
+status: review
 priority: 3
 model: opus
 depends_on: [T-0580]
@@ -25,11 +25,11 @@ change it. After this task every print B-002 names exists.
 
 ## Acceptance criteria
 
-- [ ] The shuttle and its spacers (1.0, 1.5, 2.0 and 2.5 mm) are parts in `cad/`, in the print set as P-009 and marked as bench parts, each at most 250 mm. It slides by hand on `rig_deck` between two stops, and one pocket lifts out for step 11b.
-- [ ] A check holds that at both stops a pocket's middle stands under the cup, its floor as high as in the machine's bottom bins, and that the lift stays clear of shuttle and pockets; a wrong drawing fails it by name.
-- [ ] B-002 steps 23 to 25: how a bay of `bin_shell_io` stands on the deck at the same height and is held there, drawn or said in words.
-- [ ] B-002 no longer says that a print is missing or that the deck waits. If the deck changed, its new hash and figures are in the print plan (`~` where they are scaled by volume), and the spools still reach.
-- [ ] `cad`, `demo`, `bom`, `bench pages`, `release checks` and `board` pass. Finding with evidence tags, Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
+- [x] The shuttle and its spacers (1.0, 1.5, 2.0 and 2.5 mm) are parts in `cad/`, in the print set as P-009 and marked as bench parts, each at most 250 mm. It slides by hand on `rig_deck` between two stops, and one pocket lifts out for step 11b.
+- [x] A check holds that at both stops a pocket's middle stands under the cup, its floor as high as in the machine's bottom bins, and that the lift stays clear of shuttle and pockets; a wrong drawing fails it by name.
+- [x] B-002 steps 23 to 25: how a bay of `bin_shell_io` stands on the deck at the same height and is held there, drawn or said in words.
+- [x] B-002 no longer says that a print is missing or that the deck waits. If the deck changed, its new hash and figures are in the print plan (`~` where they are scaled by volume), and the spools still reach.
+- [x] `cad`, `demo`, `bom`, `bench pages`, `release checks` and `board` pass. Finding with evidence tags, Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
 
 ## Out of scope
 
