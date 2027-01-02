@@ -71,6 +71,15 @@
     "stl_sha256": "bffb50ee10fd0dd4f8bc582b910a44ae7dfe422660a3b4c9d5a341bbe5687e8a",
     "volume_mm3": 7933.38
   },
+  "rack_teeth": {
+    "size_mm": [
+      55.1844,
+      46.5595,
+      21.2
+    ],
+    "stl_sha256": "835dbb64e205467b06fedb80b010c28fde0d42203c3dd2a4f240a0e9151e6212",
+    "volume_mm3": 24339.44
+  },
   "scale_l": {
     "size_mm": [
       100.0,
@@ -106,5 +115,14 @@
     ],
     "stl_sha256": "43b45aa18608ad1086e2e46a6ccd9013579815a80d4ec42d28a04d601e2607be",
     "volume_mm3": 127250.75
+  },
+  "tooth_hook": {
+    "size_mm": [
+      44.9703,
+      47.9107,
+      10.8
+    ],
+    "stl_sha256": "5f05b46d8c3d675f0c52261aeff253cee4c0b138a8e92483293bb31a0826434a",
+    "volume_mm3": 15941.64
   }
 }

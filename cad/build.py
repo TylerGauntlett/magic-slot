@@ -64,12 +64,12 @@ def build_one(path, out):
     }, errors
 
 
-def blueprint(out):
+def blueprint(out, keep_as=None):
     """Web meshes and the assembly manifest for the demo, and the assembly's checks. Returns True if either failed."""
     sys.path.insert(0, str(HERE))
     try:
         import assembly
-        manifest, problems = assembly.export(out, check=True)     # about 15 s for the interference check
+        manifest, problems = assembly.export(out, check=True, keep_as=keep_as)     # about 15 s for the interference check
     except Exception as exc:
         print(f"FAIL blueprint: {type(exc).__name__}: {exc}")
         return True
@@ -89,6 +89,7 @@ def main():
     ap.add_argument("--no-lock", action="store_true")
     ap.add_argument("--update-lock", action="store_true")
     ap.add_argument("--no-blueprint", action="store_true", help="skip the web meshes, assembly.json and the assembly's checks")
+    ap.add_argument("--keep-solids", type=Path, help="also keep the assembled solids in this file, for cad/tests (CAD_BUILD_SOLIDS, T-0598)")
     args = ap.parse_args()
 
     args.out.mkdir(parents=True, exist_ok=True)
@@ -122,7 +123,7 @@ def main():
             # what this run measured, so a merge of two intended changes to one part can be locked from CI's log (T-0417's review)
             print("     as built: " + json.dumps({k: manifest.get(k) for k in changed}, sort_keys=True))
     if not failed and not args.no_blueprint and args.parts.resolve() == (HERE / "parts").resolve():
-        failed = blueprint(args.out / "blueprint")
+        failed = blueprint(args.out / "blueprint", args.keep_solids)
     sys.exit(1 if failed else 0)
 
 

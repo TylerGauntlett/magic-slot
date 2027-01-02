@@ -360,6 +360,16 @@ the lengths. Each is cut at the worst routing factor plus 100 mm, rounded up to 
 | `W01` 24 V pair | jack terminals → through the fuse holder in its cradle → tower base / base 1 notch → floor wire lane in front of the regulator → base 1 / base 2 notch → lane in front of the pump → up to the board | 844 mm | **1,050 mm** | 950 mm: it ran along the lane straight through notches at y 0 to 6 and skipped the fuse cradle | [derived from assumed routing factor] |
 | `W10` X home pair | the switch's lugs → round the back of its stem's head → down between the legs into the groove's far end → along the groove to the front wall → lane → both notches → board | 1,190 mm | **1,450 mm** | 1,300 mm: the groove was a rib on the floor and the notches on the lane | [derived from assumed routing factor] |
 
+**The lights' 24 V pair (`W08`), T-0602**: the board's FAN1 → through the side-wall port into base 1 → down to the floor wire lane → along it in front of the regulator →
+round to the input terminals at its left end, as the blueprint draws it (`w-lights-in` in `demo/components.json`, read by `lights_pair()` in the same script).
+The way is 448 mm along the drawn line, 525 mm counted square. The pigtail reaches 139 mm of it; 65 mm more let the regulator come up level with the base's rim with
+its wires on, as it goes in and as it comes out again when `W09` is joined. That makes 609 mm of 18 AWG at ×1.3, **800 mm cut** of each colour (the worst factor plus 100 mm,
+rounded up to 50 mm) [derived from assumed: the drawn way and the routing factor]. The two 221-412s come to lie in base 2, before the port, so only the 18 AWG pair
+goes through it.
+
+**18 AWG in all:** 2,400 mm of red and 2,300 mm of black at most: `W01`, `W08`, `W09`, 300 mm for `W06` even if the pump's own leads had no length, and 100 mm of red for the fuse
+holder. `W07` takes none. Each colour comes out of one 3 m roll, and the order has two (S-066, S-067) [derived from assumed: `power_wire()`, same script].
+
 **The control board's mounting holes** [verified: `BTT E3 SKR MINI V3.0_SIZE_20220301.pdf` in
 https://github.com/bigtreetech/BIGTREETECH-SKR-mini-E3 at d7fd822, rendered in CI by `.github/workflows/elec-board.yml`
 and read 2026-12-06, T-0159]. Five holes, measured from the board's left edge (the POWER and HB terminals' end) and
@@ -414,7 +424,7 @@ through the track loop)
 | --- | --- | --- | --- | --- | --- | --- |
 | `W06 E0` | E0 heater, screw terminals | Pump (S-007), two of its own five leads, **`Vm` (red) to plus, `GND` (black) to minus**, lengthened if short with 18 AWG through two 221-412s; **the other three: "The pump's five wires" below** | 18 AWG | 0.17 A (0.50 A allowed) | screw terminals | [verified: https://www.electronicscomp.com/kamoer-24v-0.17a-1100ml-min-mini-vacuum-pump, 2026-12-29]; at the start B-002 step 3 |
 | `W07 FAN0` | FAN0 | Valve (S-089), its own 26 AWG leads, 457 mm | 26 AWG pigtail (150 mm), then the valve's leads or 18 AWG | 0.028 A (0.21 A allowed); the output is rated 1 A | 2-pin pigtail + two 221-412; either way round | [verified: https://www.clippard.com/part/EV-3-24, 2026-12-29]; pigtail gauge [verified: Pololu 1164, ADR-0019 decision 2] |
-| `W08 FAN1` | FAN1, **on/off only** | Regulator **Mean Well DDR-15G-5** (S-057), input screw terminals | 26 AWG pigtail (150 mm), then 18 AWG | 0.06 A at 24 V | 2-pin pigtail + two 221-412; **plus as marked (below)**, to the regulator's +Vin; regulator's screw terminals (AWG 18 to 14) | [derived: 1.2 W ÷ 0.85 ÷ 24 V, efficiency assumed]; terminals [verified: Mean Well DDR manual, ADR-0019 decision 4] |
+| `W08 FAN1` | FAN1, **on/off only** | Regulator **Mean Well DDR-15G-5** (S-057), input screw terminals | 26 AWG pigtail (150 mm), then 18 AWG, **800 mm cut** of each colour (section 7, T-0602) | 0.06 A at 24 V | 2-pin pigtail + two 221-412; **plus as marked (below)**, to the regulator's +Vin; regulator's screw terminals (AWG 18 to 14) | [derived: 1.2 W ÷ 0.85 ÷ 24 V, efficiency assumed]; terminals [verified: Mean Well DDR manual, ADR-0019 decision 4] |
 | `W09 5V-LIGHT` | Regulator output +V / −V | Two light-strip pieces (S-004), two wires soldered to the pads of each | 18 AWG, 150 mm, to two 221-413s in base 1's floor comb; then four 24 AWG wires (S-068), 350 mm: about 260 mm by the drawn seats with the camera bin raised for the join, the plus wires flagged | 0.24 A at 5 V | screw terminals; 221-413; solder at the bench (T-0478; was the clip S-030) | [derived: 1.2 W at 5 V, T-0208]; lengths [derived from CAD], way [assumed] |
 
 **Board inputs** (24 AWG high-flex pairs; each switch's two wires soldered to its C and NC lugs, ADR-0019 decisions 6 and 11; the 2-pin and 5-pin pigtails joined to the pairs by 221-412s at the board's fixed end)
@@ -640,6 +650,7 @@ motor's connector faces is `cad`'s (section 4 assumes its front face).
   lengths stay. No pin, name, part or wire changes.
 - 2027-01-01, T-0588: section 8: `W13` too has a label at its free end only. No pin, name, part, wire or length changes.
 - 2027-01-01, T-0613: section 7: the four guide steps named at the tray wires are 18.8, 22.4, 22.7 and 22.10 (the assembly guide was numbered anew). Nothing else changes.
+- 2027-01-02, T-0602: sections 7 and 8: `W08`'s 18 AWG pair has a cut length, 800 mm of each colour, and what all the 18 AWG adds up to is stated. No pin, name, part or way changes.
 - 2027-01-01, T-0618: sections 3 and 8: `W19` gives the way's length, the two jumper wires (S-094) that lengthen the screen's own cable, and the voltage
   lost over it. Pins, colours and the socket `J1` are as they were; with the jumpers pin 4 is bare instead of covered.
 - 2027-01-02, T-0614: section 7: the same guide steps are 18.8, 23.4, 23.7 and 23.10 now (a new chapter 19 in the assembly guide). Nothing else changes.

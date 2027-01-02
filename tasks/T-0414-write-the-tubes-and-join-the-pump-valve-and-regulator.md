@@ -82,3 +82,5 @@ From T-0560 (#854): the page shows `W08` from the board's FAN1 by the floor wire
 
 **Note (T-0614, 2027-01-02): the assembly guide was numbered anew once more.** Chapter 19 is new (window panes and cover magnets, at the bench); chapters 19 to 27 as T-0613 left them are 20 to 28, step for step.
 This comes on top of every assembly number written above; the user manual's numbers stand, but in its chapter 18: 18.1 to 18.7 are 18.2 to 18.8, and 18.8 and 18.9 are one step, 18.9.
+
+From T-0602 (#903): cut `W08`'s red and black 18 AWG 800 mm each (ICD-02 section 7). The two 221-412s stay in base 2 and only the pair goes through the port; about 490 mm is over as drawn `[derived from assumed]`, tied up clear of the floor wire lane.

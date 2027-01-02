@@ -161,6 +161,36 @@ fi
 # The serial port to the board belongs to group dialout (Raspberry Pi OS puts the first user in it already).
 case " $(id -nG) " in *" dialout "*) ;; *) sudo usermod -aG dialout "$(id -un)"; say "added $(id -un) to dialout";; esac
 
+# git's own locks in a clone (T-0601). Klipper asks git about its folder at every start, and a git that loses power, or is
+# stopped, at the wrong moment leaves .git/index.lock behind for good. "git status" passes over it in silence; the
+# first "git checkout" after it, releases later, ends with 128. git names every lock *.lock and no branch or tag may end so.
+# Any running git counts, not only one that stands in DIR: "--git-dir" works on a clone from elsewhere.
+GIT_WAIT="${CARD_CATALOG_TEST_GIT_WAIT:-120}"  # seconds; the variable exists for test-install.sh and nothing else
+git_locks() { find "$1/.git" -name '*.lock' -printf '%i %T@ %p\n' 2> /dev/null | sort || true; }
+running_gits() {  # the process numbers of every git that runs; from /proc, because pgrep may not be installed
+  { cat /proc/[0-9]*/stat 2> /dev/null || true; } | sed -n 's/^\([0-9]*\) (git\(-[^)]*\)\{0,1\}) [^ZX].*/\1/p'
+}
+unlock() {  # unlock DIR: wait for a git at work, remove what a dead one left
+  local dir="$1" locks gits told=0 until=$((SECONDS + GIT_WAIT)) f
+  while locks="$(git_locks "$dir")"; [ -n "$locks" ]; do
+    gits="$(running_gits)"
+    # The same files before and after looking: whoever made them was there to be seen, and no git is, so nobody holds them.
+    if [ -z "$gits" ] && [ "$(git_locks "$dir")" = "$locks" ]; then
+      while read -r _ _ f; do
+        rm -f "$f"
+        say "removed $f, left behind by a git that was cut off (a power cut, or a stop); no git is running"
+      done <<< "$locks"
+      return 0
+    fi
+    if [ "$SECONDS" -ge "$until" ]; then
+      die "another git is still at work after $GIT_WAIT s (process ${gits//$'\n'/, }) and $dir is locked, so nothing was changed there. Let it finish, or restart the Pi, and run $0 again"
+    fi
+    [ "$told" = 1 ] || say "waiting for another git to finish, because $dir is locked (up to $GIT_WAIT s)"
+    told=1
+    sleep 1
+  done
+}
+
 # 2. Source at the pinned commit. A clone of the tag (not of a bare commit) keeps the tag, so Klipper reports
 # "v0.14.0-0-gc9559fa", the same version string the board firmware carries (README step 5).
 checkout() {  # checkout DIR URL REF COMMIT -> sets changed=1 if the tree moved
@@ -172,6 +202,7 @@ checkout() {  # checkout DIR URL REF COMMIT -> sets changed=1 if the tree moved
     mv -T "$dir.part" "$dir" || die "$dir is in the way (it is not a clone of $url); move it aside and run again"
     changed=1
   fi
+  unlock "$dir"
   # Before anything is moved: "checkout --force" below would throw an edited file away without a word (T-0213).
   if [ -n "$(git -C "$dir" status --porcelain --untracked-files=no)" ]; then
     die "$dir has local changes; move it aside and run again"
