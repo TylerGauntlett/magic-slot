@@ -527,7 +527,7 @@ retype, and look at `said` after every command whose result you write down. Wher
 - **Parts:** none
 - **Tools:** the login to the Pi, a computer that does not go to sleep for an hour
 - **Picture:** none needed
-- **Warning:** The cart runs fast for TIME. Every cover on, no card on the cup, hands out. Be ready to pull the 24 V plug.
+- **Warning:** The cart runs fast for about 55 minutes with three columns, 36 with two, 74 with four `[derived: finding T-0620, timed on the simulated board]`. Every cover on, no card on the cup, hands out. Be ready to pull the 24 V plug.
 - **Do:** At the login, stop the app's service with `sudo systemctl stop card-catalog`, so that nobody starts a job meanwhile. Then type `python3 ~/magic-slot/lanes/fw/joint_passes.py --passes 1000` and wait until it prints `log:`. It homes, counts the wall, runs the cart over every joint, end to end, at 200 mm/s and 1,000 mm/s², and counts the wall again; after every 100 passes it homes and prints a line. When it has ended, `sudo systemctl start card-catalog`, hands out: the machine finds home.
 - **To stop it early:** **Ctrl-C stops the cart at once**, as **Stop now** in the app does, and so does a login that is cut off. Then send `FIRMWARE_RESTART`, wait ten seconds, and send `HOME`. The passes made count: the last line, also kept in the file `joint-passes-<date>-<time>.txt` in the folder you were in, says how many. Run the rest with a smaller number after `--passes`.
 - **Check:** The line before `log:` says `1000 passes` and `no error, no slip`. The last `MEASURE_WALL` line is within 0.5 mm of step 4.3's mean. Pull the 24 V plug and look at the rack by each joint with a lamp: no white dust and no shaved teeth. Pass mark: **TH-J2l** (b).

@@ -144,7 +144,7 @@ def main() -> int:
             for s in signals:                   # a second Ctrl-C must not cut the stop short
                 signal.signal(s, signal.SIG_IGN)
             mine = isinstance(err, KeyboardInterrupt)
-            why = "Ended by Ctrl-C" if mine else f"STOPPED: {motion.text(err)}"
+            why = "Ended by Ctrl-C or a lost login" if mine else f"STOPPED: {' '.join(motion.text(err).split())}"
             if run.sent and (mine or isinstance(err, motion.LinkError)):        # the cart may be under way
                 why += f". {stop(m)}"
             why += f". {run.done} of {args.passes} passes made"
