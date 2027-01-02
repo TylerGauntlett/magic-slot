@@ -3,13 +3,13 @@ id: T-0608
 title: Give the simulated machine's camera a lens position, so sim e2e and the playground run the calibration's focus sweep
 lane: sim
 phase: F1
-status: todo
+status: done
 priority: 3
 model: opus
 depends_on: [T-0547]
 needs: none
 outputs: [simulation/, lanes/sim/findings/T-0608.md]
-claimed_by:
+claimed_by: R-20270102-1346-worker-T-0608
 ---
 
 ## Goal
