@@ -1,5 +1,6 @@
 """Tests for the guide page build (T-0262): the real guides build; a planted broken link or missing picture fails it;
 the archive is what release/firmware/install.sh step 7 accepts, and packs to the same bytes every time."""
+import re
 import shutil
 import struct
 import subprocess
@@ -83,6 +84,68 @@ def test_a_step_that_is_not_there_fails_the_build(release, tmp_path):
     plant(release, "SETUP.md", "This guide takes you", " as in step 99.1 ")
     with pytest.raises(bg.BuildError, match="step 99.1, which is not in this guide"):
         run(release, tmp_path)
+
+
+def built(rel, tmp_path, text, guide="USER_MANUAL.md"):
+    """The page of GUIDE, built with TEXT planted in its first lines."""
+    plant(rel, guide, "\n\n", text + "\n\n")
+    run(rel, tmp_path)
+    out = (tmp_path / "site" / dict((s, p) for s, p, _ in bg.GUIDES)[guide]).read_text()
+    assert "\ue000" not in out and "\ue001" not in out
+    return out
+
+
+def has(guide, number):
+    return bool(bg.check_guides.headings((RELEASE / "guide" / guide).read_text(), number))
+
+
+def test_another_guides_step_links_to_that_guide(release, tmp_path):
+    """T-0549's case: the manual has a step 3.5 of its own, and "step 3.5 of the setup guide" led to it."""
+    assert has("USER_MANUAL.md", "3.5") and has("SETUP.md", "3.5")
+    assert not has("USER_MANUAL.md", "7.9") and has("SETUP.md", "7.9")          # only the other guide has it
+    page = built(release, tmp_path, "See step 3.5 of the setup guide, the setup guide's step 7.9, and step 3.5.")
+    assert ('See step <a href="setup.html#step-3-5">3.5</a> of the setup guide, the setup guide\'s step '
+            '<a href="setup.html#step-7-9">7.9</a>, and step <a href="#step-3-5">3.5</a>.') in page
+    assert 'id="step-3-5"' in (tmp_path / "site" / "setup.html").read_text()
+
+
+@pytest.mark.parametrize("text, want", [
+    ("steps 3.1, 3.2 and 3.5 of the setup guide", [("setup.html#step-3-1", "3.1"), ("setup.html#step-3-2", "3.2"), ("setup.html#step-3-5", "3.5")]),
+    ("SETUP.md, steps 3.1 to 3.5; steps 3.1 to 3.3", [("setup.html#step-3-1", "3.1"), ("setup.html#step-3-5", "3.5"), ("#step-3-1", "3.1"), ("#step-3-3", "3.3")]),
+    ("step 3.5 of the user manual", [("#step-3-5", "3.5")]),                    # its own name: its own step
+    ("chapters 1 and 3 of the assembly guide; chapter 3", [("assembly.html#1-", "1"), ("assembly.html#3-", "3")]),
+    ("`step 3.5 of the setup guide`", []),                                      # code stays as it is written
+    ("[step 3.5 of the setup guide](SETUP.md#step-3-5)", []),                   # a link of its own: none inside it
+])
+def test_lists_ranges_chapters_and_what_is_left_alone(release, tmp_path, text, want):
+    page = built(release, tmp_path, f"PLANT {text} PLANT")
+    part = page.split("PLANT")[1]
+    links = re.findall(r'<a href="([^"]*)">(\d[\d.a-z]*)</a>', part)
+    assert [n for _, n in links] == [n for _, n in want]
+    assert all(got == to or to.endswith("-") and got.startswith(to) for (got, _), (to, _) in zip(links, want)), links
+    assert re.sub(r"<[^>]+>", "", part).strip() == re.sub(r"`|\[|\]\(.*\)", "", text)
+    for href, _ in links:
+        name, anchor = href.split("#")
+        assert f'id="{anchor}"' in (tmp_path / "site" / (name or "user-manual.html")).read_text()
+
+
+@pytest.mark.parametrize("text, why", [
+    ("step 13.5 of the setup guide", "step 13.5 of SETUP.md, which is not in that guide"),       # the manual has one
+    ("chapter 12 of the setup guide", "chapter 12 of SETUP.md, which is not in that guide"),
+    ("steps 7.9 to 7.99 of the setup guide", "step 7.98 of SETUP.md, which is not in that guide"),
+])
+def test_a_number_the_other_guide_does_not_have_fails_the_build(release, tmp_path, text, why):
+    with pytest.raises(bg.BuildError, match=re.escape(why)):
+        built(release, tmp_path, f"See {text}.")
+
+
+def test_every_number_the_guides_give_of_another_one_is_a_link(tmp_path):
+    bg.build(tmp_path / "site")
+    for src, name, _ in bg.GUIDES:
+        text = bg.COMMENT.sub("", (RELEASE / "guide" / src).read_text())
+        wanted = sum(len(re.findall(r"\d+(?:\.\d+)?", text[a:b])) for _, _, a, b in bg.check_guides.cross_refs(src, text))
+        page = (tmp_path / "site" / name).read_text()
+        assert wanted and len(re.findall(r'<a href="[a-z-]+\.html#[^"]*">\d+(?:\.\d+[a-z]?)?</a>', page)) == wanted, src
 
 
 def test_good_links_are_pointed_at_the_site(release, tmp_path):
