@@ -961,7 +961,7 @@ SPARES = {
     "S-077": "27.4 m for 11.0 m at three columns, bridges included: 16.4 m over; each added column takes 2.70 m, so a fifth column (16.4 m in all) is covered [derived: ICD-02 section 6]",
     "S-084": "3 used; 1 spare: an added column's, or one for a cut that goes wrong",
     "S-085": "33 m, a few metres used [assumed]: the roll is its own spare",
-    "S-080": "24 in (610 mm) of 3/32 in for 12 sleeves of 15 mm (180 mm; guide steps 1.8 and 23.6): the other sizes are spare",
+    "S-080": "24 in (610 mm) of 3/32 in for 12 sleeves of 15 mm (180 mm; guide steps 1.8 and 24.6): the other sizes are spare",
     "S-044": "1 used; none spare ($19.85)",
     "S-045": "1 used; none spare ($20.99)",
     "S-046": "one 18 in (457 mm) bar; the offcut is the spare",
@@ -1024,7 +1024,7 @@ SPARES = {
     "S-075": "a tool; none spare",
     "S-088": "5 ml for five screws: its own spare. It dries on the screw before the screw goes in; ordinary liquid thread locker is not the same thing, it can crack printed plastic",
     "S-082": "a tool, sold in pairs: the second is the spare",
-    "S-076": "pack of 100, 53 used in the machine, counted from the guide's Parts lines (chapter 3: 2, 4: 7, 6: 10, 7: 2, 14: 1, 16: 11, 17: 18, 21: 2), 8 on the bench: 39 over. The cable chains' ends take 12 of them, because one tie closes round 65 mm and the way round the track chain and what holds it is about 74 to 78; the motor cables' spare coil takes 6, two hooked at each of its three saddles, for the same reason (T-0456, T-0503)",
+    "S-076": "pack of 100, 53 used in the machine, counted from the guide's Parts lines (chapter 3: 2, 4: 7, 6: 10, 7: 2, 14: 1, 16: 11, 17: 18, 23: 2), 8 on the bench: 39 over. The cable chains' ends take 12 of them, because one tie closes round 65 mm and the way round the track chain and what holds it is about 74 to 78; the motor cables' spare coil takes 6, two hooked at each of its three saddles, for the same reason (T-0456, T-0503)",
     "F-006": "two packs of 100 (sold in pairs), 18 used: the deck plates 6 (T-0311), the lift's stop 2 (T-0253), the screen frame 4, the board tray 6 (T-0412); none on the beam (T-0408)",
 }
 

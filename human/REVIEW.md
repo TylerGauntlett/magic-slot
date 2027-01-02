@@ -374,6 +374,10 @@ is in [`human/calls/CALLS.md`](calls/CALLS.md).
 
 | # | Call | Chose | Alternative | Cost to switch later |
 | --- | --- | --- | --- | --- |
+| **C-2782** | Where the magnets and panes are glued (T-0614) (T-0614) | A bench chapter of its own before the bins, later chapters one higher, the second renumbering in two days | Spread over chapters with room: no renumbering, but the top segments' magnets go in over the open lift tower and the panes into standing bins | Renumber by script again, before the first build |
+| **C-2783** | One rule for which way round (T-0614) | The same for the whole machine, so every cover fits any place of its kind | Match each cover to its own place, as the manual does for an added column | Reprint the covers |
+| **C-2784** | How the builder tests a glued magnet (T-0614) | With a finished keeper, held a finger's width away | Trust the dots alone | One sentence a step |
+| **C-2785** | The manual's full chapter 18 (T-0614) | Two small steps on the sensor's clip joined into one | A chapter of its own for the pane, or a limit over 12 steps | One step |
 
 <!-- calls:previous -->
 The run before: C-2738 to C-2781, in [`human/calls/CALLS.md`](calls/CALLS.md).
