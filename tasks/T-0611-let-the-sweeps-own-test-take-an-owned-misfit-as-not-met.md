@@ -3,7 +3,7 @@ id: T-0611
 title: Let the sweep's own test take an owned misfit of a bought part as "OP-6 not met", so that an entry in KNOWN does not turn collide red
 lane: sim
 phase: F1
-status: review
+status: done
 priority: 3
 model: opus
 depends_on: [T-0567]
@@ -25,7 +25,7 @@ Since T-0567, `op6()` in `meta/order_point.py` reads `as_bought` and is not met 
 
 - [x] The test expects not met also when `as_bought_problems(doc["as_bought"])` is not empty, and a planted `KNOWN` row shows that the test passes with it and OP-6 is not met.
 - [x] The comment in `collide.py` names `as_bought` among the fields OP-6 reads.
-- [ ] `demo` (its job `collide`) and `board` pass. Finding with evidence tags, Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
+- [x] `demo` (its job `collide`) and `board` pass. Finding with evidence tags, Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
 
 ## Out of scope
 
