@@ -3,13 +3,13 @@ id: T-0616
 title: Read the three guides cold a second time for OP-11, once the screen, the magnets and the panes have steps
 lane: qa
 phase: F1
-status: todo
+status: claimed
 priority: 2
 model: opus
 depends_on: [T-0612, T-0613, T-0614, T-0615, T-0617, T-0618, T-0597, T-0601]
 needs: none
 outputs: [lanes/qa/findings/T-0616.md]
-claimed_by:
+claimed_by: R-20270102-1201-worker-T-0616
 ---
 
 ## Goal
