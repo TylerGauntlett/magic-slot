@@ -1,6 +1,6 @@
 # Guide style: how every step is written
 
-Status: **Proposed** (T-0021, 2026-12-04; changed by T-0115, 2026-12-09, T-0257, 2026-12-13, T-0292, 2026-12-23, T-0375, 2026-12-24, and T-0461, 2026-12-26). Applies to `ASSEMBLY.md`, `SETUP.md` and
+Status: **Proposed** (T-0021, 2026-12-04; changed by T-0115, 2026-12-09, T-0257, 2026-12-13, T-0292, 2026-12-23, T-0375, 2026-12-24, T-0461, 2026-12-26, and T-0590, 2027-01-01). Applies to `ASSEMBLY.md`, `SETUP.md` and
 `USER_MANUAL.md` in this folder. `python3 lanes/docs/check_guides.py` checks the rules marked ✔; its own tests are
 `python3 -m pytest lanes/docs -q`.
 
@@ -91,9 +91,10 @@ Rules that make this work:
 9. **Every step a guide mentions exists** ("as in step 6.2", "steps 1.2, 1.3 and 1.4") ✔, every number of a list
    included ✔. A range of steps is written with "to" ("steps 7.1 to 7.4"), never with a dash; a dash between two
    step numbers, or "repeat" followed by a step number, is an error ✔: a repeat is the line of rule 8.
-   A place in another guide is named by its chapter, and by the step's title where one step is meant: `"Run the install" in
-   chapter 3 of the setup guide`. The pages turn "step" with a number into a link to this guide's own step. The number stands
-   next to the guide's name, and is looked up in that guide ✔.
+   A place in another guide is named by its chapter or step number, next to that guide's name: `chapter 3 of the setup guide`,
+   `steps 3.1 to 3.5 of the setup guide`, `the assembly guide's chapter 10`. It is looked up in that guide ✔, and the pages link
+   it to that guide's page. A step number with no guide's name beside it is this guide's own, and links to its own step. The
+   step's title may stand with it, so that a reader on paper finds the place: `"Run the install" in chapter 3 of the setup guide`.
 10. **A reading for the first build** stands after the step's last field, in a line that starts `**First build:**`. It names the reading as
    "reading 1.7 of B-007", never "step 1.7": the pages turn "step" with a number into a link to this guide's own step. `lanes/docs/test_check_guides.py`
    holds the lines to B-007: every reading has one, at each step its "When" names. The lines go out once the page's results are in.

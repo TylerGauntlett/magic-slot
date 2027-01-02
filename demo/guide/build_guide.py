@@ -5,7 +5,8 @@ The Markdown files are the source; the reader opens one web page per guide (lane
 release/guide/STYLE.md "How the guides reach the reader"). This script makes those pages and fails, naming the line,
 on anything that would leave the reader with a dead end:
 
-* a link that leads nowhere: a missing file, a missing anchor, a step number that is not in the guide, a link out of
+* a link that leads nowhere: a missing file, a missing anchor, a step number that is not in the guide (or a step or
+  chapter number beside another guide's name that is not in that one, T-0590), a link out of
   `release/` (the cold read sees only that folder) or off the site (the Pi's copy is read with no internet);
 * a missing picture: a step whose **Picture** field names a file, without `, not rendered yet`, that is not in the
   picture folder; or a picture that is not a 1200 x 900 PNG of at most 250 KB (STYLE.md "Picture size", "weight");
@@ -37,6 +38,10 @@ from pathlib import Path
 import markdown
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "lanes" / "docs"))
+
+import check_guides  # noqa: E402  (which numbers are another guide's, and what they lead to: one reader for both)
+
 RELEASE = ROOT / "release"
 SRC = RELEASE / "guide"
 TEMPLATE = Path(__file__).resolve().parent / "page.html"
@@ -56,6 +61,8 @@ STEP_REF = re.compile(rf"\b([Ss]teps?) ({NUM}(?:(?:,? (?:and|or|to) |, ?| ?[-–
 COMMENT = re.compile(r"<!--.*?-->", re.S)
 RAW_HTML = re.compile(r"</?[A-Za-z][A-Za-z0-9-]*(?:\s[^<>]*)?/?>")
 CODE_SPAN = re.compile(r"`[^`\n]*`")
+MARK = re.compile("\ue000(\\d+)\ue001")       # stands for one number of another guide while the Markdown is rendered
+CHAPTER = re.compile(r"(\d+)\. ")
 HEADING = re.compile(r"<h([1-6])>(.*?)</h\1>", re.S)
 TAG_OR_TEXT = re.compile(r"(<[^>]+>)")
 HREF = re.compile(r'<a href="([^"]*)"')
@@ -96,7 +103,9 @@ class Guide:
         self.steps = {}         # "6.2" -> source line
         self.pictures = {}      # "6.2" -> (reason, file name, marked not rendered yet, source line)
         self.anchors = set()
+        self.chapters = {}      # "7" -> its heading's anchor
         self.body = ""
+        self.marks = []         # (source, number) of another guide, by mark
 
 
 def read_guide(src: str, page: str, letter: str, errors: list, src_dir: Path) -> Guide:
@@ -150,8 +159,37 @@ def link_steps(fragment: str, g: Guide, errors: list, line_hint: str) -> str:
     return STEP_REF.sub(one, fragment)
 
 
-def render(g: Guide, errors: list) -> None:
-    body = markdown.markdown(COMMENT.sub("", g.text), extensions=["tables"], output_format="html")
+def mark_cross_refs(g: Guide, text: str, guides: dict, errors: list):
+    """Put a mark in place of every step or chapter number TEXT gives of another guide ("step 3.5 of the setup guide"), so
+    link_steps() does not take it for this guide's own. Returns the text and [(guide, number)], which the marks count."""
+    out, pos, marks = [], 0, []
+    for src, nums, start, end in check_guides.cross_refs(g.src, text):
+        for n in nums:          # a range's middle numbers too
+            if not check_guides.headings(guides[src].text, n):
+                errors.append(f"{g.src}: mentions {'step' if '.' in n else 'chapter'} {n} of {src}, which is not in that guide")
+
+        def one(m):
+            marks.append((src, m.group(0)))
+            return f"\ue000{len(marks) - 1}\ue001"
+        out += [text[pos:start], re.sub(rf"{NUM}|\d+", one, text[start:end])]
+        pos = end
+    return "".join(out) + text[pos:], marks
+
+
+def link_cross_refs(g: Guide, guides: dict) -> None:
+    """Turn the marks left in the page into links to the other guides' pages, once every page's anchors are known."""
+    def one(m):
+        src, n = g.marks[int(m.group(1))]
+        to = guides[src]
+        anchor = step_anchor(n) if "." in n else to.chapters.get(n)
+        # no such place: mark_cross_refs() has said so, and the build stops
+        return f'<a href="{to.page}#{anchor}">{n}</a>' if anchor in to.anchors else n
+    g.body = MARK.sub(one, g.body)
+
+
+def render(g: Guide, guides: dict, errors: list) -> None:
+    text, g.marks = mark_cross_refs(g, COMMENT.sub("", g.text), guides, errors)
+    body = markdown.markdown(text, extensions=["tables"], output_format="html")
     if IMG.search(body):
         errors.append(f"{g.src}: the page has an image the Markdown put there; pictures come from the Picture field")
     # Step references, outside code, headings and links.
@@ -164,6 +202,8 @@ def render(g: Guide, errors: list) -> None:
                 skip += -1 if t.group(1) else 1
         elif skip == 0 and part:
             parts[k] = link_steps(part, g, errors, "")
+        elif part:              # code, a heading or a link: the number as it was written
+            parts[k] = MARK.sub(lambda m: g.marks[int(m.group(1))][1], part)
     body = "".join(parts)
     # Headings: ids, step sections, pictures under the step heading.
     seen, out, pos, open_step = {}, [], 0, False
@@ -184,6 +224,8 @@ def render(g: Guide, errors: list) -> None:
             out.append(figure(g, num))
             open_step = True
         elif level == 2:
+            if CHAPTER.match(text):
+                g.chapters[CHAPTER.match(text).group(1)] = hid
             out.append(f'<h2 id="{hid}">{inner}</h2>')
         elif level == 1:
             out.append(f"<h1>{inner}</h1>")
@@ -281,9 +323,12 @@ def build(out: Path, img: Path | None = None, commit: str = "", tag: str = "", s
     USED_PICTURES.clear()
     errors: list = []
     guides = [read_guide(s, p, l, errors, src_dir) for s, p, l in GUIDES]
+    by_src = {g.src: g for g in guides}
     for g in guides:
-        render(g, errors)
+        render(g, by_src, errors)
     files = resolve_links(guides, src_dir, release, errors)
+    for g in guides:            # after resolve_links(), which reads links as the Markdown writes them
+        link_cross_refs(g, by_src)
     check_pictures(errors)
     if errors:
         raise BuildError("\n".join(errors))

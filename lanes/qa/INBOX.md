@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0516: no calibration touch comes down on a pile any more, so B-002 step 11c and TH-P22 have nothing left to stand for. → see `lanes/sim/findings/T-0516.md`
 - from the synthesizer (R-20261229-1125-synthesizer): the lines above from T-0486, T-0493 and T-0494 are **T-0525** (new, after T-0522), with what TH-F12 asks at four columns (T-0516) → see `sync/runs/R-20261229-1125-synthesizer.md`
 - from T-0517: B-002 step 11b sends Tyler to a coupon without a slope. → see `lanes/cad/findings/T-0517.md`
 - from T-0521: B-007 has no step for the tower's screen; → see `lanes/app/findings/T-0521.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0579: B-002's printed-parts text, P-006's row and steps 5 and 8 now name the inserts and say that both pockets get the same one. → see `lanes/cad/findings/T-0579.md`
 - from T-0612: (proposed) one line in B-007: take the station's empty picture with the room light on and off; if they differ, tape over the camera bin's clear pane from inside (ICD-06 section 1a: room light kept out is `[assumed]`). → see `lanes/cad/findings/T-0612.md`
 - from T-0613: B-001 step 18 is where the lead's length, the contacts' faces at both ends and the socket's edge are seen; → see `lanes/docs/findings/T-0613.md`
+- from T-0580: B-002 stage 2 has a table of the rig's prints, nine steps to put it together and the differences above; → see `lanes/cad/findings/T-0580.md`
