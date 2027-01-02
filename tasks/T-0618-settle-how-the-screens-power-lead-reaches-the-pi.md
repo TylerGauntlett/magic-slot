@@ -3,13 +3,13 @@ id: T-0618
 title: Settle how the screen's power lead reaches the Pi
 lane: elec
 phase: F1
-status: todo
+status: done
 priority: 2
 model: opus
 depends_on: [T-0613]
 needs: none
 outputs: [docs/interfaces/ICD-02-electrical.md, release/guide/ASSEMBLY.md, release/bom/bom.csv, human/bench/B-001-recognition-bench.md, lanes/elec/findings/T-0618.md]
-claimed_by:
+claimed_by: R-20270101-2330-worker-T-0618
 ---
 
 ## Goal

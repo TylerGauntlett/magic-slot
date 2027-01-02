@@ -8,7 +8,7 @@ two squares; a line of the bench subset, ⚑). Part B (recognition on the Pi) ca
 release `index-20261204` (finding T-0209).
 Part C (recognition with the machine's screen running) has two halves. Steps 13 to 16 need nothing new: Part B's
 photos, the Pi, a keyboard and any monitor. Steps 17 to 20 need the machine's screen S-043 and its 457 mm cable S-056 (machine lines, both in the
-bench subset, ⚑, since T-0231), the USB-C power meter S-079 (step 20; an optional line), and B-002 stage 2's rig
+bench subset, ⚑, since T-0231), the jumper wires S-094 if its power lead is short (⚑), the USB-C power meter S-079 (step 20; an optional line), and B-002 stage 2's rig
 running beside it (step 19).
 
 Pass marks come from `lanes/qa/thresholds.md` (the `TH-` numbers); all are `[assumed]` until this test reports.
@@ -284,7 +284,8 @@ cable into the Pi's `DISPLAY` socket, the screen's three-pin power plug on heade
     (`lanes/elec/findings/T-0142.md`); that pin 14 is a ground is the standard header layout, not read from the
     maker `[assumed]`.
 18. **The screen on the long cable.** Pi off, monitor unplugged. Fit the screen with the 457 mm cable S-056 (not the short one in its box),
-    the cable laid along the route it will take up the tower front, without sharp folds. Start the Pi, switch the desktop off and start `screen_bench.sh` as in step 13:
+    the cable laid along the route it will take up the tower front, without sharp folds. If the screen's power lead does not reach the Pi that way, lengthen it with two jumper
+    wires S-094: their pins into the lead's three-pin plug, red at its red wire and black at its black one, the middle hole empty; their sockets on header pin 2 (red) and pin 6 (black). Start the Pi, switch the desktop off and start `screen_bench.sh` as in step 13:
     the app now shows on the screen. If it stays dark, put `sudo dmesg | grep -i -E "dsi|drm"` into Results.
     a. **Which way up?** Stand the screen on a short edge so that the page is upright. Write down whether the flat cable's socket on its back is then below or above the middle, how far
        its middle is from the lower edge (57 mm is drawn `[assumed]`), and on which side the power plug sits, seen from behind. The machine's frame is drawn for that way round, so
@@ -296,6 +297,9 @@ cable into the Pi's `DISPLAY` socket, the screen's three-pin power plug on heade
     d. **Memory.** Run steps 14 and 15 once more with the screen as the only display, writing `out_panel.jsonl` and `mem_panel.log`, and note the outputs as for step 15.
     e. **A monitor beside it.** `pkill cage`, plug the monitor in as well, and start `screen_bench.sh` again: does the page stay whole on the screen, spread over both, or move to the monitor?
        Unplug the monitor, start it once more, and choose **1 hour** again (each start of the script forgets it), so that the page stays lit for steps 19 and 20.
+    f. **The cables, for the machine.** Shut the Pi down and unplug it first. Write down three things: how long the screen's own power lead is, from plug to plug (mm); on which faces
+       the long cable S-056 has its bare contacts, the same face at both ends or opposite ones; and toward which edge of the upright screen its socket on the back opens.
+       Then start the Pi and the page again for steps 19 and 20.
 19. **The screen beside the motors.** Do this while B-002 stage 2 is set up next to it, with the same Pi, during the
     first ten minutes of its step 28 (the long wear run) or any step that moves the lift continuously. Lay the
     457 mm cable alongside the motor's leads for at least 200 mm. Leave the page open and watch it: any blanking,
@@ -349,6 +353,9 @@ Last, when nothing on this page needs the camera any more, because it folds the 
 | TH-E2 | Step 17: pin 14 to pin 6; pin 14 to the USB shell (Ω) | under 1 Ω both | |
 | TH-E2 | Step 18 (b) to (d): picture on the 457 mm cable; taps that reacted, of 10; one touch wakes the dark screen, of 5; step 15's readings again with the screen as display | yes; 10 of 10; 5 of 5; as TH-R6's first row | |
 | — | Step 18 (a), (c), (e): with the page upright, the flat cable's socket below or above the middle, its height over the lower edge (mm), the power plug's side; a glow when dark; what a monitor beside it does | record only. (a) goes to `docs` for `SETUP.md` step 5.3 and to `cad` for the frame: below, about 57 mm, is drawn `[assumed]` | |
+| — | Step 18 (f): the screen's power lead, plug to plug (mm) | record only, to `elec` and `docs`: 460 or more needs no jumper wires, under 175 a second pair | |
+| — | Step 18 (f): the long cable's bare contacts: same face at both ends, or opposite faces | record only, to `docs` (assembly guide, "Lead the flat cable and the power lead across to the Pi") and `cad` | |
+| — | Step 18 (f): the edge of the upright screen toward which its flat socket opens | record only, to `docs` and `cad` | |
 | TH-E2 | Step 19: blanking, flicker, noise or stray taps with the motors running; taps that reacted, of 10; `dsi`, `drm` or `touch` lines in `dmesg` | none; 10 of 10; none | |
 | TH-E2 | Step 20: the Pi's peak 5 V current with screen, browser, camera and recognition running; idle current with the screen lit (A); `get_throttled` | peak **at most 1.9 A**; idle record only; `throttled=0x0` | |
 | — | B. Which groups from step 9 the `none`, `name_only` and wrong answers fall in; the `reason` the software gives | record only (guides rework) | |
