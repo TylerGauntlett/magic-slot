@@ -3,13 +3,13 @@ id: T-0611
 title: Let the sweep's own test take an owned misfit of a bought part as "OP-6 not met", so that an entry in KNOWN does not turn collide red
 lane: sim
 phase: F1
-status: todo
+status: claimed
 priority: 3
 model: opus
 depends_on: [T-0567]
 needs: none
 outputs: [simulation/blueprint/test_collide.py, simulation/blueprint/collide.py, lanes/sim/findings/T-0611.md]
-claimed_by:
+claimed_by: R-20270102-1802-worker-T-0611
 ---
 
 ## Goal
