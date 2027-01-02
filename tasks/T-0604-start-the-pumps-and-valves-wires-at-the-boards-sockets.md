@@ -3,7 +3,7 @@ id: T-0604
 title: Start the pump's and the valve's wires on the page at the board sockets they go into
 lane: demo
 phase: F1
-status: claimed
+status: review
 priority: 3
 model: opus
 depends_on: [T-0560]
