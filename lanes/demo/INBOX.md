@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0457: a red Monday prune (`demo.yml`, `prune-pictures`) comes back as a demo task naming the run → see `lanes/sys/findings/T-0457.md`
 - from T-0461: pictures `A-9.*` to `A-24.*` are `A-11.*` to `A-26.*`; → see `lanes/docs/findings/T-0461.md`
 - from T-0303 (review): `demo.yml`'s `pictures` job on `main` sometimes runs out of time (`demo/preview.py` line 101, `Locator.screenshot: Timeout 20 s`; runs 51866939667 and one re-run at 3e56d27d). Only the README's pictures wait on it. Remedy to weigh: stop the page's animation before the shot, or a longer limit (proposed)
 - from T-0453: the eight rows above need not be excluded once `build.py` also reads the rows cad's manifest names; → see `lanes/cad/findings/T-0453.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0618: S-094 stands under `excluded` in `demo/components.json`; → see `lanes/elec/findings/T-0618.md`
 - from T-0602: `elec cables` now reads `w-lights-in` and the regulator's place: a change to either that alters a figure turns it red until ICD-02 follows → see `lanes/elec/findings/T-0602.md`
 - from T-0608: `demo/play/README.md` lists the missing sweep under "What is not real" → see `lanes/sim/findings/T-0608.md`
+- from T-0611: a misfit of a bought part that a task owns may now go into `KNOWN` without `collide` turning red; → see `lanes/sim/findings/T-0611.md`
