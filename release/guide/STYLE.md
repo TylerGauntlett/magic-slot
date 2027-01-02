@@ -70,7 +70,9 @@ Rules that make this work:
    `P- not allocated` (printed: cite its CAD file name in code type), `S- not allocated` (bought) or `F- not allocated`
    (fastener). The checker counts all three ✔, and a guide cannot be released with any ✔.
 4. **Chapters are short**: at most 12 steps ✔ (a limit chosen here, not a tested one). In the assembly
-   guide each chapter opens with one line, `Parts for this chapter: … Tools: …`, gathered from its steps ✔. Each
+   guide each chapter opens with one line, `Parts for this chapter: … Tools: …`, gathered from its steps ✔. Each entry has
+   a number, the sum of what the steps pick up, and the steps' own name for the part, or a shorter one ✔ (`lanes/docs/parts_sums.py`).
+   Only what is cut or used up (wire, tape, glue) has none. What comes ready from an earlier chapter says so: "the cart from chapter 7". Each
    chapter with steps ends with a paragraph that starts `**Chapter check.**` after its last step ✔: one check of the
    whole chapter. Where that check cannot be written yet, a `> OPEN:` line stands in its place ✔. A chapter may have
    a single step; its chapter check then looks at the machine as a whole, not at the step again.
