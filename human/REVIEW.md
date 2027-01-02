@@ -397,6 +397,9 @@ is in [`human/calls/CALLS.md`](calls/CALLS.md).
 | **C-2815 to C-2818** | How the manual finds a break in the cover loop: every cover pressed first with the power on, then plugs out with the builder's own multimeter; the mend of a broken post is not written yet (T-0617) | See [`CALLS.md`](calls/CALLS.md) | – | A paragraph or some steps |
 | **C-2819** | The other 16 workflows that call apt (T-0603) | Left alone: none of them ever hung there | The same limit and second try in each | A few lines per file |
 | **C-2820** | How the hang is cured (T-0603) | A limit and a second try, as the task asks | Keep the Arm packages in GitHub's cache, so that nearly no run downloads them | One step more; the limits stay useful for a cache miss |
+| **C-2821** | The valve's way past the coil of motor cable (T-0604) | Over it and over the sensor's tube, 3.4 mm under the bin | Round the coil's right end, roughly 100 mm longer | Three points in `demo/components.json` |
+| **C-2822** | The pump's other three wires (T-0604) | Told in the part's text, not drawn | Draw three short insulated ends at the pump, in places nobody knows | Add runs once B-002 step 3 has an answer |
+| **C-2823** | The valve's spare wire (T-0604) | Told as not settled, not drawn | Draw a second coil at a guessed place | One more run |
 
 <!-- calls:previous -->
 The run before: C-2738 to C-2781, in [`human/calls/CALLS.md`](calls/CALLS.md).
