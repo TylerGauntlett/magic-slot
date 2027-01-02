@@ -241,6 +241,17 @@ def defocus_sigma_px(dz_mm: float, deg: Degradation, scale: float = 1.0) -> floa
     return math.hypot(sig_defocus, deg.blur_px) * scale
 
 
+def blurred(img: np.ndarray, sigma: float) -> np.ndarray:
+    """`img` blurred by exactly `sigma` px, however small. OpenCV's sampled Gaussian does nothing under about 0.3 px, where a focus sweep
+    happens at half the sensor's detail; passes of a three-point kernel have exactly the variance asked for (as `synth.StationBow` does)."""
+    passes = max(1, math.ceil(sigma ** 2 / 0.5))
+    v = sigma ** 2 / passes
+    k = np.array([v / 2, 1 - v, v / 2], np.float32)
+    for _ in range(passes):
+        img = cv2.sepFilter2D(img, -1, k, k, borderType=cv2.BORDER_REPLICATE)
+    return img
+
+
 def _card_alpha(h: int, w: int) -> np.ndarray:
     a = np.zeros((h, w), np.uint8)
     r = max(1, int(round(CORNER_R_MM / CARD_MM[0] * h)))
@@ -252,9 +263,10 @@ def _card_alpha(h: int, w: int) -> np.ndarray:
 
 
 def photograph(card_bgr: np.ndarray | None, deg: Degradation, rng: np.random.Generator, *, scale: float = 1.0,
-               pose: Pose | None = None) -> tuple[np.ndarray, Pose | None]:
+               pose: Pose | None = None, fine_blur: bool = False) -> tuple[np.ndarray, Pose | None]:
     """One picture. `card_bgr` is the card upright and portrait (any size; a Scryfall image is 672 x 936 "large"),
-    or None for an empty station. Returns (BGR uint8 image of the sensor read at `scale`, the pose used)."""
+    or None for an empty station. Returns (BGR uint8 image of the sensor read at `scale`, the pose used).
+    `fine_blur`: blurs under half a pixel are drawn too (`blurred`); without it OpenCV leaves such a picture as sharp as it was."""
     W, H = int(round(SENSOR_PX[0] * scale)), int(round(SENSOR_PX[1] * scale))
     exposure = deg.exposure * 2 ** float(rng.uniform(-deg.exposure_ev, deg.exposure_ev)) if deg.exposure_ev else deg.exposure
     tint = 1 + rng.uniform(-deg.tint, deg.tint, 3) if deg.tint else np.ones(3)
@@ -297,7 +309,7 @@ def photograph(card_bgr: np.ndarray | None, deg: Degradation, rng: np.random.Gen
         img *= tint[None, None, :].astype(np.float32)
         sig = defocus_sigma_px(pose.dz_mm if pose else 0.0, deg, scale)
         if sig > 0.05:
-            img = cv2.GaussianBlur(img, (0, 0), sig)
+            img = blurred(img, sig) if fine_blur else cv2.GaussianBlur(img, (0, 0), sig)
 
     # noise in linear light: photon noise (Gaussian approximation of Poisson) and read noise
     clipped = np.clip(img, 0, 1)
@@ -376,6 +388,67 @@ class TwinCamera(SyntheticCamera):
         if printing is None:
             return None, {"printing": None}
         return self.source(printing), {"printing": printing}
+
+
+class LensCamera(TwinCamera):
+    """The twin's station camera with a lens that can be set, as the Pi's can (`software/service/pi_camera.py`; T-0608): "Calibrate the
+    camera" then sweeps the focus on it. Its settings, their start values and `for_height` are the Pi's own; only the scale is this picture's.
+
+    **The optics are [assumed], and simpler than the real ones.** The whole face is blurred alike, by how far the lens is focused from the
+    one height at which a sweep over this card should stop (`SHARPEST_MM`, which `lanes/vision/bowed_focus.py` gives for the bent card). The
+    card itself is drawn flat, at the height the head holds it. Bent cards are drawn in `software/service/test_focus.py`; real ones are B-001's.
+
+    What a lens does not change is drawn once per visit to the station (`Twin.station_visits`): where the card hangs and how bright the
+    picture is. Each picture has its own noise. Level 1's offset is the twin's, so a card held higher is smaller and sharp further off.
+    A second picture on one visit, and the lens's way, take the time `Twin.camera_waits` is told."""
+
+    FLAT_MM, HELD_MM = 112.8, 2.5              # [derived] ICD-06 section 1: lens to a flat card at the drawing's height; a held card is this much further
+    SHARPEST_MM = (2.5, 2.5, 2.5, 2.6, 2.8)    # [derived from assumed] mm beyond the flat card, for cards bent 0, 1, 2, 3 and 4.3 mm, in turn
+
+    def __init__(self, twin, source, degradation: Degradation | str = "expected", seed: int = 0, scale: float = 0.5):
+        import pi_camera  # noqa: PLC0415  (software/service: whoever calibrates a camera has it on the path)
+        level = LEVELS[degradation] if isinstance(degradation, str) else degradation
+        super().__init__(twin, source, level.replace(height_mm=0.0), seed, scale)      # the card's height is its bend's
+        self._pi = pi_camera
+        self._now = {**pi_camera.DEFAULTS, "px_per_mm": pi_camera.DEFAULTS["px_per_mm"] * scale}
+        self._was_at = self._now["lens_position"]              # where the lens stood for the last picture
+        self._visit: int | None = None                         # the visit the last picture was taken on
+
+    def settings(self) -> dict:
+        return dict(self._now)
+
+    def set(self, **changes) -> None:
+        if not set(changes) <= set(self._now):
+            raise ValueError(f"no such camera setting: {sorted(set(changes) - set(self._now))}")
+        self._now = {**self._now, **changes}
+
+    def for_height(self, offset_mm: float) -> dict:
+        out = self._pi.Picamera2Camera.for_height(offset_mm)
+        return {**out, "px_per_mm": out["px_per_mm"] * self.scale}
+
+    def capture(self) -> Frame:
+        t, lens = self.twin, self._now["lens_position"]
+        visit = t.station_visits
+        t.camera_waits(again=visit == self._visit, lens_moved=lens != self._was_at)
+        self._visit, self._was_at = visit, lens
+        card, truth = self._look()
+        held_once = np.random.default_rng([self.seed, 1, visit])
+        deg = self.degradation
+        deg = deg.replace(exposure=deg.exposure * 2 ** float(held_once.uniform(-deg.exposure_ev, deg.exposure_ev)), exposure_ev=0.0, tint=0.0,
+                          lights_on=bool(t.lit))                # the Pi's exposure and white balance are fixed: they do not change by themselves
+        pose = None
+        if card is not None:
+            offset = t.station_offset_mm
+            beyond = self.SHARPEST_MM[t.held[0].uid % len(self.SHARPEST_MM)]
+            pose = draw_pose(deg, held_once)
+            pose.dz_mm = self.FLAT_MM + self.HELD_MM + offset - DISTANCE_MM
+            out_by = 1000 / lens - (self.FLAT_MM + offset + beyond)      # mm the lens is focused beyond where this card is sharpest
+            deg = deg.replace(focus_error_mm=pose.dz_mm + out_by)
+            truth = {**truth, "sharpest_mm": beyond}
+        image, pose = photograph(card, deg, np.random.default_rng([self.seed, 2, self.count]), scale=self.scale, pose=pose, fine_blur=True)
+        truth = {**truth, "pose": pose, "capture": self.count, "seed": self.seed, "visit": visit, "lens_position": lens}
+        self.count += 1
+        return Frame(image, truth)
 
 
 # The real camera (Picamera2 on the Pi) is not here: ADR-0008's `Picamera2Camera` is software/service/pi_camera.py

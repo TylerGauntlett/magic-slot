@@ -306,6 +306,12 @@ def photo_s() -> float:
     return P.PHOTO_SETTLE_S + P.PHOTO_CAPTURE_S + P.IDENTIFY_S
 
 
+def camera_waits_s(again: bool, lens_moved: bool) -> float:
+    """What a picture takes beside `photo_s`, which has the first one of a visit in it: nothing, unless it is another one of the same card or
+    the lens was sent somewhere else for it (T-0608)."""
+    return (P.PICTURE_AGAIN_S if again else 0.0) + (P.LENS_MOVE_S if lens_moved else 0.0)
+
+
 def press_s(lim: Limits = LIMITS) -> float:
     """TRAY_RELEASE after its travel: push the latch release, wait, come back."""
     return lim.press_depth / lim.press_speed + lim.press_dwell + move_s(dz=lim.press_depth, lim=lim)

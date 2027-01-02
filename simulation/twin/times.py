@@ -158,6 +158,29 @@ def measure_s(wall: P.Wall) -> float:
     return twin.clock_s - mark
 
 
+def camera_calibration(wall: P.Wall = P.MVP_WALL, cards: int = 5, positions: int = 7) -> dict:
+    """"Calibrate the camera" (T-0547): the empty station, `cards` cards from the feed tray to the retrieved tray by way of the station, each
+    pictured at `positions` lens positions, and the empty station again at the focus found. Nothing is identified, so the identification
+    `goto_station` charges on every visit is taken off. `simulation/e2e/test_camera_calibration.py` holds it to the service's own job."""
+    twin, c, _ = machine(0, wall=wall)
+    twin.load(c.input, [f"cal-{i}" for i in range(cards)])
+    mark = snapshot(twin)
+    twin.goto_station()
+    twin.camera_waits(again=False, lens_moved=True)        # to where a card at this height is expected to be sharp
+    for i in range(cards):
+        c.intake(c.output)
+        if i:
+            twin.camera_waits(again=False, lens_moved=True)         # back from the card before's last position
+        for _ in range(positions - 1):
+            twin.camera_waits(again=True, lens_moved=True)
+    twin.goto_station()
+    twin.camera_waits(again=False, lens_moved=True)        # to the mean of the five
+    out = since(twin, mark)
+    visits = cards + 2
+    once = out["s"] - visits * P.IDENTIFY_S
+    return {"s": once, "sweep_s": out["by"]["focus"], "pictures": 2 + cards * positions}
+
+
 def clock(seconds: float) -> str:
     return f"{seconds / 60:.0f} min" if seconds < 5400 else f"{seconds / 3600:.1f} h"
 
@@ -250,11 +273,18 @@ def main() -> None:
         f"the cards are loaded in id order, so the work is done in another order. That difference is the planner's "
         f"tie-break, not the wall. All `[derived from assumed]`.\n")
 
+    r = camera_calibration()
+    out(f"\n## Calibrating the camera (T-0547, T-0608)\n\n"
+        f"Five cards, {r['pictures']} pictures: **{r['s']:.0f} s, about {r['s'] / 60:.0f} minutes**, of which {r['sweep_s']:.0f} s is the focus sweep's "
+        "further pictures and the lens's way. A sweep that has to look further than its seven positions adds "
+        f"{M.camera_waits_s(True, True):.1f} s a picture. `[derived from assumed]`\n")
+
     out("\n## The limits and waits behind these figures\n\n| Limit | Value (mm, s) | Evidence |\n| --- | --- | --- |\n")
     for name, tag in M.LIMIT_TAGS.items():
         out(f"| `{name}` | {getattr(M.LIMITS, name):g} | {tag} |\n")
     for name, tag in (("GRIP_DWELL_S", "[assumed] until B-001 measures the pump"), ("PHOTO_SETTLE_S", "[assumed] until B-002"),
-                      ("PHOTO_CAPTURE_S", "[assumed] until B-001"), ("IDENTIFY_S", "[assumed] ICD-06: 3 s mean or less on the Pi 4")):
+                      ("PHOTO_CAPTURE_S", "[assumed] until B-001"), ("IDENTIFY_S", "[assumed] ICD-06: 3 s mean or less on the Pi 4"),
+                      ("PICTURE_AGAIN_S", "[assumed] until B-001"), ("LENS_MOVE_S", "[assumed] until B-007")):
         out(f"| `params.{name}` | {getattr(P, name):g} | {tag} |\n")
 
 
