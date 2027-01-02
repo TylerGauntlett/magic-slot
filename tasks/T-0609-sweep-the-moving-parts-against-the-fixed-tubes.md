@@ -3,7 +3,7 @@ id: T-0609
 title: Put the fixed air tubes into the collision sweep as things that stand, so a moving part that meets one is red
 lane: demo
 phase: F1
-status: review
+status: done
 priority: 3
 model: opus
 depends_on: [T-0564]
