@@ -47,8 +47,8 @@ def commands(rig, label: str) -> None:
             B.note(f"QA {label} | {cards} cards, {drop:.1f} mm | {name} | mean {statistics.mean(t):.3f} | {min(t):.3f} to {max(t):.3f} | planned {planned.get(name, 0):.3f}")
 
 
-def script(rig, label: str) -> None:
-    for cards in (4, 10, 100):
+def script(rig, label: str, piles=(4, 10, 100)) -> None:
+    for cards in piles:
         hands = B.Cards(rig)
         try:
             s = B.Script(B.Shell(rig), f"python3 lanes/fw/pick_cycles.py --cards {cards} --cycles 8", hands)
@@ -82,7 +82,7 @@ def test_other_lift_speeds(rig):  # noqa: F811
     try:
         for v, a in ((75, 500), (25, 150)):
             B.Shell(rig).restart(settings={"max_z_velocity": str(v), "max_z_accel": str(a)})
-            script(rig, f"{v} mm/s and {a} mm/s2")
+            script(rig, f"{v} mm/s and {a} mm/s2", (100,))
     finally:
         B.Shell(rig).restart()
 

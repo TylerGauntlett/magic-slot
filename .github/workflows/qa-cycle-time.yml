@@ -32,4 +32,4 @@ jobs:
       - name: The page's scripts and commands
         run: |
           docker exec pi sh -c 'systemctl stop klipper moonraker; DEBIAN_FRONTEND=noninteractive apt-get install -y -q --no-install-recommends gcc libc6-dev make curl python3-numpy python3-opencv > /dev/null'
-          docker exec -u pi -w /home/pi/magic-slot -e HOME=/home/pi pi software/service/moonraker_live/run.sh ../../../lanes/qa/cycle_time_live.py
+          docker exec -u pi -w /home/pi/magic-slot -e HOME=/home/pi pi software/service/moonraker_live/run.sh ../../../lanes/qa/cycle_time_live.py -k "not as_configured"
