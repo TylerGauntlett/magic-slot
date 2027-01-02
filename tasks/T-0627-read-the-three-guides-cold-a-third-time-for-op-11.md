@@ -3,13 +3,13 @@ id: T-0627
 title: Read the three guides cold a third time for OP-11, once the bags and the meter's tips are in the text
 lane: qa
 phase: F1
-status: todo
+status: claimed
 priority: 2
 model: opus
 depends_on: [T-0616]
 needs: none
 outputs: [lanes/qa/findings/T-0627.md]
-claimed_by:
+claimed_by: R-20270102-1802-worker-T-0627
 ---
 
 ## Goal
