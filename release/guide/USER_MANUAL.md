@@ -427,7 +427,8 @@ When the machine needs a hand it stops, and a bar at the top of the app says so.
 question stands there as a prompt that names what happened and where. Answer it from the phone or the machine's screen.
 
 An answer that needs the covers on is refused while one is off. The app then says **A cover, a column joint or the end cap is still open.** Check
-that every lid and back cover is down, the end cap is on, and every column is pushed up against the one before, and answer again.
+that every lid and back cover is down, the end cap is on, and every column is pushed up against the one before, and answer again. If all
+are and the app still says so, do as "Every cover is on, and the app still says one is open" says, below.
 
 ### A card is stuck in a pocket
 <!-- source: ADR-0018 (top level through the lid, bottom level through the back cover; magnets; nothing moves with a cover off; not unplugged); docs/interfaces/ICD-04-service-api.md section 2b (jam: pushed_in, taken_out; one touch to check; a tray still out is refused); software/app/web/app.js, attn() and where() (the prompt names the cover the service chose, T-0497); ADR-0025 decision 4 -->
@@ -645,6 +646,85 @@ switches, the vacuum sensor and the machine's screen. Nobody has tried this reac
 The camera's cable and the vacuum sensor's own white plug are not in reach from there: they lie further in, under column 1.
 
 > OPEN: how column 1 is opened, for the camera's cable and the sensor's own plug → `docs` (proposed in finding T-0462)
+
+### Every cover is on, and the app still says one is open
+<!-- source: ICD-02 section 6 (the loop's order, "Topology": out leg through both sensors of each column, return leg straight through and by way of the board as W15; "Joint contact": outer pins out, middle pins back; "At the post's foot") and section 7 (what a person reaches); ASSEMBLY.md chapters 1, 2 and 6, whose checks measure the same pairs on the open bases; the plug and the sensors: chapters 13, 17 and 18 here; finding T-0617 -->
+
+Every cover has a sensor, and one long loop of wire runs through all of them and through every joint between two columns. If a wire, a contact
+or a sensor in it is broken, the machine believes that a cover is off and starts no move. You find the place by cutting the loop into short
+pieces at the plugs behind the columns and measuring each piece. Your cards stay where they are.
+
+> OPEN: nobody has done this on a built machine. What is measured, and between which points, follows from the wiring as drawn → `docs` (after the first build)
+
+**First, with the power on and no tool.** Open **More** › **Columns**. The line **Closed** says whether the loop is whole. Watch it while
+you do this, with your hands outside the machine, because it may start to move as soon as the line says **yes**:
+
+1. Press down each lid, one after the other, at the front and at the back. Press the top and the foot of each back cover.
+2. Push the end cap toward the lift tower, low down at its base.
+
+If the line changes to **yes** at one of them, that cover or joint sat loose. Lift that cover off, look for what holds it up, and set it down again. If the
+line stays at **no: it is open**, go on.
+
+**What you need:** a multimeter that beeps when its two tips touch, two sewing needles, two loose cover magnets (S-041; the pack has four more than
+a machine of three columns uses), polyimide tape (S-085), and the 2 mm hex key for the end cap. They are the tools and the spares from building the machine.
+
+**Make ready.**
+
+1. Pull both plugs of the machine out of the wall. A card on the cup drops: if you see it later, take it out and keep it until the machine runs again.
+2. Turn the machine until you reach its back. **From behind, the lift tower is at your right and the end cap at your left.** Leave every lid and the end cap on.
+3. Take off every back cover. Put a strip of tape with the column's number on each, because each fits its own column only. Look at its inside: three
+   magnets sit in a row at the top. If the **middle one** is missing, you have found the fault: go to the table "What to do with what you found", below.
+4. Look where the retriever stands. If it stands in front of a post, slide it to the middle of a column as point 3 of "A sensor's plug at the Pi" says, above. The
+   lift tower's lid stays on meanwhile. Do not slide the retriever again until every plug is back in its pocket: it would catch the wires.
+5. At the foot of each post, look at the small plug in its pocket. If its two halves stand apart, you have probably found the fault: push them together (step
+   13.7) and go to "Close it again", below.
+6. Take each plug out of its pocket and pull it apart, as step 14.4 says. Now a **socket** with two holes hangs from each post, and a **plug** with two pins
+   comes from each base.
+7. Set the multimeter to beep and hold its tips together: it beeps. Hold a needle to each tip to reach into a socket or a plug.
+
+**Measure each column, each joint and the end cap.** Press the needles on firmly, and try a silent place twice before you believe it. Write each result down.
+
+| Measure | How | It beeps | It stays silent |
+| --- | --- | --- | --- |
+| **A. Each column** | The column's lid is on. A needle in each of the two holes of its **socket**. Lay a loose magnet flat against the sensor of the back cover: it sits in a clip in the back of the top guide rail, in the middle of the column. Cover one half of the sensor, not its middle | The column's two sensors, their wires and its lid are good. Take the magnet away: the beep must stop. If it goes on, two wires touch, which is a fault too but not this one | Keep the magnet there, lift the lid off and lay the second magnet on the lid's sensor, in the small pocket on top of the front wall. **Beeps now:** the magnet in the lid is missing or loose. **Still silent:** a sensor, a wire or a solder joint of this column's post is broken |
+| **B. Each joint between two columns** | One needle on a pin of a column's **plug**, the other on a pin of the next column's plug. Try all four pairings | Exactly one pairing beeps: the joint and the wires to it are good on the way out | No pairing beeps: the contact between these two columns is open, or a wire to it is broken |
+| **C. The end cap** | Put the lids back on. Slide the end cap off as in step 12.2, and leave its lid on. In the side that stood against the last column sits a contact with six pins in a row: one needle on the first pin, the other on the third | The end cap is good | Lift its lid off and lay a loose magnet on the sensor under it. **Beeps now:** the magnet in that lid is missing or loose. **Still silent:** the end cap's sensor or one of its wires is broken |
+| **D. The last column's contact** | The end cap is still off. In the side of the last base, where the end cap stood, sits the other half of that contact: one needle on its first pin, the other on each pin of the last column's **plug** in turn | One of the two pins beeps: this contact is good | The contact half or its wire to the plug is broken |
+
+Slide the end cap on again until its latch clicks. Measure every column and joint, even after you found a fault: there may be two.
+
+**If all of these are good,** the fault is in the part that no hand reaches from outside: the lift tower's sensor, the joint between the lift tower
+and column 1, the wires that lead back along the floor, or their plug at the control board. First lift off the lift tower's lid and look at its underside: one magnet sits apart from
+the others, over the sensor at the tower's front. If it is missing, that is the fault. If it is there, put the lid back and do this:
+
+1. Push every plug together and lay it in its pocket, as in steps 13.7 and 13.8. Put the back covers on, all but column 2's.
+2. Open column 2: chapter 19, and chapter 20 up to step 20.4. Its base and its plug stay where they are.
+3. On the control board, find the socket marked `TH0`. The label on its cable says `W15 TH0-COVER`. Press the plug down. If it moved, it was loose, and you have
+   probably found the fault: go to chapter 21. If it sat firm, lift it straight out.
+4. Take the back covers of column 1 and of the last column off, and pull their two plugs apart again. If column 2 is the last, its plug is the second one.
+5. Hold one needle on a contact of the `W15` plug and the other on each pin of **column 1's** plug. Do the same with the plug's other contact.
+   One pairing must beep. If none does, the fault is **on the lift tower's side**.
+6. Do the same with the pins of the **last column's** plug. One pairing must beep, at the other contact of the `W15` plug. If none does, the fault is
+   **on the end cap's side**.
+7. Push the `W15` plug back into `TH0`, and both column plugs together and into their pockets. Close column 2 with chapter 21, which also starts the machine.
+
+**What to do with what you found.**
+
+| What you found | What to do |
+| --- | --- |
+| A plug's halves stood apart | Push them together and lay them in the pocket: steps 13.7 and 13.8 |
+| The magnet of a lid or of a back cover is missing or loose | Glue one in with one drop of instant adhesive gel (S-073), down to the bottom of its hole, as in step 18.12. This one may face either way. Let it set for ten minutes |
+| **A**, a column's post, and the column is one you added | Take it off from step 14.2 on, and after it chapter 15. The machine cannot empty it first while the loop is open, so its cards stay in its bins: carry them level. Solder the post's wires and sensors anew (chapter 17; the sensor is S-042), and put the column back (chapters 12 and 13). If another column stands between it and the end cap, that one comes off first. If you use the machine without the column meanwhile, answer **I will put it back** when it asks |
+| **A**, the post of column 1 or 2 | Do not solder inside the machine. `OPEN`: how a post of these two columns is taken out and its sensor changed → `docs` (after the first build) |
+| **B**, or a fault **on the end cap's side** with a good end cap | With the end cap on, push it toward the lift tower, low down at its base, so that the columns close up, and measure again. If it stays silent, the contact is dirty, does not stand level with its wall, or has lost a wire. If the column on the end cap's side of the joint is one you added, take that one off as above, wipe both halves with a dry cloth, and look at the joints of steps 16.8 to 16.10. `OPEN`: how columns 1 and 2 are parted → `docs` (after the first build) |
+| **C**, the end cap | It is off and in your hands. Solder the broken joint anew, or put in a new sensor (S-042), as chapter 1 of the assembly guide does |
+| **D**, the last column's contact | If you added that column, take it off as above and look at the joints of steps 16.8 to 16.10. If it is column 2: `OPEN`, as for **B** |
+| A fault **on the lift tower's side** | Push the columns together as for **B**, and measure again. If it stays silent: `OPEN`: how column 1 is taken from the lift tower, to reach its contact, its sensor and its wires → `docs` (after the first build) |
+| Every measurement is good, and the `W15` plug sat firm | A contact may only part now and then. Measure again while someone presses on the lids and the joints. `OPEN`: how to tell a dead input on the control board → `elec` (after the first build) |
+
+**Close it again.** Every plug is joined and lies in its pocket, with no wire in front of a post (steps 13.7 and 13.8). Every lid, its own back cover at each column, and the
+end cap are on, and no needle or loose magnet is left inside. Plug in the 24 V adapter and after it the Pi, and keep your hands out: the machine moves by itself once it has started.
+Under **More** › **Columns** the line **Closed** now says **yes**.
 
 ### A cover was lifted during a job
 <!-- source: docs/interfaces/ICD-04-service-api.md section 2b (cover_open: nothing_moved, cards_touched; every storage pocket holding cards is touched before it is trusted); ADR-0018 (a move in progress finishes, then everything holds); software/app/web/app.js, CHOICE and wall() -->
@@ -871,7 +951,7 @@ service turns each into one of these.
 
 Only the covers come off: the lids on top (one over each column, one over the lift tower, one over the end cap) and
 the back covers (one behind each column). Each is held by magnets and comes off by hand, with no tool. Everything
-else carries the machine and stays on, except when a plug at the control board is loose: then column 2 is opened, with both plugs out (chapters 19 to 21). While any cover is off the machine starts no move. Take a cover off only when
+else carries the machine and stays on, except when a plug at the control board is loose or the cover sensors' wires are broken: then column 2 is opened, with both plugs out (chapters 19 to 21). While any cover is off the machine starts no move. Take a cover off only when
 a prompt asks for it; a cover lifted during a job pauses the job and, once it is back, the machine asks whether any
 card was moved and touches the pockets before it trusts them again.
 
@@ -1197,7 +1277,7 @@ machine is still waiting: do not close the wall until step 13.10.
 - **Warning:** The machine starts to move by itself once the end cap is on. Take tools, the prop and your hands out first.
 - **Do:** From the right, slide the end cap along the table onto the new base's two pins until the latch clicks.
 - **Check:** The front is one straight line to the end, and the screen shows the wall closed.
-- **If not:** If the screen still says **The wall is open.**, check that every lid and back cover is down, the end cap is on, the plug of step 13.7 is pushed home, and every column is pushed up against the one before.
+- **If not:** If the screen still says **The wall is open.**, check that every lid and back cover is down, the end cap is on, the plug of step 13.7 is pushed home, and every column is pushed up against the one before. If all are, find the fault as chapter 8 says under "Every cover is on, and the app still says one is open".
 
 ### Step 13.11 · Wait until the machine has checked the new column
 
@@ -2172,7 +2252,7 @@ You put back what you took off, in the opposite order. Leave both plugs out unti
 - **Picture:** none needed
 - **Do:** Leave the machine alone until the word at the top right of the app is **Idle** or **Needs you**.
 - **Check:** The retriever has found home and run along the wall to count the columns. If a card was being moved when it stopped, the machine has looked for it, and may ask you about it under **Needs attention**. Answer that.
-- **If not:** If the word stays **Starting**, a cover, a column joint or the end cap is open: press each cover down. If it is **Stopped**, the prompt under **Needs attention** says why (chapter 8). If the machine says again that its controller does not answer, the fault is not the plug you taped: go to "If the controller still does not answer" below.
+- **If not:** If the word stays **Starting**, a cover, a column joint or the end cap is open: press each cover down. If that changes nothing, see "Every cover is on, and the app still says one is open" in chapter 8. If it is **Stopped**, the prompt under **Needs attention** says why (chapter 8). If the machine says again that its controller does not answer, the fault is not the plug you taped: go to "If the controller still does not answer" below.
 
 **Chapter check.** Home shows as many columns as before, and nothing waits under **Needs attention**.
 

@@ -216,7 +216,7 @@ when it did not. Do not go on past a failed check. Each chapter ends with a **Ch
 ## 0. Switches and light strips: solder their wires
 <!-- source: ADR-0019 decisions 2, 5, 6 and 11; ICD-02 sections 2, 3, 4 and 8 (W10 to W14, W21 to W23); Omron's D2F data sheet, Cat. No. B036-E1-08, pages 3 to 6; findings T-0378, T-0400; the light strips: ICD-02 section 8 (W09), ICD-06 section 1, cad/parts/photo_station.py LEAD_GAP, finding T-0478 -->
 
-Parts for this chapter: 8 switches and the 2 spare ones, 24 AWG wire, white LED strip, polyimide tape, wire labels. Tools: scissors, steel ruler, wire
+Parts for this chapter: 8 switches, 2 spare switches, 24 AWG wire, white LED strip, polyimide tape, wire labels. Tools: scissors, steel ruler, wire
 stripper, multimeter, calipers, fine marker, soldering iron and solder.
 
 Do this chapter first, at the bench. The eight switches are all of one kind, and all go into places where no iron reaches later.
@@ -578,8 +578,8 @@ beep. Do the same at the end cap base. A joint that fails is mended now, while t
 <!-- source: lanes/cad/findings/T-0187.md (the base joint: pins, snap latch, release hole; male at a base's right face); lanes/cad/findings/T-0183.md (the starter's bases bin_base_pi and bin_base_board); the home switch on its stem: findings T-0373, T-0379 (cad/parts/_xhome.py), ICD-01 section 6, ICD-02 section 7; the cover sensors' wires: findings T-0309, T-0573, ICD-02 section 6; pieces bin_tower_base, bin_base_pi, bin_base_board, bin_base, bin_cap_base -->
 
 Parts for this chapter: 1 lift tower base, 1 Pi base, 1 board base, 1 base, 1 end cap base, all with their
-wires and contacts from chapter 1; 1 switch, 2 screws M2 × 10, 2 nuts M2, polyimide tape, 2 cover magnets for the chapter check; thread locker and the five
-screws that take it (step 2.10).
+wires and contacts from chapter 1; 1 switch, 2 screws M2 × 10, 2 nuts M2, polyimide tape, 2 cover magnets for the chapter check; 1 small tube of thread
+locker and the five screws that take it (step 2.10).
 Tools: calipers, steel ruler, 1.5 mm hex key, scissors, multimeter, scrap cardboard, 2 mm hex key (only to part two bases).
 
 Every joint between two bases is the same. The piece on the left has two tapered pins and a small hooked arm, the
@@ -919,8 +919,8 @@ serves up to five times (step 2.10).
 ## 4. Inside the base: control board, Pi, pump and valve
 <!-- source: ICD-02 sections 7 and 8 (W16, W20); lanes/mech/base_layout.py (T-0089); findings T-0183, T-0311 (the two decks), T-0399, T-0412 (the tray's screws, the straps' grooves, the higher bosses), T-0427; T-0456 (the three saddles, the valve and the tee 6 mm further back), T-0558 (the tee's seat and its two ties); cad/parts/bin_shell.py "what stands in the bases": DECK_POSTS, DECK_RIBS, PI_HOLES, PI_STANDOFF, SENSOR_C, REG_BODY, TRAY_SCREWS, TRAY_BOSS, PUMP_FEET, STRAPS, tee_seat(), tee_ties(), STRAP_GROOVE, COIL_SADDLES; pieces bin_deck_pi, bin_deck_board, bin_board_tray -->
 
-Parts for this chapter: 1 control board, 1 board tray, 1 board deck, 1 valve, 1 pump, 1 tee, 1 Pi deck, 1 Raspberry Pi, 1 vacuum sensor
-with its cable, 1 regulator, 1 USB cable, 12 screws M3 × 8, 2 flat head screws #6-32, 6 screws M2.5 × 6, 4 rubber feet, 7 cable ties.
+Parts for this chapter: 1 control board, 1 board tray, 1 board deck, 1 valve, 1 pump, 1 tee, 1 Pi deck, 1 Raspberry Pi, 1 vacuum
+sensor, 1 sensor cable, 1 regulator, 1 USB cable, 12 screws M3 × 8, 2 flat head screws #6-32, 6 screws M2.5 × 6, 4 rubber feet, 7 cable ties.
 Tools: two Torx screwdrivers, a Phillips screwdriver no. 2, scissors.
 
 Two bases get their electronics now, while they are open from above: the **board base** the control board, the pump, the valve and the
@@ -1068,7 +1068,7 @@ empty, and so is the floor under both decks, but for the two loops of ties. Behi
 <!-- source: ADR-0019 decisions 1, 2, 3 and 8; ICD-02 sections 7 (jack, fuse holder, wire notches, floor wire lane) and 8 (W01; "Plus and minus at the board"); findings T-0183, T-0243, T-0378, T-0400; cad/parts/bin_shell.py JACK, JACK_BODY, FUSE, WIRE_NOTCH -->
 
 Parts for this chapter: 1 power jack, 1 fuse holder, 1 fuse, red and black 18 AWG wire, 1 lever connector, 1 wire label, 1
-24 V adapter with its mains cord. Tools: scissors, steel ruler, wire stripper, small flat screwdriver, multimeter, fine marker.
+24 V adapter, 1 mains cord. Tools: scissors, steel ruler, wire stripper, small flat screwdriver, multimeter, fine marker.
 
 The 24 V come in at the jack in the lift tower base's outer wall. The red wire goes through the fuse, both wires run along the
 floor to the control board in the board base. Nothing here is soldered. All three bases are still open from above.
@@ -1746,7 +1746,7 @@ Nothing shows yet that the firmware took: step 10.9 shows it.
 ## 10. The Pi's first start, and the USB cable
 <!-- source: release/firmware/README.md step 1 (Raspberry Pi OS Lite 64-bit written with Raspberry Pi Imager; user, Wi-Fi and SSH set in Imager); https://www.raspberrypi.com/documentation/setup/ (Imager's pages in order, the card's way round, five minutes to start), read 2026-12-23; finding T-0162 (why the list's image and not a downloaded one); lanes/elec/findings/T-0300.md "Firmware on the open bases" and its table's step 2.5 row (the lights); release/firmware/install.sh step "board" (the name under /dev/serial/by-id/); steps moved from SETUP.md chapter 2 by T-0461 -->
 
-Parts for this chapter: the microSD card from chapter 9, the 24 V adapter, the Pi's power supply, whose cord is in place since chapter 8, polyimide tape.
+Parts for this chapter: the microSD card from chapter 9, the 24 V adapter, the Pi's power supply (its cord is in place since chapter 8), polyimide tape.
 Tools: a computer with a microSD card reader, Raspberry Pi Imager and a command window, a clock or a phone, scissors.
 
 The Pi is the machine's computer. Its system is written onto the microSD card on your computer, together with your Wi-Fi's name and a
@@ -1905,7 +1905,7 @@ low on the mast, roll the cart gently back into the lift tower base. Both are pl
 
 Parts for this chapter: 1 beam root block, 2 pins 3 × 16, 1 gantry kit, 2 screws M3 × 16, 2 washers M3, 1 button head screw
 M4 × 10, 1 nut M4 (these three screws coated with thread locker in step 2.10), 1 reach motor mount, 2 countersunk screws M2.5 × 10, 2 thin nuts M2.5, 1 reach motor, 2
-socket head and 2 countersunk screws M2.5 × 6, 1 pulley, 2 flanged bearings, 1 shim ring, retaining compound. Tools: hex
+socket head screws M2.5 × 6, 2 countersunk screws M2.5 × 6, 1 pulley, 2 flanged bearings, 1 shim ring, retaining compound. Tools: hex
 keys 2, 2.5 and 3 mm, the key that fits the pulley's screws, small Phillips screwdriver, spanners 7 and 8 mm, hammer and
 scrap wood, calipers, drill with a 2.5 mm bit, M3 tap with the tap wrench, light oil, fine marker, steel ruler, knife.
 
@@ -2345,7 +2345,7 @@ the fitting: the air comes out at the cup. Both ends of the belt sit in the moun
 
 Parts for this chapter: the carriage from chapter 11, the beam from chapter 12, the head and the mount plate with its belt from chapter 13, 4
 thin nuts M3, 3 nuts M2, 8 screws M3 × 10, 2 washers M3, 4 screws M2 × 5, 3 screws M2 × 10, 2 flanged
-bearings, 1 shim ring, retaining compound, 1 plunger spring, the switch with the wires `W11` from chapter 0, 1 lift nut, 1 cable tie, polyimide tape, wire labels. Tools: steel
+bearings, 1 shim ring, retaining compound, 1 plunger spring, the switch with the wires `W11` from chapter 0, 1 lift nut, 1 cable tie, polyimide tape, 1 wire label. Tools: steel
 ruler, fine marker, calipers, scissors, hex keys 1.5 and 2.5 mm, multimeter, the 1.6 mm drill bit, a folded cloth, a phone with a tuner app that shows hertz (or a luggage scale, one small clamp
 and a strip of scrap wood), a Magic card you can spare and a sheet of printer paper.
 
@@ -2837,7 +2837,7 @@ and down once by hand: the cables in front of the small chain ride with it and r
 ## 17. The large cable chain; the cart's cables at the board; the run by hand
 <!-- source: ICD-02 sections 2, 4 and 8 (the track loop, W03 to W05, W11 to W14); ADR-0019 decisions 2, 3 and 5; findings T-0423, T-0424 (the order), T-0422, T-0445 (what is left at the ends of the travel); cad/parts/_loops.py, loop_arm.py, bin_shell.py LOOP_TIES; the spare length's coil: finding T-0456, bin_shell.py COIL_SADDLES, COIL_TIE, coil_box() -->
 
-Parts for this chapter: 18 cable ties, polyimide tape. Tools: small flat screwdriver, wire stripper, multimeter, scissors, 600 mm of printer filament.
+Parts for this chapter: 18 cable ties. Tools: small flat screwdriver, wire stripper, multimeter, scissors, polyimide tape, 600 mm of printer filament.
 
 The large chain is filled before it goes into the bases, because under the decks nobody reaches its crossbars.
 
@@ -2973,7 +2973,7 @@ regulator still have open connectors. Roll the cart into the lift tower base and
 ## 18. Home switch, screen and lift tower segment
 <!-- source: the home switch: findings T-0373 ("Setting it"), T-0379, T-0380, ICD-01 section 6; the screen: cad/parts/screen_frame.py (frame, slot, screws, cable_path()), findings T-0144, T-0197, ICD-02 sections 3, 5 and 8 (W18, W19); the power lead's way and its jumper wires: screen_lead() in lanes/elec/scripts/cable_runs.py, finding T-0618; its sockets: https://www.raspberrypi.com/quickstart/raspberry-pi-touch-display-2-5-and-7/, read 2027-01-01; the order: finding T-0613 -->
 
-Parts for this chapter: 1 screen with the power lead and 4 of the screws from its box, 1 screen frame, 1 long flat cable, 2 jumper wires of 300 mm with a pin at one end, 4 screws M3 × 8,
+Parts for this chapter: 1 screen, 1 power lead and 4 screws M2.5 from the screen's box, 1 screen frame, 1 long flat cable, 2 jumper wires of 300 mm with a pin at one end, 4 screws M3 × 8,
 1 lift tower segment, polyimide tape. Tools: 1.5 mm hex key, card strip, paper strip, steel ruler, small Phillips screwdriver, Torx screwdriver, scissors, a soft cloth.
 
 The lift tower gets its first segment before any bin stands. Until then the home switch is in reach from above, and so is the Pi, where the
@@ -3745,7 +3745,7 @@ bin moves when you press down on its back edge. All three trays are shut, their 
 ## 24. Cover sensors and their wires
 <!-- source: ADR-0019 (wiring and protection); ICD-02 section 8 (W01 to W23); the cover sensors: ICD-02 section 6 ("Reed leads and their joints", "Order at a joint frame"), lanes/elec/scripts/cable_runs.py, findings T-0289, T-0332; pieces bin_frame, bin_strut -->
 
-Parts for this chapter: from chapter 1, the 6 reed sensors that have no wires yet, the wires L, Link and R, and the 3 short plug leads with
+Parts for this chapter: from chapter 1, the 6 reed sensors that have no wires yet, the wires (L, Link and R), and the 3 short plug leads with
 their sockets; 3 joint frame rear pieces, 3 joint frame struts, 6 screws M2 × 5, polyimide tape, heat-shrink, 2 cover magnets
 for the chapter check. Tools: scissors, steel ruler, wire stripper, soldering iron and solder, 1.5 mm hex key, heat gun, multimeter.
 
@@ -3887,7 +3887,7 @@ reach it. One that beeps with no magnet has two joints touching.
 <!-- source: ADR-0027 sections 2 and 3 (the rail in column lengths on the joint frames' ribs); findings T-0252 (rail pieces, ribs, tower socket), T-0296 (the order: whole rail lowered at once; the 0.2 mm step and the 0.5 mm of room in the socket are design values, B-006 measures the step), T-0308 (the reed clips) and T-0332 (the frame in two pieces); ADR-0016 Amendment 2, B3 step 4; finding T-0147 "How it goes together" -->
 
 Parts for this chapter: 12 rail keepers with their magnets from chapter 19, glue, 2 top guide rail pieces (543 and 216 mm), 3 joint
-frames with their sensors from chapter 24, 3 reed clips, tape. Tools: steel ruler.
+frames with their lid sensors and 3 back sensors from chapter 24, 3 reed clips, tape. Tools: steel ruler.
 
 The top guide rail is two pieces, one for the first two columns and one for the third. They hang from the three joint
 frames: a rib under the plate of each frame's rear piece snaps into the rail's top slot, and the second frame's rib

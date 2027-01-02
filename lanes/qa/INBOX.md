@@ -2,8 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0504: `op3()` and `op4()` in `meta/order_point.py` read cad's manifest only, so 12 parts placed by `demo/components.json` alone, 11 of them boxes, never count; → see `lanes/demo/findings/T-0504.md`
-- from T-0505: B-007 and TH-V1 (b) now read 8.6, 12.1 and 11.4 N; → see `lanes/cad/findings/T-0505.md`
 - from T-0533: B-002's parts table calls S-024 "Unavailable" at its seller; → see `lanes/bom/findings/T-0533.md`
 - from T-0534: B-002 steps 1, 3 and 4, D to F and the part rows follow; → see `lanes/mech/findings/T-0534.md`
 - from T-0507: `thresholds.md` row TH-F14 says "about 10 min" for the 110 round trips; → see `lanes/sim/findings/T-0507.md`
@@ -62,3 +60,5 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0596: TH-T4 (typical 8 s, worst 12 s) is missed by the configured speeds alone; → see `lanes/fw/findings/T-0596.md`
 - from T-0599: B-003 has a strength test with its own pass mark (no crack, white line or lean, at most 0.10 mm shorter over the tips); → see `lanes/cad/findings/T-0599.md`
 - from T-0601: the second cold read (T-0616) finds that row; → see `lanes/fw/findings/T-0601.md`
+- from T-0615: the second cold read (T-0616) need not compare the lists again; → see `lanes/docs/findings/T-0615.md`
+- from T-0617: the second cold read (T-0616) has a new part to read, in chapter 8 of the user manual → see `lanes/docs/findings/T-0617.md`

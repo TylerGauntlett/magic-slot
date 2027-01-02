@@ -3,13 +3,13 @@ id: T-0615
 title: Have a check compare each chapter's parts list with the sum of its steps
 lane: docs
 phase: F1
-status: todo
+status: done
 priority: 2
 model: opus
 depends_on: [T-0614]
 needs: none
-outputs: [lanes/docs/findings/T-0615.md]
-claimed_by:
+outputs: [lanes/docs/parts_sums.py, lanes/docs/test_parts_sums.py, lanes/docs/check_guides.py, release/guide/ASSEMBLY.md, release/guide/STYLE.md, lanes/docs/findings/T-0615.md]
+claimed_by: R-20270102-0715-worker-T-0615
 ---
 
 ## Goal
@@ -23,10 +23,10 @@ T-0570 compared every assembly chapter's "Parts for this chapter" with the sum o
 
 ## Acceptance criteria
 
-- [ ] A test fails when a chapter's list and its steps differ in a count, with the chapter and the part named. A planted wrong count fails it. What it cannot read is listed in its output, not passed over.
-- [ ] Every difference it finds in the three guides is corrected here, or has a listed reason.
-- [ ] `guide pages`, `release checks` and `board` pass.
-- [ ] Finding with evidence tags, Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
+- [x] A test fails when a chapter's list and its steps differ in a count, with the chapter and the part named. A planted wrong count fails it. What it cannot read is listed in its output, not passed over.
+- [x] Every difference it finds in the three guides is corrected here, or has a listed reason.
+- [x] `guide pages`, `release checks` and `board` pass.
+- [x] Finding with evidence tags, Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
 
 ## Out of scope
 
