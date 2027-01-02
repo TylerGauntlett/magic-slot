@@ -2994,31 +2994,46 @@
   {
    "id": "w-pump",
    "bom_id": "S-007",
-   "name": "Pump leads (the pump's own)",
+   "name": "Pump: two of its own five wires, to the board's E0, 24 V",
    "lane": "elec",
    "category": "wiring",
    "kind": "wire",
    "diameter_mm": 3,
-   "size_tag": "[assumed]",
+   "size_tag": "[assumed] the pump's own Vm (red) and GND (black) wires (ICD-02 section 8, \"The pump's five wires\"), drawn as one round run; their gauge and length are read in B-002 step 1",
    "points_mm": [
     [
-     320,
-     60,
+     336.6,
+     10.2,
+     -54.5
+    ],
+    [
+     336.6,
+     6,
+     -52
+    ],
+    [
+     334,
+     6,
      -38
     ],
     [
-     300,
-     45,
-     -28
+     310,
+     7,
+     -31
     ],
     [
-     275,
-     14,
-     -30
+     282,
+     7,
+     -34
     ],
     [
      262.5,
-     11.5,
+     7,
+     -40
+    ],
+    [
+     262.5,
+     12.5,
      -40
     ]
    ],
@@ -3031,39 +3046,54 @@
    ],
    "carries": [],
    "fidelity": "concept",
-   "source": "demo/components.json (placed by T-0103 on judgement)",
-   "replaced_by": "T-0087",
-   "note": "ICD-02: E0 heater output."
+   "source": "demo/components.json (placed by T-0604 on judgement: from the front of the board's E0 terminal along base 2's front wall to the pump's motor end, ICD-02 section 7)",
+   "replaced_by": "B-002 steps 1 and 3 (the wires' length, and what the PWM wire is joined to)",
+   "note": "W06, 24 V. Two of the pump's five wires go to the board: Vm (red) to E0's plus, the right screw, and GND (black) to its minus, never the other way round. If they are short they are lengthened with 18 AWG through two WAGO 221-412s, not drawn. The other three are not drawn: FG (yellow) and NC (green) are joined to nothing, each end insulated by itself. What PWM (white) is joined to is not known yet: B-002 step 3 finds whether it stays open or goes to the pump's own GND or Vm wire; until then it is insulated by itself. Where the wires leave the pump's motor end is [assumed]."
   },
   {
    "id": "w-valve",
    "bom_id": "S-089",
-   "name": "Valve leads (the valve's own, 18 in)",
+   "name": "Valve: its own two leads, to the board's FAN0, 24 V",
    "lane": "elec",
    "category": "wiring",
    "kind": "wire",
    "diameter_mm": 3,
-   "size_tag": "[assumed]",
+   "size_tag": "[assumed] the valve's own two 26 AWG leads (ICD-02 section 8), drawn as one round run; the first 150 mm from the board are the FAN0 pigtail",
    "points_mm": [
     [
-     340,
-     75,
+     357.1,
+     13.3,
+     -51
+    ],
+    [
+     357.1,
+     13.3,
      -38
     ],
     [
-     338,
+     361,
+     30,
+     -22
+    ],
+    [
+     355,
+     68,
+     -9
+    ],
+    [
+     347,
      84,
-     -20
+     -5
     ],
     [
-     334,
+     340,
      98,
-     -12
+     -5
     ],
     [
-     330,
-     109,
-     -12
+     333,
+     110,
+     -11
     ],
     [
      326.1,
@@ -3080,9 +3110,9 @@
    ],
    "carries": [],
    "fidelity": "concept",
-   "source": "demo/components.json (placed by T-0103 on judgement)",
-   "replaced_by": "T-0087",
-   "note": "ICD-02: FAN0 output."
+   "source": "demo/components.json (placed by T-0604 on judgement: from the board's FAN0 socket up over the coil of motor cable and the sensor's air tube to the valve's lead block)",
+   "replaced_by": null,
+   "note": "W07, 24 V. A 26 AWG two-pin pigtail (150 mm) in the board's FAN0 socket, joined to the valve's own leads (457 mm) by two WAGO 221-412s, either way round. The run as drawn is about 135 mm, so most of that wire is spare; where the spare and the two connectors lie is not settled and not drawn."
   },
   {
    "id": "w-motor-coil",

@@ -3,13 +3,13 @@ id: T-0604
 title: Start the pump's and the valve's wires on the page at the board sockets they go into
 lane: demo
 phase: F1
-status: todo
+status: done
 priority: 3
 model: opus
 depends_on: [T-0560]
 needs: none
 outputs: [demo/components.json, demo/tests/test_components.py, lanes/demo/findings/T-0604.md]
-claimed_by:
+claimed_by: R-20270102-1031-worker-T-0604
 ---
 
 ## Goal
@@ -23,10 +23,10 @@ claimed_by:
 
 ## Acceptance criteria
 
-- [ ] Both runs start at their socket in the board's model, held by a test that fails for a start elsewhere, and pass through no part, deck or tube.
-- [ ] Label, note and wire ids agree with ICD-02 section 8. What is not known before B-002 (where the pump's third wire goes) is said, not drawn as settled.
-- [ ] No new conflict and no accepted exception; `demo` and `board` pass.
-- [ ] Finding with evidence tags, Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
+- [x] Both runs start at their socket in the board's model, held by a test that fails for a start elsewhere, and pass through no part, deck or tube.
+- [x] Label, note and wire ids agree with ICD-02 section 8. What is not known before B-002 (where the pump's third wire goes) is said, not drawn as settled.
+- [x] No new conflict and no accepted exception; `demo` and `board` pass.
+- [x] Finding with evidence tags, Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
 
 ## Out of scope
 
