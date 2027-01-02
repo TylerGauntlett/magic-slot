@@ -3,6 +3,8 @@
 Status: Proposed
 Reviewed by Tyler: no (ticked in `human/GATES.md`; nothing waits on it)
 
+> **Status note (R-20270102-0304-synthesizer, 2027-01-02, night UTC).** Merged from other lanes: T-0612 (cad), T-0580 (cad). **No headline changed.** One row joined the register: **S-093**, one spool of clear PETG for the five window panes, needed, machine; S-073's and S-086's texts name the panes. The one order is 111 lines, $1,812.47, needed $1,652.12, 32 sellers; its machine lines are 94, $1,585.71. The bench subset is 71 lines, $1,365.37, since six fastener rows serve B-002 stage 2 (T-0580); the totals row of this report said 65 lines and is corrected in this run. Six black spools reach while the first bin weighs at most 332 g (the slicer says 304). Next free bought id: S-094. T-0618 (elec, in review) may add a lead for the screen. Nothing ready, none invented (C-2781).
+
 > **Status note (R-20270101-1654-synthesizer, 2027-01-01, evening UTC).** Merged elsewhere: T-0600 (cad) added **S-092**, a pack of ten barb fittings SMC M-5AU-4, $6.70, an alternate B-002 decides on. **No headline changed.** O-003 is $1,787.48 for 110 lines at 32 sellers; the script's "needed" is $1,627.13, because it counts the four alternates ($53.85), so it rose by $6.70 (C-2736). The black spools cover the plan while the first storage bin weighs at most 345 g (T-0572, sliced). Nothing ready, none invented.
 
 > **Status note (R-20261231-0405-synthesizer, 2026-12-31, night UTC).** Merged: T-0565 (the note below). **No headline changed.** `human/REVIEW.md` section 3 now carries its totals: $1,780.78 for 109 lines at 32 sellers, needed $1,620.43, the machine's lines $1,560.72 for 93. From T-0573 (docs): S-076's and S-080's notes say where the ties and sleeves are used; from T-0528 (cad): the black spools are still six with P-005 on plate B7. Nothing queued; **this report can be read as it stands.** Next free: S-092, F-030.
@@ -328,7 +330,7 @@ The "bench subset" ($1,003.91, 54 lines) is a third thing: every line a bench pa
 | --- | --- |
 | Each register row has a price, link and stock note read on its stated date | Read on the seller's page through fetch agents or the `bom-prices` workflow; a price was kept only when it was read in the page (findings T-0022, T-0102) |
 | The CSV and the order page always match the register | `build_bom.py --check` in `.github/workflows/bom.yml` on every change to the register, the order pages or the assembly guide; tests in `lanes/bom/test_build_bom.py` |
-| The totals: machine $1,598.26, the one order $1,812.47 (needed $1,652.12: the script's "needed" counts the four alternates, S-092 among them), bench subset $1,347.37 (65 lines), add-on column $82.24 / $131.16 | `python3 lanes/bom/build_bom.py`, run after T-0612 on 2027-01-01 |
+| The totals: machine $1,598.26, the one order $1,812.47 (needed $1,652.12: the script's "needed" counts the four alternates, S-092 among them), bench subset $1,365.37 (71 lines, since T-0580), add-on column $82.24 / $131.16 | `python3 lanes/bom/build_bom.py`, run after T-0612 on 2027-01-01 |
 | Zoro has its lines in stock | **Not shown.** Its pages show no stock; the order page lists it under "Re-read before ordering" |
 | The fitting S-012 holds vacuum; the jack S-033 has a 2.5 mm pin | `[assumed]` from the listings; substitutes with stated ratings are in the rows |
 | Shipping of about $290 | `[assumed]`; seven sellers' free-shipping lines were read (T-0214), the rest appear only in the cart |

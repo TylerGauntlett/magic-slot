@@ -213,7 +213,7 @@ Figures live in the files named here; read the file, do not copy from this page.
   placeholder, held by a test (T-0472). **Bench:** B-006 has Parts B and C (TH-J2m to TH-J2r, T-0331); TH-P16 has two marks, 1.2 and 1.5 mm,
   held to `lanes/qa/held_card_hang.py`, and B-002 step 38 follows step 10 (T-0471). **Twin:** the camera reads nothing past
   `STATION_CARD_IN_VIEW_MM`, held to ICD-06 section 1's row "Card position" by `test_icd.py` (T-0335). **Parts:** S-088, a thread locker
-  that dries on the screw before it goes in (T-0350). **Guides:** assembly, the photo station is chapter 20 and the upper level 21, chapter
+  that dries on the screw before it goes in (T-0350). **Guides:** assembly, the photo station is chapter 20 and the upper level 21 (21 and 22 since T-0613), chapter
   18 opens with seven steps on the cable and the lights' wires (T-0476); user manual, 18 chapters, 16 to 18 make up an added column
   (T-0363); `SETUP.md` cold read, the tower's lid stays on and Klipper is restarted after the 24 V plug was out (T-0355). **Page:** the
   step "Two bins in" shows the prop P-011; `demo/grow.json` has `tools` (T-0334); about 0.08 MB left of 3 MB.
@@ -239,7 +239,7 @@ Figures live in the files named here; read the file, do not copy from this page.
   T-0489). **App:** `LOOK` in `app.js` has every fault cause of ICD-04 2c, held to the wireframes by `test_icd04_openapi.py` (T-0463).
   **ICD-03:** the wall is calibrated with cards stored, up to a full pocket (6 (b), `test_icd.py`; T-0405). **End-to-end:**
   `test_cancelled_lists.py` (T-0404), `test_stalled_track.py`, `stall_study.py` by hand (T-0420). **Guide:** both home switches are fitted
-  and set (assembly 0.4, 12.11, 12.12, 14.9 to 14.11, chapter 25; T-0419, T-0442). **Playground:** a pasted decklist (`VM.decklist`,
+  and set (assembly 0.4, 12.11, 12.12, 14.9 to 14.11, chapter 25 (26 since T-0613); T-0419, T-0442). **Playground:** a pasted decklist (`VM.decklist`,
   T-0438); the machine kept in the browser (`kept`, `restore`; T-0439).
 - **Settled by the 12 merges of 2026-12-28 (detail in each lane's newest RECORD status note):** **Interfaces:** ICD-04 and ICD-05 marked
   ready; `Job` carries `what`, `column`, `level`; the `service_…` tables are outside the freeze (ICD-05 section 5; T-0491). **Service:** an
@@ -343,3 +343,16 @@ Figures live in the files named here; read the file, do not copy from this page.
   (T-0581); ICD-02 and elec's report quote no price (`no_prices.py`, T-0543). **Pi memory:** 2 GB holds on the sum
   (`lanes/vision/findings/T-0544.md`); B-001 step 16 may be skipped. **Parts list:** 109 lines, 32 sellers, totals unchanged
   (S-077's text only).
+- **Settled by the 12 merges of 2027-01-01 evening and 2027-01-02 (detail in each lane's newest RECORD status note):**
+  **Guides:** `ASSEMBLY.md` has 28 chapters, 0 to 27: chapter 18 is the home switch, the screen and the lift tower segment, the
+  bins are 19, old 19 to 26 are 20 to 27 (table in `lanes/docs/findings/T-0613.md`; older bullets of this file name the old
+  numbers); the cold read of OP-11 is `lanes/qa/cold-read/OP-11-bb13b776991a.md`, not met (T-0570); a number beside another
+  guide's name is a link on the built pages (`demo/guide/build_guide.py`, `STYLE.md` rule 9, T-0590); the app's stop messages
+  name the manual's chapters 8 and 19 to 21, held by `NAMED` (T-0583). **Window panes:** clear PETG, printed, S-093, plate W28,
+  glued with S-073; `cad/sliced.json` records each piece's plastic (T-0612). **B-002's rig:** lip inserts P-006
+  (`cad/parts/_rig_lip.py`) in a slot of the test pocket P-005 (T-0579); bracket P-008 and column P-010
+  (`cad/parts/_rig_column.py`, plates B8, B9), the head on the machine's root block P-028 (T-0580); step 8b, 100 picks past the
+  machine's 0.5 mm lip, alone meets TH-P9 (T-0578). **B-006:** `gc` and `said`, steps 4.3, 4.10 and 4.12 run in `bench pages`
+  (T-0595). **Checks:** `board.py validate` fails on a left-over conflict marker (`meta/test_board.py`, T-0584); `lock.py
+  capacity` prints `CARD DATA` from `lanes/fw/index_pin.py` (T-0582); `no_prices.py` reads vision's report (`REPORTS`, T-0593).
+  **Parts list:** 111 lines, 32 sellers; register rows end at S-093; the bench subset is 71 lines.
