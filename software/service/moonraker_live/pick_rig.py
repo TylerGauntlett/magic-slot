@@ -1,6 +1,6 @@
 """What `human/bench/B-002-pick-rig.md` has a person type, taken out of the page and run (T-0546), and the commands of `B-006-base-joint.md` (T-0595).
 
-    run.sh pick_rig.py            (the workflow `bench pages`; about 27 min)
+    run.sh pick_rig.py            (the workflow `bench pages`; about 29 min)
 
 The same real Moonraker and Klipper on the same simulated board as `first_build.py`, on port 7125, but with the machine's three motor drivers
 (`board_tmcuart.c`), so that a current is set and HOME has the track motor's step count to compare.
