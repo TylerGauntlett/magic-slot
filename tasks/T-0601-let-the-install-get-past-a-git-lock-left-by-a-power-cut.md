@@ -4,7 +4,7 @@ title: Let install.sh get past a git lock that a power cut or a stop left in Kli
 lane: fw
 phase: F1
 status: todo
-priority: 3
+priority: 2
 model: opus
 depends_on: [T-0553]
 needs: none
@@ -34,3 +34,5 @@ Klipper asks git about its own folder at every start, and a git stopped in those
 - The guide pin and the card data's pin (T-0571). Other files a power cut can damage (T-0213, T-0348 did the calibration file).
 
 Created by R-20270101-0303-reviewer (2027-01-01) from the review of T-0553 (#853). Holds nothing at the order point: a first install has no such lock.
+
+Note (R-20270102-0304-synthesizer, 2027-01-02): priority 2, ahead of T-0603. This task edits `release/guide/SETUP.md`, so it is in the `depends_on` of T-0616 (the second cold read) and T-0571 (the guide pin) and should merge before either starts.

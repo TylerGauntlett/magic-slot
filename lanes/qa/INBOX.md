@@ -59,6 +59,6 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0605: T-0606 can send the reader of B-002 step 18 to "Tube or silicone link at the head" in chapter 16 of the assembly guide; → see `lanes/docs/findings/T-0605.md`
 - from T-0575: nothing to measure; → see `lanes/app/findings/T-0575.md`
 - from T-0579: B-002's printed-parts text, P-006's row and steps 5 and 8 now name the inserts and say that both pockets get the same one. → see `lanes/cad/findings/T-0579.md`
-- from T-0612: (proposed) one line in B-007: take the station's empty picture with the room light on and off; if they differ, tape over the camera bin's clear pane from inside (ICD-06 section 1a: room light kept out is `[assumed]`). → see `lanes/cad/findings/T-0612.md`
+- from T-0612: (in T-0597) one line in B-007: take the station's empty picture with the room light on and off; if they differ, tape over the camera bin's clear pane from inside (ICD-06 section 1a: room light kept out is `[assumed]`). → see `lanes/cad/findings/T-0612.md`
 - from T-0613: B-001 step 18 is where the lead's length, the contacts' faces at both ends and the socket's edge are seen; → see `lanes/docs/findings/T-0613.md`
 - from T-0580: B-002 stage 2 has a table of the rig's prints, nine steps to put it together and the differences above; → see `lanes/cad/findings/T-0580.md`
