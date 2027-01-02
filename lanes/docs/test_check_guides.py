@@ -414,7 +414,8 @@ def test_a_renamed_screen_or_button_is_found():
 # the app names for two things has both in its row (T-0583). When a renumbering turns this red, correct the app's text (and
 # software/app/test_app_in_browser.py, the wireframes and ICD-04, which have the same words) or the guide, and the row.
 NAMED = {
-    ("USER_MANUAL.md", "8"): {"half out of the tower": "half out of the lift tower", "plugs at the pi": "a sensor's plug at the pi"},
+    ("USER_MANUAL.md", "8"): {"half out of the tower": "half out of the lift tower", "plugs at the pi": "a sensor's plug at the pi",
+                            "a wire or a contact may be broken": "the app still says one is open"},
     ("USER_MANUAL.md", "10"): {"card data": "card data"},
     ("USER_MANUAL.md", "19"): {"under column 2": "opening column 2"},
     ("USER_MANUAL.md", "21"): {"under column 2": "closing column 2"},
@@ -493,7 +494,8 @@ def test_a_renumbered_guide_is_found():
     opened, closed = ["not about opening column 2: USER_MANUAL.md 19"] * 2, ["not about closing column 2: USER_MANUAL.md 21"] * 2
     assert sorted(manual(19, 1)) == closed + opened                # the two messages on the USB cable
     assert manual(20, 1) == closed                                 # a chapter put in between: 19 is right still, 21 is not
-    assert {"not about half out of the lift tower: USER_MANUAL.md 8", "not about a sensor's plug at the pi: USER_MANUAL.md 8"} <= set(manual(8, 1))
+    assert {"not about half out of the lift tower: USER_MANUAL.md 8", "not about a sensor's plug at the pi: USER_MANUAL.md 8",
+            "not about the app still says one is open: USER_MANUAL.md 8"} <= set(manual(8, 1))
     cut = guides["SETUP.md"].split("## 6. ")[0]
     assert number_gaps(source, {**guides, "SETUP.md": cut}) == ["no such chapter or step: SETUP.md 6"]
 
