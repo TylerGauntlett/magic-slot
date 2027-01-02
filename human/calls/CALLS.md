@@ -2833,3 +2833,6 @@ Smaller calls, each cheap to reverse; the finding named has the alternative and 
 | **C-2809** | Which git counts as at work (T-0601) | Any git running on the Pi, whatever folder it is in | Only one standing in that folder; a git told its folder by option would be missed | One function |
 | **C-2810** | How long it waits (T-0601) | 120 s, then it stops and leaves the lock | Longer, or for ever as with the card data's lock | One number, and "two minutes" in the README |
 | **C-2811** | When it looks (T-0601) | At every run, also when the version does not change, so a leftover goes before it matters | Only when the folder must move | Move one line |
+| **C-2812** | How a list's name finds its step's part (T-0615) | By its words, the way a reader does; where the script could not read an entry, the entry was reworded | Put the part number on every entry: exact, but each opening line gets twice as long | Rewrite 28 lines and one function |
+| **C-2813** | How hard a difference fails (T-0615) | An error at once, in draft too | A warning until the release | One line |
+| **C-2814** | Wire, tape, glue and labels (T-0615) | Stay without a number, compared by name | Give each a length or a count | A number per entry, measured at the first build |

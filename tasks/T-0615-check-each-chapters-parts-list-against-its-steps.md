@@ -3,7 +3,7 @@ id: T-0615
 title: Have a check compare each chapter's parts list with the sum of its steps
 lane: docs
 phase: F1
-status: review
+status: done
 priority: 2
 model: opus
 depends_on: [T-0614]
