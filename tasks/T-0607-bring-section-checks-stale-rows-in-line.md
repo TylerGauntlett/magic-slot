@@ -3,13 +3,13 @@ id: T-0607
 title: Bring section_check.py's stale rows in line: the air tube's length from cable_runs.py, and no `ok` beside "does NOT fit"
 lane: mech
 phase: F1
-status: todo
+status: claimed
 priority: 3
 model: opus
 depends_on: [T-0587, T-0592]
 needs: none
 outputs: [lanes/mech/section_check.py, lanes/mech/findings/T-0607.md]
-claimed_by:
+claimed_by: R-20270102-1031-worker-T-0607
 ---
 
 ## Goal
