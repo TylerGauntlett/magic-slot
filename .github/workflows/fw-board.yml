@@ -47,20 +47,6 @@ jobs:
         run: |
           . release/firmware/versions.env
           { echo "tag=$FIRMWARE_TAG"; echo "sha=$FIRMWARE_SHA256"; echo "klipper=$KLIPPER_REF"; } >> "$GITHUB_OUTPUT"
-      - name: PROOF, to be reverted - what apt is set to, and a stand-in that hangs on the first call of each kind
-        run: |
-          apt-config dump | grep -i 'retries\|timeout' || echo "no retries or timeout set"; cat /etc/apt/apt-mirrors.txt || true
-          cat > /tmp/standin <<'EOF'
-          #!/bin/bash
-          case "$*" in *update*) k=update;; *--download-only*) k=download;; *) k=unpack;; esac
-          case "$*" in *" -s "*) exec /usr/bin/apt-get "$@";; esac
-          if [ -e /tmp/always ] || [ ! -e /tmp/hung-$k ]; then
-            touch /tmp/hung-$k; echo "stand-in: hanging in $k"; [ $k != update ] || trap '' TERM   # one that does not even heed TERM
-            while :; do sleep 1; done
-          fi
-          exec /usr/bin/apt-get "$@"
-          EOF
-          sudo install -m 755 /tmp/standin /usr/local/sbin/apt-get; sudo which apt-get
       - name: Arm toolchain, at the versions in versions.env (the compiler's version is inside the firmware)
         run: |
           . release/firmware/versions.env
@@ -90,16 +76,6 @@ jobs:
           twice 90 "apt-get install, the download" apt-get install -y -qq --download-only "${pkgs[@]}"
           twice 90 "apt-get install, the unpacking" sh -c 'dpkg --configure -a && apt-get install -y -qq "$@"' sh "${pkgs[@]}"
           arm-none-eabi-gcc --version | head -1
-      - name: PROOF, to be reverted - the same step with a pin that is gone, then with a mirror that never answers
-        run: |
-          python3 - <<'EOF' > /tmp/step.sh
-          import yaml
-          print([x for x in yaml.safe_load(open(".github/workflows/fw-board.yml"))["jobs"]["build"]["steps"] if x.get("name", "").startswith("Arm toolchain")][0]["run"])
-          EOF
-          mkdir -p /tmp/w/release/firmware; sed 's/^ARM_GCC_DEB=.*/ARM_GCC_DEB=15:99.9-1/' release/firmware/versions.env > /tmp/w/release/firmware/versions.env
-          cd /tmp/w; SECONDS=0; rc=0; bash -e /tmp/step.sh || rc=$?; echo "PROOF: pin gone, exit $rc after $SECONDS s"; [ $rc = 1 ]
-          touch /tmp/always; SECONDS=0; rc=0; bash -e /tmp/step.sh || rc=$?; echo "PROOF: never answers, exit $rc after $SECONDS s"; [ $rc = 1 ]
-          sudo rm /usr/local/sbin/apt-get
       - name: Klipper host for batch mode (the simulator's setup)
         run: simulation/klipper/run.sh simulation/klipper/config/printer-batch.cfg simulation/klipper/smoke.gcode
       - name: Build firmware.bin, compare with versions.env, load the real board config
