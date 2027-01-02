@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0387: `MISSING_ON_A_PI` must stay one plain tuple of texts at the top of `software/service/hardware.py`; → see `lanes/qa/findings/T-0387.md`
 - from T-0389: two faults in the service: an extra card stays on the retrieved tray after a restart (**T-0402**), and one card read one high at filing is cataloged twice (**T-0403**) → see `lanes/sim/findings/T-0389.md`
 - from T-0396: the last adapter's task builds `cam = pi_camera.Picamera2Camera(settings)` and passes `camera=cam, camera_settings=cam.settings`. → see `lanes/vision/findings/T-0396.md`
 - from T-0301: the manual says to pull the Pi's plug to turn the machine off and on; → see `lanes/docs/findings/T-0301.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0548: a failed camera calibration can carry a new `message`, "3 of 5 cards are too dark at one end to show where they lie: use cards with a light text box"; → see `lanes/vision/findings/T-0548.md`
 - from T-0576: the sentences on the calibration's minutes in ICD-04 (2a, `calibration_lost`) and `STATE_MACHINE.md` are read by `release checks`; → see `lanes/qa/findings/T-0576.md`
 - from T-0596: the log's first line says how far a held card trips the switch from where it lies; → see `lanes/fw/findings/T-0596.md`
+- from T-0597: if B-007 step 3.8 finds a late lens, `LENS_S` in `software/service/pi_camera.py` goes up; → see `lanes/qa/findings/T-0597.md`
