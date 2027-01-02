@@ -3,7 +3,7 @@ id: T-0627
 title: Read the three guides cold a third time for OP-11, once the bags and the meter's tips are in the text
 lane: qa
 phase: F1
-status: claimed
+status: review
 priority: 2
 model: opus
 depends_on: [T-0616]
@@ -25,10 +25,10 @@ The second cold read (T-0616) found OP-11 not met: two household things were on 
 
 ## Acceptance criteria
 
-- [ ] `lanes/qa/cold-read/OP-11-<sha12>.md` is written by the procedure, and the finding says in one line whether OP-11 is met at that commit.
-- [ ] If it passes, nothing under `release/guide/` or `release/bom/` is changed in this pull request. If it does not, a one-sentence fault is corrected here and anything larger is a proposed task, and the finding says what reads the corrected text.
-- [ ] `release/MANIFEST.md`'s rows for the guides say what the read found, and `release checks` and `board` pass.
-- [ ] Finding with evidence tags, Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
+- [x] `lanes/qa/cold-read/OP-11-<sha12>.md` is written by the procedure, and the finding says in one line whether OP-11 is met at that commit.
+- [x] If it passes, nothing under `release/guide/` or `release/bom/` is changed in this pull request. If it does not, a one-sentence fault is corrected here and anything larger is a proposed task, and the finding says what reads the corrected text.
+- [x] `release/MANIFEST.md`'s rows for the guides say what the read found, and `release checks` and `board` pass.
+- [x] Finding with evidence tags, Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
 
 ## Out of scope
 
