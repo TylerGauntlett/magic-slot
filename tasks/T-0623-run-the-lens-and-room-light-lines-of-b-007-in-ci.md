@@ -3,13 +3,13 @@ id: T-0623
 title: Run the two pasted blocks of B-007 step 3.8 (the lens position, the room light) in CI, as they stand on the page
 lane: app
 phase: F1
-status: todo
+status: claimed
 priority: 3
 model: opus
 depends_on: [T-0597]
 needs: none
 outputs: [software/service/test_focus.py, .github/workflows/service.yml, lanes/app/findings/T-0623.md]
-claimed_by:
+claimed_by: R-20270102-1918-worker-T-0623
 ---
 
 ## Goal
