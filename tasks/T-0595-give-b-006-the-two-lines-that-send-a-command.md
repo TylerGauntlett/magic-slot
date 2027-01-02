@@ -3,13 +3,13 @@ id: T-0595
 title: Give B-006 the two lines that send Klipper a command and read its answer, and take "console" out
 lane: qa
 phase: F1
-status: todo
+status: done
 priority: 3
 model: opus
 depends_on: [T-0546]
 needs: none
 outputs: [human/bench/B-006-base-joint.md, software/service/moonraker_live/pick_rig.py, lanes/qa/findings/T-0595.md]
-claimed_by:
+claimed_by: R-20270101-2330-worker-T-0595
 ---
 
 ## Goal

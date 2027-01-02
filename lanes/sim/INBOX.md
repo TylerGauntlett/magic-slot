@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0366: `simulation/e2e/COVERAGE.md` regenerated; → see `lanes/app/findings/T-0366.md`
 - from T-0353: the twin's `HOME_NO_TRIGGER` and `HOME_STILL_TRIGGERED` name the switch `z` [assumed]; → see `lanes/app/findings/T-0353.md`
 - from T-0379: `simulation/blueprint/collide.py` (yours) changed: the stem is an obstacle of its own, cut off the tower base, and only the cart plate may touch it. → see `lanes/cad/findings/T-0379.md`
 - from T-0360: `POST /jobs` `retrieve` is no longer `Machine.retrieve` (`simulation/e2e/coverage.py` line 298 names it so); → see `lanes/app/findings/T-0360.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0558: the head's drawn underside, posts and cage did not move; → see `lanes/cad/findings/T-0558.md`
 - from T-0567: an entry in `KNOWN` (`simulation/blueprint/as_bought.py`) now keeps OP-6 not met until its task clears it. → see `lanes/sys/findings/T-0567.md`
 - from T-0569: in `stall_study.py` the rows "every 50" are no longer the service's own rule; → see `lanes/app/findings/T-0569.md`
+- from T-0595: `pick_rig.py` reads B-006's "Do:" and "Check:" bullets: a new command in a "Do:" there fails `bench pages` until the test has it. → see `lanes/qa/findings/T-0595.md`

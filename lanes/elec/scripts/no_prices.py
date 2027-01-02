@@ -1,17 +1,17 @@
 #!/usr/bin/env python3
-"""ICD-02 and elec's lane report quote no price, no stock count and no shop: `release/bom/bom.csv` alone does (T-0543).
+"""ICD-02 and the lane reports of elec and vision quote no price, no stock count and no shop: `release/bom/bom.csv` alone does (T-0543, T-0593).
 
-    python3 lanes/elec/scripts/no_prices.py              check both pages; print what decision 1's parts cost today
+    python3 lanes/elec/scripts/no_prices.py              check the three pages; print what each report's decision 1 costs today
     python3 lanes/elec/scripts/no_prices.py --self-test  also plant a price, a count, a shop and an unknown id, and require each to be named
 
 A price in a document nobody re-reads is wrong within weeks: ICD-02 still had S-051 at $7.95 with five in stock at one shop when
-the register bought it at $13.00 from another. So both pages name a part by its register id (`S-nnn`, `F-nnn`), and this check fails on
+the register bought it at $13.00 from another. So these pages name a part by its register id (`S-nnn`, `F-nnn`), and this check fails on
 
 * an amount of money, or words that count or judge stock;
 * the name of a shop in the register's `vendor` column, unless that shop's name is also the part's maker (BRANDS);
 * a register id that has no row.
 
-Not read: web addresses (a shop's page may be the source of a size), and in the report the dated status notes (lines that begin
+Not read: web addresses (a shop's page may be the source of a size), and in a report the dated status notes (lines that begin
 with `>`), which say what was true on their day. ICD-02 has no such exception: its change log is read too.
 Known limit: a shop the register does not buy from is not recognised by name, only by a price or a count beside it.
 """
@@ -19,11 +19,28 @@ import csv
 import re
 import sys
 from pathlib import Path
+from typing import NamedTuple
 
 ROOT = Path(__file__).resolve().parents[3]
 ICD = ROOT / "docs" / "interfaces" / "ICD-02-electrical.md"
-RECORD = ROOT / "lanes" / "elec" / "RECORD.md"
 REGISTER = ROOT / "release" / "bom" / "bom.csv"
+
+
+class Report(NamedTuple):
+    """A lane report: where decision 1 lists its register rows, and the cost past which it asks Tyler for a new look."""
+    path: str
+    rows: re.Pattern  # group 1: the text that holds the ids
+    where: str        # the same place in words, for the error
+    limit: float
+    allowed: str      # the report's own words for that limit: money, and not anybody's price
+
+
+REPORTS = (
+    Report("lanes/elec/RECORD.md", re.compile(r"^\| Job \| Part \| Register row \| Tag \|\n\| .*\n((?:\|.*\n)+)", re.M),
+           "table `| Job | Part | Register row | Tag |`", 240.0, "costing more than about $240 in total"),
+    Report("lanes/vision/RECORD.md", re.compile(r"^\| Register rows \|([^|]*)\|", re.M),
+           "table row `| Register rows | ... |`", 50.0, "A cost for camera and lights beyond about $50"),
+)
 
 MONEY = re.compile(r"[$£€]\s?\d|\b(?:USD|GBP|EUR|Rs)\s?\d|\b\d[\d.,]*\s?(?:USD|GBP|EUR|dollars|pounds|euros)\b|\bR\d+\.\d\d\b")
 STOCK = re.compile(r"\b(?:in|out of|active|no)[ -]stock\b|\bback ?order|\bstock of\b|\b\d[\d,]* (?:units? |pieces )?(?:left|available|(?:can|could) ship)\b", re.I)
@@ -31,9 +48,6 @@ ID = re.compile(r"\b[SF]-\d{3}\b")
 URL = re.compile(r"https?://[^\s\])|]+")
 # Shops in the register that also make, or put their own name on, parts these pages name
 BRANDS = {"Adafruit", "SparkFun", "StepperOnline", "igus", "Pololu"}
-# Money that is a limit and not anybody's price
-ALLOWED = ("costing more than about $240 in total",)
-REVIEW_ABOVE = 240.0
 
 
 def register():
@@ -46,14 +60,15 @@ def shops(rows):
     return sorted({re.sub(r"\s*\(.*", "", r["vendor"]).strip() for r in rows.values()} - BRANDS - {""})
 
 
-def problems(name, text, rows, skip_notes=False):
+def problems(name, text, rows, report=None):
+    """What `text` should have left to the register. A `report` may state its own limit, and its dated notes are not read."""
     shop = re.compile(r"\b(?:" + "|".join(map(re.escape, shops(rows))) + r")\b", re.I)
     out = []
     for n, line in enumerate(text.splitlines(), 1):
-        if skip_notes and line.startswith(">"):
-            continue
-        for limit in ALLOWED:
-            line = line.replace(limit, "")
+        if report:
+            if line.startswith(">"):
+                continue
+            line = line.replace(report.allowed, "")
         line = URL.sub("", line)
         for what, pattern in (("a price", MONEY), ("a stock note", STOCK), ("a shop", shop)):
             for m in pattern.finditer(line):
@@ -62,51 +77,61 @@ def problems(name, text, rows, skip_notes=False):
     return out
 
 
-def decision_1(text, rows):
-    """The register rows in the third column of the report's parts table, and what they add up to."""
-    table = re.search(r"^\| Job \| Part \| Register row \| Tag \|\n\| .*\n((?:\|.*\n)+)", text, re.M)
-    if not table:
-        raise SystemExit("no_prices: lanes/elec/RECORD.md has no table `| Job | Part | Register row | Tag |`")
-    ids = [i for row in table.group(1).splitlines() for i in ID.findall(row.split("|")[3])]
+def decision_1(report, text, rows):
+    """The register rows the report's decision 1 names, and what they add up to."""
+    found = report.rows.search(text)
+    if not found:
+        raise SystemExit(f"no_prices: {report.path} has no {report.where}")
+    listed = found.group(1)
+    if listed.startswith("|"):  # a whole table: its third column alone
+        listed = "\n".join(row.split("|")[3] for row in listed.splitlines())
+    ids = ID.findall(listed)
     if not ids:
-        raise SystemExit("no_prices: decision 1's table names no register row")
+        raise SystemExit(f"no_prices: {report.path}'s {report.where} names no register row")
     return ids, sum(float(rows[i]["line_total_usd"]) for i in ids if i in rows)
 
 
-def self_test(rows):
-    pages = (("ICD-02", ICD.read_text(encoding="utf-8"), False), ("RECORD", RECORD.read_text(encoding="utf-8"), True))
+def self_test(rows, pages):
     plants = ["$7.95", "£14", "R55.26 at 1", "13 USD", "5 in stock", "out of stock", "1,351 could ship", "4 left", "on back order", "S-999"]
     plants += shops(rows)
-    for name, text, notes in pages:
-        clean = problems(name, text, rows, notes)
+    note = "\n> **Status note.** $35.95, 5 in stock at Mouser\n"
+    for name, text, report in pages:
+        def count(added):
+            return len(problems(name, text + added, rows, report))
+
+        clean = count("")
         for plant in plants:
-            if len(problems(name, f"{text}\n| Joint contact | {plant} |\n", rows, notes)) <= len(clean):
+            if count(f"\n| Joint contact | {plant} |\n") <= clean:
                 raise SystemExit(f"no_prices --self-test: {plant!r} planted in {name} went unnoticed")
         for fine in ("the shortest stock length", "Klipper's stock config", "Adafruit 5467 (S-051)", "[verified: https://www.digikey.com/x, 2026-12-06]"):
-            if len(problems(name, f"{text}\n{fine}\n", rows, notes)) != len(clean):
+            if count(f"\n{fine}\n") != clean:
                 raise SystemExit(f"no_prices --self-test: {fine!r} in {name} was taken for a price, a count or a shop")
-    note = "\n> **Status note.** $35.95, 5 in stock at Mouser\n"
-    if len(problems("RECORD", pages[1][1] + note, rows, True)) != len(problems("RECORD", pages[1][1], rows, True)):
-        raise SystemExit("no_prices --self-test: a dated status note was read")
-    if len(problems("ICD-02", pages[0][1] + note, rows)) <= len(problems("ICD-02", pages[0][1], rows)):
-        raise SystemExit("no_prices --self-test: a quoted line in ICD-02 was skipped")
+        if report and count(note) != clean:
+            raise SystemExit(f"no_prices --self-test: a dated status note in {name} was read")
+        if not report and count(note) <= clean:
+            raise SystemExit(f"no_prices --self-test: a quoted line in {name} was skipped")
+        for other in REPORTS:  # each report's limit is its own: in any other page it is a price
+            if (count(f"\n{other.allowed}\n") == clean) != (other is report):
+                raise SystemExit(f"no_prices --self-test: {other.allowed!r} in {name} was judged wrongly")
     return len(plants) * len(pages)
 
 
 def main(argv):
     rows = register()
-    record = RECORD.read_text(encoding="utf-8")
-    bad = problems("docs/interfaces/ICD-02-electrical.md", ICD.read_text(encoding="utf-8"), rows)
-    bad += problems("lanes/elec/RECORD.md", record, rows, skip_notes=True)
+    pages = [(str(ICD.relative_to(ROOT)), ICD.read_text(encoding="utf-8"), None)]
+    pages += [(r.path, (ROOT / r.path).read_text(encoding="utf-8"), r) for r in REPORTS]
+    bad = [p for name, text, report in pages for p in problems(name, text, rows, report)]
     if bad:
         print("Prices, stock and shops belong in release/bom/bom.csv:\n  " + "\n  ".join(bad))
         return 1
-    print("no_prices: ICD-02 and elec's report quote no price, stock count or shop, and every register id they name has a row")
-    ids, total = decision_1(record, rows)
-    print(f"no_prices: decision 1's parts ({', '.join(ids)}) cost ${total:.2f} in the register today; "
-          f"the report's limit for a new look is ${REVIEW_ABOVE:.0f}: {'passed' if total > REVIEW_ABOVE else 'not passed'} (a note, never a failure)")
+    print("no_prices: ICD-02 and the reports of elec and vision quote no price, stock count or shop, and every register id they name has a row")
+    for name, text, report in pages:
+        if report:
+            ids, total = decision_1(report, text, rows)
+            print(f"no_prices: {name}: decision 1's parts ({', '.join(ids)}) cost ${total:.2f} in the register today; the report's limit "
+                  f"for a new look is ${report.limit:.0f}: {'passed' if total > report.limit else 'not passed'} (a note, never a failure)")
     if "--self-test" in argv:
-        print(f"no_prices --self-test: {self_test(rows)} planted prices, counts, shops and ids, every one caught")
+        print(f"no_prices --self-test: {self_test(rows, pages)} planted prices, counts, shops and ids, every one caught")
     return 0
 
 

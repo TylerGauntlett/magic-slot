@@ -243,3 +243,5 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0489: T-0420's proposed manual line ("a stuck card at a front tray that comes back: take a cover off and put it back") is not needed any more. → see `lanes/app/findings/T-0489.md`
 - from T-0425: the manual's step on emptying the retrieved tray may say that a card nobody asked for, if one came along, is listed under "No deck" → see `lanes/app/findings/T-0425.md`
 - from T-0431: the manual's open mark "A pocket the machine no longer trusts" can use ICD-04 2b's "When a card may be fed in again"; → see `lanes/app/findings/T-0431.md`
+- from T-0491: the job card and "What it has done" name the camera, the wall or the bin that is calibrated, and the column that is emptied → see `lanes/app/findings/T-0491.md`
+- from T-0497: `USER_MANUAL.md` steps 8.1 and the opening of "A card is loose inside" changed, no step renumbered; → see `lanes/app/findings/T-0497.md`

@@ -1,8 +1,8 @@
 name: bench pages
 # What the pick rig's page, B-002, has a person type at the Pi: its scripts and commands are taken out of the page and run against the real
 # Moonraker and Klipper as release/firmware/install.sh installs them on arm64 Debian 13, on the simulated board of `service moonraker`, here with
-# its motor drivers (T-0546, software/service/moonraker_live/pick_rig.py). A typo in one of them fails the job. Also the five commands of B-006
-# step 4.12. B-007's lines are in `service moonraker` (first_build.py). About 23 minutes: the moves take their real time.
+# its motor drivers (T-0546, software/service/moonraker_live/pick_rig.py). A typo in one of them fails the job. Also the commands of B-006
+# steps 4.3, 4.10 and 4.12 (T-0595). B-007's lines are in `service moonraker` (first_build.py). About 29 minutes: the moves take their real time.
 on:
   pull_request:
     paths: ["human/bench/B-002-pick-rig.md", "human/bench/B-006-base-joint.md", "software/service/moonraker_live/pick_rig.py", "software/service/moonraker_live/page.py", "software/service/moonraker_live/rig.py", "software/service/moonraker_live/run.sh", "software/service/moonraker_live/build_board.sh", "software/service/moonraker_live/board_gpio.c", "software/service/moonraker_live/board_tmcuart.c", "software/service/moonraker_live/stand_ins/**", "software/service/pi_inputs.py", "software/service/pi_camera.py", "software/service/motion.py", "simulation/twin/params.py", "simulation/twin/twin.py", "docs/interfaces/ICD-01-wall.json", "simulation/klipper/config/machine.cfg", "simulation/klipper/config/mcu-linux.cfg", "simulation/klipper/config/mcu-skr-mini-e3-v3.cfg", "release/firmware/install.sh", "release/firmware/versions.env", "release/firmware/pip-constraints-*.txt", ".github/workflows/bench-pages.yml"]
