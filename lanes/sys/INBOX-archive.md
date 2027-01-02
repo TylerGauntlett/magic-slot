@@ -152,3 +152,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0360: ICD-04 and ICD-05 changed before the freeze; → see `lanes/app/findings/T-0360.md`
 - from T-0376: ICD-04, on the G2 list, has section 2g; → see `lanes/app/findings/T-0376.md`
 - from T-0387: the order point runs ten workflows; → see `lanes/qa/findings/T-0387.md`
+- from T-0382: ICD-04 gained the item kind `reject_tray_not_empty` and ICD-05 a changed key in `service_tray_look`, both before the freeze. → see `lanes/app/findings/T-0382.md`
