@@ -1,0 +1,35 @@
+name: qa cycle time (temporary, T-0622)
+on:
+  push:
+    branches: [task/T-0622]
+    paths: [".github/workflows/qa-cycle-time.yml"]
+permissions:
+  contents: read
+jobs:
+  time:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: A clean Debian 13 arm64 machine with systemd running   # as service-moonraker makes it
+        run: |
+          docker build -q -t pi-trixie - <<'EOF'
+          FROM debian:trixie
+          RUN apt-get update -q && DEBIAN_FRONTEND=noninteractive apt-get install -y -q --no-install-recommends \
+                systemd systemd-sysv dbus sudo ca-certificates procps python3-pytest \
+              && useradd -m -s /bin/bash -G sudo pi && echo 'pi ALL=(ALL) NOPASSWD:ALL' > /etc/sudoers.d/pi
+          STOPSIGNAL SIGRTMIN+3
+          CMD ["/lib/systemd/systemd"]
+          EOF
+          docker run -d --name pi --privileged --cgroupns=host -v /sys/fs/cgroup:/sys/fs/cgroup:rw --tmpfs /run --tmpfs /run/lock pi-trixie
+          for _ in $(seq 60); do
+            case "$(docker exec pi systemctl is-system-running 2>/dev/null || true)" in running|degraded) break;; esac; sleep 1
+          done
+          docker cp "$GITHUB_WORKSPACE" pi:/home/pi/magic-slot
+          docker exec pi chown -R pi:pi /home/pi/magic-slot
+      - name: install.sh, as pi
+        run: docker exec -u pi -w /home/pi -e HOME=/home/pi pi magic-slot/release/firmware/install.sh
+      - name: The page's scripts and commands
+        run: |
+          docker exec pi sh -c 'systemctl stop klipper moonraker; DEBIAN_FRONTEND=noninteractive apt-get install -y -q --no-install-recommends gcc libc6-dev make curl python3-numpy python3-opencv > /dev/null'
+          docker exec -u pi -w /home/pi/magic-slot -e HOME=/home/pi pi software/service/moonraker_live/run.sh ../../../lanes/qa/cycle_time_live.py
