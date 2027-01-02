@@ -3,13 +3,13 @@ id: T-0615
 title: Have a check compare each chapter's parts list with the sum of its steps
 lane: docs
 phase: F1
-status: todo
+status: claimed
 priority: 2
 model: opus
 depends_on: [T-0614]
 needs: none
 outputs: [lanes/docs/findings/T-0615.md]
-claimed_by:
+claimed_by: R-20270102-0715-worker-T-0615
 ---
 
 ## Goal
