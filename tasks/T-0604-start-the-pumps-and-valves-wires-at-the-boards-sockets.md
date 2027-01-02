@@ -23,10 +23,10 @@ claimed_by: R-20270102-1031-worker-T-0604
 
 ## Acceptance criteria
 
-- [ ] Both runs start at their socket in the board's model, held by a test that fails for a start elsewhere, and pass through no part, deck or tube.
-- [ ] Label, note and wire ids agree with ICD-02 section 8. What is not known before B-002 (where the pump's third wire goes) is said, not drawn as settled.
-- [ ] No new conflict and no accepted exception; `demo` and `board` pass.
-- [ ] Finding with evidence tags, Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
+- [x] Both runs start at their socket in the board's model, held by a test that fails for a start elsewhere, and pass through no part, deck or tube.
+- [x] Label, note and wire ids agree with ICD-02 section 8. What is not known before B-002 (where the pump's third wire goes) is said, not drawn as settled.
+- [x] No new conflict and no accepted exception; `demo` and `board` pass.
+- [x] Finding with evidence tags, Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
 
 ## Out of scope
 
