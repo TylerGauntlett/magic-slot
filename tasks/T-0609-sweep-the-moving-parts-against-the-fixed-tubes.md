@@ -3,13 +3,13 @@ id: T-0609
 title: Put the fixed air tubes into the collision sweep as things that stand, so a moving part that meets one is red
 lane: demo
 phase: F1
-status: todo
+status: claimed
 priority: 3
 model: opus
 depends_on: [T-0564]
 needs: none
 outputs: [simulation/blueprint/collide.py, simulation/blueprint/test_tubes.py, lanes/demo/findings/T-0609.md]
-claimed_by:
+claimed_by: R-20270102-1346-worker-T-0609
 ---
 
 ## Goal
