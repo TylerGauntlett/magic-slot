@@ -3,7 +3,7 @@ id: T-0614
 title: Write the assembly steps that glue in the forty cover magnets and the five window panes
 lane: docs
 phase: F1
-status: review
+status: done
 priority: 2
 model: opus
 depends_on: [T-0612, T-0613]
