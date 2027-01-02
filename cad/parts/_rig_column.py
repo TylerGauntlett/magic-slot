@@ -8,7 +8,8 @@ coupler and switch, and two of the machine's own prints, the **root block (P-028
                M3 x 10 and nuts, stands against the column's front face, which squares it, and comes down to b in front with the carriage's own footprint:
                the head hangs from it by the plate's four carriage holes, as from the handle (P-007), and the plunger stops against it
   rig_foot     P-010: what the cart bridge (P-030) is in the machine: the column's socket, the lift motor's shelf, and a post for the mast loop's foot (P-035)
-  rig_deck     P-010: a table in front, its top where the bottom bins' underside is, less the shuttle's plate (P-009). It comes off for B-002 step 39 (c)
+  rig_deck     P-010: a table in front, its top where the bottom bins' underside is, less the shuttle's plate (P-009), with the slot that leads and stops the
+               shuttle (`_rig_shuttle.py`). It comes off for B-002 step 39 (c)
   rig_stop     P-010: the home switch's stop, its underside in the machine's ceiling plane, set down on the column's end
 
 Frame: retriever_envelope.py's cart frame: x from the column (+ toward the cap), y the bin frame, z 0 at the bottom bins' underside. The cup stands over
@@ -26,7 +27,7 @@ import sys
 from functools import lru_cache
 from pathlib import Path
 
-from build123d import Align, Axis, Cylinder, Plane, Polygon, Pos, Rot, extrude
+from build123d import Align, Axis, Cylinder, Plane, Polygon, Pos, Rot, chamfer, extrude
 
 _HERE = Path(__file__).resolve().parent
 for _p in (_HERE, _HERE.parent):
@@ -83,10 +84,15 @@ M3_CLEAR, M3_NUT = 3.4, (5.7, 2.0)          # as pick_head.py's pocket; 2 deep, 
 SHUTTLE_T = 4.0                             # the plate P-009 stands the pockets on
 DECK_TOP = -SHUTTLE_T                       # -4: then a pocket's underside is the bottom bins'
 DECK_X = 120.0                              # half its width: two pockets at the 72 mm pitch, moved by one pitch, reach 110.3 (T-0528)
-DECK_Y = (95.0, WALL_Y[0])
+DECK_Y = (76.0, WALL_Y[0])                   # its front 19 mm carry the slot (T-0619)
+DECK_LEG_Y = 95.0                           # the legs reach the table from here back; in front of it they end as brackets
 DECK_T, DECK_WALL = 3.0, 3.0
 DECK_LEGS = (-DECK_X, -45.0, 42.0, DECK_X - DECK_WALL)       # x their left sides
 DECK_WINDOW = ((113.0, 173.0), (-63.0, -12.0))               # y, z: cut out of each leg
+DECK_SLOT = ((-107.5, 107.5), (79.5, 89.0))  # x, y: the slot the shuttle's key runs in (_rig_shuttle.py, T-0619). Its ends are the two stops: as much longer than the key as the pockets stand apart
+DECK_SLOT_Z = -14.5                         # the legs under it are cut down to here, for the key
+DECK_BRACKET_Z = -24.0                      # where a leg's front part ends
+DECK_SLOT_EDGE = 0.5                        # mm broken off the slot's edge at the top, which is the first layer: squeezed wide, it would pinch the key [assumed]
 DECK_LIP = 15.0                             # mm the rear wall comes down all along; to the screws in two places
 
 # --- P-010, the stop -------------------------------------------------------------------------------------------------
@@ -155,7 +161,13 @@ def deck():
     s = box(-DECK_X, DECK_X, *DECK_Y, DECK_TOP - DECK_T, DECK_TOP)
     (wy, wz), top = DECK_WINDOW, DECK_TOP - DECK_T
     for x in DECK_LEGS:
-        s += box(x, x + DECK_WALL, *DECK_Y, TABLE, top + 0.01) - box(x - 1, x + DECK_WALL + 1, *wy, *wz)
+        s += box(x, x + DECK_WALL, DECK_LEG_Y, DECK_Y[1], TABLE, top + 0.01) - box(x - 1, x + DECK_WALL + 1, *wy, *wz)
+        s += box(x, x + DECK_WALL, DECK_Y[0], DECK_LEG_Y + 0.01, DECK_BRACKET_Z, top + 0.01)
+    (sx, sy), e = DECK_SLOT, DECK_SLOT_EDGE
+    s += box(-DECK_X, DECK_X, DECK_Y[0], sy[0], DECK_SLOT_Z, top + 0.01)                          # the slot's front edge, as a bar on the legs
+    s += box(-DECK_X, sx[0], *sy, DECK_SLOT_Z, top + 0.01) + box(sx[1], DECK_X, *sy, DECK_SLOT_Z, top + 0.01)      # the two stops
+    s -= box(*sx, *sy, DECK_SLOT_Z, DECK_TOP + 1)
+    s -= chamfer(box(sx[0] - e, sx[1] + e, sy[0] - e, sy[1] + e, DECK_TOP - e, DECK_TOP + e).faces().sort_by(Axis.Z)[0].edges(), e * 0.999)
     rear = (DECK_Y[1] - DECK_WALL, DECK_Y[1])
     s += box(-DECK_X, DECK_X, *rear, top - DECK_LIP, top + 0.01)
     for x, z in DECK_SCREWS:
@@ -282,7 +294,7 @@ def verify(parts=None, eps=1e-3):
         s = cyl_y(x, z, 3.0, DECK_Y[1] - DECK_WALL, DECK_Y[1] - DECK_WALL + 16.0)          # M3 x 16 (F-004), through to its tip
         assert common(s, ft) < eps and common(s, dk) < eps, "a screw of the deck runs into something"
     # 5. the lift from the lowest pick to past its home: clear of all of it, the pockets on the deck included
-    pocket = [box(x - 35.8, x + 35.8, CUP_Y - 48.5, CUP_Y + 48.5, 0.0, R.WALL_H) for x in (-72.0, 0.0, 72.0)]
+    pocket = [box(x - 35.8, x + 35.8, CUP_Y - 48.5, CUP_Y + 48.5, 0.0, R.WALL_H) for x in (-75.0, 0.0, 75.0)]     # where the shuttle puts them (_rig_shuttle.PITCH, which proves the rest)
     still = {"foot": ft, "deck": dk, "stop": st, "coupler": got["coupler"], "mast loop's foot": loop, **{f"pocket {k}": s for k, s in enumerate(pocket)}}
     top = CEILING - R.BAND                                                                    # 185: where the beam's band would meet the ceiling
     gaps = {}

@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0399: ICD-02 section 7 should say that the pump's two wires go either way round, by its maker; → see `lanes/docs/findings/T-0399.md`
 - from T-0406: ICD-02 section 4: track loop fixed end x 415 (was 425), fixed run's middle y 94.2, moving run's y 144, chain's mouth at X +60 under the arm; → see `lanes/cad/findings/T-0406.md`
 - from T-0408: the air tube's bend must stay in front of y 180, where the beam's two screw heads stand between its legs `[assumed]`; → see `lanes/cad/findings/T-0408.md`
 - from T-0412: ICD-02 now has the plug's way in, the wider notch and the camera cable's new lengths → see `lanes/cad/findings/T-0412.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0617: the manual leaves one `OPEN` to this lane: how to tell a dead `TH0` input on the control board → see `lanes/docs/findings/T-0617.md`
 - from T-0604: the valve's pigtail and leads have about 470 mm of spare wire as drawn, and no document says where it lies or whether the leads are cut → see `lanes/demo/findings/T-0604.md`
 - from T-0609: `bins_out.py` takes the five fixed tubes as things that stand, because it reads the sweep's obstacles; → see `lanes/demo/findings/T-0609.md`
+- from T-0610: `tubes.py` holds the fixed wires' ways, `cable_runs.py` their lengths; → see `lanes/demo/findings/T-0610.md`
