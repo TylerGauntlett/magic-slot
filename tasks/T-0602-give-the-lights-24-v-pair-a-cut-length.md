@@ -3,7 +3,7 @@ id: T-0602
 title: Give the lights' 24 V pair (W08) a cut length from its drawn way, so the guide can tell the builder where to cut
 lane: elec
 phase: F1
-status: claimed
+status: review
 priority: 3
 model: opus
 depends_on: [T-0560]
@@ -23,10 +23,10 @@ claimed_by: R-20270102-0324-worker-T-0602
 
 ## Acceptance criteria
 
-- [ ] `cable_runs.py` has a row for `W08` with its way, slack for putting the regulator in with its wires on, and the cut; the check fails when the cut no longer covers the way.
-- [ ] ICD-02 section 8 gives the cut (a value: one change-log line, ADR-0021), with its evidence tag.
-- [ ] The 18 AWG on the order (S-066 and S-067, two packs of 3 m each) is shown to cover all its runs with this one counted; no price is written in elec's files.
-- [ ] `elec cables`, `board` and what else starts pass. Finding with evidence tags, Impacts (docs: T-0414 writes the cut into its step), Proposed next tasks and Judgment calls (do not number calls yourself).
+- [x] `cable_runs.py` has a row for `W08` with its way, slack for putting the regulator in with its wires on, and the cut; the check fails when the cut no longer covers the way.
+- [x] ICD-02 section 8 gives the cut (a value: one change-log line, ADR-0021), with its evidence tag.
+- [x] The 18 AWG on the order (S-066 and S-067, two packs of 3 m each) is shown to cover all its runs with this one counted; no price is written in elec's files.
+- [x] `elec cables`, `board` and what else starts pass. Finding with evidence tags, Impacts (docs: T-0414 writes the cut into its step), Proposed next tasks and Judgment calls (do not number calls yourself).
 
 ## Out of scope
 

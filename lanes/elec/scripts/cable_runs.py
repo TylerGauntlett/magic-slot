@@ -27,6 +27,7 @@ frame, the lintel and the rail's slot are cad's (`bin_shell.py`); `channels()` c
 same polylines the lengths come from, and `channel_problems()` holds cad's width and ICD-02's to that count (T-0289).
 """
 import ast
+import csv
 import functools
 import json
 import math
@@ -659,6 +660,72 @@ def cut_lengths():
     return {n: (at13, to_cut(max(each[f][i][1] for f in ROUTE_FACTORS))) for i, (n, at13) in enumerate(each[1.3])}
 
 
+# --- the lights' 24 V pair, W08 (T-0602), and what the 18 AWG on the order has to cover -------------------------------
+# The blueprint draws the way (`w-lights-in`, T-0560): FAN1, the side-wall port, down to the floor wire lane, round to the regulator's left end.
+# It is read there when asked for, not at import: cad's tests import this script and do not start on demo/components.json.
+COMPONENTS = ROOT / "demo" / "components.json"
+BOM = ROOT / "release" / "bom" / "bom.csv"
+SKR = ROOT / "cad" / "bought" / "skr_mini_e3.py"
+PIGTAIL = 150.0 - 11.0               # the FAN1 pigtail (S-055), 22 mm bare folded in half to 11 (ADR-0019 decision 3)
+W09_CUT = 150.0                      # the regulator's output to the comb (ICD-02 section 8, T-0478)
+FUSE_PIECE = 100.0                   # red only: if the fuse holder's own lead is too short (ICD-02 section 8, "Fuse holder") [assumed]
+ROLL = {"red": "S-066", "black": "S-067"}
+
+
+def _drawn_entry(kind, name):
+    return next(e for e in json.loads(COMPONENTS.read_text())[kind] if e["id"] == name)
+
+
+def lights_way():
+    """[(x, y, z)] of W08 as the blueprint draws it, from the board's FAN1 to the regulator's input terminals."""
+    return [tuple(p) for p in _drawn_entry("paths", "w-lights-in")["points_mm"]]
+
+
+def lights_lift():
+    """mm the regulator rises from its seat until its underside is level with the base's rim (z 0), where its terminals can be
+    screwed: it goes in with W08 on it, and comes up again with W08 on it when W09 is joined (guide step 19.2)."""
+    reg = _drawn_entry("components", "regulator")
+    return reg["size_mm"][2] / 2 - reg["position_mm"][2]
+
+
+def lights_pair(way=None):
+    """{"line": mm along the drawn way, "way": the same counted square, as every run here, "lift": mm, "at13": mm of 18 AWG at x1.3, "cut": mm}.
+    The pigtail's reach is taken off; the lift is added once, after the routing factor, because it is not a matter of how the wire lies."""
+    way, lift = way or lights_way(), lights_lift()
+    need = {f: _path(way, f) + lift - PIGTAIL for f in ROUTE_FACTORS}
+    return {"line": sum(math.dist(a, b) for a, b in zip(way, way[1:])), "way": _path(way, 1.0), "lift": lift,
+            "at13": need[1.3], "cut": to_cut(max(need.values()))}
+
+
+def pump_piece():
+    """mm of each colour W06 takes if the pump's own leads had no length at all (B-002 step 1 reads it): E0's terminal to the pump's motor end,
+    20 mm up and down again over the board's parts [assumed]."""
+    x0, x1, y0, y1 = cad_value("GREEN", SKR)[1][2]
+    bx, by = cad_value("BOARD_AT")
+    px, py = cad_value("PUMP_AT")
+    e0, motor = (bx + (x0 + x1) / 2, by + (y0 + y1) / 2), (px, py - cad_value("PUMP_BODY")[1] / 2)
+    return to_cut((manhattan(e0, motor) + 2 * 20.0) * max(ROUTE_FACTORS))
+
+
+def power_wire():
+    """{"red" | "black": [(run, mm)]}: every piece cut from the 18 AWG. W07 takes none: the valve's own leads are 457 mm (ICD-02 section 8)."""
+    both = [("W01", cut_lengths()["24 V pair (W01)"][1]), ("W08", lights_pair()["cut"]), ("W09", W09_CUT), ("W06, at most", pump_piece())]
+    return {"red": both + [("fuse holder, if short", FUSE_PIECE)], "black": both}
+
+
+def power_wire_bought():
+    """{"red" | "black": (rolls, mm a roll)} by the register's own rows."""
+    rows = {r[0]: r for r in csv.reader(BOM.open(encoding="utf-8"))}
+    return {c: (int(rows[i][2]), 1000.0 * float(re.search(r"18 AWG, \w+, ([\d.]+) m\b", rows[i][1]).group(1))) for c, i in ROLL.items()}
+
+
+def power_wire_problems(bought=None):
+    """One line per colour whose pieces do not all come out of ONE roll: then no piece can fall on the end of a roll, and the second is the spare."""
+    bought = bought or power_wire_bought()
+    return [f"18 AWG {c}: {sum(mm for _, mm in runs):.0f} mm of pieces, {bought[c][0]} roll(s) of {bought[c][1]:.0f} mm on the order"
+            for c, runs in power_wire().items() if bought[c][0] < 1 or sum(mm for _, mm in runs) > bought[c][1]]
+
+
 def in_groove(name):
     """BL and BR (T-0400): the base's two wires on the plug's long lead. BL crosses the base from contact to contact, taped down."""
     return " base: " in name
@@ -777,6 +844,12 @@ def main():
         vals = [fixed_runs(f)[i][1] for f in ROUTE_FACTORS]
         buy = to_cut(max(vals))
         print(f"  {name:18s}" + "".join(f"  {v:6.0f}" for v in vals) + f"  {buy:6d} mm")
+    w08 = lights_pair()
+    print(f"Lights' 24 V pair W08 (T-0602), 18 AWG past the {PIGTAIL:.0f} mm the pigtail reaches: {w08['line']:.0f} mm along the drawn way, {w08['way']:.0f} counted square, "
+          f"+ {w08['lift']:.0f} to lift the regulator out: {w08['at13']:.0f} mm at x1.3, {w08['cut']} mm to cut (worst + 100 mm, to 50 mm up)")
+    for colour, pieces in power_wire().items():
+        rolls, each = power_wire_bought()[colour]
+        print(f"  18 AWG {colour}: " + " + ".join(f"{n} {mm:.0f}" for n, mm in pieces) + f" = {sum(mm for _, mm in pieces):.0f} mm; on the order {rolls} x {each:.0f} mm")
     print()
     at13, cut = tube_cut()
     print("Air tube at x1.3: " + " + ".join(f"{s} {mm:.0f}" for s, mm in tube_segments(1.3)))
@@ -809,7 +882,7 @@ def main():
         print(f"  {name:22s} {n} wires  needs {wide:.1f} mm  " + (f"drawn {drawn:.1f}" if drawn else "no width of its own in cad"))
     print("  solder joints: " + "; ".join(f"{who} {where}" for who, where in splice_places()))
     print(f"  plugs: {ncols_plugs(3)} at three columns; leads {POST_TAIL:.0f} mm on the post, {BASE_TAIL:.0f} mm on the base, of a {PLUG_CABLE:.0f} mm cable")
-    problems = channel_problems(ICD.read_text()) + plug_problems() + laid_problems() + way_problems() + lift_way_problems() + home_wire_problems() + head_problems()
+    problems = power_wire_problems() + channel_problems(ICD.read_text()) + plug_problems() + laid_problems() + way_problems() + lift_way_problems() + home_wire_problems() + head_problems()
     for p in problems:
         print("  WRONG: " + p)
     return 1 if problems else 0
