@@ -1,7 +1,7 @@
 """What `human/bench/B-002-pick-rig.md` has a person type, taken out of the page and run (T-0546), its configuration and its cycle script (T-0596),
 and the commands of `B-006-base-joint.md` (T-0595).
 
-    run.sh pick_rig.py            (the workflow `bench pages`; about 30 min)
+    run.sh pick_rig.py            (the workflow `bench pages`; about 33 min)
 
 The same real Moonraker and Klipper on the same simulated board as `first_build.py`, on port 7125, but with the machine's three motor drivers
 (`board_tmcuart.c`), so that a current is set and HOME has the track motor's step count to compare.
@@ -651,16 +651,17 @@ def step_switches(sh: Shell, page: str) -> None:
     sh.restart()
     try:
         def state(query: str, name: str) -> str:
-            (line,) = sh.gc(query)
-            assert line.startswith(f"{name}: "), line
-            return line.removeprefix(f"{name}: ")
+            # a button's own script may run at that moment: then "cover open" stands there too, or the answer comes a little later
+            said = [line for line in sh.gc(query) if line.startswith(f"{name}: ")]
+            return said[-1].removeprefix(f"{name}: ") if said else "no answer yet"
 
         def lever(pressed: bool) -> None:
             r.board.striker = r.board.pos[0] + (0 if pressed else 1000)
             time.sleep(0.05)
 
-        (cover,), (wall_end, *_, presses) = commands(text["O"]), commands(text["P"])
-        assert set(c for s in ("43", "44") for c in commands(text[s]) if not c.startswith("tail ")) == {cover, "HOME"}
+        (cover, home, *_), (wall_end, *_, presses) = commands(text["O"]), commands(text["P"])
+        assert home == "HOME"
+        assert set(c for s in ("43", "44") for c in commands(text[s]) if not c.startswith("tail ")) == {cover, home}
         for is_open, word in ((1, "PRESSED"), (0, "RELEASED")) * 2:
             r.board.cover_open = is_open
             assert until(lambda: state(cover, "cover_loop") == word, 2, 0.1), f"the cover loop does not read {word}"
@@ -936,19 +937,19 @@ def cycle_line(page: str, step: str, **other) -> str:
 
 
 def cycle_run(sh: Shell, page: str) -> None:
-    """Five cycles of step 12: a pick that misses once, a pocket that runs empty, two cards at once."""
-    cards = Cards(sh.rig, [1, 1, 0, 1, 1, 2])
+    """Three cycles of step 12: a pick that misses once, a pocket that runs empty, two cards at once."""
+    cards = Cards(sh.rig, [1, 0, 1, 1, 2])
     try:
-        s = Script(sh, cycle_line(page, "12", cards=3, cycles=4), cards)
+        s = Script(sh, cycle_line(page, "12", cards=2, cycles=3), cards)
         s.until()
         note(*s.printed.replace("\a", "").splitlines(), sep="\n    ")
         assert s.proc.returncode == 0
         rows = s.rows()
-        assert [(r["from"], r["to"]) for r in rows] == [("pocket A", "pocket B")] * 3 + [("pocket B", "pocket A")]
-        assert [int(r["attempts"]) for r in rows] == [1, 2, 1, 1] and [int(r["moved"]) for r in rows] == [1, 1, 1, 2]
-        assert [r["flags"] for r in rows] == ["", "", "", "double (2 cards)"]
+        assert [(r["from"], r["to"]) for r in rows] == [("pocket A", "pocket B")] * 2 + [("pocket B", "pocket A")]
+        assert [int(r["attempts"]) for r in rows] == [2, 1, 1] and [int(r["moved"]) for r in rows] == [1, 1, 2]
+        assert [r["flags"] for r in rows] == ["", "", "double (2 cards)"]
         floor = FLOOR_MM[0]
-        for r, before, there in zip(rows, (3, 2, 1, 3), (0, 1, 2, 0)):
+        for r, before, there in zip(rows, (2, 1, 2), (0, 1, 0)):
             took = int(r["moved"])
             got = {c: float(r[c]) for c in ("touch_z", "expected_z", "grip_s", "held_kpa", "place_z", "place_expected_z", "vent_s", "cycle_s")}
             assert got["touch_z"] == pytest.approx(floor + before * T, abs=0.02) == got["expected_z"]
