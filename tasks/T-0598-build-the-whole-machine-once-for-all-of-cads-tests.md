@@ -8,7 +8,7 @@ priority: 3
 model: opus
 depends_on: [T-0577]
 needs: none
-outputs: [cad/tests/conftest.py, lanes/cad/findings/T-0598.md]
+outputs: [cad/tests/conftest.py, cad/tests/test_assembly.py, cad/tests/test_bought.py, cad/tests/test_bought_rows.py, cad/tests/test_reach.py, cad/tests/test_units.py, cad/assembly.py, cad/build.py, cad/README.md, .github/workflows/cad.yml, lanes/cad/findings/T-0598.md]
 claimed_by: R-20270102-0314-worker-T-0598
 ---
 

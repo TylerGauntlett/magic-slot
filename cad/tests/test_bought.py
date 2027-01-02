@@ -13,9 +13,9 @@ import bought  # noqa: E402
 from bought import nema17, vslot2020  # noqa: E402
 
 
-@pytest.fixture(scope="module")
-def manifest():
-    return assembly.build()
+@pytest.fixture
+def manifest(machine):
+    return machine
 
 
 def _size(solid):
