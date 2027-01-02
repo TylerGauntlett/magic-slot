@@ -176,3 +176,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0423: with the 10 × 10 chain redrawn, `base_layout.py`'s loop room needs 0.8 mm more at the bend at home and `CHAIN_H` 17.4 (0.6 mm under the deck, where the row asks 1.0); → see `lanes/bom/findings/T-0423.md`
 - from T-0445: `CHAIN_H` in `base_layout.py` is 17.4 and held to cad's chain; → see `lanes/cad/findings/T-0445.md`
 - from T-0196: ICD-01's list before "ready to freeze" has only T-0247 left → see `lanes/sim/findings/T-0196.md`
+- from T-0197: ICD-01 section 5, "Travel height, stated once", still says cad's envelope has 43.115 and should take the twin's constants: it does now (one sentence to cut, with T-0247, which edits ICD-01). → see `lanes/cad/findings/T-0197.md`

@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0247: `.github/workflows/cad.yml` and `sim-klipper.yml` start on `lanes/mech/bin_placement.py` too, because `section_check.py` now runs it → see `lanes/mech/findings/T-0247.md`
 - from T-0250: the synthesizer can use `bookkeep.py since` and `human-input` again; → see `lanes/sys/findings/T-0250.md`
 - from T-0284: `docs/ARCHITECTURE.md`'s parts table says $1,310.84 for 89 rows; → see `lanes/bom/findings/T-0284.md`
 - from T-0457: the lock sweep runs about every 6 h, not every 30 min; → see `lanes/sys/findings/T-0457.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0609: `collide.json` has `tube_obstacle_ids` and `counts.tube_obstacles`; → see `lanes/demo/findings/T-0609.md`
 - from T-0610: `collide.json`'s `tubes` has two more fields, `wires` and `wires_not_checked`; → see `lanes/demo/findings/T-0610.md`
 - from T-0619: `human/REVIEW.md` says in three places that the shuttle is not drawn, and that the deck waits for it: both are over → see `lanes/cad/findings/T-0619.md`
+- from T-0621: OP-14's list of what stays unproven should give the vacuum head's parts as about $251, from the register, and not ADR-0023's $151.68 → see `lanes/sys/findings/T-0621.md`

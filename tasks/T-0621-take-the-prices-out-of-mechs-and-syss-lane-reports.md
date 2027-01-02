@@ -3,7 +3,7 @@ id: T-0621
 title: Take the prices out of mech's and sys's lane reports, and hold both to the register by the check that holds the others
 lane: sys
 phase: F1
-status: review
+status: done
 priority: 3
 model: opus
 depends_on: [T-0593]

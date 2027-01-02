@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0197: ICD-01 section 5, "Travel height, stated once", still says cad's envelope has 43.115 and should take the twin's constants: it does now (one sentence to cut, with T-0247, which edits ICD-01). → see `lanes/cad/findings/T-0197.md`
 - from T-0200: ICD-01 section 5's outside depth row says a shelf must hold 254 mm; → see `lanes/sys/findings/T-0200.md`
 - from T-0214: the idler bearings now have rubber seals, which drag a little more than shields `[assumed]`; → see `lanes/bom/findings/T-0214.md`
 - from T-0443: ICD-01 section 5's overhang of what rides the lift on the cap side is 74 mm now (the cable tab; → see `lanes/cad/findings/T-0443.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0578: the head is changed for TH-P9 only when no pair of posts passes with the machine's lip and the other lip fails as well → see `lanes/qa/findings/T-0578.md`
 - from T-0599: a change of the push, the corner factor or the pinion's width in `section_check.py` changes the weights on B-003 and turns `cad / build` red until the page follows → see `lanes/cad/findings/T-0599.md`
 - from T-0608: `peel_posts.py` and `lift_tolerance.py` start `sim camera` as well → see `lanes/sim/findings/T-0608.md`
+- from T-0621: a price, stock count, shop or unknown register id in the undated text of `lanes/mech/RECORD.md` turns `elec cables` red; → see `lanes/sys/findings/T-0621.md`

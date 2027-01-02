@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0423: F-003 is short by the beam's two rear screws (guide step 12.6): 11 used, not 9; → see `lanes/bom/findings/T-0423.md`
 - from T-0445: S-083's outside size now comes from igus's catalogue for its own radius, not from the R18 version's page; → see `lanes/cad/findings/T-0445.md`
 - from T-0197: S-056's description says "the route is 377 mm, T-0144"; → see `lanes/cad/findings/T-0197.md`
 - from T-0200: `lanes/bom/RECORD.md` gives the machine as $1,229.98 in its summary and under "What would need re-approval"; → see `lanes/sys/findings/T-0200.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0618: new row S-094 (next free is S-095); → see `lanes/elec/findings/T-0618.md`
 - from T-0602: the spare notes of S-066 and S-067 say "about 3 m" of runs; → see `lanes/elec/findings/T-0602.md`
 - from T-0619: 196 g more black PLA for the bench: 5.2 kg printed, 5.7 with a tenth for waste, still six spools, but they now reach only while the first bin weighs at most 320 g (332 before; → see `lanes/cad/findings/T-0619.md`
+- from T-0621: dropping a register row that mech's or sys's report names (S-005, S-007 to S-009, S-011 to S-014, S-016, S-031, S-042, S-049, S-050, S-089, S-090) turns `elec cables` red → see `lanes/sys/findings/T-0621.md`
