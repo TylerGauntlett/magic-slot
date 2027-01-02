@@ -3,13 +3,13 @@ id: T-0603
 title: Give fw-board's apt-get a time limit and a second try, so a package mirror that hangs does not cancel the order point's check
 lane: fw
 phase: F1
-status: todo
+status: claimed
 priority: 3
 model: opus
 depends_on: []
 needs: none
 outputs: [.github/workflows/fw-board.yml, lanes/fw/findings/T-0603.md]
-claimed_by:
+claimed_by: R-20270102-1031-worker-T-0603
 ---
 
 ## Goal
