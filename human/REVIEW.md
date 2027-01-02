@@ -382,11 +382,7 @@ is in [`human/calls/CALLS.md`](calls/CALLS.md).
 | **C-2787** | What lengthens it (T-0618) | Two single jumper wires, red and black, taped at the joint | A three-pin servo extension in one plug: fewer plugs to place, but its fit is not shown and its colours mislead | One register row, two guide steps |
 | **C-2788** | Two loose sockets on the Pi's pins, with the 5 V pin between them bare (T-0618) | Accepted, with a warning and a check in step 18.11 | A three-pin housing for the two sockets, one more part | A part of about $1 and half a step |
 | **C-2789** | Chapter 18 was full (T-0618) | Flat cable and lead go into the screen in one step | Renumber the chapter or split it | Renumber by script, before the first build |
-| **C-2790** | How the script knows the shuttle is in place (T-0596) | The person slides it and presses Enter | A switch at each stop, or a fixed pause | One function; a switch and a wire |
-| **C-2791** | What happens at a flagged double or drop (T-0596) | Written down and carried on; only a drop or three misses waits | Undo a double as the machine will | A few lines; the 500 cycles are to count doubles, not to cure them |
-| **C-2792** | When a card counts as let go (T-0596) | The line within 2 kPa of the air `[assumed]` | The 10 kPa of a held card, or a look at the card | One constant; the whole curve is not in the log |
-| **C-2793** | The rig's cover loop (T-0596) | The machine's own rule: nothing homes or cycles with TH0 open, so setup O's wire stays in | A rig that ignores it | One line in `rig.cfg` |
-| **C-2794** | Where the script lives (T-0596) | `lanes/fw/pick_cycles.py`, run from the repository's folder | Pasted from the page like `vac.py` | Move one file |
+| **C-2790 to C-2794** | How the pick rig's cycle script works: the person slides the shuttle, a flagged double is only written down, when a card counts as let go, the cover loop stays in, where the script lives (T-0596) | See [`CALLS.md`](calls/CALLS.md) | – | A few lines |
 | **C-2795** | The mark for the lens position (T-0597) | ±0.10 dioptres, as the task proposed, although B-001's figure is coarser: a miss costs about 10 minutes for a second calibration, and harm starts at about 0.16 | A wider mark (0.3) that a sound machine never misses, and that lets a harmful one pass; or always two calibrations | One number in B-007 and TH-F19 |
 | **C-2796** | Room light found: where the cover goes (T-0597) | Dark paper outside first, and left there; a dark pane from `cad` afterwards | Tape from inside, as the task says: the camera's bin is in column 1, and how column 1 is opened is not written yet | One sentence in step 3.8 |
 | **C-2797** | Room light's mark (T-0597) | Record only, 3 levels of 255 expected | A pass mark that stops the build, on a figure nobody has derived | A row in `thresholds.md` |
@@ -397,6 +393,9 @@ is in [`human/calls/CALLS.md`](calls/CALLS.md).
 | **C-2802** | Where the way comes from (T-0602) | The blueprint's own points | The same points copied into the script, or built from cad's seats | A few lines; copies go stale |
 | **C-2803** | When the wire on the order counts as enough (T-0602) | All of a colour's pieces come out of one roll, the second is the spare | Count both rolls together | One line in `power_wire_problems()` |
 | **C-2804** | `W06`'s piece (T-0602) | Counted as if the pump had no leads, 300 mm | Leave it out until B-002 step 1 reads them | One line |
+| **C-2805** | A tooth that holds the steady push but breaks at the worst blow's force (T-0599) | Ask for the coarser tooth before the order all the same | Keep the tooth, because the worst blow needs a jam as stiff as the motor's own shaft | None before the order: one row on B-003 |
+| **C-2806** | How many teeth are tried (T-0599) | Two copies, the worse one counts | One copy: half the filament and time, but one lucky print decides | Print one instead of two |
+| **C-2807** | How long the weights hang (T-0599) | 10 minutes and 1 minute | Hours, for a tooth that creeps: a jam's full push ends after 33 s | One line in steps 31 and 32 |
 
 <!-- calls:previous -->
 The run before: C-2738 to C-2781, in [`human/calls/CALLS.md`](calls/CALLS.md).

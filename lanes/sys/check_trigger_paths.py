@@ -85,7 +85,7 @@ ALLOWED = {
         "the same call: cut_lengths() does not open it (T-0456, traced)",
     **{("cad.yml", f): "cad/print_set.py takes build_bom.py's lists, PRINT_FILL and rows(), which open none of the pages its checks and "
                        "its order page read (T-0473, traced); `bom` holds those"
-       for f in ("human/bench/B-001-recognition-bench.md", "human/bench/B-002-pick-rig.md", "human/bench/B-003-tolerance-coupon.md",
+       for f in ("human/bench/B-001-recognition-bench.md", "human/bench/B-002-pick-rig.md",
                  "human/bench/B-004-measure-cards.md", "human/bench/B-005-shelf-joint.md", "human/bench/B-006-base-joint.md", "human/bench/B-007-first-build.md",
                  "human/orders/order-03-one-order.md", "release/guide/ASSEMBLY.md")},
     ("fw-board.yml", "simulation/klipper/facts.sh"):
