@@ -577,6 +577,121 @@ def test_a_light_wire_at_the_wrong_end_or_through_a_part_is_reported():
     assert any("comb" in p for p in broken("w-lights", lambda p: p.__setitem__(slice(2, 4), [[152.8, 40, -62]])))
 
 
+# ---- the runs to the board's outputs start at the sockets its model has (T-0604) ----
+
+OUTPUTS = {"w-pump": ("E0", "W06", "pump"), "w-valve": ("FAN0", "W07", "valve"), "w-lights-in": ("FAN1", "W08", None)}     # run: (socket, wire in
+#                                                          ICD-02 section 8, the part it ends at; W08's end is held by `light_runs_wrong()`)
+
+
+def on_the_board():
+    """{name: box} of the board's sockets, terminals and other tall things, machine frame, from the board's model. The names of the sockets are the
+    ones the model's own rows carry beside them, in their order."""
+    sys.path.insert(0, str(build.ROOT / "lanes" / "elec" / "scripts"))
+    import cable_runs as C
+    v = lambda name: C.cad_value(name, C.SKR)      # noqa: E731
+    bx, by = C.cad_value("BOARD_AT")
+    top = next(e for e in resolved()["components"] if e["id"] == "board")["position_mm"][2] - v("BOX_Z") / 2 + v("PCB_T")
+    text = C.SKR.read_text()
+    rows = text[text.index("\nWHITE = "):text.index("\nDARK = ")]
+    names = re.sub(r"the (five motor sockets)", "motor " * 5, " ".join(re.findall(r"#(.*)", rows))).split()
+    at = [(r, v(kind)[0]) for kind in ("WHITE", "GREEN") for r in v(kind)[1]]
+    assert len(names) == len(at), f"{len(at)} connectors, and the model names {names}"
+    at += [(r, v(kind)[0]) for kind in ("DARK", "FUSE", "HEATSINK") for r in v(kind)[-1]]
+    names = [f"{n} {i + 1}" if n == "motor" else n for i, n in enumerate(names)] + ["EXP1", "fuse", "heatsink"]
+    return {n: (bx + x0, bx + x1, by + y0, by + y1, top, top + high) for n, ((x0, x1, y0, y1), high) in zip(names, at, strict=True)}
+
+
+def board_runs_wrong(doc):
+    """One line per fault in how the wires of E0, FAN0 and FAN1 leave the board and, for the pump's and the valve's, in where they go: what stands in
+    base 2, the bin over it, the deck, and every other run that stands still, tubes too. The bases' own ribs are not here (finding T-0604)."""
+    doc, out = resolved(doc), []
+    runs, parts, board = {e["id"]: e for e in doc["paths"]}, {e["id"]: e for e in doc["components"]}, on_the_board()
+
+    def off(p, b):                                                    # mm from a point to a box, 0 inside it
+        return math.hypot(*(max(b[2 * k] - p[k], p[k] - b[2 * k + 1], 0.0) for k in range(3)))
+
+    def box(e):
+        half = build.extents(e)
+        return tuple(v for k in range(3) for v in (e["position_mm"][k] - half[k], e["position_mm"][k] + half[k]))
+
+    def cads(name):
+        b = CAD["instances"][name]["box"]
+        return tuple(v for k in range(3) for v in (b[k], b[k + 3]))
+
+    base = cads("base1")
+    beside = {f"board's {n}": b for n, b in board.items()}
+    pcb = box(parts["board"])
+    beside["board"] = (*pcb[:5], board["E0"][4])
+    beside |= {n: box(parts[n]) for n in ("pump", "valve", "valve-fitting-in", "valve-fitting-out", "tee")}
+    beside |= {"deck": cads("deck_board"), "tray": cads("board_tray"), "bin over it": cads("bin10"),
+               "base's front wall": (*base[:3], base[2] + build.P.ENCLOSURE_SHELL_MM, *base[4:])}
+    for rid, (socket, _, part) in OUTPUTS.items():
+        points, r = runs[rid]["points_mm"], runs[rid]["diameter_mm"] / 2
+        x0, x1, y0, y1, z0, z1 = board[socket]
+        x, y, z = points[0]
+        if socket == "E0":                                            # a screw terminal: its wires go in from the front, low
+            good = x0 + r <= x <= x1 - r and abs(y - y0) <= 0.5 and z0 + r <= z <= z1 - r and points[1][1] < y
+        else:                                                         # a plug-in socket, open at the top
+            good = x0 + r <= x <= x1 - r and y0 + r <= y <= y1 - r and z1 - 2.0 <= z <= z1 + 1.0 and points[1][2] > z
+        if not good:
+            out.append(f"{rid}: does not start at the board's {socket}")
+        if part is None:
+            continue
+        if off(points[-1], box(parts[part])) > 1.6:
+            out.append(f"{rid}: does not end at the {part}")
+        line = drawn_line(points, 12)
+        lo, hi = ([f(p[k] for p in line) for k in range(3)] for f in (min, max))
+        own = {f"board's {socket}": points[0], "board": points[0], part: points[-1]}       # what it touches, but only where it ends
+        for name, b in beside.items():
+            if any(off(p, b) < r and not (name in own and math.dist(p, own[name]) < 3.5) for p in line):
+                out.append(f"{rid}: passes through the {name}")
+        for other, e in runs.items():
+            still = [p for p in e["points_mm"] if isinstance(p, list)] if not (e["rides"] or e["tail"]) else []
+            if other != rid and len(still) > 1:
+                room = r + e["diameter_mm"] / 2
+                way = drawn_line(still + still[:1] * bool(e["closed"]), 8)
+                near = [q for leg in zip(way, way[1:]) if all(min(leg[0][k], leg[1][k]) - room < hi[k] and max(leg[0][k], leg[1][k]) + room > lo[k] for k in range(3))
+                        for q in leg]                                 # only the legs in the run's own box: the rest cannot touch it
+                if near and min(from_line(p, near[i:i + 2]) for i in range(0, len(near), 2) for p in line) < room:
+                    out.append(f"{rid}: passes through {other}")
+    return out
+
+
+def test_the_boards_wires_start_at_their_own_sockets():
+    """ICD-02 section 8: the pump (W06) at E0's screws, the valve (W07) at FAN0, the lights (W08) at FAN1 behind it."""
+    assert board_runs_wrong(DOC) == []
+    runs = {e["id"]: e for e in DOC["paths"]}
+    table = next((build.ROOT / "docs" / "interfaces").glob("ICD-02*")).read_text()
+    for rid, (socket, wire, _) in OUTPUTS.items():
+        assert f"| `{wire} {socket}` |" in table and runs[rid]["note"].startswith(wire) and socket in runs[rid]["name"], rid
+    note = runs["w-pump"]["note"]
+    assert all(w in note for w in ("Vm", "GND", "FG", "NC", "PWM", "not known yet", "B-002 step 3"))      # three of its five wires go to no socket
+
+
+def test_a_wire_at_another_socket_or_through_something_is_reported():
+    def broken(rid, change):
+        doc = copy.deepcopy(DOC)
+        change(next(e for e in doc["paths"] if e["id"] == rid)["points_mm"])
+        return board_runs_wrong(doc)
+    board = on_the_board()
+    for rid, (socket, *_) in OUTPUTS.items():                         # moved to each other connector of the board in turn, as it stands in its own
+        for name, b in board.items():
+            by = [b[k] - board[socket][k] for k in (0, 2)]
+            found = broken(rid, lambda p: [q.__setitem__(k, q[k] + by[k]) for q in p[:2] for k in (0, 1)])
+            assert (f"{rid}: does not start at the board's {socket}" in found) == (name != socket), (rid, name)
+    assert any("does not start" in p for p in broken("w-valve", lambda p: p.__setitem__(slice(0, 2), [[340, 75, -38]])))        # as T-0103 had them
+    assert any("does not start" in p for p in broken("w-pump", lambda p: p.__setitem__(slice(0, 2), [[320, 60, -38]])))
+    old = [[340, 75, -38], [338, 84, -20], [334, 98, -12], [330, 109, -12], [326.1, 111, -15.3]]
+    assert "w-valve: passes through w-motor-coil" in broken("w-valve", lambda p: p.__setitem__(slice(1, None), old))
+    for rid, k, point, what in (("w-valve", 5, [340, 98, -11], "t-tee-sensor"), ("w-valve", 5, [340, 98, 0], "the bin over it"),
+                                ("w-valve", 5, [340, 98, -40], "the deck"), ("w-valve", 2, [357.1, 24, -50], "the board's FAN1"),
+                                ("w-pump", 3, [310, 0.5, -31], "the base's front wall"), ("w-pump", 3, [310, 12, -40], "w-24v"),
+                                ("w-pump", 2, [320, 15, -50], "the board's HB"), ("w-pump", 5, [262.5, 30, -40], "the pump")):
+        assert f"{rid}: passes through {what}" in broken(rid, lambda p: p.__setitem__(k, point)), what
+    assert "w-valve: does not end at the valve" in broken("w-valve", lambda p: p.pop())
+    assert "w-pump: does not end at the pump" in broken("w-pump", lambda p: p.__delitem__(slice(5, None)))
+
+
 def test_an_envelope_cad_registers_as_a_placeholder_does_not_make_a_part_designed():
     """T-0134 judgment call: one place, one word. A part in a retriever envelope is designed only while the manifest's
     instance for that same room is designed."""

@@ -118,3 +118,5 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0345: T-0362 now has a guide `OPEN` waiting on it, for the free ends of all ten outer wires and the four straight ones. → see `lanes/docs/findings/T-0345.md`
 - from T-0373: ICD-02 section 2's X home row reads (X −77.5, Y 186, Z −20); → see `lanes/mech/findings/T-0373.md`
 - from T-0358: current comes down only if (c) reads over 5.8 kg → see `lanes/mech/findings/T-0358.md`
+- from T-0379: the X home pair leaves the groove between the legs, goes out under the head at z −26 to −19 and up behind it at x −83.5 to the lugs at (−79, 181.1, 0.25) (`_xhome.py` `WIRE_PATH`): about 10 mm more than straight up. → see `lanes/cad/findings/T-0379.md`
+- from T-0378: five things the guide cannot say: whether the switches' bare lugs get a sleeve or tape (two that touch read "never pressed", the unsafe way); → see `lanes/docs/findings/T-0378.md`

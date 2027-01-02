@@ -248,3 +248,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0456: step 17.10 (its `OPEN` closes): wind the three spare lengths together into one flat coil about 11 cm long and 12 mm thick, lay it on the three saddles along the board deck's front edge, behind the control board, and tie it at each: the tie… → see `lanes/cad/findings/T-0456.md`
 - from T-0458: `lanes/docs/RECORD.md` lines 84, 175 and 245 wait for tasks that are done (T-0079, T-0080, T-0262) → see `lanes/sys/findings/T-0458.md`
 - from T-0473: chapter 0's two `OPEN`s on the print plan can close: filament per piece (S-086 black, S-081 for `bin_shell_cam`, S-087 for the five PETG pieces), 39 plates, about 170 hours and 5.1 kg of black PLA in all, most pieces have no `P-` number an… → see `lanes/cad/findings/T-0473.md`
+- from T-0474: the builder leaves the camera's cable as it comes; → see `lanes/vision/findings/T-0474.md`
