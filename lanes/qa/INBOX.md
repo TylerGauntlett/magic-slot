@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0534: B-002 steps 1, 3 and 4, D to F and the part rows follow; → see `lanes/mech/findings/T-0534.md`
 - from T-0507: `thresholds.md` row TH-F14 says "about 10 min" for the 110 round trips; → see `lanes/sim/findings/T-0507.md`
 - from T-0508: B-001 rows A3 and A4 have a sentence more; → see `lanes/vision/findings/T-0508.md`
 - from T-0509: TH-J2s and B-006 step 4.11 are new; → see `lanes/mech/findings/T-0509.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0615: the second cold read (T-0616) need not compare the lists again; → see `lanes/docs/findings/T-0615.md`
 - from T-0617: the second cold read (T-0616) has a new part to read, in chapter 8 of the user manual → see `lanes/docs/findings/T-0617.md`
 - from T-0619: B-002 stage 2 has "The shuttle" (putting it together, sliding, which spacers for which shift) and "The tray's bay". → see `lanes/cad/findings/T-0619.md`
+- from T-0620: B-006 step 4.4 can be done. → see `lanes/fw/findings/T-0620.md`

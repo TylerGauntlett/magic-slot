@@ -3,13 +3,13 @@ id: T-0620
 title: Write the 1,000-pass script of B-006 step 4.4, and run a short version of it in the workflow bench pages
 lane: fw
 phase: F1
-status: todo
+status: done
 priority: 3
 model: opus
 depends_on: [T-0595, T-0596]
 needs: none
 outputs: [human/bench/B-006-base-joint.md, software/service/moonraker_live/pick_rig.py, .github/workflows/bench-pages.yml, lanes/fw/findings/T-0620.md]
-claimed_by:
+claimed_by: R-20270102-1802-worker-T-0620
 ---
 
 ## Goal

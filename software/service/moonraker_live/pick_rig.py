@@ -1,7 +1,7 @@
 """What `human/bench/B-002-pick-rig.md` has a person type, taken out of the page and run (T-0546), its configuration and its cycle script (T-0596),
-and the commands of `B-006-base-joint.md` (T-0595).
+and the commands of `B-006-base-joint.md` (T-0595), its 1,000-pass script `lanes/fw/joint_passes.py` too (T-0620).
 
-    run.sh pick_rig.py            (the workflow `bench pages`; about 33 min)
+    run.sh pick_rig.py            (the workflow `bench pages`, in two jobs: `-k "not b006"` and `-k b006`, so a test for B-006 has `b006` in its name)
 
 The same real Moonraker and Klipper on the same simulated board as `first_build.py`, on port 7125, but with the machine's three motor drivers
 (`board_tmcuart.c`), so that a current is set and HOME has the track motor's step count to compare.
@@ -37,6 +37,8 @@ import pytest
 HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE.parent), str(HERE), str(HERE.parents[2] / "lanes" / "fw")]
 
+import joint_passes  # noqa: E402
+import params as P  # noqa: E402
 import pi_inputs  # noqa: E402
 import pick_cycles  # noqa: E402
 from page import ANSWER, bullet, note, part  # noqa: E402
@@ -169,6 +171,10 @@ class Shell:
         assert not unknown, unknown
         return [line.removeprefix("// ") for line in said]
 
+    def rig_limits(self) -> dict:
+        got = self.run("curl -s 'http://127.0.0.1:7125/printer/objects/query?toolhead=max_velocity,max_accel'")
+        return json.loads(got)["result"]["status"]["toolhead"]
+
     def restart(self, command: str = "FIRMWARE_RESTART", settings: dict | None = None) -> None:
         """FIRMWARE_RESTART, with those `settings` of rig.cfg changed as the page has a person do it; all others as they were."""
         cfg = self.rig.folder / "config" / RIG_CFG
@@ -185,14 +191,14 @@ class Shell:
 
 
 class Trace:
-    """The lift while something runs: [(seconds, mm)], looked at every 2 ms."""
-    def __init__(self, rig: Rig):
-        self.rig, self.at, self._stop = rig, [], threading.Event()
+    """The lift (or another axis: 0 is the track) while something runs: [(seconds, mm)], looked at every 2 ms."""
+    def __init__(self, rig: Rig, axis: int = 2):
+        self.rig, self.axis, self.at, self._stop = rig, axis, [], threading.Event()
         self._thread = threading.Thread(target=self._run, daemon=True)
 
     def _run(self) -> None:
         while not self._stop.wait(0.002):
-            self.at.append((time.monotonic(), self.rig.board.pos[2] / PER_MM[2]))
+            self.at.append((time.monotonic(), self.rig.board.pos[self.axis] / PER_MM[self.axis]))
 
     def __enter__(self) -> "Trace":
         self._thread.start()
@@ -548,7 +554,7 @@ STEPS = {f.__name__.removeprefix("step_"): f for f in (step_L, step_M, step_N, s
 
 # ---- B-006, chapter 4 ------------------------------------------------------------------------------------------------------
 
-JOINT_SKIPPED = {"4.4": "the 1,000-pass script is not written (fw)"}
+JOINT_SKIPPED: dict[str, str] = {}
 TRAVEL = r"MEASURE_WALL travel ([\d.]+) mm: (\d) columns"
 
 
@@ -558,8 +564,8 @@ def joint_steps(page: str) -> dict[str, str]:
 
 
 def to_send(text: str) -> list[str]:
-    """The commands of a step's "Do:", in its order: words in capitals, misspelt ones too."""
-    return [c for c in codes(bullet(text, "Do:")) if re.fullmatch(r"[A-Z_]{4,}( \S+=\S+)*", c) and c != "OPEN"]
+    """The commands of a step's "Do:", in its order: words in capitals, misspelt ones too, and a script's line."""
+    return [c for c in codes(bullet(text, "Do:")) if re.fullmatch(r"[A-Z_]{4,}( \S+=\S+)*|python3 .*", c) and c != "OPEN"]
 
 
 def look_back(sh: Shell, text: str) -> list[str]:
@@ -639,7 +645,142 @@ def slip_on_purpose(sh: Shell, page: str) -> None:
     assert before in copied and after in copied and [line for line in copied if line.startswith(word)], copied
 
 
-JOINT_STEPS = {"4.3": five_counts, "4.10": plug_apart, "4.12": slip_on_purpose}
+class PassRun:
+    """Step 4.4's line, typed in the login's own folder, with a few passes in place of the thousand."""
+    def __init__(self, sh: Shell, page: str, passes: int = 4):
+        (line,) = to_send(part(page, "### Step 4.4"))
+        assert joint_passes.parse(line.split()[2:]).passes == 1000, line
+        line, n = re.subn(r"--passes 1000$", f"--passes {passes}", line)
+        assert n == 1, line
+        self.home = sh.rig.folder / "home"                          # where the script finds Moonraker's socket, as on the Pi
+        self.home.mkdir(exist_ok=True)
+        for name, there in (("magic-slot", ROOT), ("printer_data", sh.rig.folder)):
+            if not (self.home / name).exists():
+                (self.home / name).symlink_to(there)
+        self.log = self.home / f"passes-{time.monotonic_ns()}.txt"
+        self.proc = subprocess.Popen(["bash", "-c", f"exec {line} --log {self.log}"], cwd=self.home, text=True, stdout=subprocess.PIPE,
+                                     stderr=subprocess.STDOUT, env=bench_env(HOME=self.home))
+
+    def under_way(self) -> None:
+        """Until the cart is in the middle of a pass."""
+        assert until(lambda: self.log.exists() and " passes between " in self.log.read_text(), 120, 0.01), "no pass was begun"
+        time.sleep(1.3)
+
+    def end(self, seconds: float = 180) -> str:
+        printed, _ = self.proc.communicate(timeout=seconds)
+        note(*printed.splitlines(), sep="\n    ")
+        return printed
+
+
+def travels(printed: str) -> list[tuple[float, str]]:
+    return [(float(mm), n) for mm, n in re.findall("(?m)^" + TRAVEL, printed)]
+
+
+def joints_of(columns: int) -> list[float]:
+    """Where the cart stands when its pinion is on a joint of the rack, the end cap's last, mm."""
+    at = [x / 10 for x in range(0, 9000)]
+    return [next(x for x in at if P.rack_under_pinion(x) == n) for n in range(1, columns + 1)]
+
+
+def joint_run(sh: Shell, page: str) -> None:
+    board, passes = sh.rig.board, 4
+    sh.gc("HOME")
+    with Trace(sh.rig, 0) as seen:
+        run = PassRun(sh, page, passes)
+        printed = run.end()
+    assert run.proc.returncode == 0, printed[-600:]
+    (t1, n1), (t2, n2) = travels(printed)
+    assert n1 == n2 == "3" and abs(t2 - t1) <= 0.5
+    assert f"{passes} passes in " in printed and "no error, no slip" in printed and run.log.read_text() == printed
+    x = [mm for _, mm in seen.at]
+    for joint in joints_of(3):                                      # each pass once; each of the two MEASURE_WALLs there and back
+        crossed = sum((a < joint) != (b < joint) for a, b in zip(x, x[1:]))
+        assert crossed == passes + 4, f"the pinion went over the joint at {joint} mm {crossed} times"
+    assert seen.top_speed() == pytest.approx(200, abs=4)
+    assert sh.rig.mm[2] == TOP and not board.out[PUMP]
+    last = [line for line in sh.run("said 30").splitlines() if re.fullmatch("// " + TRAVEL, line)][-1]
+    assert last == f"// MEASURE_WALL travel {t2:.2f} mm: 3 columns"  # what the page has a person compare with step 4.3
+
+
+JOINT_STEPS = {"4.3": five_counts, "4.4": joint_run, "4.10": plug_apart, "4.12": slip_on_purpose}
+
+
+def passes_slip(sh: Shell) -> None:
+    """The track motor loses one pole pair in the middle of a pass: the least a stall can cost."""
+    run = PassRun(sh, JOINT)
+    run.under_way()
+    sh.rig.board.pos[0] -= 64
+    printed = run.end()
+    (t1, _), (t2, _) = travels(printed)
+    assert run.proc.returncode == 1 and "STOPPED: the track motor slipped" in printed and 1 <= t2 - t1 <= 2, printed
+
+
+def passes_cover(sh: Shell) -> None:
+    """A cover is lifted: the pass ends, and nothing moves after it."""
+    run = PassRun(sh, JOINT, 1000)
+    run.under_way()
+    try:
+        sh.rig.board.cover_open = 1
+        printed = run.end(20)
+        assert run.proc.returncode == 1 and "STOPPED: " in printed and "E_COVER_OPEN" in printed and "1 of 1000 passes made" in printed, printed
+        assert sh.rig.moving(0.5) == 0 and sh.rig.klipper_says()["state"] == "ready"
+    finally:
+        sh.rig.board.cover_open = 0
+        time.sleep(0.5)
+
+
+def passes_stopped(sh: Shell, how: int) -> None:
+    run = PassRun(sh, JOINT, 1000)
+    run.under_way()
+    assert sh.rig.moving(0.05)
+    run.proc.send_signal(how)
+    printed = run.end(20)
+    assert run.proc.returncode == 1 and "Stopped: the motors are off" in printed, printed
+    dead(sh.rig)
+    sh.restart()
+
+
+def passes_wrong_speed(sh: Shell) -> None:
+    """What step 3.4 of B-007 may have left set."""
+    sh.gc("SET_VELOCITY_LIMIT ACCEL=1500")
+    made = sh.rig.board.steps
+    printed = PassRun(sh, JOINT).end(20)
+    assert "1500.0 mm/s²" in printed and sh.rig.board.steps == made, printed
+    sh.gc(re.search(r"SET_VELOCITY_LIMIT VELOCITY=\d+ ACCEL=\d+", printed)[0])
+    assert joint_passes.ACCEL == sh.rig_limits()["max_accel"] and joint_passes.SPEED == sh.rig_limits()["max_velocity"]
+
+
+PASS_FAULTS = {"a slip": passes_slip, "a cover": passes_cover, "Ctrl-C": lambda sh: passes_stopped(sh, signal.SIGINT),
+               "the login goes": lambda sh: passes_stopped(sh, signal.SIGHUP), "another speed": passes_wrong_speed}
+
+
+class FastTrack:
+    """`MoonrakerMotion` without a machine, for a whole run of step 4.4: it slips once, in pass `slip_in`."""
+    state, wall_columns, track_slips = "ready", 3, 7                # 7: from earlier sessions
+
+    def __init__(self, slip_in: int | None):
+        self.pockets, self.slip_in, self.at, self.lost = joint_passes.moonraker.hardware.drawn_wall(3).pockets, slip_in, None, False
+        self.sent: list = []
+        self.moonraker = self
+
+    def ask(self, *_):
+        return {"status": {"toolhead": {"max_velocity": 200.0, "max_accel": 1000.0}}}
+
+    def home(self) -> None:
+        self.sent.append("HOME")
+        self.track_slips += self.lost
+        self.at, self.lost = None, False
+
+    def measure_wall(self) -> float:
+        self.sent.append("MEASURE_WALL")
+        self.at = None
+        return 654.0 + 1.5 * self.lost
+
+    def goto_pocket(self, n: int) -> None:
+        if self.at not in (None, n):
+            self.sent.append("pass")
+            self.lost |= self.sent.count("pass") == self.slip_in
+        self.at = n
 
 
 # ---- setup O and P, steps 43 (d) and 44: the switches, as the page has a person write them down ------------------------------
@@ -1109,6 +1250,22 @@ def test_b006_sends_a_command_as_b002_does():
     assert "console" not in JOINT.lower()
 
 
+@pytest.mark.parametrize("slip_in", [None, 1, 250, 300, 1000])
+def test_b006_a_whole_run_of_the_passes(slip_in):
+    """All 1,000 in a moment: a HOME after every hundred, MEASURE_WALL first and last, and it ends at the first HOME after a slip."""
+    track, said = FastTrack(slip_in), []
+    run = joint_passes.Passes(track, 1000, said.append)
+    if slip_in is None:
+        run.run()
+        assert said[-1].endswith("+0.00 mm from before them")
+    else:
+        with pytest.raises(joint_passes.Stopped, match="slipped in the last 100 of"):
+            run.run()
+    made = -(-(slip_in or 1000) // 100) * 100
+    hundreds = ["HOME", "MEASURE_WALL", *(["pass"] * 100 + ["HOME"]) * (made // 100)]
+    assert track.sent == (hundreds if made < 1000 else [*hundreds[:-1], "MEASURE_WALL", "HOME"]) and run.done == made
+
+
 @pytest.mark.parametrize("step", SAME_SCRIPT)
 def test_the_page_asks_the_cycle_script_for_what_the_step_says(step):
     args = pick_cycles.parse(cycle_line(PAGE, step).split()[2:])
@@ -1151,6 +1308,7 @@ TYPOS = {
 
 JOINT_TYPOS = {
     "a command nobody knows": ("4.3", "then `MEASURE_WALL` five times", "then `MEASURE_WAL` five times"),
+    "the script's name": ("4.4", "lanes/fw/joint_passes.py --passes", "lanes/fw/joint_pases.py --passes"),
     "the cover loop's name": ("4.10", "BUTTON=cover_loop", "BUTTON=cover_lop"),
     "the helper": ("4.10", "printer/gcode/script --data", "printer/gcode/scrpt --data"),
 }
@@ -1213,3 +1371,8 @@ def test_b006_step(machine, step):
 def test_a_typo_on_b006_is_found(machine, wrong):
     step, was, typo = JOINT_TYPOS[wrong]
     notices(machine, JOINT_STEPS[step], JOINT, was, typo)
+
+
+@pytest.mark.parametrize("fault", PASS_FAULTS, ids=ids)
+def test_the_passes_of_b006_end_safely(machine, fault):
+    PASS_FAULTS[fault](Shell(machine, JOINT))

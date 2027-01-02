@@ -402,6 +402,9 @@ is in [`human/calls/CALLS.md`](calls/CALLS.md).
 | **C-2841** | Where the tray's seat, pull, droop and switch are tried (steps 23 to 25, 31) (T-0619) | On a table: no motor takes part | On the lift, as the page had it: the whole tray does not go there | Text only |
 | **C-2842** | What steps 32 and 51 pick from (T-0619) | A drawn piece of the bin and a tray of its own with short runners, 104 g with the tunnels | Cut the runners off one of the machine's trays: 37 g less, but one tray to print again for the machine | None: the cut can still be made |
 | **C-2843** | The flat plate of steps 21 and 58 (T-0619) | The shuttle's own floor with paper on it | A plate laid in: one more thing to find | Text only |
+| **C-2844** | The sweep's own one-line OP-6 sentence, which would have said "nothing in this sweep stands against it" beside an owned misfit (T-0611) | It names the misfit and its task and says not met, as it does for an accepted exception | Leave the sentence alone, since the task asks only for the test and the comment | Two lines in `collide.op6()` |
+| **C-2845 to C-2846** | what sys's report says is lost if the suction cup fails on the bench: the parts by register id, no sum (T-0621) | See [`CALLS.md`](calls/CALLS.md) | – | One sentence each |
+| **C-2847 to C-2850** | B-006's 1,000-pass script: a pass is one way, a slip or a lost login ends the run, Ctrl-C stops the cart at once (T-0620) | See [`CALLS.md`](calls/CALLS.md) | – | A few lines each |
 
 <!-- calls:previous -->
 The run before: C-2782 to C-2826, in [`human/calls/CALLS.md`](calls/CALLS.md).

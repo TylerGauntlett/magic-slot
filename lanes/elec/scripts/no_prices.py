@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""ICD-02 and the lane reports of elec and vision quote no price, no stock count and no shop: `release/bom/bom.csv` alone does (T-0543, T-0593).
+"""ICD-02 and the lane reports of elec, vision, mech and sys quote no price, stock count or shop: `release/bom/bom.csv` alone does (T-0543, T-0593, T-0621).
 
-    python3 lanes/elec/scripts/no_prices.py              check the three pages; print what each report's decision 1 costs today
+    python3 lanes/elec/scripts/no_prices.py              check the pages; print what decision 1 costs today where a report sets itself a limit
     python3 lanes/elec/scripts/no_prices.py --self-test  also plant a price, a count, a shop and an unknown id, and require each to be named
 
 A price in a document nobody re-reads is wrong within weeks: ICD-02 still had S-051 at $7.95 with five in stock at one shop when
@@ -27,12 +27,12 @@ REGISTER = ROOT / "release" / "bom" / "bom.csv"
 
 
 class Report(NamedTuple):
-    """A lane report: where decision 1 lists its register rows, and the cost past which it asks Tyler for a new look."""
+    """A lane report. The other fields are for one that sets itself a cost past which it asks Tyler for a new look; the rest give the path alone."""
     path: str
-    rows: re.Pattern  # group 1: the text that holds the ids
-    where: str        # the same place in words, for the error
-    limit: float
-    allowed: str      # the report's own words for that limit: money, and not anybody's price
+    rows: re.Pattern | None = None  # where decision 1 lists its register rows; group 1: the text that holds the ids
+    where: str = ""                 # the same place in words, for the error
+    limit: float = 0.0
+    allowed: str = ""               # the report's own words for that limit: money, and not anybody's price
 
 
 REPORTS = (
@@ -40,10 +40,12 @@ REPORTS = (
            "table `| Job | Part | Register row | Tag |`", 240.0, "costing more than about $240 in total"),
     Report("lanes/vision/RECORD.md", re.compile(r"^\| Register rows \|([^|]*)\|", re.M),
            "table row `| Register rows | ... |`", 50.0, "A cost for camera and lights beyond about $50"),
+    Report("lanes/mech/RECORD.md"),
+    Report("lanes/sys/RECORD.md"),
 )
 
 MONEY = re.compile(r"[$£€]\s?\d|\b(?:USD|GBP|EUR|Rs)\s?\d|\b\d[\d.,]*\s?(?:USD|GBP|EUR|dollars|pounds|euros)\b|\bR\d+\.\d\d\b")
-STOCK = re.compile(r"\b(?:in|out of|active|no)[ -]stock\b|\bback ?order|\bstock of\b|\b\d[\d,]* (?:units? |pieces )?(?:left|available|(?:can|could) ship)\b", re.I)
+STOCK = re.compile(r"\b(?:in|out of|active|no)[ -]stock\b|\bback ?order|\bstock of\b|(?<![\w-])\d(?:[\d,]*\d)? (?:units? |pieces )?(?:left|available|(?:can|could) ship)\b", re.I)
 ID = re.compile(r"\b[SF]-\d{3}\b")
 URL = re.compile(r"https?://[^\s\])|]+")
 # Shops in the register that also make, or put their own name on, parts these pages name
@@ -68,7 +70,8 @@ def problems(name, text, rows, report=None):
         if report:
             if line.startswith(">"):
                 continue
-            line = line.replace(report.allowed, "")
+            if report.allowed:
+                line = line.replace(report.allowed, "")
         line = URL.sub("", line)
         for what, pattern in (("a price", MONEY), ("a stock note", STOCK), ("a shop", shop)):
             for m in pattern.finditer(line):
@@ -103,14 +106,14 @@ def self_test(rows, pages):
         for plant in plants:
             if count(f"\n| Joint contact | {plant} |\n") <= clean:
                 raise SystemExit(f"no_prices --self-test: {plant!r} planted in {name} went unnoticed")
-        for fine in ("the shortest stock length", "Klipper's stock config", "Adafruit 5467 (S-051)", "[verified: https://www.digikey.com/x, 2026-12-06]"):
+        for fine in ("the shortest stock length", "Klipper's stock config", "Adafruit 5467 (S-051)", "as T-0113 left them", "(decision 1, left out)", "[verified: https://www.digikey.com/x, 2026-12-06]"):
             if count(f"\n{fine}\n") != clean:
                 raise SystemExit(f"no_prices --self-test: {fine!r} in {name} was taken for a price, a count or a shop")
         if report and count(note) != clean:
             raise SystemExit(f"no_prices --self-test: a dated status note in {name} was read")
         if not report and count(note) <= clean:
             raise SystemExit(f"no_prices --self-test: a quoted line in {name} was skipped")
-        for other in REPORTS:  # each report's limit is its own: in any other page it is a price
+        for other in (r for r in REPORTS if r.allowed):  # each report's limit is its own: in any other page it is a price
             if (count(f"\n{other.allowed}\n") == clean) != (other is report):
                 raise SystemExit(f"no_prices --self-test: {other.allowed!r} in {name} was judged wrongly")
     return len(plants) * len(pages)
@@ -124,9 +127,10 @@ def main(argv):
     if bad:
         print("Prices, stock and shops belong in release/bom/bom.csv:\n  " + "\n  ".join(bad))
         return 1
-    print("no_prices: ICD-02 and the reports of elec and vision quote no price, stock count or shop, and every register id they name has a row")
+    print("no_prices: ICD-02 and the lane reports of " + ", ".join(r.path.split("/")[1] for r in REPORTS) +
+          " quote no price, stock count or shop, and every register id they name has a row")
     for name, text, report in pages:
-        if report:
+        if report and report.rows:
             ids, total = decision_1(report, text, rows)
             print(f"no_prices: {name}: decision 1's parts ({', '.join(ids)}) cost ${total:.2f} in the register today; the report's limit "
                   f"for a new look is ${report.limit:.0f}: {'passed' if total > report.limit else 'not passed'} (a note, never a failure)")

@@ -75,6 +75,7 @@ workflow treat a STALE claim of either role as holding nothing (T-0107, T-0211).
   (below). Never an empty commit; half-finished files are fine on a draft branch.
 - **Before every push**: `python3 meta/lock.py mine <number> <role> --run <run-id>`. If it fails (your PR was closed,
   lost its label, was orphaned, or another run adopted it), push nothing more and stop.
+  Then `python3 meta/board.py validate`: it also names a left-over conflict marker (T-0584).
 - **Release**: workers swap the label `in-progress` → `review` and mark the PR ready. The reviewer and the synthesizer
   merge (or close) their own PR.
 - **Stale**: a lock is `STALE` after 6 h (worker) or 3 h (synthesizer) without a commit, and sooner when it never got
@@ -248,7 +249,7 @@ pull request repeat (`sim twin`, `sim camera` and `service` all show as `test`):
 | Runs on | Workflow |
 | --- | --- |
 | Every pull request | `board`, `release checks`, `demo` (its jobs `cad / build`, `build`, `collide`, `cad-positions`) |
-| Its own paths | `cad`, `sim twin`, `sim camera`, `sim-klipper`, `sim e2e`, `sim pi parity` (shows as `arm64-trixie`), `service`, `service moonraker` (about 33 min), `bench pages` (about 33 min of its 40), `service install`, `fw-board`, `fw-pi-install`, `vision real`, `vision index`, `bom`, `elec cables`, `guide pages` |
+| Its own paths | `cad`, `sim twin`, `sim camera`, `sim-klipper`, `sim e2e`, `sim pi parity` (shows as `arm64-trixie`), `service`, `service moonraker` (about 33 min), `bench pages` (two jobs, about 25 and 18 min of 40 each), `service install`, `fw-board`, `fw-pi-install`, `vision real`, `vision index`, `bom`, `elec cables`, `guide pages` |
 | Advisory | `demo`'s jobs `blueprint-diff` and `blueprint-publish` (they only draw the before/after comment); `run lock` (`lock.py` decides who holds a lane); `solidcraft` and the page readers `bom prices`, `elec board`, `elec pages`, `elec wiring`, `demo-datasheets`, `cad-camera-drawing`, `demo cdn` (they start only when their own files change, and hang on outside sites) |
 
 - `skipped` is fine. `cancelled` is not green: re-run it (`rerun-failed-jobs`).
