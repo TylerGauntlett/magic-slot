@@ -3,13 +3,13 @@ id: T-0603
 title: Give fw-board's apt-get a time limit and a second try, so a package mirror that hangs does not cancel the order point's check
 lane: fw
 phase: F1
-status: todo
+status: done
 priority: 3
 model: opus
 depends_on: []
 needs: none
 outputs: [.github/workflows/fw-board.yml, lanes/fw/findings/T-0603.md]
-claimed_by:
+claimed_by: R-20270102-1031-worker-T-0603
 ---
 
 ## Goal
@@ -23,11 +23,11 @@ claimed_by:
 
 ## Acceptance criteria
 
-- [ ] The step says which call it is in, each call has a time limit, and a call that runs into it is tried again. All tries together stay well inside the job's limit.
-- [ ] A version the runner's apt no longer offers still fails at once with the message it has today, not after retries.
-- [ ] Shown to work once with a stand-in that hangs (in the finding, from one CI run), since a real hang cannot be ordered.
-- [ ] The finding says whether the other workflows' apt calls have the same gap, and proposes or makes the same change there.
-- [ ] `fw-board` and `board` pass. Finding with evidence tags, Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
+- [x] The step says which call it is in, each call has a time limit, and a call that runs into it is tried again. All tries together stay well inside the job's limit.
+- [x] A version the runner's apt no longer offers still fails at once with the message it has today, not after retries.
+- [x] Shown to work once with a stand-in that hangs (in the finding, from one CI run), since a real hang cannot be ordered.
+- [x] The finding says whether the other workflows' apt calls have the same gap, and proposes or makes the same change there.
+- [x] `fw-board` and `board` pass. Finding with evidence tags, Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
 
 ## Out of scope
 

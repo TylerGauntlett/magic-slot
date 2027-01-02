@@ -50,12 +50,31 @@ jobs:
       - name: Arm toolchain, at the versions in versions.env (the compiler's version is inside the firmware)
         run: |
           . release/firmware/versions.env
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq "gcc-arm-none-eabi=$ARM_GCC_DEB" "libnewlib-arm-none-eabi=$ARM_NEWLIB_DEB" \
-            "binutils-arm-none-eabi=$ARM_BINUTILS_DEB" || {
+          pkgs=("gcc-arm-none-eabi=$ARM_GCC_DEB" "libnewlib-arm-none-eabi=$ARM_NEWLIB_DEB" "binutils-arm-none-eabi=$ARM_BINUTILS_DEB")
+          # A mirror that hangs is given up and asked once more (T-0603). All tries together: at most 10 of the job's 15 min.
+          twice() {  # twice SECONDS WHAT COMMAND...
+            local limit=$1 what=$2 try rc; shift 2
+            for try in 1 2; do
+              echo "$(date -u +%T) $what: try $try of 2, at most $limit s"
+              rc=0; sudo timeout -k 10 "$limit" "$@" || rc=$?
+              case $rc in
+                0) return 0;;
+                124|137) echo "::warning::$what: not finished after $limit s (try $try of 2)";;
+                *) echo "::warning::$what: failed with code $rc (try $try of 2)";;
+              esac
+            done
+            echo "::error::$what: failed twice. The package mirror or the runner is at fault, not the pins: re-run this job."
+            return 1
+          }
+          twice 60 "apt-get update" apt-get update -qq
+          # Asked of the lists just read, without the network: a version that is gone fails here, at once.
+          timeout 60 apt-get install -s -qq "${pkgs[@]}" > /dev/null || {
             echo "::error::The runner's apt no longer offers the Arm toolchain pinned in versions.env (gcc $ARM_GCC_DEB," \
               "newlib $ARM_NEWLIB_DEB, binutils $ARM_BINUTILS_DEB). Offered now:"
             apt-cache madison gcc-arm-none-eabi libnewlib-arm-none-eabi binutils-arm-none-eabi; exit 1; }
+          # The download apart from the install, so that the try most likely to be cut off leaves no package half installed.
+          twice 90 "apt-get install, the download" apt-get install -y -qq --download-only "${pkgs[@]}"
+          twice 90 "apt-get install, the unpacking" sh -c 'dpkg --configure -a && apt-get install -y -qq "$@"' sh "${pkgs[@]}"
           arm-none-eabi-gcc --version | head -1
       - name: Klipper host for batch mode (the simulator's setup)
         run: simulation/klipper/run.sh simulation/klipper/config/printer-batch.cfg simulation/klipper/smoke.gcode

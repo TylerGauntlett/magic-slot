@@ -155,3 +155,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0382: ICD-04 gained the item kind `reject_tray_not_empty` and ICD-05 a changed key in `service_tray_look`, both before the freeze. → see `lanes/app/findings/T-0382.md`
 - from T-0401: a reviewer told `left to the synthesizer` takes no lock, chains and stops; → see `lanes/sys/findings/T-0401.md`
 - from T-0396: ADR-0008 section 2's comment on `Vision.identify` contradicts ICD-06 rule 2. → see `lanes/vision/findings/T-0396.md`
+- from T-0402: ICD-04 (`Estimate`) and ICD-05 (3.5, 3.13) each gained a sentence; → see `lanes/app/findings/T-0402.md`
