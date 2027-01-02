@@ -2,6 +2,8 @@
 
     software/service/moonraker_live/run.sh ../../../lanes/qa/cycle_time_live.py       (after release/firmware/install.sh, as `bench pages` does)
 
+No workflow runs it: it was run from a workflow on T-0622's branch (runs 53346170463 and 53348742837), since taken out. Run it again when Klipper's version moves.
+
 Each command of the cycle timed alone, as the cycle script sends it, at three heights of pile; then the script itself with few and with many cards.
 """
 from __future__ import annotations

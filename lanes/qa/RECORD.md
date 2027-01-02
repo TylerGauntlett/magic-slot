@@ -152,7 +152,9 @@ cards takes 25 minutes to the top level and 30.4 to both levels of a wall 85 % f
 fits the night, 6.4 hours with 20 % added for recovered faults. Filing is still over into an empty wall (33 min) or to the
 bottom level only (34 min). All of this is `[derived from assumed]` limits (`simulation/twin/TIMES.md`,
 `thresholds.md` section 3; brought up to date by T-0239); B-002 stage 2 measures the lift's speed, the touch speed and the vacuum time that
-decide it, and the first build the track's.
+decide it, and the first build the track's. **The twin's times are about 3 s a card move too short** (T-0622): it leaves out the waits Klipper makes
+between moves. With them filing onto both levels is about 36 minutes, a move about 13 s, a first deck pull 8.4 hours; `sim` and `fw` have the
+proposals. Your 30 minutes stay the mark.
 
 **Corrected since the last version of this report.** T-0090 split TH-R1 and TH-R2, moved the tray to ADR-0016's
 ±0.7 mm and added TH-H4, TH-E1 and TH-Y7; three rows that were out of step agree now. T-0113 then fixed two of
@@ -363,7 +365,7 @@ New in this report (decision 3):
 | B-003 (runnable now) | TH-C1, TH-C2; the clearances every part uses | ±0.20 mm on 100 mm |
 | B-005 (runnable now; a week of loading) | TH-J1a to TH-J1c: whether the shelf carries a full upper bin | the CAD's estimate with the webs, 0.07 mm full (0.09 mm on the coupon) on `[assumed]` PLA; 0.40 mm without them |
 | The one order (G3), then B-001 and B-002 stage 1 | TH-R1a to TH-R5 on real photographs; TH-P8 to TH-P10 | every recognition and pick mark |
-| The same order, then B-002 stage 2 | TH-P1 to TH-P14, TH-H2 to TH-H5, TH-T4, TH-E1, TH-Y1 to TH-Y7; the touch speed, lift speed and vacuum time that decide TH-T1 | touch repeatability 0.030 mm; doubles 2 %; lift-rig cycle 8 s; the configuration's limits |
+| The same order, then B-002 stage 2 | TH-P1 to TH-P14, TH-H2 to TH-H5, TH-T4, TH-E1, TH-Y1 to TH-Y7; the touch speed, lift speed and vacuum time that decide TH-T1 | touch repeatability 0.030 mm; doubles 2 %; lift-rig cycle 9.5 s less the pump (TH-T4); the configuration's limits |
 | The first build (F4), page **B-007** (T-0481) | TH-F1 to TH-F19, TH-V1 (b, c), TH-P16's second mark: what only the whole machine shows, read at the guides' own steps | a bin's lid lifts at 8.6 N; the configuration's limits for the track |
 | The built MVP (G4) | The two rate budgets and both time limits (TH-S1 to TH-S5, B-007 chapter 4) | 1 in 10,000; 1 in 2,000; 30 min per 100 filed; overnight |
 
