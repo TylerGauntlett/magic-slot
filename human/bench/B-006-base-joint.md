@@ -471,8 +471,6 @@ three figures, the clip's ten and the plug's eight written down.
 
 Parts for this chapter: the first build, with its own first joint frame (`bin_frame` P-031, `bin_strut` P-033), 2 × F-007, the two top rail pieces of S-023 and the plug lead S-084 that step 3.12 left whole. Tools: calipers S-034, steel ruler, kitchen scale, multimeter, hex keys 1.5, 2, 2.5 and 3 mm, feeler gauges or paper, a bag with 1.5 kg of water, a computer with the login to the Pi.
 
-> OPEN: a script that runs 1,000 passes of the cart across the joints and reads `MEASURE_WALL` before and after → fw (proposed by T-0230)
-
 The steps are not done in the order of their numbers, because some places are shut in later. "Guide" is `release/guide/ASSEMBLY.md`:
 
 | When | Steps | Why then |
@@ -527,11 +525,13 @@ retype, and look at `said` after every command whose result you write down. Wher
 ### Step 4.4 · Run the cart across the joints 1,000 times
 
 - **Parts:** none
-- **Tools:** the login to the Pi
+- **Tools:** the login to the Pi, a computer that does not go to sleep for an hour
 - **Picture:** none needed
-- **Do:** Run the 1,000-pass script (**not written yet**, see `OPEN` below: until it is, skip this step) at travel speed and 1,000 mm/s², ending with one more `MEASURE_WALL`.
-- **Check:** No line that starts with `{"error":`, the last `MEASURE_WALL` within 0.5 mm of step 4.3's mean, and no white dust or shaved teeth at a joint. Pass mark: **TH-J2l** (b).
-- **If not:** Copy the error line for `fw`. `OPEN`: the 1,000-pass script → fw
+- **Warning:** The cart runs fast for TIME. Every cover on, no card on the cup, hands out. Be ready to pull the 24 V plug.
+- **Do:** At the login, stop the app's service with `sudo systemctl stop card-catalog`, so that nobody starts a job meanwhile. Then type `python3 ~/magic-slot/lanes/fw/joint_passes.py --passes 1000` and wait until it prints `log:`. It homes, counts the wall, runs the cart over every joint, end to end, at 200 mm/s and 1,000 mm/s², and counts the wall again; after every 100 passes it homes and prints a line. When it has ended, `sudo systemctl start card-catalog`, hands out: the machine finds home.
+- **To stop it early:** **Ctrl-C stops the cart at once**, as **Stop now** in the app does, and so does a login that is cut off. Then send `FIRMWARE_RESTART`, wait ten seconds, and send `HOME`. The passes made count: the last line, also kept in the file `joint-passes-<date>-<time>.txt` in the folder you were in, says how many. Run the rest with a smaller number after `--passes`.
+- **Check:** The line before `log:` says `1000 passes` and `no error, no slip`. The last `MEASURE_WALL` line is within 0.5 mm of step 4.3's mean. Pull the 24 V plug and look at the rack by each joint with a lamp: no white dust and no shaved teeth. Pass mark: **TH-J2l** (b).
+- **If not:** A line that starts with `STOPPED:` says why it ended; copy it for `fw`, with what `said 30` shows. `the track motor slipped`: the cart was held somewhere in those passes; look there for a tooth, a rail step or a cable in its way before you run it again. `E_COVER_OPEN`: a cover or a column's joint opened while the cart ran. `the machine is set to`: send what the line says and start again.
 
 ### Step 4.5 · Press the two top rail pieces onto the first joint frame
 
