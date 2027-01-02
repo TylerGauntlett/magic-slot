@@ -178,7 +178,7 @@ failure means.** You run them; the lane says what to record and what counts as a
 | [B-005](../../human/bench/B-005-shelf-joint.md) shelf joint | Does the printed shelf carry a full upper bin, today and after a week? | filament; two printed pieces, 200 cards, a week | TH-J1a, TH-J1b, TH-J1c | **runnable now** |
 | [B-001](../../human/bench/B-001-recognition-bench.md) recognition | Is the picture sharp and glare-free (part A)? Does the Pi name cards from it, fast enough (part B)? | the one order (ADR-0023) | TH-R1a to TH-R5 | readable as written; waits on the order |
 | [B-002](../../human/bench/B-002-pick-rig.md) pick rig, stage 1 | Held by hand: does the cup lift one card and only one? 100 picks per head variant | the one order; five printed parts not drawn yet (T-0060) | TH-P8 to TH-P10 | waits on the order and T-0060 |
-| B-002 stage 2 | On the real lift: touch repeatability on a stack and on a slope, 500 cycles then 300 on curled, nearly empty and full stacks, one card or two, holding with power off, homing, two supplies, the tray, a lodged card, how fast the lift can go | the one order (the machine's own lift parts, C-142); printed rig parts and a cycle script not written yet | TH-P1 to TH-P14, TH-H2 to TH-H5, TH-T4, TH-E1, TH-Y1 to TH-Y7 | written; every step checked against the rig's 150 mm of travel (T-0113). One bought item (M3 screws) still has no register row (T-0136) |
+| B-002 stage 2 | On the real lift: touch repeatability on a stack and on a slope, 500 cycles then 300 on curled, nearly empty and full stacks, one card or two, holding with power off, homing, two supplies, the tray, a lodged card, how fast the lift can go | the one order (the machine's own lift parts, C-142); the shuttle P-009, not drawn yet (T-0619); the cycle script and `rig.cfg` exist since T-0596 | TH-P1 to TH-P14, TH-H2 to TH-H5, TH-T4, TH-E1, TH-Y1 to TH-Y7 | written; every step checked against the rig's 150 mm of travel (T-0113). One bought item (M3 screws) still has no register row (T-0136) |
 
 ```
  now, nothing to buy               after the one order (G3, ADR-0023; F4)
@@ -362,7 +362,7 @@ New in this report (decision 3):
 | B-005 (runnable now; a week of loading) | TH-J1a to TH-J1c: whether the shelf carries a full upper bin | the CAD's estimate with the webs, 0.07 mm full (0.09 mm on the coupon) on `[assumed]` PLA; 0.40 mm without them |
 | The one order (G3), then B-001 and B-002 stage 1 | TH-R1a to TH-R5 on real photographs; TH-P8 to TH-P10 | every recognition and pick mark |
 | The same order, then B-002 stage 2 | TH-P1 to TH-P14, TH-H2 to TH-H5, TH-T4, TH-E1, TH-Y1 to TH-Y7; the touch speed, lift speed and vacuum time that decide TH-T1 | touch repeatability 0.030 mm; doubles 2 %; lift-rig cycle 8 s; the configuration's limits |
-| The first build (F4), page **B-007** (T-0481) | TH-F1 to TH-F18, TH-V1 (b, c), TH-P16's second mark: what only the whole machine shows, read at the guides' own steps | a bin's lid lifts at 8.6 N; the configuration's limits for the track |
+| The first build (F4), page **B-007** (T-0481) | TH-F1 to TH-F19, TH-V1 (b, c), TH-P16's second mark: what only the whole machine shows, read at the guides' own steps | a bin's lid lifts at 8.6 N; the configuration's limits for the track |
 | The built MVP (G4) | The two rate budgets and both time limits (TH-S1 to TH-S5, B-007 chapter 4) | 1 in 10,000; 1 in 2,000; 30 min per 100 filed; overnight |
 
 The lane itself needs no order. Open work that needs no hardware: the narrower cold read before the order (T-0138),

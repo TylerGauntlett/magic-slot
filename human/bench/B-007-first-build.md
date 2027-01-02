@@ -21,16 +21,16 @@ for a few minutes and write a number down. Nothing here has to be bought.
 | A-10.9: the board's name on the Pi | 1.2 | — |
 | A-12.12: the lift's home switch in its seat | 1.3 | — |
 | A-14.7: the beam is pulled forward and set square | 1.9 | — |
-| A-25.2: the rail comes down on the wall | 1.4 | — |
-| After A-25.12, every cover on | 1.5, 1.6 | 20 min |
-| After A-26.12, the chapter check | 1.7, 1.8 | 15 min |
+| A-26.2: the rail comes down on the wall | 1.4 | — |
+| After A-26.12, every cover on | 1.5, 1.6 | 20 min |
+| After A-27.12, the chapter check | 1.7, 1.8 | 15 min |
 | Before S-2.1 | 2.1, 2.2 | 1 h |
 | S-4.8 to S-4.11: switches and motors | 2.3 | — |
 | After S-4.11, **before S-4.12** | 2.4, 2.5 | 20 min |
 | After S-5.2, Home says **Idle** | 3.1 | 20 min |
 | S-5.3: the machine's own screen | 3.7 | 25 min |
 | S-7.2, S-7.3: the wall's calibration | 3.2, 3.3 | 5 min |
-| After S-7.9 | 3.4 | 25 min |
+| After S-7.9 | 3.8, then 3.4 | 10 min, 25 min |
 | The first cards | 3.5, 3.6 | 15 min |
 | The first weeks | 4.1 to 4.4 | — |
 
@@ -39,9 +39,9 @@ for a few minutes and write a number down. Nothing here has to be bought.
 | What | Where | When |
 | --- | --- | --- |
 | How far the cart goes on after the wall-end switch clicks | B-006 step 4.9 | A-8.5 |
-| The joint frame's screws and snap; the top rail's joint | B-006 steps 4.5 to 4.8 | before A-23, at A-25.3 |
+| The joint frame's screws and snap; the top rail's joint | B-006 steps 4.5 to 4.8 | before A-24, at A-26.3 |
 | Backlash, drag, the count of the columns, 1,000 passes over the joints, a plug left apart | B-006 steps 4.1 to 4.4, 4.10 | after S-7.3; 4.10 with step 2.4 here |
-| Whether the lift stays where a hand leaves it (A-26.4) | B-002 step 19, earlier and cheaper | on the rig |
+| Whether the lift stays where a hand leaves it (A-27.4) | B-002 step 19, earlier and cheaper | on the rig |
 | Which way the lift's motor turns | B-002 set-up N, earlier | on the rig; step 2.3 here adds the two others |
 | The two supplies in either order | B-002 step 30, earlier | on the rig |
 | The heat of the bin floor over the track motor; the pump left on for hours | B-002 steps 53 and 35, earlier | on the rig |
@@ -87,7 +87,7 @@ reason in it (`E_COVER_OPEN`, say). **A mistyped command also answers `ok`, and 
 - **When:** at A-12.12, and once more at A-14.9 when the second switch stands in front of it
 - **Do:** Lead the front wire round the ear's front end as the guide says.
 - **Check:** The switch slides its 3 mm up and down with the wire in place, and the wire is not flattened. Pass mark: **TH-F3**.
-- **If not:** Write down what pinches it. `cad` widens the 1.8 mm there. Go on if the switch still slides and clicks; if it does not, **stop**: A-26.5 cannot set it.
+- **If not:** Write down what pinches it. `cad` widens the 1.8 mm there. Go on if the switch still slides and clicks; if it does not, **stop**: A-27.5 cannot set it.
 
 ### Step 1.9 · Measure the strip that sets the beam square
 
@@ -101,14 +101,14 @@ It comes here, before 1.4. It has the number 1.9 because the guides name the oth
 
 ### Step 1.4 · Count the struts whose wires found their groove
 
-- **When:** at A-25.2
+- **When:** at A-26.2
 - **Do:** Lower the rail as the guide says.
 - **Check:** Of the three struts, how many lay flat at once, and how many had to be unscrewed for a lead under them? Did any taped joint or wire stand out of its groove? Record only.
 - **If not:** `cad` gives the groove under the strut a lead-in (finding T-0345).
 
 ### Step 1.5 · Weigh what it takes to lift each lid
 
-- **When:** after A-25.12, the adapter unplugged
+- **When:** after A-26.12, the adapter unplugged
 - **Tools:** a loop of tape or string; a luggage scale; or a straight stick, a chair's back, the bag of water and the kitchen scale
 - **Do:** Stick the loop to the middle of the lid's front edge and pull it straight up with the luggage scale. Without one, lay the stick over the chair's back, the loop on one end and the bag at the same distance on the other, add water until the lid comes up, and weigh the bag.
 - **Check:** Each of the five lids comes up at **15 N or less, 1.5 kg on the scale**. Drawn: 8.6 N a bin's lid, 12.1 N the lift tower's, 11.4 N the end cap's `[derived from assumed: lanes/cad/magnet_pull.py]`, pulled at the middle; at an edge it is less. Pass mark: **TH-V1 (b)**.
@@ -116,14 +116,14 @@ It comes here, before 1.4. It has the number 1.9 because the guides name the oth
 
 ### Step 1.6 · Lift the third column's lid ten times and look at its sensor
 
-- **When:** straight after step 1.5. This sensor has no glue (A-25.7)
+- **When:** straight after step 1.5. This sensor has no glue (A-26.7)
 - **Do:** Lift the lid over the third bin column off and set it back, ten times, at your normal speed.
 - **Check:** After each time the sensor lies flat in its pocket, **10 of 10**, and nothing stands out. Pass mark: **TH-F4**.
-- **If not:** A drop of glue as at the others, and `docs` changes A-25.7 and chapter 17 of the manual: the sensor is then broken free when the column comes off.
+- **If not:** A drop of glue as at the others, and `docs` changes A-26.7 and chapter 17 of the manual: the sensor is then broken free when the column comes off.
 
 ### Step 1.7 · Read how high the lift tower stands beside the first bin
 
-- **When:** after A-26.12, all lids on
+- **When:** after A-27.12, all lids on
 - **Tools:** calipers S-034
 - **Do:** With the depth rod, read the step between the lift tower's lid and the first bin's lid, near the front, in the middle and near the back. Write down which one is lower.
 - **Check:** At most **1.1 mm** either way `[derived from assumed: lanes/mech/lift_tolerance.py]`. Up to 0.54 mm lower is what step 3.3 hopes for. Pass mark: **TH-F5**. Then roll the cart out of the lift tower and back **five times**, the tower's lid on: only the cart's own switch clicks.
@@ -164,7 +164,7 @@ It comes here, before 1.4. It has the number 1.9 because the guides name the oth
 | • | A card standing out of a front-row pocket, both levels | behind, back cover off | M chapter 8 |
 | • | The lift's coupler or its rod, the mast in the lift tower | above, the tower's lid off; or behind | S-4.8; M chapter 8, "half out of the lift tower" |
 | | The suction cup: unscrew it and screw it in again | wherever it goes best: write down where | M chapter 10, `OPEN` |
-| | The home switch under your fingertip: do you feel the click? | the lift tower | A-26.5, A-26.10 |
+| | The home switch under your fingertip: do you feel the click? | the lift tower | A-27.5, A-27.10 |
 | | The two ties behind the track motor | A-16.10, while you do it | finding T-0450 |
 | • | The Pi's red and green lights, by a phone held a hand's length down in the tower | the lift tower | S-2.2 |
 | | A glow of the control board's red light in a dark room | behind | ICD-02 section 7 |
@@ -249,9 +249,63 @@ for a in ("dx", "dy"):
 - **Check:** (a) **Every level's `dz` is under 0.9 mm.** This closes **TH-P16**: a machine that passes here accepts a card that hangs up to 1.5 mm in B-002 step 38, one that does not only up to 1.2 mm. (b) The largest `dx` is within **±2.3 mm** and the largest `dy` within **±1.9 mm** `[derived from assumed: lanes/mech/bin_placement.py]`; about 1.05 and 0.68 is expected. Pass mark for (b): **TH-F13**.
 - **If not:** (a) A `dz` of 0.9 was cut off there: the lift tower stands too low. Do step 1.7 again; if a card hung more than 1.2 mm in B-002, **file no cards** until the tower or the peel posts are changed (`cad`, `mech`). (b) The machine works up to 3.0 mm, but little is left. If one bin alone is off, lift it, look for a crumb under it and calibrate again. If the averages carry it, the home switch of that axis is set off (`dx`: A-18.1; `dy`: A-14.10).
 
+### Step 3.8 · Read where the camera's lens was sharpest, and try the room light
+
+It comes here, before 3.4. It has the number 3.8 because the guides name the other readings by theirs.
+
+- **When:** after S-7.9: the camera is calibrated, every cover closed, the trays in and empty
+- **Tools:** the login; B-001's record, row A3; a bright lamp, or daylight on the machine's front
+- **Why:** The calibration sends the lens to seven places or more and waits 0.8 s before each picture `[assumed]`. If the lens takes longer, the calibration still finishes, a little beside the sharpest place, and nothing says so. And nobody has tried whether the clear window in front of the camera lets room light in.
+- **Do:** (a) *The lens.* Put B-001's sharpest lens position in place of `8.9` in the first line. If two of its pictures looked equally sharp, take the middle between them. Paste:
+
+```
+BEST=8.9
+python3 -c '
+import json, pathlib, sqlite3, sys
+db = sqlite3.connect(pathlib.Path.home() / "card-catalog/catalog.db")
+kept, minutes = db.execute("""SELECT c.settings, (julianday(j.ended_at) - julianday(j.started_at)) * 1440
+    FROM service_station_cal c LEFT JOIN service_job j ON j.job_id = c.job_id""").fetchone()
+kept = json.loads(kept)
+found, dz = kept["lens_position"], kept["level_offset_mm"]
+expected = float(sys.argv[1]) - 1000 / 112.8 + 1000 / (115.5 + dz)
+print(f"found {found:.2f}, expected {expected:.2f}, apart {found - expected:+.2f}; level 1 dz {dz:+.2f}; minutes {minutes or 0:.1f}")' "$BEST"
+```
+
+  (b) *The room light.* Light the room as brightly as it will ever be, the lamp on the camera's window (the lower bin of the first column). Paste the lines below, hands out: the machine finds home and holds its empty cup over the camera. Then do what the last command asks, and press Enter each time.
+
+```
+sudo systemctl stop card-catalog
+gc "HOME"; gc "GOTO_STATION"; gc "LIGHTS ON=1"
+python3 -c '
+import json, pathlib, sys
+import numpy as np
+home = pathlib.Path.home()
+sys.path.insert(0, str(home / "card-catalog-service/software/service"))
+import pi_camera
+cal = np.load(max((home / "card-catalog").glob("station-*.npz")))
+x, y, w, h = cal["window"]
+cam = pi_camera.Picamera2Camera({"lens_position": json.loads(str(cal["settings"]))["lens_position"]})
+def look(room):
+    input(f"Make the room {room}, then press Enter ")
+    seen = cam.capture().image[y:y + h, x:x + w].mean(axis=2)
+    return seen[:h // 50 * 50, :w // 50 * 50].reshape(h // 50, 50, w // 50, 50).mean(axis=(1, 3))
+dark, bright, again = look("dark"), look("bright"), look("dark again")
+print(f"room light: {abs(bright - dark).max():.1f} levels of 255; without it: {abs(again - dark).max():.1f}")'
+```
+
+- **Check:** (a) `apart` is between **-0.10 and +0.10**. The line has allowed for the heights: B-001's card lay flat at 112.8 mm, the machine's hangs bowed, about 2.7 mm further from the lens, plus what level 1 stands off the drawing (`dz`) `[derived from assumed: ICD-06 section 1, "Focus"]`. Pass mark: **TH-F19**. Write all the figures down; about 2 minutes is expected `[derived from assumed]`.
+  (b) `room light` is at most **3 levels** `[assumed]`, and `without it` under 1. Record only.
+- **When done:** `gc "LIGHTS ON=0"`, then `sudo systemctl start card-catalog`, hands out: the machine finds home.
+- **If not:** (a) *Was the lens late?* Give it 2 s instead of 0.5 and calibrate the camera once more, with the same cards:
+  `sed -i 's/^LENS_S = 0.5/LENS_S = 2.0/' ~/card-catalog-service/software/service/pi_camera.py`, then `sudo systemctl restart card-catalog`, hands out; S-7.4 to S-7.9, about a minute longer than before; and the lines of (a) again.
+  *`found` moved by more than 0.05* (usually down): the lens had not arrived. The new calibration is the good one, and the machine keeps it. Write both figures down: `app` raises `LENS_S`. Until then, give the lens its 2 s again before every calibration of the camera, because an install puts 0.5 back.
+  *`found` stayed within 0.05:* the lens was in time, and it stands where the cards are sharpest: file cards. Then the two cards were not at the heights the line takes, where 0.1 is 1.3 mm (`apart` over 0: the card hangs nearer the lens), or B-001's pictures, half a step apart, were too coarse to say. Write down which of B-001's pictures was second best: `vision`, `mech`.
+  *The app said instead that it found no sharpest focus:* with cards that have plenty of print on them, try the 2 s too: a lens that does not move at all ends like this.
+  (b) Tape dark paper over that window **from outside** and do (b) again. If the figure drops, leave the paper there and calibrate the camera once more (S-7.4 to S-7.9), because its picture of the empty station has the room light in it. Write it down: `cad` makes that pane dark. If it does not drop, the light comes in elsewhere: try the lamp at each side, and write down where it is worst.
+
 ### Step 3.4 · Run the cart for 11 minutes with the pump on
 
-- **When:** after S-7.9: every cover closed, the trays in and empty
+- **When:** after S-7.9 and step 3.8: every cover closed, the trays in and empty
 - **Why:** The track's speed, its acceleration and the fuse could not be tried on any rig: only here do the pump and three motors draw on one fuse.
 - **Warning:** The cart runs fast for about 11 minutes. Hands out; be ready to pull the 24 V plug.
 - **Do:** In the login, paste the lines below, and wait. Nothing is printed while the cart runs.
@@ -351,6 +405,9 @@ fails this request.
 | TH-F12 | Step 3.2: the wall's calibration (min); its number of columns | finishes; 20 min or less at up to three columns, 26 at four | |
 | TH-P16 | Step 3.3 (a): each level's `dz` (mm) | under 0.9 mm: a held card may hang 1.5 mm; otherwise 1.2 mm | |
 | TH-F13 | Step 3.3 (b): the largest `dx` and `dy`, their pockets, the averages (mm) | within ±2.3 mm and ±1.9 mm | |
+| TH-F19 | Step 3.8 (a): the lens position `found`, `expected` and `apart` (dioptres); B-001's best; level 1's `dz`; after a second calibration with 2 s, `found` again | `apart` within ±0.10 | |
+| — | Step 3.8 (a): minutes the camera's calibration took | record only; about 2 expected | |
+| — | Step 3.8 (b): what room light changes in the empty station's picture, and what changes without it (levels of 255); with paper over the window, if tried | record only; at most 3, and under 1, expected `[assumed]` | |
 | TH-F14 | Step 3.4: 110 round trips with the pump on: answers, `track_slips` before and after, fuse, holder | 220 ok; no new slip; fuse whole; the holder can be touched | |
 | — | Step 3.4: the same at 1,500 mm/s², 20 round trips | record only | |
 | TH-F15 | Step 3.5: the 24 V pulled with a card in the air | the card falls; the machine finds it or asks | |

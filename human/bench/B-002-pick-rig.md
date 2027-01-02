@@ -1,10 +1,10 @@
 # B-002: Pick rig — does one suction cup lift exactly one card?
 
-Requested by: T-0010, extended by T-0054, brought into line with O-001 and the thresholds by T-0090; stage 2's parts brought to the register by R-20261205-0802-synth; steps 11b, 33, 34, the leak-down and the travel check added by T-0113; M3 fasteners added by T-0136; the pump hold, the board checks, the trip setting, steps 29b and 35 to 39 and the bench's sensor (S-049) added by T-0161; step 40 (rail readings) added by T-0146; the switch sort (41), the ride test (42), the cover loop (43, 44), the meter check at the jack, the low-current press count and the homing speed ceiling added by T-0234; register rows named, the reuse of the cover parts and the place of the press count settled by T-0277; the cover loop's marks for a 15 mm lift at each cover's own place, the 12 mm/s ceiling, step 41's 6.0 floor, step 45 (the cart plate) and the head's supports by T-0288; step 45 brought to the bridge's settled grip (nothing is drilled) and step 39 (c), the lift's push at a stall, by T-0344; steps 46 to 48 (the reach belt's weight, note and clamp), the head's own screws and the look at the clamp's ribs in the slicer by T-0411; the lift's limit at 5.8 kg, the bought lift parts read before the root block is printed (49), the machine's own sensor file and the tray switches (50), the bare tray floor (51), the restart's time (52), the floor over the track motor (53), the mast loop (54) and a stop with a card held (55) by T-0239; the touch at a pile's edge (11c), added by T-0488, taken out by T-0522; the pile off its middle (58) by T-0525; the head weighed with and without its air tube (18) and the tube's clip by T-0589; the handle and the check of the plunger's stop (setup H) by T-0568; the sloped clip, the soft link on a barb (18 c) and the weighing before the picks by T-0606; the picks past the machine's own lip (8b) by T-0578 · Status: requested
+Requested by: T-0010, extended by T-0054, brought into line with O-001 and the thresholds by T-0090; stage 2's parts brought to the register by R-20261205-0802-synth; steps 11b, 33, 34, the leak-down and the travel check added by T-0113; M3 fasteners added by T-0136; the pump hold, the board checks, the trip setting, steps 29b and 35 to 39 and the bench's sensor (S-049) added by T-0161; step 40 (rail readings) added by T-0146; the switch sort (41), the ride test (42), the cover loop (43, 44), the meter check at the jack, the low-current press count and the homing speed ceiling added by T-0234; register rows named, the reuse of the cover parts and the place of the press count settled by T-0277; the cover loop's marks for a 15 mm lift at each cover's own place, the 12 mm/s ceiling, step 41's 6.0 floor, step 45 (the cart plate) and the head's supports by T-0288; step 45 brought to the bridge's settled grip (nothing is drilled) and step 39 (c), the lift's push at a stall, by T-0344; steps 46 to 48 (the reach belt's weight, note and clamp), the head's own screws and the look at the clamp's ribs in the slicer by T-0411; the lift's limit at 5.8 kg, the bought lift parts read before the root block is printed (49), the machine's own sensor file and the tray switches (50), the bare tray floor (51), the restart's time (52), the floor over the track motor (53), the mast loop (54) and a stop with a card held (55) by T-0239; the touch at a pile's edge (11c), added by T-0488, taken out by T-0522; the pile off its middle (58) by T-0525; the head weighed with and without its air tube (18) and the tube's clip by T-0589; the handle and the check of the plunger's stop (setup H) by T-0568; the sloped clip, the soft link on a barb (18 c) and the weighing before the picks by T-0606; the picks past the machine's own lip (8b) by T-0578; the rig's configuration and the cycle script by T-0596 · Status: requested
 
 Stages: stage 1 (hand rig) waits on bought parts (O-003, the one order) and on printed parts: the pick head and its
 posts are drawn (T-0060), the test pocket (T-0528), its lip inserts (T-0579) and the handle (T-0568) too. Stage 2 (lift rig) waits on bought parts
-(O-003), on the one printed part not drawn yet, the shuttle (P-009; the rest of the lift rig is, T-0580), and on a cycle script. Tyler places one order for everything, at the order point
+(O-003) and on the one printed part not drawn yet, the shuttle (P-009; the rest of the lift rig is, T-0580). Tyler places one order for everything, at the order point
 (ADR-0023); the lines this page needs are its bench subset, marked ⚑ in `human/orders/order-03-one-order.md`.
 
 Pass marks come from `lanes/qa/thresholds.md` (the `TH-` numbers); all are `[assumed]` until this test reports.
@@ -606,8 +606,8 @@ Three things the drawing must respect:
 
 ## Stage 2: what it needs (not orderable from this page)
 
-Stage 2 cannot be run from this page alone yet. It needs the bought parts below, the printed rig, and a script that
-drives the cycles and writes the log (proposed for `fw`). The steps say what the script must log.
+Stage 2 needs the bought parts below and the printed rig. Its software is in the repository (T-0596): Klipper's configuration for the rig,
+`simulation/klipper/config/rig.cfg` (setup L puts it in), and the script that drives the cycles and writes the log, `lanes/fw/pick_cycles.py` (step 12).
 
 Bought. Every ID below has a row in the register (`release/bom/bom.csv`) with its seller, price, link and the date
 it was read; they are lines of O-003 (`human/orders/order-03-one-order.md`; T-0086 first listed them as O-002). The
@@ -734,11 +734,8 @@ a stiff straight board about 300 mm long (18 mm wood will do), two pencils and s
 feeler, about 0.1 mm each `[assumed: 80 g/m² paper]`; measure the stack with the calipers); a lump of modelling clay
 or Blu-Tack (step 29b; **no register row**, `[assumed owned]`).
 
-**Not yet written, needed before stage 2 runs** (proposed to `fw` by T-0161): the rig's Klipper configuration
-(`rig.cfg`: the machine's `[stepper_z]`, `[probe]`, outputs and macros with no X or Y axis, so `G28 Z` and `PROBE_ACCURACY`
-run; the bench-only `[gcode_button]` sections of setup O and P) and the cycle script. On the rig, "`HOME`" below means
-`G28 Z` with the machine's homing values (`simulation/klipper/config/machine.cfg` `[stepper_z]`): the lift's part of
-the machine's `HOME`, which the rig has no X or Y for.
+**On the rig, `HOME` is the lift's part of the machine's `HOME`**: up onto the home switch, then 1 mm down, with the machine's own values. `G28 Z` does the same. `rig.cfg` is the
+machine's `machine.cfg` with a few things changed for a rig without track and reach. **Never send `GOTO_POCKET`, `PARK` or `MEASURE_WALL` here**; the rig's own `RIG_POCKET` brings the head to travel height over the pocket.
 
 ### Set up the board (stage 2, once)
 
@@ -768,7 +765,16 @@ the cable and the 24 V and run it again. Then the versions: `curl -s http://127.
 `"software_version": "v0.14.0-0-gc9559fa"` (the Pi's half) and `curl -s
 'http://127.0.0.1:7125/printer/objects/query?mcu'` must show `"mcu_version": "v0.14.0-0-gc9559fa"` (the board's half)
 `[measured: finding T-0546, on a simulated board; not yet against a real one]`. A different board version means J did not
-flash. Then load the rig's configuration (`rig.cfg`) in place of `printer.cfg`'s includes and restart Klipper.
+flash. Then put the rig's configuration in the machine's place. In the repository's folder:
+
+```
+cp simulation/klipper/config/rig.cfg ~/printer_data/config/rig.cfg
+sed -i 's/^\[include machine.cfg\]/[include rig.cfg]/' ~/printer_data/config/printer.cfg
+curl -s -X POST http://127.0.0.1:7125/printer/firmware_restart
+```
+
+From here on, "in `rig.cfg`" means the copy in `~/printer_data/config/`. What you may have to change there stands in it already, behind `#set `: take those five characters away, write this page's value, save, `FIRMWARE_RESTART`.
+Put `#set ` back and the machine's own value holds again. **Running `install.sh` again puts the machine's configuration back**: do that when stage 2 is over, and repeat the three lines if you run it before.
 
 **How to send Klipper a command.** There is no screen for it: you type it at the Pi's login. From here on, a command in capitals (`QUERY_ENDSTOPS`, `G1 …`,
 `SET_…`) goes through `gc`, and `said` shows what Klipper answered. Paste these lines once after each login:
@@ -817,41 +823,30 @@ cv2.imwrite("lit_steady.jpg", cam.capture().image)
 
 **N. Motor direction** (finding T-0099). Carriage at mid travel, motor on. `FORCE_MOVE STEPPER=stepper_z DISTANCE=5
 VELOCITY=5`: the carriage must go **up** (Klipper's Z is 0 at the top and negative below, ICD-03 section 5). If it goes
-down, change `dir_pin: Z_DIR` to `dir_pin: !Z_DIR` in `rig.cfg` and write it down: `machine.cfg` takes the same
+down, set `dir_pin: !Z_DIR` in `rig.cfg` and write it down: `machine.cfg` takes the same
 change. X and Y cannot be checked here (no motors); Klipper's stock file for this board inverts both and
 `machine.cfg` does not, which the first build checks the same way. That difference is not a pin error.
 
-**O. The cover loop input and its pull-up** (findings T-0099, T-0071). `rig.cfg` reads TH0's pin as a button
-(`[gcode_button cover]`, `pin: ^COVER`, and an empty `press_gcode:`, without which Klipper does not start). With nothing in the TH0 socket, `QUERY_BUTTON BUTTON=cover`; then with its
-two contacts joined by a short wire, again. Ten times each way, unplugging and replugging the wire. Then, wire out:
+**O. The cover loop input and its pull-up** (findings T-0099, T-0071). Klipper reads TH0's pin as the machine's cover loop, the button
+`cover_loop`. With nothing in the TH0 socket, `QUERY_BUTTON BUTTON=cover_loop` must read `PRESSED`; then with its
+two contacts joined by a short wire, again: `RELEASED`. Ten times each way, unplugging and replugging the wire. Then, wire out:
 DC volts across the two contacts (expected about 3.3 V); then the meter on its mA range across the two contacts
 (the current a closed loop draws). The pull-up is the volts divided by the current (about 4.7 kΩ, 0.7 mA,
-`[assumed]`: no page read gives it).
+`[assumed]`: no page read gives it). **Put the wire back in and leave it there**: as on the machine, `HOME` and the cycle script refuse with `E_COVER_OPEN` while the loop is open, and after
+it was open they want a `HOME` first.
 
 **P. The wall-end input** (findings T-0071, T-0099, T-0244). Wire a spare S-015 normally closed to the Z-probe header:
 COM to its GND contact, NC to the PA1 contact (the header's third pin from the PC14 end, `[verified in ICD-02 section
-2]`). `rig.cfg` reads it as `[gcode_button wall_end]`, `pin: ^WALL_END`, with no `!`: since T-0244 the firmware reads
+2]`). Klipper reads it as the button `wall_end`, `pin: ^WALL_END`, with no `!`: since T-0244 the firmware reads
 every switch on the machine `^PIN` (ICD-02 section 2), and so does every switch on the rig, the home switch included.
 (a) `QUERY_BUTTON BUTTON=wall_end` with the lever free (off the striker), then held down (on it): ten times each.
 Expected `RELEASED` free and `PRESSED` held. Then pull the plug off the header and ask once more: expected
 `PRESSED`, as a broken wire must read. If free reads `PRESSED` and held `RELEASED`, the wire is on the switch's
 normally-open lug: move it to NC and start again.
 (b) **1,000 presses at the input's own current** (ADR-0019 decision 9: the D2F's gold contacts are rated down to
-"1 mA at 5 VDC" and the board's pull-up passes about 0.07 to 0.1 mA `[assumed: 30 to 50 kΩ]`). Add a counter to
-`rig.cfg` (`[measured: finding T-0546]`: it counts on a simulated board, not yet on a real switch):
-
-```
-[gcode_macro PRESSES]
-variable_down: 0
-variable_up: 0
-gcode:
-  {action_respond_info("presses %d, releases %d" % (down, up))}
-```
-
-and in `[gcode_button wall_end]`:
-`press_gcode: SET_GCODE_VARIABLE MACRO=PRESSES VARIABLE=down VALUE={printer["gcode_macro PRESSES"].down + 1}` and
-`release_gcode: SET_GCODE_VARIABLE MACRO=PRESSES VARIABLE=up VALUE={printer["gcode_macro PRESSES"].up + 1}`.
-Restart. Press the lever all the way and let it go, at about one press a second, in ten rounds of 100 counted by
+"1 mA at 5 VDC" and the board's pull-up passes about 0.07 to 0.1 mA `[assumed: 30 to 50 kΩ]`). `rig.cfg` counts them, and `PRESSES` prints the count
+(`[measured: finding T-0546]`: it counts on a simulated board, not yet on a real switch).
+Press the lever all the way and let it go, at about one press a second, in ten rounds of 100 counted by
 hand; type `PRESSES` after each round. Each round should add exactly 100 to both counts: write down any round that
 does not, and by how much. 1,000 presses take about 20 minutes. If the counts slip, ADR-0019's fix is a 3.3 kΩ
 resistor from 3.3 V to the input (1 mA; three S-091 side by side are 3.3 kΩ): fit one at the header and run the ten rounds again.
@@ -890,16 +885,23 @@ but the flashed board, so it can run as soon as J to L are done, before the lift
     - *Report* the standard deviation of each 30, and the difference between the two
       walls' mean heights (the switch's give on a slope, both sides). Note if the cup slid along the slope, and which pair of walls it was.
     *(There is no step 11c. It tried touches at the edge of a pile of cards; since T-0516 the calibration makes none there, so T-0522 took it out.)*
-12. Run the 500-cycle script: pick from pocket A, lift, place into pocket B; when A is empty, swap. A pick that
-    shows no vacuum is tried again, up to three attempts in all. For every cycle the script logs: touch height,
-    attempts, time from valve switch to vacuum threshold, vacuum during the lift, time to vent, cycle time, and the
-    height the touch was expected at (the number of cards in the pocket × B-004's thickness, above the floor height
-    touched with the pocket empty).
-13. Watch or film the run. After every 100 cycles count the cards in each pocket by hand and compare with the
-    script's count. A difference the log did not flag is an **unflagged** double pick or drop.
-14. Repeat 100 cycles with the curled cards on top of the stack.
-15. Repeat 100 cycles with the pocket nearly empty (10 cards) and 100 with it full (100 cards).
-16. If S-006, S-008 and S-009 were bought: repeat 100 cycles with the 16 mm cup, then 100 with the small pump and valve.
+12. Run the 500-cycle script: pick from pocket A, lift, place into pocket B; when A is empty, swap. In the repository's folder, sensor connected, setup L to O done:
+    `python3 lanes/fw/pick_cycles.py --cards 100 --cycles 500`.
+    - *It asks, you slide.* The lift moves by itself, the shuttle does not. The script says which pocket belongs under the cup; slide it there, **take your hands away**, press Enter. Nothing moves while it waits.
+      It begins with both pockets empty (their floors), then one card (what a held card reads), then the whole pile.
+    - *To end it:* `q` and Enter at any question: the head goes up, pump off. **Ctrl-C while the lift moves stops it at once**, as Stop now does: the motor lets go and a held card falls; then `FIRMWARE_RESTART`, `HOME`.
+      After three picks without vacuum, a dropped card, or something in a pocket's mouth it waits for you and says what to look at. After an error of Klipper's or of the sensor it switches pump and valve off and ends.
+      A run that was ended is not taken up again: start a new one and add the two logs' numbers.
+    - *The log* is `picks-<date>-<time>.csv`, one line a cycle; the numbers for the record are printed at the end and kept beside it in the `.txt`. A pick that
+      shows no vacuum is tried again, up to three attempts in all. For every cycle the script logs: touch height (`touch_z`),
+      attempts, time from valve switch to vacuum threshold (`grip_s`), the weakest vacuum while it held the card (`held_kpa`, under the air), time to vent (`vent_s`: until the line is within 2 kPa of the air), cycle time (`cycle_s`, **your sliding left out**), and the
+      height the touch was expected at (`expected_z`: the number of cards in the pocket × the card's thickness, 0.305 mm, above the floor height
+      touched with the pocket empty). `flags` names what it noticed: `double`, `drop`, `pile` (not as high as the last move left it), `no vacuum`.
+13. Watch or film the run. After every 100 cycles the script asks: count the cards in each pocket by hand, put them back as they lay, and type the two numbers. It compares them with its own
+    count. A difference the log did not flag is an **unflagged** double pick or drop, and the log says `UNFLAGGED`.
+14. Repeat 100 cycles with the curled cards on top of the stack: `python3 lanes/fw/pick_cycles.py --cards 100 --cycles 100`.
+15. Repeat 100 cycles with the pocket nearly empty (10 cards: `python3 lanes/fw/pick_cycles.py --cards 10 --cycles 100`) and 100 with it full (100 cards, the command of step 14).
+16. If S-006, S-008 and S-009 were bought: repeat 100 cycles with the 16 mm cup, then 100 with the small pump and valve, each with the command of step 14.
 17. Photograph cards as in step 9.
 19. **Lift holds unpowered.** Strap weight to the carriage until carriage plus load weighs 0.8 kg on the scale.
     Raise it to mid travel. Measure from the base to the carriage with the calipers' depth rod. Turn the motors off
@@ -940,8 +942,8 @@ Added by T-0090:
 27. **One card or two?** Hold one card on the cup and touch the same stack 20 times, logging each height. Put a
     second card under the first by hand so the cup carries two (pick from a stack of two loose cards), and touch 20
     more times. Report the difference for each of the 20 pairs.
-28. **Wear.** Put 10 marked cards in pocket A and nothing else. Run the cycle script until each has been picked 200
-    times (2,000 cycles; about 4.5 hours at 8 s a cycle `[derived: 2,000 × 8 s]`). Photograph them as in step 9
+28. **Wear.** 10 marked cards and nothing else: `python3 lanes/fw/pick_cycles.py --cards 10 --cycles 2000`, so that each is picked 200
+    times (about 4.5 hours at 8 s a cycle `[derived: 2,000 × 8 s]`, and your sliding on top; it can be done in parts, each with fewer `--cycles`). Photograph them as in step 9
     beside 10 untouched cards.
 29. **Homing repeats.** `HOME` ten times. After each, `PROBE_ACCURACY SAMPLES=10` on the same fixed surface (the
     empty pocket floor): ten touches, and Klipper prints their average. If step 11 read above 0.030 mm, use
@@ -980,7 +982,7 @@ Added by T-0090:
     Klipper report ready by itself, and does `HOME` run? (b) Everything off; 24 V first, then the Pi: the same two
     questions. (c) Pi on, 24 V off, USB cable connected, 5 minutes: do the pump, valve or motor do anything, and is
     any part of the board warm to the touch? (d) 24 V on, Pi off: do the outputs stay off?
-31. **Tray play and switch.** First fit the switch the way the assembly guide does (steps 20.4 to 20.8 and 20.10 of its chapter "Input/output bin: tray switches and trays"; ADR-0016 Amendment 4, D3), because the machine's trays rest on it:
+31. **Tray play and switch.** First fit the switch the way the assembly guide does (steps 21.4 to 21.8 and 21.10 of its chapter "Input/output bin: tray switches and trays"; ADR-0016 Amendment 4, D3), because the machine's trays rest on it:
     push the filament in at the window until it shows at the bin's end, tape the switch's two wires to its tail and pull them through. **Did the filament find its way, and did
     it pull the pair through** without the tape letting go? The switch then sits in its window by its fit alone: **no glue here**. Set it by the **tray's grub screw**, not by moving
     the switch, which has no slots: slide a **0.15 mm** feeler down between the lip and the bin
@@ -992,7 +994,7 @@ Added by T-0090:
     it out slowly and note, with the depth rod, how far out it is when the switch changes. Last, pull the tray right out and push it home **50 times**: is the switch's case
     still against the back of its window, or has it crept forward? Read the change once more. (The guide has a drop of glue for a case that slides; this says whether every machine needs it.)
 32. **Picking from a tray.** 100 pick-and-place cycles with the tray as the source pocket, opening and shutting the
-    tray by hand every 10 cycles. Tally as in step 7, and count by hand as in step 13.
+    tray by hand every 10 cycles, when the script asks: `python3 lanes/fw/pick_cycles.py --cards 100 --cycles 100 --tray`. Pocket B and the tray take turns under the cup. Tally as in step 7, and count by hand as in step 13.
 
 Added by T-0113:
 
@@ -1122,9 +1124,8 @@ release distance is not published, so these two steps measure what the design re
     (c) **Seated out of place**: the reed's own seated stack from the table (no thinner), the
     magnet's centre moved 1 mm along the reed each way, then 1 mm across it each way: does it beep every time?
     Do (a) to (c) for each of the eight reeds with its own magnet, at its own place; keep each reed with its magnet.
-    (d) **How fast the board sees it.** Wire one reed to TH0 in place of setup O's short wire, and give `rig.cfg`'s
-    `[gcode_button cover]` the line `press_gcode: {action_respond_info("cover open")}` in place of the empty one, and restart. In a second login run
-    `tail -n0 -f ~/printer_data/logs/klippy.log | grep --line-buffered "cover open"`: it waits, and prints a line each time. Magnet on the reed's seated stack: `QUERY_BUTTON BUTTON=cover` reads `RELEASED`. Lift the magnet straight up and
+    (d) **How fast the board sees it.** Wire one reed to TH0 in place of setup O's short wire. In a second login run
+    `tail -n0 -f ~/printer_data/logs/klippy.log | grep --line-buffered "cover open"`: it waits, and prints a line each time. Magnet on the reed's seated stack: `QUERY_BUTTON BUTTON=cover_loop` reads `RELEASED`. Lift the magnet straight up and
     away in one movement, 20 mm or more, ten times: does "cover open" appear there within about half a second, by eye?
     (ICD-02 section 6's bench row: within 0.5 s of a cover lifting 15 mm `[assumed]`.)
 44. **The loop through four joints** (TH-V2 (d); ICD-02 section 6's bench row: under 100 Ω over 20 mates of each
@@ -1147,8 +1148,8 @@ release distance is not published, so these two steps measure what the design re
     return pins; break the return leg in column 1 for the two ends that go to the board. Close every reed with its
     magnet at its own mark, on its own seated stack (step 43's table). (a) Meter on its lowest ohms range across the two ends: the loop's resistance. Then
     part and re-mate each of the four joints 20 times, measuring the loop after every mate; write down the highest
-    reading for each joint. (b) Wire the two ends to TH0: `QUERY_BUTTON BUTTON=cover` reads `RELEASED`; part each
-    joint in turn and lift each magnet in turn, 20 mm or more: `PRESSED` every time, and `RELEASED` again when it is put back.
+    reading for each joint. (b) Wire the two ends to TH0: `QUERY_BUTTON BUTTON=cover_loop` reads `RELEASED`; part each
+    joint in turn and lift each magnet in turn, 20 mm or more: `PRESSED` every time, and `RELEASED` again when it is put back. Afterwards setup O's short wire goes back into TH0, and a `HOME`.
 
 Added by T-0288, rewritten by T-0344 (ADR-0016 Amendment 3 C7 item 9; finding T-0336):
 
@@ -1234,7 +1235,8 @@ Added by T-0239. Steps 52 and 53 need the flashed board (setup J to L) and no li
       of S-068 side by side, not twisted, through the slits into all 13 links (guide step 16.4). Use the machine's own: motor cable as bought, and the pairs `W11`, `W12` (1,900 mm) and `W13` (2,150 mm) cut as the guide's step 0.1 says, so that they go into the machine afterwards. Did all go in? Do they slide when you bend the chain? Did a slit tear a wire's skin?
     - *Tie it.* The reach motor mount (P-029) on the root block's right side, its tongue down; the loop's foot (P-035) on the post of the rig's foot. Its plate then stands **30 mm** from the tongue, in line with it, as in the machine: look that it does. With the lift at its lowest the tongue's lower end is
       about 9 mm **below** the level of the foot's mouth, and with the lift at the top about 132 mm above `[derived: ICD-02 section 4]`. Two cable ties (S-076) at each end, as guide steps 16.5 and 16.9. Lead the cables up **in front of** the chain to the carriage, not behind the mount (steps 16.6 and 16.8).
-    - *Run it.* The lift by hand first, end to end. Then the full stroke at 10 mm/s five times, then **500 times** at 50 mm/s and 300 mm/s² (about 50 minutes with the stops).
+    - *Run it.* The lift by hand first, end to end. Then shuttle and pockets off the deck, and the full stroke at 10 mm/s five times, `python3 lanes/fw/pick_cycles.py --strokes 5 --speed 10`, then **500 times** at 50 mm/s and 300 mm/s² (about 50 minutes):
+      `python3 lanes/fw/pick_cycles.py --strokes 500 --speed 50`. At the end it says how far off the lift came home.
       Watch the first ten and the last ten; film one. Does the arch stand upright through the stroke, or lean, and to which side? What does it touch: the carriage, the lift screw, the column, itself? Do the ties hold, or has an end link slid or turned? Is the tube
       kinked anywhere? Does step 4's cup-blocked reading still come up at the top and at the bottom?
 55. **Stop with a card in the air** (finding T-0352). Pick a card and start a slow move up (`G1 Z… F300`). While it moves, from another terminal: `curl -s -X POST http://127.0.0.1:7125/printer/emergency_stop`, which is what the app's **Stop now** sends. **The motor and the
@@ -1292,7 +1294,7 @@ Added by T-0525 (the "held cart"):
 | TH-Y5 | Step 25: front-edge droop fully out with 100 cards (mm); shuts without lifting | under 1.5 mm; yes | |
 | TH-Y2 | Step 31: sideways play when seated (mm) | within ±0.25 mm | |
 | TH-Y4 | Step 31: how far out the tray is when the switch changes (mm), before and after the 50 pulls; the feeler it was set with | changes before 0.5 mm both times, set with the 0.15 mm feeler | |
-| — | Step 31: did the filament find the bin's end, and pull the pair through; is the switch's case still at the back of its window after 50 pulls, without glue | record only: a case that creeps makes the guide's drop of glue (step 20.7) the rule, and a filament that sticks goes to `cad` | |
+| — | Step 31: did the filament find the bin's end, and pull the pair through; is the switch's case still at the back of its window after 50 pulls, without glue | record only: a case that creeps makes the guide's drop of glue (step 21.7) the rule, and a filament that sticks goes to `cad` | |
 | TH-Y6 | Step 32: tally of 100 cycles from the tray; unflagged doubles or drops | 0 unflagged; ≤ 2 doubles; ≤ 5 first-try misses; 0 failing after three attempts; 0 dropped; 0 stuck | |
 | — | Step 33: lodged card pressed once: seated / still lodged / worse, out of 20; the same with a held card set down on it | record only: it decides whether the service tries one press before calling you (ADR-0018) | |
 | — | Step 34: fastest clean lift speed and acceleration (mm/s, mm/s²), 0.8 kg | record only: sets `max_z_velocity` and `max_z_accel`, and with them TH-T1 on the twin | |

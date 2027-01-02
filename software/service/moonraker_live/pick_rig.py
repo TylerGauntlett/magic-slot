@@ -1,13 +1,15 @@
-"""What `human/bench/B-002-pick-rig.md` has a person type, taken out of the page and run (T-0546), and the commands of `B-006-base-joint.md` (T-0595).
+"""What `human/bench/B-002-pick-rig.md` has a person type, taken out of the page and run (T-0546), its configuration and its cycle script (T-0596),
+and the commands of `B-006-base-joint.md` (T-0595).
 
-    run.sh pick_rig.py            (the workflow `bench pages`; about 29 min)
+    run.sh pick_rig.py            (the workflow `bench pages`; about 33 min)
 
 The same real Moonraker and Klipper on the same simulated board as `first_build.py`, on port 7125, but with the machine's three motor drivers
 (`board_tmcuart.c`), so that a current is set and HOME has the track motor's step count to compare.
 
 What is not as on the bench:
-- the configuration is the machine's own (`machine.cfg`): the rig's, `rig.cfg`, is not written. So `HOME` and `G28 Z` find X and Y as well;
-- the switches of setup O and P are read by a second Klipper with nothing in it but what the page has a person add for them;
+- B-002 runs on the rig's own `rig.cfg`, put in as setup L says, B-006 on the machine's `machine.cfg`; both with the pins of the simulated board;
+- the cards are a pile that is as high as it has cards in it, a pressure that falls 0.25 s after the valve's pin and the picks the test orders to
+  fail (`Cards`). This shows what the cycle script does and writes down, nothing of what a cup does;
 - the vacuum sensor, the tray switches and the camera are stand-ins (`stand_ins/`); of the scripts that read them this shows that they run and
   what they print, nothing of the parts.
 
@@ -17,9 +19,13 @@ with one wrong letter. SKIPPED and JOINT_SKIPPED name the steps with commands th
 """
 from __future__ import annotations
 
+import csv
+import io
 import json
 import os
+import random
 import re
+import signal
 import subprocess
 import sys
 import threading
@@ -29,23 +35,25 @@ from pathlib import Path
 import pytest
 
 HERE = Path(__file__).resolve().parent
-sys.path[:0] = [str(HERE.parent), str(HERE)]
+sys.path[:0] = [str(HERE.parent), str(HERE), str(HERE.parents[2] / "lanes" / "fw")]
 
 import pi_inputs  # noqa: E402
+import pick_cycles  # noqa: E402
 from page import ANSWER, bullet, note, part  # noqa: E402
 from rig import CONFIG, FLOOR_MM, LIGHTS, PER_MM, PUMP, ROOT, VALVE, Rig, State, until  # noqa: E402
 
 PAGE = (ROOT / "human" / "bench" / "B-002-pick-rig.md").read_text()
 JOINT = (ROOT / "human" / "bench" / "B-006-base-joint.md").read_text()
 DRIVERS = "".join(re.findall(r"(?ms)^\[tmc2209 .*?(?=^\[|\Z)", (CONFIG / "mcu-skr-mini-e3-v3.cfg").read_text()))
-MACHINE = (f"[include {CONFIG}/mcu-linux.cfg]\n[include {CONFIG}/machine.cfg]\n"
-           + DRIVERS.replace("PC11", "gpio20").replace("PC10", "gpio21"))
+PINS = DRIVERS.replace("PC11", "gpio20").replace("PC10", "gpio21")
+MACHINE = f"[include {CONFIG}/mcu-linux.cfg]\n[include {CONFIG}/machine.cfg]\n{PINS}"
+RIG_CFG = "rig.cfg"                         # beside printer.cfg in the test's folder, as on the Pi
+ON_THE_RIG = f"[include {CONFIG}/mcu-linux.cfg]\n{PINS}[include machine.cfg]\n"       # printer.cfg's own line, which setup L's `sed` changes
 Z_ENABLE, Z_DRIVER = 12, 1                  # mcu-linux.cfg; the lift driver's address in mcu-skr-mini-e3-v3.cfg
 TOP, FLOOR = -1.0, FLOOR_MM[1]              # where HOME leaves the lift, and where the board's cup switch trips
 STOP_X = 660.0                              # B-006: "about 660 mm to the stop at three columns"
 
 SKIPPED = {
-    "12": "the 500-cycle script is not written (fw, with rig.cfg)",
     "30": "two supplies switched in either order: live.py starts and loses this board in every order; what stays off and cold is the bench's",
 }
 
@@ -105,11 +113,37 @@ def ready(r: Rig) -> None:
 
 
 @pytest.fixture(scope="module")
-def rig(tmp_path_factory):
-    r = start(tmp_path_factory.mktemp("rig"), MACHINE)
-    r.board.stop = round(STOP_X * PER_MM[0])
-    yield r
-    r.close()
+def klippers(tmp_path_factory):
+    """One Klipper at a time, because the page's commands name one port: the last one asked for stays."""
+    now: dict[str, Rig] = {}
+
+    def get(name: str) -> Rig:
+        if name not in now:
+            for old in now.values():
+                old.close()
+            now.clear()
+            folder = tmp_path_factory.mktemp(name)
+            if name == "rig":
+                (folder / "config").mkdir()
+                (folder / "config" / "machine.cfg").write_text((CONFIG / "machine.cfg").read_text())
+            now[name] = r = start(folder, ON_THE_RIG if name == "rig" else MACHINE)
+            r.board.stop = round(STOP_X * PER_MM[0])
+            if name == "rig":
+                put_in_rig_cfg(Shell(r), PAGE)
+        return now[name]
+    yield get
+    for r in now.values():
+        r.close()
+
+
+@pytest.fixture
+def rig(klippers):
+    return klippers("rig")
+
+
+@pytest.fixture
+def machine(klippers):
+    return klippers("machine")
 
 
 class Shell:
@@ -135,10 +169,15 @@ class Shell:
         assert not unknown, unknown
         return [line.removeprefix("// ") for line in said]
 
-    def restart(self, command: str = "FIRMWARE_RESTART", settings: str = "") -> None:
-        """FIRMWARE_RESTART, with `settings` after the configuration (a section given twice: the later line holds)."""
-        cfg = self.rig.folder / "config" / "printer.cfg"
-        cfg.write_text(cfg.read_text().split("# for one step\n")[0] + (f"# for one step\n{settings}" if settings else ""))
+    def restart(self, command: str = "FIRMWARE_RESTART", settings: dict | None = None) -> None:
+        """FIRMWARE_RESTART, with those `settings` of rig.cfg changed as the page has a person do it; all others as they were."""
+        cfg = self.rig.folder / "config" / RIG_CFG
+        if cfg.exists():
+            text = (CONFIG / RIG_CFG).read_text()
+            for name, value in (settings or {}).items():
+                text, n = re.subn(rf"(?m)^#set {name}: .*$", f"{name}: {value}", text)
+                assert n == 1, f"rig.cfg has {n} lines `#set {name}: `"
+            cfg.write_text(text)
         boots = self.rig.board.boots
         assert self.run(f'gc "{command}"').strip() == ANSWER
         assert until(lambda: self.rig.board.boots > boots, 30), "the board did not start again"
@@ -219,6 +258,19 @@ def dead(rig: Rig) -> None:
 
 # ---- the steps on the machine's own configuration ------------------------------------------------------------------------
 
+def put_in_rig_cfg(sh: Shell, page: str) -> None:
+    """Setup L's three lines."""
+    (lines,) = [b for b in blocks(steps(page)["L"]) if "rig.cfg" in b]
+    home, boots = sh.rig.folder / "home", sh.rig.board.boots
+    home.mkdir(exist_ok=True)
+    if not (home / "printer_data").exists():
+        (home / "printer_data").symlink_to(sh.rig.folder)
+    assert sh.run(lines, HOME=str(home)).strip() == ANSWER
+    assert until(lambda: sh.rig.board.boots > boots, 30), "the board did not start again"
+    ready(sh.rig)
+    assert "\n[include rig.cfg]\n" in (sh.rig.folder / "config" / "printer.cfg").read_text()
+
+
 def step_L(sh: Shell, page: str) -> None:
     text = steps(page)["L"]
     pi, board, *_ = commands(text)
@@ -226,6 +278,8 @@ def step_L(sh: Shell, page: str) -> None:
     assert json.loads(sh.run(pi))["result"]["software_version"] == said_pi
     # build_board.sh changed two files, so this board's own version says `-dirty` and when it was built
     assert json.loads(sh.run(board))["result"]["status"]["mcu"]["mcu_version"].startswith(said_board)
+    put_in_rig_cfg(sh, page)
+    assert "E_NOT_HOMED" in sh.run('gc "RIG_POCKET"')                # it is rig.cfg that runs
     query, move, wait, _restart = [c for c in commands(text) if c.startswith("gc ")]
     assert query == 'gc "QUERY_ENDSTOPS"' and move == 'gc "G1 …"' and wait == 'gc "M400"'
     first, *said = sh.run(f"{query}\nsaid").splitlines()
@@ -281,11 +335,17 @@ def lights_script(sh: Shell, page: str, line: str) -> None:
 
 def step_N(sh: Shell, page: str) -> None:
     (move,) = [c for c in commands(steps(page)["N"])]
+    (turned,) = re.findall(r"`dir_pin: (\S+)` in `rig.cfg`", steps(page)["N"])
     sh.gc("M84")
     sh.rig.stand(z=-70.0)
     sh.gc(move)
     sh.gc("M400")
     assert until(lambda: sh.rig.mm[2] == pytest.approx(-65.0, abs=0.02), 3), f"the lift stands at {sh.rig.mm[2]}, 5 mm up is -65"
+    sh.restart(settings={"dir_pin": turned})
+    sh.gc(move)
+    sh.gc("M400")
+    assert until(lambda: sh.rig.mm[2] == pytest.approx(-70.0, abs=0.02), 3), f"with {turned} the lift does not turn the other way: {sh.rig.mm[2]}"
+    sh.restart()
 
 
 def step_11(sh: Shell, page: str) -> None:
@@ -360,10 +420,10 @@ def step_29b(sh: Shell, page: str) -> None:
     assert seen == words, f"Klipper says {seen}, the page {words}"
     parts = dict(zip("abcd", re.split(r"(?m)^ +\([abcd]\) ", text)[1:]))
     held: dict[str, str] = {}
-    # what each part sets, and how fast the lift then comes onto its switch: G28 looks for it twice, in the corridor and in the well
-    for name, arrivals in (("a", [10, 10]), ("b", [20, 20]), ("c", [10, 2] * 2), ("d", [10, 5] * 2)):
+    # what each part sets, and how fast the lift then comes onto its switch
+    for name, arrivals in (("a", [10]), ("b", [20]), ("c", [10, 2]), ("d", [10, 5])):
         held.update(re.findall(r"`(\w+): (\d+)`", parts[name]))
-        sh.restart(settings="[stepper_z]\n" + "".join(f"{k}: {v}\n" for k, v in held.items()))
+        sh.restart(settings=held)
         sh.rig.stand(z=-30.0)
         with Trace(sh.rig) as trace:
             sh.gc(g28 if name in "ab" else home)
@@ -379,7 +439,7 @@ def step_34(sh: Shell, page: str) -> None:
     assert len(pairs) == 3, pairs
     for v, a in pairs:
         if v != 50:
-            sh.restart(restart, f"[printer]\nmax_z_velocity: {v}\nmax_z_accel: {a}\n")
+            sh.restart(restart, {"max_z_velocity": v, "max_z_accel": a})
         sh.gc(home)
         touch(sh, ten, 10)
         go(sh, "G1 Z-1 F600")                                       # the slow move a person may have made before
@@ -584,36 +644,27 @@ JOINT_STEPS = {"4.3": five_counts, "4.10": plug_apart, "4.12": slip_on_purpose}
 
 # ---- setup O and P, steps 43 (d) and 44: the switches, as the page has a person write them down ------------------------------
 
-def buttons_config(page: str, cover_line: str = "") -> str:
-    """The two sections and the counter, out of the page. `cover_line`: 43 (d)'s, in place of setup O's empty one."""
-    o, p = steps(page)["O"], steps(page)["P"]
-    line = lambda text, start: next(c for c in codes(text) if c.startswith(start))
-    (counter,) = blocks(p)
-    return "\n".join([f"[include {CONFIG}/mcu-linux.cfg]", "[printer]", "kinematics: none", "max_velocity: 1", "max_accel: 1", 
-                      line(o, "[gcode_button "), line(o, "pin:"), cover_line or line(o, "press_gcode:"),
-                      line(p, "[gcode_button "), line(p, "pin:"), line(p, "press_gcode:"), line(p, "release_gcode:"), counter, ""])
-
-
-def switches(folder: Path, page: str) -> None:
+def step_switches(sh: Shell, page: str) -> None:
     text = steps(page)
-    cover_line = next(c for c in codes(text["43"]) if c.startswith("press_gcode:"))
-    r = start(folder, buttons_config(page))
-    sh = Shell(r, page)
+    r = sh.rig
+    striker = r.board.striker
+    sh.restart()
     try:
         def state(query: str, name: str) -> str:
-            (line,) = sh.gc(query)
-            assert line.startswith(f"{name}: "), line
-            return line.removeprefix(f"{name}: ")
+            # a button's own script may run at that moment: then "cover open" stands there too, or the answer comes a little later
+            said = [line for line in sh.gc(query) if line.startswith(f"{name}: ")]
+            return said[-1].removeprefix(f"{name}: ") if said else "no answer yet"
 
         def lever(pressed: bool) -> None:
             r.board.striker = r.board.pos[0] + (0 if pressed else 1000)
             time.sleep(0.05)
 
-        (cover,), (wall_end, *_, presses) = commands(text["O"]), commands(text["P"])
-        assert set(c for s in ("43", "44") for c in commands(text[s]) if not c.startswith("tail ")) == {cover}
+        (cover, home, *_), (wall_end, *_, presses) = commands(text["O"]), commands(text["P"])
+        assert home == "HOME"
+        assert set(c for s in ("43", "44") for c in commands(text[s]) if not c.startswith("tail ")) == {cover, home}
         for is_open, word in ((1, "PRESSED"), (0, "RELEASED")) * 2:
             r.board.cover_open = is_open
-            assert until(lambda: state(cover, "cover") == word, 2, 0.1), f"the cover loop does not read {word}"
+            assert until(lambda: state(cover, "cover_loop") == word, 2, 0.1), f"the cover loop does not read {word}"
         for pressed, word in ((False, "RELEASED"), (True, "PRESSED")) * 2:
             lever(pressed)
             assert until(lambda: state(wall_end, "wall_end") == word, 2, 0.1), f"the lever does not read {word}"
@@ -628,13 +679,8 @@ def switches(folder: Path, page: str) -> None:
         assert [b - a for a, b in zip(start_at, counts())] == [100, 100], (start_at, counts())
 
         # 43 (d): the line in the log, seen by the page's own `tail`
-        cfg = r.folder / "config" / "printer.cfg"
-        cfg.write_text(cfg.read_text().replace("press_gcode:\n", cover_line + "\n", 1))
-        sh.restart()
         (tail,) = [c for c in commands(text["43"]) if c.startswith("tail ")]
         home = r.folder / "home"
-        (home / "printer_data").mkdir(parents=True, exist_ok=True)
-        (home / "printer_data" / "logs").symlink_to(r.folder / "logs")
         watch = subprocess.Popen(["bash", "-c", tail], stdout=subprocess.PIPE, text=True, env={**os.environ, "HOME": str(home)}, start_new_session=True)
         seen: list[float] = []
         threading.Thread(target=lambda: [seen.append(time.monotonic()) for _ in watch.stdout], daemon=True).start()
@@ -653,8 +699,16 @@ def switches(folder: Path, page: str) -> None:
             os.killpg(watch.pid, 15)
         note(f"step 43 (d): the line is there after {1000 * max(late):.0f} ms at most")
         assert 0 < max(late) < 0.5
+        # setup O: what the rig refuses while the loop is open, and after
+        r.board.cover_open = 1
+        time.sleep(0.3)
+        assert "E_COVER_OPEN" in sh.run('gc "HOME"')
+        r.board.cover_open = 0
+        time.sleep(0.3)
+        assert "E_NOT_HOMED" in sh.run('gc "RIG_POCKET"')
+        sh.gc("HOME")
     finally:
-        r.close()
+        r.board.cover_open, r.board.striker = 0, striker
 
 
 # ---- the scripts that read the Pi's own inputs ---------------------------------------------------------------------------
@@ -734,7 +788,301 @@ def inputs(folder: Path, page: str) -> None:
         b.next(lambda ln: "no card" in ln)
 
 
-ALONE = {"O, P, 43, 44": switches, "B": vac, "50, trays": trays, "50, inputs": inputs}
+STEPS["O, P, 43, 44"] = step_switches
+ALONE = {"B": vac, "50, trays": trays, "50, inputs": inputs}
+
+
+# ---- the cycle script: steps 12, 14 to 16, 28, 32 and 54 -------------------------------------------------------------------
+
+T, HANG = pick_cycles.T, -0.2               # how much lower than the card itself a held one trips the switch: made up, to see it measured
+GRIPS_S, VENTS_S = 0.25, 0.15               # made up: from the valve's pin to the pressure
+
+
+class Hands:
+    """Who slides the shuttle, puts cards in and counts them."""
+    def __init__(self):
+        self.pile, self.here, self.held = {"pocket A": 0, "pocket B": 0, "the tray": 0}, "pocket A", 0
+
+    def surface(self) -> float:
+        """Where the cup's switch trips now."""
+        return FLOOR_MM[0] + (self.pile[self.here] + self.held) * T + (HANG if self.held else 0)
+
+    def clear(self) -> bool:
+        return True
+
+    def answer(self, question: str) -> str:
+        """What a person does and types. They never touch a pocket while the lift moves or the head is down in one."""
+        if where := re.match(r"(pocket [AB]|the tray) under the cup", question):
+            assert self.clear(), question
+            self.here = where[1]
+            if more := re.search(r"(EMPTY)|(ONE)|all (\d+) cards", question):
+                self.pile[self.here] = 0 if more[1] else 1 if more[2] else int(more[3])
+        elif question.startswith("Count"):
+            return " ".join(str(self.pile[name]) for name in re.findall(r"pocket [AB]|the tray", question)[:2])
+        elif question.startswith("The tray is empty"):
+            self.pile = {**self.pile, "the tray": self.pile["pocket B"], "pocket B": 0}
+        return ""
+
+
+class Cards(Hands):
+    """The same with a cup, on the simulated board. `plan` says what each pick does, in order: the cards it takes (0: none, and no vacuum),
+    or "drop": one that falls back onto the pile 20 mm up. When it is used up, every pick takes one."""
+    def __init__(self, rig: Rig, plan=()):
+        super().__init__()
+        self.rig, self.plan, self.world = rig, list(plan), rig.folder / "world.json"
+        self.trips = True                                           # False: the cup's switch is broken
+        self._doomed, self._pressure = False, []                    # [(when, kPa)] to come
+        self._kpa(101.3)
+        self._end = threading.Event()
+        self._thread = threading.Thread(target=self._run, daemon=True)
+        self._thread.start()
+
+    def _kpa(self, kpa: float) -> None:
+        new = self.world.with_suffix(".new")
+        new.write_text(json.dumps({"kpa": kpa, "low": []}))
+        new.replace(self.world)
+
+    def clear(self) -> bool:
+        return self.rig.moving(0.1) == 0 and self.rig.mm[2] >= -101.01
+
+    def _run(self) -> None:
+        board, was = self.rig.board, False
+        while not self._end.wait(0.001):
+            now, z = time.monotonic(), board.pos[2] / PER_MM[2]
+            on = bool(board.out[VALVE] and board.out[PUMP])
+            if on and not was and z < self.surface() + 0.5:
+                what = self.plan.pop(0) if self.plan else 1
+                self._doomed = what == "drop"
+                self.held = min(1 if self._doomed else what, self.pile[self.here])
+                self.pile[self.here] -= self.held
+                if self.held:
+                    self._pressure.append((now + GRIPS_S, 101.3 - 40))
+            if self.held and (was and not on or self._doomed and z > self.surface() + 20):
+                self.pile[self.here] += self.held
+                self.held, self._doomed = 0, False
+                self._pressure.append((now + VENTS_S, 101.3))
+            was = on
+            if self._pressure and now >= self._pressure[0][0]:
+                self._kpa(self._pressure.pop(0)[1])
+            board.floor = round((self.surface() if self.trips else -200) * PER_MM[2])
+
+    def close(self) -> None:
+        self._end.set()
+        self._thread.join()
+        self.rig.board.floor = round(FLOOR_MM[1] * PER_MM[2])
+
+
+class Script:
+    """The page's command line running, and somebody at the keyboard."""
+    def __init__(self, sh: Shell, line: str, cards: Cards):
+        python, script, *args = line.split()
+        assert (python, script) == ("python3", "lanes/fw/pick_cycles.py"), line
+        self.cards, self.asked, self.printed = cards, [], ""
+        self.log = sh.rig.folder / f"picks-{time.monotonic_ns()}.csv"
+        self.proc = subprocess.Popen([sys.executable, script, *args, "--log", str(self.log), "--socket", str(sh.rig.api)], cwd=ROOT, text=True,
+                                     stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, env=bench_env(BENCH_WORLD=cards.world))
+        self._told = threading.Event()
+        threading.Thread(target=self._listen, daemon=True).start()
+
+    def _listen(self) -> None:
+        while c := self.proc.stdout.read(1):
+            self.printed += c
+        self.proc.wait()
+        self._told.set()
+
+    def question(self, seconds: float = 60) -> str | None:
+        """The next question, or None when it has ended."""
+        def look():
+            if self._told.is_set():
+                return "ended"
+            tail = self.printed.rsplit("\a", 1)
+            return tail[1] if len(tail) == 2 and self.printed.count("\a") > len(self.asked) and tail[1].endswith((") ", "): ", ":) ")) else None
+        got = until(look, seconds, 0.01)
+        assert got, f"no question for {seconds} s: {self.printed[-400:]}"
+        if got == "ended":
+            return None
+        self.asked.append(got)
+        return got
+
+    def type(self, text: str) -> None:
+        self.proc.stdin.write(text + "\n")
+        self.proc.stdin.flush()
+
+    def until(self, what: str | None = None) -> str | None:
+        """Answer every question up to the one with `what` in it, or to the end."""
+        while (q := self.question()) is not None:
+            if what and what in q:
+                return q
+            self.type(self.cards.answer(q))
+        assert what is None, f"it ended before it asked {what!r}: {self.printed[-600:]}"
+        return None
+
+    def rows(self) -> list[dict]:
+        with open(self.log, newline="") as f:
+            return [r for r in csv.DictReader(f) if r["from"]]
+
+
+def quiet(rig: Rig) -> None:
+    assert until(lambda: not rig.board.out[PUMP] and not rig.board.out[VALVE], 2), "the pump or the valve is still on"
+    assert rig.moving(0.5) == 0
+
+
+def cycle_line(page: str, step: str, **other) -> str:
+    """The step's command, with these of its numbers made small."""
+    (line,) = [c for c in commands(steps(page)[step]) if "pick_cycles.py --c" in c]
+    for name, value in other.items():
+        line, n = re.subn(rf"--{name} \d+", f"--{name} {value}", line)
+        assert n == 1, line
+    return line
+
+
+def cycle_run(sh: Shell, page: str) -> None:
+    """Three cycles of step 12: a pick that misses once, a pocket that runs empty, two cards at once."""
+    cards = Cards(sh.rig, [1, 0, 1, 1, 2])
+    try:
+        s = Script(sh, cycle_line(page, "12", cards=2, cycles=3), cards)
+        s.until()
+        note(*s.printed.replace("\a", "").splitlines(), sep="\n    ")
+        assert s.proc.returncode == 0
+        rows = s.rows()
+        assert [(r["from"], r["to"]) for r in rows] == [("pocket A", "pocket B")] * 2 + [("pocket B", "pocket A")]
+        assert [int(r["attempts"]) for r in rows] == [2, 1, 1] and [int(r["moved"]) for r in rows] == [1, 1, 2]
+        assert [r["flags"] for r in rows] == ["", "", "double (2 cards)"]
+        floor = FLOOR_MM[0]
+        for r, before, there in zip(rows, (2, 1, 2), (0, 1, 0)):
+            took = int(r["moved"])
+            got = {c: float(r[c]) for c in ("touch_z", "expected_z", "grip_s", "held_kpa", "place_z", "place_expected_z", "vent_s", "cycle_s")}
+            assert got["touch_z"] == pytest.approx(floor + before * T, abs=0.02) == got["expected_z"]
+            assert got["place_z"] == pytest.approx(floor + (there + took) * T + HANG, abs=0.02)
+            assert got["place_expected_z"] == pytest.approx(floor + (there + 1) * T + HANG, abs=0.02)
+            # the clock: the pin's own moment, worked out from Klipper's, against the pressure that follows the pin
+            assert got["grip_s"] == pytest.approx(GRIPS_S, abs=0.06) and got["vent_s"] == pytest.approx(VENTS_S, abs=0.06), got
+            assert got["held_kpa"] == pytest.approx(40, abs=0.1) and 5 < got["cycle_s"] < 20
+        for words in ("TH-P1  hand counts that differ from the log: 0 of 1", "doubles the log flagged: 1", "missed at first, then picked: 1", "TH-P5  dropped: 0"):
+            assert words in s.printed, words
+        assert s.log.with_suffix(".txt").exists() and sh.rig.mm[2] == TOP
+        quiet(sh.rig)
+    finally:
+        cards.close()
+
+
+def cycle_stops(sh: Shell, page: str) -> None:
+    """A card that falls, three picks without vacuum, a login that goes; `q`; Ctrl-C while the lift moves with a card; a switch that never trips."""
+    rig = sh.rig
+    line = cycle_line(page, "12", cards=2, cycles=4)
+    cards = Cards(rig, [1, "drop", 0, 0, 0])
+    try:
+        s = Script(sh, line, cards)
+        assert "pocket A" in s.until("fell off")
+        quiet(rig)
+        s.type("")
+        s.until("Three picks without vacuum")
+        quiet(rig)
+        assert rig.mm[2] == -101.0
+        s.type("")
+        s.until("pocket B under the cup, hands")                    # a card hangs on the cup
+        assert rig.board.out[PUMP]
+        made = rig.board.steps
+        s.proc.send_signal(signal.SIGHUP)
+        s.until()
+        assert rig.board.steps == made, "it moved after the login was gone"
+        quiet(rig)
+        assert [r["flags"] for r in s.rows()] == ["drop in the lift", "no vacuum in 3 tries", "cut short"]
+        assert rig.klipper_says()["state"] == "ready"
+
+        s = Script(sh, line, cards)
+        s.until("pocket B under the cup, EMPTY")
+        s.type("q")
+        s.until()
+        assert s.proc.returncode == 0 and "Ended by you. Pump and valve are off and the head is up" in s.printed
+        quiet(rig)
+
+        for broken in (False, True):                                # with the first card, as it goes up
+            s = Script(sh, line, cards)
+            s.until("ONE card")
+            s.type(cards.answer(s.asked[-1]))
+            assert until(lambda: cards.held and rig.moving(0.05) and rig.mm[2] > -138, 30, 0.01), "no card on the way up"
+            if broken:
+                cards.trips = False
+                s.until()
+                assert s.proc.returncode == 1 and "STOPPED: " in s.printed and "No trigger on probe after full movement" in s.printed, s.printed[-400:]
+                quiet(rig)
+                sh.gc("HOME")
+            else:
+                s.proc.send_signal(signal.SIGINT)
+                s.until()
+                assert "motor are off" in s.printed, s.printed[-500:]
+                dead(rig)
+                assert "FIRMWARE_RESTART" in s.printed and rig.mm[2] < -101, rig.mm
+                sh.restart()
+    finally:
+        cards.close()
+
+
+def strokes(sh: Shell, page: str) -> None:
+    slow, fast = [c for c in commands(steps(page)["54"]) if "--strokes" in c]
+    cards = Cards(sh.rig)
+    try:
+        for line, count, speed in ((slow, 5, 10), (fast, 500, 50)):
+            assert f"--strokes {count} --speed {speed}" in line
+            with Trace(sh.rig) as seen:
+                s = Script(sh, line.replace(f"--strokes {count}", "--strokes 1" if speed == 10 else "--strokes 3"), cards)
+                s.until()
+            heights = [z for _, z in seen.at]
+            assert s.proc.returncode == 0 and "the lift came home +0.000 mm off" in s.printed, s.printed
+            assert min(heights) == pytest.approx(-142.3, abs=0.02)
+            assert seen.top_speed() == pytest.approx(speed, abs=1.5)        # homing is slower, or as slow
+            note(f"step 54: {s.printed.splitlines()[-2:]}")
+    finally:
+        cards.close()
+
+
+CYCLES = {"12": cycle_run, "12, its stops": cycle_stops, "54": strokes}
+SAME_SCRIPT = {"14": (100, 100), "15": (10, 100), "28": (10, 2000), "32": (100, 100)}         # the cards and cycles the step's text asks for
+
+
+class Fast(Hands):
+    """The cycle script's `Head` and `Line` in one, without a lift: each touch is 0.03 mm (TH-H2) loose, one pick in `of` takes two cards."""
+    def __init__(self, seed: int, of: int):
+        super().__init__()
+        self.dice, self.of, self.doubles, self.moving = random.Random(seed), of, 0, False
+        self.slip = 0                                               # cards to miscount, once
+
+    def touch(self, samples: int = 1) -> float:
+        return sum(self.dice.gauss(self.surface(), 0.03) for _ in range(samples)) / samples
+
+    def grip(self) -> float:
+        two = self.pile[self.here] > 1 and self.dice.random() < 1 / self.of
+        self.held = min(1 + two, self.pile[self.here])
+        self.pile[self.here] -= self.held
+        self.doubles += two
+        return 0.0
+
+    def release(self) -> float:
+        self.pile[self.here] += self.held
+        self.held = 0
+        return 0.0
+
+    def since(self, _t: float) -> list[tuple[float, float]]:
+        return [(0.1, 40.0 if self.held else 0.0)]
+
+    def first(self, _t: float, what, _wait: float) -> float | None:
+        return 0.1 if what(self.since(0)[0][1]) else None
+
+    def holds(self) -> bool:
+        return self.held > 0
+
+    def home(self) -> float:
+        return 0.0
+
+    over = lift = zero = lambda self: None
+
+    def answer(self, question: str) -> str:
+        said = super().answer(question)
+        if said and self.slip:
+            a, b = map(int, said.split())
+            said, self.slip = f"{a} {b - self.slip}", 0
+        return said
 
 
 # ---- nothing left out, nothing passed over ---------------------------------------------------------------------------------
@@ -743,9 +1091,9 @@ def test_every_step_with_a_command_is_run_or_named():
     """`tee` lines and the plain names of a command in other steps are the same scripts again."""
     have = {step for step, text in steps(PAGE).items()
             if [c for c in commands(text) if not c.startswith("python3 vac.py")]}
-    run = set(STEPS) | {"O", "P", "43", "44", "50"}
+    run = {s for step in [*STEPS, "12", "54", *SAME_SCRIPT, "50"] for s in step.split(", ")}
     assert "B" in steps(PAGE) and not run & set(SKIPPED)
-    assert have - {"B", "12"} == run | set(SKIPPED) - {"12"}, (have, run)
+    assert have - {"B"} == run | set(SKIPPED), (have, run)
 
 
 def test_every_step_of_b006_with_a_command_is_run_or_named():
@@ -761,6 +1109,32 @@ def test_b006_sends_a_command_as_b002_does():
     assert "console" not in JOINT.lower()
 
 
+@pytest.mark.parametrize("step", SAME_SCRIPT)
+def test_the_page_asks_the_cycle_script_for_what_the_step_says(step):
+    args = pick_cycles.parse(cycle_line(PAGE, step).split()[2:])
+    assert (args.cards, args.cycles) == SAME_SCRIPT[step] and args.tray == (step == "32")
+
+
+@pytest.mark.parametrize("step", SAME_SCRIPT)
+def test_a_long_run_counts_right(step, monkeypatch, capsys):
+    """Whole steps in a moment: the script's count is the piles' own after every hundred cycles, every double is flagged and nothing else is."""
+    for seed in range(5):
+        args, fast, log = pick_cycles.parse(cycle_line(PAGE, step).split()[2:]), Fast(seed, 50), io.StringIO()
+        monkeypatch.setattr(pick_cycles, "ask", fast.answer)
+        run = pick_cycles.Cycles(args, fast, fast, log)
+        run.run()
+        assert len(run.rows) == args.cycles and {p.name: p.cards for p in (run.a, run.b)}.items() <= fast.pile.items()
+        flags = [f for row in run.rows for f in row["flags"]]
+        doubles = sum(f.startswith("double (2") for f in flags)
+        assert doubles == fast.doubles and "UNFLAGGED" not in log.getvalue()
+        assert len(flags) - doubles <= args.cycles / 200, flags     # a touch 0.15 mm out by its own looseness
+    fast.slip, args.cycles = 1, 1                                   # a card more in the log than in the hand
+    run = pick_cycles.Cycles(args, fast, fast, log)
+    run.run()
+    assert log.getvalue().count("UNFLAGGED") == 1 and "differ from the log: 1 of 1" in "\n".join(run.numbers())
+    capsys.readouterr()                                             # thousands of lines nobody reads
+
+
 # One wrong letter each, and the step that must notice. Klipper answers the first, third and fourth `ok`.
 TYPOS = {
     "a command nobody knows": ("N", "FORCE_MOVE STEPPER", "FORCE_MVOE STEPPER"),
@@ -772,7 +1146,7 @@ TYPOS = {
     "the helper": ("19", "printer/gcode/script --data", "printer/gcode/scrpt --data"),
     "vac.py's question": ("B", "bytes([0xAA, 0, 0])", "bytes([0xAB, 0, 0])"),
     "inputs.py's name for the sensor": ("50, inputs", "i._sensor.kpa()", "i._sensr.kpa()"),
-    "the counter's variable": ("O, P, 43, 44", "VARIABLE=down VALUE", "VARIABLE=donw VALUE"),
+    "the cover loop's name": ("O, P, 43, 44", "With nothing in the TH0 socket, `QUERY_BUTTON BUTTON=cover_loop`", "With nothing in the TH0 socket, `QUERY_BUTTON BUTTON=cover_lop`"),
 }
 
 JOINT_TYPOS = {
@@ -806,9 +1180,9 @@ def test_step(rig, step):
     STEPS[step](Shell(rig), PAGE)
 
 
-@pytest.mark.parametrize("step", JOINT_STEPS)
-def test_b006_step(rig, step):
-    JOINT_STEPS[step](Shell(rig, JOINT), JOINT)
+@pytest.mark.parametrize("what", CYCLES, ids=ids)
+def test_the_cycle_script(rig, what):
+    CYCLES[what](Shell(rig), PAGE)
 
 
 def notices(rig: Rig, run, page: str, was: str, typo: str) -> None:
@@ -829,7 +1203,13 @@ def test_a_typo_on_the_page_is_found(rig, wrong):
     notices(rig, STEPS[step], PAGE, was, typo)
 
 
+# B-006's come last: they are the finished machine's, so another Klipper starts for them.
+@pytest.mark.parametrize("step", JOINT_STEPS)
+def test_b006_step(machine, step):
+    JOINT_STEPS[step](Shell(machine, JOINT), JOINT)
+
+
 @pytest.mark.parametrize("wrong", JOINT_TYPOS, ids=ids)
-def test_a_typo_on_b006_is_found(rig, wrong):
+def test_a_typo_on_b006_is_found(machine, wrong):
     step, was, typo = JOINT_TYPOS[wrong]
-    notices(rig, JOINT_STEPS[step], JOINT, was, typo)
+    notices(machine, JOINT_STEPS[step], JOINT, was, typo)

@@ -283,7 +283,7 @@ moved.
 If the board's version is still wrong after that, `OPEN`: what to look at next → `fw` (after the first build)
 
 ### Check the switches and the motors
-<!-- source: release/firmware/check-motors.py (the words it prints; held to these steps by lanes/docs/test_check_guides.py), machine.cfg CHECK_MOTOR and ICD-03 section 1 "The setup check's command"; ICD-01 sections 4 to 6 (where each switch stands, the well); ICD-02 section 8 (the labels); the assembly guide's chapters 25 and 26 (lids, back covers, the cart slid into the lift tower) -->
+<!-- source: release/firmware/check-motors.py (the words it prints; held to these steps by lanes/docs/test_check_guides.py), machine.cfg CHECK_MOTOR and ICD-03 section 1 "The setup check's command"; ICD-01 sections 4 to 6 (where each switch stands, the well); ICD-02 section 8 (the labels); the assembly guide's chapters 26 and 27 (lids, back covers, the cart slid into the lift tower) -->
 
 The machine finds its place by driving each part toward a switch until it clicks. If a motor turned the wrong way, or a switch
 did not answer, that part would run into its stop instead. No machine can tell this about itself, so you look once, before it
@@ -598,7 +598,7 @@ cannot notice that by itself.
 - **Check:** The retrieved tray is empty and shut. The cards are not in the catalog; add them in chapter 8 if you want them filed.
 - **If not:** If fewer than five cards are there, look at the feed tray and **Needs attention** before you go on.
 
-**First build:** after the chapter check below, take reading 3.4 of B-007: the cart runs fast for about 11 minutes with the pump on.
+**First build:** after the chapter check below, take reading 3.8 of B-007: where the camera's lens was sharpest, and whether room light reaches it. Then take reading 3.4: the cart runs fast for about 11 minutes with the pump on.
 
 **Chapter check.** Home says the machine is idle, no item waits under **Needs attention**, and the app no longer asks
 for the camera to be calibrated.
