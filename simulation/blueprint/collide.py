@@ -811,6 +811,8 @@ def op6(res: Result) -> str:
     why = []
     if ACCEPTED:
         why.append(f"{len(ACCEPTED)} accepted exception{'' if len(ACCEPTED) == 1 else 's'} (owned by {', '.join(sorted({o for o, _ in ACCEPTED.values()}))})")
+    if A.KNOWN:
+        why.append(f"{len(A.KNOWN)} known misfit{'' if len(A.KNOWN) == 1 else 's'} of a bought part (owned by {', '.join(sorted({o for _, o, _ in A.KNOWN.values()}))})")
     if res.interferences:
         why.append(f"{len(res.interferences)} interferences")
     if undrawn():
@@ -898,7 +900,8 @@ def main(argv=None) -> int:
             "moving_bodies": [{"name": bd.name, "id": bd.ident, "group": bd.group, "source": bd.source, "box_at_reference_pose": bd.box,
                                "holds": [h.name for h in bd.holds]}
                               for bd in moving()],
-            # the fields meta/order_point.py reads for OP-6 are drawn_retriever, bought_obstacles, interferences and accepted (T-0215)
+            # the fields meta/order_point.py reads for OP-6 are drawn_retriever, bought_obstacles, interferences and accepted (T-0215), and
+            # as_bought (T-0567), where a misfit an open task owns (as_bought.py KNOWN) keeps OP-6 not met while this job stays green
             "obstacles": len(obstacles()), "bought_obstacles": len(bought_obstacles()), "bought_obstacle_ids": bought_obstacles(),
             "drawn_retriever": not undrawn() and not unaccounted(), "undrawn": undrawn(),
             "counts": counts(), "not_swept": NOT_SWEPT, "tube_obstacle_ids": tube_obstacles(), "unaccounted": unaccounted(), "op6": op6(res).replace("*", ""),
