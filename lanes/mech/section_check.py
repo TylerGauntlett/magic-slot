@@ -1484,10 +1484,27 @@ check("0027 joint frame prints in one piece: front to back (mm)", FRAME_Y[1] - F
 check("0027 joint frame prints in one piece: height (mm)", FRAME_Z[1] - FRAME_Z[0], 250, FRAME_Z[1] - FRAME_Z[0] <= 250 - 1.0)
 TOP_LOAD_KG = 5.0               # kg on a lid's rear edge right over a post: ADR-0018's figure (T-0153 restates it as about 2)
 post_n = (TOP_LOAD_KG + 0.332 + 0.1) * g                  # + one lid's worth of rear edges (332 g, T-0124) and 216 mm of rail [assumed 0.1 kg]
-def post_buckle_n(t):
-    return math.pi ** 2 * (E_PLA / CREEP) * (POST_W * t ** 3 / 12) / POST_H ** 2   # pinned both ends, creep modulus: the careful reading
-check("0027 joint frame post: buckling load over 5 kg on top, times", post_buckle_n(POST_T) / post_n, 2.0, post_buckle_n(POST_T) / post_n >= 2.0,
-      f"{post_buckle_n(POST_T):.0f} N against {post_n:.0f} N")
+def post_buckle_n(t, channel=None, pocket=None):
+    """N a post t deep carries: Euler's column, pinned both ends, creep modulus (the careful reading). `channel` (wide, deep) is the wires' groove down its
+    front, `pocket` the plug's room in its foot, as cad's `plug_pocket()` cuts it: (wide, deep, tall), its sole, the left edge's lip (along x, behind the
+    front) and the side toward the middle at 45 degrees. By Timoshenko's energy method with the sine for the shape, as cad's own test on the solid takes it.
+    The three bars over the pocket are not counted."""
+    def second_moment(cut, n=600):                                          # mm4 about the section's own middle; cut(y): mm of width gone, y from the front
+        a = [((k + 0.5) * t / n, POST_W - cut((k + 0.5) * t / n)) for k in range(n)]
+        mid = sum(y * w for y, w in a) / sum(w for _, w in a)
+        return sum(w * ((y - mid) ** 2 + (t / n) ** 2 / 12) for y, w in a) * t / n
+    along = second_moment(lambda y: channel[0] if channel and y < channel[1] else 0.0)
+    foot, room = along, (0.0, 0.0)
+    if pocket:
+        (wide, deep, tall), sole, lip = pocket
+        foot, room = second_moment(lambda y: wide + deep - y - (lip[0] if y > lip[1] else 0.0) if y < deep else 0.0), (sole, sole + tall)
+    zs = [(k + 0.5) * POST_H / 400 for k in range(400)]
+    weak = sum(2 / 400 * math.sin(math.pi * z / POST_H) ** 2 / (foot if room[0] < z < room[1] else along) for z in zs)
+    return math.pi ** 2 * (E_PLA / CREEP) / weak / POST_H ** 2
+POST_CUT = (lambda c: {"channel": (c["CH_W"]["post"], c["CH_DEEP"]), "pocket": (c["PLUG_POCKET"], c["PLUG_SOLE"], c["PLUG_LIP"])})(cad_part("bin_shell.py")[1])
+post_full, post_drawn = post_buckle_n(POST_T), post_buckle_n(POST_T, **POST_CUT)     # 133, 114 N; the channel (T-0270) and the pocket (T-0309) are counted since T-0607
+check("0027 joint frame post: buckling load over 5 kg on top, times", post_drawn / post_n, 2.0, post_drawn / post_n >= 2.0,
+      f"{post_drawn:.0f} N against {post_n:.0f} N, with the wires' channel and the plug's pocket as drawn; {post_full / post_n:.2f} times as a plain bar")
 check("0027 joint frame post as a plain 3 mm strip", post_buckle_n(3.0) / post_n, 2.0, post_buckle_n(3.0) / post_n < 2.0,
       f"does NOT carry it ({post_buckle_n(3.0):.0f} N): reason the post stands 3 mm proud of the back covers")
 check("0027 machine depth at a post (mm)", FRAME_Y[1] + P.ENCLOSURE_SHELL_MM, 250, FRAME_Y[1] + P.ENCLOSURE_SHELL_MM <= 250, "247 elsewhere")
@@ -1827,8 +1844,8 @@ print(f"rack: {RACK_TEETH} teeth in {bin_w:.0f} mm, pitch {RACK_PITCH:.4f} ({(1 
 print("widths: tower {:.0f} + N x {:.0f} + cap {:.0f}: ".format(P.ENCLOSURE_TOWER_MM, bin_w, CAP_W_0027)
       + ", ".join(f"{n} columns {width_0027[n]:.0f} mm, travel {travel_0027[n]:.0f}, striker at {strike_0027[n]:.0f}" for n in N_COLS)
       + f"; rails {RAIL_STARTER:.0f} mm in the starter and {RAIL_ADDON:.0f} mm per add-on")
-print(f"joint frame: {FRAME_Y[1] - FRAME_Y[0]:.0f} x {FRAME_Z[1] - FRAME_Z[0]:.0f} mm L, {STRUT_W:.0f} wide; post {POST_W:.0f} x {POST_T:.0f} buckles at {post_buckle_n(POST_T):.0f} N "
-      f"(x{post_buckle_n(POST_T) / post_n:.1f} over {TOP_LOAD_KG:.0f} kg, x{post_buckle_n(POST_T) / ((2.0 + 0.432) * g):.1f} over 2 kg); give {frame_give * 1000:.1f} um/N, "
+print(f"joint frame: {FRAME_Y[1] - FRAME_Y[0]:.0f} x {FRAME_Z[1] - FRAME_Z[0]:.0f} mm L, {STRUT_W:.0f} wide; post {POST_W:.0f} x {POST_T:.0f} buckles at {post_drawn:.0f} N "
+      f"(x{post_drawn / post_n:.1f} over {TOP_LOAD_KG:.0f} kg, x{post_drawn / ((2.0 + 0.432) * g):.1f} over 2 kg); give {frame_give * 1000:.1f} um/N, "
       f"{vary_0027 * frame_give * arm * 1000:.1f} um at the cup for a working change of {vary_0027:.2f} N")
 print(f"wall-end switch: D2F on edge behind the track motor, case y {case_y[0]:.1f} to {case_y[1]:.1f}, z {case_z[0]:.1f} to {case_z[1]:.1f}, tip A at z {rd_we_tip_z:.2f}, {we_rd['length']:.2f} mm over the cap's floor; "
       f"leaf {WE_RD_LEAF_T} x {WE_RD_LEAF_B:g} mm, k {we_rd['k_lo']:.3f} to {we_rd['k_hi']:.3f} N/mm, bends up to {we_rd['pre']:.2f} before the trip; datum x +{WE_RD_DATUM_X} "
