@@ -178,7 +178,7 @@ owner's assumption cannot work.**
 | P-006 | Pocket-mouth lip inserts (a, b, c) | B-002 P-04 |
 | P-007 | Hand handle for the pick head | B-002 P-06 |
 | P-008 | Bracket, pick head to lift carriage *[drawn 2027-01-01, T-0580: `rig_bracket`, on the machine's root block]* | B-002 P-07 |
-| P-009 | Pocket shuttle with snap-in spacers (B-002 stage 2) *[added 2026-12-06, T-0139]* | — (B-002, "Printed, not drawn yet") |
+| P-009 | Pocket shuttle with snap-in spacers (B-002 stage 2) *[added 2026-12-06, T-0139; drawn 2027-01-02, T-0619: `rig_shuttle`, `rig_key`, `rig_spacer_1`, `_1_5`, `_2`, `_2_5`, `_3_5`; with `rig_bay`, `rig_bay_tail` and `rig_tray`, one tray bay to stand on it]* | — (B-002, "The shuttle") |
 | P-010 | Rig column parts: motor mount, nut mount, top bush, home-switch stop, base (B-002 stage 2) *[added 2026-12-06, T-0139; drawn 2027-01-01, T-0580: `rig_foot`, `rig_deck`, `rig_stop`. The nut sits in the machine's own root block (P-028), and there is no top bush]* | — (same) |
 | P-011 | Assembly prop, `bin_prop` (a tool, not in the finished wall) *[added 2026-12-06, T-0139]* | — (finding `lanes/cad/findings/T-0121.md`) |
 | P-027 | Mast cap, `mast_cap` *[P-027 to P-033 added 2026-12-23, T-0371]* | "P-012 proposed" (`lanes/cad/RECORD.md`, T-0202) |

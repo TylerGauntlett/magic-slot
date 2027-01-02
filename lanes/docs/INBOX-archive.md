@@ -250,3 +250,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0473: chapter 0's two `OPEN`s on the print plan can close: filament per piece (S-086 black, S-081 for `bin_shell_cam`, S-087 for the five PETG pieces), 39 plates, about 170 hours and 5.1 kg of black PLA in all, most pieces have no `P-` number an… → see `lanes/cad/findings/T-0473.md`
 - from T-0474: the builder leaves the camera's cable as it comes; → see `lanes/vision/findings/T-0474.md`
 - from T-0480: the "Way round" lines of `SETUP.md` steps 4.8 to 4.12 are also `BEFORE` in `release/firmware/check-motors.py`: change both, or `guide pages` turns red; two sentences (step 3.5, chapter 4's introduction) changed → see `lanes/fw/findings/T-0480.md`
+- from T-0481: nine steps could end with "read B-007 step n here": A-3.12, A-11.6, A-11.7, A-12.12, A-24.12, A-25.12, S-4.11, S-5.2, S-7.3; the tags "settled by the first build" can name B-007. → see `lanes/qa/findings/T-0481.md`

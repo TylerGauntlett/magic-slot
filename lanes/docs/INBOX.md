@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0481: nine steps could end with "read B-007 step n here": A-3.12, A-11.6, A-11.7, A-12.12, A-24.12, A-25.12, S-4.11, S-5.2, S-7.3; the tags "settled by the first build" can name B-007. → see `lanes/qa/findings/T-0481.md`
 - from T-0482: step 13.3 says which way round the post goes and checks 34 mm; the picture `A-13.3` must show the tips outward; → see `lanes/mech/findings/T-0482.md`
 - from T-0484: when a step puts connectors into the deck comb (Board base), their wires turn over to the front; → see `lanes/mech/findings/T-0484.md`
 - from T-0506: the grey piece is the input/output bin (`bin_shell_io`), not the camera bin: T-0473's line in the docs inbox names the wrong one. → see `lanes/bom/findings/T-0506.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0601: `SETUP.md`'s table "If setup stops" has one more row; → see `lanes/fw/findings/T-0601.md`
 - from T-0604: for T-0414: the page shows `W06` from E0's front along the front wall to the pump's motor end, and `W07` from FAN0 over the motor cables' coil and the sensor's tube to the valve; → see `lanes/demo/findings/T-0604.md`
 - from T-0616: steps 13.8, 14.10 and 17.6 of `ASSEMBLY.md` changed as above, no step renumbered; → see `lanes/qa/findings/T-0616.md`
+- from T-0610: for T-0414: the page shows `W01` into POWER from the front and `W10` into X-STOP → see `lanes/demo/findings/T-0610.md`
