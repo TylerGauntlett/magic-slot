@@ -282,10 +282,12 @@ evidence for *contact*. So when Tyler orders, these are still unproven, the firs
 **If a bought part fails on the bench**, the owning lane redesigns (never a waiver), the changed design passes the
 simulation and fit checks again, `bom` writes a supplementary parts list of only the lines to add, and Tyler places
 it. "One order" is one *planned* order. If stage 2a fails for every head variant, the fallback is a roller feeder
-per pocket (ADR-0001 option D), which changes the pockets and most printed parts; the vacuum-head lines bought by
-then are $151.68 of today's bench list `[derived: release/bom/bom.csv, prices verified 2026-12-04]`, and how much of
-the rest of the machine's parts would survive is not known. Two things soften that: the bench tests run **before
-the 51 shell pieces are printed**, and the bench tests' lines stay a marked subset of the one list, so Tyler can
+per pocket (ADR-0001 option D), which changes the pockets and most printed parts. The parts bought by then for the
+vacuum head alone are lost: the cup S-005, the pump S-007, the valve S-089 with its fittings S-090, the vacuum sensor
+S-049 with its cable S-050, the tubes S-011 and S-013, the fittings S-012, S-014 and S-031, and the head's spring S-016
+(what they cost: `release/bom/bom.csv`). How much of the rest of the machine's parts would survive is not known. Two
+things soften that: the bench tests run **before the 51 shell pieces are printed**, and the bench tests' lines stay a
+marked subset of the one list, so Tyler can
 order them sooner by saying so. Virtual work does not wait for any stage: the twin, the demo and the software run on
 `[assumed]` values until a bench result replaces them.
 

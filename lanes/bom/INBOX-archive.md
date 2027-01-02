@@ -152,3 +152,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0418: no count changes; → see `lanes/cad/findings/T-0418.md`
 - from T-0417: F-008 and F-009 each gain 2 (9 used become 11 of 50): text and spare count only, nothing more to buy → see `lanes/mech/findings/T-0417.md`
 - from T-0422: S-068 (24 AWG) goes to **nine** 3 m pieces, not the eight T-0400 asked for: the eleven pairs take 23.9 m. → see `lanes/elec/findings/T-0422.md`
+- from T-0423: F-003 is short by the beam's two rear screws (guide step 12.6): 11 used, not 9; → see `lanes/bom/findings/T-0423.md`
