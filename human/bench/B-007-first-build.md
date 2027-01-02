@@ -30,7 +30,7 @@ for a few minutes and write a number down. Nothing here has to be bought.
 | After S-5.2, Home says **Idle** | 3.1 | 20 min |
 | S-5.3: the machine's own screen | 3.7 | 25 min |
 | S-7.2, S-7.3: the wall's calibration | 3.2, 3.3 | 5 min |
-| After S-7.9 | 3.4 | 25 min |
+| After S-7.9 | 3.8, then 3.4 | 10 min, 25 min |
 | The first cards | 3.5, 3.6 | 15 min |
 | The first weeks | 4.1 to 4.4 | — |
 
@@ -249,9 +249,63 @@ for a in ("dx", "dy"):
 - **Check:** (a) **Every level's `dz` is under 0.9 mm.** This closes **TH-P16**: a machine that passes here accepts a card that hangs up to 1.5 mm in B-002 step 38, one that does not only up to 1.2 mm. (b) The largest `dx` is within **±2.3 mm** and the largest `dy` within **±1.9 mm** `[derived from assumed: lanes/mech/bin_placement.py]`; about 1.05 and 0.68 is expected. Pass mark for (b): **TH-F13**.
 - **If not:** (a) A `dz` of 0.9 was cut off there: the lift tower stands too low. Do step 1.7 again; if a card hung more than 1.2 mm in B-002, **file no cards** until the tower or the peel posts are changed (`cad`, `mech`). (b) The machine works up to 3.0 mm, but little is left. If one bin alone is off, lift it, look for a crumb under it and calibrate again. If the averages carry it, the home switch of that axis is set off (`dx`: A-18.1; `dy`: A-14.10).
 
+### Step 3.8 · Read where the camera's lens was sharpest, and try the room light
+
+It comes here, before 3.4. It has the number 3.8 because the guides name the other readings by theirs.
+
+- **When:** after S-7.9: the camera is calibrated, every cover closed, the trays in and empty
+- **Tools:** the login; B-001's record, row A3; a bright lamp, or daylight on the machine's front
+- **Why:** The calibration sends the lens to seven places or more and waits 0.8 s before each picture `[assumed]`. If the lens takes longer, the calibration still finishes, a little beside the sharpest place, and nothing says so. And nobody has tried whether the clear window in front of the camera lets room light in.
+- **Do:** (a) *The lens.* Put B-001's sharpest lens position in place of `8.9` in the first line. If two of its pictures looked equally sharp, take the middle between them. Paste:
+
+```
+BEST=8.9
+python3 -c '
+import json, pathlib, sqlite3, sys
+db = sqlite3.connect(pathlib.Path.home() / "card-catalog/catalog.db")
+kept, minutes = db.execute("""SELECT c.settings, (julianday(j.ended_at) - julianday(j.started_at)) * 1440
+    FROM service_station_cal c LEFT JOIN service_job j ON j.job_id = c.job_id""").fetchone()
+kept = json.loads(kept)
+found, dz = kept["lens_position"], kept["level_offset_mm"]
+expected = float(sys.argv[1]) - 1000 / 112.8 + 1000 / (115.5 + dz)
+print(f"found {found:.2f}, expected {expected:.2f}, apart {found - expected:+.2f}; level 1 dz {dz:+.2f}; minutes {minutes or 0:.1f}")' "$BEST"
+```
+
+  (b) *The room light.* Light the room as brightly as it will ever be, the lamp on the camera's window (the lower bin of the first column). Paste the lines below, hands out: the machine finds home and holds its empty cup over the camera. Then do what the last command asks, and press Enter each time.
+
+```
+sudo systemctl stop card-catalog
+gc "HOME"; gc "GOTO_STATION"; gc "LIGHTS ON=1"
+python3 -c '
+import json, pathlib, sys
+import numpy as np
+home = pathlib.Path.home()
+sys.path.insert(0, str(home / "card-catalog-service/software/service"))
+import pi_camera
+cal = np.load(max((home / "card-catalog").glob("station-*.npz")))
+x, y, w, h = cal["window"]
+cam = pi_camera.Picamera2Camera({"lens_position": json.loads(str(cal["settings"]))["lens_position"]})
+def look(room):
+    input(f"Make the room {room}, then press Enter ")
+    seen = cam.capture().image[y:y + h, x:x + w].mean(axis=2)
+    return seen[:h // 50 * 50, :w // 50 * 50].reshape(h // 50, 50, w // 50, 50).mean(axis=(1, 3))
+dark, bright, again = look("dark"), look("bright"), look("dark again")
+print(f"room light: {abs(bright - dark).max():.1f} levels of 255; without it: {abs(again - dark).max():.1f}")'
+```
+
+- **Check:** (a) `apart` is between **-0.10 and +0.10**. The line has allowed for the heights: B-001's card lay flat at 112.8 mm, the machine's hangs bowed, about 2.7 mm further from the lens, plus what level 1 stands off the drawing (`dz`) `[derived from assumed: ICD-06 section 1, "Focus"]`. Pass mark: **TH-F19**. Write all the figures down; about 2 minutes is expected `[derived from assumed]`.
+  (b) `room light` is at most **3 levels** `[assumed]`, and `without it` under 1. Record only.
+- **When done:** `gc "LIGHTS ON=0"`, then `sudo systemctl start card-catalog`, hands out: the machine finds home.
+- **If not:** (a) *Was the lens late?* Give it 2 s instead of 0.5 and calibrate the camera once more, with the same cards:
+  `sed -i 's/^LENS_S = 0.5/LENS_S = 2.0/' ~/card-catalog-service/software/service/pi_camera.py`, then `sudo systemctl restart card-catalog`, hands out; S-7.4 to S-7.9, about a minute longer than before; and the lines of (a) again.
+  *`found` moved by more than 0.05* (usually down): the lens had not arrived. The new calibration is the good one, and the machine keeps it. Write both figures down: `app` raises `LENS_S`. Until then, give the lens its 2 s again before every calibration of the camera, because an install puts 0.5 back.
+  *`found` stayed within 0.05:* the lens was in time, and it stands where the cards are sharpest: file cards. Then the two cards were not at the heights the line takes, where 0.1 is 1.3 mm (`apart` over 0: the card hangs nearer the lens), or B-001's pictures, half a step apart, were too coarse to say. Write down which of B-001's pictures was second best: `vision`, `mech`.
+  *The app said instead that it found no sharpest focus:* with cards that have plenty of print on them, try the 2 s too: a lens that does not move at all ends like this.
+  (b) Tape dark paper over that window **from outside** and do (b) again. If the figure drops, leave the paper there and calibrate the camera once more (S-7.4 to S-7.9), because its picture of the empty station has the room light in it. Write it down: `cad` makes that pane dark. If it does not drop, the light comes in elsewhere: try the lamp at each side, and write down where it is worst.
+
 ### Step 3.4 · Run the cart for 11 minutes with the pump on
 
-- **When:** after S-7.9: every cover closed, the trays in and empty
+- **When:** after S-7.9 and step 3.8: every cover closed, the trays in and empty
 - **Why:** The track's speed, its acceleration and the fuse could not be tried on any rig: only here do the pump and three motors draw on one fuse.
 - **Warning:** The cart runs fast for about 11 minutes. Hands out; be ready to pull the 24 V plug.
 - **Do:** In the login, paste the lines below, and wait. Nothing is printed while the cart runs.
@@ -351,6 +405,9 @@ fails this request.
 | TH-F12 | Step 3.2: the wall's calibration (min); its number of columns | finishes; 20 min or less at up to three columns, 26 at four | |
 | TH-P16 | Step 3.3 (a): each level's `dz` (mm) | under 0.9 mm: a held card may hang 1.5 mm; otherwise 1.2 mm | |
 | TH-F13 | Step 3.3 (b): the largest `dx` and `dy`, their pockets, the averages (mm) | within ±2.3 mm and ±1.9 mm | |
+| TH-F19 | Step 3.8 (a): the lens position `found`, `expected` and `apart` (dioptres); B-001's best; level 1's `dz`; after a second calibration with 2 s, `found` again | `apart` within ±0.10 | |
+| — | Step 3.8 (a): minutes the camera's calibration took | record only; about 2 expected | |
+| — | Step 3.8 (b): what room light changes in the empty station's picture, and what changes without it (levels of 255); with paper over the window, if tried | record only; at most 3, and under 1, expected `[assumed]` | |
 | TH-F14 | Step 3.4: 110 round trips with the pump on: answers, `track_slips` before and after, fuse, holder | 220 ok; no new slip; fuse whole; the holder can be touched | |
 | — | Step 3.4: the same at 1,500 mm/s², 20 round trips | record only | |
 | TH-F15 | Step 3.5: the 24 V pulled with a card in the air | the card falls; the machine finds it or asks | |

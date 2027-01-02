@@ -378,6 +378,19 @@ is in [`human/calls/CALLS.md`](calls/CALLS.md).
 | **C-2783** | One rule for which way round (T-0614) | The same for the whole machine, so every cover fits any place of its kind | Match each cover to its own place, as the manual does for an added column | Reprint the covers |
 | **C-2784** | How the builder tests a glued magnet (T-0614) | With a finished keeper, held a finger's width away | Trust the dots alone | One sentence a step |
 | **C-2785** | The manual's full chapter 18 (T-0614) | Two small steps on the sensor's clip joined into one | A chapter of its own for the pane, or a limit over 12 steps | One step |
+| **C-2786** | A lead whose length nobody gives (T-0618) | Put a $1.95 strip of jumper wires on the list now | Wait until the screen is on the bench and order then | One line less, if the lead proves long enough |
+| **C-2787** | What lengthens it (T-0618) | Two single jumper wires, red and black, taped at the joint | A three-pin servo extension in one plug: fewer plugs to place, but its fit is not shown and its colours mislead | One register row, two guide steps |
+| **C-2788** | Two loose sockets on the Pi's pins, with the 5 V pin between them bare (T-0618) | Accepted, with a warning and a check in step 18.11 | A three-pin housing for the two sockets, one more part | A part of about $1 and half a step |
+| **C-2789** | Chapter 18 was full (T-0618) | Flat cable and lead go into the screen in one step | Renumber the chapter or split it | Renumber by script, before the first build |
+| **C-2790** | How the script knows the shuttle is in place (T-0596) | The person slides it and presses Enter | A switch at each stop, or a fixed pause | One function; a switch and a wire |
+| **C-2791** | What happens at a flagged double or drop (T-0596) | Written down and carried on; only a drop or three misses waits | Undo a double as the machine will | A few lines; the 500 cycles are to count doubles, not to cure them |
+| **C-2792** | When a card counts as let go (T-0596) | The line within 2 kPa of the air `[assumed]` | The 10 kPa of a held card, or a look at the card | One constant; the whole curve is not in the log |
+| **C-2793** | The rig's cover loop (T-0596) | The machine's own rule: nothing homes or cycles with TH0 open, so setup O's wire stays in | A rig that ignores it | One line in `rig.cfg` |
+| **C-2794** | Where the script lives (T-0596) | `lanes/fw/pick_cycles.py`, run from the repository's folder | Pasted from the page like `vac.py` | Move one file |
+| **C-2795** | The mark for the lens position (T-0597) | ±0.10 dioptres, as the task proposed, although B-001's figure is coarser: a miss costs about 10 minutes for a second calibration, and harm starts at about 0.16 | A wider mark (0.3) that a sound machine never misses, and that lets a harmful one pass; or always two calibrations | One number in B-007 and TH-F19 |
+| **C-2796** | Room light found: where the cover goes (T-0597) | Dark paper outside first, and left there; a dark pane from `cad` afterwards | Tape from inside, as the task says: the camera's bin is in column 1, and how column 1 is opened is not written yet | One sentence in step 3.8 |
+| **C-2797** | Room light's mark (T-0597) | Record only, 3 levels of 255 expected | A pass mark that stops the build, on a figure nobody has derived | A row in `thresholds.md` |
+| **C-2798** | One new step, not two (T-0597) | Lens and room light in step 3.8, number out of order as 1.9 and 3.7 are | A step each, two lines in the guide | Renumbering and the guide's line |
 
 <!-- calls:previous -->
 The run before: C-2738 to C-2781, in [`human/calls/CALLS.md`](calls/CALLS.md).

@@ -8,7 +8,7 @@ priority: 3
 model: opus
 depends_on: [T-0595, T-0596]
 needs: none
-outputs: [human/bench/B-006-base-joint.md, software/service/moonraker_live/pick_rig.py, lanes/fw/findings/T-0620.md]
+outputs: [human/bench/B-006-base-joint.md, software/service/moonraker_live/pick_rig.py, .github/workflows/bench-pages.yml, lanes/fw/findings/T-0620.md]
 claimed_by:
 ---
 
@@ -35,3 +35,6 @@ After this task the page has the script, says how it is started and stopped, and
 - What the teeth look like after 1,000 passes: B-006 reads that on the real machine.
 
 Created by R-20270102-0122-reviewer (2027-01-02) from the review of T-0595 (#895).
+
+Note (R-20270102-0548-reviewer, 2027-01-02, review of T-0596): `bench pages` now takes about 33 of its 40 minutes. B-006's steps already run last, on a Klipper of their own
+(`machine` in `pick_rig.py`), so give them a second job of the workflow beside B-002's, and do not raise the limit; the two together must still run every test. `lanes/fw/pick_cycles.py` is the model for logging and stopping.

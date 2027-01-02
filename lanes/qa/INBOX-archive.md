@@ -294,3 +294,5 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0494: B-002's held cart settles `_TRACK.look_every` (5, `[assumed]`) as well as `HOME_EVERY` → see `lanes/fw/findings/T-0494.md`
 - from T-0516: no calibration touch comes down on a pile any more, so B-002 step 11c and TH-P22 have nothing left to stand for. → see `lanes/sim/findings/T-0516.md`
 - from the synthesizer (R-20261229-1125-synthesizer): the lines above from T-0486, T-0493 and T-0494 are **T-0525** (new, after T-0522), with what TH-F12 asks at four columns (T-0516) → see `sync/runs/R-20261229-1125-synthesizer.md`
+- from T-0517: B-002 step 11b sends Tyler to a coupon without a slope. → see `lanes/cad/findings/T-0517.md`
+- from T-0521: B-007 has no step for the tower's screen; → see `lanes/app/findings/T-0521.md`

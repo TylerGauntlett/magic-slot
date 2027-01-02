@@ -819,6 +819,32 @@ def tray_cuts():
     """{name: mm to cut}, at the worst factor plus the end allowance."""
     return {n: to_cut(mm) for n, mm in tray_runs(max(ROUTE_FACTORS))}
 
+# --- the screen's power lead, W19 (T-0618): its way from the screen's back to the Pi's first back-row pins -----------
+# The flat cable's way (cad/parts/screen_frame.py cable_path()) as far as the run through the port into base 1, then on to header
+# pins 2 to 6 instead of the display socket. The maker publishes neither the lead's length nor where J1 sits on the screen's back.
+SCREEN_FRAME = ROOT / "cad" / "parts" / "screen_frame.py"
+SCREEN_SOCKET = (-60.0, -18.0, 70.0) # the flat cable's socket on the screen's back: screen_frame.SOCKET, computed there [assumed]
+J1_ASIDE = 45.0                      # mm more if J1 sits at the far edge of the 91.5 mm wide screen [assumed]
+SCREEN_JUMPER = 285.0                # mm one 300 mm jumper (S-094) adds: its pin and its socket overlap others [assumed]
+AWG28 = 0.21                         # ohm per metre of one wire, 7 strands of 0.127 mm: 0.194 from copper's 0.01724, and 8 % for lay and tin
+SCREEN_AMPS = 0.28                   # ICD-02 section 3a
+PIN_OHM = 0.020                      # ohm per pin in its socket [assumed]
+
+
+def screen_lead():
+    """{"way": mm as drawn with both bends, "need": mm with J1 at the far edge, "one": shortest lead that one pair of jumpers
+    completes, "longest": mm of the longest lead and jumpers together, "drop": V lost there and back over it}."""
+    x0, lane, floor, run, w = (cad_value(n, SCREEN_FRAME) for n in ("SLOT_X", "LANE_Y", "FLOOR_Z", "PORT_RUN_Y", "CABLE_W"))
+    pin2 = (PI_HEADER[0] - 9.5 * 2.54, PI_HEADER[1] + 1.27, PI_HEADER[2])          # the back row's first pin
+    sx, sy, sz = SCREEN_SOCKET
+    pts = [(sx, sy, sz), (x0, sy, sz), (x0, lane, sz), (x0, lane, floor), (x0, run + w / 2, floor), (pin2[0], run + w / 2, floor),
+           (pin2[0], pin2[1], floor), pin2]
+    way = _path(pts, 1.0) + 2 * 10.0                                                # 10 mm a socket, as screen_frame.END_ALLOWANCE
+    need = way + J1_ASIDE
+    longest = need + SCREEN_JUMPER                                                 # a lead just too short, plus one pair
+    drop = SCREEN_AMPS * (2 * longest / 1000 * AWG28 + 8 * PIN_OHM)                 # Pi, two joins at most, J1: four contacts a wire
+    return {"way": way, "need": need, "one": need - SCREEN_JUMPER, "longest": longest, "drop": drop}
+
 
 def main():
     print("Loops (exact, no routing factor):")
@@ -858,6 +884,10 @@ def main():
     print("Tray switches (T-0400), single 24 AWG wires, two of each, cut at the worst factor + 100 mm, to 50 mm up:")
     for (name, at13), cut in zip(tray_runs(1.3), tray_cuts().values()):
         print(f"  {name:28s} {at13:6.0f} at x1.3  {cut:5d} mm")
+    print()
+    lead = screen_lead()
+    print(f"Screen's power lead W19 (T-0618): {lead['way']:.0f} mm as drawn, {lead['need']:.0f} with J1 at the far edge; one pair of jumpers from a lead of "
+          f"{lead['one']:.0f}; at most {lead['longest']:.0f} mm in all, {lead['drop']:.2f} V lost there and back at {SCREEN_AMPS} A")
     print()
     print("Cover loop (T-0178), fixed 28 AWG single wires, cut at the worst factor + 100 mm, to 50 mm up; the base's two on the")
     print(f"plug's lead (T-0400) and the return wire (T-0581) at their way as drawn + {BASE_SPARE:.0f} mm, to 50 mm up:")

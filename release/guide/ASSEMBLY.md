@@ -1042,7 +1042,7 @@ Nothing is plugged into the wall in this chapter. The Pi's power cord comes in l
 - **Parts:** 1 × sensor cable with one white plug and four single sockets (S-050)
 - **Tools:** none
 - **Picture:** required (the Pi's left end from above: red, blue and yellow side by side in the front row, three pins free behind them, black further right in the back row) — `img/A-4.11.png`, not rendered yet
-- **Way round:** First push the white plug into the sensor's left socket. Count the Pi's pins from the left end. Front row: red on the 1st, blue on the 2nd, yellow on the 3rd. Back row: black on the 7th. The first three of the back row stay free: the screen's plug goes there.
+- **Way round:** First push the white plug into the sensor's left socket. Count the Pi's pins from the left end. Front row: red on the 1st, blue on the 2nd, yellow on the 3rd. Back row: black on the 7th. The first three of the back row stay free: they are the screen's.
 - **Warning:** Three pins at the left end of the back row are 5 V and ground. Red, blue or yellow on one of them can destroy the sensor or the Pi.
 - **Do:** Onto the Pi's double row of pins, push the four single sockets, each on the pin of its colour.
 - **Check:** Say it aloud: front row red, blue, yellow; back row, seventh pin, black. The cable runs over the deck's rib, not under it.
@@ -2971,9 +2971,9 @@ under the rail, on a wheel or on the toothed strip. Every switch pair and every 
 regulator still have open connectors. Roll the cart into the lift tower base and leave it there. The adapter is still unplugged.
 
 ## 18. Home switch, screen and lift tower segment
-<!-- source: the home switch: findings T-0373 ("Setting it"), T-0379, T-0380, ICD-01 section 6; the screen: cad/parts/screen_frame.py (frame, slot, screws, cable_path()), findings T-0144, T-0197, ICD-02 sections 3, 5 and 8 (W18, W19); its sockets: https://www.raspberrypi.com/quickstart/raspberry-pi-touch-display-2-5-and-7/, read 2027-01-01; the order: finding T-0613 -->
+<!-- source: the home switch: findings T-0373 ("Setting it"), T-0379, T-0380, ICD-01 section 6; the screen: cad/parts/screen_frame.py (frame, slot, screws, cable_path()), findings T-0144, T-0197, ICD-02 sections 3, 5 and 8 (W18, W19); the power lead's way and its jumper wires: screen_lead() in lanes/elec/scripts/cable_runs.py, finding T-0618; its sockets: https://www.raspberrypi.com/quickstart/raspberry-pi-touch-display-2-5-and-7/, read 2027-01-01; the order: finding T-0613 -->
 
-Parts for this chapter: 1 screen with the power lead and 4 of the screws from its box, 1 screen frame, 1 long flat cable, 4 screws M3 × 8,
+Parts for this chapter: 1 screen with the power lead and 4 of the screws from its box, 1 screen frame, 1 long flat cable, 2 jumper wires of 300 mm with a pin at one end, 4 screws M3 × 8,
 1 lift tower segment, polyimide tape. Tools: 1.5 mm hex key, card strip, paper strip, steel ruler, small Phillips screwdriver, Torx screwdriver, scissors, a soft cloth.
 
 The lift tower gets its first segment before any bin stands. Until then the home switch is in reach from above, and so is the Pi, where the
@@ -3021,28 +3021,31 @@ not reach the Pi. Use the long one from the parts list (S-056).
 The cable's way is 386 mm long, and the cable 457 mm `[derived from assumed: cable_length() in cad/parts/screen_frame.py; where the socket sits on the screen's back is not published; settled by B-001]`.
 How the screen fits its frame, and the frame the segment, is the drawing's `[assumed: 0.3 mm round the screen, holes of 2.6 mm for the frame's screws; settled by the first build]`.
 
-> OPEN: whether the power lead in the screen's box is long enough. It has to go the same way as the flat cable, about 390 mm, and no page that was read gives its length. Before you print the frame, lay it along the flat cable: it must be at least as long as the cable's way → `elec` (an extension, or a longer lead; proposed in finding T-0613)
+The power lead goes the same way and a little further, to the Pi's back row of pins: up to 460 mm, with room for its plug to sit at either side
+of the screen's back `[derived from assumed: screen_lead() in lanes/elec/scripts/cable_runs.py; where the small socket sits is not published; settled by B-001]`. Its maker does not say how long it is. Two jumper wires from
+the parts list (S-094) make it longer, without solder; you leave them out if yours turns out long enough.
 
-### Step 18.3 · Plug the long flat cable into the screen
+### Step 18.3 · Plug the long flat cable and the power lead into the screen
 
-- **Parts:** 1 × screen (S-043), 1 × flat cable of 457 mm (S-056)
+- **Parts:** 1 × screen (S-043), 1 × flat cable of 457 mm (S-056), 1 × power lead from the screen's box (S-043)
 - **Tools:** soft cloth
-- **Picture:** required (the screen's back, its socket for the flat cable open, the cable's bare contacts up) — `img/A-18.3.png`, not rendered yet
-- **Way round:** Lay the screen on the cloth, glass down. Slide the clip of the wide, flat socket outward a little at both sides. The cable's bare contacts face up, away from the screen `[verified: https://www.raspberrypi.com/quickstart/raspberry-pi-touch-display-2-5-and-7/, 2027-01-01]`. Both ends of the cable are alike in width.
+- **Picture:** required (the screen's back: the flat cable in its socket, bare contacts up, and the small plug in the socket marked J1) — `img/A-18.3.png`, not rendered yet
+- **Way round:** Lay the screen on the cloth, glass down. Slide the clip of the wide, flat socket outward a little at both sides. The cable's bare contacts face up, away from the screen `[verified: https://www.raspberrypi.com/quickstart/raspberry-pi-touch-display-2-5-and-7/, 2027-01-01]`. Both ends of the cable are alike in width. Slide the clip back once the cable is in. The power lead has a small plug at one end and a plug for three pins at the other: the small one belongs in the screen.
 - **Warning:** Touch something earthed first, as in chapter 4. The clip is thin: move it with two fingernails, never with a tool.
-- **Do:** Into the open socket on the screen's back, push one end of the cable as far as it goes, and slide the clip back in.
-- **Check:** The cable sits straight and does not come out when you pull lightly.
-- **If not:** If it sits askew or comes out, open the clip, take the cable out and push it in again.
+- **Do:** On the screen's back, push one end of the cable into the open flat socket and the lead's small plug into the socket marked `J1`.
+- **Check:** The cable sits straight, its clip is closed, and the small plug is fully in. Neither comes out when you pull lightly.
+- **If not:** If the cable sits askew or comes out, open the clip, take the cable out and push it in again. If the small plug does not go in, turn it over: it fits one way only. Do not force it.
 
-### Step 18.4 · Plug the power lead into the screen
+### Step 18.4 · Join two jumper wires to the power lead
 
-- **Parts:** 1 × power lead from the screen's box (S-043)
-- **Tools:** none
-- **Picture:** required (the screen's back with the small plug in the socket marked J1) — `img/A-18.4.png`, not rendered yet
-- **Way round:** The lead has a small plug at one end and a plug for three pins at the other. The small one belongs in the screen.
-- **Do:** On the screen's back, push the lead's small plug into the socket marked `J1`.
-- **Check:** The plug is fully in and stays when you pull lightly at the wires.
-- **If not:** If it does not go in, turn it over: it fits one way only. Do not force it.
+- **Parts:** 2 × jumper wire of 300 mm with a pin at one end and a socket at the other (S-094), polyimide tape (S-085)
+- **Tools:** steel ruler, scissors
+- **Picture:** required (the lead's three-pin plug with the pins of two jumper wires in its outer holes, red to red and black to black, the middle hole empty; the same joint with tape round it) — `img/A-18.4.png`, not rendered yet
+- **Way round:** Measure the lead first. If it is 460 mm or longer, leave the jumper wires out and go on. Otherwise pull a red and a black wire off the strip of ten `[assumed: the strip has both; the seller says only "ten rainbow colors"; settled by B-001]`. The red wire's pin goes into the hole where the lead's red wire ends, the black one's where its black wire ends. The hole between them stays empty.
+- **Warning:** Red and black must not change places here: that can destroy the screen.
+- **Do:** Push the two wires' pins into the lead's three-pin plug as far as they go, and wrap tape tightly round plug and pins.
+- **Check:** Red runs on into red and black into black. No metal shows at the joint, and it holds when you pull lightly.
+- **If not:** If your strip lacks one of the colours, take any other and mark the wire on the red side with a label at both ends. If the lead is shorter than 175 mm, join a second pair to the first in the same way, pins into sockets, with tape round each joint.
 
 ### Step 18.5 · Lower the frame over the back of the screen
 
@@ -3095,8 +3098,8 @@ How the screen fits its frame, and the frame the segment, is the drawing's `[ass
 - **Way round:** Work from the right, over the open Pi base. Inside the segment both come down against the front wall, 20 to 40 mm from the outer wall: further right a carried card passes. In the base they turn to the back, about 20 mm below its top edge, and turn right at the window high in the wall to the Pi base. Before you press that one fold flat, hold the cable's end to the socket marked `DISPLAY`, at the Pi's left end. Its bare contacts must face right, toward the USB sockets.
 - **Warning:** Nothing may lie on the track rail or on the floor in front of it: the cart runs there.
 - **Do:** Through the window between the lift tower base and the Pi base, lead the flat cable and the power lead to the Pi's left end.
-- **Check:** The cable has one fold in the lift tower base, and its end hangs over the socket `DISPLAY` with the bare contacts to the right. The three-pin plug reaches the back row of pins.
-- **If not:** If the contacts face left, give the cable one loose half turn on its way across the lift tower base, without a crease. `OPEN`: which way they come out; the seller does not say on which faces the cable has its contacts → B-001 step 18
+- **Check:** The cable has one fold in the lift tower base, and its end hangs over the socket `DISPLAY` with the bare contacts to the right. The power lead's end, with its jumper wires, reaches the back row of pins without a pull.
+- **If not:** If the contacts face left, give the cable one loose half turn on its way across the lift tower base, without a crease. `OPEN`: which way they come out; the seller does not say on which faces the cable has its contacts → B-001 step 18. If the power lead does not reach, add a second pair of jumper wires, as in step 18.4
 
 ### Step 18.10 · Plug the flat cable into the Pi's screen socket
 
@@ -3113,26 +3116,26 @@ How the screen fits its frame, and the frame the segment, is the drawing's `[ass
 
 - **Parts:** none
 - **Tools:** none
-- **Picture:** required (the Pi's left end from above: the three-pin plug on the first three pins of the back row, red at the left) — `img/A-18.11.png`, not rendered yet
-- **Way round:** The three pins that stayed free in step 4.11: the first three of the back row, counted from the left end. The red wire is at the left, on the 1st pin. The black one is on the 3rd. The place between them has no wire.
-- **Warning:** Count twice. A plug that sits one pin off, in the front row or the wrong way round can destroy the screen or the Pi.
-- **Do:** Onto the first three pins of the back row, push the three-pin plug with its red wire at the left.
-- **Check:** Say it aloud: back row, first pin red, third pin black. No pin stands free to the left of the plug. The four sockets from step 4.11 are still on their pins.
-- **If not:** If a pin is free at the left, pull the plug off and set it one pin further left.
+- **Picture:** required (the Pi's left end from above: two single sockets on the first and third pins of the back row, red at the left, the pin between them bare) — `img/A-18.11.png`, not rendered yet
+- **Way round:** The three pins that stayed free in step 4.11: the first three of the back row, counted from the left end. The red wire is at the left, on the 1st pin. The black one is on the 3rd. The pin between them stays bare. If you left the jumper wires out, the lead's own three-pin plug goes on all three pins, the same way round; its middle place has no wire.
+- **Warning:** Count twice. A socket that sits one pin off, in the front row or on the other's pin can destroy the screen or the Pi. The bare pin carries 5 V once the Pi runs: nothing made of metal may touch it.
+- **Do:** Onto the back row, push the red wire's socket on the first pin and the black wire's on the third.
+- **Check:** Say it aloud: back row, first pin red, third pin black. No pin stands free to the left of the red wire. Follow each wire back to the lead's plug: red to red, black to black. The four sockets from step 4.11 are still on their pins.
+- **If not:** If a pin is free at the left, pull both sockets off and set them one pin further left. If the colours have changed places at the joint, go back to step 18.4.
 
 ### Step 18.12 · Tape the spare cable together in the lift tower base
 
 - **Parts:** polyimide tape (S-085)
 - **Tools:** scissors
 - **Picture:** required (from above into the lift tower base: the spare cable in two flat layers close behind the front wall, taped; one strip of tape on the segment's front wall) — `img/A-18.12.png`, not rendered yet
-- **Way round:** About 70 mm of the flat cable are left over. Lay them in two flat layers, in loose bows without a crease, under the stretch that runs from front to back. They stay in the front half of the lift tower base. The power lead goes along with the cable, its spare length too.
+- **Way round:** About 70 mm of the flat cable are left over. Lay them in two flat layers, in loose bows without a crease, under the stretch that runs from front to back. They stay in the front half of the lift tower base. The power lead goes along with the cable. Its spare length, up to 330 mm with the jumper wires, lies in flat bows as long as the cable's layers, beside them and under the same tape; the taped joint lies flat, not in a bow.
 - **Do:** With one strip of tape round the layers and one on the segment's front wall, hold the cable and the lead in place.
 - **Check:** Roll the cart out to the right and back into the lift tower base: the mast and the pick head touch neither the cable nor the lead, and both stay where they are.
 - **If not:** If something touches, move the cable further left, toward the outer wall, and tape it again.
 
 **Chapter check.** The screen stands on the front of the lift tower, its glass level with the edge of the frame, and the frame's upper part reaches above the segment
 without touching anything. From above you see one flat cable and one lead come down at the left, cross the lift tower base and end at the Pi:
-the cable at `DISPLAY`, the plug on the first three pins of the back row. The home switch clicks when you push the cart lightly to the left.
+the cable at `DISPLAY`, the red wire on the first pin of the back row and the black one on the third. The home switch clicks when you push the cart lightly to the left.
 Both adapters are still unplugged. The screen stays dark until the setup guide.
 
 ## 19. Window panes and cover magnets, at the bench
