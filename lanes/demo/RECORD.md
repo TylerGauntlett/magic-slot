@@ -277,8 +277,8 @@ Checked line by line against `main` on 2026-12-29 (T-0504).
 - The collision sweep moves the parts, not the wires and tubes on the retriever; `lanes/elec/scripts/cable_runs.py`
   checks the cables' ways (proposed, finding T-0222).
   The five air tubes that stand still are set against every drawn part, and their bends against the maker's 10 mm, by
-  `simulation/blueprint/tubes.py` in CI (T-0564). Of the 17 wires and cords that stand still, 12 are drawn through something
-  they plug into or pass, and no check holds them (finding T-0564).
+  `simulation/blueprint/tubes.py` in CI (T-0564). It sets the 17 wires and cords that stand still against the same parts (T-0610);
+  their bends are not checked, because no cable's least radius has been read, and wires are not set against each other.
 
 ## Free to change without re-approval
 

@@ -1,4 +1,5 @@
-"""The air tubes that stand still, set against what cad draws, and their bends against what the maker allows (T-0564; ADR-0017, ADR-0026).
+"""The air tubes and the wires that stand still, set against what cad draws, and the tubes' bends against what the maker allows (T-0564, T-0610; ADR-0017,
+ADR-0026).
 
 Both tubes at the valve ran through ribs of the board deck and no check saw it: `demo/build.py --check` compares parts, and the sweep in
 `collide.py` takes parts only (ICD-02 section 7). Here every run of kind `tube` in `demo/components.json` that rides nothing is made solid at
@@ -12,6 +13,11 @@ its own diameter and held to three things:
 Anything else fails unless `KNOWN` lists it with its owner and its reason; an entry nothing meets any more fails too. Tubes are not set against
 each other. The tubes on the retriever and in the chains are not checked here: `ELSEWHERE` names each and who looks at it, and one it does not
 name fails, so a new tube is never silently left out.
+
+The wires and cords that stand still are held to the first two (`wires()`, T-0610): six of them ran through a printed piece. Each is a round of its
+drawn diameter, a pair as one. This file holds all their ways; `lanes/elec/scripts/cable_runs.py` holds none of them against a part, but says how
+long each is cut and how many wires a channel takes. Their bends are not checked, because no cable's least radius has been read, and they
+are not set against each other. The wires on the retriever and in the chains are left out and counted by name in the report.
 
 `collide.py` runs this in the `collide` job of `demo` (it needs build123d, which `demo / build` does not install).
 """
@@ -45,6 +51,11 @@ ELSEWHERE = {
 
 def fixed(paths: list[dict]) -> list[dict]:
     return [p for p in paths if p["kind"] == "tube" and not p["rides"] and not p["tail"]]
+
+
+def wires(paths: list[dict]) -> list[dict]:
+    """The wires and cords that stand still. A chain's own feed is drawn with the chain (`tail`) and a belt is no wire."""
+    return [p for p in paths if p["kind"] in ("wire", "cord") and not p["rides"] and not p["tail"]]
 
 
 def others(paths: list[dict]) -> list[str]:
@@ -95,19 +106,32 @@ def solid(points: list, d: float):
     return Shape.cast(s.wrapped)
 
 
+def line(run: dict) -> list:
+    """A run's points, back to the first one where it is a closed coil."""
+    return run["points_mm"] + run["points_mm"][:1] * bool(run.get("closed"))
+
+
+_MET: dict = {}      # what each run meets, by its line: the parts stand still, and the tests ask for the same runs again
+
+
 def crossings(C, tubes: list[dict]) -> list[dict]:
-    """Every part a tube shares volume with, its own ends' mouths left out."""
+    """Every part a tube or a wire shares volume with, its own ends' mouths left out."""
     import as_bought as A
     stands = [(c[0], c[0], c[2], c[3]) for c in A._cads(C)]
     stands += [(p.name, p.ident, p.solid, p.box) for p in A.pieces(C.placed_components()["components"])]
     out = []
     for t in tubes:
-        s = solid(t["points_mm"], t["diameter_mm"])
+        key = (t["id"], str(line(t)), t["diameter_mm"], *t["connects_to"])
+        if key in _MET:
+            out += _MET[key]
+            continue
+        s, first = solid(line(t), t["diameter_mm"]), len(out)
         box = A._box(s)
         for name, ident, other, obox in stands:
             v = A._meet(C, s, box, other, obox)
             if v and not (ident in t["connects_to"] and v <= END_VOL):
                 out.append({"tube": t["id"], "meets": name, "mm3": round(v, 2)})
+        _MET[key] = out[first:]
     return out
 
 
@@ -123,11 +147,12 @@ def bends(tubes: list[dict]) -> list[dict]:
 def check(C, paths: list[dict] | None = None) -> dict:
     """The whole answer, as collide.json carries it under `tubes`. `paths` in place of the page's own (a planted fault)."""
     paths = C.placed_components()["paths"] if paths is None else paths
-    mine, rest = fixed(paths), others(paths)
-    got = crossings(C, mine)
+    mine, rest, still = fixed(paths), others(paths), wires(paths)
+    got = crossings(C, mine + still)
     allowed = [h for h in got if h["mm3"] <= KNOWN.get((h["tube"], h["meets"]), (0.0,))[0]]
     met = {(h["tube"], h["meets"]) for h in got}
-    return {"checked": [t["id"] for t in mine], "crossings": [h for h in got if h not in allowed],
+    return {"checked": [t["id"] for t in mine], "wires": [w["id"] for w in still],
+            "wires_not_checked": [p["id"] for p in paths if p["kind"] in ("wire", "cord") and p not in still], "crossings": [h for h in got if h not in allowed],
             "allowed": [{**h, "at_most_mm3": k[0], "owner": k[1], "why": k[2]} for h in allowed for k in [KNOWN[h["tube"], h["meets"]]]],
             "bends": bends(mine), "not_checked": {i: ELSEWHERE[i] for i in rest if i in ELSEWHERE},
             "unnamed": [i for i in rest if i not in ELSEWHERE],
@@ -135,14 +160,15 @@ def check(C, paths: list[dict] | None = None) -> dict:
 
 
 def bad(a: dict) -> bool:
-    return bool(a["crossings"] or a["unnamed"] or a["stale"] or not a["checked"] or any(not b["ok"] for b in a["bends"]))
+    return bool(a["crossings"] or a["unnamed"] or a["stale"] or not a["checked"] or not a["wires"] or any(not b["ok"] for b in a["bends"]))
 
 
 def report(a: dict) -> list[str]:
     tight = [b for b in a["bends"] if not b["ok"]]
-    out = [f"**Air tubes that stand still: {len(a['checked'])} checked, {len(a['crossings'])} crossing{'' if len(a['crossings']) == 1 else 's'}, "
+    through = {True: [h for h in a["crossings"] if h["tube"] in a["wires"]], False: [h for h in a["crossings"] if h["tube"] not in a["wires"]]}
+    out = [f"**Air tubes that stand still: {len(a['checked'])} checked, {len(through[False])} crossing{'' if len(through[False]) == 1 else 's'}, "
            f"{len(tight)} bent too tight.** Each at its own diameter against everything cad draws and every bought part's model, the retriever at its reference pose.", ""]
-    out += [f"- **{h['tube']} runs through {h['meets']}**: {h['mm3']} mm³" for h in a["crossings"]]
+    out += [f"- **{h['tube']} runs through {h['meets']}**: {h['mm3']} mm³" for h in through[False]]
     for b in a["bends"]:
         least = "straight" if b["least_mm"] is None else f"tightest bend {b['least_mm']} mm"
         rule = f"allowed {b['allowed_mm']:g} {b['tag']}" if b["allowed_mm"] else f"no least radius read for {b['bom_id']}, so it may only be straight"
@@ -150,4 +176,8 @@ def report(a: dict) -> list[str]:
     out += [f"- allowed: {h['tube']} and {h['meets']}, {h['mm3']} of at most {h['at_most_mm3']:g} mm³; {h['owner']}: {h['why']}" for h in a["allowed"]]
     out += [f"- an entry of KNOWN or ELSEWHERE that nothing meets any more, take it out: {k}" for k in a["stale"]]
     out += [f"- **{i}: a tube that is neither checked here nor named in ELSEWHERE**" for i in a["unnamed"]]
-    return out + [f"- not checked here: {i}: {who}" for i, who in a["not_checked"].items()] + [""]
+    return out + [f"- not checked here: {i}: {who}" for i, who in a["not_checked"].items()] + [
+        "", f"**Wires and cords that stand still: {len(a['wires'])} checked, {len(through[True])} crossing{'' if len(through[True]) == 1 else 's'}; no bend is checked.** "
+        "Each at its drawn diameter, a pair as one round, against the same. No cable's least bend radius has been read, so none is held to one.", ""] + [
+        f"- **{h['tube']} runs through {h['meets']}**: {h['mm3']} mm³" for h in through[True]] + [
+        f"- not checked here, on the retriever: {', '.join(a['wires_not_checked'])}", ""]

@@ -1,4 +1,5 @@
-"""The air tubes that stand still (T-0564): the machine as drawn passes, and a tube through a wall or bent too tight turns the check red.
+"""The air tubes and the wires that stand still (T-0564, T-0610): the machine as drawn passes, and a run through a wall or a tube bent too tight turns
+the check red.
 
     python3 -m pytest simulation/blueprint/test_tubes.py -q      (needs build123d: cad/requirements.txt)
 """
@@ -39,6 +40,37 @@ def test_a_tube_through_a_printed_rib_is_named(paths):
     a = T.check(C, paths)
     assert T.bad(a) and {"t-valve-tee"} == {h["tube"] for h in a["crossings"]}
     assert "deck_board" in {h["meets"] for h in a["crossings"]} and "t-valve-tee runs through deck_board" in "\n".join(T.report(a))
+
+
+def test_every_fixed_wire_is_checked_and_the_report_says_that_no_bend_is(paths):
+    a = T.check(C)
+    assert len(a["wires"]) == 17 and {"w-mains", "w-brick-lead", "w-24v", "w-pi-power", "w-x-home", "strip-lead-1", "strip-lead-2", "w-motor-coil"} <= set(a["wires"])
+    every = {p["id"] for p in paths if p["kind"] in ("wire", "cord")}
+    assert set(a["wires"]) | set(a["wires_not_checked"]) == every and all(_run(paths, i)["rides"] for i in a["wires_not_checked"])
+    text = "\n".join(T.report(a))
+    assert "17 checked, 0 crossings; no bend is checked" in text and "No cable's least bend radius has been read" in text
+
+
+@pytest.mark.parametrize("ident, line, meets", [      # as the page drew them until T-0610
+    ("w-brick-lead", [[464.5, 337.2, -54], [430, 325, -64], [100, 300, -66], [-120, 240, -66], [-165, 110, -66]], "tower_base"),
+    ("w-24v", [[-79, 30, -45], [-45, 22, -60], [-25, 3, -64]], "tower_base"),
+    ("w-pi-power", [[21, 366, -47.5], [-60, 330, -64], [-150, 200, -64]], "tower_base"),
+    ("w-x-home", [[-25, 3, -64], [-115.5, 1.5, -68], [-115.5, 185.5, -68]], "tower_base"),
+    ("strip-lead-1", [[45, 113, -10], [45, 116.5, 2], [45, 104, 5]], "bin00"),
+    ("w-tray-10", [[48, 122.5, -35], [12, 122.5, -35]], "pi: pins"),                       # its own part, but along the whole header
+])
+def test_a_wire_through_a_part_is_named(paths, ident, line, meets):
+    _run(paths, ident)["points_mm"] = line
+    a = T.check(C, paths)
+    assert T.bad(a) and (ident, meets) in {(h["tube"], h["meets"]) for h in a["crossings"]} and {h["tube"] for h in a["crossings"]} == {ident}
+    text = "\n".join(T.report(a))
+    assert f"{ident} runs through {meets}" in text and "5 checked, 0 crossings" in text
+
+
+def test_a_coil_is_closed(paths):
+    """The side of the motor cables' coil that leads back to its first point is there too."""
+    coil = _run(paths, "w-motor-coil")
+    assert T.line(coil)[0] == T.line(coil)[-1] and len(T.line(coil)) == len(coil["points_mm"]) + 1
 
 
 def test_a_tubes_own_mouth_is_no_licence_to_run_through_the_part(paths):
