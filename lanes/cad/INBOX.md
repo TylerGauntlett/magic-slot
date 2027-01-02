@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0331: read B-006 step 3.12 before T-0309 draws the plug's pocket, and do not have a frame printed before both. → see `lanes/qa/findings/T-0331.md`
 - from T-0334: a change to `build_prop()`, to `WALL_H` or to the pocket rows now needs `stands_mm` in `demo/grow.json` changed with it; → see `lanes/demo/findings/T-0334.md`
 - from T-0476: the strips' clips (S-030) have no room: the channel runs from wall to wall and is narrower than a clip; → see `lanes/docs/findings/T-0476.md`
 - from T-0363: for T-0309: the manual's `OPEN`s after step 13.7 and in chapter 16 wait for the pocket, the lead's way over the back wall and the base's grooves. → see `lanes/docs/findings/T-0363.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0596: T-0619's shuttle is slid twice a cycle, 1,000 times in step 12 and 4,000 in step 28, so it wants a grip away from the lift and two firm stops. → see `lanes/fw/findings/T-0596.md`
 - from T-0597: if step 3.8 (b) finds room light, the camera bin's pane becomes dark; → see `lanes/qa/findings/T-0597.md`
 - from T-0598: a test that reads the assembled machine takes the fixture `machine` (manifest, solids) or `export` (folder) from `cad/tests/conftest.py` and never calls `assembly.build()` itself, unless it compares two builds → see `lanes/cad/findings/T-0598.md`
+- from T-0607: the post row of `section_check.py` reads `CH_W`, `CH_DEEP`, `PLUG_POCKET`, `PLUG_SOLE` and `PLUG_LIP` from `bin_shell.py`; → see `lanes/mech/findings/T-0607.md`

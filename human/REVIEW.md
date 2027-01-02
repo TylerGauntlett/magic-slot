@@ -385,6 +385,8 @@ is in [`human/calls/CALLS.md`](calls/CALLS.md).
 
 | # | Call | Chose | Alternative | Cost to switch later |
 | --- | --- | --- | --- | --- |
+| **C-2827** | The tube's rows in block 10 (T-0607) | Removed, with a pointer to `cable_runs.py` | Move the cad loading out of `cable_runs.py` so that the length can be imported | A change in elec's file and a row here |
+| **C-2828** | Rows over a limit only in a fault or a bench state (T-0607) | A word of their own, `KNOWN` | Leave them `ok`, or call them `OVER`, which would lengthen T-0592's list of accepted rows | One keyword a row |
 
 <!-- calls:previous -->
 The run before: C-2782 to C-2826, in [`human/calls/CALLS.md`](calls/CALLS.md).
