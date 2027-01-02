@@ -3,7 +3,7 @@ id: T-0610
 title: Redraw the fixed wires that the page draws through a printed piece, and hold the fixed wires' ways in CI
 lane: demo
 phase: F1
-status: review
+status: done
 priority: 3
 model: opus
 depends_on: [T-0564, T-0604]
