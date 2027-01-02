@@ -3,7 +3,7 @@ id: T-0619
 title: Draw P-009, the shuttle of B-002's lift rig, with its spacers
 lane: cad
 phase: F1
-status: review
+status: done
 priority: 3
 model: opus
 depends_on: [T-0580]
