@@ -458,6 +458,33 @@
     "stl_sha256": "28dbc4303348fa843b28ff8cb0b21fd2900dee7f2475e349cc62b9c55d7188c2",
     "volume_mm3": 367621.7
   },
+  "rig_bracket": {
+    "size_mm": [
+      19.9,
+      79.9,
+      14.9
+    ],
+    "stl_sha256": "ab0e8655f65668fe0252d348619b79a581931f8666d7cf3aba8ff5f1e7e51674",
+    "volume_mm3": 15583.82
+  },
+  "rig_deck": {
+    "size_mm": [
+      240.0,
+      96.0,
+      69.0
+    ],
+    "stl_sha256": "505782b0a4a0b8617a0c93a862dfedc17e932a008b31a07e41f7f92352dfb4de",
+    "volume_mm3": 121769.52
+  },
+  "rig_foot": {
+    "size_mm": [
+      200.0,
+      53.0,
+      85.0
+    ],
+    "stl_sha256": "221a72d133dc8be4d73fe93433bb3ba0b6ce24953042404c489b605b52ea5867",
+    "volume_mm3": 160109.07
+  },
   "rig_handle": {
     "size_mm": [
       17.0,
@@ -502,6 +529,15 @@
     ],
     "stl_sha256": "f922697941a68e57b2b2f34d4db4bc713cce1579e8ca1815308699586a26d114",
     "volume_mm3": 56958.26
+  },
+  "rig_stop": {
+    "size_mm": [
+      82.0,
+      76.5,
+      31.5
+    ],
+    "stl_sha256": "241ecd4ebcb36e88bd0c8e4f49330b81129b6fbf6ce5aed5ba63ef3fc38c8260",
+    "volume_mm3": 61592.27
   },
   "sample_tray": {
     "size_mm": [

@@ -590,7 +590,7 @@ def test_the_ways_a_guide_names_another_ones_number():
 # that step, or stands in the same chapter and names the step ("in this step and in steps 4.10 and 4.11").
 B007 = cg.ROOT / "human" / "bench" / "B-007-first-build.md"
 MENTIONED = {                                                     # a step in a "When" at which nothing is read
-    ("1.6", "A-24.7"): "which sensor has no glue",
+    ("1.6", "A-25.7"): "which sensor has no glue",
     ("2.3", "S-4.8"): "the switches; the three motors start at S-4.9",
     ("4.4", "S-4.5"): "how the Pi is switched off",
 }
@@ -665,9 +665,9 @@ def test_a_reading_that_is_moved_added_or_taken_out_is_found():
     assert "B-007 has no reading 1.4" in reading_gaps(page.replace("### Step 1.4 ·", "### Step 1.10 ·"), guides)
     assert reading_gaps(page, planted(guides, "USER_MANUAL.md", "settled by reading 3.5 of B-007", "settled by reading 5.3 of B-007")) == ["B-007 has no reading 5.3"]
     # the When and the guide part: on the page, in the guide, and at one of a line's several steps
-    assert "- **When:** at A-24.2\n" in page
-    assert reading_gaps(page.replace("- **When:** at A-24.2\n", "- **When:** at A-24.3\n"), guides) == ["A-24.3 does not carry reading 1.4"]
-    assert reading_gaps(page.replace("| After A-24.12, every cover on |", "| After A-24.11 |"), guides) == ["A-24.11 does not carry reading 1.5 or 1.6"]
+    assert "- **When:** at A-25.2\n" in page
+    assert reading_gaps(page.replace("- **When:** at A-25.2\n", "- **When:** at A-25.3\n"), guides) == ["A-25.3 does not carry reading 1.4"]
+    assert reading_gaps(page.replace("| After A-25.12, every cover on |", "| After A-25.11 |"), guides) == ["A-25.11 does not carry reading 1.5 or 1.6"]
     late = planted(lost, "ASSEMBLY.md", "\n### Step 14.9 ·", f"\n{line}\n\n### Step 14.9 ·")
     assert reading_gaps(page, late) == ["A-14.7 does not carry reading 1.9"]
     assert reading_gaps(page, planted(guides, "SETUP.md", "in this step and in steps 4.10 and 4.11", "in this step and in step 4.10")) == ["S-4.11 does not carry reading 2.3"]

@@ -36,3 +36,6 @@ Forty of the machine's 46 magnets and its five window panes have no step. After 
 The screen (T-0613). A change to any magnet seat: a seat that cannot be built is a proposed cad task.
 
 Created by R-20270101-1704-reviewer (2027-01-01) from the review of T-0570 (#878), the cold read for OP-11. It holds the order point.
+
+**Note (T-0613, 2027-01-01): the assembly guide was numbered anew.** Chapter 18 is the home switch, the screen and the lift tower's first segment. Old 18.1 to 18.8 are 19.1 to 19.8, old 18.9 and
+18.10 are 18.1 and 18.2, old 18.11 is 18.8, old 18.12 is 19.9; old chapters 19 to 26 are 20 to 27, step for step. This comes on top of every assembly number written above; the user manual's numbers stand.

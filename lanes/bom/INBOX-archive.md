@@ -145,3 +145,5 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0400: S-068 eight pieces, was seven ($1.45 each, register price of 2026-12-10); → see `lanes/elec/findings/T-0400.md`
 - from T-0301: `human/orders/order-03-one-order.md` was regenerated because it copies the guide's tool table. → see `lanes/docs/findings/T-0301.md`
 - from T-0406: S-039's chain is closed and dear; → see `lanes/cad/findings/T-0406.md`
+- from T-0408: beam: F-003 gains 2, F-005 gains 2, F-022 gains 2; → see `lanes/cad/findings/T-0408.md`
+- from T-0412: one more printed piece, `bin_cord_bung` (listed); → see `lanes/cad/findings/T-0412.md`

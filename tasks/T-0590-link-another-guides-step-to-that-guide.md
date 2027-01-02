@@ -3,13 +3,13 @@ id: T-0590
 title: Link a step or chapter of another guide to that guide's page, not to the page's own step of the same number
 lane: demo
 phase: F1
-status: todo
+status: done
 priority: 3
 model: opus
 depends_on: [T-0549]
 needs: none
 outputs: [demo/guide/build_guide.py, demo/guide/test_build_guide.py, release/guide/STYLE.md, lanes/demo/findings/T-0590.md]
-claimed_by:
+claimed_by: R-20270101-2235-worker-T-0590
 ---
 
 ## Goal
