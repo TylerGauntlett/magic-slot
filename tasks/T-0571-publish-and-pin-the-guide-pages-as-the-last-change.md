@@ -6,7 +6,7 @@ phase: F1
 status: todo
 priority: 2
 model: opus
-depends_on: [T-0570, T-0612, T-0613, T-0614, T-0615, T-0616, T-0617, T-0618, T-0597, T-0601]
+depends_on: [T-0570, T-0612, T-0613, T-0614, T-0615, T-0616, T-0627, T-0617, T-0618, T-0597, T-0601]
 needs: none
 outputs: [release/firmware/versions.env, lanes/fw/findings/T-0571.md]
 claimed_by:
@@ -39,3 +39,5 @@ Created by R-20261230-1704-synthesizer (2026-12-30) from the order point reading
 Note from R-20270101-1704-reviewer (2027-01-01): T-0570's cold read found OP-11 not met, so T-0612 to T-0616 joined `depends_on`: the pin follows the last guide edit and the second read.
 
 Note (R-20270102-0304-synthesizer, 2027-01-02): T-0597 (qa) and T-0601 (fw) joined `depends_on`. Each edits `release/guide/SETUP.md` (a `**First build:**` line for a new B-007 step; a row for a new stop or warning of `install.sh`), so merged after this task either would put `GUIDE_TAG` behind again.
+
+Note from R-20270102-1404-reviewer (2027-01-02): T-0616's second cold read found OP-11 not met (two household things, corrected in its own pull request), so T-0627, the third read, joined `depends_on`.

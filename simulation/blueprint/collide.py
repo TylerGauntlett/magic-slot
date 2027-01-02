@@ -20,8 +20,9 @@ draws it could do it. Both sides come from cad's assembly manifest (`cad/assembl
 
 A bought part only the page places is swept twice: as the box its seat keeps, and as its model from `cad/bought/`, body by body
 (`as_bought.py`, T-0554), because a part larger than its box used to pass. `as_bought.check()` then sets the same bodies against
-everything cad draws where they stand. Both must pass. The air tubes that stand still are in no move: `tubes.check()` sets them against the same
-drawing and holds their bends to the maker's least radius (T-0564).
+everything cad draws where they stand. Both must pass. The air tubes that stand still are obstacles at their own diameter (T-0609), and
+`tubes.check()` sets them against the same drawing and holds their bends to the maker's least radius (T-0564). The tubes on the retriever
+and in the chains are not swept (`tubes.ELSEWHERE` names each and who looks at it), and no wire or cord is.
 
 Nothing drops out unseen: `unaccounted()` lists every component and every manifest instance that is neither moved, nor
 standing, nor named in `NOT_SWEPT` with its reason, and the sweep fails while that list is not empty (T-0222).
@@ -496,7 +497,13 @@ def unaccounted() -> list[str]:
     """What the sweep has left out without a reason, and any reason in NOT_SWEPT that no longer holds."""
     how = how_swept()
     used = {k[1] for k, v in how.items() if (v or "").startswith("not swept")}
-    return sorted({k[1] for k, v in how.items() if v is None} | {f"{k} (named in NOT_SWEPT, but it is swept or gone)" for k in NOT_SWEPT if k not in used})
+    lost = {t["id"] for t in T.fixed(placed_components()["paths"])} - {o[0] for o in obstacles() if o[1] == T.PART}      # an air tube that stands still
+    return sorted(lost | {k[1] for k, v in how.items() if v is None} | {f"{k} (named in NOT_SWEPT, but it is swept or gone)" for k in NOT_SWEPT if k not in used})
+
+
+def tube_obstacles() -> list[str]:
+    """The air tubes that stand in the sweep, by id (T-0609)."""
+    return sorted(o[0] for o in obstacles() if o[1] == T.PART)
 
 
 def undrawn() -> list[str]:
@@ -597,7 +604,8 @@ _OBST: list = []
 def obstacles() -> list:
     """Everything that stands still, as (id, part, solid, bounding box): every static instance of cad's manifest (the
     trays shut) as drawn, and as its box every fixed part of demo/components.json that is not one of those instances: placed on
-    its own, or placed from a cad part it does not lie in (a tray's switch, 10 mm behind its plug; T-0222)."""
+    its own, or placed from a cad part it does not lie in (a tray's switch, 10 mm behind its plug; T-0222). And every air tube
+    that rides nothing, at its own diameter (`tubes.fixed()`, T-0609)."""
     if not _OBST:
         import assembly
         from build123d import Shape
@@ -623,6 +631,7 @@ def obstacles() -> list:
                 s = R.solid(_comp_box(e))
                 out.append((e["id"], "components.json", s, B._bb(s)))
         out += [(p.name, p.part, p.solid, B._bb(p.solid)) for p in A.pieces(placed_components()["components"]) if not p.rides]
+        out += [(t["id"], T.PART, s, B._bb(s)) for t in T.fixed(placed_components()["paths"]) for s in [T.solid(t["points_mm"], t["diameter_mm"])]]
         _OBST.extend(out)
     return _OBST
 
@@ -811,22 +820,22 @@ def op6(res: Result) -> str:
     if not bought_obstacles():
         why.append("no bought part stands as an obstacle")
     return ("**OP-6: not met.** " + "; ".join(why) + "." if why else
-            f"**OP-6: nothing in this sweep stands against it.** The retriever is its drawn parts, {len(bought_obstacles())} bought parts stand, "
-            "no interference, no accepted exception.")
+            f"**OP-6: nothing in this sweep stands against it.** The retriever is its drawn parts, {len(bought_obstacles())} bought parts stand "
+            f"and {len(tube_obstacles())} fixed air tubes, no interference, no accepted exception. Not swept: the tubes on the retriever and in the chains, wires, cords and ties.")
 
 
 def counts() -> dict:
     """What was moved and what stood, for collide.json and the report."""
     return {"moving_boxes": len(moving()), "moving_instances": len(moved_idents("manifest")), "moving_components": len(moved_idents("components")),
             "moving_boxes_from_manifest": sum(bd.source == "manifest" for bd in moving()),
-            "obstacles": len(obstacles()), "bought_obstacles": len(bought_obstacles()), "accepted_exceptions": len(ACCEPTED)}
+            "obstacles": len(obstacles()), "bought_obstacles": len(bought_obstacles()), "tube_obstacles": len(tube_obstacles()), "accepted_exceptions": len(ACCEPTED)}
 
 
 def report(res: Result, full: bool = True) -> list[str]:
     c = counts()
     lines = [f"Collision sweep (T-0081, T-0135): {res.segments} moves, {c['moving_boxes']} moving boxes ({c['moving_boxes_from_manifest']} from cad's "
              f"manifest, {c['moving_boxes'] - c['moving_boxes_from_manifest']} from demo/components.json) that hold {c['moving_instances']} instances of cad's and {c['moving_components']} bought parts the page places, and a held card, "
-             f"{c['obstacles']} obstacles ({c['bought_obstacles']} of them bought parts, those the page places as their box and as bought), {res.probes} distinct swept boxes, {res.seconds:.0f} s.", "",
+             f"{c['obstacles']} obstacles ({c['bought_obstacles']} of them bought parts, those the page places as their box and as bought; {c['tube_obstacles']} air tubes that stand still), {res.probes} distinct swept boxes, {res.seconds:.0f} s.", "",
              op6(res), ""]
     if full and unaccounted():
         lines += [f"**Left out of the sweep, or wrongly named in NOT_SWEPT: {k}**" for k in unaccounted()] + [""]
@@ -892,9 +901,9 @@ def main(argv=None) -> int:
             # the fields meta/order_point.py reads for OP-6 are drawn_retriever, bought_obstacles, interferences and accepted (T-0215)
             "obstacles": len(obstacles()), "bought_obstacles": len(bought_obstacles()), "bought_obstacle_ids": bought_obstacles(),
             "drawn_retriever": not undrawn() and not unaccounted(), "undrawn": undrawn(),
-            "counts": counts(), "not_swept": NOT_SWEPT, "unaccounted": unaccounted(), "op6": op6(res).replace("*", ""),
+            "counts": counts(), "not_swept": NOT_SWEPT, "tube_obstacle_ids": tube_obstacles(), "unaccounted": unaccounted(), "op6": op6(res).replace("*", ""),
             "as_bought": {**bought, "seconds": round(stood, 1)},      # the real shapes where they stand (T-0554); in the moves they are bodies and obstacles like any other
-            "tubes": {**tubes, "seconds": round(laid, 1)},            # the air tubes that stand still, in no move (T-0564)
+            "tubes": {**tubes, "seconds": round(laid, 1)},            # the air tubes where they stand (T-0564); in the moves they are obstacles (T-0609)
             "accepted_exceptions": [{"moving": m, "obstacle": o, "owner": t, "what": w} for (m, o), (t, w) in sorted(ACCEPTED.items())],
             "outside_envelopes": [{"id": i, "box": bx} for i, bx in OUTSIDE],
             "accepted": [{"envelope": n, "also": res.names(s, n, t)[1:], "part": t, "mm3": v, "class": s.cls, "move": s.label, "source": s.source, "owner": o}

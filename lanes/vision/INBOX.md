@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0150: `version.index` in ICD-04's `/status` shows the card-data release → see `lanes/app/findings/T-0150.md`
 - from T-0160 (review): the camera job can be green without scoring (no `pipefail`, passes on a cache miss) and five mutations survive its tests: T-0221; (proposed, small) a "station as amended" row in `real_eval.py camera` once sim's camera follows ADR-0013 Amendment 1 → see `lanes/vision/findings/T-0160.md`
 - from T-0181 (own lane, review): merged; ICD-06 section 1 waits on T-0208; the document's path into `vision-real.yml` is in T-0221 (amended) → see `lanes/vision/findings/T-0181.md`
 - from T-0161: B-001 part A has the machine's arrangement first; row A8 is qa's; recognition must not use a card's corners or short ends (the stand hides them); the two polarisers need register rows (T-0231) → see `lanes/qa/findings/T-0161.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0543: the lane's report still quotes S-002 at $32.95 "in stock", S-003 at $45.05 (the register: $38.50, PiShop.us) and S-030 as two at $1.29 → see `lanes/elec/findings/T-0543.md`
 - from T-0547: ICD-06 section 1 "Focus" says how the sweep is built; → see `lanes/app/findings/T-0547.md`
 - from T-0612: the camera bin's pane is clear, as drawn; → see `lanes/cad/findings/T-0612.md`
+- from T-0608: an edit of `bowed_focus.py` or `station_geometry.py` that moves a card's sharpest place by more than 0.05 mm fails `sim camera`, which now starts on those files: correct `LensCamera.SHARPEST_MM` → see `lanes/sim/findings/T-0608.md`

@@ -49,6 +49,7 @@ What this proves and what it does not: `simulation/klipper/README.md`, "The end-
 | `test_trays.py` | A front tray in a person's hands (T-0397): pulled out under a card on its way there, for longer than the idle timeout; Stop now while the card waits; the reject tray emptied, or partly emptied, and its cards fed in again; a retrieved tray that does not hold the list, emptied and fed in again (T-0404) |
 | `test_cancelled_lists.py` | A list cancelled on the way (T-0404): in a dig, in a delivery, with one card or a pair in the air; with a card in scratch; while a jam waits for a person |
 | `test_stalled_track.py` | The track motor stalls in a random move of a list (T-0420): with a card on the cup, found by a jam; small or with an empty cup, by nobody until the idle timeout (T-0493); and with the bridge turned too far to calibrate. The service calibrates the wall twice in each stream |
+| `test_camera_calibration.py` | T-0608: "Calibrate the camera" on the service's own photo station (`World(station_folder=)`, `camera.LensCamera`): the focus sweep, where it stops and how long it takes, and the next cards read at the focus found |
 | `test_refusals.py` | Refusals and Klipper's agreement (T-0195): every `E_` the twin can raise, through the service's link or met by the service (the end cap off: `E_WALL_COUNT`; a cover opened: `E_COVER_OPEN`, T-0229); the carried-card travel rule, and a planner that breaks it failing `settled` |
 | `test_offsets_before_a_count.py` | T-0264: `SET_POCKET_OFFSET` and `CAL_TOUCH` past the starter before a count and past a counted wall; the replay holds Klipper to each answer's name and text |
 | `test_goto_pocket_order.py` | T-0279: `GOTO_POCKET` with the head down and an id no wall has, and at the station's two positions, refused since T-0313; `HOME`, `SET_POCKET_OFFSET`, `MEASURE_WALL` in a row. The replay holds Klipper to each answer and to the count's clock |
@@ -71,6 +72,8 @@ takes a twin and reads the photo through `twin.visible_printing()`. So `World` w
 - with `camera=StandIns(...)`, the twin's `visible_printing` is replaced by `CameraEye`: `TwinCamera` photographs the
   card the twin really holds (scale 0.5), `recog.Index.identify` reads it, and only a confident answer ("exact") is
   passed on. Anything else is "no match", which the service sends to the reject tray and the review queue;
+- with `station_folder=` as well, the service has its own `station.Station` over `camera.LensCamera` instead, as on the Pi: it reads nothing until
+  `World.calibrate_camera` has run the job (T-0608);
 - `Person` clears a jam (pushes the card onto the stack; `lids`: by taking a cover off, after which the service homes, or a tray out, after which it does not), resolves a loose card (puts an uncatalogued one back on the
   feed pile, sets a catalogued one aside), clears a fault, loads the feed tray `FEED_BATCH` (50) cards at a time,
   and empties a tray. A person may look at the machine (twin ground truth); the service never does.

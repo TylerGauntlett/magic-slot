@@ -385,6 +385,15 @@ is in [`human/calls/CALLS.md`](calls/CALLS.md).
 
 | # | Call | Chose | Alternative | Cost to switch later |
 | --- | --- | --- | --- | --- |
+| **C-2827** | The tube's rows in block 10 (T-0607) | Removed, with a pointer to `cable_runs.py` | Move the cad loading out of `cable_runs.py` so that the length can be imported | A change in elec's file and a row here |
+| **C-2828** | Rows over a limit only in a fault or a bench state (T-0607) | A word of their own, `KNOWN` | Leave them `ok`, or call them `OVER`, which would lengthen T-0592's list of accepted rows | One keyword a row |
+| **C-2829** | Whether two missing household things fail OP-11 (T-0616) (T-0616) | Yes: the procedure's pass is "no gap", and it names tools and consumables | Call them trivial and pass the read at e8a77ebe | None; the synthesizer can weigh it when it reads the line |
+| **C-2830** | How the meter's tips stay on the wires in steps 13.8 and 14.10 (T-0616) (T-0616) | Tape, which the builder has | Clips for the meter as one more tool to own or buy | One line in the tools list and two steps |
+| **C-2831** | Whether this session passes its own corrections (T-0616) (T-0616) | No: it is now an author of the text | Re-read the changed lines here and call OP-11 met | None |
+| **C-2832** | The playground's camera (T-0608) | Left without a lens, so its first step stays short | The sweep there too, and a wait about five times as long before the first card | A small task: `LensCamera` for `TwinCamera` in `hardware.py`, its settings with it, and the filled machines built again |
+| **C-2833** | How the blur is drawn (T-0608) | Even over the card, sharpest where the bent-card model says a sweep stops | The bent card itself, as `test_focus.py` draws it: truer, slower, and already tested there | `LensCamera.capture` |
+| **C-2834** | How a tube counts in the order point's OP-6 (T-0609) | Apart from the bought parts that stand, with a count of its own | Count the tubes as bought parts, which would raise that number by five | One line in `bought_obstacles()` |
+| **C-2835** | Column 2's bins on their way out (`bins_out.py`) (T-0609) | The fixed tubes stand there too | Leave them out and keep that row `[assumed]` | One filter in `standing()` |
 
 <!-- calls:previous -->
 The run before: C-2782 to C-2826, in [`human/calls/CALLS.md`](calls/CALLS.md).

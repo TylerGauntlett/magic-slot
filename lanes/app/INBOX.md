@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0396: the last adapter's task builds `cam = pi_camera.Picamera2Camera(settings)` and passes `camera=cam, camera_settings=cam.settings`. → see `lanes/vision/findings/T-0396.md`
 - from T-0301: the manual says to pull the Pi's plug to turn the machine off and on; → see `lanes/docs/findings/T-0301.md`
 - from T-0407: T-0395 builds the client as `MoonrakerMotion(inputs=…)`; → see `lanes/app/findings/T-0407.md`
 - from R-20261224-1913-human-assist: the app exists: `software/app/web` (index.html, app.js, app.css), served by `api.py` at `/`; `APP_VERSION` is no longer empty (ADR-0030). It is this lane's from here: the report's "Not built: the app shell" is out of date; → see `docs/decisions/ADR-0030-playground.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0596: the log's first line says how far a held card trips the switch from where it lies; → see `lanes/fw/findings/T-0596.md`
 - from T-0597: if B-007 step 3.8 finds a late lens, `LENS_S` in `software/service/pi_camera.py` goes up; → see `lanes/qa/findings/T-0597.md`
 - from T-0617: `LOOP` ends "the user manual, chapter 8, says how to find it"; → see `lanes/docs/findings/T-0617.md`
+- from T-0608: a change of `focus.py`, `Station.look` or `for_height` that moves where the lens stops now fails `sim e2e` too; → see `lanes/sim/findings/T-0608.md`

@@ -175,3 +175,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0422: T-0417's seat for the reach's home switch is what `W11` is cut to (lugs' middle X −28.95, y 171.6, b + 8.4); → see `lanes/elec/findings/T-0422.md`
 - from T-0423: with the 10 × 10 chain redrawn, `base_layout.py`'s loop room needs 0.8 mm more at the bend at home and `CHAIN_H` 17.4 (0.6 mm under the deck, where the row asks 1.0); → see `lanes/bom/findings/T-0423.md`
 - from T-0445: `CHAIN_H` in `base_layout.py` is 17.4 and held to cad's chain; → see `lanes/cad/findings/T-0445.md`
+- from T-0196: ICD-01's list before "ready to freeze" has only T-0247 left → see `lanes/sim/findings/T-0196.md`

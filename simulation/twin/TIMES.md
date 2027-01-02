@@ -55,6 +55,10 @@ The same two jobs at each width (pockets numbered by column, ICD-01 section 2), 
 
 The three-column row is the machine of the tables above. Until T-0177 that machine was numbered row by row along the wall, and the same two jobs, with these scratch pockets, would read 31 min for the filing and 10.6 h with 130 level changes for the deck pull (3818 moves), against 31 min, 10.6 h and 136 (3818 moves) now: the same pockets in the same places, but both jobs break ties between pockets by id and the cards are loaded in id order, so the work is done in another order. That difference is the planner's tie-break, not the wall. All `[derived from assumed]`.
 
+## Calibrating the camera (T-0547, T-0608)
+
+`HOME`, five cards from the feed tray to the retrieved tray by way of the station, 37 pictures: **106 s, about 2 minutes**, of which 36 s is the focus sweep's further pictures and the lens's way. The service's own job takes up to a tenth longer, for two more touches on the feed tray (`simulation/e2e/test_camera_calibration.py`). A sweep that has to look further than its seven positions adds 1.1 s a picture. `[derived from assumed]`
+
 ## The limits and waits behind these figures
 
 | Limit | Value (mm, s) | Evidence |
@@ -92,3 +96,5 @@ The three-column row is the machine of the tables above. Until T-0177 that machi
 | `params.PHOTO_SETTLE_S` | 0.5 | [assumed] until B-002 |
 | `params.PHOTO_CAPTURE_S` | 1.5 | [assumed] until B-001 |
 | `params.IDENTIFY_S` | 3 | [assumed] ICD-06: 3 s mean or less on the Pi 4 |
+| `params.PICTURE_AGAIN_S` | 0.6 | [assumed] until B-001 |
+| `params.LENS_MOVE_S` | 0.5 | [assumed] until B-007 |

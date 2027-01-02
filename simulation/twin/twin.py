@@ -243,6 +243,7 @@ class Twin:
         self.at: int | None = None        # pocket the head is over; None = in the well, or over the station
         self.at_station = False           # head holding the cup over the photo station
         self.lit = False                  # station lights on
+        self.station_visits = 0           # ground truth: arrivals at the station. A held card hangs the same for every picture of one visit (T-0608)
         self.level = P.BLOCKS_HIGH - 1    # level the lift is at; it changes only in the well (ADR-0016). HOME and PARK end at the top
         self.x_mm = 0.0                   # track position, motion frame: 0 is the well
         self.y_mm = 0.0                   # head position along the beam, motion frame: 0 is its corridor end (home)
@@ -938,6 +939,7 @@ class Twin:
         dx, dy = self._offsets.get(station, (0.0, 0.0))
         self._travel(P.WELL_TO_FIRST_COLUMN_MM + col * P.PITCH_X_MM + dx, P.REACH_HOME_TO_REAR_ROW_MM + row * P.PITCH_Y_MM + dy, level, None)
         self._charge("photo", M.photo_s())
+        self.station_visits += 1
         self.at, self.at_station, self.over_pocket = None, True, False
         self.xy_error_mm = self._placing_error(station, dx, dy, self._station_rng)
 
@@ -1447,6 +1449,16 @@ class Twin:
     def station_position(self) -> tuple[int, int, int]:
         """(col, row, level) of the grid position the card is held over for its picture."""
         return self.wall.position(self.layout.station[0])
+
+    @property
+    def station_offset_mm(self) -> float:
+        """Ground truth: how much higher than drawn the card is held over the camera, which its level's SET_LEVEL_OFFSET does (T-0608)."""
+        return self._level_dz.get(self.station_position[2], 0.0)
+
+    def camera_waits(self, again: bool, lens_moved: bool) -> None:
+        """Not a command: the simulated camera says what a picture took beyond the one `goto_station` has charged (T-0608; `movetime.camera_waits_s`)."""
+        if again or lens_moved:
+            self._charge("focus", M.camera_waits_s(again, lens_moved))
 
     # ---- internals -----------------------------------------------------------------------------
 

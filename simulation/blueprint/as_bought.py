@@ -18,8 +18,9 @@ reason; anything else fails, more than an entry's limit fails, and so does an en
   * `KNOWN`    a real misfit, owned by an open task.
 
 A pass is a pass on the sizes as read. `rests_on()` names the bought parts still drawn as a box, and the models with an outer size
-nobody has read (`[assumed]`), so that OP-6 can say what it rests on. Wires, ties and tubes are in no sweep (ICD-02 section 7);
-`tubes.py` sets the air tubes that stand still against what is drawn.
+nobody has read (`[assumed]`), so that OP-6 can say what it rests on. Wires, ties and the air tubes that ride the retriever or
+lie in a chain are in no sweep (ICD-02 section 7). The air tubes that stand still are obstacles in it (T-0609), and `tubes.py` sets them
+against what is drawn.
 What cad's own manifest draws of the bought parts (motors, rails, wheels, screen ...) is swept as its solid already, and set
 against its standing neighbours by `cad/assembly.py --check`.
 """
@@ -159,7 +160,7 @@ def _cads(C) -> list[tuple]:
     """(id, what it rides, solid, box) of everything cad draws. A chain is the room it rolls in (T-0406)."""
     manifest, solids = C.cad()
     rides = {"cart": "track", "lift": "lift", "head": "reach"}
-    out = [(o[0], None, o[2], C._tbox(o[2].bounding_box())) for o in C.obstacles() if o[1] != "components.json" and not o[1].startswith(PREFIX)]
+    out = [(o[0], None, o[2], C._tbox(o[2].bounding_box())) for o in C.obstacles() if o[1] not in ("components.json", C.T.PART) and not o[1].startswith(PREFIX)]
     for i in manifest["instances"]:
         group = C.GROUP_OF_AXES.get(tuple(i["moves_with"] or ()))
         if i["position_mm"] is None or group is None:

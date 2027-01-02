@@ -119,6 +119,35 @@ def test_a_new_tube_is_checked_or_named_and_an_entry_goes_with_its_reason(paths,
     assert "w-loop-mast" in T.check(C, [p for p in paths if p["id"] != "w-loop-mast"])["stale"]
 
 
+def test_every_fixed_tube_stands_in_the_sweep_at_its_own_diameter(paths, monkeypatch):
+    """And is not set against itself where `as_bought.py` and `check()` ask what cad draws (T-0609)."""
+    import as_bought as A
+    stand = {o[0]: o for o in C.obstacles() if o[1] == T.PART}
+    assert set(stand) == {t["id"] for t in T.fixed(paths)} == set(C.tube_obstacles()) and C.counts()["tube_obstacles"] == 5
+    for t in T.fixed(paths):
+        length = sum(math.dist(a, b) for a, b in zip(t["points_mm"], t["points_mm"][1:]))
+        assert stand[t["id"]][2].volume == pytest.approx(math.pi / 4 * t["diameter_mm"] ** 2 * length, rel=0.03), t["id"]
+    assert not set(stand) & set(C.bought_obstacles()) and not set(stand) & {c[0] for c in A._cads(C)}
+    assert not set(stand) & set(T.ELSEWHERE)
+    monkeypatch.setattr(C, "_OBST", [o for o in C.obstacles() if o[0] != "t-tee-loop"])
+    assert C.unaccounted() == ["t-tee-loop"] and C.failed(C.Result())          # a tube the sweep has lost is named, and red
+
+
+def test_a_moving_part_that_meets_a_tube_is_red(paths, monkeypatch):
+    """The tube to the sensor laid 90 mm further back, through the trough the cart drives in: the same drive is clear of it where it is drawn."""
+    a = C.Pose(C.R.X_WELL, C.Y_HOME, C.R.b_travel(0))
+    drive = [C.Seg("travel", "along the trough", a, C.replace(a, x=300.0), False)]
+    assert not C.check(drive, processes=1).interferences
+    run = _run(paths, "t-tee-sensor")
+    run["points_mm"] = [[x, y + 90.0, z] for x, y, z in run["points_mm"]]
+    C.cad()
+    monkeypatch.setitem(C._CAD, "components", {**C.placed_components(), "paths": paths})
+    monkeypatch.setattr(C, "_OBST", [])                                        # built again, from the planted page
+    res = C.check(drive, processes=1)
+    assert C.failed(res, full=False) and {tag for _, _, tag, _ in res.interferences} == {"t-tee-sensor"}
+    assert any("hits t-tee-sensor by" in line for line in C.report(res, full=False))
+
+
 def test_the_solid_is_the_tube_and_ends_where_the_run_does():
     from as_bought import _box
     s = T.solid([(0, 0, 0), (20, 0, 0), (20.5, 0, 0.02)], 4.0)               # a joint 0.5 mm before the end: a ball there would stand out 1.5 mm

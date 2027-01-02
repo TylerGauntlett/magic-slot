@@ -92,6 +92,9 @@ the bench may show and still pass (`lanes/qa/thresholds.md`). Both sets are `[as
   rates are zero until then, as in `serve.py --hardware twin`. Suction, friction, curl and print tolerances are the bench's.
 - **Pile heights.** A pile is drawn at its true height plus up to nine cards' thickness, so one card on a floor can be
   seen (`pileMm` in `play.js`).
+- **The lens.** The camera here has none to set (`camera.TwinCamera`), so "Calibrate the camera" takes one picture of each card instead of seven
+  and looks for no focus. A machine does, and takes about two minutes for the whole of it (`simulation/twin/TIMES.md`). The 30 further pictures would
+  cost a browser about 10 s `[measured: Actions run 53307558644, Pyodide, 0.33 s a picture]`; the sweep itself runs in `sim e2e` (T-0608).
 - **`/events`.** Its feed needs a thread; the app asks `/status` every second here. On the Pi it reads `/events`.
 - **A browser without JSPI** (the page says so when it finds one): requests are answered between two card cycles, so
   the app hears of a card before the picture shows it, and Stop now takes effect after the card in flight.

@@ -204,7 +204,9 @@ class Collector:
             if db.execute(f"SELECT 1 FROM {view} LIMIT 1").fetchone():
                 self.hit(f"view:{view}")
         for (printing,) in db.execute("SELECT scryfall_id FROM ident_log WHERE source = 'vision'"):
-            self.hit(f"ident:{'none' if printing is None else 'exact'}:{'camera' if w.eye else 'twin'}")
+            self.hit(f"ident:{'none' if printing is None else 'exact'}:{'camera' if w.eye or w.lens else 'twin'}")
+        if w.lens and db.execute("SELECT 1 FROM service_station_cal").fetchone() and w.twin.time_by.get("focus"):
+            self.hit("camera:calibrated")
 
 
 def col_sig(fn, self_, args, kwargs) -> dict:
@@ -336,6 +338,7 @@ def icd_rows() -> dict[str, tuple[str, list]]:
         ("`POST /attention` fault → `Machine.fault_cleared`", any_of("api:fault_cleared"), ""),
         ("`POST /jobs` calibrate → `CAL_TOUCH`, `SET_LEVEL_OFFSET`, `SET_POCKET_OFFSET`", lambda f: cmd("cal_touch")(f) & cmd("set_level_offset")(f) & cmd("set_pocket_offset")(f),
          "`World.calibrate` runs `simulation/twin/calibrate.Job` through the service's link; the service's own job (T-0226) over HTTP: `software/service/test_jobs.py`"),
+        ("`POST /jobs` calibrate `camera` → `Machine.calibrate_camera`, with the focus sweep", any_of("camera:calibrated"), ""),
         ("`POST /stop` (Stop now, ADR-0025) → `Machine.stop`", any_of("api:stop"), unit_tests("emergency_stop")),
         ("`GET /status`, `/jobs`, `/attention`, `/cards`, `/printings/{scryfall_id}/copies`, `/decks`, `/review`, `/pockets`, `/calibration`, `/guide`", lambda f: set(),
          "served and tested over HTTP: `software/service/test_serve.py`, `test_jobs.py`, `test_attention.py`, `test_catalog_read.py`"),

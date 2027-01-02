@@ -132,6 +132,9 @@ GRIP_DWELL_S = 0.3             # [assumed] pump on to "vacuum has built, lift no
 PHOTO_SETTLE_S = 0.5           # [assumed] card stops swinging on the cup after arriving over the station. B-002 informs it
 PHOTO_CAPTURE_S = 1.5          # [assumed] lights on, exposure settles, one frame, lights off. With the settle: 2 s, the mean lanes/qa/thresholds.md
                                # TH-R4 allows a picture. B-001 measures it
+PICTURE_AGAIN_S = 0.6          # [assumed] another picture of the same card, as a focus sweep takes them (T-0547, T-0608): the lights' 0.3 s
+                               # (`pi_camera.LIGHTS_S`), then a frame and working out how sharp it is. B-001 measures it
+LENS_MOVE_S = 0.5              # [assumed] for the lens to arrive where it was sent (`pi_camera.LENS_S`); T-0597 and B-007 ask the real one
 FIRMWARE_RESTART_S = 5.0       # [assumed] T-0100: Moonraker's firmware_restart until the state reads ready again (the board resets, Klipper
                                # reconnects and reloads its config). Not measured; B-001's bring-up can time it
 KLIPPER_LOOKS_S = 91.0         # [measured: CI job 158660945731, 91.0 to 91.4 s] T-0349: how long Klipper looks for its board before it says

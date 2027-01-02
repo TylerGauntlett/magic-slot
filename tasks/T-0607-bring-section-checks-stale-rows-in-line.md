@@ -3,13 +3,13 @@ id: T-0607
 title: Bring section_check.py's stale rows in line: the air tube's length from cable_runs.py, and no `ok` beside "does NOT fit"
 lane: mech
 phase: F1
-status: todo
+status: done
 priority: 3
 model: opus
 depends_on: [T-0587, T-0592]
 needs: none
 outputs: [lanes/mech/section_check.py, lanes/mech/findings/T-0607.md]
-claimed_by:
+claimed_by: R-20270102-1031-worker-T-0607
 ---
 
 ## Goal
@@ -25,10 +25,10 @@ Three reviews left small untruths in `lanes/mech/section_check.py` for "the next
 
 ## Acceptance criteria
 
-- [ ] Block 10 takes the tube's length from `cable_runs.py` (or is removed with a pointer to it), so one count of the tube exists; it names 2.1 m and T-0587.
-- [ ] A row that records a rejected alternative no longer prints `ok`: it prints a word that says the alternative was turned down, and turns red when the alternative would fit after all. `OVER` rows (T-0592) are unchanged.
-- [ ] The post row from mech's inbox (2.14 against 2.0) is either corrected or its inbox line answered in the finding.
-- [ ] No limit, accepted value or verdict changes; `cad` (which runs the file), `board` and what else starts pass. Finding with evidence tags, Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
+- [x] Block 10 takes the tube's length from `cable_runs.py` (or is removed with a pointer to it), so one count of the tube exists; it names 2.1 m and T-0587.
+- [x] A row that records a rejected alternative no longer prints `ok`: it prints a word that says the alternative was turned down, and turns red when the alternative would fit after all. `OVER` rows (T-0592) are unchanged.
+- [x] The post row from mech's inbox (2.14 against 2.0) is either corrected or its inbox line answered in the finding.
+- [x] No limit, accepted value or verdict changes; `cad` (which runs the file), `board` and what else starts pass. Finding with evidence tags, Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
 
 ## Out of scope
 
