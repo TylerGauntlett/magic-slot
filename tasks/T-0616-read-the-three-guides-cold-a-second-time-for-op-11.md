@@ -6,7 +6,7 @@ phase: F1
 status: todo
 priority: 2
 model: opus
-depends_on: [T-0612, T-0613, T-0614, T-0615, T-0617, T-0618]
+depends_on: [T-0612, T-0613, T-0614, T-0615, T-0617, T-0618, T-0597, T-0601]
 needs: none
 outputs: [lanes/qa/findings/T-0616.md]
 claimed_by:
@@ -34,3 +34,5 @@ The first cold read (T-0570) found OP-11 not met. After this task it is read aga
 Pinning the guide pages (T-0571).
 
 Created by R-20270101-1704-reviewer (2027-01-01) from the review of T-0570 (#878), the cold read for OP-11. It holds the order point.
+
+Note (R-20270102-0304-synthesizer, 2027-01-02): T-0597 (qa) and T-0601 (fw) joined `depends_on`: each edits `release/guide/SETUP.md`, and the second read is of the text that is then pinned.
