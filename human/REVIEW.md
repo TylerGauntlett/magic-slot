@@ -394,6 +394,9 @@ is in [`human/calls/CALLS.md`](calls/CALLS.md).
 | **C-2806** | How many teeth are tried (T-0599) | Two copies, the worse one counts | One copy: half the filament and time, but one lucky print decides | Print one instead of two |
 | **C-2807** | How long the weights hang (T-0599) | 10 minutes and 1 minute | Hours, for a tooth that creeps: a jam's full push ends after 33 s | One line in steps 31 and 32 |
 | **C-2808 to C-2811** | How the install treats a leftover git lock: every lock in the folder goes, any running git counts as at work, it waits 120 s, and it looks at every run (T-0601) | See [`CALLS.md`](calls/CALLS.md) | – | A few lines |
+| **C-2812** | How a list's name finds its step's part (T-0615) | By its words, the way a reader does; where the script could not read an entry, the entry was reworded | Put the part number on every entry: exact, but each opening line gets twice as long | Rewrite 28 lines and one function |
+| **C-2813** | How hard a difference fails (T-0615) | An error at once, in draft too | A warning until the release | One line |
+| **C-2814** | Wire, tape, glue and labels (T-0615) | Stay without a number, compared by name | Give each a length or a count | A number per entry, measured at the first build |
 
 <!-- calls:previous -->
 The run before: C-2738 to C-2781, in [`human/calls/CALLS.md`](calls/CALLS.md).
