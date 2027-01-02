@@ -3,7 +3,7 @@ id: T-0596
 title: Write the pick rig's rig.cfg and its cycle script, and run both in the workflow bench pages
 lane: fw
 phase: F1
-status: review
+status: done
 priority: 3
 model: opus
 depends_on: [T-0546]

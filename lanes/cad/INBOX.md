@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0469: the print plan (OP-9) replaces `PRINT_FILL` (0.53) and the spool count when a slicer runs; → see `lanes/bom/findings/T-0469.md`
 - from T-0326: a redrawn frame, strut, end cap, upper bin or tower socket that closes the straight way down now fails `collide` by name; → see `lanes/sim/findings/T-0326.md`
 - from the synthesizer (R-20261226-1734-synthesizer): `release_finger` is a criterion of T-0472 (OP-3); the lens film's holder (T-0217, T-0269, T-0453) is **T-0472**; the print set and print plan (OP-9) are **T-0473**; the page has 0.11 MB left of 3 MB, so a new mesh coarsens something → see `sync/runs/R-20261226-1734-synthesizer.md`
 - from T-0331: read B-006 step 3.12 before T-0309 draws the plug's pocket, and do not have a frame printed before both. → see `lanes/qa/findings/T-0331.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0613: `screen_frame.cable_boxes()` draws the cable's last leg at the Pi with its width along the wall; → see `lanes/docs/findings/T-0613.md`
 - from T-0613: (proposed) turn the last leg of the drawn screen cable at the Pi (`screen_frame.cable_boxes()`): the socket stands the other way, contacts toward the USB end. → see `lanes/docs/findings/T-0613.md`
 - from T-0618: the lift tower base takes up to 330 mm of spare thin wire in flat bows beside the flat cable, held by tape `[assumed: there is room]`; → see `lanes/elec/findings/T-0618.md`
+- from T-0596: T-0619's shuttle is slid twice a cycle, 1,000 times in step 12 and 4,000 in step 28, so it wants a grip away from the lift and two firm stops. → see `lanes/fw/findings/T-0596.md`

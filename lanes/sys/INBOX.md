@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0382: ICD-04 gained the item kind `reject_tray_not_empty` and ICD-05 a changed key in `service_tray_look`, both before the freeze. → see `lanes/app/findings/T-0382.md`
 - from T-0401: a reviewer told `left to the synthesizer` takes no lock, chains and stops; → see `lanes/sys/findings/T-0401.md`
 - from T-0396: ADR-0008 section 2's comment on `Vision.identify` contradicts ICD-06 rule 2. → see `lanes/vision/findings/T-0396.md`
 - from T-0402: ICD-04 (`Estimate`) and ICD-05 (3.5, 3.13) each gained a sentence; → see `lanes/app/findings/T-0402.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0593: vision's report passes its own cost limit ($60.52 against about $50, since the polarising film S-078); → see `lanes/vision/findings/T-0593.md`
 - from T-0595: `meta/PROTOCOL.md`'s table of checks says `bench pages` takes about 23 min; → see `lanes/qa/findings/T-0595.md`
 - from T-0614: bullets of `sync/REFERENCE.md` that name assembly chapters 19 and up mean one more now → see `lanes/docs/findings/T-0614.md`
+- from T-0596: `bench pages` takes about 33 of its 40 minutes; → see `lanes/fw/findings/T-0596.md`
