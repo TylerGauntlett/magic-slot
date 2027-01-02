@@ -3,6 +3,8 @@
 Status: Proposed
 Reviewed by Tyler: no (ticked in `human/GATES.md`; nothing waits on it)
 
+> **Status note (R-20270102-1346-synthesizer, 2027-01-02, afternoon UTC).** Merged: T-0604. **No headline changed.** On the page the pump's wire `W06` starts at the board's E0 terminal and the valve's `W07` in its FAN0 socket; the old valve run went through the coil of motor cable. `board_runs_wrong()` in `demo/tests/test_components.py` holds both, and the lights' start at FAN1, with boxes, not solids; the two ways' clearances against cad's solids were computed in the worker's session, not in CI (T-0610 brings the solids). The pump's other three wires are told, not drawn (C-2822). In progress: T-0609 (#919). Ready: T-0610. Pictures from `A-19.1` on have new numbers (T-0614).
+
 > **Status note (R-20270102-0304-synthesizer, 2027-01-02, night UTC).** Merged: T-0590. **No headline changed.** On the built guide pages a step or chapter number beside another guide's name links to that place on that guide's page; a number the named guide does not have stops the build (`demo/guide/build_guide.py`, the guides' own `cross_refs()` and `headings()`). A number that stands apart from the guide's name is still taken for the page's own. Guide pictures from `A-18.1` on have new numbers (T-0613). Ready: T-0604, T-0609; then T-0610.
 
 > **Status note (R-20270101-1654-synthesizer, 2027-01-01, evening UTC).** Merged: T-0564. **No headline changed.** The five fixed air tubes are set against every drawn part and held to the maker's least bend by `simulation/blueprint/tubes.py` in the `collide` job; two faults it found on the page are redrawn in `demo/components.json`, no printed piece changed. Ready: T-0590, T-0604, T-0609 (the fixed tubes in the sweep of the moves). Waiting: T-0610 (12 of 17 fixed wires are drawn through something, six through a printed piece; after T-0604). If T-0610 finds a printed piece with no opening for a wire, that holds the order point.
@@ -275,8 +277,9 @@ Checked line by line against `main` on 2026-12-29 (T-0504).
 - The collision sweep moves the parts, not the wires and tubes on the retriever; `lanes/elec/scripts/cable_runs.py`
   checks the cables' ways (proposed, finding T-0222).
   The five air tubes that stand still are set against every drawn part, and their bends against the maker's 10 mm, by
-  `simulation/blueprint/tubes.py` in CI (T-0564). Of the 17 wires and cords that stand still, 12 are drawn through something
-  they plug into or pass, and no check holds them (finding T-0564).
+  `simulation/blueprint/tubes.py` in CI (T-0564), and they stand as obstacles in the sweep of every move (T-0609). The same script sets the 17 wires and
+  cords that stand still against the same parts (T-0610); their bends are not checked, because no cable's least radius has been read, they are
+  not set against each other, and they are in no sweep.
 
 ## Free to change without re-approval
 

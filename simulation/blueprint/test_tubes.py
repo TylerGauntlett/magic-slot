@@ -1,4 +1,5 @@
-"""The air tubes that stand still (T-0564): the machine as drawn passes, and a tube through a wall or bent too tight turns the check red.
+"""The air tubes and the wires that stand still (T-0564, T-0610): the machine as drawn passes, and a run through a wall or a tube bent too tight turns
+the check red.
 
     python3 -m pytest simulation/blueprint/test_tubes.py -q      (needs build123d: cad/requirements.txt)
 """
@@ -39,6 +40,37 @@ def test_a_tube_through_a_printed_rib_is_named(paths):
     a = T.check(C, paths)
     assert T.bad(a) and {"t-valve-tee"} == {h["tube"] for h in a["crossings"]}
     assert "deck_board" in {h["meets"] for h in a["crossings"]} and "t-valve-tee runs through deck_board" in "\n".join(T.report(a))
+
+
+def test_every_fixed_wire_is_checked_and_the_report_says_that_no_bend_is(paths):
+    a = T.check(C)
+    assert len(a["wires"]) == 17 and {"w-mains", "w-brick-lead", "w-24v", "w-pi-power", "w-x-home", "strip-lead-1", "strip-lead-2", "w-motor-coil"} <= set(a["wires"])
+    every = {p["id"] for p in paths if p["kind"] in ("wire", "cord")}
+    assert set(a["wires"]) | set(a["wires_not_checked"]) == every and all(_run(paths, i)["rides"] for i in a["wires_not_checked"])
+    text = "\n".join(T.report(a))
+    assert "17 checked, 0 crossings; no bend is checked" in text and "No cable's least bend radius has been read" in text
+
+
+@pytest.mark.parametrize("ident, line, meets", [      # as the page drew them until T-0610
+    ("w-brick-lead", [[464.5, 337.2, -54], [430, 325, -64], [100, 300, -66], [-120, 240, -66], [-165, 110, -66]], "tower_base"),
+    ("w-24v", [[-79, 30, -45], [-45, 22, -60], [-25, 3, -64]], "tower_base"),
+    ("w-pi-power", [[21, 366, -47.5], [-60, 330, -64], [-150, 200, -64]], "tower_base"),
+    ("w-x-home", [[-25, 3, -64], [-115.5, 1.5, -68], [-115.5, 185.5, -68]], "tower_base"),
+    ("strip-lead-1", [[45, 113, -10], [45, 116.5, 2], [45, 104, 5]], "bin00"),
+    ("w-tray-10", [[48, 122.5, -35], [12, 122.5, -35]], "pi: pins"),                       # its own part, but along the whole header
+])
+def test_a_wire_through_a_part_is_named(paths, ident, line, meets):
+    _run(paths, ident)["points_mm"] = line
+    a = T.check(C, paths)
+    assert T.bad(a) and (ident, meets) in {(h["tube"], h["meets"]) for h in a["crossings"]} and {h["tube"] for h in a["crossings"]} == {ident}
+    text = "\n".join(T.report(a))
+    assert f"{ident} runs through {meets}" in text and "5 checked, 0 crossings" in text
+
+
+def test_a_coil_is_closed(paths):
+    """The side of the motor cables' coil that leads back to its first point is there too."""
+    coil = _run(paths, "w-motor-coil")
+    assert T.line(coil)[0] == T.line(coil)[-1] and len(T.line(coil)) == len(coil["points_mm"]) + 1
 
 
 def test_a_tubes_own_mouth_is_no_licence_to_run_through_the_part(paths):
@@ -85,6 +117,35 @@ def test_a_new_tube_is_checked_or_named_and_an_entry_goes_with_its_reason(paths,
     a = T.check(C, paths + [extra])
     assert a["unnamed"] == ["t-new"] and a["stale"] == ["t-pump-sleeve / pump: body"] and T.bad(a)
     assert "w-loop-mast" in T.check(C, [p for p in paths if p["id"] != "w-loop-mast"])["stale"]
+
+
+def test_every_fixed_tube_stands_in_the_sweep_at_its_own_diameter(paths, monkeypatch):
+    """And is not set against itself where `as_bought.py` and `check()` ask what cad draws (T-0609)."""
+    import as_bought as A
+    stand = {o[0]: o for o in C.obstacles() if o[1] == T.PART}
+    assert set(stand) == {t["id"] for t in T.fixed(paths)} == set(C.tube_obstacles()) and C.counts()["tube_obstacles"] == 5
+    for t in T.fixed(paths):
+        length = sum(math.dist(a, b) for a, b in zip(t["points_mm"], t["points_mm"][1:]))
+        assert stand[t["id"]][2].volume == pytest.approx(math.pi / 4 * t["diameter_mm"] ** 2 * length, rel=0.03), t["id"]
+    assert not set(stand) & set(C.bought_obstacles()) and not set(stand) & {c[0] for c in A._cads(C)}
+    assert not set(stand) & set(T.ELSEWHERE)
+    monkeypatch.setattr(C, "_OBST", [o for o in C.obstacles() if o[0] != "t-tee-loop"])
+    assert C.unaccounted() == ["t-tee-loop"] and C.failed(C.Result())          # a tube the sweep has lost is named, and red
+
+
+def test_a_moving_part_that_meets_a_tube_is_red(paths, monkeypatch):
+    """The tube to the sensor laid 90 mm further back, through the trough the cart drives in: the same drive is clear of it where it is drawn."""
+    a = C.Pose(C.R.X_WELL, C.Y_HOME, C.R.b_travel(0))
+    drive = [C.Seg("travel", "along the trough", a, C.replace(a, x=300.0), False)]
+    assert not C.check(drive, processes=1).interferences
+    run = _run(paths, "t-tee-sensor")
+    run["points_mm"] = [[x, y + 90.0, z] for x, y, z in run["points_mm"]]
+    C.cad()
+    monkeypatch.setitem(C._CAD, "components", {**C.placed_components(), "paths": paths})
+    monkeypatch.setattr(C, "_OBST", [])                                        # built again, from the planted page
+    res = C.check(drive, processes=1)
+    assert C.failed(res, full=False) and {tag for _, _, tag, _ in res.interferences} == {"t-tee-sensor"}
+    assert any("hits t-tee-sensor by" in line for line in C.report(res, full=False))
 
 
 def test_the_solid_is_the_tube_and_ends_where_the_run_does():

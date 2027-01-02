@@ -8,10 +8,10 @@ The control board is reached only with column 2 open. The user manual's chapters
 retriever rolled aside, the lid's sensor out, both struts laid on the lids beside them, the prop in, three clips out, then the two
 bins straight up, with the end cap, both posts and the top guide rail left standing. This moves cad's solids that way (`OPENING`),
 by `simulation/blueprint/join_check.py`'s own mover, against every other piece that stands there: cad's instances as drawn, the bought parts
-that only `demo/components.json` places as their boxes, and the retriever where the manual has it put. Closing the column (chapter
+that only `demo/components.json` places as their boxes, the air tubes that stand still (T-0609), and the retriever where the manual has it put. Closing the column (chapter
 21) is the same way backwards. T-0462 did this once by hand; its poses are these.
 
-Not in it, so still `[assumed]` in ICD-02: wires, cable ties, tape and the air tube, which nobody draws as solids; the lid's sensor
+Not in it, so still `[assumed]` in ICD-02: wires, cable ties, tape and the air tube on the retriever, which are no solids here; the lid's sensor
 hanging from its strut; the rail leaning (`lanes/mech/rail_open.py`); room for hands. Needs cad/requirements.txt, about 3 minutes.
 Frame: the bin frame of ICD-01. The covers' own way off is cad's to check (`bin_shell.py` verify()).
 """
