@@ -12,7 +12,7 @@ import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-sys.path[:0] = [str(ROOT / "software" / "service" / "moonraker_live"), str(ROOT / "simulation" / "twin")]
+sys.path[:0] = [str(ROOT / "software" / "service" / "moonraker_live"), str(ROOT / "simulation" / "twin"), str(ROOT / "lanes" / "fw"), str(ROOT / "software" / "service")]
 
 import movetime as M  # noqa: E402
 import pick_cycles  # noqa: E402

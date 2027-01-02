@@ -2,7 +2,7 @@ name: qa cycle time (temporary, T-0622)
 on:
   push:
     branches: [task/T-0622]
-    paths: [".github/workflows/qa-cycle-time.yml"]
+    paths: [".github/workflows/qa-cycle-time.yml", "lanes/qa/cycle_time_live.py"]
 permissions:
   contents: read
 jobs:
