@@ -301,3 +301,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0504: `op3()` and `op4()` in `meta/order_point.py` read cad's manifest only, so 12 parts placed by `demo/components.json` alone, 11 of them boxes, never count; → see `lanes/demo/findings/T-0504.md`
 - from T-0505: B-007 and TH-V1 (b) now read 8.6, 12.1 and 11.4 N; → see `lanes/cad/findings/T-0505.md`
 - from T-0533: B-002's parts table calls S-024 "Unavailable" at its seller; → see `lanes/bom/findings/T-0533.md`
+- from T-0534: B-002 steps 1, 3 and 4, D to F and the part rows follow; → see `lanes/mech/findings/T-0534.md`

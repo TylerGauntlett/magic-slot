@@ -3,7 +3,7 @@ id: T-0620
 title: Write the 1,000-pass script of B-006 step 4.4, and run a short version of it in the workflow bench pages
 lane: fw
 phase: F1
-status: review
+status: done
 priority: 3
 model: opus
 depends_on: [T-0595, T-0596]
