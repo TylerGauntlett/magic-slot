@@ -2380,9 +2380,14 @@
      -54
     ],
     [
-     430,
-     325,
-     -64
+     448,
+     337.2,
+     -54
+    ],
+    [
+     425,
+     322,
+     -66
     ],
     [
      100,
@@ -2390,8 +2395,13 @@
      -66
     ],
     [
-     -120,
-     240,
+     -128,
+     258,
+     -66
+    ],
+    [
+     -165,
+     225,
      -66
     ],
     [
@@ -2426,7 +2436,7 @@
    "fidelity": "concept",
    "source": "demo/components.json (placed by T-0103 on judgement)",
    "replaced_by": null,
-   "note": "Drawn to the jack in the tower's left wall (T-0535); until then it ended behind the wall's right end, where no jack is. Slack not drawn."
+   "note": "Drawn to the jack in the tower's left wall (T-0535); until then it ended behind the wall's right end, where no jack is. It lies on the table, round the tower base's rear corner (T-0610). Slack not drawn."
   },
   {
    "id": "w-24v",
@@ -2444,59 +2454,74 @@
      -45
     ],
     [
-     -45,
+     -74,
+     30,
+     -45
+    ],
+    [
+     -68,
      22,
-     -60
+     -62
     ],
     [
-     -25,
-     3,
-     -64
+     -22,
+     22,
+     -65.4
     ],
     [
-     -8,
-     35,
-     -64
+     -12,
+     34.5,
+     -65.4
     ],
     [
-     10,
-     35,
-     -64
+     18,
+     34.5,
+     -65.4
     ],
     [
-     20,
-     3,
-     -64
+     26,
+     4.3,
+     -65.4
     ],
     [
-     205,
-     3,
-     -64
+     200,
+     4.3,
+     -65.4
     ],
     [
-     212,
-     35,
-     -64
+     208,
+     35.5,
+     -65.4
     ],
     [
-     222,
-     35,
-     -64
+     224,
+     35.5,
+     -65.4
     ],
     [
      232,
-     3,
-     -64
+     4.3,
+     -65.4
     ],
     [
-     300,
-     3,
-     -64
+     306,
+     4.3,
+     -65.4
     ],
     [
-     310,
-     15,
-     -38
+     312.4,
+     5,
+     -58
+    ],
+    [
+     312.4,
+     8.4,
+     -54.5
+    ],
+    [
+     312.4,
+     10.4,
+     -54.5
     ]
    ],
    "closed": false,
@@ -2510,7 +2535,7 @@
    "fidelity": "concept",
    "source": "demo/components.json (placed by T-0103 on judgement)",
    "replaced_by": null,
-   "note": "W01. Jack, fuse in its cradle beside it, then along the floor wire lane (y 0 to 6) and through the 10 x 6 mm notches in the joint walls to the board's POWER terminals (T-0183)."
+   "note": "W01. Jack, fuse in its cradle beside it, then along the floor wire lane (y 0 to 6) and through the 10 x 6 mm notches in the joint walls to the front of the board's POWER terminals (T-0183, T-0610). In both notches it lies beside W10."
   },
   {
    "id": "w-pi-power",
@@ -2528,14 +2553,29 @@
      -47.5
     ],
     [
+     21.0,
+     354,
+     -47.5
+    ],
+    [
      -60,
      330,
-     -64
+     -66
+    ],
+    [
+     -145,
+     243,
+     -60.5
     ],
     [
      -150,
      200,
-     -64
+     -66
+    ],
+    [
+     -150,
+     80,
+     -66
     ],
     [
      -140,
@@ -2549,18 +2589,18 @@
     ],
     [
      -60,
-     45,
+     46,
      -60
     ],
     [
-     -8,
-     35,
-     -64
+     -20,
+     39.5,
+     -64.9
     ],
     [
-     10,
-     35,
-     -64
+     14,
+     39.5,
+     -64.9
     ],
     [
      28.7,
@@ -2584,7 +2624,7 @@
    "fidelity": "concept",
    "source": "demo/components.json (placed by T-0103 on judgement)",
    "replaced_by": null,
-   "note": "Enters through the grommet slot beside the jack, runs along the front compartments through the joint wall's notch to the Pi's USB-C socket (T-0183)."
+   "note": "Round the tower base's rear corner, over the adapter's lead. Enters through the grommet slot beside the jack, runs along the front compartments through the joint wall's notch to the Pi's USB-C socket (T-0183)."
   },
   {
    "id": "w-usb",
@@ -2597,24 +2637,24 @@
    "size_tag": "[assumed] USB-A to Micro-B, 4 mm jacket; the cable is 0.8 m long (register S-059)",
    "points_mm": [
     [
-     102.5,
+     105.6,
+     91,
+     -36
+    ],
+    [
+     112,
      91,
      -36
     ],
     [
      150,
      92,
-     -22
-    ],
-    [
-     216,
-     90,
-     -20
+     -25
     ],
     [
      278,
      88,
-     -22
+     -25
     ],
     [
      290,
@@ -2651,14 +2691,19 @@
    "size_tag": "[assumed] four thin wires in one 3 mm bundle; the cable is 150 mm long (register S-050)",
    "points_mm": [
     [
-     150.3,
+     150.2,
      107.5,
-     -41
+     -40.9
+    ],
+    [
+     147.5,
+     107.5,
+     -40.9
     ],
     [
      140,
      110,
-     -38
+     -36
     ],
     [
      120,
@@ -2774,9 +2819,9 @@
      -56.25
     ],
     [
-     143,
+     141,
      44.3,
-     -55
+     -56.25
     ],
     [
      147,
@@ -2859,44 +2904,54 @@
      -36
     ],
     [
-     140,
+     110,
      105,
-     -18
-    ],
-    [
-     45,
-     113,
      -10
     ],
     [
-     45,
+     75,
+     121.5,
+     -5
+    ],
+    [
+     43.1,
+     121.5,
+     -5
+    ],
+    [
+     43.1,
      116.5,
-     2
+     -3
     ],
     [
-     45,
-     104,
-     5
+     43.1,
+     116.5,
+     4.6
     ],
     [
-     12,
+     43.1,
      104,
-     5
+     4.6
     ],
     [
-     12,
+     12.2,
      104,
-     32
+     4.6
+    ],
+    [
+     12.2,
+     104,
+     31.6
     ],
     [
      6.1,
      104,
-     31.4
+     31.6
     ],
     [
      6.1,
      108,
-     31.4
+     31.6
     ]
    ],
    "closed": false,
@@ -2910,7 +2965,7 @@
    "fidelity": "concept",
    "source": "cad/parts/photo_station.py LEAD_GAP, bin_shell.py CAM_SLOT and LEVER_RACKS (T-0478); the way between them on judgement",
    "replaced_by": null,
-   "note": "The strips' half of W09 (ICD-02 section 8): from the pads at the strip's front end through the gap in its channel's lip, over bay 1's floor in front of the camera's cable, down through the left 7 mm of the slot to the lever connectors on the Pi base's floor."
+   "note": "The strips' half of W09 (ICD-02 section 8): from the pads at the strip's front end through the gap in its channel's lip, over bay 1's floor in front of the camera's cable, down through the left 7 mm of the slot, round behind the cable under the bin and on to the lever connectors on the Pi base's floor."
   },
   {
    "id": "strip-lead-2",
@@ -2935,47 +2990,57 @@
     [
      145,
      62,
-     -36
+     -39.5
     ],
     [
-     140,
+     110,
      105,
-     -18
+     -13.5
     ],
     [
-     45,
-     113,
-     -10
+     75,
+     121.5,
+     -8.5
     ],
     [
-     45,
+     46.3,
+     121.5,
+     -8.5
+    ],
+    [
+     46.3,
      116.5,
-     2
+     -6.5
     ],
     [
-     45,
-     104,
-     5
+     46.3,
+     116.5,
+     4.6
     ],
     [
-     60,
+     46.3,
      104,
-     5
+     4.6
     ],
     [
-     60,
+     59.8,
      104,
-     32
+     4.6
+    ],
+    [
+     59.8,
+     104,
+     31.6
     ],
     [
      65.9,
      104,
-     31.4
+     31.6
     ],
     [
      65.9,
      108,
-     31.4
+     31.6
     ]
    ],
    "closed": false,
@@ -2989,7 +3054,7 @@
    "fidelity": "concept",
    "source": "cad/parts/photo_station.py LEAD_GAP, bin_shell.py CAM_SLOT and LEVER_RACKS (T-0478); the way between them on judgement",
    "replaced_by": null,
-   "note": "The strips' half of W09 (ICD-02 section 8): from the pads at the strip's front end through the gap in its channel's lip, over bay 1's floor in front of the camera's cable, down through the left 7 mm of the slot to the lever connectors on the Pi base's floor."
+   "note": "The strips' half of W09 (ICD-02 section 8): from the pads at the strip's front end through the gap in its channel's lip, over bay 1's floor in front of the camera's cable, down through the left 7 mm of the slot, round behind the cable under the bin and on to the lever connectors on the Pi base's floor."
   },
   {
    "id": "w-pump",
@@ -3008,8 +3073,13 @@
     ],
     [
      336.6,
-     6,
-     -52
+     8.2,
+     -54.5
+    ],
+    [
+     336.6,
+     5.5,
+     -51
     ],
     [
      334,
@@ -3094,6 +3164,11 @@
      333,
      110,
      -11
+    ],
+    [
+     328.3,
+     111,
+     -15.3
     ],
     [
      326.1,
@@ -3202,58 +3277,78 @@
    "size_tag": "[assumed] a pair of 24 AWG silicone wires, 1.51 mm each (register S-068), drawn as one round run",
    "points_mm": [
     [
-     310,
-     15,
-     -38
+     365.3,
+     13.3,
+     -51
     ],
     [
-     300,
-     3,
-     -64
+     365.3,
+     13.3,
+     -45
     ],
     [
-     232,
-     3,
-     -64
+     365.3,
+     4,
+     -48
     ],
     [
-     222,
-     35,
-     -64
+     362,
+     1.2,
+     -65.9
+    ],
+    [
+     228,
+     1.2,
+     -65.9
+    ],
+    [
+     220,
+     32,
+     -65.9
     ],
     [
      212,
-     35,
-     -64
+     32,
+     -65.9
     ],
     [
-     205,
-     3,
-     -64
+     204,
+     1.2,
+     -65.9
     ],
     [
-     20,
-     3,
-     -64
+     22,
+     1.2,
+     -65.9
     ],
     [
-     10,
-     35,
-     -64
+     14,
+     31.5,
+     -65.9
     ],
     [
      -8,
-     35,
-     -64
+     31.5,
+     -65.9
     ],
     [
-     -25,
-     3,
-     -64
+     -16,
+     1.2,
+     -65.9
+    ],
+    [
+     -110,
+     1.2,
+     -65.9
     ],
     [
      -115.5,
-     1.5,
+     3,
+     -65.9
+    ],
+    [
+     -115.5,
+     8,
      -68
     ],
     [
@@ -3303,7 +3398,7 @@
    "fidelity": "concept",
    "source": "demo/components.json (placed by T-0103 on judgement)",
    "replaced_by": null,
-   "note": "W10. Along the floor wire lane and the joint walls' notches to the tower base, then in the 3 x 2 mm groove in its floor along the outer wall and across to the switch's stem, under everything the cart sweeps (T-0183), up between the stem's legs and round behind its head to the lugs (T-0373; cad/parts/_xhome.py WIRE_PATH, T-0379)."
+   "note": "W10. From the board's X-STOP socket along the floor wire lane, in front of W01, and the joint walls' notches to the tower base, then in the 3 x 2 mm groove in its floor along the outer wall and across to the switch's stem, under everything the cart sweeps (T-0183), up between the stem's legs and round behind its head to the lugs (T-0373; cad/parts/_xhome.py WIRE_PATH, T-0379)."
   },
   {
    "id": "w-tray-10",
@@ -3318,35 +3413,40 @@
     [
      48.0,
      122.5,
-     -35
+     -32.4
+    ],
+    [
+     48.0,
+     122.5,
+     -23.6
     ],
     [
      12,
      122.5,
-     -35
+     -23.6
     ],
     [
      12,
-     38.2,
-     -35
+     31.8,
+     -23.6
     ],
     [
      12,
-     38.2,
-     -65.5
+     31.8,
+     -61.2
     ],
     [
-     -12.0,
-     38.2,
-     -65.5
+     -12,
+     31.8,
+     -61.2
     ],
     [
-     -12.0,
+     -12,
      8,
-     -65.5
+     -61.2
     ],
     [
-     -12.0,
+     -12,
      8,
      171.8
     ],
@@ -3362,12 +3462,12 @@
     ],
     [
      55.15,
-     12.8,
+     12.85,
      163.3
     ],
     [
      59.21,
-     13.1,
+     13.15,
      163.0
     ]
    ],
@@ -3382,7 +3482,7 @@
    "fidelity": "concept",
    "source": "cad/parts/bin_shell.py tray_wire_cuts() (T-0415) in the bin; lanes/elec/scripts/cable_runs.py tray_runs() below it (T-0400)",
    "replaced_by": null,
-   "note": "ICD-02 section 7, two halves joined in the lift tower: from the Pi past its left end and through the bases' notch, up the tower's front inner corner, in at the input/output bin's left end, along the floor of its lintel's hollow through the webs' gaps, and down the ramp behind the switch to its lugs. Side by side and the corner's places [assumed]; the joints and the spare wire are not drawn."
+   "note": "ICD-02 section 7, two halves joined in the lift tower: from the Pi past its left end and through the bases' notch over W01, W10 and the Pi's cord, up the tower's front inner corner, in at the input/output bin's left end, along the floor of its lintel's hollow through the webs' gaps, and down the ramp behind the switch to its lugs. Side by side and the corner's places [assumed]; the joints and the spare wire are not drawn."
   },
   {
    "id": "w-tray-11",
@@ -3397,32 +3497,42 @@
     [
      51.2,
      122.5,
-     -35
+     -32.4
     ],
     [
-     12,
+     51.2,
      122.5,
-     -35
+     -26.8
+    ],
+    [
+     51.2,
+     119,
+     -26.8
     ],
     [
      12,
-     35.0,
-     -35
+     119,
+     -26.8
     ],
     [
      12,
-     35.0,
-     -65.5
+     35,
+     -26.8
+    ],
+    [
+     12,
+     35,
+     -61.2
     ],
     [
      -15.2,
-     35.0,
-     -65.5
+     35,
+     -61.2
     ],
     [
      -15.2,
      8,
-     -65.5
+     -61.2
     ],
     [
      -15.2,
@@ -3446,12 +3556,12 @@
     ],
     [
      127.15,
-     12.8,
+     12.85,
      163.3
     ],
     [
      131.21,
-     13.1,
+     13.15,
      163.0
     ]
    ],
@@ -3466,7 +3576,7 @@
    "fidelity": "concept",
    "source": "cad/parts/bin_shell.py tray_wire_cuts() (T-0415) in the bin; lanes/elec/scripts/cable_runs.py tray_runs() below it (T-0400)",
    "replaced_by": null,
-   "note": "ICD-02 section 7, two halves joined in the lift tower: from the Pi past its left end and through the bases' notch, up the tower's front inner corner, in at the input/output bin's left end, along the floor of its lintel's hollow through the webs' gaps, and down the ramp behind the switch to its lugs. Side by side and the corner's places [assumed]; the joints and the spare wire are not drawn."
+   "note": "ICD-02 section 7, two halves joined in the lift tower: from the Pi past its left end and through the bases' notch over W01, W10 and the Pi's cord, up the tower's front inner corner, in at the input/output bin's left end, along the floor of its lintel's hollow through the webs' gaps, and down the ramp behind the switch to its lugs. Side by side and the corner's places [assumed]; the joints and the spare wire are not drawn."
   },
   {
    "id": "w-tray-12",
@@ -3481,32 +3591,42 @@
     [
      54.4,
      122.5,
-     -35
+     -32.4
     ],
     [
-     12,
+     54.4,
      122.5,
-     -35
+     -30
+    ],
+    [
+     54.4,
+     119,
+     -30
     ],
     [
      12,
-     31.8,
-     -35
+     119,
+     -30
     ],
     [
      12,
-     31.8,
-     -65.5
+     38.2,
+     -30
+    ],
+    [
+     12,
+     38.2,
+     -61.2
     ],
     [
      -18.4,
-     31.8,
-     -65.5
+     38.2,
+     -61.2
     ],
     [
      -18.4,
      8,
-     -65.5
+     -61.2
     ],
     [
      -18.4,
@@ -3515,12 +3635,12 @@
     ],
     [
      -3,
-     6.0,
+     6,
      171.8
     ],
     [
      165.15,
-     6.0,
+     6,
      171.8
     ],
     [
@@ -3530,12 +3650,12 @@
     ],
     [
      199.15,
-     12.8,
+     12.85,
      163.3
     ],
     [
      203.21,
-     13.1,
+     13.15,
      163.0
     ]
    ],
@@ -3550,7 +3670,7 @@
    "fidelity": "concept",
    "source": "cad/parts/bin_shell.py tray_wire_cuts() (T-0415) in the bin; lanes/elec/scripts/cable_runs.py tray_runs() below it (T-0400)",
    "replaced_by": null,
-   "note": "ICD-02 section 7, two halves joined in the lift tower: from the Pi past its left end and through the bases' notch, up the tower's front inner corner, in at the input/output bin's left end, along the floor of its lintel's hollow through the webs' gaps, and down the ramp behind the switch to its lugs. Side by side and the corner's places [assumed]; the joints and the spare wire are not drawn."
+   "note": "ICD-02 section 7, two halves joined in the lift tower: from the Pi past its left end and through the bases' notch over W01, W10 and the Pi's cord, up the tower's front inner corner, in at the input/output bin's left end, along the floor of its lintel's hollow through the webs' gaps, and down the ramp behind the switch to its lugs. Side by side and the corner's places [assumed]; the joints and the spare wire are not drawn."
   },
   {
    "id": "t-pump-sleeve",

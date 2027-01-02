@@ -9,6 +9,9 @@ prints the length to buy or cut, with the working. The two chains' ends, lengths
 if cad puts something in that way. What they are tied to on both is cad's (T-0443). From the cable post on, the air tube is cad's own line
 (`cad/parts/_head_tube.py`), counted to the stop inside the fitting, and the cup switch's pair lies beside it and goes on to the lugs (T-0587).
 
+The wires that stand still have only their lengths and their channels here. Whether their way as the page draws it is clear of every part is held by
+`simulation/blueprint/tubes.py`, for all of them (T-0610).
+
 Frame: cad's wall frame (demo/components.json "frame": X along the wall from the first bin's left edge, tower X -120
 to 0; Y from the front of the pocket block; Z up from the underside of the bottom bins, base Z -70 to 0).
 `xm` is the mast's X; every cart-mounted point is given relative to it, so the answer does not depend on where the
