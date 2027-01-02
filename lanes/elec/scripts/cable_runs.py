@@ -683,7 +683,7 @@ def lights_way():
 
 def lights_lift():
     """mm the regulator rises from its seat until its underside is level with the base's rim (z 0), where its terminals can be
-    screwed: it goes in with W08 on it, and comes up again with W08 on it when W09 is joined (guide step 19.2)."""
+    screwed: it goes in with W08 on it, and comes up again with W08 on it when W09 is joined (guide step 20.2)."""
     reg = _drawn_entry("components", "regulator")
     return reg["size_mm"][2] / 2 - reg["position_mm"][2]
 
