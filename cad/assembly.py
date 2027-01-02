@@ -1162,6 +1162,10 @@ NOT_IN_THE_WALL = {
     "rig_lip_0_5": "P-006, the same with the machine's 0.5 mm lip: the bins have it printed on",
     "rig_lip_1": "P-006, the same with a 1.0 mm lip",
     "rig_handle": "P-007, the hand handle of B-002's pick rig (T-0568): it stands in the reach carriage's place, not a piece of the machine",
+    "rig_bracket": "P-008, B-002's lift rig (T-0580): it stands for beam, rail and carriage on the machine's root block, not a piece of the machine",
+    "rig_foot": "P-010, the lift rig's foot: it stands for the cart bridge",
+    "rig_deck": "P-010, the lift rig's table for the pocket shuttle (P-009)",
+    "rig_stop": "P-010, the lift rig's stop for the home switch: it stands for the ceiling over the top level",
     "photo_station": "the B-001 card stand (T-0061), drawn to the machine's station (ADR-0013 Amendment 1): in the "
                      "machine its seats and bosses are built into bay 1 (bin00) and position 7 of the input/output bin has "
                      "no floor (T-0217), from this file's functions; the stand itself is not placed",

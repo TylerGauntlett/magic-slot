@@ -142,3 +142,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0172: ADR-0027 says the motors hold while a column goes on; → see `lanes/docs/findings/T-0172.md`
 - from T-0173: `fw-board` and `fw-pi-install` are must-be-green for every pull request that starts them; → see `lanes/sys/findings/T-0173.md`
 - from T-0186: X homes at 40 mm/s onto a switch with 0.55 mm of overtravel at least, against 3.0 mm assumed for homing; → see `lanes/mech/findings/T-0186.md`
+- from T-0373: `homing_speed` 40 for X stands. → see `lanes/mech/findings/T-0373.md`
