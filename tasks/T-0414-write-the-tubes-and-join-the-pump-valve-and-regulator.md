@@ -79,3 +79,6 @@ From T-0560 (#854): the page shows `W08` from the board's FAN1 by the floor wire
 
 **Note (T-0613, 2027-01-01): the assembly guide was numbered anew.** Chapter 18 is the home switch, the screen and the lift tower's first segment. Old 18.1 to 18.8 are 19.1 to 19.8, old 18.9 and
 18.10 are 18.1 and 18.2, old 18.11 is 18.8, old 18.12 is 19.9; old chapters 19 to 26 are 20 to 27, step for step. This comes on top of every assembly number written above; the user manual's numbers stand.
+
+**Note (T-0614, 2027-01-02): the assembly guide was numbered anew once more.** Chapter 19 is new (window panes and cover magnets, at the bench); chapters 19 to 27 as T-0613 left them are 20 to 28, step for step.
+This comes on top of every assembly number written above; the user manual's numbers stand, but in its chapter 18: 18.1 to 18.7 are 18.2 to 18.8, and 18.8 and 18.9 are one step, 18.9.

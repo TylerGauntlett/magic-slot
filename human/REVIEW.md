@@ -374,6 +374,14 @@ is in [`human/calls/CALLS.md`](calls/CALLS.md).
 
 | # | Call | Chose | Alternative | Cost to switch later |
 | --- | --- | --- | --- | --- |
+| **C-2782** | Where the magnets and panes are glued (T-0614) (T-0614) | A bench chapter of its own before the bins, later chapters one higher, the second renumbering in two days | Spread over chapters with room: no renumbering, but the top segments' magnets go in over the open lift tower and the panes into standing bins | Renumber by script again, before the first build |
+| **C-2783** | One rule for which way round (T-0614) | The same for the whole machine, so every cover fits any place of its kind | Match each cover to its own place, as the manual does for an added column | Reprint the covers |
+| **C-2784** | How the builder tests a glued magnet (T-0614) | With a finished keeper, held a finger's width away | Trust the dots alone | One sentence a step |
+| **C-2785** | The manual's full chapter 18 (T-0614) | Two small steps on the sensor's clip joined into one | A chapter of its own for the pane, or a limit over 12 steps | One step |
+| **C-2786** | A lead whose length nobody gives (T-0618) | Put a $1.95 strip of jumper wires on the list now | Wait until the screen is on the bench and order then | One line less, if the lead proves long enough |
+| **C-2787** | What lengthens it (T-0618) | Two single jumper wires, red and black, taped at the joint | A three-pin servo extension in one plug: fewer plugs to place, but its fit is not shown and its colours mislead | One register row, two guide steps |
+| **C-2788** | Two loose sockets on the Pi's pins, with the 5 V pin between them bare (T-0618) | Accepted, with a warning and a check in step 18.11 | A three-pin housing for the two sockets, one more part | A part of about $1 and half a step |
+| **C-2789** | Chapter 18 was full (T-0618) | Flat cable and lead go into the screen in one step | Renumber the chapter or split it | Renumber by script, before the first build |
 
 <!-- calls:previous -->
 The run before: C-2738 to C-2781, in [`human/calls/CALLS.md`](calls/CALLS.md).

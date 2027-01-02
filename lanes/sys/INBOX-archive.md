@@ -151,3 +151,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0354: `service install` is a new workflow on its own paths, not yet named in `meta/PROTOCOL.md`'s list of checks, nor run by `order-point.yml`. → see `lanes/app/findings/T-0354.md`
 - from T-0360: ICD-04 and ICD-05 changed before the freeze; → see `lanes/app/findings/T-0360.md`
 - from T-0376: ICD-04, on the G2 list, has section 2g; → see `lanes/app/findings/T-0376.md`
+- from T-0387: the order point runs ten workflows; → see `lanes/qa/findings/T-0387.md`
