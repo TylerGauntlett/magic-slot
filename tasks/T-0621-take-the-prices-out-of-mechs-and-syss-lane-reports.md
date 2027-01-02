@@ -3,13 +3,13 @@ id: T-0621
 title: Take the prices out of mech's and sys's lane reports, and hold both to the register by the check that holds the others
 lane: sys
 phase: F1
-status: todo
+status: done
 priority: 3
 model: opus
 depends_on: [T-0593]
 needs: none
 outputs: [lanes/mech/RECORD.md, lanes/sys/RECORD.md, lanes/elec/scripts/no_prices.py, lanes/sys/findings/T-0621.md]
-claimed_by:
+claimed_by: R-20270102-1806-worker-T-0621
 ---
 
 ## Goal
@@ -28,14 +28,14 @@ are, and the check reads both reports, so that no lane report Tyler reads can ca
 
 ## Acceptance criteria
 
-- [ ] The undated text of `lanes/mech/RECORD.md` and `lanes/sys/RECORD.md` quotes no price, stock count or shop. A comparison that mattered to a decision (the cheaper pump pair, the sensors' cost) is kept in words or by
+- [x] The undated text of `lanes/mech/RECORD.md` and `lanes/sys/RECORD.md` quotes no price, stock count or shop. A comparison that mattered to a decision (the cheaper pump pair, the sensors' cost) is kept in words or by
       register id, and the finding says for each amount what became of it.
-- [ ] `no_prices.py` reads both reports, its self-test plants a fault in each, and `elec cables` starts on a change of either file (or the finding says which workflow runs the check instead, and `meta/PROTOCOL.md`
+- [x] `no_prices.py` reads both reports, its self-test plants a fault in each, and `elec cables` starts on a change of either file (or the finding says which workflow runs the check instead, and `meta/PROTOCOL.md`
       "Checks that must be green" agrees).
-- [ ] The finding says whether any other lane report still quotes a price (the same check run by hand on the remaining seven), with file and line, and proposes at most one task for them.
-- [ ] While `meta/PROTOCOL.md` is open for the line above, or otherwise in one sentence: "Before every push" names `python3 meta/board.py validate`, which since T-0584 shows a left-over conflict marker before the
+- [x] The finding says whether any other lane report still quotes a price (the same check run by hand on the remaining seven), with file and line, and proposes at most one task for them.
+- [x] While `meta/PROTOCOL.md` is open for the line above, or otherwise in one sentence: "Before every push" names `python3 meta/board.py validate`, which since T-0584 shows a left-over conflict marker before the
       push (`lanes/sys/findings/T-0584.md`).
-- [ ] `board`, `elec cables` and what else starts are green. Finding with Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
+- [x] `board`, `elec cables` and what else starts are green. Finding with Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
 
 ## Out of scope
 

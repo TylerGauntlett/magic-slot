@@ -76,20 +76,30 @@ readings are in, set `BRIDGE_MM` to the bridge reading + 0.5, `REACH_MM` to the 
 | `pick_head_plunger` | 38.2 × 21.7 × 30.3 | yes | 470 | 4 | 1 | 110 | < 1 | **supports here** |
 | `pocket_study` (bench study) | 144.0 × 194.0 × 40.8 | yes | 40 | — | 1 | — | — | no supports |
 | `reach_motor_mount` | 46.0 × 29.7 × 24.2 | yes | 58 | 4 | 1 | — | — | no supports |
+| `rig_bay` (B-002 rig) | 71.6 × 100.0 × 101.6 | yes | 1,500 | 20 | 6 | 40 | 2 | **supports here** |
+| `rig_bay_tail` (B-002 rig) | 71.6 × 63.0 × 13.8 | yes | 220 | 2 | — | — | — | no supports |
 | `rig_bracket` (B-002 rig) | 19.9 × 79.9 × 14.9 | yes | 140 | 7 | 2 | — | — | no supports |
-| `rig_deck` (B-002 rig) | 240.0 × 96.0 × 69.0 | yes | 740 | 60 | — | — | — | no supports |
+| `rig_deck` (B-002 rig) | 240.0 × 115.0 × 69.0 | yes | 790 | 60 | — | — | — | no supports |
 | `rig_foot` (B-002 rig) | 200.0 × 53.0 × 85.0 | yes | 1,900 | 20 | — | 290 | 14 | **supports here** |
 | `rig_handle` (B-002 rig) | 17.0 × 30.8 × 110.0 | yes | 86 | 4 | 2 | — | — | no supports |
+| `rig_key` (B-002 rig) | 140.0 × 9.0 × 9.0 | yes | 0 | — | — | — | — | no supports |
 | `rig_lip_0` (B-002 rig) | 28.0 × 3.3 × 37.8 | yes | 0 | — | — | — | — | no supports |
 | `rig_lip_0_5` (B-002 rig) | 28.0 × 3.8 × 37.8 | yes | 10 | — | 1 | — | — | no supports |
 | `rig_lip_1` (B-002 rig) | 28.0 × 4.3 × 37.8 | yes | 20 | — | 1 | — | — | no supports |
 | `rig_pocket` (B-002 rig) | 71.6 × 97.0 × 40.8 | yes | 0 | — | — | — | — | no supports |
+| `rig_shuttle` (B-002 rig) | 156.4 × 143.2 × 24.0 | yes | 0 | — | — | — | — | no supports |
+| `rig_spacer_1` (B-002 rig) | 3.4 × 40.0 × 15.0 | yes | 0 | — | — | — | — | no supports |
+| `rig_spacer_1_5` (B-002 rig) | 3.9 × 40.0 × 15.0 | yes | 0 | — | — | — | — | no supports |
+| `rig_spacer_2` (B-002 rig) | 4.4 × 40.0 × 15.0 | yes | 0 | — | — | — | — | no supports |
+| `rig_spacer_2_5` (B-002 rig) | 4.9 × 40.0 × 15.0 | yes | 0 | — | — | — | — | no supports |
+| `rig_spacer_3_5` (B-002 rig) | 5.9 × 40.0 × 15.0 | yes | 0 | — | — | — | — | no supports |
 | `rig_stop` (B-002 rig) | 82.0 × 76.5 × 31.5 | yes | 120 | 4 | — | — | — | no supports |
+| `rig_tray` (B-002 rig) | 69.7 × 104.0 × 63.8 | yes | 32 | 4 | 3 | — | — | no supports |
 | `sample_tray` (toolchain sample) | 70.0 × 95.0 × 30.0 | yes | 0 | — | — | — | — | no supports |
 | `screen_frame` | 117.1 × 21.0 × 149.1 | yes | 790 | 26 | 6 | — | — | no supports |
 | `track_motor_mount` | 74.5 × 51.6 × 62.0 | yes | 250 | 8 | 3 | — | — | no supports |
 
-62 pieces: 54 need no supports, 8 need them where the next table says, 0 should be redrawn or turned over first. Left out: `retriever_envelope` (the boxes the moving parts must stay inside, never printed).
+72 pieces: 63 need no supports, 9 need them where the next table says, 0 should be redrawn or turned over first. Left out: `retriever_envelope` (the boxes the moving parts must stay inside, never printed).
 
 ## Where the supports go
 
@@ -108,6 +118,7 @@ needs them too.
 | `mast_cap` | supports here | x -3 to 3, y 4 to 13, z 14.7 (48 mm²) | the rear prong's inner face, held at the body end only and 15 mm long; clean it flat, it slides into the column's slot with 0.2 mm to spare. The backstop tongue, 5 mm out, prints bare |
 | `pick_head` | supports here | x -20 to 19, y -19 to 19, z 9.0 (82 mm²); x -10 to 19, y 6 to 19, z 9.0 (28 mm²) | the thin flange between the walls, 9 mm up |
 | `pick_head_plunger` | supports here | x -10 to -5, y -10 to -1, z 21.8 (10 mm²); x -5 to 6, y 0 to 8, z 15.3 (35 mm²); x -18 to -11, y 1 to 8, z 3.3 (31 mm²); x 12 to 19, y 1 to 8, z 3.3 (31 mm²) | the feet of the two post legs start 3.3 mm above the plate; two edges under the hub |
+| `rig_bay` | supports here | x -26 to 26, y -47 to -46, z 40.8 (40 mm²) | the top of the tray opening, as in `bin_shell_io`: a 65 mm bridge, 0.9 mm deep |
 | `rig_foot` | supports here | x -72 to -38, y -15 to 16, z 48.5 (290 mm²) | the lift motor's shelf, from the build plate up through the open motor's room. Keep them out of the column's socket and the holes |
 
 Left bare on purpose, although past the one-sided limit:
@@ -118,5 +129,5 @@ Left bare on purpose, although past the one-sided limit:
 
 With a 10 mm bridge and a 2 mm one-sided reach in place of 60 and 6:
 
-- would then need supports: `bin_base`, `bin_base_board`, `bin_base_pi`, `bin_cap_base`, `bin_shell`, `bin_shell_cam`, `bin_tower`, `bin_tower_base`, `bin_tray`, `photo_station`, `rig_deck`, `screen_frame`.
-- still none: `bin_back`, `bin_back_first`, `bin_board_tray`, `bin_cap`, `bin_cap_lid`, `bin_cap_top`, `bin_clip`, `bin_cord_bung`, `bin_deck_board`, `bin_deck_pi`, `bin_frame`, `bin_keeper`, `bin_lid`, `bin_lid_first`, `bin_plug`, `bin_prop`, `bin_reed_holder`, `bin_strut`, `bin_tower_lid`, `bin_tower_stop`, `bin_window`, `lens_film_cap`, `lens_film_ring`, `loop_arm`, `mast_loop_foot`, `peel_post_2`, `peel_post_2_5`, `peel_post_3`, `photo_station_frame`, `photo_station_frame_wide`, `pick_head_mount`, `pocket_study`, `reach_motor_mount`, `rig_bracket`, `rig_handle`, `rig_lip_0`, `rig_lip_0_5`, `rig_lip_1`, `rig_pocket`, `rig_stop`, `sample_tray`, `track_motor_mount`.
+- would then need supports: `bin_base`, `bin_base_board`, `bin_base_pi`, `bin_cap_base`, `bin_shell`, `bin_shell_cam`, `bin_tower`, `bin_tower_base`, `bin_tray`, `photo_station`, `rig_deck`, `rig_tray`, `screen_frame`.
+- still none: `bin_back`, `bin_back_first`, `bin_board_tray`, `bin_cap`, `bin_cap_lid`, `bin_cap_top`, `bin_clip`, `bin_cord_bung`, `bin_deck_board`, `bin_deck_pi`, `bin_frame`, `bin_keeper`, `bin_lid`, `bin_lid_first`, `bin_plug`, `bin_prop`, `bin_reed_holder`, `bin_strut`, `bin_tower_lid`, `bin_tower_stop`, `bin_window`, `lens_film_cap`, `lens_film_ring`, `loop_arm`, `mast_loop_foot`, `peel_post_2`, `peel_post_2_5`, `peel_post_3`, `photo_station_frame`, `photo_station_frame_wide`, `pick_head_mount`, `pocket_study`, `reach_motor_mount`, `rig_bay_tail`, `rig_bracket`, `rig_handle`, `rig_key`, `rig_lip_0`, `rig_lip_0_5`, `rig_lip_1`, `rig_pocket`, `rig_shuttle`, `rig_spacer_1`, `rig_spacer_1_5`, `rig_spacer_2`, `rig_spacer_2_5`, `rig_spacer_3_5`, `rig_stop`, `sample_tray`, `track_motor_mount`.

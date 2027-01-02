@@ -403,6 +403,22 @@
    "stl_sha256": "d855fe6c6ead49bdc7f339026ed2faad2de2c98c2c1f41f4de339a6105f7538c",
    "volume_mm3": 5242.61
   },
+  "rig_bay": {
+   "g": 60.67,
+   "min": 137.5,
+   "plastic": "PLA",
+   "plates": 1,
+   "stl_sha256": "30a6959ebba16a857f3f668e667935f9402693f7bdc1d6855e8aaaf9ba6e30d2",
+   "volume_mm3": 81701.62
+  },
+  "rig_bay_tail": {
+   "g": 6.97,
+   "min": 22.5,
+   "plastic": "PLA",
+   "plates": 1,
+   "stl_sha256": "3690360d38eec5cd7d0d02a0191b56a02f64bdf3c119301428751fbbf2515b2e",
+   "volume_mm3": 7119.91
+  },
   "rig_bracket": {
    "g": 8.07,
    "min": 27.5,
@@ -411,11 +427,12 @@
    "volume_mm3": 15583.82
   },
   "rig_deck": {
-   "g": 98.43,
-   "min": 201.0,
+   "g": 112.36,
+   "min": 225.6,
+   "plastic": "PLA",
    "plates": 1,
-   "stl_sha256": "505782b0a4a0b8617a0c93a862dfedc17e932a008b31a07e41f7f92352dfb4de",
-   "volume_mm3": 121769.52
+   "stl_sha256": "51a5614a9214af314732be5b38390559873502e21d8f13ba250f06a1c02466c4",
+   "volume_mm3": 140052.87
   },
   "rig_foot": {
    "g": 81.62,
@@ -432,6 +449,14 @@
    "plates": 1,
    "stl_sha256": "7fd7cbb343687349ebe4828db6182bf8458ad1bd182ab293d9687973abad849d",
    "volume_mm3": 56414.26
+  },
+  "rig_key": {
+   "g": 6.34,
+   "min": 21.8,
+   "plastic": "PLA",
+   "plates": 1,
+   "stl_sha256": "b91cb16e5dd75f2d558a5952e4f4b0f24969b8486ea124f61a5c3031394eb17b",
+   "volume_mm3": 11035.55
   },
   "rig_lip_0": {
    "g": 2.71,
@@ -465,12 +490,68 @@
    "stl_sha256": "f922697941a68e57b2b2f34d4db4bc713cce1579e8ca1815308699586a26d114",
    "volume_mm3": 56958.26
   },
+  "rig_shuttle": {
+   "g": 63.67,
+   "min": 112.9,
+   "plastic": "PLA",
+   "plates": 1,
+   "stl_sha256": "26e9d3c8407a6f99a449631718083b5f46d6ab1c124d8174dc861349bd84c564",
+   "volume_mm3": 99961.35
+  },
+  "rig_spacer_1": {
+   "g": 0.58,
+   "min": 15.2,
+   "plastic": "PLA",
+   "plates": 1,
+   "stl_sha256": "12397931c883dddd60ec1e521a9c68b69aebd8c3457848455494a95816f16eb6",
+   "volume_mm3": 447.88
+  },
+  "rig_spacer_1_5": {
+   "g": 0.88,
+   "min": 15.5,
+   "plastic": "PLA",
+   "plates": 1,
+   "stl_sha256": "394abe2a4ecf95c0011abec4cd7b7e6ccaa7cb1cc50adc22b0c6a67f7c2f924b",
+   "volume_mm3": 653.28
+  },
+  "rig_spacer_2": {
+   "g": 1.08,
+   "min": 16.2,
+   "plastic": "PLA",
+   "plates": 1,
+   "stl_sha256": "fd6e2026f0901cb86898dc65e140f38a03a805ef22f751e8f0b15910169442e6",
+   "volume_mm3": 856.88
+  },
+  "rig_spacer_2_5": {
+   "g": 1.21,
+   "min": 16.6,
+   "plastic": "PLA",
+   "plates": 1,
+   "stl_sha256": "193235c2aa44d46569ddfbba62dec28b720edf7b26cf819a384597405330abbb",
+   "volume_mm3": 1058.68
+  },
+  "rig_spacer_3_5": {
+   "g": 1.3,
+   "min": 16.8,
+   "plastic": "PLA",
+   "plates": 1,
+   "stl_sha256": "16132327c989aabc03e7394c86c49d4ebe0424658198c78d27c3836bd1463800",
+   "volume_mm3": 1494.68
+  },
   "rig_stop": {
    "g": 26.24,
    "min": 59.0,
    "plates": 1,
    "stl_sha256": "241ecd4ebcb36e88bd0c8e4f49330b81129b6fbf6ce5aed5ba63ef3fc38c8260",
    "volume_mm3": 61592.27
+  },
+  "rig_tray": {
+   "g": 36.8,
+   "min": 85.5,
+   "plastic": "PLA",
+   "plates": 1,
+   "stl_sha256": "8083d0bd73e6e6dc790c9b27f0ba11b99d34d78f8173aff5ee57a3d886b32b42",
+   "volume_mm3": 50314.99
   },
   "screen_frame": {
    "g": 65.67,
@@ -498,6 +579,30 @@
     "lens_film_cap": 1,
     "lens_film_ring": 1,
     "photo_station": 1
+   },
+   "plates": 1
+  },
+  "B10": {
+   "g": 77.13,
+   "min": 143.8,
+   "pieces": {
+    "rig_key": 1,
+    "rig_shuttle": 1,
+    "rig_spacer_1": 1,
+    "rig_spacer_1_5": 1,
+    "rig_spacer_2": 1,
+    "rig_spacer_2_5": 1,
+    "rig_spacer_3_5": 3
+   },
+   "plates": 1
+  },
+  "B11": {
+   "g": 104.31,
+   "min": 211.3,
+   "pieces": {
+    "rig_bay": 1,
+    "rig_bay_tail": 1,
+    "rig_tray": 1
    },
    "plates": 1
   },

@@ -49,6 +49,7 @@ NOT_PRINTED = {"retriever_envelope": "the boxes the moving parts must stay insid
 NOT_MACHINE = {"pocket_study": "bench study", "sample_tray": "toolchain sample", "photo_station": "B-001 stand", "rig_pocket": "B-002 rig", "rig_handle": "B-002 rig",
                "rig_lip_0": "B-002 rig", "rig_lip_0_5": "B-002 rig", "rig_lip_1": "B-002 rig",
                "rig_bracket": "B-002 rig", "rig_foot": "B-002 rig", "rig_deck": "B-002 rig", "rig_stop": "B-002 rig",
+               **{p: "B-002 rig" for p in ("rig_shuttle", "rig_key", "rig_spacer_1", "rig_spacer_1_5", "rig_spacer_2", "rig_spacer_2_5", "rig_spacer_3_5", "rig_bay", "rig_bay_tail", "rig_tray")},
                "photo_station_frame": "B-001 stand", "photo_station_frame_wide": "B-001 stand"}
 
 # Overhangs left bare on purpose although they pass a limit: (parts, x, y, z of the box round it, why).
@@ -67,6 +68,7 @@ NOTES = {
     "bin_tower_top": "the inner corner of the top rail's socket, outside its gusset, over the open well. Not under the two thin strips on "
                      "the socket's ledge: they are the snap's springs, 28 mm bridges over a 1 mm pocket (T-0333)",
     "cart_bridge": "the shelf, the stem and its haunch, as its own print note says. Keep supports out of the nut's pocket in the stem",
+    "rig_bay": "the top of the tray opening, as in `bin_shell_io`: a 65 mm bridge, 0.9 mm deep",
     "rig_foot": "the lift motor's shelf, from the build plate up through the open motor's room. Keep them out of the column's socket and the holes",
     "mast_cap": "the rear prong's inner face, held at the body end only and 15 mm long; clean it flat, it slides into the column's slot "
                 "with 0.2 mm to spare. The backstop tongue, 5 mm out, prints bare",

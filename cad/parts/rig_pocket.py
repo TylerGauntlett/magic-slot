@@ -5,7 +5,7 @@ deep, the 30 degree lead-in round the mouth. **Without the separator lip** the b
 wall is an open seat, and an insert (P-006, `_rig_lip.py`) fills it with a lip or without one. A pocket is never used with its seat empty.
 
 The outside is as small as prints: at the mouth's edge two lines are left of the wall, as on a bin's outer wall.
-- Two stand side by side at the machine's own pitch with a gap between them, so the shuttle (P-009) can hold them there.
+- Two would stand side by side at the machine's own pitch; the shuttle (P-009) gives them 3 mm more, for a fence between them.
 - Across its short side it ends well inside `pick_head.RIG_OUT_X`, so in B-002 step 11b the outer peel post passes outside the wall.
 The foot's outer edge is broken, so a first layer squeezed wide does not close the gap or tilt the pocket in the shuttle.
 
@@ -25,7 +25,7 @@ OUT_X = PS.required_pitch(PS.CARD_W, PS.CLEARANCE, PS.LEAD_IN)    # 71.58 mm acr
 OUT_Y = PS.required_pitch(PS.CARD_L, PS.CLEARANCE, PS.LEAD_IN)    # 96.98 mm along its long side
 FOOT = 0.5            # mm broken off the foot's outer edge at 45 degrees [assumed]: more than a first layer spreads
 PRINT_ERR = 0.2       # mm a 100 mm length may come out wrong: TH-C1's pass mark (lanes/qa/thresholds.md)
-SPACERS = (1.0, 1.5, 2.0, 2.5)   # mm: P-009's, by which the second pocket is moved (B-002, "Printed, not drawn yet")
+SPACERS = (1.0, 1.5, 2.0, 2.5)   # mm: P-009's, by which the second pocket is moved (B-002 steps 22 and 58; _rig_shuttle.py)
 
 
 def gap(pitch=PS.PITCH_X):

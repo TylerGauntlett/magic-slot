@@ -75,6 +75,7 @@ workflow treat a STALE claim of either role as holding nothing (T-0107, T-0211).
   (below). Never an empty commit; half-finished files are fine on a draft branch.
 - **Before every push**: `python3 meta/lock.py mine <number> <role> --run <run-id>`. If it fails (your PR was closed,
   lost its label, was orphaned, or another run adopted it), push nothing more and stop.
+  Then `python3 meta/board.py validate`: it also names a left-over conflict marker (T-0584).
 - **Release**: workers swap the label `in-progress` → `review` and mark the PR ready. The reviewer and the synthesizer
   merge (or close) their own PR.
 - **Stale**: a lock is `STALE` after 6 h (worker) or 3 h (synthesizer) without a commit, and sooner when it never got

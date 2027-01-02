@@ -147,3 +147,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0353: `service moonraker` runs on changes to `machine.cfg`, `install.sh` and the pinned versions, about 25 minutes. → see `lanes/app/findings/T-0353.md`
 - from T-0358: nothing now. → see `lanes/mech/findings/T-0358.md`
 - from T-0367: `E_REACH_LIMIT`'s text, limit and place in `_GOTO`'s order are now held to the twin; → see `lanes/sim/findings/T-0367.md`
+- from T-0354: `~/card-catalog-service/` and the unit `card-catalog` are the service's. → see `lanes/app/findings/T-0354.md`

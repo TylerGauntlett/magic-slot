@@ -39,7 +39,7 @@ P_NUMBERS = {
     "P-006": ("Pocket-mouth lip inserts", ["rig_lip_0", "rig_lip_0_5", "rig_lip_1"], "For B-002 only: none, 0.5 and 1.0 mm; the machine's bins have the 0.5 mm lip printed on"),
     "P-007": ("Hand handle for the pick head", ["rig_handle"], "For B-002 stage 1 only: the machine has none"),
     "P-008": ("Bracket, pick head to lift carriage", ["rig_bracket"], "For B-002 stage 2 only: it stands for the machine's beam, rail and carriage on the root block (P-028)"),
-    "P-009": ("Pocket shuttle with spacers", [], "Not drawn yet; for B-002 only"),
+    "P-009": ("Pocket shuttle with spacers", ["rig_shuttle", "rig_key", "rig_spacer_1", "rig_spacer_1_5", "rig_spacer_2", "rig_spacer_2_5", "rig_spacer_3_5", "rig_bay", "rig_bay_tail", "rig_tray"], "For B-002 stage 2 only: the plate the pockets slide on, its key, five thicknesses of spacer, and one tray bay of the input/output bin with a short tray, to stand in a pocket's place"),
     "P-010": ("Rig column parts", ["rig_foot", "rig_deck", "rig_stop"], "For B-002 stage 2 only: the column's foot with the motor's shelf, the deck for the shuttle, the home switch's stop. The nut sits in the root block (P-028)"),
     "P-011": ("Assembly prop, a tool", ["bin_prop"], ""),
     "P-027": ("Mast cap", ["mast_cap"], ""),
@@ -91,6 +91,8 @@ PLATES = [
     Plate("B7", "B", {"rig_pocket": 2, "rig_handle": 1, "rig_lip_0": 2, "rig_lip_0_5": 2, "rig_lip_1": 2}, "B-002 stage 1: the two test pockets (P-005), their lip inserts (P-006) and the head's handle (P-007). The machine has none of them", {}),
     Plate("B8", "B", {"rig_deck": 1}, "B-002 stage 2: the lift rig's deck (P-010), on its top", {}),
     Plate("B9", "B", {"rig_foot": 1, "rig_stop": 1, "rig_bracket": 1}, "B-002 stage 2: the rest of the lift rig (P-008, P-010). It also takes plate R2, once its row in \"What waits\" is settled, and plate B5", {}),
+    Plate("B10", "B", {"rig_shuttle": 1, "rig_key": 1, "rig_spacer_1": 1, "rig_spacer_1_5": 1, "rig_spacer_2": 1, "rig_spacer_2_5": 1, "rig_spacer_3_5": 3}, "B-002 stage 2: the shuttle for the two test pockets, its key and its spacers (P-009)", {}),
+    Plate("B11", "B", {"rig_bay": 1, "rig_bay_tail": 1, "rig_tray": 1}, "B-002 stage 2, steps 23 to 25, 31, 32 and 51: one tray bay of the input/output bin in two pieces, and a tray with short runners for the shuttle (P-009). Steps 23 to 25 and 31 take the whole tray of plate B4", {}),
     Plate("W1", "W", {"bin_shell": 1}, "**Weigh it** and read \"How much filament\" below"),
     Plate("W2", "W", {"bin_shell": 1}),
     Plate("W3", "W", {"bin_shell": 1}),
@@ -378,7 +380,7 @@ def render():
         o.append(f"| {r}, {SPOOL[r]} | {a:,.0f} | {b:,.0f} | {a + b:,.0f} | {(a + b) * float(bom.PRINT_WASTE):,.0f} g: {bom.spools((a + b) / 1000)} of 1 kg | {by_id[r]['qty']} |")
     up = {n: v["g_auto_support"] - v["g"] for n, v in sl["pieces"].items() if v.get("g_auto_support")}
     left = [f"`{n}`" for n in sorted(where) if n in printed() and n not in up]
-    no_up = f" ({', '.join(left)} was not sliced with supports)" if left else ""
+    no_up = f" ({', '.join(left)} {'were' if len(left) > 1 else 'was'} not sliced with supports)" if left else ""
     ref = figures("bin_shell", man, sl)
     o += ["", f"The tests before the order (T1 and T2) take about {mass[BLACK]['test']:,.0f} g more, from filament you own."
           + (f" Supports add at most {math.ceil(sum(up.values()))} g over {len(up)} of the {len(where)} pieces that need them{no_up}: that is what the slicer lays when it places them by itself, "

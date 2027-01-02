@@ -15,7 +15,8 @@ from pathlib import Path
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import collide as C   # noqa: E402
+import as_bought as A   # noqa: E402
+import collide as C     # noqa: E402
 
 
 @pytest.fixture(scope="module")
@@ -357,6 +358,16 @@ def test_a_box_inside_another_is_named_when_it_hits(monkeypatch):
     assert any("and cart-plate hits wall" in line for line in C.report(res, full=False))
 
 
+def _judged_as_written(OP, doc):
+    """OP-6's judge says of a sweep's file what the file holds: not met for an accepted exception, an interference, or a bought part that
+    does not fit, owned by a task or not (T-0567, T-0611). `by hand` is the best a file without the gate runs can get."""
+    a = doc["as_bought"]
+    problems = OP.as_bought_problems(a)
+    owned = [h for h in a["allowed"] if h["owner"].startswith("T-")]
+    assert bool(problems) == bool(owned or A.bad(a)), problems       # the judge's reading, held to what as_bought.py means by its own fields
+    assert OP.op6(None, doc)[0] == (OP.NOT if doc["accepted"] or doc["interferences"] or problems else OP.HAND)
+
+
 def test_the_sweep_says_what_op6_asks(monkeypatch):
     """ADR-0023 OP-6 through the script that judges it, on what this sweep writes (T-0215's four fields)."""
     sys.path.insert(0, str(C.ROOT / "meta"))
@@ -368,6 +379,7 @@ def test_the_sweep_says_what_op6_asks(monkeypatch):
     assert c["moving_boxes"] == len(C.moving()) and c["accepted_exceptions"] == len(C.ACCEPTED)
     clean = C.Result()
     monkeypatch.setattr(C, "ACCEPTED", {})
+    monkeypatch.setattr(A, "KNOWN", {})
     assert C.undrawn() == [] and "not met" not in C.op6(clean) and "\n" not in C.op6(clean)
     monkeypatch.setattr(C, "ACCEPTED", {("track_cart", "pi"): ("T-0001", "a test")})
     line = C.op6(clean)
@@ -378,7 +390,35 @@ def test_the_sweep_says_what_op6_asks(monkeypatch):
         doc = json.loads(Path(path).read_text())
         assert not [k for k in OP.COLLIDE_FIELDS if k not in doc]
         assert doc["drawn_retriever"] is True and doc["bought_obstacles"] == c["bought_obstacles"] and doc["unaccounted"] == []
-        assert OP.op6(None, doc)[0] == (OP.NOT if doc["accepted"] or doc["interferences"] else OP.HAND)
+        _judged_as_written(OP, doc)
+
+
+def test_an_owned_misfit_of_a_bought_part_leaves_the_sweep_green_and_op6_not_met(monkeypatch):
+    """T-0611: a row of KNOWN is there to let a misfit through until its task clears it. Planted, and written by as_bought.py itself: this
+    job stays green with it, and the order point does not pass. The same misfit without its row is red."""
+    sys.path.insert(0, str(C.ROOT / "meta"))
+    import order_point as OP
+    path = os.environ.get("COLLIDE_JSON")
+    doc = (json.loads(Path(path).read_text()) if path and Path(path).exists() else      # the full sweep's own file (CI)
+           {"drawn_retriever": True, "bought_obstacles": len(C.bought_obstacles())})
+    doc |= {"interferences": [], "accepted": []}
+    monkeypatch.setattr(C, "ACCEPTED", {})
+    monkeypatch.setattr(A, "THREADS", {})              # the planted hit is the only one, so no thread is met
+    monkeypatch.setattr(A, "hits", lambda *_: [])
+    monkeypatch.setattr(A, "KNOWN", {})
+    fits = {**doc, "as_bought": A.check(C)}
+    _judged_as_written(OP, fits)
+    assert OP.op6(None, fits)[0] == OP.HAND
+    monkeypatch.setattr(A, "hits", lambda *_: [A.Hit("regulator: body", "base0", 9.1, "standing")])
+    assert A.bad(A.check(C))
+    monkeypatch.setattr(A, "KNOWN", {("regulator", "body", "base0"): (10.0, "T-0001", "a test: larger than its seat")})
+    owned = {**doc, "as_bought": A.check(C)}
+    assert not A.bad(owned["as_bought"]) and not C.failed(C.Result(), full=False)
+    _judged_as_written(OP, owned)
+    state, why = OP.op6(None, owned)
+    assert state == OP.NOT and "1 known misfit let through" in why and "regulator: body × base0 (owner T-0001)" in why, why
+    line = C.op6(C.Result())                           # and the sweep's own sentence agrees with the judge
+    assert "OP-6: not met" in line and "1 known misfit of a bought part (owned by T-0001)" in line, line
 
 
 def test_every_accepted_exception_names_an_open_owner_task():
