@@ -394,17 +394,17 @@ is in [`human/calls/CALLS.md`](calls/CALLS.md).
 | **C-2833** | How the blur is drawn (T-0608) | Even over the card, sharpest where the bent-card model says a sweep stops | The bent card itself, as `test_focus.py` draws it: truer, slower, and already tested there | `LensCamera.capture` |
 | **C-2834** | How a tube counts in the order point's OP-6 (T-0609) | Apart from the bought parts that stand, with a count of its own | Count the tubes as bought parts, which would raise that number by five | One line in `bought_obstacles()` |
 | **C-2835** | Column 2's bins on their way out (`bins_out.py`) (T-0609) | The fixed tubes stand there too | Leave them out and keep that row `[assumed]` | One filter in `standing()` |
-| **C-2836** | Where a wire ends (T-0610) | At the face of what it goes into, with no list of exceptions | Drawn into the plug or pin, with a limit for each | Points in `demo/components.json` and a row in `KNOWN` for each |
-| **C-2837** | The order in the notch beside the tower (T-0610) | The 24 V pair, the home switch's pair and the Pi's cord on the floor, the tray pairs over them | The tray pairs on the floor, as drawn before | A few points for each run |
-| **C-2838** | The strips' leads under the camera bin (T-0610) | Behind the camera's flat cable | In front of it, under the cable's fold | Three points in each run |
-| **C-2839** | How the shuttle is led (T-0619) | A key under it in a slot of the deck, whose ends are the stops | Lips round the deck's edges: no slot, but they print only with supports, and there is no room for one at the back | The deck and the shuttle again, 176 g |
-| **C-2840** | The pockets' distance on the rig (T-0619) | 75 mm, with a fence between them | The machine's 72 mm, with nothing between them that holds pocket A | One constant; three prints |
-| **C-2841** | Where the tray's seat, pull, droop and switch are tried (steps 23 to 25, 31) (T-0619) | On a table: no motor takes part | On the lift, as the page had it: the whole tray does not go there | Text only |
-| **C-2842** | What steps 32 and 51 pick from (T-0619) | A drawn piece of the bin and a tray of its own with short runners, 104 g with the tunnels | Cut the runners off one of the machine's trays: 37 g less, but one tray to print again for the machine | None: the cut can still be made |
-| **C-2843** | The flat plate of steps 21 and 58 (T-0619) | The shuttle's own floor with paper on it | A plate laid in: one more thing to find | Text only |
+| **C-2836 to C-2838** | where the fixed wires end and which lies over which beside the tower and under the camera bin (T-0610) | See [`CALLS.md`](calls/CALLS.md) | – | Points in the demo data |
+| **C-2839 to C-2843** | how the rig shuttle is led, its pockets 75 mm apart, and which steps move to a table (T-0619) | See [`CALLS.md`](calls/CALLS.md) | – | One constant, three prints, or text |
 | **C-2844** | The sweep's own one-line OP-6 sentence, which would have said "nothing in this sweep stands against it" beside an owned misfit (T-0611) | It names the misfit and its task and says not met, as it does for an accepted exception | Leave the sentence alone, since the task asks only for the test and the comment | Two lines in `collide.op6()` |
 | **C-2845 to C-2846** | what sys's report says is lost if the suction cup fails on the bench: the parts by register id, no sum (T-0621) | See [`CALLS.md`](calls/CALLS.md) | – | One sentence each |
 | **C-2847 to C-2850** | B-006's 1,000-pass script: a pass is one way, a slip or a lost login ends the run, Ctrl-C stops the cart at once (T-0620) | See [`CALLS.md`](calls/CALLS.md) | – | A few lines each |
+| **C-2851** | What TH-T4 measures (T-0622) | The cycle less the pump, so that it tells a slow lift from a slow pump (TH-P7) | One mark for the whole cycle, 11 s: simpler to read, but a lift at half speed passes it with a quick pump | Two rows and a line of step 12 |
+| **C-2852** | How tight (T-0622) | 9.5 s typical: 0.4 over the sum | 10 s, which still catches half speed | One number in `cycle_time.py` and three places check 7 names |
+| **C-2853** | The worst cycle (T-0622) | 24 s, first tries only, everything else at its allowed worst | 15 s, which a sound rig misses each time both touches are looked at again | One number |
+| **C-2854** | TH-T2 is left at 13 s although the configured speeds miss it (T-0622) | Kept: it is what Tyler's 30 minutes leave | Raise it to about 16 s, which gives up the 30 minutes | One row; his number |
+| **C-2855** | The twin's too fast clock (T-0622) | Said beside the table in section 3, the figures left as the twin prints them | Correct each figure by hand | The sim task does it once |
+| **C-2856** | Who keeps the marks true (T-0622) | Check 7 runs `cycle_time.py`, so a changed speed in `machine.cfg` turns `release checks` red until the page follows | A note | One entry in `MARK_SCRIPTS` |
 
 <!-- calls:previous -->
 The run before: C-2782 to C-2826, in [`human/calls/CALLS.md`](calls/CALLS.md).

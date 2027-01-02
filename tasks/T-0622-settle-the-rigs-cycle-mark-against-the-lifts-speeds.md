@@ -3,7 +3,7 @@ id: T-0622
 title: Settle the pick rig's 8 s cycle mark (TH-T4) against the lift speeds the firmware is set to
 lane: qa
 phase: F1
-status: review
+status: done
 priority: 3
 model: opus
 depends_on: [T-0596]

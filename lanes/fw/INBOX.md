@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0370: ICD-03 section 6 (b) says "pockets empty" above the job's steps, while ICD-05 section 3.11 and the service's tests calibrate with cards stored; → see `lanes/docs/findings/T-0370.md`
 - from T-0396: `LIGHTS` is taken to act up to 0.3 s after it is answered `[assumed]`; → see `lanes/vision/findings/T-0396.md`
 - from T-0301: the guide's steps 8.6 to 8.9 are the last time the board is in the open; → see `lanes/docs/findings/T-0301.md`
 - from T-0390: nothing changes. → see `lanes/app/findings/T-0390.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0615: the guide changed, so `GUIDE_TAG` stays behind until it is pinned last (T-0571), as before → see `lanes/docs/findings/T-0615.md`
 - from T-0616: T-0571 pins the guide pages at a commit that holds this change → see `lanes/qa/findings/T-0616.md`
 - from T-0619: nothing to change in `rig.cfg` or `pick_cycles.py`. → see `lanes/cad/findings/T-0619.md`
+- from T-0622: LIFT asks for `variable_f_z` (50 mm/s), so raising only `max_z_velocity` after B-002 step 34 gives the acceleration and not the speed; → see `lanes/qa/findings/T-0622.md`

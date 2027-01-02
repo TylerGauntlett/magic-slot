@@ -27,6 +27,7 @@ it is known whether the test or the script was late, and the one that was is put
 - It matters beyond the test: a person's Ctrl-C has to stop the lift, not wait for the move. Look at the script first.
 - A second case in the same file (added by R-20270102-1802-reviewer from `lanes/cad/findings/T-0619.md`): run 53308986626 read step 20's speed as 52.97 mm/s against
   50 ± 2, and seven later steps fell with it; the same inputs passed on the re-run. `top_speed()` takes its time from `time.monotonic()` in the test, not from Klipper's clock.
+- A third user of `top_speed()` since T-0620: `joint_run` asks 200 ± 4 mm/s of the track by the same clock. It has not failed; mend it with the others (R-20270102-2048-reviewer).
 
 ## Acceptance criteria
 
