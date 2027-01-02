@@ -19,9 +19,9 @@ from bought import dowel, drawn_model, polarising_film, v_wheel as V  # noqa: E4
 ROWS = {r["id"]: r for r in csv.DictReader((CAD.parent / "release/bom/bom.csv").open())}
 
 
-@pytest.fixture(scope="module")
-def built():
-    return assembly.build()
+@pytest.fixture
+def built(machine):
+    return machine
 
 
 def _box(manifest, iid):

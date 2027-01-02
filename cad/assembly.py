@@ -27,6 +27,7 @@ An instance with "position_mm": null is a part ADR-0016 names that has no drawn 
 """
 import argparse
 import json
+import pickle
 import struct
 import sys
 from pathlib import Path
@@ -1227,11 +1228,32 @@ def glb_bytes(solid, name, colour, angular=ANGULAR_TOL):
             + struct.pack("<I4s", len(binary), b"BIN\0") + binary), len(tris)
 
 
-def export(out, check=False):
-    """Write the manifest and meshes into `out`. Returns (manifest, problems); problems is empty unless `check`."""
+def keep(path, manifest, solids):
+    """Write what `build()` returned to one file, for a reader that would otherwise build the machine again (T-0598: cad/tests).
+    Each solid is the kernel's own binary form of it, so nothing is rounded; two builds of one source keep the same."""
+    from build123d import Compound, Part, Solid
+    from build123d.persistence import serialize_shape
+    kinds = (Part, Solid, Compound)
+    held = {k: (next(c.__name__ for c in type(s).__mro__ if c in kinds), serialize_shape(s.wrapped)) for k, s in solids.items()}
+    Path(path).write_bytes(pickle.dumps((manifest, held)))
+
+
+def kept(data):
+    """(manifest, solids) from the bytes `keep()` wrote: new objects at every call. A Box or a Cylinder comes back as a Part."""
+    import build123d
+    from build123d.persistence import deserialize_shape
+    manifest, held = pickle.loads(data)
+    return manifest, {k: getattr(build123d, kind)(deserialize_shape(shape)) for k, (kind, shape) in held.items()}
+
+
+def export(out, check=False, keep_as=None):
+    """Write the manifest and meshes into `out`. Returns (manifest, problems). The slow checks run only with `check`; `keep_as` names a
+    file for `keep()`, written before the solids are meshed."""
     out = Path(out)
     (out / "meshes").mkdir(parents=True, exist_ok=True)
     manifest, solids = build()
+    if keep_as:
+        keep(keep_as, manifest, solids)
     total = triangles = 0
     for name, part in manifest["parts"].items():
         if part["mesh"] is None:
