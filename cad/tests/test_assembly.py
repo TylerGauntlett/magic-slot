@@ -1,7 +1,8 @@
 """The blueprint's manifest (T-0079): static parts do not interfere, pockets are where the twin says, and the
-meshes are the parts. One export is shared by every test here; it takes about half a minute."""
+meshes are the parts. The export is conftest.py's, shared with the other files (T-0598); only the test that compares two makes its own."""
 import copy
 import json
+import pickle
 import struct
 import sys
 from pathlib import Path
@@ -13,13 +14,10 @@ sys.path.insert(0, str(CAD))
 import assembly  # noqa: E402
 
 
-@pytest.fixture(scope="module")
-def built(tmp_path_factory):
-    out = tmp_path_factory.mktemp("blueprint")
-    manifest, problems = assembly.export(out)
-    assert problems == []
-    _, solids = assembly.build()
-    return out, manifest, solids
+@pytest.fixture
+def built(export, machine):
+    """(folder, the manifest it holds, the solids in place): the manifest and the solids are this test's own copies."""
+    return export.out, json.loads((export.out / "assembly.json").read_text()), machine[1]
 
 
 def test_no_two_static_instances_interfere(built):
@@ -127,12 +125,45 @@ def test_the_manifest_covers_the_wall_and_names_axes(built):
     assert all(b[k] >= lo[k] - 1e-6 and b[k + 3] <= hi[k] + 1e-6 for b in trays for k in (0, 2))
 
 
-def test_export_is_reproducible(built, tmp_path):
-    out, _, _ = built
-    assembly.export(tmp_path)
+def test_export_is_reproducible(export, tmp_path):
+    """Builds the machine again, whoever made the shared one: every test that reads `export` or `machine` rests on this comparison."""
+    out = export.out
+    _, problems = assembly.export(tmp_path, keep_as=tmp_path / "solids")
+    assert problems == []
+    (manifest, solids), (shared, shared_solids) = pickle.loads((tmp_path / "solids").read_bytes()), pickle.loads(export.solids)
+    assert manifest == shared and list(solids) == list(shared_solids)
+    assert [k for k in solids if solids[k] != shared_solids[k]] == []              # the kernel's bytes of each solid
     assert (tmp_path / "assembly.json").read_bytes() == (out / "assembly.json").read_bytes()
+    assert sorted(m.name for m in (tmp_path / "meshes").iterdir()) == sorted(m.name for m in (out / "meshes").iterdir())
     for mesh in sorted((out / "meshes").iterdir()):
         assert (tmp_path / "meshes" / mesh.name).read_bytes() == mesh.read_bytes()
+
+
+def test_what_one_test_does_to_the_machine_no_other_sees(export, request):
+    """T-0598: every test reads the kept build for itself. Spoil one copy in each way a test could, and read again."""
+    from build123d import Location
+    manifest, solids = assembly.kept(export.solids)
+    where = solids["@lid1"].bounding_box().min.Z
+    manifest["instances"].clear()
+    solids["@lid1"].wrapped.Move(Location((0, 0, 50)).wrapped)
+    del solids["@base0"]
+    assert abs(solids["@lid1"].bounding_box().min.Z - where - 50.0) < 1e-6
+    again, solids = request.getfixturevalue("machine")
+    assert len(again["instances"]) > 150 and "@base0" in solids and solids["@lid1"].bounding_box().min.Z == where
+
+
+def test_a_change_in_the_shared_folder_is_noticed(tmp_path):
+    """The folder is the one thing tests share on disk. conftest.py takes its fingerprint before the first test and after the last."""
+    from conftest import fingerprint
+    (tmp_path / "meshes").mkdir()
+    (tmp_path / "assembly.json").write_text("{}")
+    (tmp_path / "meshes" / "a.glb").write_bytes(b"a")
+    before = fingerprint(tmp_path)
+    assert fingerprint(tmp_path) == before
+    (tmp_path / "meshes" / "a.glb").write_bytes(b"b")
+    changed = fingerprint(tmp_path)
+    (tmp_path / "meshes" / "a.glb").unlink()
+    assert len({str(before), str(changed), str(fingerprint(tmp_path))}) == 3
 
 
 def test_the_retriever_is_its_drawn_envelopes(built):
