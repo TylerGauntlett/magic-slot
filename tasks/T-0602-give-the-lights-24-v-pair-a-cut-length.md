@@ -3,13 +3,13 @@ id: T-0602
 title: Give the lights' 24 V pair (W08) a cut length from its drawn way, so the guide can tell the builder where to cut
 lane: elec
 phase: F1
-status: todo
+status: claimed
 priority: 3
 model: opus
 depends_on: [T-0560]
 needs: none
 outputs: [lanes/elec/scripts/cable_runs.py, docs/interfaces/ICD-02-electrical.md, lanes/elec/findings/T-0602.md]
-claimed_by:
+claimed_by: R-20270102-0324-worker-T-0602
 ---
 
 ## Goal
