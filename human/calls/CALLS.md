@@ -2826,3 +2826,6 @@ Smaller calls, each cheap to reverse; the finding named has the alternative and 
 | **C-2802** | Where the way comes from (T-0602) | The blueprint's own points | The same points copied into the script, or built from cad's seats | A few lines; copies go stale |
 | **C-2803** | When the wire on the order counts as enough (T-0602) | All of a colour's pieces come out of one roll, the second is the spare | Count both rolls together | One line in `power_wire_problems()` |
 | **C-2804** | `W06`'s piece (T-0602) | Counted as if the pump had no leads, 300 mm | Leave it out until B-002 step 1 reads them | One line |
+| **C-2805** | A tooth that holds the steady push but breaks at the worst blow's force (T-0599) | Ask for the coarser tooth before the order all the same | Keep the tooth, because the worst blow needs a jam as stiff as the motor's own shaft | None before the order: one row on B-003 |
+| **C-2806** | How many teeth are tried (T-0599) | Two copies, the worse one counts | One copy: half the filament and time, but one lucky print decides | Print one instead of two |
+| **C-2807** | How long the weights hang (T-0599) | 10 minutes and 1 minute | Hours, for a tooth that creeps: a jam's full push ends after 33 s | One line in steps 31 and 32 |

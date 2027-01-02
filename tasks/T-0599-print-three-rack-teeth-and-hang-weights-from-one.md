@@ -3,13 +3,13 @@ id: T-0599
 title: Draw a coupon of three rack teeth and a bench step that hangs weights from one, so the tooth can be tried before the pinion is ordered
 lane: cad
 phase: F1
-status: todo
+status: done
 priority: 3
 model: opus
 depends_on: [T-0592]
 needs: none
 outputs: [cad/coupons/, human/bench/B-003-tolerance-coupon.md, lanes/cad/findings/T-0599.md]
-claimed_by:
+claimed_by: R-20270102-0714-worker-T-0599
 ---
 
 ## Goal
